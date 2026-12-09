@@ -151,7 +151,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     return ValueListenableBuilder(
         valueListenable: pageManager.isChooseMode,
         builder: (_, isChooseMode, __) => PopScope(
