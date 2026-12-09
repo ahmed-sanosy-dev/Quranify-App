@@ -30,11 +30,10 @@ class _SurahIconState extends State<SurahIcon> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    return ListView(
-      physics: const NeverScrollableScrollPhysics(),
-      children: [
-        Column(
-          children: [
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
             ValueListenableBuilder(
                 valueListenable: pageManager.playlistNotifier,
                 builder: (_, playlist, __) {
@@ -120,6 +119,8 @@ class _SurahIconState extends State<SurahIcon> {
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
                 color: colorScheme.onSurface,
+                height: 1.7,
+                leadingDistribution: TextLeadingDistribution.even,
               ),
             ),
             Text(
@@ -128,11 +129,12 @@ class _SurahIconState extends State<SurahIcon> {
                 fontFamily: TarteelTokens.headingFontFamily,
                 fontSize: 14,
                 color: colorScheme.inversePrimary,
+                height: 1.5,
+                leadingDistribution: TextLeadingDistribution.even,
               ),
             )
-          ],
-        ),
-      ],
+        ],
+      ),
     );
   }
 

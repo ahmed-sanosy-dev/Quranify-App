@@ -66,24 +66,6 @@ dependencies:
   # flutter_media_downloader: ^1.0.6
   flutter_native_splash: ^2.4.1
 
-flutter_launcher_icons:
-  android: "launcher_icon"
-  ios: true
-  image_path: "assets/icons/greenOnWhite.png"
-  min_sdk_android: 21 # android min sdk min:16, default 21
-  web:
-    generate: true
-    image_path: "assets/icons/greenOnWhite.png"
-    #background_color: "#hexcode"
-    #theme_color: "#hexcode"
-  windows:
-    generate: true
-    image_path: "assets/icons/greenOnWhite.png"
-    icon_size: 48 # min:48, max:256, default: 48
-  macos:
-    generate: true
-    image_path: "assets/icons/greenOnWhite.png"
-
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -118,6 +100,7 @@ flutter:
     - assets/images/
     - assets/icons/
     - assets/animations/
+    - assets/splash/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
@@ -149,8 +132,12 @@ flutter_native_splash:
   android: true
   ios: true
   web: false
-  #image: assets/icons/whiteOnPurple_removedbg_750x750.png
-  color: "#ffffff"
+  color: "#F1EADC"
+  color_dark: "#0B141B"
+  image: assets/splash/splash-light-1080x1920.png
+  image_dark: assets/splash/splash-dark-1080x1920.png
   android_12:
-    #  image: assets/icons/whiteOnPurple_removedbg_750x750.png
-    color: "#ffffff" #"#752ace"
+    color: "#F1EADC"
+    color_dark: "#0B141B"
+    image: assets/splash/splash_icon_1152.png
+    image_dark: assets/splash/splash_icon_1152.png

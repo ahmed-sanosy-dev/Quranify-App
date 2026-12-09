@@ -134,7 +134,8 @@ class _SurahsPageState extends State<SurahsPage> {
   // Widget for GridView of all Surahs
   Widget allSurahsGrid() => SliverGrid.builder(
         gridDelegate:
-            const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3),
+            const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3),
 
         //crossAxisCount: 3,
         itemCount: widget.surahs.length,

@@ -37,8 +37,8 @@ ThemeData buildTarteelTheme({
     onPrimary: palette.accent,
     secondary: palette.surface,
     onSecondary: palette.text,
-    // الاتجاه البصري لا يحدد لون تنبيه، فتُستخدم اللمسة حتى يُعتمد لون مستقل.
-    error: palette.accent,
+    // الاتجاه البصري لا يحدد لون تنبيه؛ القيمة في danger معتمدة من المالك.
+    error: palette.danger,
     onError: palette.background,
     surface: palette.background,
     onSurface: palette.text,

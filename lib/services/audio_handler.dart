@@ -13,7 +13,7 @@ Future<AudioHandler> initAudioService() async {
         androidNotificationChannelName: 'Quran',
         androidNotificationOngoing: true,
         androidStopForegroundOnPause: true,
-        androidNotificationIcon: "mipmap/icon_removebg"),
+        androidNotificationIcon: "drawable/ic_launcher_monochrome"),
   );
 }
 

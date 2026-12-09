@@ -8,6 +8,7 @@ class TarteelPalette {
     required this.text,
     required this.secondaryText,
     required this.accent,
+    required this.danger,
   });
 
   /// لون خلفية الشاشات.
@@ -24,6 +25,12 @@ class TarteelPalette {
 
   /// لون التمييز والتفاعل.
   final Color accent;
+
+  /// لون التنبيه والخطأ والإجراءات التدميرية.
+  ///
+  /// إضافة من خارج الموك-أب: اتجاه «سكينة» لا يحدد لون خطأ، وهذه القيمة
+  /// اعتمدها مالك المنتج في 9 ديسمبر 2026 حتى لا يظهر الخطأ بلون زر عادي.
+  final Color danger;
 }
 
 /// قيم هوية «سكينة» المعتمدة من أحمد في 9 ديسمبر 2026.
@@ -40,6 +47,7 @@ class TarteelTokens {
     text: Color(0xFF12222E),
     secondaryText: Color(0xFF54626D),
     accent: Color(0xFF1C6B66),
+    danger: Color(0xFFA8452F),
   );
 
   /// الوضع الليلي.
@@ -49,6 +57,7 @@ class TarteelTokens {
     text: Color(0xFFEDE6D8),
     secondaryText: Color(0xFF96A8A5),
     accent: Color(0xFF6FBDB3),
+    danger: Color(0xFFE08A6B),
   );
 
   /// خط العناوين وأسماء السور.

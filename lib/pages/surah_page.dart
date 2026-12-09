@@ -67,8 +67,11 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                         ),
                         subtitle: recitator.style != null
                             ? Text(recitator.style!,
-                                style: const TextStyle(
-                                    color: Colors.grey, fontSize: 12))
+                                style: TextStyle(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .inversePrimary,
+                                    fontSize: 12))
                             : null,
                         value: recitator.id,
                         groupValue: currentRecitator.id,
@@ -229,10 +232,10 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                 }
               },
               style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red,
+                  backgroundColor: Theme.of(context).colorScheme.error,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                  foregroundColor: Theme.of(context).colorScheme.surface),
+                  foregroundColor: Theme.of(context).colorScheme.onError),
               child: const Row(
                 children: [
                   Icon(Icons.delete),

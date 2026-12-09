@@ -81,7 +81,7 @@ class _MyHomePageState extends State<MyHomePage> {
   late List<Surah> surahs;
   late List<Surah> filteredSurahs;
   int pageIndex = 1;
-  bool isListView = false;
+  bool isListView = true;
   bool isChooseMode = false;
   final List<Surah> choosedSurahs = [];
   final InAppReview _inAppReview = InAppReview.instance;
