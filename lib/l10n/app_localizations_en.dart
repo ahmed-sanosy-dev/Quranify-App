@@ -157,4 +157,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusPaused => 'Paused';
+
+  @override
+  String get listShapeLabel => 'Surah list shape';
+
+  @override
+  String get playerShapeLabel => 'Player shape';
+
+  @override
+  String get shapeCurrent => 'Current';
+
+  @override
+  String get shapeCards => 'Quiet cards';
+
+  @override
+  String get shapeFlat => 'Flat list';
+
+  @override
+  String get shapeGrid => 'Compact grid';
+
+  @override
+  String get shapeFullCover => 'Full cover';
+
+  @override
+  String get shapeFloating => 'Floating card';
+
+  @override
+  String get shapeMinimal => 'Open minimal';
 }

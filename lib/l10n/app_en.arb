@@ -53,5 +53,14 @@
   "errorUnknown": "Something went wrong. Please try again.",
   "statusLoading": "Loading…",
   "statusPlaying": "Playing",
-  "statusPaused": "Paused"
+  "statusPaused": "Paused",
+  "listShapeLabel": "Surah list shape",
+  "playerShapeLabel": "Player shape",
+  "shapeCurrent": "Current",
+  "shapeCards": "Quiet cards",
+  "shapeFlat": "Flat list",
+  "shapeGrid": "Compact grid",
+  "shapeFullCover": "Full cover",
+  "shapeFloating": "Floating card",
+  "shapeMinimal": "Open minimal"
 }

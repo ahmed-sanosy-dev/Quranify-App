@@ -25,9 +25,11 @@ class RecentlyPlayedCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              //Surah
+              // الاسم العربي هو الأساس، واللاتيني تحته أصغر (قرار أحمد 9 ديسمبر 2026).
               Text(
-                surah.title,
+                surah.arabicTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: TarteelTokens.headingFontFamily,
                   fontSize: 18,
@@ -41,10 +43,13 @@ class RecentlyPlayedCard extends StatelessWidget {
               ),
 
               Text(
-                surah.arabicTitle,
+                surah.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textDirection: TextDirection.ltr,
                 style: TextStyle(
-                  fontFamily: TarteelTokens.headingFontFamily,
-                  fontSize: 15,
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  fontSize: 12,
                   color: colorScheme.inversePrimary,
                 ),
               )

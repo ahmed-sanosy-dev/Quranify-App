@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:quran_fi/components/modal_sheet_player.dart';
 import 'package:quran_fi/components/recently_played_card.dart';
 import 'package:quran_fi/components/surah_icon.dart';
+import 'package:quran_fi/components/surah_shapes.dart';
 import 'package:quran_fi/components/surah_tile.dart';
+import 'package:quran_fi/consts/view_shapes.dart';
+import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/helper_functions.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/models/surah.dart';
@@ -84,7 +88,7 @@ class _SurahsPageState extends State<SurahsPage> {
               ),
               const SliverToBoxAdapter(child: SizedBox(height: 10)),
               // All Surahs
-              widget.isListView ? allSurahsList() : allSurahsGrid(),
+              surahsBody(),
               const SliverToBoxAdapter(
                 child: SizedBox(
                   height: 100,
@@ -101,7 +105,7 @@ class _SurahsPageState extends State<SurahsPage> {
                   style: const TextStyle(fontSize: 20),
                 ))
               : CustomScrollView(slivers: [
-                  widget.isListView ? allSurahsList() : allSurahsGrid(),
+                  surahsBody(),
                   const SliverToBoxAdapter(
                     child: SizedBox(
                       height: 100,
@@ -129,6 +133,31 @@ class _SurahsPageState extends State<SurahsPage> {
           },
         ),
       ],
+    );
+  }
+
+  /// جسم القائمة حسب الشكل المختار في الإعدادات (قرار أحمد 9 ديسمبر 2026).
+  ///
+  /// الشكل الحالي يحتفظ بمساره القديم (قائمة أو شبكة حسب زر العرض)، والثلاثة
+  /// الجديدة لها مسارها في [SurahShapesSliver].
+  Widget surahsBody() {
+    final shape = context.watch<ViewShapeProvider>().listShape;
+    if (shape == SurahListShape.current) {
+      return widget.isListView ? allSurahsList() : allSurahsGrid();
+    }
+    return SurahShapesSliver(
+      shape: shape,
+      surahs: widget.surahs,
+      surahIconKey: widget.surahIconKey,
+      onTap: (surah) => pageManager.isChooseMode.value
+          ? pageManager.chooseSurah(surah)
+          : goToSurah(surah),
+      onLongPress: (surah) {
+        if (!pageManager.isChooseMode.value) {
+          pageManager.switchChooseMode();
+        }
+        pageManager.chooseSurah(surah);
+      },
     );
   }
 

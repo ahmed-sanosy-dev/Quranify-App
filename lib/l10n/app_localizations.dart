@@ -376,6 +376,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'متوقف'**
   String get statusPaused;
+
+  /// No description provided for @listShapeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكل قائمة السور'**
+  String get listShapeLabel;
+
+  /// No description provided for @playerShapeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكل المشغّل'**
+  String get playerShapeLabel;
+
+  /// No description provided for @shapeCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشكل الحالي'**
+  String get shapeCurrent;
+
+  /// No description provided for @shapeCards.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطاقات هادئة'**
+  String get shapeCards;
+
+  /// No description provided for @shapeFlat.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة مسطّرة'**
+  String get shapeFlat;
+
+  /// No description provided for @shapeGrid.
+  ///
+  /// In ar, this message translates to:
+  /// **'شبكة مصغّرة'**
+  String get shapeGrid;
+
+  /// No description provided for @shapeFullCover.
+  ///
+  /// In ar, this message translates to:
+  /// **'غلاف كامل'**
+  String get shapeFullCover;
+
+  /// No description provided for @shapeFloating.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطاقة عائمة'**
+  String get shapeFloating;
+
+  /// No description provided for @shapeMinimal.
+  ///
+  /// In ar, this message translates to:
+  /// **'بسيط مفتوح'**
+  String get shapeMinimal;
 }
 
 class _AppLocalizationsDelegate

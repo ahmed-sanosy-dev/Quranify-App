@@ -54,38 +54,50 @@ class _SurahTileState extends State<SurahTile> {
         child: Padding(
           padding: const EdgeInsets.all(TarteelTokens.spaceXs),
           child: ListTile(
+            // الاسم العربي هو الأساس (قرار أحمد 9 ديسمبر 2026): عنوان كبير،
+            // والاسم اللاتيني تحته أصغر منه، والنجمة لا تزيد عن حجم الاسم.
             leading: widget.isChosen
                 ? const Icon(Icons.check)
-                : Stack(alignment: Alignment.center, children: [
-                    ColorFiltered(
-                      colorFilter:
-                          ColorFilter.mode(colorScheme.primary, BlendMode.srcIn),
-                      child: Image.asset("assets/images/tarteel-frame.png"),
-                    ),
-                    Text(
-                      widget.surah.id.toString(),
-                      style: headingStyle.copyWith(
-                        color: colorScheme.primary,
-                        fontSize: 20,
+                : SizedBox(
+                    width: 34,
+                    height: 34,
+                    child: Stack(alignment: Alignment.center, children: [
+                      ColorFiltered(
+                        colorFilter: ColorFilter.mode(
+                            colorScheme.primary, BlendMode.srcIn),
+                        child: Image.asset("assets/images/tarteel-frame.png"),
                       ),
-                    )
-                  ]),
+                      Text(
+                        widget.surah.id.toString(),
+                        style: headingStyle.copyWith(
+                          color: colorScheme.primary,
+                          fontSize: 14,
+                        ),
+                      )
+                    ]),
+                  ),
             title: Text(
+              widget.surah.arabicTitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: headingStyle.copyWith(fontSize: 19),
+            ),
+            subtitle: Text(
               widget.surah.title,
-              style: headingStyle.copyWith(fontSize: 17),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textDirection: TextDirection.ltr,
+              style: TextStyle(
+                fontFamily: TarteelTokens.bodyFontFamily,
+                fontSize: 12,
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? TarteelTokens.dark.secondaryText
+                    : TarteelTokens.light.secondaryText,
+              ),
             ),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  widget.surah.arabicTitle,
-                  style: headingStyle.copyWith(fontSize: 16),
-                ),
-
-                const SizedBox(
-                  width: 20,
-                ),
-
                 ValueListenableBuilder(
                   valueListenable: pageManager.playlistNotifier,
                   builder: (_, playlist, __) {

@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:quran_fi/consts/view_shapes.dart';
 import 'package:quran_fi/helper_functions.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/l10n/reciter_names_ar.dart';
@@ -9,6 +10,7 @@ import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/about_page.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
+import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:quran_fi/themes/theme_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -85,10 +87,87 @@ class _SettingsPageState extends State<SettingsPage> {
             ));
   }
 
+  /// اسم شكل قائمة السور كما يظهر في الإعدادات.
+  String listShapeName(AppLocalizations l10n, SurahListShape shape) =>
+      switch (shape) {
+        SurahListShape.current => l10n.shapeCurrent,
+        SurahListShape.cards => l10n.shapeCards,
+        SurahListShape.flat => l10n.shapeFlat,
+        SurahListShape.grid => l10n.shapeGrid,
+      };
+
+  /// اسم شكل المشغّل كما يظهر في الإعدادات.
+  String playerShapeName(AppLocalizations l10n, PlayerShape shape) =>
+      switch (shape) {
+        PlayerShape.current => l10n.shapeCurrent,
+        PlayerShape.fullCover => l10n.shapeFullCover,
+        PlayerShape.floating => l10n.shapeFloating,
+        PlayerShape.minimal => l10n.shapeMinimal,
+      };
+
+  /// نافذة اختيار شكل: التبديل فوري ويُحفظ محليًا (قرار أحمد 9 ديسمبر 2026).
+  void _openShapePicker<T>({
+    required String title,
+    required List<T> values,
+    required T selected,
+    required String Function(T) label,
+    required Future<void> Function(T) onPick,
+  }) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => Dialog(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(TarteelTokens.spaceMd),
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontFamily: TarteelTokens.headingFontFamily,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: Theme.of(dialogContext).colorScheme.onSurface,
+                ),
+              ),
+            ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final value in values)
+                    ListTile(
+                      title: Text(
+                        label(value),
+                        style: const TextStyle(
+                            fontFamily: TarteelTokens.bodyFontFamily),
+                      ),
+                      trailing: value == selected
+                          ? Icon(Icons.check,
+                              color:
+                                  Theme.of(dialogContext).colorScheme.primary)
+                          : null,
+                      onTap: () async {
+                        await onPick(value);
+                        if (dialogContext.mounted) {
+                          Navigator.of(dialogContext).pop();
+                        }
+                      },
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final themeProvider = Provider.of<ThemeProvider>(context);
+    final viewShapes = context.watch<ViewShapeProvider>();
 
     return Column(
       children: [
@@ -113,6 +192,32 @@ class _SettingsPageState extends State<SettingsPage> {
                     .firstWhere((reciter) =>
                         reciter.id == (defaultRecitatorId)) // Mishari
                     .name)))),
+
+        // شكل قائمة السور
+        InkWell(
+            onTap: () => _openShapePicker<SurahListShape>(
+                  title: l10n.listShapeLabel,
+                  values: SurahListShape.values,
+                  selected: viewShapes.listShape,
+                  label: (shape) => listShapeName(l10n, shape),
+                  onPick: viewShapes.setListShape,
+                ),
+            child: settingsTile(context,
+                title: l10n.listShapeLabel,
+                child: Text(listShapeName(l10n, viewShapes.listShape)))),
+
+        // شكل المشغّل
+        InkWell(
+            onTap: () => _openShapePicker<PlayerShape>(
+                  title: l10n.playerShapeLabel,
+                  values: PlayerShape.values,
+                  selected: viewShapes.playerShape,
+                  label: (shape) => playerShapeName(l10n, shape),
+                  onPick: viewShapes.setPlayerShape,
+                ),
+            child: settingsTile(context,
+                title: l10n.playerShapeLabel,
+                child: Text(playerShapeName(l10n, viewShapes.playerShape)))),
 
         // Share App Button
         InkWell(

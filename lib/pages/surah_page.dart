@@ -4,7 +4,11 @@ import 'package:animated_background/animated_background.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_video_progress_bar/audio_video_progress_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:quran_fi/components/neu_box.dart';
+import 'package:quran_fi/components/player_shapes.dart';
+import 'package:quran_fi/consts/view_shapes.dart';
+import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/components/sleep_timer_dialog.dart';
 import 'package:quran_fi/components/sound_icon.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
@@ -166,7 +170,7 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                             .colorScheme
                             .surface
                             .withValues(alpha: 0.1),
-                        child: surahPage(),
+                        child: playerBody(),
                       )),
                 )),
       ),
@@ -250,6 +254,17 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
           )
         ],
       );
+
+  /// جسم المشغّل حسب الشكل المختار في الإعدادات (قرار أحمد 9 ديسمبر 2026).
+  Widget playerBody() {
+    final shape = context.watch<ViewShapeProvider>().playerShape;
+    return switch (shape) {
+      PlayerShape.current => surahPage(),
+      PlayerShape.fullCover => const FullCoverPlayer(),
+      PlayerShape.floating => const FloatingCardPlayer(),
+      PlayerShape.minimal => const MinimalPlayer(),
+    };
+  }
 
   Widget surahPage() => SafeArea(
         child: Padding(
@@ -425,9 +440,11 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                               style: TextStyle(
                                 fontFamily: TarteelTokens.bodyFontFamily,
                                 fontSize: 13,
+                                fontWeight: FontWeight.w600,
                                 color: Theme.of(context)
                                     .colorScheme
-                                    .inversePrimary,
+                                    .onSurface
+                                    .withValues(alpha: 0.85),
                               ),
                             ),
                             playPauseButton(value),

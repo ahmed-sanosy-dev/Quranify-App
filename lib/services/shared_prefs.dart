@@ -129,4 +129,26 @@ class SharedPrefs {
     final prefs = await getInstance();
     return prefs.getBool("soundConsent") ?? false;
   }
+
+  /// شكل قائمة السور المختار (FR-36). القيمة اسم [SurahListShape].
+  static Future<void> setSurahListShape(String name) async {
+    final prefs = await getInstance();
+    prefs.setString("surahListShape", name);
+  }
+
+  static Future<String?> getSurahListShape() async {
+    final prefs = await getInstance();
+    return prefs.getString("surahListShape");
+  }
+
+  /// شكل المشغّل المختار (FR-36). القيمة اسم [PlayerShape].
+  static Future<void> setPlayerShape(String name) async {
+    final prefs = await getInstance();
+    prefs.setString("playerShape", name);
+  }
+
+  static Future<String?> getPlayerShape() async {
+    final prefs = await getInstance();
+    return prefs.getString("playerShape");
+  }
 }

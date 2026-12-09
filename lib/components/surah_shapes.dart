@@ -1,0 +1,326 @@
+import 'package:flutter/material.dart';
+import 'package:quran_fi/consts/view_shapes.dart';
+import 'package:quran_fi/models/surah.dart';
+import 'package:quran_fi/page_manager.dart';
+import 'package:quran_fi/services/service_locator.dart';
+import 'package:quran_fi/themes/tarteel_tokens.dart';
+
+/// أشكال قائمة السور الثلاثة الجديدة (قرار أحمد 9 ديسمبر 2026).
+///
+/// كل شكل يرجع Sliver حتى يبقى رأس الصفحة وقائمة «اتسمع قريبًا» فوقه.
+/// زر القلب موجود في كل شكل، والاسم العربي هو الأساس والاسم الإنجليزي تحته
+/// أو أصغر منه، والأسماء الطويلة تتقلّص بدل أن تُقطع.
+class SurahShapesSliver extends StatelessWidget {
+  const SurahShapesSliver({
+    super.key,
+    required this.shape,
+    required this.surahs,
+    required this.onTap,
+    required this.onLongPress,
+    this.surahIconKey,
+  });
+
+  final SurahListShape shape;
+  final List<Surah> surahs;
+  final void Function(Surah) onTap;
+  final void Function(Surah) onLongPress;
+  final GlobalKey? surahIconKey;
+
+  @override
+  Widget build(BuildContext context) {
+    switch (shape) {
+      case SurahListShape.cards:
+        return _cards(context);
+      case SurahListShape.flat:
+        return _flat(context);
+      case SurahListShape.grid:
+        return _grid(context);
+      case SurahListShape.current:
+        // الشكل الحالي له مساره الخاص في surahs_page.
+        return const SliverToBoxAdapter(child: SizedBox.shrink());
+    }
+  }
+
+  Widget _item(BuildContext context, int index, Widget child) {
+    final surah = surahs[index];
+    return GestureDetector(
+      key: index == 4 ? surahIconKey : null,
+      onLongPress: () => onLongPress(surah),
+      onTap: () => onTap(surah),
+      behavior: HitTestBehavior.opaque,
+      child: child,
+    );
+  }
+
+  // 1) بطاقات هادئة
+  Widget _cards(BuildContext context) {
+    final palette = _palette(context);
+    return SliverList.builder(
+      itemCount: surahs.length,
+      itemBuilder: (context, index) {
+        final surah = surahs[index];
+        return _item(
+          context,
+          index,
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: TarteelTokens.spaceLg,
+              vertical: TarteelTokens.spaceXs / 2,
+            ),
+            child: Container(
+              height: 78,
+              padding: const EdgeInsets.symmetric(
+                  horizontal: TarteelTokens.spaceMd),
+              decoration: BoxDecoration(
+                color: palette.surface,
+                borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
+              ),
+              child: Row(
+                children: [
+                  SurahNumberBadge(
+                      number: surah.id.toString(), size: 38),
+                  const SizedBox(width: TarteelTokens.spaceMd),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _arabicName(context, surah.arabicTitle, 19),
+                        const SizedBox(height: 2),
+                        _latinName(context, surah.title, 12),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: TarteelTokens.spaceXs),
+                  SurahFavoriteButton(surah: surah),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  // 2) قائمة مسطّرة
+  Widget _flat(BuildContext context) {
+    final palette = _palette(context);
+    return SliverList.builder(
+      itemCount: surahs.length,
+      itemBuilder: (context, index) {
+        final surah = surahs[index];
+        return _item(
+          context,
+          index,
+          Container(
+            height: 64,
+            margin: const EdgeInsets.symmetric(
+                horizontal: TarteelTokens.spaceLg),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: palette.secondaryText.withValues(alpha: 0.18),
+                ),
+              ),
+            ),
+            child: Row(
+              children: [
+                Text(
+                  surah.id.toString(),
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.headingFontFamily,
+                    fontSize: 16,
+                    color: palette.accent,
+                  ),
+                ),
+                const SizedBox(width: TarteelTokens.spaceMd),
+                Expanded(
+                  child: Row(
+                    children: [
+                      Flexible(
+                        flex: 3,
+                        child: _arabicName(context, surah.arabicTitle, 18),
+                      ),
+                      const SizedBox(width: TarteelTokens.spaceSm),
+                      Flexible(
+                        flex: 2,
+                        child: _latinName(context, surah.title, 11),
+                      ),
+                    ],
+                  ),
+                ),
+                SurahFavoriteButton(surah: surah, size: 20),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  // 3) شبكة مصغّرة
+  Widget _grid(BuildContext context) {
+    final palette = _palette(context);
+    return SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: TarteelTokens.spaceLg),
+      sliver: SliverGrid.builder(
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          mainAxisSpacing: TarteelTokens.spaceSm,
+          crossAxisSpacing: TarteelTokens.spaceSm,
+          childAspectRatio: 1.45,
+        ),
+        itemCount: surahs.length,
+        itemBuilder: (context, index) {
+          final surah = surahs[index];
+          return _item(
+            context,
+            index,
+            Container(
+              decoration: BoxDecoration(
+                color: palette.surface,
+                borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
+              ),
+              child: Stack(
+                children: [
+                  PositionedDirectional(
+                    top: 2,
+                    start: 2,
+                    child: SurahFavoriteButton(surah: surah, size: 18),
+                  ),
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: TarteelTokens.spaceSm),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _arabicName(context, surah.arabicTitle, 18),
+                          const SizedBox(height: 6),
+                          _latinName(context, '${surah.id} · ${surah.title}',
+                              10),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  TarteelPalette _palette(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+          ? TarteelTokens.dark
+          : TarteelTokens.light;
+
+  /// الاسم العربي: سطر واحد يتقلّص عند الطول بدل أن يُقطع.
+  Widget _arabicName(BuildContext context, String text, double size) =>
+      SizedBox(
+        width: double.infinity,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            text,
+            maxLines: 1,
+            style: TextStyle(
+              fontFamily: TarteelTokens.headingFontFamily,
+              fontSize: size,
+              fontWeight: FontWeight.w600,
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
+          ),
+        ),
+      );
+
+  /// الاسم اللاتيني: ثانوي وأصغر من العربي دائمًا.
+  Widget _latinName(BuildContext context, String text, double size) => Text(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        textDirection: TextDirection.ltr,
+        textAlign: TextAlign.start,
+        style: TextStyle(
+          fontFamily: TarteelTokens.bodyFontFamily,
+          fontSize: size,
+          color: _palette(context).secondaryText,
+        ),
+      );
+}
+
+/// نجمة الإطار مع رقم السورة في وسطها.
+class SurahNumberBadge extends StatelessWidget {
+  const SurahNumberBadge({super.key, required this.number, this.size = 40});
+
+  final String number;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          ColorFiltered(
+            colorFilter: ColorFilter.mode(accent, BlendMode.srcIn),
+            child: Image.asset("assets/images/tarteel-frame.png"),
+          ),
+          Text(
+            number,
+            style: TextStyle(
+              fontFamily: TarteelTokens.headingFontFamily,
+              fontSize: size * 0.36,
+              color: accent,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// زر القلب المشترك بين الأشكال.
+class SurahFavoriteButton extends StatelessWidget {
+  const SurahFavoriteButton({super.key, required this.surah, this.size = 22});
+
+  final Surah surah;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final pageManager = getIt<PageManager>();
+    final accent = Theme.of(context).colorScheme.primary;
+    return ValueListenableBuilder(
+      valueListenable: pageManager.favoritesNotifier,
+      builder: (_, favorites, __) {
+        final isFavorite = favorites.any((f) => f.id == surah.id);
+        return IconButton(
+          visualDensity: VisualDensity.compact,
+          constraints: BoxConstraints.tightFor(width: size + 18, height: size + 18),
+          padding: EdgeInsets.zero,
+          onPressed: () async {
+            final next = favorites.toList();
+            if (isFavorite) {
+              next.removeWhere((f) => f.id == surah.id);
+            } else {
+              next.add(surah);
+            }
+            await pageManager.changeFavorites(next);
+          },
+          icon: Icon(
+            isFavorite ? Icons.favorite : Icons.favorite_border,
+            size: size,
+            color: isFavorite ? accent : accent.withValues(alpha: 0.65),
+          ),
+        );
+      },
+    );
+  }
+}

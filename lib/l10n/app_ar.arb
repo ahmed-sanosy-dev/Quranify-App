@@ -53,5 +53,14 @@
   "errorUnknown": "حصلت مشكلة غير متوقعة. جرب تاني.",
   "statusLoading": "جارٍ التحميل…",
   "statusPlaying": "شغّال",
-  "statusPaused": "متوقف"
+  "statusPaused": "متوقف",
+  "listShapeLabel": "شكل قائمة السور",
+  "playerShapeLabel": "شكل المشغّل",
+  "shapeCurrent": "الشكل الحالي",
+  "shapeCards": "بطاقات هادئة",
+  "shapeFlat": "قائمة مسطّرة",
+  "shapeGrid": "شبكة مصغّرة",
+  "shapeFullCover": "غلاف كامل",
+  "shapeFloating": "بطاقة عائمة",
+  "shapeMinimal": "بسيط مفتوح"
 }

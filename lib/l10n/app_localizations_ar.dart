@@ -154,4 +154,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get statusPaused => 'متوقف';
+
+  @override
+  String get listShapeLabel => 'شكل قائمة السور';
+
+  @override
+  String get playerShapeLabel => 'شكل المشغّل';
+
+  @override
+  String get shapeCurrent => 'الشكل الحالي';
+
+  @override
+  String get shapeCards => 'بطاقات هادئة';
+
+  @override
+  String get shapeFlat => 'قائمة مسطّرة';
+
+  @override
+  String get shapeGrid => 'شبكة مصغّرة';
+
+  @override
+  String get shapeFullCover => 'غلاف كامل';
+
+  @override
+  String get shapeFloating => 'بطاقة عائمة';
+
+  @override
+  String get shapeMinimal => 'بسيط مفتوح';
 }
