@@ -103,6 +103,22 @@ class SharedPrefs {
     return prefs.getBool("isFirstTime") ?? true;
   }
 
+  /// موضع الاستماع المحفوظ لكل سورة بالمللي ثانية (FR-18).
+  static Future<void> setSurahPosition(int surahId, int milliseconds) async {
+    final prefs = await getInstance();
+    prefs.setInt("position_$surahId", milliseconds);
+  }
+
+  static Future<int> getSurahPosition(int surahId) async {
+    final prefs = await getInstance();
+    return prefs.getInt("position_$surahId") ?? 0;
+  }
+
+  static Future<void> clearSurahPosition(int surahId) async {
+    final prefs = await getInstance();
+    prefs.remove("position_$surahId");
+  }
+
   /// موافقة المستخدم على تشغيل صوت الطبيعة (FR-15).
   static Future<void> setSoundConsent(bool consented) async {
     final prefs = await getInstance();

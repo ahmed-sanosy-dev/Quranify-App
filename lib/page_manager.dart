@@ -220,8 +220,12 @@ class PageManager {
     });
   }
 
+  /// آخر لحظة حُفظ فيها الموضع، لتقليل الكتابة على التخزين (FR-18).
+  DateTime _lastPositionSave = DateTime.fromMillisecondsSinceEpoch(0);
+
   void _listenToCurrentPosition() {
     AudioService.position.listen((Duration position) {
+      _saveCurrentPosition(position);
       final oldState = progressNotifier.value;
       progressNotifier.value = ProgressBarState(
         current: position,
@@ -258,6 +262,17 @@ class PageManager {
     });
   }
 
+  /// يحفظ موضع السورة الحالية كل خمس ثوانٍ على الأكثر (FR-18).
+  void _saveCurrentPosition(Duration position) {
+    final mediaItem = _audioHandler.mediaItem.value;
+    if (mediaItem == null || position.inMilliseconds < 3000) return;
+    final now = DateTime.now();
+    if (now.difference(_lastPositionSave).inSeconds < 5) return;
+    _lastPositionSave = now;
+    SharedPrefs.setSurahPosition(
+        int.parse(mediaItem.id), position.inMilliseconds);
+  }
+
   void _listenToChangesInSurah() {
     _audioHandler.mediaItem.listen((mediaItem) async {
       if (mediaItem != null &&
@@ -282,8 +297,25 @@ class PageManager {
       currentSongTitleNotifier.value = mediaItem?.title ?? '';
       currentSurahArabicTitleNotifier.value =
           mediaItem?.extras?["arabicTitle"] ?? '';
+      await _restoreSavedPosition(mediaItem);
       _updateSkipButtons();
     });
+  }
+
+  /// يستكمل من الموضع المحفوظ عند فتح السورة، ويبدأ من الأول لو كان الموضع
+  /// قريبًا من النهاية أو أقل من ثلاث ثوانٍ (FR-18).
+  Future<void> _restoreSavedPosition(MediaItem? mediaItem) async {
+    if (mediaItem == null) return;
+    final surahId = int.parse(mediaItem.id);
+    final saved = await SharedPrefs.getSurahPosition(surahId);
+    if (saved < 3000) return;
+
+    final total = progressNotifier.value.total;
+    if (total.inMilliseconds > 0 && saved > total.inMilliseconds - 5000) {
+      await SharedPrefs.clearSurahPosition(surahId);
+      return;
+    }
+    await _audioHandler.seek(Duration(milliseconds: saved));
   }
 
   void _updateSkipButtons() {
