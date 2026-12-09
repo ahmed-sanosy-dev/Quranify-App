@@ -25,21 +25,51 @@ ApiException _errorForStatus(int statusCode, String url) {
   return ApiException(ApiErrorKind.server, '$url -> $statusCode');
 }
 
-Future<http.Response> _get(Uri url) async {
-  try {
-    return await http.get(url).timeout(const Duration(seconds: 20));
-  } on TimeoutException {
-    return throw ApiException(ApiErrorKind.network, url.toString());
-  } on SocketException {
-    return throw ApiException(ApiErrorKind.network, url.toString());
-  } on http.ClientException {
-    return throw ApiException(ApiErrorKind.network, url.toString());
+/// عدد محاولات الشبكة: محاولة أولى ومحاولة إعادة واحدة محدودة (FR-20).
+const int kNetworkAttempts = 2;
+
+/// مهلة كل محاولة شبكة.
+const Duration kNetworkTimeout = Duration(seconds: 20);
+
+/// المهلة قبل المحاولة الثانية.
+const Duration kRetryDelay = Duration(milliseconds: 600);
+
+/// طلب GET بمهلة ومحاولة إعادة واحدة عند فشل الشبكة فقط.
+///
+/// 404 لا تُعاد لأنها لن تتغيّر، و5xx تُعاد مرة واحدة لأنها غالبًا عارضة.
+/// [client] يُمرَّر في الاختبارات فقط.
+Future<http.Response> _get(Uri url, {http.Client? client}) async {
+  final http.Client httpClient = client ?? http.Client();
+  ApiException? lastError;
+
+  for (int attempt = 1; attempt <= kNetworkAttempts; attempt++) {
+    try {
+      final http.Response response =
+          await httpClient.get(url).timeout(kNetworkTimeout);
+      if (response.statusCode >= 500 && attempt < kNetworkAttempts) {
+        lastError = _errorForStatus(response.statusCode, url.toString());
+        await Future<void>.delayed(kRetryDelay);
+        continue;
+      }
+      return response;
+    } on TimeoutException {
+      lastError = ApiException(ApiErrorKind.network, url.toString());
+    } on SocketException {
+      lastError = ApiException(ApiErrorKind.network, url.toString());
+    } on http.ClientException {
+      lastError = ApiException(ApiErrorKind.network, url.toString());
+    }
+    if (attempt < kNetworkAttempts) {
+      await Future<void>.delayed(kRetryDelay);
+    }
   }
+
+  throw lastError ?? ApiException(ApiErrorKind.network, url.toString());
 }
 
-Future<List<Surah>> getSurahs() async {
+Future<List<Surah>> getSurahs({http.Client? client}) async {
   final url = Uri.parse("$baseURL/chapters");
-  final response = await _get(url);
+  final response = await _get(url, client: client);
 
   if (response.statusCode == 200) {
     try {
@@ -54,7 +84,8 @@ Future<List<Surah>> getSurahs() async {
   }
 }
 
-Future<String> getRecitionUrl(int recitatorId, int surahNumber) async {
+Future<String> getRecitionUrl(int recitatorId, int surahNumber,
+    {http.Client? client}) async {
   // check if its Yasser Al-Dosar
   if (recitatorId == 92) {
     return "https://server11.mp3quran.net/yasser/${surahNumber.toString().padLeft(3, "0")}.mp3";
@@ -62,7 +93,7 @@ Future<String> getRecitionUrl(int recitatorId, int surahNumber) async {
     final url =
         Uri.parse("$baseURL/chapter_recitations/$recitatorId/$surahNumber");
 
-    final response = await _get(url);
+    final response = await _get(url, client: client);
 
     if (response.statusCode == 200) {
       try {
