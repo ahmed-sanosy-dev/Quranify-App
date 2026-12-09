@@ -7,6 +7,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+/// هل المطلوب في هذا التشغيل مهمة release؟ يُستخدم لمنع بناء release بدون مفتاح
+/// دون تعطيل بناء debug.
+val requestedReleaseBuild = gradle.startParameter.taskNames.any {
+    it.contains("Release", ignoreCase = true)
+}
+
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
 if (keystorePropertiesFile.exists()) {
@@ -49,13 +55,17 @@ android {
         getByName("release") {
             // لا يوجد fallback صامت لتوقيع debug: بناء release بدون مفتاح
             // يفشل بخطأ صريح بدل إنتاج APK موقَّع بمفتاح debug.
-            if (!keystorePropertiesFile.exists()) {
+            //
+            // الفحص مربوط بمهمة release المطلوبة فقط، لأن Gradle يهيّئ كل
+            // أنواع البناء في كل تشغيل، وفشل التهيئة كان يمنع بناء debug أيضًا.
+            if (keystorePropertiesFile.exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            } else if (requestedReleaseBuild) {
                 throw GradleException(
                     "مفتاح التوقيع مطلوب لبناء release: android/key.properties غير موجود. " +
                         "راجع docs/phase-5-signing.md."
                 )
             }
-            signingConfig = signingConfigs.getByName("release")
         }
     }
 
