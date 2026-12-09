@@ -143,36 +143,45 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
         ),
         body: ValueListenableBuilder(
             valueListenable: pageManager.playButtonNotifier,
-            builder: (_, value, __) => AnimatedBackground(
-                  behaviour: RandomParticleBehaviour(
-                    options: ParticleOptions(
-                        spawnMaxRadius: 50,
-                        spawnMinSpeed: value == ButtonState.paused ||
-                                value == ButtonState.loading
-                            ? 0
-                            : 25,
-                        particleCount: 60,
-                        spawnMaxSpeed: value == ButtonState.loading ||
-                                value == ButtonState.paused
-                            ? 0
-                            : 50,
-                        minOpacity: 0.1,
-                        maxOpacity: 1,
-                        opacityChangeRate: 0.25,
-                        spawnOpacity: 0,
-                        baseColor: Theme.of(context).colorScheme.primary),
-                  ),
-                  vsync: this,
-                  child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-                      child: Container(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .surface
-                            .withValues(alpha: 0.1),
-                        child: playerBody(),
-                      )),
-                )),
+            builder: (_, value, __) {
+              // الأشكال الجديدة تقرأ على خلفية أهدأ: تمويه أخف وحجاب أقوى حتى
+              // يبقى اسم السورة واضحًا، خصوصًا في الوضع النهاري.
+              final bool plainShape =
+                  context.watch<ViewShapeProvider>().playerShape !=
+                      PlayerShape.current;
+              return AnimatedBackground(
+                behaviour: RandomParticleBehaviour(
+                  options: ParticleOptions(
+                      spawnMaxRadius: 50,
+                      spawnMinSpeed: value == ButtonState.paused ||
+                              value == ButtonState.loading
+                          ? 0
+                          : 25,
+                      particleCount: plainShape ? 24 : 60,
+                      spawnMaxSpeed: value == ButtonState.loading ||
+                              value == ButtonState.paused
+                          ? 0
+                          : 50,
+                      minOpacity: plainShape ? 0.04 : 0.1,
+                      maxOpacity: plainShape ? 0.35 : 1,
+                      opacityChangeRate: 0.25,
+                      spawnOpacity: 0,
+                      baseColor: Theme.of(context).colorScheme.primary),
+                ),
+                vsync: this,
+                child: BackdropFilter(
+                    filter: ImageFilter.blur(
+                        sigmaX: plainShape ? 6 : 15,
+                        sigmaY: plainShape ? 6 : 15),
+                    child: Container(
+                      color: Theme.of(context)
+                          .colorScheme
+                          .surface
+                          .withValues(alpha: plainShape ? 0.62 : 0.1),
+                      child: playerBody(),
+                    )),
+              );
+            }),
       ),
     );
   }

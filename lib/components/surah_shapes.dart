@@ -85,9 +85,9 @@ class SurahShapesSliver extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _arabicName(context, surah.arabicTitle, 19),
+                        SurahArabicName(text: surah.arabicTitle, size: 19),
                         const SizedBox(height: 2),
-                        _latinName(context, surah.title, 12),
+                        SurahLatinName(text: surah.title, size: 12),
                       ],
                     ),
                   ),
@@ -139,12 +139,13 @@ class SurahShapesSliver extends StatelessWidget {
                     children: [
                       Flexible(
                         flex: 3,
-                        child: _arabicName(context, surah.arabicTitle, 18),
+                        child:
+                            SurahArabicName(text: surah.arabicTitle, size: 18),
                       ),
                       const SizedBox(width: TarteelTokens.spaceSm),
                       Flexible(
                         flex: 2,
-                        child: _latinName(context, surah.title, 11),
+                        child: SurahLatinName(text: surah.title, size: 11),
                       ),
                     ],
                   ),
@@ -195,10 +196,10 @@ class SurahShapesSliver extends StatelessWidget {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          _arabicName(context, surah.arabicTitle, 18),
+                          SurahArabicName(text: surah.arabicTitle, size: 18),
                           const SizedBox(height: 6),
-                          _latinName(context, '${surah.id} · ${surah.title}',
-                              10),
+                          SurahLatinName(
+                              text: '${surah.id} · ${surah.title}', size: 10),
                         ],
                       ),
                     ),
@@ -216,40 +217,64 @@ class SurahShapesSliver extends StatelessWidget {
       Theme.of(context).brightness == Brightness.dark
           ? TarteelTokens.dark
           : TarteelTokens.light;
+}
 
-  /// الاسم العربي: سطر واحد يتقلّص عند الطول بدل أن يُقطع.
-  Widget _arabicName(BuildContext context, String text, double size) =>
-      SizedBox(
-        width: double.infinity,
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerStart,
-          child: Text(
-            text,
-            maxLines: 1,
-            style: TextStyle(
-              fontFamily: TarteelTokens.headingFontFamily,
-              fontSize: size,
-              fontWeight: FontWeight.w600,
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
+/// الاسم العربي: سطر واحد يتقلّص عند الطول بدل أن يُقطع.
+///
+/// يُستخدم في كل أشكال القائمة وفي بطاقة السورة، وعليه اختبار الاسم الطويل.
+class SurahArabicName extends StatelessWidget {
+  const SurahArabicName({super.key, required this.text, this.size = 19});
+
+  final String text;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          text,
+          maxLines: 1,
+          style: TextStyle(
+            fontFamily: TarteelTokens.headingFontFamily,
+            fontSize: size,
+            fontWeight: FontWeight.w600,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
-      );
+      ),
+    );
+  }
+}
 
-  /// الاسم اللاتيني: ثانوي وأصغر من العربي دائمًا.
-  Widget _latinName(BuildContext context, String text, double size) => Text(
-        text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        textDirection: TextDirection.ltr,
-        textAlign: TextAlign.start,
-        style: TextStyle(
-          fontFamily: TarteelTokens.bodyFontFamily,
-          fontSize: size,
-          color: _palette(context).secondaryText,
-        ),
-      );
+/// الاسم اللاتيني: ثانوي وأصغر من العربي دائمًا.
+class SurahLatinName extends StatelessWidget {
+  const SurahLatinName({super.key, required this.text, this.size = 12});
+
+  final String text;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = Theme.of(context).brightness == Brightness.dark
+        ? TarteelTokens.dark
+        : TarteelTokens.light;
+    return Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textDirection: TextDirection.ltr,
+      textAlign: TextAlign.start,
+      style: TextStyle(
+        fontFamily: TarteelTokens.bodyFontFamily,
+        fontSize: size,
+        color: palette.secondaryText,
+      ),
+    );
+  }
 }
 
 /// نجمة الإطار مع رقم السورة في وسطها.

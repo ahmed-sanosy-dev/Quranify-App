@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
+import 'package:quran_fi/components/surah_shapes.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/services/service_locator.dart';
@@ -76,12 +77,7 @@ class _SurahTileState extends State<SurahTile> {
                       )
                     ]),
                   ),
-            title: Text(
-              widget.surah.arabicTitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: headingStyle.copyWith(fontSize: 19),
-            ),
+            title: SurahArabicName(text: widget.surah.arabicTitle, size: 19),
             subtitle: Text(
               widget.surah.title,
               maxLines: 1,
