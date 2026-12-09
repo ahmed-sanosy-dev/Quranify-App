@@ -57,7 +57,11 @@ class _SurahTileState extends State<SurahTile> {
             leading: widget.isChosen
                 ? const Icon(Icons.check)
                 : Stack(alignment: Alignment.center, children: [
-                    Image.asset("assets/images/frame.png"),
+                    ColorFiltered(
+                      colorFilter:
+                          ColorFilter.mode(colorScheme.primary, BlendMode.srcIn),
+                      child: Image.asset("assets/images/frame.png"),
+                    ),
                     Text(
                       widget.surah.id.toString(),
                       style: headingStyle.copyWith(

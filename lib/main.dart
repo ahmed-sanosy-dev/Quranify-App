@@ -151,6 +151,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return ValueListenableBuilder(
         valueListenable: pageManager.isChooseMode,
         builder: (_, isChooseMode, __) => PopScope(
@@ -182,16 +183,17 @@ class _MyHomePageState extends State<MyHomePage> {
                           });
                         },
                         gap: 8,
-                        tabs: const [
+                        tabs: [
                           GButton(
-                              icon: Icons.favorite_border, text: "Favorites"),
-                          GButton(icon: Icons.home, text: "Home"),
-                          GButton(icon: Icons.settings, text: "Settings"),
+                              icon: Icons.favorite_border,
+                              text: l10n.tabFavorites),
+                          GButton(icon: Icons.home, text: l10n.tabListen),
+                          GButton(icon: Icons.settings, text: l10n.tabSettings),
                         ]),
                   ),
                   appBar: pageIndex == 2
                       ? AppBar(
-                          title: const Text("S E T T I N G S"),
+                          title: Text(l10n.tabSettings),
                         )
                       : isChooseMode
                           ? chooseModeAppBar()

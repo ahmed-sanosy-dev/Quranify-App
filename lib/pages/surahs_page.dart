@@ -135,7 +135,7 @@ class _SurahsPageState extends State<SurahsPage> {
   Widget allSurahsGrid() => SliverGrid.builder(
         gridDelegate:
             const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3),
+                crossAxisCount: 3, childAspectRatio: 0.85),
 
         //crossAxisCount: 3,
         itemCount: widget.surahs.length,

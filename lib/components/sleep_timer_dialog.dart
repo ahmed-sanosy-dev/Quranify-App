@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:sleek_circular_slider/sleek_circular_slider.dart';
@@ -38,7 +38,8 @@ class _SleepTimerDialogState extends State<SleepTimerDialog> {
         children: [
           Text(
             "Sleep Timer",
-            style: GoogleFonts.trispace(fontSize: 24),
+            style: TextStyle(
+                fontFamily: TarteelTokens.headingFontFamily, fontSize: 24),
           ),
           const SizedBox(
             height: 30,
@@ -49,7 +50,9 @@ class _SleepTimerDialogState extends State<SleepTimerDialog> {
             appearance: CircularSliderAppearance(
                 customWidths: CustomSliderWidths(progressBarWidth: 20),
                 infoProperties: InfoProperties(
-                  mainLabelStyle: GoogleFonts.trispace(fontSize: 50),
+                  mainLabelStyle: TextStyle(
+                      fontFamily: TarteelTokens.headingFontFamily,
+                      fontSize: 50),
                   modifier: (percentage) => percentage.toInt().toString(),
                 ),
                 angleRange: 360,
