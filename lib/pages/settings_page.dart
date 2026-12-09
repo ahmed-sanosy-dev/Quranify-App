@@ -68,22 +68,23 @@ class _SettingsPageState extends State<SettingsPage> {
     showDialog(
         context: context,
         builder: (context) => Dialog(
-              child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: recitations.length,
-                  itemBuilder: (context, index) {
-                    final reciter = recitations[index];
+              child: RadioGroup<int>(
+                groupValue: defaultRecitator.id,
+                onChanged: (int? newId) => changeReciter(
+                  recitations.firstWhere((recitator) => recitator.id == newId),
+                ),
+                child: ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: recitations.length,
+                    itemBuilder: (context, index) {
+                      final reciter = recitations[index];
 
-                    return RadioListTile(
-                      title: Text(reciterNameAr(reciter.name)),
-                      groupValue: defaultRecitator.id,
-                      value: reciter.id,
-                      onChanged: (int? newId) =>
-                          changeReciter(recitations.firstWhere(
-                        (recitator) => recitator.id == newId,
-                      )),
-                    );
-                  }),
+                      return RadioListTile(
+                        title: Text(reciterNameAr(reciter.name)),
+                        value: reciter.id,
+                      );
+                    }),
+              ),
             ));
   }
 

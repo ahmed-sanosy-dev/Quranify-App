@@ -63,35 +63,37 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
         child: ValueListenableBuilder(
             valueListenable: pageManager.currentRecitator,
             builder: (_, currentRecitator, __) {
-              return Column(
-                children: List.generate(
-                  pageManager.recitators.length,
-                  (index) {
-                    final recitator = pageManager.recitators[index];
-                    return RadioListTile(
-                        title: Text(
-                          reciterNameAr(recitator.name),
-                        ),
-                        subtitle: recitator.style != null
-                            ? Text(recitator.style!,
-                                style: TextStyle(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .inversePrimary,
-                                    fontSize: 12))
-                            : null,
-                        value: recitator.id,
-                        groupValue: currentRecitator.id,
-                        onChanged: (id) async {
-                          if (id != null) {
-                            await pageManager.changeRecitator(id);
+              return RadioGroup<int>(
+                groupValue: currentRecitator.id,
+                onChanged: (id) async {
+                  if (id != null) {
+                    await pageManager.changeRecitator(id);
 
-                            pageManager.pause();
-                            pageManager.play();
-                            if (context.mounted) Navigator.pop(context);
-                          }
-                        });
-                  },
+                    pageManager.pause();
+                    pageManager.play();
+                    if (context.mounted) Navigator.pop(context);
+                  }
+                },
+                child: Column(
+                  children: List.generate(
+                    pageManager.recitators.length,
+                    (index) {
+                      final recitator = pageManager.recitators[index];
+                      return RadioListTile(
+                          title: Text(
+                            reciterNameAr(recitator.name),
+                          ),
+                          subtitle: recitator.style != null
+                              ? Text(recitator.style!,
+                                  style: TextStyle(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .inversePrimary,
+                                      fontSize: 12))
+                              : null,
+                          value: recitator.id);
+                    },
+                  ),
                 ),
               );
             }),
@@ -227,7 +229,7 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                 ),
               );
             },
-            onReorder: (oldIndex, newIndex) async {
+            onReorderItem: (oldIndex, newIndex) {
               pageManager.move(oldIndex, newIndex);
             },
           ),

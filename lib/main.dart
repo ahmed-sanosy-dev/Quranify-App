@@ -136,6 +136,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
   void _showInAppTour() {
     Future.delayed(const Duration(seconds: 1), () {
+      if (!mounted) return;
       tutorialCoachMark.show(context: context);
     });
   }
