@@ -47,11 +47,15 @@ android {
 
     buildTypes {
         getByName("release") {
-            signingConfig = if (keystorePropertiesFile.exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
+            // لا يوجد fallback صامت لتوقيع debug: بناء release بدون مفتاح
+            // يفشل بخطأ صريح بدل إنتاج APK موقَّع بمفتاح debug.
+            if (!keystorePropertiesFile.exists()) {
+                throw GradleException(
+                    "مفتاح التوقيع مطلوب لبناء release: android/key.properties غير موجود. " +
+                        "راجع docs/phase-5-signing.md."
+                )
             }
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 
