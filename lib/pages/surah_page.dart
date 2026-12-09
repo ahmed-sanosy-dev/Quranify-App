@@ -272,28 +272,6 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          // surah and recitator name
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ValueListenableBuilder(
-                                  valueListenable:
-                                      pageManager.currentSongTitleNotifier,
-                                  builder: (_, surah, __) {
-                                    return Text(
-                                      surah,
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 20),
-                                    );
-                                  }),
-                              ValueListenableBuilder(
-                                  valueListenable: pageManager.currentRecitator,
-                                  builder: (_, recitator, __) => Text(
-                                      reciterNameAr(recitator.name))),
-                            ],
-                          ),
-
                           // heart Icon
 
                           ValueListenableBuilder(
@@ -337,6 +315,29 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                                   });
                             },
                           ),
+
+                          // surah and recitator name
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              ValueListenableBuilder(
+                                  valueListenable: pageManager
+                                      .currentSurahArabicTitleNotifier,
+                                  builder: (_, surah, __) {
+                                    return Text(
+                                      surah,
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 20),
+                                    );
+                                  }),
+                              ValueListenableBuilder(
+                                  valueListenable: pageManager.currentRecitator,
+                                  builder: (_, recitator, __) => Text(
+                                      reciterNameAr(recitator.name))),
+                            ],
+                          ),
+
                         ],
                       ),
                     )

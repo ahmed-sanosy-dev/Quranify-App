@@ -18,6 +18,9 @@ class PageManager {
   final _audioHandler = getIt<AudioHandler>();
   // Listeners: Updates going to the UI
   final currentSongTitleNotifier = ValueNotifier<String>('');
+
+  /// اسم السورة بالعربي (name_arabic من api.quran.com) للعرض في الواجهة.
+  final currentSurahArabicTitleNotifier = ValueNotifier<String>('');
   final playlistNotifier = ValueNotifier<List<String>>([]);
   final progressNotifier = ProgressNotifier();
   final isFirstSongNotifier = ValueNotifier<bool>(true);
@@ -190,6 +193,7 @@ class PageManager {
       if (playlist.isEmpty) {
         playlistNotifier.value = [];
         currentSongTitleNotifier.value = '';
+        currentSurahArabicTitleNotifier.value = '';
       } else {
         final newList = playlist.map((item) => item.title).toList();
         playlistNotifier.value = newList;
@@ -276,6 +280,8 @@ class PageManager {
       }
 
       currentSongTitleNotifier.value = mediaItem?.title ?? '';
+      currentSurahArabicTitleNotifier.value =
+          mediaItem?.extras?["arabicTitle"] ?? '';
       _updateSkipButtons();
     });
   }

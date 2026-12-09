@@ -87,8 +87,8 @@ class _MyWidgetState extends State<LittleAudioPlayer> {
                           children: [
                             // Surah title
                             ValueListenableBuilder(
-                              valueListenable:
-                                  pageManager.currentSongTitleNotifier,
+                              valueListenable: pageManager
+                                  .currentSurahArabicTitleNotifier,
                               builder: (_, surah, __) => Text(
                                 surah,
                                 style: TextStyle(
