@@ -39,6 +39,9 @@ jobs:
         run: flutter test
         continue-on-error: true
 
+      - name: Accept Android SDK licenses
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null
+
       - name: flutter build apk --debug
         run: flutter build apk --debug
 
