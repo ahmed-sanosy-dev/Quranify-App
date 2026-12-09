@@ -118,6 +118,180 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الإعدادات'**
   String get tabSettings;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث باسم السورة أو القارئ'**
+  String get searchHint;
+
+  /// No description provided for @allSurahs.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل السور'**
+  String get allSurahs;
+
+  /// No description provided for @recentlyPlayed.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر ما شغّلت'**
+  String get recentlyPlayed;
+
+  /// No description provided for @noSurahsPlayed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تشغّل سورة بعد'**
+  String get noSurahsPlayed;
+
+  /// No description provided for @noFavoritesYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مفضلة بعد'**
+  String get noFavoritesYet;
+
+  /// No description provided for @noFavoritesHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف السور إلى المفضلة لتجدها هنا'**
+  String get noFavoritesHint;
+
+  /// No description provided for @addedToPlaylist.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيفت {count} سورة إلى قائمة التشغيل'**
+  String addedToPlaylist(int count);
+
+  /// No description provided for @surahAlreadyInPlaylist.
+  ///
+  /// In ar, this message translates to:
+  /// **'السورة موجودة في قائمة التشغيل'**
+  String get surahAlreadyInPlaylist;
+
+  /// No description provided for @deleteAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الكل'**
+  String get deleteAll;
+
+  /// No description provided for @sleepTimer.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤقّت النوم'**
+  String get sleepTimer;
+
+  /// No description provided for @cancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get cancel;
+
+  /// No description provided for @ok.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسنًا'**
+  String get ok;
+
+  /// No description provided for @darkMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوضع الليلي'**
+  String get darkMode;
+
+  /// No description provided for @defaultReciter.
+  ///
+  /// In ar, this message translates to:
+  /// **'القارئ الافتراضي'**
+  String get defaultReciter;
+
+  /// No description provided for @shareApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك التطبيق'**
+  String get shareApp;
+
+  /// No description provided for @reportBug.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبلغ عن مشكلة'**
+  String get reportBug;
+
+  /// No description provided for @thanksForSharing.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكرًا لمشاركتك التطبيق'**
+  String get thanksForSharing;
+
+  /// No description provided for @shareMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيق ترتيل: استماع هادئ للقرآن الكريم مع أصوات الطبيعة.'**
+  String get shareMessage;
+
+  /// No description provided for @aboutApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن التطبيق'**
+  String get aboutApp;
+
+  /// No description provided for @aboutIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترتيل تطبيق استماع للقرآن الكريم، مبني على مشروع Quranify مفتوح المصدر.'**
+  String get aboutIntro;
+
+  /// No description provided for @aboutLicenseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعار رخصة MIT'**
+  String get aboutLicenseTitle;
+
+  /// No description provided for @aboutLicenseBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'MIT License\n\nCopyright (c) 2025 Alperen Aksoy\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.'**
+  String get aboutLicenseBody;
+
+  /// No description provided for @aboutClose.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق'**
+  String get aboutClose;
+
+  /// No description provided for @tourListen.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط للاستماع إلى السورة'**
+  String get tourListen;
+
+  /// No description provided for @tourSwipe.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب لأعلى لمزيد من الخيارات'**
+  String get tourSwipe;
+
+  /// No description provided for @tourHold.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط مطولًا لاختيار أكثر من سورة'**
+  String get tourHold;
+
+  /// No description provided for @tourSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن سورة'**
+  String get tourSearch;
+
+  /// No description provided for @tourLayout.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر طريقة العرض'**
+  String get tourLayout;
+
+  /// No description provided for @feedbackSubject.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات ترتيل'**
+  String get feedbackSubject;
 }
 
 class _AppLocalizationsDelegate

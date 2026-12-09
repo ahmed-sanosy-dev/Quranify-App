@@ -98,6 +98,7 @@ class _MyHomePageState extends State<MyHomePage> {
   void _initAddSiteInAppTour() {
     tutorialCoachMark = TutorialCoachMark(
       targets: surahsTargetsPage(
+          context: context,
           surahIconKey: surahPageKey,
           changeViewKey: changeViewKey,
           searchIconKey: searchIconKey),
@@ -221,8 +222,9 @@ class _MyHomePageState extends State<MyHomePage> {
                     pageManager.choosedSurahs.value.length;
                 pageManager.addChosenSurahs();
                 pageManager.switchChooseMode();
-                showSnackBar(
-                    context, "Added $chosenSurahsCount Surahs to Playlist");
+                showSnackBar(context,
+                    AppLocalizations.of(context)
+                        .addedToPlaylist(chosenSurahsCount));
               },
               icon: const Icon(Icons.playlist_add)),
           IconButton(
@@ -239,8 +241,8 @@ class _MyHomePageState extends State<MyHomePage> {
             ? TextField(
                 controller: _searchController,
                 autofocus: true,
-                decoration: const InputDecoration(
-                  hintText: 'Search...',
+                decoration: InputDecoration(
+                  hintText: AppLocalizations.of(context).searchHint,
                   border: InputBorder.none,
                 ),
                 onChanged: (query) {
@@ -264,7 +266,7 @@ class _MyHomePageState extends State<MyHomePage> {
                 },
               )
             : (pageIndex == 0
-                ? const Text("F A V O R I T E S")
+                ? Text(AppLocalizations.of(context).tabFavorites)
                 : const Icon(Icons.home_outlined)),
         actions: [
           // S E A R C H    I C O N

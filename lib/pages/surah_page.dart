@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:quran_fi/components/neu_box.dart';
 import 'package:quran_fi/components/sleep_timer_dialog.dart';
 import 'package:quran_fi/components/sound_icon.dart';
+import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/notifiers/play_button_notifier.dart';
 import 'package:quran_fi/notifiers/repeat_mode_notifer.dart';
@@ -236,11 +237,11 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                   foregroundColor: Theme.of(context).colorScheme.onError),
-              child: const Row(
+              child: Row(
                 children: [
-                  Icon(Icons.delete),
+                  const Icon(Icons.delete),
                   SizedBox(width: 10),
-                  Text("Delete All"),
+                  Text(AppLocalizations.of(context).deleteAll),
                 ],
               ),
             ),

@@ -19,4 +19,96 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tabSettings => 'الإعدادات';
+
+  @override
+  String get searchHint => 'ابحث باسم السورة أو القارئ';
+
+  @override
+  String get allSurahs => 'كل السور';
+
+  @override
+  String get recentlyPlayed => 'آخر ما شغّلت';
+
+  @override
+  String get noSurahsPlayed => 'لم تشغّل سورة بعد';
+
+  @override
+  String get noFavoritesYet => 'لا مفضلة بعد';
+
+  @override
+  String get noFavoritesHint => 'أضف السور إلى المفضلة لتجدها هنا';
+
+  @override
+  String addedToPlaylist(int count) {
+    return 'أُضيفت $count سورة إلى قائمة التشغيل';
+  }
+
+  @override
+  String get surahAlreadyInPlaylist => 'السورة موجودة في قائمة التشغيل';
+
+  @override
+  String get deleteAll => 'حذف الكل';
+
+  @override
+  String get sleepTimer => 'مؤقّت النوم';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get ok => 'حسنًا';
+
+  @override
+  String get darkMode => 'الوضع الليلي';
+
+  @override
+  String get defaultReciter => 'القارئ الافتراضي';
+
+  @override
+  String get shareApp => 'شارك التطبيق';
+
+  @override
+  String get reportBug => 'أبلغ عن مشكلة';
+
+  @override
+  String get thanksForSharing => 'شكرًا لمشاركتك التطبيق';
+
+  @override
+  String get shareMessage =>
+      'تطبيق ترتيل: استماع هادئ للقرآن الكريم مع أصوات الطبيعة.';
+
+  @override
+  String get aboutApp => 'عن التطبيق';
+
+  @override
+  String get aboutIntro =>
+      'ترتيل تطبيق استماع للقرآن الكريم، مبني على مشروع Quranify مفتوح المصدر.';
+
+  @override
+  String get aboutLicenseTitle => 'إشعار رخصة MIT';
+
+  @override
+  String get aboutLicenseBody =>
+      'MIT License\n\nCopyright (c) 2025 Alperen Aksoy\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.';
+
+  @override
+  String get aboutClose => 'إغلاق';
+
+  @override
+  String get tourListen => 'اضغط للاستماع إلى السورة';
+
+  @override
+  String get tourSwipe => 'اسحب لأعلى لمزيد من الخيارات';
+
+  @override
+  String get tourHold => 'اضغط مطولًا لاختيار أكثر من سورة';
+
+  @override
+  String get tourSearch => 'ابحث عن سورة';
+
+  @override
+  String get tourLayout => 'غيّر طريقة العرض';
+
+  @override
+  String get feedbackSubject => 'ملاحظات ترتيل';
 }

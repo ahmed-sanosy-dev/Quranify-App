@@ -4,19 +4,20 @@ import 'package:feedback/feedback.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_email_sender/flutter_email_sender.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/services/service_locator.dart';
 
 void addSurahToPlaylist(BuildContext context, Surah surah) async {
   final pageManager = getIt<PageManager>();
-  String text = "Added";
+  final l10n = AppLocalizations.of(context);
 
   bool alreadyInPlaylist = await pageManager.add(surah);
 
-  if (alreadyInPlaylist) {
-    text = "Surah already in playlist";
-  }
+  final String text = alreadyInPlaylist
+      ? l10n.surahAlreadyInPlaylist
+      : l10n.addedToPlaylist(1);
 
   if (context.mounted) showSnackBar(context, text);
 }
@@ -32,7 +33,7 @@ void showSnackBar(BuildContext context, String text) {
   ScaffoldMessenger.of(context).showSnackBar(snackBar);
 }
 
-void submitFeedback(UserFeedback feedback) async {
+void submitFeedback(UserFeedback feedback, String subject) async {
   String path = "";
   String timestamp = DateTime.timestamp().toIso8601String();
   try {
@@ -49,7 +50,7 @@ void submitFeedback(UserFeedback feedback) async {
 
   final Email email = Email(
       body: feedback.text,
-      subject: "Quranify Feedback",
+      subject: subject,
       recipients: ["alaksoftware@gmail.com"],
       attachmentPaths: [path]);
 

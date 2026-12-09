@@ -1,12 +1,12 @@
 import 'package:feedback/feedback.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_donation_buttons/donationButtons/ko-fiButton.dart';
-import 'package:in_app_review/in_app_review.dart';
 import 'package:provider/provider.dart';
 import 'package:quran_fi/helper_functions.dart';
+import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/models/recitator.dart';
 import 'package:quran_fi/page_manager.dart';
+import 'package:quran_fi/pages/about_page.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
@@ -33,25 +33,12 @@ class _SettingsPageState extends State<SettingsPage> {
     _loadPrefs();
   }
 
-  void _goToPlayStore() async {
-    InAppReview inAppReview = InAppReview.instance;
-
-    if (await inAppReview.isAvailable()) inAppReview.openStoreListing();
-  }
-
-  void _shareHandler(context) async {
-    late final ShareResult result;
-    try {
-      result = await Share.shareXFiles(
-          [XFile("assets\\icons\\whiteOnPurple_512x512.png")],
-          text:
-              "Check out this cool App to listen to the holy Quran with calming nature sounds in the background\n: https://play.google.com/store/apps/details?id=com.alaksoftware.quranify&pcampaignid=web_share");
-    } catch (e) {
-      result = await Share.share(
-          "Check out this cool App to listen to the holy Quran with calming nature sounds in the background\n: https://play.google.com/store/apps/details?id=com.alaksoftware.quranify&pcampaignid=web_share");
-    }
-    if (result.status == ShareResultStatus.success) {
-      if (mounted) showSnackBar(context, "Thank your for sharing my App :)");
+  void _shareHandler(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final ShareResult result = await SharePlus.instance
+        .share(ShareParams(text: l10n.shareMessage));
+    if (result.status == ShareResultStatus.success && context.mounted) {
+      showSnackBar(context, l10n.thanksForSharing);
     }
   }
 
@@ -100,13 +87,14 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final themeProvider = Provider.of<ThemeProvider>(context);
 
     return Column(
       children: [
         // dark and light mode
         settingsTile(context,
-            title: "Dark Mode",
+            title: l10n.darkMode,
             child:
 
                 // switch
@@ -120,43 +108,36 @@ class _SettingsPageState extends State<SettingsPage> {
         InkWell(
             onTap: openRecitatorsSetting,
             child: settingsTile(context,
-                title: "Default Recitator",
+                title: l10n.defaultReciter,
                 child: Text(recitations
                     .firstWhere((reciter) =>
                         reciter.id == (defaultRecitatorId)) // Mishari
                     .name))),
 
-        // Feedback button
-        InkWell(
-          onTap: _goToPlayStore,
-          child: settingsTile(context,
-              title: "Rate App in store",
-              child: const Icon(Icons.star_rate_outlined)),
-        ),
-
         // Share App Button
         InkWell(
             onTap: () => _shareHandler(context),
             child: settingsTile(context,
-                title: "Share App with others",
-                child: const Icon(Icons.share))),
+                title: l10n.shareApp, child: const Icon(Icons.share))),
 
         InkWell(
           onTap: () => BetterFeedback.of(context).show(
-            submitFeedback,
+            (feedback) => submitFeedback(feedback, l10n.feedbackSubject),
           ),
           child: settingsTile(context,
-              title: "Report Bug",
+              title: l10n.reportBug,
               child: const Icon(Icons.bug_report_outlined)),
         ),
 
-        // Kofi Donation Button
-        KofiButton(
-            kofiName: "alaksoftware",
-            kofiColor: KofiColor.Red,
-            onDonation: () {
-              // TODO
-            }),
+        // About: licence notice and credits
+        InkWell(
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const AboutPage()),
+          ),
+          child: settingsTile(context,
+              title: l10n.aboutApp,
+              child: const Icon(Icons.info_outline)),
+        ),
       ],
     );
   }

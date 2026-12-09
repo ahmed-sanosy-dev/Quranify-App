@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
+import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
 List<TargetFocus> surahsTargetsPage(
-    {required GlobalKey surahIconKey,
+    {required BuildContext context,
+    required GlobalKey surahIconKey,
     required GlobalKey searchIconKey,
     required GlobalKey changeViewKey}) {
+  final l10n = AppLocalizations.of(context);
   List<TargetFocus> targets = [];
 
   TargetFocus target({required GlobalKey keyTarget, required Widget child}) =>
@@ -24,30 +27,30 @@ List<TargetFocus> surahsTargetsPage(
 
   targets.add(target(
     keyTarget: surahIconKey,
-    child: const Column(
+    child: Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Text("Tap to listen to Surah",
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-        Text("Swipe up for more action",
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-        Text("Hold to choose more surahs at once",
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))
+        Text(l10n.tourListen,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+        Text(l10n.tourSwipe,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+        Text(l10n.tourHold,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))
       ],
     ),
   ));
 
   targets.add(target(
       keyTarget: searchIconKey,
-      child: const Text(
-        "Search for Surah",
-        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+      child: Text(
+        l10n.tourSearch,
+        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
       )));
 
   targets.add(target(
       keyTarget: changeViewKey,
-      child: const Text("Tap to change layout",
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold))));
+      child: Text(l10n.tourLayout,
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold))));
 
   // targets.add(target(keyTarget: viewChangeKey, ))
 

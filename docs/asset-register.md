@@ -38,8 +38,43 @@
 
 ## الصور والرسوم المتحركة
 
-تُستكمل صفوفها في المرحلة 2 من برومت التنفيذ (FR-16)، بعد قرار الإزالة أو الاستبدال لكل أصل. الأصول الحالية تحت assets/images وassets/animations وassets/icons لم يُتخذ فيها قرار بعد في هذا السجل.
+قرار المرحلة 2 (9 ديسمبر 2026): لا يبقى في التطبيق أي أصل يحمل هوية Quranify القديمة أو صور تسويقية أو رسوم متحركة غير مستخدمة. الباقي الآن ملفان فقط، وكلاهما بلا مصدر موثَّق، ومسجَّل كبند مفتوح.
+
+### أصول باقية
+
+| الملف | الحجم (بايت) | مكان الاستخدام | المصدر | الترخيص | القرار | تاريخ التحقق |
+| --- | --- | --- | --- | --- | --- | --- |
+| `assets/images/frame.png` | 62,335 | `lib/components/surah_tile.dart:63` — إطار زخرفي حول رقم السورة | من المستودع الأصلي Quranify-App، بلا مصدر أو ترخيص مذكور في المستودع ولا في README | غير موثَّق | يبقى مؤقتًا لأنه مستخدم في الواجهة، ومسجَّل كبند مفتوح: يُستبدل برسم أصلي أو يُحذف بعد قرار أحمد | 9 ديسمبر 2026 |
+| `assets/images/quran.jpg` | 1,556,115 | `lib/components/modal_sheet_player.dart:77` و`lib/pages/surah_page.dart:268` — خلفية مشغّل الصوت | من المستودع الأصلي Quranify-App، بلا مصدر أو ترخيص مذكور | غير موثَّق | يبقى مؤقتًا لأنه مستخدم في الواجهة، ومسجَّل كبند مفتوح: يُستبدل بصورة أصلية أو يُحذف بعد قرار أحمد | 9 ديسمبر 2026 |
+
+### أصول محذوفة في المرحلة 2
+
+| الملف | الحجم (بايت) | المسار قبل الحذف |
+| --- | --- | --- |
+| `rain_animation.gif` | 7,589,848 | assets/animations/rain_animation.gif |
+| `Quranify Banner.png` | 128,781 | assets/images/Quranify Banner.png |
+| `mosque.jpg` | 1,543,587 | assets/images/mosque.jpg |
+| `1.png` | 1,411,101 | assets/images/play_store_screenshots/1.png |
+| `2.png` | 1,320,723 | assets/images/play_store_screenshots/2.png |
+| `3.png` | 1,421,678 | assets/images/play_store_screenshots/3.png |
+| `4.png` | 840,730 | assets/images/play_store_screenshots/4.png |
+| `5.png` | 771,868 | assets/images/play_store_screenshots/5.png |
+| `1.png` | 1,337,795 | assets/images/play_store_screenshots/Quranify Play Store/1.png |
+| `4.png` | 840,730 | assets/images/play_store_screenshots/Quranify Play Store/4.png |
+| `5.png` | 771,868 | assets/images/play_store_screenshots/Quranify Play Store/5.png |
+
+حُذف كذلك مجلد `assets/icons/` بالكامل: 13 ملفًا بمجموع 906,694 بايت، كلها أيقونات الهوية القديمة (whiteOnPurple / greenOnWhite / purpleOnWhite / heart) ولا شيء منها مُشار إليه في `lib/` بعد استبدال الأيقونة والشاشة الافتتاحية. أُزيل معه سطر `assets/icons/` من `pubspec.yaml`، وحُذفت حزمتان لم تعودا مستخدمتين: `flutter_launcher_icons` و`flutter_donation_buttons`. ملف `lib/pages/sound_page.dart` (0 بايت) حُذف أيضًا لأنه ملف فارغ بلا مُشار إليه.
+
+حجم `assets/` بعد المرحلة 2: 21 ميجابايت (منها 17 ميجابايت أصوات، 996 كيلوبايت خطوط، 1.6 ميجابايت صور، 428 كيلوبايت شاشة البداية).
 
 ## أيقونة التطبيق وشاشة البداية
 
-لم تُلمس في المرحلة 1 بطلب صريح من أحمد (9 ديسمبر 2026): هو يجهّز خيارات، والملفات النهائية تُسلَّم بعد اختياره. الأيقونة الحالية `whiteOnPurple_512x512.png`، ولون شاشة البداية في pubspec.yaml هو `#ffffff`.
+حُدِّث هذا القسم في المرحلة 2. في المرحلة 1 لم تُلمس الأيقونة بطلب صريح من أحمد (9 ديسمبر 2026) لأنه كان يجهّز خيارات. ثم سلَّم حزمة «مَدّ» الجاهزة (`tarteel-madd-code-ready-f9776a39.zip`، 57 ملفًا: README وASSETS.md ومصادر SVG/PDF)، وطلب تركيبها دون انتظار موافقة، مع إصلاح الوضع النهاري في نفس الدورة.
+
+| الأصل | المصدر | القرار | تاريخ التحقق |
+| --- | --- | --- | --- |
+| أيقونة أندرويد (`android/app/src/main/res/mipmap-*/`, `mipmap-anydpi-v26/`, `values/colors.xml`) | حزمة «مَدّ» المسلَّمة من أحمد، من داخل المستودع بعد فكّ الضغط | مركَّبة: الأيقونة العادية والتكيفية وطبقة أحادية اللون، ولون الخلفية في `colors.xml` | 9 ديسمبر 2026 |
+| أيقونة iOS (`ios/Runner/Assets.xcassets/AppIcon.appiconset/`) | نفس الحزمة | مركَّبة بكل المقاسات المطلوبة | 9 ديسمبر 2026 |
+| شاشة البداية (`assets/splash/splash-light-*`, `splash-dark-*`, `splash_icon_1152.png`) | نفس الحزمة، مولَّدة بأمر `dart run flutter_native_splash:create` | مركَّبة للوضعين: نهاري `#F1EADC` وليلي كما في الحزمة، ولون أندرويد/iOS في `pubspec.yaml` | 9 ديسمبر 2026 |
+
+حُذفت آثار الأيقونة القديمة من `assets/icons/` (انظر القسم السابق)، وأصبحت أيقونة الإشعارات `drawable/ic_launcher_monochrome` بدل ملفات الهوية القديمة.

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
+import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:sleek_circular_slider/sleek_circular_slider.dart';
@@ -25,19 +26,20 @@ class _SleepTimerDialogState extends State<SleepTimerDialog> {
     return AlertDialog(
       actions: [
         TextButton(
-            onPressed: Navigator.of(context).pop, child: const Text("Cancel")),
+            onPressed: Navigator.of(context).pop,
+            child: Text(AppLocalizations.of(context).cancel)),
         TextButton(
             onPressed: () {
               _setSleepTimer();
               Navigator.of(context).pop();
             },
-            child: const Text("Ok"))
+            child: Text(AppLocalizations.of(context).ok))
       ],
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            "Sleep Timer",
+            AppLocalizations.of(context).sleepTimer,
             style: TextStyle(
                 fontFamily: TarteelTokens.headingFontFamily, fontSize: 24),
           ),

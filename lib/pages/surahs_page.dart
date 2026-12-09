@@ -4,6 +4,7 @@ import 'package:quran_fi/components/recently_played_card.dart';
 import 'package:quran_fi/components/surah_icon.dart';
 import 'package:quran_fi/components/surah_tile.dart';
 import 'package:quran_fi/helper_functions.dart';
+import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/surah_page.dart';
@@ -72,7 +73,7 @@ class _SurahsPageState extends State<SurahsPage> {
 
               SliverToBoxAdapter(
                 child: Text(
-                  " All Surahs",
+                  AppLocalizations.of(context).allSurahs,
                   style: TextStyle(
                     fontFamily: TarteelTokens.headingFontFamily,
                     fontSize: 25,
@@ -93,11 +94,11 @@ class _SurahsPageState extends State<SurahsPage> {
           )
         else
           widget.surahs.isEmpty
-              ? const Center(
+              ? Center(
                   child: Text(
-                  "No favorites yet\n\nMark Surahs as favorite to find them here",
+                  "${AppLocalizations.of(context).noFavoritesYet}\n\n${AppLocalizations.of(context).noFavoritesHint}",
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 20),
+                  style: const TextStyle(fontSize: 20),
                 ))
               : CustomScrollView(slivers: [
                   widget.isListView ? allSurahsList() : allSurahsGrid(),
@@ -210,7 +211,7 @@ class _SurahsPageState extends State<SurahsPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              " Recently Played",
+              AppLocalizations.of(context).recentlyPlayed,
               style: TextStyle(
                 fontFamily: TarteelTokens.headingFontFamily,
                 fontSize: 25,
@@ -227,7 +228,7 @@ class _SurahsPageState extends State<SurahsPage> {
   Widget recentlyPlayedList() => ValueListenableBuilder(
       valueListenable: pageManager.recentlyPlayedNotifier,
       builder: (_, recentlyPlayed, __) => recentlyPlayed.isEmpty
-          ? const Center(child: Text("No Surahs played"))
+          ? Center(child: Text(AppLocalizations.of(context).noSurahsPlayed))
           : ListView.builder(
               //shrinkWrap: true,
               scrollDirection: Axis.horizontal,

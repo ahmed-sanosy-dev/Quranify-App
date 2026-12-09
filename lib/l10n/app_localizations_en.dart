@@ -19,4 +19,96 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tabSettings => 'Settings';
+
+  @override
+  String get searchHint => 'Search surah or reciter';
+
+  @override
+  String get allSurahs => 'All Surahs';
+
+  @override
+  String get recentlyPlayed => 'Recently Played';
+
+  @override
+  String get noSurahsPlayed => 'No Surahs played yet';
+
+  @override
+  String get noFavoritesYet => 'No favorites yet';
+
+  @override
+  String get noFavoritesHint => 'Mark Surahs as favorite to find them here';
+
+  @override
+  String addedToPlaylist(int count) {
+    return 'Added $count Surahs to Playlist';
+  }
+
+  @override
+  String get surahAlreadyInPlaylist => 'Surah already in playlist';
+
+  @override
+  String get deleteAll => 'Delete All';
+
+  @override
+  String get sleepTimer => 'Sleep Timer';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get ok => 'Ok';
+
+  @override
+  String get darkMode => 'Dark Mode';
+
+  @override
+  String get defaultReciter => 'Default Reciter';
+
+  @override
+  String get shareApp => 'Share App with others';
+
+  @override
+  String get reportBug => 'Report Bug';
+
+  @override
+  String get thanksForSharing => 'Thank you for sharing the app';
+
+  @override
+  String get shareMessage =>
+      'Tarteel: calm Quran listening with nature sounds.';
+
+  @override
+  String get aboutApp => 'About';
+
+  @override
+  String get aboutIntro =>
+      'Tarteel is a Quran listening app built on the open source Quranify project.';
+
+  @override
+  String get aboutLicenseTitle => 'MIT License notice';
+
+  @override
+  String get aboutLicenseBody =>
+      'MIT License\n\nCopyright (c) 2025 Alperen Aksoy\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.';
+
+  @override
+  String get aboutClose => 'Close';
+
+  @override
+  String get tourListen => 'Tap to listen to Surah';
+
+  @override
+  String get tourSwipe => 'Swipe up for more actions';
+
+  @override
+  String get tourHold => 'Hold to choose more surahs at once';
+
+  @override
+  String get tourSearch => 'Search for Surah';
+
+  @override
+  String get tourLayout => 'Tap to change layout';
+
+  @override
+  String get feedbackSubject => 'Tarteel feedback';
 }
