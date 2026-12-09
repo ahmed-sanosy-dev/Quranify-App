@@ -46,8 +46,8 @@
 
 | الملف | الحجم (بايت) | مكان الاستخدام | المصدر | الترخيص | القرار | تاريخ التحقق |
 | --- | --- | --- | --- | --- | --- | --- |
-| `assets/images/tarteel-frame.png` | 6,732 | `lib/components/surah_tile.dart:63` — إطار زخرفي حول رقم السورة | تصميم داخلي: نجمة ثمانية مرسومة بأمر Python على شبكة 192×192 مع تصغير LANCZOS، والسكربت `gen.py` محفوظ في `/downloads/work/gen` | عمل أصلي لنا، لا طرف ثالث | بديل عن `frame.png` القديم. اللون يأتي من `TarteelTokens` عبر `ColorFilter` في الكود، فالملف أحادي اللون | 9 ديسمبر 2026 |
-| `assets/images/tarteel-cover.jpg` | 74,783 | `lib/components/modal_sheet_player.dart:77` و`lib/pages/surah_page.dart:268` — غلاف المشغّل | تصميم داخلي: نجمة ثمانية متراكزة وتدرّج من `#0A1219` إلى `#123037`، 1024×1024، بلا أي نص أو رسم قرآني | عمل أصلي لنا، لا طرف ثالث | بديل عن `quran.jpg` القديم | 9 ديسمبر 2026 |
+| `assets/images/tarteel-frame.png` | 6,732 | `lib/components/surah_shapes.dart` و`lib/components/surah_tile.dart` — إطار زخرفي حول رقم السورة في كل أشكال قائمة السور | تصميم داخلي: نجمة ثمانية مرسومة بأمر Python على شبكة 192×192 مع تصغير LANCZOS، والسكربت `gen.py` محفوظ في `/downloads/work/gen` | عمل أصلي لنا، لا طرف ثالث | بديل عن `frame.png` القديم. اللون يأتي من `TarteelTokens` عبر `ColorFilter` في الكود، فالملف أحادي اللون | 9 ديسمبر 2026 |
+| `assets/images/tarteel-cover.jpg` | 74,783 | `lib/pages/surah_page.dart` و`lib/components/player_shapes.dart` و`lib/components/modal_sheet_player.dart` — غلاف المشغّل في كل أشكاله | تصميم داخلي: نجمة ثمانية متراكزة وتدرّج من `#0A1219` إلى `#123037`، 1024×1024، بلا أي نص أو رسم قرآني | عمل أصلي لنا، لا طرف ثالث | بديل عن `quran.jpg` القديم | 9 ديسمبر 2026 |
 
 `quran.jpg` و`frame.png` حُذفا من المستودع في 9 ديسمبر 2026 بناءً على قرار أحمد، ولم يبقَ في التطبيق أي أصل مجهول المصدر.
 
