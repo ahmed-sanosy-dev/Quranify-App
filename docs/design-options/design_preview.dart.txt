@@ -1,0 +1,491 @@
+import 'package:flutter/material.dart';
+import 'package:quran_fi/themes/tarteel_tokens.dart';
+
+/// معاينة بصرية لثلاثة اختيارات لشاشة السور وبطاقة المشغّل.
+///
+/// ملف تطوير فقط: يُفتح عبر `?s=list|player&o=1..3&t=light|dark` لالتقاط
+/// لقطات المقارنة. لا يُستخدم في التطبيق ولا يلمس الشاشتين الحقيقيتين.
+class DesignPreviewApp extends StatelessWidget {
+  const DesignPreviewApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final params = Uri.base.queryParameters;
+    final screen = params['s'] ?? 'list';
+    final option = int.tryParse(params['o'] ?? '1') ?? 1;
+    final dark = (params['t'] ?? 'dark') == 'dark';
+    final palette = dark ? TarteelTokens.dark : TarteelTokens.light;
+
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        brightness: dark ? Brightness.dark : Brightness.light,
+        scaffoldBackgroundColor: palette.background,
+        fontFamily: TarteelTokens.bodyFontFamily,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: palette.accent,
+          brightness: dark ? Brightness.dark : Brightness.light,
+        ).copyWith(
+          surface: palette.background,
+          primary: palette.accent,
+          onSurface: palette.text,
+          secondary: palette.surface,
+        ),
+      ),
+      home: Directionality(
+        textDirection: TextDirection.rtl,
+        child: screen == 'player'
+            ? _PlayerOption(option: option, palette: palette)
+            : _ListOption(option: option, palette: palette),
+      ),
+    );
+  }
+}
+
+const _surahs = <List<String>>[
+  ['الفاتحة', 'Al-Fatihah', '1'],
+  ['البقرة', 'Al-Baqarah', '2'],
+  ['آل عمران', 'Ali-Imran', '3'],
+  ['النساء', 'An-Nisa', '4'],
+  ['المائدة', "Al-Ma'idah", '5'],
+  ['الأنعام', "Al-An'am", '6'],
+  ['الأعراف', "Al-A'raf", '7'],
+];
+
+Widget _frameBadge(String number, Color color, double size) => SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          ColorFiltered(
+            colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+            child: Image.asset("assets/images/tarteel-frame.png"),
+          ),
+          Text(
+            number,
+            style: TextStyle(
+              fontFamily: TarteelTokens.headingFontFamily,
+              fontSize: size * 0.36,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+
+// ---------------------------------------------------------------------------
+// شاشة السور — ثلاث اختيارات
+// ---------------------------------------------------------------------------
+class _ListOption extends StatelessWidget {
+  const _ListOption({required this.option, required this.palette});
+
+  final int option;
+  final TarteelPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  TarteelTokens.spaceLg,
+                  TarteelTokens.spaceMd,
+                  TarteelTokens.spaceLg,
+                  TarteelTokens.spaceSm),
+              child: Row(
+                children: [
+                  Text('السور',
+                      style: TextStyle(
+                        fontFamily: TarteelTokens.headingFontFamily,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w600,
+                        color: palette.text,
+                      )),
+                  const Spacer(),
+                  Icon(Icons.search, color: palette.secondaryText, size: 22),
+                  const SizedBox(width: 18),
+                  Icon(Icons.grid_view_rounded,
+                      color: palette.secondaryText, size: 20),
+                ],
+              ),
+            ),
+            Expanded(child: _body()),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _body() {
+    switch (option) {
+      case 2:
+        return _flatList();
+      case 3:
+        return _grid();
+      default:
+        return _cards();
+    }
+  }
+
+  // 1) بطاقات هادئة
+  Widget _cards() => ListView.separated(
+        padding: const EdgeInsets.symmetric(
+            horizontal: TarteelTokens.spaceLg, vertical: TarteelTokens.spaceXs),
+        itemCount: _surahs.length,
+        separatorBuilder: (_, __) =>
+            const SizedBox(height: TarteelTokens.spaceXs),
+        itemBuilder: (_, i) => Container(
+          height: 76,
+          padding: const EdgeInsets.symmetric(horizontal: TarteelTokens.spaceMd),
+          decoration: BoxDecoration(
+            color: palette.surface,
+            borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
+          ),
+          child: Row(
+            children: [
+              _frameBadge(_surahs[i][2], palette.accent, 40),
+              const SizedBox(width: TarteelTokens.spaceMd),
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_surahs[i][0],
+                      style: TextStyle(
+                        fontFamily: TarteelTokens.headingFontFamily,
+                        fontSize: 19,
+                        fontWeight: FontWeight.w600,
+                        color: palette.text,
+                      )),
+                  Text(_surahs[i][1],
+                      style: TextStyle(
+                          fontSize: 12, color: palette.secondaryText)),
+                ],
+              ),
+              const Spacer(),
+              Icon(Icons.play_arrow_rounded,
+                  color: palette.accent, size: 26),
+            ],
+          ),
+        ),
+      );
+
+  // 2) قائمة مسطّرة
+  Widget _flatList() => ListView.builder(
+        padding: const EdgeInsets.symmetric(horizontal: TarteelTokens.spaceLg),
+        itemCount: _surahs.length,
+        itemBuilder: (_, i) => Container(
+          height: 64,
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                  color: palette.secondaryText.withValues(alpha: 0.18)),
+            ),
+          ),
+          child: Row(
+            children: [
+              Text(_surahs[i][2],
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.headingFontFamily,
+                    fontSize: 16,
+                    color: palette.accent,
+                  )),
+              const SizedBox(width: TarteelTokens.spaceMd),
+              Text(_surahs[i][0],
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.headingFontFamily,
+                    fontSize: 18,
+                    color: palette.text,
+                  )),
+              const Spacer(),
+              Text(_surahs[i][1],
+                  style:
+                      TextStyle(fontSize: 11, color: palette.secondaryText)),
+            ],
+          ),
+        ),
+      );
+
+  // 3) شبكة مصغّرة
+  Widget _grid() => GridView.builder(
+        padding: const EdgeInsets.all(TarteelTokens.spaceLg),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          mainAxisSpacing: TarteelTokens.spaceSm,
+          crossAxisSpacing: TarteelTokens.spaceSm,
+          childAspectRatio: 1.55,
+        ),
+        itemCount: _surahs.length,
+        itemBuilder: (_, i) => Container(
+          decoration: BoxDecoration(
+            color: palette.surface,
+            borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(_surahs[i][0],
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.headingFontFamily,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: palette.text,
+                  )),
+              const SizedBox(height: 6),
+              Text('${_surahs[i][2]} · ${_surahs[i][1]}',
+                  style:
+                      TextStyle(fontSize: 10, color: palette.secondaryText)),
+            ],
+          ),
+        ),
+      );
+}
+
+// ---------------------------------------------------------------------------
+// بطاقة المشغّل — ثلاث اختيارات
+// ---------------------------------------------------------------------------
+class _PlayerOption extends StatelessWidget {
+  const _PlayerOption({required this.option, required this.palette});
+
+  final int option;
+  final TarteelPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    switch (option) {
+      case 2:
+        return _floatingCard();
+      case 3:
+        return _openMinimal();
+      default:
+        return _fullCover();
+    }
+  }
+
+  Widget _title({double size = 26}) => Column(
+        children: [
+          Text('الفاتحة',
+              style: TextStyle(
+                fontFamily: TarteelTokens.headingFontFamily,
+                fontSize: size,
+                fontWeight: FontWeight.w600,
+                color: palette.text,
+              )),
+          const SizedBox(height: 4),
+          Text('مشاري راشد العفاسي',
+              style: TextStyle(fontSize: 13, color: palette.secondaryText)),
+        ],
+      );
+
+  Widget _progress({bool withTimes = true}) => Column(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: 0.28,
+              minHeight: 4,
+              backgroundColor: palette.secondaryText.withValues(alpha: 0.25),
+              valueColor: AlwaysStoppedAnimation(palette.accent),
+            ),
+          ),
+          if (withTimes)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('٠:٤٥',
+                      style:
+                          TextStyle(fontSize: 11, color: palette.secondaryText)),
+                  Text('١:٣٢',
+                      style:
+                          TextStyle(fontSize: 11, color: palette.secondaryText)),
+                ],
+              ),
+            ),
+        ],
+      );
+
+  Widget _roundButton(IconData icon, {double size = 44, bool filled = false}) =>
+      Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: filled ? palette.accent : Colors.transparent,
+          border: filled
+              ? null
+              : Border.all(color: palette.secondaryText.withValues(alpha: 0.35)),
+        ),
+        child: Icon(icon,
+            size: size * 0.48,
+            color: filled ? palette.background : palette.text),
+      );
+
+  // 1) غلاف كامل
+  Widget _fullCover() => Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset('assets/images/tarteel-cover.jpg', fit: BoxFit.cover),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  palette.background.withValues(alpha: 0.05),
+                  palette.background.withValues(alpha: 0.85),
+                  palette.background,
+                ],
+                stops: const [0.0, 0.55, 0.8],
+              ),
+            ),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  TarteelTokens.spaceLg, 0, TarteelTokens.spaceLg, 40),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _title(),
+                  const SizedBox(height: TarteelTokens.spaceLg),
+                  _progress(),
+                  const SizedBox(height: TarteelTokens.spaceMd),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _roundButton(Icons.repeat_rounded, size: 36),
+                      _roundButton(Icons.skip_previous_rounded, size: 44),
+                      _roundButton(Icons.pause_rounded, size: 68, filled: true),
+                      _roundButton(Icons.skip_next_rounded, size: 44),
+                      _roundButton(Icons.shuffle_rounded, size: 36),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+
+  // 2) بطاقة عائمة
+  Widget _floatingCard() => Container(
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: const Alignment(0, -0.4),
+            radius: 1.1,
+            colors: [palette.surface, palette.background],
+          ),
+        ),
+        child: SafeArea(
+          child: Center(
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 26),
+              padding: const EdgeInsets.all(TarteelTokens.spaceLg),
+              decoration: BoxDecoration(
+                color: palette.surface,
+                borderRadius: BorderRadius.circular(TarteelTokens.radiusLg),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black
+                        .withValues(alpha: TarteelTokens.shadowOpacity + 0.04),
+                    blurRadius: TarteelTokens.shadowBlur * 2,
+                    offset: TarteelTokens.shadowOffset,
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ClipRRect(
+                    borderRadius:
+                        BorderRadius.circular(TarteelTokens.radiusMd),
+                    child: Image.asset('assets/images/tarteel-cover.jpg',
+                        height: 200, width: 200, fit: BoxFit.cover),
+                  ),
+                  const SizedBox(height: TarteelTokens.spaceLg),
+                  _title(size: 22),
+                  const SizedBox(height: TarteelTokens.spaceMd),
+                  _progress(),
+                  const SizedBox(height: TarteelTokens.spaceMd),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _roundButton(Icons.skip_previous_rounded, size: 40),
+                      _roundButton(Icons.pause_rounded, size: 58, filled: true),
+                      _roundButton(Icons.skip_next_rounded, size: 40),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+  // 3) بسيط مفتوح
+  Widget _openMinimal() => Scaffold(
+        backgroundColor: palette.background,
+        body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: TarteelTokens.spaceLg),
+          child: Column(
+            children: [
+              const SizedBox(height: TarteelTokens.spaceXl),
+              _frameBadge('١', palette.accent, 22),
+              const Spacer(),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(TarteelTokens.radiusLg),
+                child: Image.asset('assets/images/tarteel-cover.jpg',
+                    height: 240, width: 240, fit: BoxFit.cover),
+              ),
+              const SizedBox(height: TarteelTokens.spaceXl),
+              _title(size: 28),
+              const Spacer(),
+              _progress(),
+              const SizedBox(height: TarteelTokens.spaceLg),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.skip_previous_rounded,
+                      size: 34, color: palette.secondaryText),
+                  const SizedBox(width: TarteelTokens.spaceXl),
+                  Container(
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(
+                        shape: BoxShape.circle, color: palette.accent),
+                    child: Icon(Icons.pause_rounded,
+                        size: 34, color: palette.background),
+                  ),
+                  const SizedBox(width: TarteelTokens.spaceXl),
+                  Icon(Icons.skip_next_rounded,
+                      size: 34, color: palette.secondaryText),
+                ],
+              ),
+              const SizedBox(height: TarteelTokens.spaceXl),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.timer_outlined,
+                      size: 20, color: palette.secondaryText),
+                  const SizedBox(width: 22),
+                  Icon(Icons.cloudy_snowing,
+                      size: 20, color: palette.secondaryText),
+                  const SizedBox(width: 22),
+                  Icon(Icons.favorite_border,
+                      size: 20, color: palette.secondaryText),
+                ],
+              ),
+              const SizedBox(height: TarteelTokens.spaceLg),
+            ],
+          ),
+        ),
+      ),
+      );
+}
