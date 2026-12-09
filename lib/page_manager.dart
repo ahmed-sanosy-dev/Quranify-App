@@ -7,6 +7,7 @@ import 'package:quran_fi/models/recitator.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/notifiers/repeat_mode_notifer.dart';
 import 'package:quran_fi/services/api.dart';
+import 'package:quran_fi/services/tilawa_source.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
 import 'notifiers/play_button_notifier.dart';
 import 'notifiers/progress_notifier.dart';
@@ -162,7 +163,8 @@ class PageManager {
     final newMediaItems = playlist.map((item) async {
       final String url;
       try {
-        url = await getRecitionUrl(recitator.id, int.parse(item.id));
+        url = await getIt<TilawaSource>()
+            .urlFor(reciterId: recitator.id, surahNumber: int.parse(item.id));
       } on ApiException catch (e) {
         playbackErrorNotifier.value = e.kind;
         rethrow;

@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/services/playlist_repository.dart';
+import 'package:quran_fi/services/tilawa_source.dart';
 import 'audio_handler.dart';
 
 GetIt getIt = GetIt.instance;
@@ -10,6 +11,8 @@ Future<void> setupServiceLocator() async {
   getIt.registerSingleton<AudioHandler>(await initAudioService());
   // services
   getIt.registerLazySingleton<PlaylistRepository>(() => DemoPlaylist());
+  getIt.registerLazySingleton<TilawaSource>(
+      () => const QuranComTilawaSource());
 
   // page state
   getIt.registerLazySingleton<PageManager>(() => PageManager());

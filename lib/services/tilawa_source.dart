@@ -1,0 +1,26 @@
+import 'package:quran_fi/services/api.dart';
+
+/// FR-39: طبقة مصدر التلاوة، منفصلة عن واجهة المشغّل.
+///
+/// أي مصدر جديد (محلي أو API آخر) يُنفّذ هذه الواجهة ويُسجّل في
+/// service_locator، ولا تُلمس واجهة المشغّل.
+abstract class TilawaSource {
+  Future<String> urlFor({required int reciterId, required int surahNumber});
+}
+
+/// المصدر الحالي: api.quran.com، مع استثناء واحد لياسر الدوسري الذي يُقرأ
+/// من mp3quran.net لأن api.quran.com ما زال يعيد رابطًا غير صالح له.
+class QuranComTilawaSource implements TilawaSource {
+  const QuranComTilawaSource();
+
+  static const int _yasserAlDosariId = 92;
+
+  @override
+  Future<String> urlFor({required int reciterId, required int surahNumber}) {
+    if (reciterId == _yasserAlDosariId) {
+      final padded = surahNumber.toString().padLeft(3, "0");
+      return Future.value("https://server11.mp3quran.net/yasser/$padded.mp3");
+    }
+    return getRecitionUrl(reciterId, surahNumber);
+  }
+}
