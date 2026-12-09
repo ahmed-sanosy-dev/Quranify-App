@@ -46,5 +46,9 @@
   "natureVolume": "Nature sound level",
   "soundOff": "No nature sound",
   "soundRain": "Rain",
-  "soundBeach": "Waves"
+  "soundBeach": "Waves",
+  "errorNetwork": "No internet connection. Check your network and try again.",
+  "errorNotFound": "This recitation is not available right now. Try another reciter.",
+  "errorServer": "The server is not available right now. Try again shortly.",
+  "errorUnknown": "Something went wrong. Please try again."
 }

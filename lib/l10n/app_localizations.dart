@@ -334,6 +334,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مواج'**
   String get soundBeach;
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرب تاني.'**
+  String get errorNetwork;
+
+  /// No description provided for @errorNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'التلاوة دي مش متاحة دلوقتي. جرب قارئ تاني.'**
+  String get errorNotFound;
+
+  /// No description provided for @errorServer.
+  ///
+  /// In ar, this message translates to:
+  /// **'السيرفر مش متاح دلوقتي. جرب بعد شوية.'**
+  String get errorServer;
+
+  /// No description provided for @errorUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصلت مشكلة غير متوقعة. جرب تاني.'**
+  String get errorUnknown;
 }
 
 class _AppLocalizationsDelegate

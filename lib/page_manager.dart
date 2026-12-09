@@ -39,6 +39,9 @@ class PageManager {
   final isChooseMode = ValueNotifier<bool>(false);
   final choosedSurahs = ValueNotifier<List<Surah>>([]);
   final sleepTimer = ValueNotifier<int>(0);
+
+  /// FR-20/FR-38: آخر خطأ شبكة، والواجهة تعرضه كرسالة عربية.
+  final playbackErrorNotifier = ValueNotifier<ApiErrorKind?>(null);
   Timer? _timer;
 
   List<MediaItem> get playlist => _audioHandler.queue.value;
@@ -157,7 +160,13 @@ class PageManager {
     final recitator = currentRecitator.value;
 
     final newMediaItems = playlist.map((item) async {
-      final url = await getRecitionUrl(recitator.id, int.parse(item.id));
+      final String url;
+      try {
+        url = await getRecitionUrl(recitator.id, int.parse(item.id));
+      } on ApiException catch (e) {
+        playbackErrorNotifier.value = e.kind;
+        rethrow;
+      }
 
       return MediaItem(
           id: item.id,

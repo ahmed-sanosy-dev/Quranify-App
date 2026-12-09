@@ -133,4 +133,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get soundBeach => 'مواج';
+
+  @override
+  String get errorNetwork => 'مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرب تاني.';
+
+  @override
+  String get errorNotFound => 'التلاوة دي مش متاحة دلوقتي. جرب قارئ تاني.';
+
+  @override
+  String get errorServer => 'السيرفر مش متاح دلوقتي. جرب بعد شوية.';
+
+  @override
+  String get errorUnknown => 'حصلت مشكلة غير متوقعة. جرب تاني.';
 }

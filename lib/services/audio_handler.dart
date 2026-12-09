@@ -258,7 +258,10 @@ class MyAudioHandler extends BaseAudioHandler {
         _sleepTimer = Timer(
           Duration(minutes: extras["minutes"]),
           () {
+            // FR-23: المؤقت يوقف التلاوة وصوت الطبيعة معًا.
             pause();
+            _soundPlayer.pause();
+            isSoundOn = false;
           },
         );
       }

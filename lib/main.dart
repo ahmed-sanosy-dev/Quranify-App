@@ -12,6 +12,8 @@ import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/settings_page.dart';
 import 'package:quran_fi/pages/surahs_page.dart';
 import 'package:quran_fi/services/in_app_tour_target.dart';
+import 'package:quran_fi/services/api.dart';
+import 'package:quran_fi/services/surah_search.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
@@ -40,10 +42,36 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
+  final GlobalKey<ScaffoldMessengerState> _messengerKey = GlobalKey();
+
   @override
   void initState() {
     super.initState();
     getIt<PageManager>().init();
+    getIt<PageManager>().playbackErrorNotifier.addListener(_showPlaybackError);
+  }
+
+  @override
+  void dispose() {
+    getIt<PageManager>().playbackErrorNotifier.removeListener(_showPlaybackError);
+    super.dispose();
+  }
+
+  /// FR-20: رسالة خطأ عربية بدل استثناء خام.
+  void _showPlaybackError() {
+    final kind = getIt<PageManager>().playbackErrorNotifier.value;
+    final messengerContext = _messengerKey.currentContext;
+    if (kind == null || messengerContext == null) return;
+    final l10n = AppLocalizations.of(messengerContext);
+    final message = switch (kind) {
+      ApiErrorKind.network => l10n.errorNetwork,
+      ApiErrorKind.notFound => l10n.errorNotFound,
+      ApiErrorKind.server => l10n.errorServer,
+      ApiErrorKind.parse => l10n.errorUnknown,
+    };
+    _messengerKey.currentState
+        ?.showSnackBar(SnackBar(content: Text(message)));
+    getIt<PageManager>().playbackErrorNotifier.value = null;
   }
 
   // This widget is the root of your application.
@@ -52,6 +80,7 @@ class _MyAppState extends State<MyApp> {
     Provider.of<ThemeProvider>(context).init();
 
     return MaterialApp(
+      scaffoldMessengerKey: _messengerKey,
       debugShowCheckedModeBanner: false,
       locale: const Locale('ar'),
       supportedLocales: AppLocalizations.supportedLocales,
@@ -239,9 +268,7 @@ class _MyHomePageState extends State<MyHomePage> {
                     final listToSearchIn = pageIndex == 0 ? favorites : surahs;
                     if (query != "") {
                       filteredSurahs = listToSearchIn
-                          .where((element) => element.title
-                              .toLowerCase()
-                              .contains(query.toLowerCase()))
+                          .where((element) => surahMatchesQuery(element, query))
                           .toList();
                     } else {
                       filteredSurahs = pageIndex == 0 ? favorites : surahs;

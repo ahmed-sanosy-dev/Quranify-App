@@ -133,4 +133,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get soundBeach => 'Waves';
+
+  @override
+  String get errorNetwork =>
+      'No internet connection. Check your network and try again.';
+
+  @override
+  String get errorNotFound =>
+      'This recitation is not available right now. Try another reciter.';
+
+  @override
+  String get errorServer =>
+      'The server is not available right now. Try again shortly.';
+
+  @override
+  String get errorUnknown => 'Something went wrong. Please try again.';
 }
