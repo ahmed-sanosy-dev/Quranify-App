@@ -340,7 +340,12 @@ class PageManager {
   }
 
   // Events: Calls coming from the UI
+  bool _initialized = false;
+
   void init() async {
+    // FR-40: التهيئة تتم مرة واحدة حتى لو الشاشة اتبنت أكثر من مرة.
+    if (_initialized) return;
+    _initialized = true;
     _initDefaultRecitator();
     _initFavorites();
     _initRecentlyPlayed();

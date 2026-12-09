@@ -145,4 +145,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorUnknown => 'حصلت مشكلة غير متوقعة. جرب تاني.';
+
+  @override
+  String get statusLoading => 'جارٍ التحميل…';
+
+  @override
+  String get statusPlaying => 'شغّال';
+
+  @override
+  String get statusPaused => 'متوقف';
 }

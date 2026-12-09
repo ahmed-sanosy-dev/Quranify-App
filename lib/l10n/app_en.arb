@@ -50,5 +50,8 @@
   "errorNetwork": "No internet connection. Check your network and try again.",
   "errorNotFound": "This recitation is not available right now. Try another reciter.",
   "errorServer": "The server is not available right now. Try again shortly.",
-  "errorUnknown": "Something went wrong. Please try again."
+  "errorUnknown": "Something went wrong. Please try again.",
+  "statusLoading": "Loading…",
+  "statusPlaying": "Playing",
+  "statusPaused": "Paused"
 }

@@ -358,6 +358,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حصلت مشكلة غير متوقعة. جرب تاني.'**
   String get errorUnknown;
+
+  /// No description provided for @statusLoading.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التحميل…'**
+  String get statusLoading;
+
+  /// No description provided for @statusPlaying.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّال'**
+  String get statusPlaying;
+
+  /// No description provided for @statusPaused.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوقف'**
+  String get statusPaused;
 }
 
 class _AppLocalizationsDelegate

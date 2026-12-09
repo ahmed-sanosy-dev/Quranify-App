@@ -13,6 +13,7 @@ import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/notifiers/play_button_notifier.dart';
 import 'package:quran_fi/notifiers/repeat_mode_notifer.dart';
 import 'package:quran_fi/page_manager.dart';
+import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 import '../services/service_locator.dart';
 
@@ -409,20 +410,29 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                   ValueListenableBuilder(
                       valueListenable: pageManager.playButtonNotifier,
                       builder: (_, value, __) {
-                        switch (value) {
-                          case ButtonState.loading:
-                            return const Center(
-                                child: CircularProgressIndicator());
-                          case ButtonState.paused:
-                            return IconButton(
-                              icon: const Icon(Icons.play_arrow),
-                              onPressed: pageManager.play,
-                            );
-                          case ButtonState.playing:
-                            return IconButton(
-                                onPressed: pageManager.pause,
-                                icon: const Icon(Icons.pause));
-                        }
+                        // FR-19: حالة التشغيل مكتوبة بالعربي فوق زر التشغيل.
+                        final l10n = AppLocalizations.of(context);
+                        final label = switch (value) {
+                          ButtonState.loading => l10n.statusLoading,
+                          ButtonState.playing => l10n.statusPlaying,
+                          ButtonState.paused => l10n.statusPaused,
+                        };
+                        return Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              label,
+                              style: TextStyle(
+                                fontFamily: TarteelTokens.bodyFontFamily,
+                                fontSize: 13,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .inversePrimary,
+                              ),
+                            ),
+                            playPauseButton(value),
+                          ],
+                        );
                       }),
 
                   // skip forward
@@ -469,4 +479,23 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
           ),
         ),
       );
+
+  /// زر التشغيل/الإيقاف حسب حالة المشغّل (FR-19).
+  Widget playPauseButton(ButtonState value) {
+    switch (value) {
+      case ButtonState.loading:
+        return const Center(child: CircularProgressIndicator());
+      case ButtonState.paused:
+        return IconButton(
+          icon: const Icon(Icons.play_arrow),
+          onPressed: pageManager.play,
+        );
+      case ButtonState.playing:
+        return IconButton(
+          onPressed: pageManager.pause,
+          icon: const Icon(Icons.pause),
+        );
+    }
+  }
+
 }

@@ -148,4 +148,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorUnknown => 'Something went wrong. Please try again.';
+
+  @override
+  String get statusLoading => 'Loading…';
+
+  @override
+  String get statusPlaying => 'Playing';
+
+  @override
+  String get statusPaused => 'Paused';
 }
