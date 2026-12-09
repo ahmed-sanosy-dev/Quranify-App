@@ -26,7 +26,6 @@
   "darkMode": "الوضع الليلي",
   "defaultReciter": "القارئ الافتراضي",
   "shareApp": "شارك التطبيق",
-  "reportBug": "أبلغ عن مشكلة",
   "thanksForSharing": "شكرًا لمشاركتك التطبيق",
   "shareMessage": "تطبيق ترتيل: استماع هادئ للقرآن الكريم مع أصوات الطبيعة.",
   "aboutApp": "عن التطبيق",
@@ -39,5 +38,13 @@
   "tourHold": "اضغط مطولًا لاختيار أكثر من سورة",
   "tourSearch": "ابحث عن سورة",
   "tourLayout": "غيّر طريقة العرض",
-  "feedbackSubject": "ملاحظات ترتيل"
+  "natureSoundConsentTitle": "صوت الطبيعة",
+  "natureSoundConsentBody": "صوت الطبيعة بيشتغل مع التلاوة في نفس الوقت، وتقدر توقفه أو تظبط مستواه من أيقونة الصوت في المشغّل.",
+  "natureSoundConsentAllow": "موافق",
+  "natureSoundConsentDeny": "مش دلوقتي",
+  "recitationVolume": "مستوى التلاوة",
+  "natureVolume": "مستوى صوت الطبيعة",
+  "soundOff": "بدون صوت طبيعة",
+  "soundRain": "مطر",
+  "soundBeach": "مواج"
 }

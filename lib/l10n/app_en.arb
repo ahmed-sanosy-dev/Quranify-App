@@ -26,7 +26,6 @@
   "darkMode": "Dark Mode",
   "defaultReciter": "Default Reciter",
   "shareApp": "Share App with others",
-  "reportBug": "Report Bug",
   "thanksForSharing": "Thank you for sharing the app",
   "shareMessage": "Tarteel: calm Quran listening with nature sounds.",
   "aboutApp": "About",
@@ -39,5 +38,13 @@
   "tourHold": "Hold to choose more surahs at once",
   "tourSearch": "Search for Surah",
   "tourLayout": "Tap to change layout",
-  "feedbackSubject": "Tarteel feedback"
+  "natureSoundConsentTitle": "Nature sound",
+  "natureSoundConsentBody": "The nature sound plays together with the recitation. You can stop it or change its level from the player sound icon.",
+  "natureSoundConsentAllow": "Allow",
+  "natureSoundConsentDeny": "Not now",
+  "recitationVolume": "Recitation level",
+  "natureVolume": "Nature sound level",
+  "soundOff": "No nature sound",
+  "soundRain": "Rain",
+  "soundBeach": "Waves"
 }

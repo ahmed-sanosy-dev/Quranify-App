@@ -103,16 +103,14 @@ class SharedPrefs {
     return prefs.getBool("isFirstTime") ?? true;
   }
 
-  // variable to count the times the user opened the app
-  // important for asking for feedback
-  static Future<void> setAppOpenedCount(int count) async {
+  /// موافقة المستخدم على تشغيل صوت الطبيعة (FR-15).
+  static Future<void> setSoundConsent(bool consented) async {
     final prefs = await getInstance();
-    prefs.setInt("appOpenedCount", count);
+    prefs.setBool("soundConsent", consented);
   }
 
-  /// Returns saved default recitators id
-  static Future<int> getAppOpenedCount() async {
+  static Future<bool> getSoundConsent() async {
     final prefs = await getInstance();
-    return prefs.getInt("appOpenedCount") ?? 0;
+    return prefs.getBool("soundConsent") ?? false;
   }
 }

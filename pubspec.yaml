@@ -54,12 +54,9 @@ dependencies:
   animated_background: ^2.0.0
   tutorial_coach_mark: ^1.2.11
   google_nav_bar: ^5.0.6
-  in_app_review: ^2.0.9
   share_plus: ^11.0.0
   sleek_circular_slider: ^2.0.1
-  feedback: ^3.1.0
   shake: ^3.0.0
-  flutter_email_sender: ^10.0.1
   # flutter_media_downloader: ^1.0.6
   flutter_native_splash: ^2.4.1
 

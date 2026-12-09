@@ -68,9 +68,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shareApp => 'شارك التطبيق';
 
   @override
-  String get reportBug => 'أبلغ عن مشكلة';
-
-  @override
   String get thanksForSharing => 'شكرًا لمشاركتك التطبيق';
 
   @override
@@ -110,5 +107,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tourLayout => 'غيّر طريقة العرض';
 
   @override
-  String get feedbackSubject => 'ملاحظات ترتيل';
+  String get natureSoundConsentTitle => 'صوت الطبيعة';
+
+  @override
+  String get natureSoundConsentBody =>
+      'صوت الطبيعة بيشتغل مع التلاوة في نفس الوقت، وتقدر توقفه أو تظبط مستواه من أيقونة الصوت في المشغّل.';
+
+  @override
+  String get natureSoundConsentAllow => 'موافق';
+
+  @override
+  String get natureSoundConsentDeny => 'مش دلوقتي';
+
+  @override
+  String get recitationVolume => 'مستوى التلاوة';
+
+  @override
+  String get natureVolume => 'مستوى صوت الطبيعة';
+
+  @override
+  String get soundOff => 'بدون صوت طبيعة';
+
+  @override
+  String get soundRain => 'مطر';
+
+  @override
+  String get soundBeach => 'مواج';
 }

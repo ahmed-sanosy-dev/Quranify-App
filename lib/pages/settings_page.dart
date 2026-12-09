@@ -1,9 +1,9 @@
-import 'package:feedback/feedback.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:quran_fi/helper_functions.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
+import 'package:quran_fi/l10n/reciter_names_ar.dart';
 import 'package:quran_fi/models/recitator.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/about_page.dart';
@@ -73,7 +73,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     final reciter = recitations[index];
 
                     return RadioListTile(
-                      title: Text(reciter.name),
+                      title: Text(reciterNameAr(reciter.name)),
                       groupValue: defaultRecitator.id,
                       value: reciter.id,
                       onChanged: (int? newId) =>
@@ -109,25 +109,16 @@ class _SettingsPageState extends State<SettingsPage> {
             onTap: openRecitatorsSetting,
             child: settingsTile(context,
                 title: l10n.defaultReciter,
-                child: Text(recitations
+                child: Text(reciterNameAr(recitations
                     .firstWhere((reciter) =>
                         reciter.id == (defaultRecitatorId)) // Mishari
-                    .name))),
+                    .name)))),
 
         // Share App Button
         InkWell(
             onTap: () => _shareHandler(context),
             child: settingsTile(context,
                 title: l10n.shareApp, child: const Icon(Icons.share))),
-
-        InkWell(
-          onTap: () => BetterFeedback.of(context).show(
-            (feedback) => submitFeedback(feedback, l10n.feedbackSubject),
-          ),
-          child: settingsTile(context,
-              title: l10n.reportBug,
-              child: const Icon(Icons.bug_report_outlined)),
-        ),
 
         // About: licence notice and credits
         InkWell(

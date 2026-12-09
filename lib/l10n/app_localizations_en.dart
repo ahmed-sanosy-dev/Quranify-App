@@ -68,9 +68,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareApp => 'Share App with others';
 
   @override
-  String get reportBug => 'Report Bug';
-
-  @override
   String get thanksForSharing => 'Thank you for sharing the app';
 
   @override
@@ -110,5 +107,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tourLayout => 'Tap to change layout';
 
   @override
-  String get feedbackSubject => 'Tarteel feedback';
+  String get natureSoundConsentTitle => 'Nature sound';
+
+  @override
+  String get natureSoundConsentBody =>
+      'The nature sound plays together with the recitation. You can stop it or change its level from the player sound icon.';
+
+  @override
+  String get natureSoundConsentAllow => 'Allow';
+
+  @override
+  String get natureSoundConsentDeny => 'Not now';
+
+  @override
+  String get recitationVolume => 'Recitation level';
+
+  @override
+  String get natureVolume => 'Nature sound level';
+
+  @override
+  String get soundOff => 'No nature sound';
+
+  @override
+  String get soundRain => 'Rain';
+
+  @override
+  String get soundBeach => 'Waves';
 }

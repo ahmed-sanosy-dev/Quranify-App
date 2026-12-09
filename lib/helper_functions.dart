@@ -1,13 +1,9 @@
-import 'dart:io';
-
-import 'package:feedback/feedback.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_email_sender/flutter_email_sender.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/services/service_locator.dart';
+import 'package:quran_fi/services/shared_prefs.dart';
 
 void addSurahToPlaylist(BuildContext context, Surah surah) async {
   final pageManager = getIt<PageManager>();
@@ -33,26 +29,30 @@ void showSnackBar(BuildContext context, String text) {
   ScaffoldMessenger.of(context).showSnackBar(snackBar);
 }
 
-void submitFeedback(UserFeedback feedback, String subject) async {
-  String path = "";
-  String timestamp = DateTime.timestamp().toIso8601String();
-  try {
-    Directory root = await getTemporaryDirectory();
-    String directoryPath = "${root.path}/quran_fi";
-    // Create the directory if it doesn't exist
-    await Directory(directoryPath).create(recursive: true);
-    String filePath = "$directoryPath/$timestamp.jpg";
-    final file = await File(filePath).writeAsBytes(feedback.screenshot);
-    path = file.path;
-  } catch (e) {
-    debugPrint(e.toString());
-  }
+/// FR-15: موافقة صريحة قبل أول تشغيل لصوت طبيعة، والقرار يُحفظ.
+Future<bool> confirmNatureSound(BuildContext context) async {
+  if (await SharedPrefs.getSoundConsent()) return true;
+  if (!context.mounted) return false;
 
-  final Email email = Email(
-      body: feedback.text,
-      subject: subject,
-      recipients: ["alaksoftware@gmail.com"],
-      attachmentPaths: [path]);
+  final l10n = AppLocalizations.of(context);
+  final bool? agreed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(l10n.natureSoundConsentTitle),
+      content: Text(l10n.natureSoundConsentBody),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: Text(l10n.natureSoundConsentDeny),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: Text(l10n.natureSoundConsentAllow),
+        ),
+      ],
+    ),
+  );
 
-  await FlutterEmailSender.send(email);
+  if (agreed == true) await SharedPrefs.setSoundConsent(true);
+  return agreed == true;
 }

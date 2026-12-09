@@ -60,7 +60,7 @@ class _SurahTileState extends State<SurahTile> {
                     ColorFiltered(
                       colorFilter:
                           ColorFilter.mode(colorScheme.primary, BlendMode.srcIn),
-                      child: Image.asset("assets/images/frame.png"),
+                      child: Image.asset("assets/images/tarteel-frame.png"),
                     ),
                     Text(
                       widget.surah.id.toString(),

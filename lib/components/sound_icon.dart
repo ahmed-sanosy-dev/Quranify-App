@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:quran_fi/components/neu_box.dart';
 import 'package:quran_fi/consts/sounds.dart';
+import 'package:quran_fi/helper_functions.dart';
+import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/services/service_locator.dart';
 
@@ -32,6 +34,24 @@ class _SoundIconState extends State<SoundIcon>
   void dispose() {
     _overlayEntry?.remove();
     super.dispose();
+  }
+
+  void _closeOverlay() {
+    _overlayEntry?.remove();
+    _overlayEntry = null;
+    if (mounted) {
+      setState(() => _isExpanded = false);
+    }
+  }
+
+  /// اسم الصوت بالعربي من الترجمة، والفهرس صفر يعني الإيقاف.
+  String _soundLabel(BuildContext context, int index) {
+    final l10n = AppLocalizations.of(context);
+    return switch (sounds.keys.elementAt(index)) {
+      'rain' => l10n.soundRain,
+      'beach' => l10n.soundBeach,
+      _ => l10n.soundOff,
+    };
   }
 
   OverlayEntry _createOverlayEntry(BuildContext context) {
@@ -84,9 +104,13 @@ class _SoundIconState extends State<SoundIcon>
                             builder: (_, quranVolume, __) => Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(quranVolume != 0
-                                        ? Icons.record_voice_over_outlined
-                                        : Icons.voice_over_off_outlined),
+                                    Tooltip(
+                                      message: AppLocalizations.of(context)
+                                          .recitationVolume,
+                                      child: Icon(quranVolume != 0
+                                          ? Icons.record_voice_over_outlined
+                                          : Icons.voice_over_off_outlined),
+                                    ),
                                     Slider(
                                       activeColor: Theme.of(context)
                                           .colorScheme
@@ -103,9 +127,13 @@ class _SoundIconState extends State<SoundIcon>
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(soundIndex != 0
-                                ? Icons.music_note_outlined
-                                : Icons.music_off_outlined),
+                            Tooltip(
+                              message: AppLocalizations.of(context)
+                                  .natureVolume,
+                              child: Icon(soundIndex != 0
+                                  ? Icons.music_note_outlined
+                                  : Icons.music_off_outlined),
+                            ),
                             ValueListenableBuilder(
                                 valueListenable: pageManager.soundVolume,
                                 builder: (_, soundVolume, __) => Slider(
@@ -129,20 +157,25 @@ class _SoundIconState extends State<SoundIcon>
                           children: List.generate(
                             sounds.length,
                             (index) => GestureDetector(
-                                onTap: () {
-                                  //setState(() {
-                                  //  _isExpanded = false;
-                                  //});
+                                onTap: () async {
+                                  // إغلاق نافذة الأصوات قبل أي حوار حتى لا يغطيه
+                                  _closeOverlay();
+                                  if (index != 0 &&
+                                      !await confirmNatureSound(context)) {
+                                    return;
+                                  }
                                   pageManager.setSoundIndex(index);
-                                  //_overlayEntry?.remove();
-                                  //_overlayEntry = null;
                                 },
-                                child: Icon(
-                                  sounds.values.elementAt(index),
-                                  color: index == soundIndex
-                                      ? Theme.of(context).colorScheme.onPrimary
-                                      : null,
-                                )),
+                                child: Tooltip(
+                                    message: _soundLabel(context, index),
+                                    child: Icon(
+                                      sounds.values.elementAt(index),
+                                      color: index == soundIndex
+                                          ? Theme.of(context)
+                                              .colorScheme
+                                              .onPrimary
+                                          : null,
+                                    ))),
                           ),
                         ),
                       ],

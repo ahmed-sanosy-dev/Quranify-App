@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:quran_fi/components/neu_box.dart';
 import 'package:quran_fi/notifiers/play_button_notifier.dart';
 import 'package:quran_fi/page_manager.dart';
+import 'package:quran_fi/l10n/reciter_names_ar.dart';
 import 'package:quran_fi/pages/surah_page.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
@@ -74,7 +75,7 @@ class _MyWidgetState extends State<LittleAudioPlayer> {
                           child: ClipRRect(
                               borderRadius: BorderRadius.circular(12),
                               child: Image.asset(
-                                "assets/images/quran.jpg",
+                                "assets/images/tarteel-cover.jpg",
                                 fit: BoxFit.cover,
                               )),
                         ),
@@ -104,7 +105,7 @@ class _MyWidgetState extends State<LittleAudioPlayer> {
                             ValueListenableBuilder(
                               valueListenable: pageManager.currentRecitator,
                               builder: (_, recitator, __) => Text(
-                                  recitator.name,
+                                  reciterNameAr(recitator.name),
                                   style: TextStyle(
                                       fontFamily:
                                           TarteelTokens.bodyFontFamily,

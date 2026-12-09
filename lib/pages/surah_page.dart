@@ -8,6 +8,7 @@ import 'package:quran_fi/components/neu_box.dart';
 import 'package:quran_fi/components/sleep_timer_dialog.dart';
 import 'package:quran_fi/components/sound_icon.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
+import 'package:quran_fi/l10n/reciter_names_ar.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/notifiers/play_button_notifier.dart';
 import 'package:quran_fi/notifiers/repeat_mode_notifer.dart';
@@ -64,7 +65,7 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                     final recitator = pageManager.recitators[index];
                     return RadioListTile(
                         title: Text(
-                          recitator.name,
+                          reciterNameAr(recitator.name),
                         ),
                         subtitle: recitator.style != null
                             ? Text(recitator.style!,
@@ -264,8 +265,7 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                     // image
                     ClipRRect(
                         borderRadius: BorderRadius.circular(8),
-                        child: Image.asset(
-                            "assets/images/quran.jpg" /*"assets/animations/rain_animation.gif"*/)),
+                        child: Image.asset("assets/images/tarteel-cover.jpg")),
 
                     Padding(
                       padding: const EdgeInsets.all(15),
@@ -289,8 +289,8 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                                   }),
                               ValueListenableBuilder(
                                   valueListenable: pageManager.currentRecitator,
-                                  builder: (_, recitator, __) =>
-                                      Text(recitator.name)),
+                                  builder: (_, recitator, __) => Text(
+                                      reciterNameAr(recitator.name))),
                             ],
                           ),
 

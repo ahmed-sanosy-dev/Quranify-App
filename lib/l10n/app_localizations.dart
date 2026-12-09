@@ -209,12 +209,6 @@ abstract class AppLocalizations {
   /// **'شارك التطبيق'**
   String get shareApp;
 
-  /// No description provided for @reportBug.
-  ///
-  /// In ar, this message translates to:
-  /// **'أبلغ عن مشكلة'**
-  String get reportBug;
-
   /// No description provided for @thanksForSharing.
   ///
   /// In ar, this message translates to:
@@ -287,11 +281,59 @@ abstract class AppLocalizations {
   /// **'غيّر طريقة العرض'**
   String get tourLayout;
 
-  /// No description provided for @feedbackSubject.
+  /// No description provided for @natureSoundConsentTitle.
   ///
   /// In ar, this message translates to:
-  /// **'ملاحظات ترتيل'**
-  String get feedbackSubject;
+  /// **'صوت الطبيعة'**
+  String get natureSoundConsentTitle;
+
+  /// No description provided for @natureSoundConsentBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت الطبيعة بيشتغل مع التلاوة في نفس الوقت، وتقدر توقفه أو تظبط مستواه من أيقونة الصوت في المشغّل.'**
+  String get natureSoundConsentBody;
+
+  /// No description provided for @natureSoundConsentAllow.
+  ///
+  /// In ar, this message translates to:
+  /// **'موافق'**
+  String get natureSoundConsentAllow;
+
+  /// No description provided for @natureSoundConsentDeny.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش دلوقتي'**
+  String get natureSoundConsentDeny;
+
+  /// No description provided for @recitationVolume.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستوى التلاوة'**
+  String get recitationVolume;
+
+  /// No description provided for @natureVolume.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستوى صوت الطبيعة'**
+  String get natureVolume;
+
+  /// No description provided for @soundOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون صوت طبيعة'**
+  String get soundOff;
+
+  /// No description provided for @soundRain.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطر'**
+  String get soundRain;
+
+  /// No description provided for @soundBeach.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواج'**
+  String get soundBeach;
 }
 
 class _AppLocalizationsDelegate
