@@ -1,11 +1,13 @@
 import 'package:feedback/feedback.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:google_nav_bar/google_nav_bar.dart';
 import 'package:in_app_review/in_app_review.dart';
 
 import 'package:provider/provider.dart';
 import 'package:quran_fi/helper_functions.dart';
+import 'package:quran_fi/l10n/app_localizations.dart';
 
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/page_manager.dart';
@@ -52,6 +54,14 @@ class _MyAppState extends State<MyApp> {
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      locale: const Locale('ar'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       theme: Provider.of<ThemeProvider>(context).themeData,
       home: const MyHomePage(),
     );
