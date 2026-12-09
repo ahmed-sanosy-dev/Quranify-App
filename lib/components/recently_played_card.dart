@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:quran_fi/models/surah.dart';
+import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 class RecentlyPlayedCard extends StatelessWidget {
   const RecentlyPlayedCard({super.key, required this.surah});
@@ -9,15 +9,16 @@ class RecentlyPlayedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Container(
       constraints: const BoxConstraints(minWidth: 150),
       child: Card(
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
-            side: BorderSide(color: Theme.of(context).colorScheme.secondary)),
-        color: Theme.of(context).colorScheme.surface,
-        margin: const EdgeInsets.all(10),
-        elevation: 5,
+            side: BorderSide(color: colorScheme.outlineVariant)),
+        color: colorScheme.secondary,
+        margin: const EdgeInsets.all(TarteelTokens.spaceXs),
+        elevation: 0,
         child: Padding(
           padding: const EdgeInsets.all(12.0),
           child: Column(
@@ -27,7 +28,12 @@ class RecentlyPlayedCard extends StatelessWidget {
               //Surah
               Text(
                 surah.title,
-                style: GoogleFonts.bodoniModa(fontSize: 18),
+                style: TextStyle(
+                  fontFamily: TarteelTokens.headingFontFamily,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurface,
+                ),
               ),
 
               const SizedBox(
@@ -36,7 +42,11 @@ class RecentlyPlayedCard extends StatelessWidget {
 
               Text(
                 surah.arabicTitle,
-                style: GoogleFonts.bodoniModa(fontSize: 15),
+                style: TextStyle(
+                  fontFamily: TarteelTokens.headingFontFamily,
+                  fontSize: 15,
+                  color: colorScheme.inversePrimary,
+                ),
               )
             ],
           ),

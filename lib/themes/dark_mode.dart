@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:quran_fi/themes/tarteel_theme.dart';
+import 'package:quran_fi/themes/tarteel_tokens.dart';
 
-ThemeData darkMode = ThemeData(
-    splashFactory: NoSplash.splashFactory,
-    splashColor: Colors.transparent,
-    highlightColor: Colors.transparent,
-    colorScheme: ColorScheme.dark(
-      surface: Colors.grey.shade900,
-      primary: Colors.grey.shade600,
-      secondary: Colors.grey.shade800,
-      onPrimary: Colors.purple.shade800,
-      inversePrimary: Colors.grey.shade300,
-    ));
+/// الثيم الليلي لهوية «سكينة».
+ThemeData darkMode = buildTarteelTheme(
+  palette: TarteelTokens.dark,
+  brightness: Brightness.dark,
+);

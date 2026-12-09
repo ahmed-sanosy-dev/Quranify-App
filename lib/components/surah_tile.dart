@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/services/service_locator.dart';
+import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 class SurahTile extends StatefulWidget {
   const SurahTile(
@@ -27,15 +27,24 @@ class _SurahTileState extends State<SurahTile> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final headingStyle = TextStyle(
+      fontFamily: TarteelTokens.headingFontFamily,
+      color: colorScheme.onSurface,
+      fontWeight: FontWeight.w600,
+    );
+
     return Card(
-      margin: const EdgeInsets.all(10),
-      elevation: 10,
+      margin: const EdgeInsets.symmetric(
+        horizontal: TarteelTokens.spaceMd,
+        vertical: TarteelTokens.spaceXs,
+      ),
       child: Slidable(
         startActionPane: ActionPane(
           motion: const StretchMotion(),
           children: [
             SlidableAction(
-              backgroundColor: Colors.green,
+              backgroundColor: colorScheme.primary,
               autoClose: true,
               onPressed: widget.onSlide,
               icon: Icons.queue_music,
@@ -43,7 +52,7 @@ class _SurahTileState extends State<SurahTile> {
           ],
         ),
         child: Padding(
-          padding: const EdgeInsets.all(8.0),
+          padding: const EdgeInsets.all(TarteelTokens.spaceXs),
           child: ListTile(
             leading: widget.isChosen
                 ? const Icon(Icons.check)
@@ -51,19 +60,23 @@ class _SurahTileState extends State<SurahTile> {
                     Image.asset("assets/images/frame.png"),
                     Text(
                       widget.surah.id.toString(),
-                      style: GoogleFonts.bodoniModa(
-                          color: const Color.fromARGB(500, 134, 81, 253),
-                          fontSize: 20),
+                      style: headingStyle.copyWith(
+                        color: colorScheme.primary,
+                        fontSize: 20,
+                      ),
                     )
                   ]),
             title: Text(
               widget.surah.title,
-              style: GoogleFonts.bodoniModa(),
+              style: headingStyle.copyWith(fontSize: 17),
             ),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(widget.surah.arabicTitle),
+                Text(
+                  widget.surah.arabicTitle,
+                  style: headingStyle.copyWith(fontSize: 16),
+                ),
 
                 const SizedBox(
                   width: 20,
@@ -75,7 +88,7 @@ class _SurahTileState extends State<SurahTile> {
                     return Icon(
                       Icons.playlist_add_check,
                       color: playlist.contains(widget.surah.title)
-                          ? Colors.green.shade800
+                          ? colorScheme.primary
                           : Colors.transparent,
                     );
                   },
@@ -100,23 +113,9 @@ class _SurahTileState extends State<SurahTile> {
                           },
                           icon: Icon(
                             isFavorite ? Icons.favorite : Icons.favorite_border,
-                            color: Theme.of(context).colorScheme.onPrimary,
+                            color: colorScheme.onPrimary,
                           ));
                     }),
-
-                // // checkbox if in choose mode
-                // ValueListenableBuilder(
-                //     valueListenable: pageManager.isChooseMode,
-                //     builder: (context, value, child) {
-                //       if (isChooseMode) {
-                //         return Checkbox(
-                //           value: false,
-                //           onChanged: (value) {},
-                //         );
-                //       } else {
-                //         return SizedBox.shrink();
-                //       }
-                //     })
               ],
             ),
             onTap: widget.onTap,

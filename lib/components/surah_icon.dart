@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:quran_fi/helper_functions.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/services/service_locator.dart';
 
 import '../models/surah.dart';
+import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 class SurahIcon extends StatefulWidget {
   const SurahIcon(
@@ -29,6 +29,7 @@ class _SurahIconState extends State<SurahIcon> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return ListView(
       physics: const NeverScrollableScrollPhysics(),
       children: [
@@ -52,19 +53,18 @@ class _SurahIconState extends State<SurahIcon> {
                                     width: 85,
                                     decoration: BoxDecoration(
                                         color: widget.isChosen
-                                            ? Colors.blue.shade300
+                                            ? colorScheme.primary
                                             : currentPage == 0
                                                 ? null
                                                 : (currentPage == 1
-                                                    ? Colors.green
-                                                    : Colors.red),
+                                                    ? colorScheme.primary
+                                                        .withValues(alpha: 0.7)
+                                                    : colorScheme.secondary),
                                         shape: BoxShape.circle,
                                         border: Border.all(
                                             color: widget.isChooseMode
-                                                ? Colors.blue.shade300
-                                                : Theme.of(context)
-                                                    .colorScheme
-                                                    .primary)),
+                                                ? colorScheme.primary
+                                                : colorScheme.primary)),
                                     child: PageView(
                                         padEnds: true,
                                         controller: pageController,
@@ -84,7 +84,7 @@ class _SurahIconState extends State<SurahIcon> {
                                   child: Icon(
                                     Icons.favorite,
                                     size: 25,
-                                    color: Colors.red,
+                                    color: colorScheme.primary,
                                     shadows: [
                                       Shadow(
                                           color: Theme.of(context)
@@ -100,7 +100,7 @@ class _SurahIconState extends State<SurahIcon> {
                                   child: Icon(
                                     Icons.queue_music,
                                     size: 25,
-                                    color: Colors.green,
+                                    color: colorScheme.primary,
                                     shadows: [
                                       Shadow(
                                           color: Theme.of(context)
@@ -113,8 +113,23 @@ class _SurahIconState extends State<SurahIcon> {
                         );
                       });
                 }),
-            Text(widget.surah.arabicTitle),
-            Text(widget.surah.title)
+            Text(
+              widget.surah.arabicTitle,
+              style: TextStyle(
+                fontFamily: TarteelTokens.headingFontFamily,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
+              ),
+            ),
+            Text(
+              widget.surah.title,
+              style: TextStyle(
+                fontFamily: TarteelTokens.headingFontFamily,
+                fontSize: 14,
+                color: colorScheme.inversePrimary,
+              ),
+            )
           ],
         ),
       ],
@@ -124,7 +139,10 @@ class _SurahIconState extends State<SurahIcon> {
   Widget innerContent() => Center(
           child: Text(
         widget.surah.id.toString(),
-        style: GoogleFonts.bodoniModa(fontSize: 20),
+        style: TextStyle(
+            fontFamily: TarteelTokens.headingFontFamily,
+            fontSize: 20,
+            color: Theme.of(context).colorScheme.primary),
       ));
 
   Widget addToPlaylistWidget(Surah surah) => Center(

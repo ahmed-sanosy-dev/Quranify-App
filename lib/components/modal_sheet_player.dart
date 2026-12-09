@@ -4,6 +4,7 @@ import 'package:quran_fi/notifiers/play_button_notifier.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/surah_page.dart';
 import 'package:quran_fi/services/service_locator.dart';
+import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 class LittleAudioPlayer extends StatefulWidget {
   const LittleAudioPlayer({super.key});
@@ -35,14 +36,16 @@ class _MyWidgetState extends State<LittleAudioPlayer> {
         Navigator.push(
           context,
           PageRouteBuilder(
+            transitionDuration: TarteelTokens.motion,
+            reverseTransitionDuration: TarteelTokens.motion,
             pageBuilder: (context, animation, secondaryAnimation) =>
                 const SurahPage(),
             transitionsBuilder:
                 (context, animation, secondaryAnimation, child) =>
-                    SlideTransition(
-                        position: animation.drive(
-                            Tween(begin: const Offset(0, 1), end: Offset.zero)
-                                .chain(CurveTween(curve: Curves.easeInOut))),
+                    FadeTransition(
+                        opacity: CurvedAnimation(
+                            parent: animation,
+                            curve: TarteelTokens.motionCurve),
                         child: child),
           ),
         );
@@ -87,8 +90,13 @@ class _MyWidgetState extends State<LittleAudioPlayer> {
                                   pageManager.currentSongTitleNotifier,
                               builder: (_, surah, __) => Text(
                                 surah,
-                                style: const TextStyle(
-                                    fontSize: 18, fontWeight: FontWeight.bold),
+                                style: TextStyle(
+                                    fontFamily: TarteelTokens.headingFontFamily,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w600,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurface),
                               ),
                             ),
 
@@ -98,9 +106,11 @@ class _MyWidgetState extends State<LittleAudioPlayer> {
                               builder: (_, recitator, __) => Text(
                                   recitator.name,
                                   style: TextStyle(
+                                      fontFamily:
+                                          TarteelTokens.bodyFontFamily,
                                       color: Theme.of(context)
                                           .colorScheme
-                                          .primary)),
+                                          .inversePrimary)),
                             ),
                           ],
                         ),
@@ -148,9 +158,10 @@ class _MyWidgetState extends State<LittleAudioPlayer> {
                           bottom: Radius.circular(8)),
                       child: LinearProgressIndicator(
                           value: currentPos,
-                          color: Theme.of(context).colorScheme.onPrimary,
-                          backgroundColor:
-                              Theme.of(context).colorScheme.surface,
+                          color: Theme.of(context).colorScheme.primary,
+                          backgroundColor: Theme.of(context)
+                              .colorScheme
+                              .outlineVariant,
                           minHeight: 5),
                     );
                   }),

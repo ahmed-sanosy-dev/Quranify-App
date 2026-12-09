@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:quran_fi/themes/tarteel_theme.dart';
+import 'package:quran_fi/themes/tarteel_tokens.dart';
 
-ThemeData lightMode = ThemeData(
-    splashFactory: NoSplash.splashFactory,
-    splashColor: Colors.transparent,
-    highlightColor: Colors.transparent,
-    colorScheme: ColorScheme.light(
-      surface: Colors.grey.shade300,
-      primary: Colors.grey.shade500,
-      secondary: Colors.grey.shade200,
-      onPrimary: Colors.purple.shade300,
-      inversePrimary: Colors.grey.shade900,
-    ));
+/// الثيم النهاري لهوية «سكينة».
+ThemeData lightMode = buildTarteelTheme(
+  palette: TarteelTokens.light,
+  brightness: Brightness.light,
+);

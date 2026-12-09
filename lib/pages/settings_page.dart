@@ -9,6 +9,7 @@ import 'package:quran_fi/models/recitator.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
+import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:quran_fi/themes/theme_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -111,6 +112,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 // switch
                 CupertinoSwitch(
               value: themeProvider.isDarkMode,
+              activeTrackColor: Theme.of(context).colorScheme.primary,
               onChanged: (_) => themeProvider.toggleTheme(),
             )),
 
@@ -165,16 +167,21 @@ Widget settingsTile(BuildContext context,
     Container(
       decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.secondary,
-          borderRadius: BorderRadius.circular(12)),
-      padding: const EdgeInsets.all(16),
-      margin: const EdgeInsets.all(25),
+          borderRadius: BorderRadius.circular(TarteelTokens.radiusMd)),
+      padding: const EdgeInsets.all(TarteelTokens.spaceMd),
+      margin: const EdgeInsets.symmetric(
+          horizontal: TarteelTokens.spaceLg, vertical: TarteelTokens.spaceXs),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           // dark mode
           Text(
             title,
-            style: const TextStyle(fontWeight: FontWeight.bold),
+            style: TextStyle(
+              fontFamily: TarteelTokens.bodyFontFamily,
+              fontWeight: FontWeight.w600,
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
           ),
 
           if (child != null) child

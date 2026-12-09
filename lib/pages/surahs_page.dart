@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:quran_fi/components/modal_sheet_player.dart';
 import 'package:quran_fi/components/recently_played_card.dart';
 import 'package:quran_fi/components/surah_icon.dart';
@@ -9,6 +8,7 @@ import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/surah_page.dart';
 import 'package:quran_fi/services/service_locator.dart';
+import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 class SurahsPage extends StatefulWidget {
   const SurahsPage({
@@ -41,13 +41,14 @@ class _SurahsPageState extends State<SurahsPage> {
     Navigator.push(
       context,
       PageRouteBuilder(
+        transitionDuration: TarteelTokens.motion,
+        reverseTransitionDuration: TarteelTokens.motion,
         pageBuilder: (context, animation, secondaryAnimation) =>
             const SurahPage(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-            SlideTransition(
-                position: animation.drive(
-                    Tween(begin: const Offset(0, 1), end: Offset.zero)
-                        .chain(CurveTween(curve: Curves.ease))),
+            FadeTransition(
+                opacity: CurvedAnimation(
+                    parent: animation, curve: TarteelTokens.motionCurve),
                 child: child),
       ),
     );
@@ -72,7 +73,12 @@ class _SurahsPageState extends State<SurahsPage> {
               SliverToBoxAdapter(
                 child: Text(
                   " All Surahs",
-                  style: GoogleFonts.bodoniModa(fontSize: 25),
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.headingFontFamily,
+                    fontSize: 25,
+                    fontWeight: FontWeight.w700,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
                 ),
               ),
               const SliverToBoxAdapter(child: SizedBox(height: 10)),
@@ -204,7 +210,12 @@ class _SurahsPageState extends State<SurahsPage> {
           children: [
             Text(
               " Recently Played",
-              style: GoogleFonts.bodoniModa(fontSize: 25),
+              style: TextStyle(
+                fontFamily: TarteelTokens.headingFontFamily,
+                fontSize: 25,
+                fontWeight: FontWeight.w700,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
             ),
             // recently played Surahs
             SizedBox(height: 120, child: recentlyPlayedList())

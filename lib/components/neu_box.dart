@@ -21,7 +21,11 @@ class NeuBox extends StatelessWidget {
             color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
             border: (border ?? true)
                 ? Border.all(
-                    color: Colors.white.withValues(alpha: 0.2), width: 2)
+                    color: Theme.of(context)
+                        .colorScheme
+                        .outlineVariant
+                        .withValues(alpha: 0.5),
+                    width: 2)
                 : null,
             borderRadius: BorderRadius.circular(12),
           ),

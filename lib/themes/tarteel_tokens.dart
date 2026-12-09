@@ -1,18 +1,82 @@
-/// مكان القيم البصرية لهوية ترتيل.
+import 'package:flutter/material.dart';
+
+/// لوحة ألوان اتجاه واحد من هوية ترتيل.
+class TarteelPalette {
+  const TarteelPalette({
+    required this.background,
+    required this.surface,
+    required this.text,
+    required this.secondaryText,
+    required this.accent,
+  });
+
+  /// لون خلفية الشاشات.
+  final Color background;
+
+  /// لون البطاقات والأسطح المرتفعة.
+  final Color surface;
+
+  /// لون النص الأساسي.
+  final Color text;
+
+  /// لون النص الثانوي والأوصاف.
+  final Color secondaryText;
+
+  /// لون التمييز والتفاعل.
+  final Color accent;
+}
+
+/// قيم هوية «سكينة» المعتمدة من أحمد في 9 ديسمبر 2026.
 ///
-/// هذا الملف مخصَّص لتجميع ألوان الهوية وأحجامها في مكان واحد، بحيث تُملأ
-/// القيم مرة واحدة بعد اختيار أحمد للاتجاه البصري. لا تُملأ أي قيمة هنا قبل
-/// ذلك، ولا يُستهلك هذا الملف في الثيمات بعد: الاستهلاك يحدث في خطوة الهوية
-/// البصرية مع استبدال الاستخدامات المباشرة للألوان.
+/// هذا الملف هو المصدر الوحيد للقيم البصرية: الألوان، الخطوط، مدة الحركة،
+/// والمسافات. لا تُكتب قيمة لون أو اسم خط في أي مكان آخر في المشروع.
 class TarteelTokens {
   const TarteelTokens._();
 
-  /// لون الخلفية الأساسي (فارغ حتى اعتماد اللوحة).
-  static const String surfaceToken = 'tarteel.surface';
+  /// الوضع النهاري.
+  static const TarteelPalette light = TarteelPalette(
+    background: Color(0xFFF1EADC),
+    surface: Color(0xFFF8F7EF),
+    text: Color(0xFF12222E),
+    secondaryText: Color(0xFF54626D),
+    accent: Color(0xFF1C6B66),
+  );
 
-  /// لون النص الأساسي.
-  static const String onSurfaceToken = 'tarteel.onSurface';
+  /// الوضع الليلي.
+  static const TarteelPalette dark = TarteelPalette(
+    background: Color(0xFF0B141B),
+    surface: Color(0xFF121E27),
+    text: Color(0xFFEDE6D8),
+    secondaryText: Color(0xFF96A8A5),
+    accent: Color(0xFF6FBDB3),
+  );
 
-  /// اللون المميّز للتفاعل.
-  static const String accentToken = 'tarteel.accent';
+  /// خط العناوين وأسماء السور.
+  static const String headingFontFamily = 'ReemKufi';
+
+  /// خط النصوص.
+  static const String bodyFontFamily = 'IBMPlexSansArabic';
+
+  /// مدة الحركة المعتمدة: تلاشي بسيط بدون ارتداد.
+  static const Duration motion = Duration(milliseconds: 240);
+
+  /// منحنى الحركة: بدون ارتداد.
+  static const Curve motionCurve = Curves.easeInOut;
+
+  /// مسافات واسعة كما في الموك-أب.
+  static const double spaceXs = 8;
+  static const double spaceSm = 12;
+  static const double spaceMd = 16;
+  static const double spaceLg = 24;
+  static const double spaceXl = 32;
+
+  /// أنصاف أقطار الزوايا.
+  static const double radiusSm = 12;
+  static const double radiusMd = 16;
+  static const double radiusLg = 24;
+
+  /// ظل البطاقات: ناعم وواسع.
+  static const double shadowBlur = 18;
+  static const Offset shadowOffset = Offset(0, 6);
+  static const double shadowOpacity = 0.06;
 }

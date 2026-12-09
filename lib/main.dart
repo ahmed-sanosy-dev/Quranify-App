@@ -16,6 +16,7 @@ import 'package:quran_fi/pages/surahs_page.dart';
 import 'package:quran_fi/services/in_app_tour_target.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
+import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:quran_fi/themes/theme_provider.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
@@ -100,7 +101,7 @@ class _MyHomePageState extends State<MyHomePage> {
           surahIconKey: surahPageKey,
           changeViewKey: changeViewKey,
           searchIconKey: searchIconKey),
-      colorShadow: Colors.purple.shade900,
+      colorShadow: TarteelTokens.dark.background,
       paddingFocus: 10,
       hideSkip: true,
       opacityShadow: 0.8,
