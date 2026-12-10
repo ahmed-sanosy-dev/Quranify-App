@@ -20,6 +20,22 @@ class ReminderSchedule {
     return DateTime(now.year, now.month, now.day + 1, hour, minute);
   }
 
+  /// أول موعد بعد [now] مع مراعاة أيام التكرار (١ = الاثنين … ٧ = الأحد).
+  /// مجموعة فاضية = كل يوم.
+  static DateTime nextOccurrenceOn({
+    required int hour,
+    required int minute,
+    required DateTime now,
+    Set<int> weekdays = const <int>{},
+  }) {
+    for (var offset = 0; offset < 8; offset++) {
+      final day = DateTime(now.year, now.month, now.day + offset, hour, minute);
+      if (!day.isAfter(now)) continue;
+      if (weekdays.isEmpty || weekdays.contains(day.weekday)) return day;
+    }
+    return DateTime(now.year, now.month, now.day + 7, hour, minute);
+  }
+
   /// التذكير لا يُرسل أبدًا أثناء جلسة إنصات (شرط الـPRD).
   static bool shouldSuppress({required bool isListening}) => isListening;
 
