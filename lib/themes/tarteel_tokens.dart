@@ -61,7 +61,15 @@ class TarteelTokens {
   );
 
   /// خط العناوين وأسماء السور.
-  static const String headingFontFamily = 'ReemKufi';
+  ///
+  /// ١٠ ديسمبر ٢٠٢٦: كان 'ReemKufi'. ملفات Reem Kufi (النسخ الثابتة المولَّدة
+  /// محليًا، والملف المتغير الأصلي من Google Fonts نفسه) ترسم شريطًا أفقيًا
+  /// يقطع كل كلمة عربية عند عرضها، في الويب وفي Flutter على السواء — مقيس
+  /// على الملف الأصلي لا على نسختنا وحدها. الخط الأفقي في تطبيق قرآن عيب
+  /// ظاهر، فالعناوين صارت بخط النصوص نفسه (IBM Plex Sans Arabic SemiBold)
+  /// وهو من نفس حزمة «مَدّ» ومرخَّص OFL. ملفات Reem Kufi باقية في assets
+  /// ولم تُحذف؛ يُعاد النظر لو وصلت نسخة سليمة منه.
+  static const String headingFontFamily = 'IBMPlexSansArabic';
 
   /// خط النصوص.
   static const String bodyFontFamily = 'IBMPlexSansArabic';
