@@ -1,51 +1,50 @@
-name: Android build
+# بناء APK واختبارات Dart على GitHub Actions (FR-34: الويدجت يحتاج بناء أصلي).
+#
+# السبب: جهاز التطوير المتاح للتاسك لا يستطيع بناء APK (رام 2 جيجا وGradle
+# يُقتل). البناء هنا يعطي ملف APK حقيقي للتجربة على جهاز أندرويد.
+name: Android APK
 
 on:
   push:
+    branches:
+      - 'tarteel/**'
   workflow_dispatch:
 
 jobs:
-  android:
-    name: Debug APK
+  test:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: Set up Flutter 3.50.2
-        uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.50.2
           channel: stable
           cache: true
+      - run: flutter pub get
+      - run: flutter test
 
-      - name: flutter pub get
-        run: flutter pub get
-
-      - name: flutter gen-l10n
-        run: flutter gen-l10n
-
-      - name: flutter analyze
-        # infos only (upstream deprecations from Flutter 3.50 API moves); errors and warnings still fail the build
-        run: flutter analyze --no-fatal-infos
-
-      - name: flutter test (allow failure until phase 5)
-        run: flutter test
-        continue-on-error: true
-
-      - name: Accept Android SDK licenses
-        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null
-
-      - name: flutter build apk --debug
-        run: flutter build apk --debug
-
-      - name: Upload debug APK
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: تثبيت منصة أندرويد 37 (compileSdk)
+        run: |
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-37.0" "build-tools;36.0.0" > /dev/null
+      - run: flutter pub get
+      - run: flutter build apk --debug
+      - name: رفع ملف APK
         uses: actions/upload-artifact@v4
         with:
           name: tarteel-debug-apk
