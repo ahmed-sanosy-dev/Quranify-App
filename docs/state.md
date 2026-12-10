@@ -108,3 +108,13 @@
 | الإصلاح | `TarteelTokens.headingFontFamily` من `ReemKufi` إلى `IBMPlexSansArabic` (SemiBold). ملفات Reem Kufi باقية في `assets/fonts` ولم تُحذف |
 | التحقق | صورة قائمة الأذكار بكثافة ٣ بعد الإصلاح: العناوين نظيفة بلا خط (`/downloads/shots/azkar-list.png`) |
 | الأثر | شكل العناوين تغيّر: خط النصوص نفسه بوزن أثقل. يُعاد النظر لو وصلت نسخة سليمة من Reem Kufi |
+
+## نسخة التوزيع والتوقيع (لازم تُقال لأحمد مع الـAPK)
+
+| البند | القيمة |
+| --- | --- |
+| الـworkflow | `.github/workflows/android.yml` — job `release-apk` يبني `flutter build apk --release --split-per-abi` ويرفع `tarteel-release-apk` |
+| الملفات الناتجة | `app-armeabi-v7a-release.apk`، `app-arm64-v8a-release.apk`، `app-x86_64-release.apk` (أحجامها في ملخص التشغيل على Actions) |
+| التوقيع | مفتاح **debug**: لا يوجد keystore في الريبو ولا في أسرار Actions (ممنوع أي مفتاح في ملف). النسخة تُثبَّت وتعمل، وغير صالحة للنشر على Google Play |
+| قبل التثبيت | يمسح أي نسخة قديمة مثبَّتة، لأن توقيع CI يتغيّر مع كل بناء (مفتاح debug يُولَّد جديدًا على كل runner) فالتحديث فوق القديم يفشل |
+| الجهاز | arm64-v8a هو المناسب لأغلب هواتف أندرويد الحديثة؛ armeabi-v7a للأجهزة القديمة 32-بت |
