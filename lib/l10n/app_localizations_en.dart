@@ -218,4 +218,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shapeMinimal => 'Open minimal';
+
+  @override
+  String get downloads => 'Downloads';
+
+  @override
+  String get downloadsAndroidOnly =>
+      'Downloads are Android only. The browser build does not keep recitations for offline listening.';
+
+  @override
+  String get downloadsEmpty => 'No downloads yet';
+
+  @override
+  String downloadsCount(int count) {
+    return '$count surahs in the list';
+  }
+
+  @override
+  String get downloadQueued => 'Waiting';
+
+  @override
+  String get downloadRunning => 'Downloading';
+
+  @override
+  String get downloadPaused => 'Paused';
+
+  @override
+  String get downloadDone => 'Downloaded';
+
+  @override
+  String get downloadFailed => 'Download failed';
+
+  @override
+  String get downloadPause => 'Pause';
+
+  @override
+  String get downloadResume => 'Resume';
+
+  @override
+  String get downloadRetry => 'Retry';
+
+  @override
+  String get downloadCancel => 'Cancel download';
+
+  @override
+  String get deleteAllDownloads => 'Delete all downloads';
+
+  @override
+  String downloadSurahTitle(int number) {
+    return 'سورة رقم $number';
+  }
+
+  @override
+  String downloadProgress(String done, String total) {
+    return '$done of $total';
+  }
 }

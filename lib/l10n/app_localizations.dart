@@ -496,6 +496,102 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بسيط مفتوح'**
   String get shapeMinimal;
+
+  /// No description provided for @downloads.
+  ///
+  /// In ar, this message translates to:
+  /// **'التنزيلات'**
+  String get downloads;
+
+  /// No description provided for @downloadsAndroidOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'التنزيل متاح على أندرويد فقط. المتصفح لا يحفظ تلاوات للاستماع بدون إنترنت.'**
+  String get downloadsAndroidOnly;
+
+  /// No description provided for @downloadsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تنزيلات بعد'**
+  String get downloadsEmpty;
+
+  /// No description provided for @downloadsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} سورة في القائمة'**
+  String downloadsCount(int count);
+
+  /// No description provided for @downloadQueued.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الانتظار'**
+  String get downloadQueued;
+
+  /// No description provided for @downloadRunning.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التنزيل'**
+  String get downloadRunning;
+
+  /// No description provided for @downloadPaused.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقوف'**
+  String get downloadPaused;
+
+  /// No description provided for @downloadDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التنزيل'**
+  String get downloadDone;
+
+  /// No description provided for @downloadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل التنزيل'**
+  String get downloadFailed;
+
+  /// No description provided for @downloadPause.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف مؤقت'**
+  String get downloadPause;
+
+  /// No description provided for @downloadResume.
+  ///
+  /// In ar, this message translates to:
+  /// **'استئناف'**
+  String get downloadResume;
+
+  /// No description provided for @downloadRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة'**
+  String get downloadRetry;
+
+  /// No description provided for @downloadCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التنزيل'**
+  String get downloadCancel;
+
+  /// No description provided for @deleteAllDownloads.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف كل التنزيلات'**
+  String get deleteAllDownloads;
+
+  /// No description provided for @downloadSurahTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة رقم {number}'**
+  String downloadSurahTitle(int number);
+
+  /// No description provided for @downloadProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {total}'**
+  String downloadProgress(String done, String total);
 }
 
 class _AppLocalizationsDelegate

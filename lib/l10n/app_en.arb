@@ -73,5 +73,20 @@
   "shapeGrid": "Compact grid",
   "shapeFullCover": "Full cover",
   "shapeFloating": "Floating card",
-  "shapeMinimal": "Open minimal"
+  "shapeMinimal": "Open minimal",
+  "downloads": "Downloads",
+  "downloadsAndroidOnly": "Downloads are Android only. The browser build does not keep recitations for offline listening.",
+  "downloadsEmpty": "No downloads yet",
+  "downloadsCount": "{count} surahs in the list",
+  "downloadQueued": "Waiting",
+  "downloadRunning": "Downloading",
+  "downloadPaused": "Paused",
+  "downloadDone": "Downloaded",
+  "downloadFailed": "Download failed",
+  "downloadPause": "Pause",
+  "downloadResume": "Resume",
+  "downloadRetry": "Retry",
+  "downloadCancel": "Cancel download",
+  "deleteAllDownloads": "Delete all downloads",
+  "downloadProgress": "{done} of {total}"
 }

@@ -189,6 +189,53 @@ class DownloadManager extends ChangeNotifier {
     }
   }
 
+  /// مفتاح بناء لقطات الشاشة: `--dart-define=TARTEEL_DEMO_DOWNLOADS=true`.
+  /// البناء العادي false، فالدالة لا تفعل شيئًا.
+  static const bool demoSeedEnabled =
+      bool.fromEnvironment('TARTEEL_DEMO_DOWNLOADS');
+
+  /// يزرع مهام عرض للقطات الشاشة فقط، ومقفول على مفتاح البناء أعلاه.
+  void seedDemoTasks() {
+    if (!demoSeedEnabled) return;
+    seedDemoTasksForTest();
+  }
+
+  /// يزرع نفس المهام في الاختبارات.
+  @visibleForTesting
+  void seedDemoTasksForTest() {
+    _tasks.addAll(<DownloadTask>[
+      DownloadTask(
+        surahId: 1,
+        reciterId: 7,
+        status: DownloadStatus.done,
+        receivedBytes: 1200,
+        totalBytes: 1200,
+      ),
+      DownloadTask(
+        surahId: 2,
+        reciterId: 7,
+        status: DownloadStatus.running,
+        receivedBytes: 640,
+        totalBytes: 1600,
+      ),
+      DownloadTask(
+        surahId: 3,
+        reciterId: 7,
+        status: DownloadStatus.paused,
+        receivedBytes: 300,
+        totalBytes: 1500,
+      ),
+      DownloadTask(surahId: 4, reciterId: 7),
+      DownloadTask(
+        surahId: 5,
+        reciterId: 7,
+        status: DownloadStatus.failed,
+        error: 'انقطع الاتصال أثناء التنزيل',
+      ),
+    ]);
+    notifyListeners();
+  }
+
   Future<void> _pump() async {
     if (!isSupported || _runningSurahId != null) return;
     DownloadTask? next;

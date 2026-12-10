@@ -8,6 +8,7 @@ import 'package:quran_fi/l10n/reciter_names_ar.dart';
 import 'package:quran_fi/models/recitator.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/about_page.dart';
+import 'package:quran_fi/pages/downloads_page.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
@@ -252,6 +253,20 @@ class _SettingsPageState extends State<SettingsPage> {
               onTap: () => _shareHandler(context),
               child: settingsTile(context,
                   title: l10n.shareApp, child: const Icon(Icons.share))),
+        ),
+
+        // التنزيلات (FR-25 وFR-33)
+        Semantics(
+          button: true,
+          label: l10n.downloads,
+          child: InkWell(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const DownloadsPage()),
+            ),
+            child: settingsTile(context,
+                title: l10n.downloads,
+                child: const Icon(Icons.download_outlined)),
+          ),
         ),
 
         // About: licence notice and credits

@@ -215,4 +215,59 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shapeMinimal => 'بسيط مفتوح';
+
+  @override
+  String get downloads => 'التنزيلات';
+
+  @override
+  String get downloadsAndroidOnly =>
+      'التنزيل متاح على أندرويد فقط. المتصفح لا يحفظ تلاوات للاستماع بدون إنترنت.';
+
+  @override
+  String get downloadsEmpty => 'لا تنزيلات بعد';
+
+  @override
+  String downloadsCount(int count) {
+    return '$count سورة في القائمة';
+  }
+
+  @override
+  String get downloadQueued => 'في الانتظار';
+
+  @override
+  String get downloadRunning => 'جارٍ التنزيل';
+
+  @override
+  String get downloadPaused => 'موقوف';
+
+  @override
+  String get downloadDone => 'تم التنزيل';
+
+  @override
+  String get downloadFailed => 'فشل التنزيل';
+
+  @override
+  String get downloadPause => 'إيقاف مؤقت';
+
+  @override
+  String get downloadResume => 'استئناف';
+
+  @override
+  String get downloadRetry => 'إعادة المحاولة';
+
+  @override
+  String get downloadCancel => 'إلغاء التنزيل';
+
+  @override
+  String get deleteAllDownloads => 'حذف كل التنزيلات';
+
+  @override
+  String downloadSurahTitle(int number) {
+    return 'سورة رقم $number';
+  }
+
+  @override
+  String downloadProgress(String done, String total) {
+    return '$done من $total';
+  }
 }

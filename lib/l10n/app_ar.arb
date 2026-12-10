@@ -73,5 +73,45 @@
   "shapeGrid": "شبكة مصغّرة",
   "shapeFullCover": "غلاف كامل",
   "shapeFloating": "بطاقة عائمة",
-  "shapeMinimal": "بسيط مفتوح"
+  "shapeMinimal": "بسيط مفتوح",
+  "downloads": "التنزيلات",
+  "downloadsAndroidOnly": "التنزيل متاح على أندرويد فقط. المتصفح لا يحفظ تلاوات للاستماع بدون إنترنت.",
+  "downloadsEmpty": "لا تنزيلات بعد",
+  "downloadsCount": "{count} سورة في القائمة",
+  "@downloadsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@downloadSurahTitle": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "@downloadProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadQueued": "في الانتظار",
+  "downloadRunning": "جارٍ التنزيل",
+  "downloadPaused": "موقوف",
+  "downloadDone": "تم التنزيل",
+  "downloadFailed": "فشل التنزيل",
+  "downloadPause": "إيقاف مؤقت",
+  "downloadResume": "استئناف",
+  "downloadRetry": "إعادة المحاولة",
+  "downloadCancel": "إلغاء التنزيل",
+  "deleteAllDownloads": "حذف كل التنزيلات",
+  "downloadSurahTitle": "سورة رقم {number}",
+  "downloadProgress": "{done} من {total}"
 }
