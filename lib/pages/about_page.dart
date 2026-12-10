@@ -53,6 +53,54 @@ class AboutPage extends StatelessWidget {
             _AboutLinkTile(label: 'opendua.org', url: kOpenDuaUrl),
             const SizedBox(height: TarteelTokens.spaceLg),
             Text(
+              l10n.aboutAzkarSectionsTitle,
+              style: TextStyle(
+                fontFamily: TarteelTokens.headingFontFamily,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: TarteelTokens.spaceSm),
+            Text(
+              l10n.aboutAzkarSectionsBody,
+              style: TextStyle(
+                fontFamily: TarteelTokens.bodyFontFamily,
+                fontSize: 14,
+                height: 1.7,
+                color: colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: TarteelTokens.spaceXs),
+            _AboutLinkTile(label: 'SakinaDevGroup', url: kAzkarSourceUrl),
+            const SizedBox(height: TarteelTokens.spaceLg),
+            Text(
+              l10n.aboutRecitationsTitle,
+              style: TextStyle(
+                fontFamily: TarteelTokens.headingFontFamily,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: TarteelTokens.spaceSm),
+            Text(
+              l10n.aboutRecitationsBody,
+              style: TextStyle(
+                fontFamily: TarteelTokens.bodyFontFamily,
+                fontSize: 14,
+                height: 1.7,
+                color: colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: TarteelTokens.spaceXs),
+            _AboutLinkTile(label: 'mp3quran.net', url: kMp3QuranUrl),
+            _AboutLinkTile(
+              label: 'mp3quran.net/privacy',
+              url: kMp3QuranTermsUrl,
+            ),
+            const SizedBox(height: TarteelTokens.spaceLg),
+            Text(
               l10n.aboutLicenseTitle,
               style: TextStyle(
                 fontFamily: TarteelTokens.headingFontFamily,

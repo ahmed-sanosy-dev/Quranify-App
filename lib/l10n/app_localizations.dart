@@ -670,6 +670,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لم يُمنح إذن الإشعارات، فالتذكير باقٍ مقفولًا.'**
   String get reminderPermissionDenied;
+
+  /// No description provided for @aboutAzkarSectionsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إسناد الأذكار'**
+  String get aboutAzkarSectionsTitle;
+
+  /// No description provided for @aboutAzkarSectionsBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نصوص الأذكار ونقلها اللاتيني وترجماتها من مشروع SakinaDevGroup تحت CC BY 4.0، وتُعرض كما هي بلا تعديل. عناوين الأقسام معرَّبة للدلالة، واسم القسم الأصلي يظهر تحتها.'**
+  String get aboutAzkarSectionsBody;
+
+  /// No description provided for @aboutRecitationsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إسناد التلاوات'**
+  String get aboutRecitationsTitle;
+
+  /// No description provided for @aboutRecitationsBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'التلاوات تُنزَّل من mp3quran.net مباشرة وقت الطلب، ولا تُضمَّن في التطبيق ولا يُعاد توزيعها ولا تُعدَّل. والموقع ينشر إتاحة مواده للجميع للاستخدام الشخصي والتجاري.'**
+  String get aboutRecitationsBody;
 }
 
 class _AppLocalizationsDelegate

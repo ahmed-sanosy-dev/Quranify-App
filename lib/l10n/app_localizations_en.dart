@@ -323,4 +323,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reminderPermissionDenied =>
       'Notification permission was not granted, so the reminder stays off.';
+
+  @override
+  String get aboutAzkarSectionsTitle => 'Azkar credit';
+
+  @override
+  String get aboutAzkarSectionsBody =>
+      'The adhkar texts, transliterations and translations come from the SakinaDevGroup project under CC BY 4.0 and are shown unmodified. Section titles are translated into Arabic for meaning, with the original section name kept beneath each one.';
+
+  @override
+  String get aboutRecitationsTitle => 'Recitations credit';
+
+  @override
+  String get aboutRecitationsBody =>
+      'Recitations are downloaded from mp3quran.net at request time. They are not bundled in the app, not redistributed and not modified. mp3quran.net publishes that its material is available to everyone for personal and commercial use.';
 }

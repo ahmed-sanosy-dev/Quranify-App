@@ -323,4 +323,18 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get reminderPermissionDenied =>
       'لم يُمنح إذن الإشعارات، فالتذكير باقٍ مقفولًا.';
+
+  @override
+  String get aboutAzkarSectionsTitle => 'إسناد الأذكار';
+
+  @override
+  String get aboutAzkarSectionsBody =>
+      'نصوص الأذكار ونقلها اللاتيني وترجماتها من مشروع SakinaDevGroup تحت CC BY 4.0، وتُعرض كما هي بلا تعديل. عناوين الأقسام معرَّبة للدلالة، واسم القسم الأصلي يظهر تحتها.';
+
+  @override
+  String get aboutRecitationsTitle => 'إسناد التلاوات';
+
+  @override
+  String get aboutRecitationsBody =>
+      'التلاوات تُنزَّل من mp3quran.net مباشرة وقت الطلب، ولا تُضمَّن في التطبيق ولا يُعاد توزيعها ولا تُعدَّل. والموقع ينشر إتاحة مواده للجميع للاستخدام الشخصي والتجاري.';
 }

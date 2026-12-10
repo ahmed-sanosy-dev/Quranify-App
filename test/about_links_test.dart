@@ -4,8 +4,8 @@ import 'package:quran_fi/consts/quran_text_source.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/pages/about_page.dart';
 
-/// «عن التطبيق»: روابط الدعم تُعرض بأسماء واضحة قابلة للضغط، ولا يوجد
-/// إسناد نص قرآني قبل دمج نص تنزيل.
+/// «عن التطبيق»: روابط الدعم تُعرض بأسماء واضحة قابلة للضغط، وإسنادات
+/// المصادر (تنزيل، الأذكار، التلاوات) ظاهرة كما تشترطها تراخيصها.
 void main() {
   Widget wrap() => MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -36,15 +36,41 @@ void main() {
     expect(tappable, findsOneWidget);
   });
 
-  testWidgets('إسناد تنزيل مخفي قبل دمج النص', (tester) async {
-    expect(kQuranTextFromTanzil, isFalse);
+  testWidgets('إسناد تنزيل ظاهر بعد دمج نص المصحف', (tester) async {
+    expect(kQuranTextFromTanzil, isTrue);
     tester.view.physicalSize = const Size(600, 2400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(wrap());
     await tester.pumpAndSettle();
-    expect(find.text('مصدر نص القرآن'), findsNothing);
-    expect(find.text('tanzil.net'), findsNothing);
+    expect(find.text('مصدر نص القرآن'), findsOneWidget);
+    expect(find.text('tanzil.net'), findsOneWidget);
+  });
+
+  // FR-25: شروط إعادة التوزيع ومصدر الصوت موثّقان في التطبيق نفسه أيضًا.
+  testWidgets('إسناد التلاوات إلى mp3quran.net ورابط شروطه ظاهران',
+      (tester) async {
+    tester.view.physicalSize = const Size(600, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(wrap());
+    await tester.pumpAndSettle();
+    expect(find.text('إسناد التلاوات'), findsOneWidget);
+    expect(find.text('mp3quran.net'), findsOneWidget);
+    expect(find.text('mp3quran.net/privacy'), findsOneWidget);
+    expect(find.text(kMp3QuranTermsUrl), findsNothing);
+  });
+
+  testWidgets('إسناد الأذكار إلى SakinaDevGroup ظاهر', (tester) async {
+    tester.view.physicalSize = const Size(600, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(wrap());
+    await tester.pumpAndSettle();
+    expect(find.text('إسناد الأذكار'), findsOneWidget);
+    expect(find.text('SakinaDevGroup'), findsOneWidget);
   });
 }

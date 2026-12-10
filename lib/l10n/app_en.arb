@@ -101,5 +101,9 @@
   "reminderTimeTitle": "Reminder time",
   "aboutAzkarTitle": "Tasbih adhkar credit",
   "aboutAzkarBody": "Tasbih adhkar texts come from OpenDua v0.0.5 (opendua.org); its published dataset is under CC BY 4.0. The underlying religious text is not claimed.",
-  "reminderPermissionDenied": "Notification permission was not granted, so the reminder stays off."
+  "reminderPermissionDenied": "Notification permission was not granted, so the reminder stays off.",
+  "aboutAzkarSectionsTitle": "Azkar credit",
+  "aboutAzkarSectionsBody": "The adhkar texts, transliterations and translations come from the SakinaDevGroup project under CC BY 4.0 and are shown unmodified. Section titles are translated into Arabic for meaning, with the original section name kept beneath each one.",
+  "aboutRecitationsTitle": "Recitations credit",
+  "aboutRecitationsBody": "Recitations are downloaded from mp3quran.net at request time. They are not bundled in the app, not redistributed and not modified. mp3quran.net publishes that its material is available to everyone for personal and commercial use."
 }
