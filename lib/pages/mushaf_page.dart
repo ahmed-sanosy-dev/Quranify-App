@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/pages/mushaf_surah_page.dart';
 import 'package:quran_fi/services/quran_repository.dart';
+import 'package:quran_fi/services/quran_search.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
-/// فهرس المصحف النصي: ١١٤ سورة من نص تنزيل، مع بحث بالاسم.
+/// فهرس المصحف النصي: ١١٤ سورة من نص تنزيل، مع بحث بالاسم أو داخل الآيات.
 class MushafPage extends StatefulWidget {
   const MushafPage({super.key, this.repository = const QuranRepository()});
 
@@ -13,15 +15,28 @@ class MushafPage extends StatefulWidget {
   State<MushafPage> createState() => _MushafPageState();
 }
 
+enum _MushafMode { surahs, verses }
+
 class _MushafPageState extends State<MushafPage> {
+  final QuranSearch _search = QuranSearch();
+  final TextEditingController _controller = TextEditingController();
+
   QuranMushaf? _mushaf;
   Object? _error;
   String _query = '';
+  _MushafMode _mode = _MushafMode.surahs;
+  List<QuranSearchHit> _hits = const <QuranSearchHit>[];
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -35,7 +50,25 @@ class _MushafPageState extends State<MushafPage> {
     }
   }
 
-  List<QuranSurah> _filtered(QuranMushaf mushaf) {
+  void _onQueryChanged(String value) {
+    setState(() {
+      _query = value;
+      _hits = _mode == _MushafMode.verses && _mushaf != null
+          ? _search.search(_mushaf!, value)
+          : const <QuranSearchHit>[];
+    });
+  }
+
+  void _setMode(_MushafMode mode) {
+    setState(() {
+      _mode = mode;
+      _hits = mode == _MushafMode.verses && _mushaf != null
+          ? _search.search(_mushaf!, _query)
+          : const <QuranSearchHit>[];
+    });
+  }
+
+  List<QuranSurah> _filteredSurahs(QuranMushaf mushaf) {
     final q = _query.trim();
     if (q.isEmpty) return mushaf.surahs;
     return mushaf.surahs
@@ -46,14 +79,18 @@ class _MushafPageState extends State<MushafPage> {
         .toList();
   }
 
-  void _open(QuranMushaf mushaf, QuranSurah surah) {
+  void _open(QuranMushaf mushaf, QuranSurah surah, {int? focusAyah}) {
     Navigator.push(
       context,
       PageRouteBuilder<void>(
         transitionDuration: TarteelTokens.motion,
         reverseTransitionDuration: TarteelTokens.motion,
         pageBuilder: (context, animation, secondaryAnimation) =>
-            MushafSurahPage(mushaf: mushaf, surah: surah),
+            MushafSurahPage(
+          mushaf: mushaf,
+          surah: surah,
+          focusAyah: focusAyah,
+        ),
         transitionsBuilder: (context, animation, secondaryAnimation, child) =>
             FadeTransition(
           opacity: CurvedAnimation(
@@ -93,21 +130,27 @@ class _MushafPageState extends State<MushafPage> {
                         TarteelTokens.spaceLg,
                         TarteelTokens.spaceSm,
                         TarteelTokens.spaceLg,
-                        TarteelTokens.spaceSm,
+                        TarteelTokens.spaceXs,
                       ),
                       child: TextField(
-                        onChanged: (value) => setState(() => _query = value),
+                        controller: _controller,
+                        onChanged: _onQueryChanged,
                         textInputAction: TextInputAction.search,
                         style: TextStyle(color: colors.onSurface),
                         decoration: InputDecoration(
-                          hintText: 'ابحث باسم السورة أو رقمها',
+                          hintText: _mode == _MushafMode.surahs
+                              ? 'ابحث باسم السورة أو رقمها'
+                              : 'ابحث داخل الآيات',
                           hintStyle: TextStyle(
                             color: colors.outline,
                             fontFamily: TarteelTokens.bodyFontFamily,
                           ),
                           prefixIcon: Icon(Icons.search, color: colors.outline),
                           filled: true,
-                          fillColor: colors.surfaceContainerHighest,
+                          fillColor: Color.alphaBlend(
+                            colors.primary.withValues(alpha: 0.08),
+                            colors.surface,
+                          ),
                           border: OutlineInputBorder(
                             borderRadius:
                                 BorderRadius.circular(TarteelTokens.radiusMd),
@@ -116,29 +159,224 @@ class _MushafPageState extends State<MushafPage> {
                         ),
                       ),
                     ),
-                    Expanded(
-                      child: ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(
-                          TarteelTokens.spaceLg,
-                          0,
-                          TarteelTokens.spaceLg,
-                          TarteelTokens.spaceXl,
-                        ),
-                        itemCount: _filtered(mushaf).length,
-                        separatorBuilder: (_, __) => const SizedBox(
-                          height: TarteelTokens.spaceXs,
-                        ),
-                        itemBuilder: (context, index) {
-                          final surah = _filtered(mushaf)[index];
-                          return _SurahRow(
-                            surah: surah,
-                            onTap: () => _open(mushaf, surah),
-                          );
-                        },
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: TarteelTokens.spaceLg,
+                        vertical: TarteelTokens.spaceXs,
                       ),
+                      child: Row(
+                        children: [
+                          _ModeChip(
+                            label: 'السور',
+                            selected: _mode == _MushafMode.surahs,
+                            onTap: () => _setMode(_MushafMode.surahs),
+                          ),
+                          const SizedBox(width: TarteelTokens.spaceXs),
+                          _ModeChip(
+                            label: 'الآيات',
+                            selected: _mode == _MushafMode.verses,
+                            onTap: () => _setMode(_MushafMode.verses),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: _mode == _MushafMode.surahs
+                          ? _surahList(mushaf)
+                          : _verseResults(mushaf),
                     ),
                   ],
                 ),
+    );
+  }
+
+  Widget _surahList(QuranMushaf mushaf) {
+    final surahs = _filteredSurahs(mushaf);
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(
+        TarteelTokens.spaceLg,
+        0,
+        TarteelTokens.spaceLg,
+        TarteelTokens.spaceXl,
+      ),
+      itemCount: surahs.length,
+      separatorBuilder: (_, __) =>
+          const SizedBox(height: TarteelTokens.spaceXs),
+      itemBuilder: (context, index) {
+        final surah = surahs[index];
+        return _SurahRow(
+          surah: surah,
+          onTap: () => _open(mushaf, surah),
+        );
+      },
+    );
+  }
+
+  Widget _verseResults(QuranMushaf mushaf) {
+    final colors = Theme.of(context).colorScheme;
+    if (QuranSearch.normalize(_query).length < 2) {
+      return Padding(
+        padding: const EdgeInsets.all(TarteelTokens.spaceLg),
+        child: Text(
+          'اكتب كلمتين على الأقل للبحث في الآيات',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: TarteelTokens.bodyFontFamily,
+            color: colors.outline,
+          ),
+        ),
+      );
+    }
+    if (_hits.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(TarteelTokens.spaceLg),
+        child: Text(
+          'لا آية فيها «$_query»',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: TarteelTokens.bodyFontFamily,
+            color: colors.outline,
+          ),
+        ),
+      );
+    }
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(
+        TarteelTokens.spaceLg,
+        0,
+        TarteelTokens.spaceLg,
+        TarteelTokens.spaceXl,
+      ),
+      itemCount: _hits.length,
+      separatorBuilder: (_, __) =>
+          const SizedBox(height: TarteelTokens.spaceXs),
+      itemBuilder: (context, index) {
+        final hit = _hits[index];
+        return _HitRow(
+          hit: hit,
+          onTap: () => _open(
+            mushaf,
+            hit.surah,
+            focusAyah: hit.verse.ayah,
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ModeChip extends StatelessWidget {
+  const _ModeChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: TarteelTokens.motion,
+        curve: TarteelTokens.motionCurve,
+        padding: const EdgeInsets.symmetric(
+          horizontal: TarteelTokens.spaceMd,
+          vertical: 6,
+        ),
+        decoration: BoxDecoration(
+          color: selected
+              ? colors.primary
+              : Color.alphaBlend(
+                  colors.primary.withValues(alpha: 0.08),
+                  colors.surface,
+                ),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontFamily: TarteelTokens.bodyFontFamily,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: selected ? colors.surface : colors.onSurface,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HitRow extends StatelessWidget {
+  const _HitRow({required this.hit, required this.onTap});
+
+  final QuranSearchHit hit;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: Color.alphaBlend(
+        colors.primary.withValues(alpha: 0.10),
+        colors.surface,
+      ),
+      borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: TarteelTokens.spaceMd,
+            vertical: TarteelTokens.spaceSm,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    hit.surah.name,
+                    style: TextStyle(
+                      fontFamily: TarteelTokens.headingFontFamily,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: colors.onSurface,
+                    ),
+                  ),
+                  const SizedBox(width: TarteelTokens.spaceXs),
+                  Text(
+                    'آية ${arabicDigits(hit.verse.ayah)}',
+                    style: TextStyle(
+                      fontFamily: TarteelTokens.bodyFontFamily,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: colors.primary,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                hit.snippet,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  fontSize: 15,
+                  height: 1.7,
+                  color: colors.onSurface.withValues(alpha: 0.86),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -170,7 +408,7 @@ class _SurahRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              _AyahBadge(text: '${surah.index}'),
+              _AyahBadge(text: arabicDigits(surah.index)),
               const SizedBox(width: TarteelTokens.spaceMd),
               Expanded(
                 child: Column(
@@ -197,7 +435,7 @@ class _SurahRow extends StatelessWidget {
                 ),
               ),
               Text(
-                '${surah.ayahCount} آية',
+                ayahCountLabel(surah.ayahCount),
                 style: TextStyle(
                   fontFamily: TarteelTokens.bodyFontFamily,
                   fontSize: 13,

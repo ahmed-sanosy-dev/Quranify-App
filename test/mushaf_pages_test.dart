@@ -39,7 +39,20 @@ void main() {
     await tester.pumpWidget(host(const MushafPage()));
     await settleLoad(tester);
     expect(find.text('الفاتحة'), findsOneWidget);
-    expect(find.text('7 آية'), findsOneWidget);
+    expect(find.text('٧ آيات'), findsOneWidget);
+    _expectNoLatinDigits(tester);
+  });
+
+  testWidgets('بحث الآيات يعرض النتيجة برقم عربي هندي', (tester) async {
+    await tester.pumpWidget(host(const MushafPage()));
+    await settleLoad(tester);
+    await tester.tap(find.text('الآيات'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), 'الحي القيوم');
+    await tester.pump();
+    expect(find.text('آية ٢٥٥'), findsOneWidget);
+    expect(find.text('البقرة'), findsOneWidget);
+    _expectNoLatinDigits(tester);
   });
 
   testWidgets('القارئ يعرض بسملة السورة قبل أول آية', (tester) async {
@@ -49,7 +62,8 @@ void main() {
 
     expect(find.text(baqara.basmala!), findsOneWidget);
     expect(find.text('الٓمٓ'), findsOneWidget);
-    expect(find.text('286 آية'), findsOneWidget);
+    expect(find.text('٢٨٦ آية'), findsOneWidget);
+    _expectNoLatinDigits(tester);
   });
 
   testWidgets('الفاتحة بلا سطر بسملة منفصل لأن بسملتها آيتها الأولى',
@@ -60,6 +74,18 @@ void main() {
 
     expect(fatiha.basmala, isNull);
     expect(find.text(mushaf.verse(1, 1)!.uthmani), findsOneWidget);
-    expect(find.text('7 آية'), findsOneWidget);
+    expect(find.text('٧ آيات'), findsOneWidget);
+    _expectNoLatinDigits(tester);
   });
+}
+
+/// فحص أن كل نص ظاهر على الشاشتين بأرقام عربية هندية.
+void _expectNoLatinDigits(WidgetTester tester) {
+  final texts = tester.widgetList<Text>(find.byType(Text));
+  for (final text in texts) {
+    final data = text.data;
+    if (data == null) continue;
+    expect(RegExp(r'[0-9]').hasMatch(data), isFalse,
+        reason: 'نص بأرقام لاتينية: $data');
+  }
 }
