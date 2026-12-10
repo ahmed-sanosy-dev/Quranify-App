@@ -76,13 +76,19 @@ class _SurahsPageState extends State<SurahsPage> {
               ),
 
               SliverToBoxAdapter(
-                child: Text(
-                  AppLocalizations.of(context).allSurahs,
-                  style: TextStyle(
-                    fontFamily: TarteelTokens.headingFontFamily,
-                    fontSize: 25,
-                    fontWeight: FontWeight.w700,
-                    color: Theme.of(context).colorScheme.onSurface,
+                // هامش أفقي مثل هامش الكروت تحته: العنوان كان ملزوقًا في حرف
+                // الشاشة في RTL بلا أي هامش (ملاحظة المراجعة 10 ديسمبر).
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: TarteelTokens.spaceMd),
+                  child: Text(
+                    AppLocalizations.of(context).allSurahs,
+                    style: TextStyle(
+                      fontFamily: TarteelTokens.headingFontFamily,
+                      fontSize: 25,
+                      fontWeight: FontWeight.w700,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
                   ),
                 ),
               ),
@@ -248,13 +254,17 @@ class _SurahsPageState extends State<SurahsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              AppLocalizations.of(context).recentlyPlayed,
-              style: TextStyle(
-                fontFamily: TarteelTokens.headingFontFamily,
-                fontSize: 25,
-                fontWeight: FontWeight.w700,
-                color: Theme.of(context).colorScheme.onSurface,
+            Padding(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: TarteelTokens.spaceMd),
+              child: Text(
+                AppLocalizations.of(context).recentlyPlayed,
+                style: TextStyle(
+                  fontFamily: TarteelTokens.headingFontFamily,
+                  fontSize: 25,
+                  fontWeight: FontWeight.w700,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
               ),
             ),
             // recently played Surahs
