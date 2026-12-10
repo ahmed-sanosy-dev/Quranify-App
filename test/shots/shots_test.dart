@@ -30,6 +30,7 @@ import 'package:quran_fi/services/reminder_plan.dart';
 import 'package:quran_fi/services/reminder_planner.dart';
 import 'package:quran_fi/pages/mushaf_pages_page.dart';
 import 'package:quran_fi/services/download_manager.dart';
+import 'package:quran_fi/services/khatma_run.dart';
 import 'package:quran_fi/services/mp3quran_source.dart';
 import 'package:quran_fi/services/mushaf_pages.dart';
 import 'package:quran_fi/services/quran_repository.dart';
@@ -445,6 +446,34 @@ void main() {
     await settle(tester, frames: 12);
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('reminders-page.png'));
+  });
+
+  // إعادة تصميم الختمة: شاشة التقدم بختمة نشطة (٢٠٪ وسلسلة ٣ أيام).
+  testWidgets('khatma progress screen', (tester) async {
+    size(tester);
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final store = KhatmaRunsStore();
+    await store.load();
+    final start = DateTime(2026, 12, 8, 9);
+    await store.start(totalDays: 30, now: start);
+    for (var page = 1; page <= 80; page++) {
+      await store.recordPageRead(page, now: start);
+    }
+    for (var page = 81; page <= 100; page++) {
+      await store.recordPageRead(
+          page, now: start.add(const Duration(days: 1)));
+    }
+    for (var page = 101; page <= 120; page++) {
+      await store.recordPageRead(
+          page, now: start.add(const Duration(days: 2)));
+    }
+    await tester.pumpWidget(host(KhatmaPage(
+      store: store,
+      now: start.add(const Duration(days: 2)),
+    )));
+    await settle(tester, frames: 10);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('khatma-progress.png'));
   });
 
   // بحث القارئ: نافذة الاختيار وفيها حقل بحث وقائمة بالقرّاء.

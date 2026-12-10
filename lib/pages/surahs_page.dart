@@ -10,7 +10,9 @@ import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/helper_functions.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/models/surah.dart';
+import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/pages/khatma_page.dart';
+import 'package:quran_fi/services/khatma_run.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/surah_page.dart';
 import 'package:quran_fi/services/last_session.dart';
@@ -361,11 +363,42 @@ class _SurahsPageState extends State<SurahsPage> {
             ));
 }
 
-/// بطاقة «الختمة» في الرئيسية: مدخل واضح بدل صف مدفون في الإعدادات.
-class _KhatmaEntryCard extends StatelessWidget {
+/// بطاقة «الختمة» في الرئيسية: مدخل واضح، وبيبان فيها ورد النهاردة لو فيه
+/// ختمة نشطة (إعادة تصميم الختمة، ١٠ ديسمبر ٢٠٢٦).
+class _KhatmaEntryCard extends StatefulWidget {
   const _KhatmaEntryCard({required this.onTap});
 
   final VoidCallback onTap;
+
+  @override
+  State<_KhatmaEntryCard> createState() => _KhatmaEntryCardState();
+}
+
+class _KhatmaEntryCardState extends State<_KhatmaEntryCard> {
+  KhatmaRunsStore? _store;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (!getIt.isRegistered<KhatmaRunsStore>()) return;
+    final store = getIt<KhatmaRunsStore>();
+    await store.load();
+    if (!mounted) return;
+    setState(() => _store = store);
+  }
+
+  String get _subtitle {
+    final run = _store?.active;
+    if (run == null) return 'اقرأ القرآن كاملًا بخطة أيام';
+    final target = run.todayTarget(DateTime.now());
+    final percent = (run.fraction * 100).round();
+    return 'ورد النهاردة: ${arabicDigits(target)} صفحة · '
+        '${arabicDigits(percent)}٪';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -377,7 +410,7 @@ class _KhatmaEntryCard extends StatelessWidget {
       ),
       borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
       child: InkWell(
-        onTap: onTap,
+        onTap: widget.onTap,
         borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -403,7 +436,7 @@ class _KhatmaEntryCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'اقرأ القرآن كاملًا بخطة جزء أو صفحة أو آية',
+                      _subtitle,
                       style: TextStyle(
                         fontFamily: TarteelTokens.bodyFontFamily,
                         fontSize: 12,

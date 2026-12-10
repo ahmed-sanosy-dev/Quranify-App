@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
+import 'package:quran_fi/services/khatma_run.dart';
 import 'package:quran_fi/services/mushaf_pages.dart';
+import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
@@ -35,10 +39,16 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
   Object? _error;
   int _current = 1;
 
+  /// الختمة بتتقدم من الصفحة اللي المستخدم وقف عليها فعلًا (٥ ثوانٍ).
+  Timer? _dwellTimer;
+
+  static const Duration kDwell = Duration(seconds: 5);
+
   @override
   void initState() {
     super.initState();
     _current = widget.initialPage;
+    _startDwell(_current);
     if (widget.pages != null) {
       _pages = widget.pages;
     } else {
@@ -59,8 +69,19 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
 
   @override
   void dispose() {
+    _dwellTimer?.cancel();
     _controller.dispose();
     super.dispose();
+  }
+
+  /// بعد ٥ ثوانٍ على الصفحة، تُسجَّل مقروءة في الختمة النشطة.
+  void _startDwell(int page) {
+    _dwellTimer?.cancel();
+    _dwellTimer = Timer(kDwell, () {
+      if (!mounted || page != _current) return;
+      if (!getIt.isRegistered<KhatmaRunsStore>()) return;
+      getIt<KhatmaRunsStore>().recordPageRead(page);
+    });
   }
 
   void _goTo(int page) {
@@ -124,8 +145,10 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
                       child: PageView.builder(
                         controller: _controller,
                         itemCount: pages.pages.length,
-                        onPageChanged: (index) =>
-                            setState(() => _current = index + 1),
+                        onPageChanged: (index) {
+                          setState(() => _current = index + 1);
+                          _startDwell(index + 1);
+                        },
                         itemBuilder: (context, index) =>
                             _PageView(page: pages.pages[index]),
                       ),

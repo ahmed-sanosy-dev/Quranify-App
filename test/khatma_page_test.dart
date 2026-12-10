@@ -1,8 +1,8 @@
-// اختبارات شاشة الختمة: اختيار الوحدة، بدء الخطة، وتسجيل وحدة.
+// اختبارات شاشة الختمة بإعادة التصميم: المدة، ورد اليوم، التقدم، السجل.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/pages/khatma_page.dart';
-import 'package:quran_fi/services/khatma_plan.dart';
+import 'package:quran_fi/services/khatma_run.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,11 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  late KhatmaDivisions divisions;
-
-  setUpAll(() async {
-    divisions = await KhatmaDivisions.load();
-  });
+  final start = DateTime(2026, 12, 10, 9);
 
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
@@ -29,83 +25,70 @@ void main() {
       );
 
   Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 30; i++) {
+    for (var i = 0; i < 40; i++) {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)));
       await tester.pump();
-      if (find.text('الختمة').evaluate().isNotEmpty &&
-          find.text('اختر وحدة الهدف').evaluate().isNotEmpty) {
+      if (find.text('مدة الختمة').evaluate().isNotEmpty ||
+          find.textContaining('ورد النهاردة').evaluate().isNotEmpty) {
         return;
       }
     }
   }
 
-  testWidgets('الشاشة تعرض الوحدات الثلاث وأهدافها بأرقام هندية',
-      (tester) async {
-    final store = KhatmaPlanStore();
-    await tester.pumpWidget(host(KhatmaPage(store: store, divisions: divisions)));
+  testWidgets('شاشة الإنشاء بتعرض المدد وورد اليوم', (tester) async {
+    final store = KhatmaRunsStore();
+    await tester.pumpWidget(host(KhatmaPage(store: store, now: start)));
     await settle(tester);
 
-    expect(find.text('جزء'), findsWidgets);
-    expect(find.text('صفحة'), findsOneWidget);
-    expect(find.text('آية'), findsOneWidget);
-    expect(find.text('ختمة كاملة = ٣٠ جزءًا'), findsOneWidget);
+    expect(find.text('مدة الختمة'), findsOneWidget);
+    expect(find.text('٣٠ يومًا'), findsOneWidget);
+    expect(find.text('١٤ يومًا'), findsOneWidget);
+    expect(find.text('وردك: ٢١ صفحة في اليوم'), findsOneWidget);
   });
 
-  testWidgets('بدء ختمة وتسجيل وحدة يزيد التقدّم', (tester) async {
-    final store = KhatmaPlanStore();
-    await tester.pumpWidget(host(KhatmaPage(store: store, divisions: divisions)));
+  testWidgets('بدء ختمة ١٤ يومًا بيحسب الورد ويعرض التقدم', (tester) async {
+    final store = KhatmaRunsStore();
+    await tester.pumpWidget(host(KhatmaPage(store: store, now: start)));
     await settle(tester);
 
-    await tester.tap(find.text('إنشاء ختمة'));
+    await tester.tap(find.text('١٤ يومًا'));
     await tester.pump();
-    await tester.pump();
+    expect(find.text('وردك: ٤٤ صفحة في اليوم'), findsOneWidget);
 
-    expect(store.plan, isNotNull);
-    expect(store.plan!.unit, KhatmaUnit.juz);
-    expect(store.plan!.completedUnits, 0);
-
-    await tester.tap(find.text('أتممت جزء'));
-    await tester.pump();
-    await tester.pump();
-
-    expect(store.plan!.completedUnits, 1);
-    expect(find.textContaining('أتممت ١ جزء'), findsOneWidget);
+    await tester.tap(find.text('ابدأ الختمة'));
+    await settle(tester);
+    expect(find.textContaining('ورد النهاردة: ٤٤ صفحة'), findsOneWidget);
+    expect(find.text('٠٪'), findsOneWidget);
+    expect(store.active, isNotNull);
   });
 
-  testWidgets('بعد بدء الخطة تختفي أقراص الوحدة و«ابدأ من جديد» يرجّعها',
-      (tester) async {
-    final store = KhatmaPlanStore();
-    await tester.pumpWidget(host(KhatmaPage(store: store, divisions: divisions)));
+  testWidgets('زر + صفحة بيزوّد التقدم و− بيرجّعه', (tester) async {
+    final store = KhatmaRunsStore();
+    await store.load();
+    await store.start(totalDays: 30, now: start);
+    await tester.pumpWidget(host(KhatmaPage(store: store, now: start)));
     await settle(tester);
 
-    await tester.tap(find.text('إنشاء ختمة'));
+    await tester.tap(find.text('+ صفحة'));
     await tester.pump();
-    await tester.pump();
+    expect(find.text('١ من ٦٠٤'), findsOneWidget);
 
-    expect(find.text('اختر وحدة الهدف'), findsNothing);
-    expect(find.textContaining('الختمة الحالية بوحدة'), findsOneWidget);
-
-    await tester.tap(find.text('ابدأ من جديد'));
+    await tester.tap(find.text('− صفحة'));
     await tester.pump();
-    await tester.pump();
-
-    expect(store.plan, isNull);
-    expect(find.text('اختر وحدة الهدف'), findsOneWidget);
-    expect(find.text('إنشاء ختمة'), findsOneWidget);
+    expect(find.text('٠ من ٦٠٤'), findsOneWidget);
   });
 
-  testWidgets('تغيير الوحدة إلى صفحة يغيّر الهدف إلى ٦٠٤', (tester) async {
-    final store = KhatmaPlanStore();
-    await tester.pumpWidget(host(KhatmaPage(store: store, divisions: divisions)));
+  testWidgets('إنهاء الختمة بينقلها للسجل', (tester) async {
+    final store = KhatmaRunsStore();
+    await store.load();
+    await store.start(totalDays: 30, now: start);
+    await tester.pumpWidget(host(KhatmaPage(store: store, now: start)));
     await settle(tester);
 
-    await tester.tap(find.text('صفحة'));
-    await tester.pump();
-    expect(find.text('ختمة كاملة = ٦٠٤ صفحة'), findsOneWidget);
-
-    await tester.tap(find.text('آية'));
-    await tester.pump();
-    expect(find.text('ختمة كاملة = ٦٢٣٦ آية'), findsOneWidget);
+    await tester.tap(find.text('أنهيت الختمة'));
+    await settle(tester);
+    expect(find.text('ختمات منتهية'), findsOneWidget);
+    expect(store.active, isNull);
   });
 }

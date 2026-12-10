@@ -1,31 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
-import 'package:quran_fi/services/khatma_plan.dart';
-import 'package:quran_fi/services/listening_progress.dart';
-import 'package:quran_fi/services/service_locator.dart';
+import 'package:quran_fi/pages/mushaf_pages_page.dart';
+import 'package:quran_fi/services/khatma_run.dart';
+import 'package:quran_fi/services/mushaf_pages.dart';
+import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
-/// شاشة الختمة (FR-30): الهدف بوحدة يختارها المستخدم — جزء أو صفحة أو آية —
-/// مع حفظ التقدّم.
-///
-/// قرار أحمد ١٠ ديسمبر ٢٠٢٦: «خليه جزء و صفحة و آية». الأهداف: ٣٠ جزءًا،
-/// ٦٠٤ صفحات، ٦٢٣٦ آية، وحدود كل وحدة من فهرس تنزيل نفسه.
+/// شاشة الختمة بإعادة التصميم (docs/plan-v1.0.4.md): مدة بالأيام، ورد يومي
+/// بالصفحات، تقدم من الصفحات اللي اتقرأت في المصحف فعلًا، سلسلة أيام، وإعادة
+/// توزيع لو فاته يوم. الختمة القديمة (وحدات) بتترحّل تلقائيًا.
 class KhatmaPage extends StatefulWidget {
-  const KhatmaPage({super.key, this.store, this.divisions});
+  const KhatmaPage({super.key, this.store, this.now});
 
-  final KhatmaPlanStore? store;
-  final KhatmaDivisions? divisions;
+  final KhatmaRunsStore? store;
+  final DateTime? now;
 
   @override
   State<KhatmaPage> createState() => _KhatmaPageState();
 }
 
 class _KhatmaPageState extends State<KhatmaPage> {
-  late final KhatmaPlanStore _store = widget.store ?? KhatmaPlanStore();
-  KhatmaDivisions? _divisions;
-  ListeningProgressStore? _listening;
-  KhatmaUnit _selected = KhatmaUnit.juz;
+  late final KhatmaRunsStore _store = widget.store ?? KhatmaRunsStore();
+  final TextEditingController _customController = TextEditingController();
   bool _ready = false;
+  bool _custom = false;
+  int _selectedDays = 30;
+
+  DateTime get _now => widget.now ?? DateTime.now();
 
   @override
   void initState() {
@@ -33,345 +35,296 @@ class _KhatmaPageState extends State<KhatmaPage> {
     _init();
   }
 
+  @override
+  void dispose() {
+    _customController.dispose();
+    super.dispose();
+  }
+
   Future<void> _init() async {
-    _divisions = widget.divisions ?? await KhatmaDivisions.load();
-    _listening = getIt.isRegistered<ListeningProgressStore>()
-        ? getIt<ListeningProgressStore>()
-        : null;
     await _store.load();
-    _selected = _store.plan?.unit ?? KhatmaUnit.juz;
     if (!mounted) return;
     setState(() => _ready = true);
   }
 
-  /// آخر آية وصلها المستخدم في كل سورة، من مواضع الاستماع المسجّلة.
-  Map<int, int> _coveredFromListening() {
-    final store = _listening;
-    if (store == null) return const <int, int>{};
-    final covered = <int, int>{};
-    for (final progress in store.all) {
-      final last = progress.lastAyah;
-      if (last != null && last > 0) covered[progress.surahId] = last;
-    }
-    return covered;
+  int get _days {
+    if (!_custom) return _selectedDays;
+    final parsed = int.tryParse(_customController.text.trim());
+    if (parsed == null || parsed < 1) return 0;
+    return parsed.clamp(1, 604);
   }
 
-  Future<void> _startPlan() async {
-    await _store.start(_selected);
+  Future<void> _start() async {
+    final days = _days;
+    if (days < 1) return;
+    await _store.start(totalDays: days, now: _now);
     if (!mounted) return;
     setState(() {});
   }
 
-  /// «ابدأ من جديد»: يمسح الخطة ويرجّع اختيار الوحدة، فمافيش ختمة تتغيّر
-  /// وحدتها من غير ما المستخدم يشوف الاختيار.
-  Future<void> _restart() async {
-    await _store.clear();
+  Future<void> _readToday(KhatmaRun run) async {
+    final mushaf = await const QuranRepository().load();
+    final pages = await MushafPages.load(mushaf: mushaf);
     if (!mounted) return;
-    setState(() => _selected = KhatmaUnit.juz);
-  }
-
-  Future<void> _syncFromListening() async {
-    final divisions = _divisions;
-    final plan = _store.plan;
-    if (divisions == null || plan == null) return;
-    final units = divisions.completedUnits(plan.unit, _coveredFromListening());
-    await _store.setCompletedUnits(units);
-    if (!mounted) return;
-    setState(() {});
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-          content: Text('حُسب من الاستماع: ${plan.unit.countLabel(units)}')),
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => MushafPagesPage(
+          mushaf: mushaf,
+          pages: pages,
+          initialPage: run.nextUnreadPage,
+        ),
+      ),
     );
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _confirmRestart() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('ابدأ ختمة جديدة؟'),
+        content: const Text('الختمة الحالية بتتقفل وتفضل في السجل.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('رجوع'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('ابدأ من جديد'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await _store.finish(now: _now);
+    if (mounted) setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final plan = _store.plan;
-
+    final active = _store.active;
     return Scaffold(
       backgroundColor: colors.surface,
       appBar: AppBar(title: const Text('الختمة')),
       body: !_ready
           ? const Center(child: CircularProgressIndicator())
-          : Column(
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(
+                TarteelTokens.spaceLg,
+                TarteelTokens.spaceMd,
+                TarteelTokens.spaceLg,
+                TarteelTokens.spaceXl,
+              ),
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    TarteelTokens.spaceLg,
-                    TarteelTokens.spaceMd,
-                    TarteelTokens.spaceLg,
-                    0,
+                if (active == null)
+                  _CreateSection(
+                    selectedDays: _selectedDays,
+                    custom: _custom,
+                    customController: _customController,
+                    days: _days,
+                    onPreset: (days) => setState(() {
+                      _selectedDays = days;
+                      _custom = false;
+                    }),
+                    onCustom: () => setState(() => _custom = true),
+                    onCustomChanged: (_) => setState(() {}),
+                    onStart: _start,
+                  )
+                else
+                  _ProgressSection(
+                    run: active,
+                    now: _now,
+                    onRead: () => _readToday(active),
+                    onAddPage: () async {
+                      await _store.recordPageRead(active.nextUnreadPage,
+                          now: _now);
+                      if (mounted) setState(() {});
+                    },
+                    onRemovePage: () async {
+                      final pages = active.readPages.toList()..sort();
+                      if (pages.isEmpty) return;
+                      await _store.unmarkPage(pages.last, now: _now);
+                      if (mounted) setState(() {});
+                    },
+                    onFinish: () async {
+                      await _store.finish(now: _now);
+                      if (mounted) setState(() {});
+                    },
+                    onRestart: _confirmRestart,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (plan == null)
-                        Text(
-                          'اختر وحدة الهدف',
-                          style: TextStyle(
-                            fontFamily: TarteelTokens.headingFontFamily,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: colors.onSurface,
-                          ),
-                        ),
-                      const SizedBox(height: TarteelTokens.spaceSm),
-                      if (plan == null) ...[
-                        Row(
-                          children: [
-                            for (final unit in KhatmaUnit.values) ...[
-                              _UnitChip(
-                                label: unit.arabicName,
-                                selected: _selected == unit,
-                                onTap: () => setState(() => _selected = unit),
-                              ),
-                              const SizedBox(width: TarteelTokens.spaceXs),
-                            ],
-                          ],
-                        ),
-                        const SizedBox(height: TarteelTokens.spaceMd),
-                        Text(
-                          'ختمة كاملة = ${_selected.countLabel(_selected.targetCount)}',
-                          textDirection: TextDirection.rtl,
-                          style: TextStyle(
-                            fontFamily: TarteelTokens.bodyFontFamily,
-                            fontSize: 13,
-                            color: colors.outline,
-                          ),
-                        ),
-                      ] else
-                        Text(
-                          'الختمة الحالية بوحدة «${plan.unit.arabicName}» · '
-                          '${plan.unit.countLabel(plan.targetCount)}',
-                          textDirection: TextDirection.rtl,
-                          style: TextStyle(
-                            fontFamily: TarteelTokens.bodyFontFamily,
-                            fontSize: 13,
-                            color: colors.outline,
-                          ),
-                        ),
-                    ],
+                if (_store.history.isNotEmpty) ...[
+                  const SizedBox(height: TarteelTokens.spaceLg),
+                  Text(
+                    'ختمات منتهية',
+                    style: TextStyle(
+                      fontFamily: TarteelTokens.headingFontFamily,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: colors.onSurface,
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: plan == null
-                      ? Center(
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.fromLTRB(
-                              TarteelTokens.spaceLg,
-                              TarteelTokens.spaceMd,
-                              TarteelTokens.spaceLg,
-                              TarteelTokens.spaceXl,
-                            ),
-                            child: _EmptyPlan(
-                              onStart: _startPlan,
-                              unitLabel: _selected.arabicName,
-                            ),
-                          ),
-                        )
-                      : SingleChildScrollView(
-                          padding: const EdgeInsets.fromLTRB(
-                            TarteelTokens.spaceLg,
-                            TarteelTokens.spaceLg,
-                            TarteelTokens.spaceLg,
-                            TarteelTokens.spaceXl,
-                          ),
-                          child: _PlanCard(
-                            plan: plan,
-                            onAdd: () async {
-                              await _store.addCompletedUnit();
-                              if (mounted) setState(() {});
-                            },
-                            onSync: _syncFromListening,
-                            onRestart: _restart,
-                          ),
-                        ),
-                ),
+                  const SizedBox(height: TarteelTokens.spaceSm),
+                  for (final run in _store.history)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.check_circle_outline,
+                          color: colors.primary),
+                      title: Text(
+                          '${arabicDigits(run.pagesRead)} صفحة · ${arabicDigits(run.totalDays)} يومًا'),
+                      subtitle: Text(_dateLabel(run.startDate)),
+                    ),
+                ],
               ],
             ),
     );
   }
+
+  String _dateLabel(DateTime date) =>
+      '${arabicDigits(date.day)}/${arabicDigits(date.month)}/${arabicDigits(date.year)}';
 }
 
-/// زر الإجراء الأساسي: خلفية accent ونص داكن صريح، لأن لون onPrimary في هذا
-/// الثيم يساوي accent نفسه فيصير النص غير مرئي.
-ButtonStyle _primaryButtonStyle(ColorScheme colors) => FilledButton.styleFrom(
-      backgroundColor: colors.primary,
-      foregroundColor: colors.surface,
-      padding: const EdgeInsets.symmetric(
-        horizontal: TarteelTokens.spaceLg,
-        vertical: 14,
-      ),
-      textStyle: TextStyle(
-        fontFamily: TarteelTokens.bodyFontFamily,
-        fontSize: 15,
-        fontWeight: FontWeight.w600,
-      ),
-    );
+/// صيغة العدد مع «صفحة»: ١ صفحة، ٢ صفحتان، ٣-١٠ صفحات، ١١+ صفحة.
+String _pagesLabel(int count) {
+  final word = switch (count) {
+    1 => 'صفحة',
+    2 => 'صفحتان',
+    >= 3 && <= 10 => 'صفحات',
+    _ => 'صفحة',
+  };
+  return '${arabicDigits(count)} $word';
+}
 
-class _UnitChip extends StatelessWidget {
-  const _UnitChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
+class _CreateSection extends StatelessWidget {
+  const _CreateSection({
+    required this.selectedDays,
+    required this.custom,
+    required this.customController,
+    required this.days,
+    required this.onPreset,
+    required this.onCustom,
+    required this.onCustomChanged,
+    required this.onStart,
   });
 
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: TarteelTokens.motion,
-        curve: TarteelTokens.motionCurve,
-        padding: const EdgeInsets.symmetric(
-          horizontal: TarteelTokens.spaceMd,
-          vertical: 8,
-        ),
-        decoration: BoxDecoration(
-          color: selected
-              ? colors.primary
-              : Color.alphaBlend(
-                  colors.primary.withValues(alpha: 0.08),
-                  colors.surface,
-                ),
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontFamily: TarteelTokens.bodyFontFamily,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: selected ? colors.surface : colors.onSurface,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyPlan extends StatelessWidget {
-  const _EmptyPlan({required this.onStart, required this.unitLabel});
-
+  final int selectedDays;
+  final bool custom;
+  final TextEditingController customController;
+  final int days;
+  final void Function(int days) onPreset;
+  final VoidCallback onCustom;
+  final ValueChanged<String> onCustomChanged;
   final Future<void> Function() onStart;
-  final String unitLabel;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(TarteelTokens.spaceLg),
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(
-          colors.primary.withValues(alpha: 0.10),
-          colors.surface,
+    final perDay = days < 1 ? 0 : (KhatmaRun.totalPages / days).ceil();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'مدة الختمة',
+          style: TextStyle(
+            fontFamily: TarteelTokens.headingFontFamily,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: colors.onSurface,
+          ),
         ),
-        borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: colors.primary.withValues(alpha: 0.16),
+        const SizedBox(height: TarteelTokens.spaceSm),
+        Wrap(
+          spacing: TarteelTokens.spaceXs,
+          runSpacing: TarteelTokens.spaceXs,
+          children: [
+            for (final preset in KhatmaRunsStore.presetDays)
+              ChoiceChip(
+                label: Text('${arabicDigits(preset)} يومًا'),
+                selected: !custom && selectedDays == preset,
+                onSelected: (_) => onPreset(preset),
+              ),
+            ChoiceChip(
+              label: const Text('مخصص'),
+              selected: custom,
+              onSelected: (_) => onCustom(),
             ),
-            child: Icon(
-              Icons.flag_outlined,
-              size: 30,
-              color: colors.primary,
+          ],
+        ),
+        if (custom) ...[
+          const SizedBox(height: TarteelTokens.spaceSm),
+          TextField(
+            controller: customController,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: onCustomChanged,
+            decoration: const InputDecoration(
+              labelText: 'عدد الأيام',
+              border: OutlineInputBorder(),
+              isDense: true,
             ),
           ),
-          const SizedBox(height: TarteelTokens.spaceMd),
-          Text(
-            'مفيش ختمة شغّالة',
+        ],
+        const SizedBox(height: TarteelTokens.spaceMd),
+        Container(
+          padding: const EdgeInsets.all(TarteelTokens.spaceMd),
+          decoration: BoxDecoration(
+            color: Color.alphaBlend(
+              colors.primary.withValues(alpha: 0.10),
+              colors.surface,
+            ),
+            borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
+          ),
+          child: Text(
+            perDay < 1
+                ? 'اكتب عدد الأيام الأول'
+                : 'وردك: ${_pagesLabel(perDay)} في اليوم',
             style: TextStyle(
-              fontFamily: TarteelTokens.headingFontFamily,
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
+              fontFamily: TarteelTokens.bodyFontFamily,
+              fontSize: 14,
               color: colors.onSurface,
             ),
           ),
-          const SizedBox(height: TarteelTokens.spaceXs),
-          Text(
-            'ثلاث خطوات وتكون الختمة جاهزة:',
-            textAlign: TextAlign.center,
-            textDirection: TextDirection.rtl,
-            style: TextStyle(
-              fontFamily: TarteelTokens.bodyFontFamily,
-              fontSize: 13,
-              height: 1.7,
-              color: colors.outline,
-            ),
-          ),
-          const SizedBox(height: TarteelTokens.spaceSm),
-          // خطوات الإنشاء ظاهرة من جوّه الختمة نفسها، مش مخفية في الإعدادات.
-          _CreateStep(
-            number: '١',
-            title: 'الوحدة',
-            detail: 'جزء أو صفحة أو آية أو ورد يومي',
-            colors: colors,
-          ),
-          _CreateStep(
-            number: '٢',
-            title: 'الهدف',
-            detail: 'العدد اللي عايز تخلصه',
-            colors: colors,
-          ),
-          _CreateStep(
-            number: '٣',
-            title: 'البداية',
-            detail: 'ابدأ من أول المصحف أو من موضع تختاره',
-            colors: colors,
-          ),
-          const SizedBox(height: TarteelTokens.spaceMd),
-          FilledButton(
-            onPressed: () => onStart(),
-            style: _primaryButtonStyle(colors),
-            child: const Text('إنشاء ختمة'),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: TarteelTokens.spaceMd),
+        FilledButton(
+          onPressed: days < 1 ? null : onStart,
+          child: const Text('ابدأ الختمة'),
+        ),
+      ],
     );
   }
 }
 
-class _PlanCard extends StatelessWidget {
-  const _PlanCard({
-    required this.plan,
-    required this.onAdd,
-    required this.onSync,
+class _ProgressSection extends StatelessWidget {
+  const _ProgressSection({
+    required this.run,
+    required this.now,
+    required this.onRead,
+    required this.onAddPage,
+    required this.onRemovePage,
+    required this.onFinish,
     required this.onRestart,
   });
 
-  final KhatmaPlan plan;
-  final Future<void> Function() onAdd;
-  final Future<void> Function() onSync;
+  final KhatmaRun run;
+  final DateTime now;
+  final Future<void> Function() onRead;
+  final Future<void> Function() onAddPage;
+  final Future<void> Function() onRemovePage;
+  final Future<void> Function() onFinish;
   final Future<void> Function() onRestart;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(TarteelTokens.spaceLg),
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(
-          colors.primary.withValues(alpha: 0.10),
-          colors.surface,
-        ),
-        borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
-      ),
-      child: Column(
-        children: [
-          SizedBox(
+    final target = run.todayTarget(now);
+    final done = run.pagesOn(now);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(
+          child: SizedBox(
             width: 160,
             height: 160,
             child: Stack(
@@ -381,7 +334,7 @@ class _PlanCard extends StatelessWidget {
                   width: 160,
                   height: 160,
                   child: CircularProgressIndicator(
-                    value: plan.fraction,
+                    value: run.fraction,
                     strokeWidth: 10,
                     backgroundColor: colors.outline.withValues(alpha: 0.2),
                     valueColor: AlwaysStoppedAnimation<Color>(colors.primary),
@@ -391,7 +344,7 @@ class _PlanCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      '${arabicDigits((plan.fraction * 100).round())}٪',
+                      '${arabicDigits((run.fraction * 100).round())}٪',
                       style: TextStyle(
                         fontFamily: TarteelTokens.headingFontFamily,
                         fontSize: 28,
@@ -400,7 +353,7 @@ class _PlanCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'من الختمة',
+                      '${arabicDigits(run.pagesRead)} من ${arabicDigits(KhatmaRun.totalPages)}',
                       style: TextStyle(
                         fontFamily: TarteelTokens.bodyFontFamily,
                         fontSize: 12,
@@ -412,137 +365,95 @@ class _PlanCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: TarteelTokens.spaceMd),
-          Text(
-            plan.completedUnits == 0
-                ? 'لم تُتمّ أيَّ ${plan.unit.arabicName} بعد'
-                : 'أتممت ${plan.unit.countLabel(plan.completedUnits)} '
-                    'من ${plan.unit.countLabel(plan.targetCount)}',
-            textDirection: TextDirection.rtl,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontFamily: TarteelTokens.headingFontFamily,
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
-              color: colors.onSurface,
+        ),
+        const SizedBox(height: TarteelTokens.spaceLg),
+        Container(
+          padding: const EdgeInsets.all(TarteelTokens.spaceMd),
+          decoration: BoxDecoration(
+            color: Color.alphaBlend(
+              colors.primary.withValues(alpha: 0.10),
+              colors.surface,
             ),
+            borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
           ),
-          const SizedBox(height: TarteelTokens.spaceXs),
-          Text(
-            plan.isComplete
-                ? 'تمّت الختمة، تقبّل الله'
-                : 'الباقي ${plan.unit.countLabel(plan.remaining)}',
-            textDirection: TextDirection.rtl,
-            style: TextStyle(
-              fontFamily: TarteelTokens.bodyFontFamily,
-              fontSize: 13,
-              color: colors.primary,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: TarteelTokens.spaceMd),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: TarteelTokens.spaceXs,
-            runSpacing: TarteelTokens.spaceXs,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              FilledButton(
-                onPressed: plan.isComplete ? null : () => onAdd(),
-                style: _primaryButtonStyle(colors),
-                child: Text('أتممت ${plan.unit.arabicName}'),
+              Text(
+                'ورد النهاردة: ${_pagesLabel(target)}',
+                style: TextStyle(
+                  fontFamily: TarteelTokens.headingFontFamily,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: colors.onSurface,
+                ),
               ),
-              OutlinedButton(
-                onPressed: () => onSync(),
-                child: const Text('احسب من الاستماع'),
+              const SizedBox(height: 4),
+              Text(
+                'قرأت النهاردة ${_pagesLabel(done)} · باقي ${arabicDigits(run.daysLeft(now))} يومًا',
+                style: TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  fontSize: 13,
+                  color: colors.outline,
+                ),
               ),
-              TextButton(
-                onPressed: () => onRestart(),
-                child: const Text('ابدأ من جديد'),
-              ),
+              if (run.streak(now) > 1) ...[
+                const SizedBox(height: 4),
+                Text(
+                  'سلسلة ${arabicDigits(run.streak(now))} أيام متتالية',
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.bodyFontFamily,
+                    fontSize: 13,
+                    color: colors.primary,
+                  ),
+                ),
+              ],
             ],
           ),
-          const SizedBox(height: TarteelTokens.spaceSm),
-          Text(
-            'التقدّم بيتحفظ على الجهاز. زر «أتممت» يسجّل وحدة بيدك، '
-            'وزر «احسب من الاستماع» يقرأ آخر آية وصلتها في كل سورة.',
-            textAlign: TextAlign.center,
-            textDirection: TextDirection.rtl,
-            style: TextStyle(
-              fontFamily: TarteelTokens.bodyFontFamily,
-              fontSize: 11,
-              height: 1.6,
-              color: colors.outline,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// صف خطوة واحدة في شرح إنشاء الختمة.
-class _CreateStep extends StatelessWidget {
-  const _CreateStep({
-    required this.number,
-    required this.title,
-    required this.detail,
-    required this.colors,
-  });
-
-  final String number;
-  final String title;
-  final String detail;
-  final ColorScheme colors;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        children: [
-          Container(
-            width: 22,
-            height: 22,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: colors.primary.withValues(alpha: 0.16),
-            ),
-            child: Text(
-              number,
-              style: TextStyle(
-                fontFamily: TarteelTokens.bodyFontFamily,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: colors.primary,
+        ),
+        const SizedBox(height: TarteelTokens.spaceMd),
+        FilledButton.icon(
+          onPressed: onRead,
+          icon: const Icon(Icons.menu_book_outlined),
+          label: const Text('اقرأ ورد النهاردة'),
+        ),
+        const SizedBox(height: TarteelTokens.spaceSm),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton(
+                onPressed: onAddPage,
+                child: const Text('+ صفحة'),
               ),
             ),
-          ),
-          const SizedBox(width: TarteelTokens.spaceSm),
-          Text(
-            title,
-            style: TextStyle(
-              fontFamily: TarteelTokens.bodyFontFamily,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: colors.onSurface,
-            ),
-          ),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              detail,
-              textAlign: TextAlign.start,
-              textDirection: TextDirection.rtl,
-              style: TextStyle(
-                fontFamily: TarteelTokens.bodyFontFamily,
-                fontSize: 12,
-                color: colors.outline,
+            const SizedBox(width: TarteelTokens.spaceXs),
+            Expanded(
+              child: OutlinedButton(
+                onPressed: onRemovePage,
+                child: const Text('− صفحة'),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
+        const SizedBox(height: TarteelTokens.spaceSm),
+        Row(
+          children: [
+            Expanded(
+              child: TextButton(
+                onPressed: onFinish,
+                child: const Text('أنهيت الختمة'),
+              ),
+            ),
+            const SizedBox(width: TarteelTokens.spaceXs),
+            Expanded(
+              child: TextButton(
+                onPressed: onRestart,
+                child: const Text('ابدأ من جديد'),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

@@ -135,6 +135,16 @@ ThemeData buildTarteelTheme({
     ),
   );
 
+  // سبب الإصلاح (١٠ ديسمبر ٢٠٢٦): onPrimary = accent في هذا الثيم، فكان نص
+  // الأزرار الممتلئة بلون التمييز على خلفية بلون التمييز — غير مقروء. النص
+  // هنا لون السطح (الخلفية) لأن الزر نفسه بلون التمييز.
+  final FilledButtonThemeData filledButtonTheme = FilledButtonThemeData(
+    style: FilledButton.styleFrom(
+      foregroundColor: palette.background,
+      backgroundColor: palette.accent,
+    ),
+  );
+
   return ThemeData(
     timePickerTheme: timePickerTheme,
     useMaterial3: true,
@@ -146,6 +156,7 @@ ThemeData buildTarteelTheme({
     splashColor: Colors.transparent,
     highlightColor: Colors.transparent,
     textTheme: textTheme,
+    filledButtonTheme: filledButtonTheme,
     iconTheme: IconThemeData(color: palette.text),
     primaryIconTheme: IconThemeData(color: palette.accent),
     appBarTheme: AppBarTheme(
