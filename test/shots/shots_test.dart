@@ -15,6 +15,7 @@ import 'package:quran_fi/components/sound_icon.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/page_manager.dart';
+import 'package:quran_fi/pages/about_page.dart';
 import 'package:quran_fi/pages/azkar_page.dart';
 import 'package:quran_fi/pages/khatma_page.dart';
 import 'package:quran_fi/pages/mushaf_pages_page.dart';
@@ -198,6 +199,21 @@ void main() {
     await settle(tester, frames: 4);
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('mushaf-page42.png'));
+  });
+
+  // نسبة نص تنزيل (CC BY 3.0) في «عن التطبيق».
+  testWidgets('about page tanzil attribution', (tester) async {
+    size(tester);
+    await tester.pumpWidget(host(const AboutPage()));
+    await tester.pump();
+    await settle(tester, frames: 4);
+    final target = find.text('نص رخصة تنزيل (CC BY 3.0)');
+    await tester.scrollUntilVisible(target, 160,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pump();
+    await settle(tester, frames: 4);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('about-tanzil.png'));
   });
 
   // عيب ١: قائمة الأصوات بقت ٨ أصوات (الأصلية + CC0).
