@@ -92,6 +92,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aboutClose => 'إغلاق';
 
   @override
+  String get searchSurah => 'ابحث عن سورة';
+
+  @override
+  String get toggleView => 'تبديل العرض بين قائمة وشبكة';
+
+  @override
+  String get closeSearch => 'إغلاق البحث';
+
+  @override
   String get favoriteAdd => 'أضف إلى المفضلة';
 
   @override

@@ -251,6 +251,24 @@ abstract class AppLocalizations {
   /// **'إغلاق'**
   String get aboutClose;
 
+  /// No description provided for @searchSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن سورة'**
+  String get searchSurah;
+
+  /// No description provided for @toggleView.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبديل العرض بين قائمة وشبكة'**
+  String get toggleView;
+
+  /// No description provided for @closeSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق البحث'**
+  String get closeSearch;
+
   /// No description provided for @favoriteAdd.
   ///
   /// In ar, this message translates to:

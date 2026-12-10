@@ -92,6 +92,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutClose => 'Close';
 
   @override
+  String get searchSurah => 'Search for a surah';
+
+  @override
+  String get toggleView => 'Switch between list and grid';
+
+  @override
+  String get closeSearch => 'Close search';
+
+  @override
   String get favoriteAdd => 'Add to favorites';
 
   @override

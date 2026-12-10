@@ -1,8 +1,10 @@
+// ignore_for_file: avoid_print, deprecated_member_use
 // تدقيق FR-24: قياس آلي بأدوات Flutter نفسها (مناطق اللمس، تسميات قارئ الشاشة،
 // تباين النص) على الشاشات الأساسية. يطبع الأرقام ولا يفشل البناء، ليكون قياسًا
 // قبل/بعد.
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:quran_fi/l10n/app_localizations_ar.dart';
@@ -29,16 +31,64 @@ Future<void> audit(WidgetTester tester, String screen) async {
   for (final entry in guidelines.entries) {
     try {
       await expectLater(tester, meetsGuideline(entry.value));
-      // ignore: avoid_print
       print('AUDIT $screen ${entry.key} PASS');
     } catch (e) {
       final text = e.toString();
       final items = 'SemanticsNode#'.allMatches(text).length;
-      // ignore: avoid_print
       print('AUDIT $screen ${entry.key} FAIL items=$items');
-      // ignore: avoid_print
       print(text.split('\n').take(14).join('\n'));
     }
+  }
+}
+
+
+/// ترتيب التركيز: يمشي على شجرة الدلالات بترتيب التنقّل ويطبع إحداثيات كل هدف
+/// لمس، ويتحقق إن الترتيب من فوق لتحت.
+Future<void> auditTraversal(WidgetTester tester, String screen) async {
+  final root = tester.binding.pipelineOwner.semanticsOwner?.rootSemanticsNode;
+  if (root == null) {
+    print('AUDIT $screen traversal NO-SEMANTICS');
+    return;
+  }
+  final rects = <Rect>[];
+  void walk(SemanticsNode n, Matrix4 parent) {
+    final m = Matrix4.copy(parent);
+    if (n.transform != null) m.multiply(n.transform!);
+    if (n.getSemanticsData().hasAction(SemanticsAction.tap)) {
+      rects.add(MatrixUtils.transformRect(m, n.rect));
+    }
+    for (final c
+        in n.debugListChildrenInOrder(DebugSemanticsDumpOrder.traversalOrder)) {
+      walk(c, m);
+    }
+  }
+
+  walk(root, Matrix4.identity());
+
+  // محتوى الشاشة فوق شريط التبويبات: لازم يمشي من فوق لتحت. التداخل مسموح
+  // لأن زر القلب جوه صف السورة.
+  final content = rects.where((r) => r.top < 820).toList();
+  var contentOk = true;
+  for (var i = 1; i < content.length; i++) {
+    final prev = content[i - 1];
+    final cur = content[i];
+    final overlaps = cur.top < prev.bottom && cur.bottom > prev.top;
+    if (cur.top + 2 < prev.top && !overlaps) contentOk = false;
+  }
+  // شريط التبويبات في RTL: من اليمين للشمال.
+  // شريط التبويبات هو آخر ثلاث عقد في ترتيب التنقّل.
+  final nav = rects.length >= 3 ? rects.sublist(rects.length - 3) : <Rect>[];
+  var navOk = true;
+  for (var i = 1; i < nav.length; i++) {
+    if (nav[i].left >= nav[i - 1].left) navOk = false;
+  }
+  print('AUDIT $screen traversal targets=${rects.length} '
+      'contentTopToBottom=${contentOk ? 'PASS' : 'FAIL'} '
+      'navRightToLeft=${nav.length < 2 ? 'n/a' : (navOk ? 'PASS' : 'FAIL')}');
+  for (final r in rects.take(6)) {
+    print('AUDIT $screen traversal rect=(${r.left.toStringAsFixed(0)},'
+        '${r.top.toStringAsFixed(0)},${r.right.toStringAsFixed(0)},'
+        '${r.bottom.toStringAsFixed(0)})');
   }
 }
 
@@ -67,16 +117,17 @@ void main() {
 
     final l10n = AppLocalizationsAr();
     await audit(tester, 'surahs');
+    await auditTraversal(tester, 'surahs');
 
     // شاشة الإعدادات: النقر على نص التبويب لم ينقل الشاشة، فنجرّب أيقونة التبويب.
     await tester.tap(find.byIcon(Icons.settings).last);
     await tester.pump(const Duration(milliseconds: 800));
     await tester.pump(const Duration(milliseconds: 800));
     if (find.text(l10n.shareApp).evaluate().isEmpty) {
-      // ignore: avoid_print
       print('AUDIT settings NOT-MEASURED');
     } else {
       await audit(tester, 'settings');
+      await auditTraversal(tester, 'settings');
     }
   });
 }

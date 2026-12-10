@@ -281,8 +281,12 @@ class _SurahsPageState extends State<SurahsPage> {
               //shrinkWrap: true,
               scrollDirection: Axis.horizontal,
               itemCount: recentlyPlayed.length,
-              itemBuilder: (context, index) => InkWell(
-                  onTap: () => goToSurah(recentlyPlayed[index]),
-                  child: RecentlyPlayedCard(surah: recentlyPlayed[index])),
+              // تسمية عربية لقارئ الشاشة على بطاقة «اتسمع قريبًا» (FR-24).
+              itemBuilder: (context, index) => Semantics(
+                  label: recentlyPlayed[index].arabicTitle,
+                  button: true,
+                  child: InkWell(
+                      onTap: () => goToSurah(recentlyPlayed[index]),
+                      child: RecentlyPlayedCard(surah: recentlyPlayed[index]))),
             ));
 }

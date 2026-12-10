@@ -55,7 +55,9 @@ class _MyAppState extends State<MyApp> {
 
   @override
   void dispose() {
-    getIt<PageManager>().playbackErrorNotifier.removeListener(_showPlaybackError);
+    getIt<PageManager>()
+        .playbackErrorNotifier
+        .removeListener(_showPlaybackError);
     super.dispose();
   }
 
@@ -71,8 +73,7 @@ class _MyAppState extends State<MyApp> {
       ApiErrorKind.server => l10n.errorServer,
       ApiErrorKind.parse => l10n.errorUnknown,
     };
-    _messengerKey.currentState
-        ?.showSnackBar(SnackBar(content: Text(message)));
+    _messengerKey.currentState?.showSnackBar(SnackBar(content: Text(message)));
     getIt<PageManager>().playbackErrorNotifier.value = null;
   }
 
@@ -238,7 +239,8 @@ class _MyHomePageState extends State<MyHomePage> {
                     pageManager.choosedSurahs.value.length;
                 pageManager.addChosenSurahs();
                 pageManager.switchChooseMode();
-                showSnackBar(context,
+                showSnackBar(
+                    context,
                     AppLocalizations.of(context)
                         .addedToPlaylist(chosenSurahsCount));
               },
@@ -297,11 +299,17 @@ class _MyHomePageState extends State<MyHomePage> {
                   }
                 });
               },
+              // تسمية عربية لقارئ الشاشة (FR-24).
+              tooltip: _isSearching
+                  ? AppLocalizations.of(context).closeSearch
+                  : AppLocalizations.of(context).searchSurah,
               icon: Icon(_isSearching ? Icons.close : Icons.search)),
 
           // L A Y O U T  S E T T I N G
           IconButton(
               key: changeViewKey,
+              // تسمية عربية لقارئ الشاشة (FR-24).
+              tooltip: AppLocalizations.of(context).toggleView,
               onPressed: () => setState(() => isListView = !isListView),
               icon: Icon(isListView ? Icons.list : Icons.grid_view)),
         ],
