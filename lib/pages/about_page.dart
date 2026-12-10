@@ -152,7 +152,35 @@ class AboutPage extends StatelessWidget {
                   color: colorScheme.onSurface,
                 ),
               ),
+              const SizedBox(height: TarteelTokens.spaceXs),
+              // سطر الإسناد بصيغته الصريحة، ثم إشعار الرخصة ولينكها الرسمي.
+              Text(
+                kQuranAttributionLine,
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: TarteelTokens.spaceXs),
+              Text(
+                kQuranLicenseNotice,
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  fontSize: 13,
+                  height: 1.6,
+                  color: colorScheme.inversePrimary,
+                ),
+              ),
               _AboutLinkTile(label: 'tanzil.net', url: kTanzilUrl),
+              _AboutLinkTile(
+                label: 'نص رخصة تنزيل (CC BY 3.0)',
+                url: kTanzilLicenseUrl,
+                icon: Icons.description_outlined,
+              ),
             ],
             const SizedBox(height: TarteelTokens.spaceLg),
             Text(

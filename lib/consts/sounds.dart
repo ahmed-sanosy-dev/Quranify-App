@@ -12,7 +12,7 @@ final Map<String, IconData> sounds = {
   "rain": Icons.cloudy_snowing,
   "beach": Icons.waves,
   "fire": Icons.local_fire_department,
-  "birds": Icons.emoji_nature,
+  "birds": Icons.flutter_dash,
   // الإضافية CC0/Public Domain (موثّقة في docs/asset-register.md)
   "rain_cc0": Icons.water_drop_outlined,
   "beach_cc0": Icons.tsunami,
@@ -26,7 +26,7 @@ const Map<String, String> soundLabels = {
   "rain": "مطر",
   "rain_cc0": "مطر خفيف",
   "beach": "موج",
-  "beach_cc0": "موج هادئ",
+  "beach_cc0": "شاطئ هادئ",
   "fire": "نار",
   "fire_cc0": "نار حطب",
   "birds": "عصافير",

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:quran_fi/components/neu_box.dart';
+import 'package:quran_fi/components/sound_glyph.dart';
 import 'package:quran_fi/consts/sounds.dart';
 import 'package:quran_fi/helper_functions.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
@@ -180,8 +181,8 @@ class _SoundIconState extends State<SoundIcon>
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(
-                                        sounds.values.elementAt(index),
+                                      soundGlyph(
+                                        sounds.keys.elementAt(index),
                                         size: 26,
                                         color: index == soundIndex
                                             ? Theme.of(context)
@@ -245,8 +246,9 @@ class _SoundIconState extends State<SoundIcon>
             },
             child: ValueListenableBuilder(
                 valueListenable: pageManager.currentSoundIndex,
-                builder: (_, soundIndex, __) => Icon(
-                      sounds.values.elementAt(soundIndex),
+                builder: (_, soundIndex, __) => soundGlyph(
+                      sounds.keys.elementAt(soundIndex),
+                      size: 24,
                       color: soundIndex != 0
                           ? Theme.of(context).colorScheme.onPrimary
                           : null,
