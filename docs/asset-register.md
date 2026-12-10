@@ -7,6 +7,8 @@
 
 قرار مالك المنتج (أحمد السنوسي) بتاريخ 9 ديسمبر 2026 (رسالته 85074685): ملفات الأصوات الموجودة في المستودع مرخَّصة ومسموح استخدامها في الاستخدام الشخصي والعام. لا يُستبدل أي ملف صوتي موجود، ولا يُحذف من المستودع.
 
+**تعديل ١٠ ديسمبر ٢٠٢٦ (يلغي ما يخالفه أعلاه):** أي ملف صوتي في التطبيق لازم يكون ترخيصه موثّقًا (CC0 أو Public Domain) ببيانات المصدر في هذا السجل. الملفان اللذان كان ترخيصهما غير موثّق (`fire.mp3` و`birds.mp3`) استُبدلا بملفين موثّقين، والأصلان لم يعودا في `assets/audio`.
+
 القرار المنفصل عن الواجهة (9 ديسمبر 2026): المطر والمواج فقط هما اللذان يظهران في التطبيق، وباقي الأصوات تختفي من الواجهة مع بقاء ملفاتها في المستودع.
 
 ## أصوات الطبيعة (assets/audio)
@@ -15,9 +17,13 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | rain.mp3 | 6,324,950 | 157.99 | title=«Rain and storm 2»، artist=«Sound Effects»، genre=«Blues»، bit_rate=320260 | يظهر (المطر) | يبقى ويعمل، بلا استبدال | 9 ديسمبر 2026 |
 | beach.mp3 | 7,274,551 | 181.69 | title=«Beach Waves»، artist=«Sound Effects»، encoder=«Lavf58.76.100»، bit_rate=320307 | يظهر (المواج) | يبقى ويعمل، بلا استبدال | 9 ديسمبر 2026 |
-| birds.mp3 | 927,893 | 33.06 | title=«Birds singing in a forest»، album=«Scottish Forest Sounds»، artist=«Chosic»، copyright=«BurghRecords»، encoded_by=«Switch © NCH Software»، encoder=«Sonny Fascia»، genre=«Abstract»، date=2019 | ظاهر في المشغّل | أُعيد للقائمة بقرار أحمد (١٠ ديسمبر ٢٠٢٦). الترخيص غير موثّق: البيانات الوصفية تذكر Chosic/BurghRecords فقط | 10 ديسمبر 2026 |
-| fire.mp3 | 2,049,338 | 50.93 | title=«Fire crackles»، artist=«Sound Effects»، date=2021-03-17؛ ومن XMP: CreatorTool=Adobe Premiere Pro 2019.1، والملفات المصدر «ES_Fire Crackles 1/2 - SFX Producer.wav»، وحقل الحقوق «2014 Pro Sound Effects (Blastwave FX) http://www.prosoundeffects.com» | ظاهر في المشغّل | أُعيد للقائمة بقرار أحمد (١٠ ديسمبر ٢٠٢٦). الترخيص غير موثّق: البيانات الوصفية تذكر «Pro Sound Effects (Blastwave FX)» وهي مكتبة تجارية | 10 ديسمبر 2026 |
+| birds.mp3 | 594,383 | 49.48 | بلا وسوم فنية (تحويلنا من OGG إلى MP3، mono 96k، 44.1kHz) | ظاهر في المشغّل | **مُستبدل بملف CC0 موثّق** (١٠ ديسمبر ٢٠٢٦): «Birds singing in garden.ogg» — https://commons.wikimedia.org/wiki/File:Birds_singing_in_garden.ogg — رخصة CC0/Public Domain حسب بيانات Wikimedia Commons، نُزّل في 2026-12-10. sha256 للملف النهائي: 676e327006ab61e1dd49073617973725514068af8c014cb607c69c2dea93c96d | 10 ديسمبر 2026 |
+| fire.mp3 | 889,984 | 74.11 | بلا وسوم فنية (تحويلنا من OGG إلى MP3، mono 96k، 44.1kHz) | ظاهر في المشغّل | **مُستبدل بملف Public Domain موثّق** (١٠ ديسمبر ٢٠٢٦): «Bones breaking wood fire ice crackling.ogg» — https://commons.wikimedia.org/wiki/File:Bones_breaking_wood_fire_ice_crackling.ogg — رخصة Public domain حسب بيانات Wikimedia Commons (المؤلف: stephan)، نُزّل في 2026-12-10. sha256 للملف النهائي: e87c7195bbf0da715ab6bc56a2e6bbe441720a522e1f7574c719b8ee9c0c3a82 | 10 ديسمبر 2026 |
 | thunder.mp3 | 740,544 | 18.41 | title=«thunder»، bit_rate=321779 | مخفي (وغير مذكور أصلًا في lib/consts/sounds.dart) | يبقى في المستودع بلا ظهور في الواجهة | 9 ديسمبر 2026 |
+
+**الملفات التي أُزيلت (١٠ ديسمبر ٢٠٢٦):** `birds.mp3` القديم (Chosic/BurghRecords) و`fire.mp3` القديم (Pro Sound Effects/Blastwave FX) استُبدلا بالكامل بملفين CC0/Public Domain موثّقين أعلاه، ولم يبق أي ملف من مكتبة تجارية في `assets/audio`.
+
+**ملفات لسه ترخيصها غير موثّق:** `rain.mp3` و`beach.mp3` (artist=«Sound Effects»، 320kbps — نمط مكتبات تجارية) و`thunder.mp3` (غير مستعمل في الواجهة). بديل CC0 جاهز لكل منها على OpenGameArt: «Rain (loopable)» ليلمير — https://opengameart.org/content/rain-loopable — و«Beach Ocean Waves» لجاسينسكي — https://opengameart.org/content/beach-ocean-waves. الاستبدال لم يُنفَّذ بعد لأنه خارج ما أُمر به في هذه الجولة.
 
 الأساس القانوني في هذا السجل هو تأكيد مالك المنتج، وليس تحليلًا مني للوسوم. الوسوم مسجَّلة كما هي لأنها الدليل المتاح داخل المستودع، وبعضها يحمل اسم منتج تجاري أو ناشر؛ ولذلك تُقرأ مع تأكيد المالك لا بدلًا منه.
 
