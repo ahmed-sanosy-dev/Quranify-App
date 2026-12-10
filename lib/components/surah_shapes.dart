@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/consts/view_shapes.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/page_manager.dart';
@@ -69,16 +70,15 @@ class SurahShapesSliver extends StatelessWidget {
             ),
             child: Container(
               height: 78,
-              padding: const EdgeInsets.symmetric(
-                  horizontal: TarteelTokens.spaceMd),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: TarteelTokens.spaceMd),
               decoration: BoxDecoration(
                 color: palette.surface,
                 borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
               ),
               child: Row(
                 children: [
-                  SurahNumberBadge(
-                      number: surah.id.toString(), size: 38),
+                  SurahNumberBadge(number: surah.id.toString(), size: 38),
                   const SizedBox(width: TarteelTokens.spaceMd),
                   Expanded(
                     child: Column(
@@ -114,8 +114,8 @@ class SurahShapesSliver extends StatelessWidget {
           index,
           Container(
             height: 64,
-            margin: const EdgeInsets.symmetric(
-                horizontal: TarteelTokens.spaceLg),
+            margin:
+                const EdgeInsets.symmetric(horizontal: TarteelTokens.spaceLg),
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
@@ -326,23 +326,35 @@ class SurahFavoriteButton extends StatelessWidget {
       valueListenable: pageManager.favoritesNotifier,
       builder: (_, favorites, __) {
         final isFavorite = favorites.any((f) => f.id == surah.id);
-        return IconButton(
-          visualDensity: VisualDensity.compact,
-          constraints: BoxConstraints.tightFor(width: size + 18, height: size + 18),
-          padding: EdgeInsets.zero,
-          onPressed: () async {
-            final next = favorites.toList();
-            if (isFavorite) {
-              next.removeWhere((f) => f.id == surah.id);
-            } else {
-              next.add(surah);
-            }
-            await pageManager.changeFavorites(next);
-          },
-          icon: Icon(
-            isFavorite ? Icons.favorite : Icons.favorite_border,
-            size: size,
-            color: isFavorite ? accent : accent.withValues(alpha: 0.65),
+        final label = isFavorite
+            ? AppLocalizations.of(context).favoriteRemove
+            : AppLocalizations.of(context).favoriteAdd;
+        // تسمية عربية لقارئ الشاشة على زر القلب نفسه (FR-24).
+        return Semantics(
+          label: label,
+          button: true,
+          container: true,
+          excludeSemantics: false,
+          child: IconButton(
+            tooltip: label,
+            visualDensity: VisualDensity.compact,
+            constraints:
+                BoxConstraints.tightFor(width: size + 18, height: size + 18),
+            padding: EdgeInsets.zero,
+            onPressed: () async {
+              final next = favorites.toList();
+              if (isFavorite) {
+                next.removeWhere((f) => f.id == surah.id);
+              } else {
+                next.add(surah);
+              }
+              await pageManager.changeFavorites(next);
+            },
+            icon: Icon(
+              isFavorite ? Icons.favorite : Icons.favorite_border,
+              size: size,
+              color: isFavorite ? accent : accent.withValues(alpha: 0.65),
+            ),
           ),
         );
       },

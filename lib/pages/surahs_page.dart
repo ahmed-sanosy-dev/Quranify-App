@@ -163,9 +163,8 @@ class _SurahsPageState extends State<SurahsPage> {
 
   // Widget for GridView of all Surahs
   Widget allSurahsGrid() => SliverGrid.builder(
-        gridDelegate:
-            const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3, childAspectRatio: 0.85),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3, childAspectRatio: 0.85),
 
         //crossAxisCount: 3,
         itemCount: widget.surahs.length,
@@ -179,20 +178,25 @@ class _SurahsPageState extends State<SurahsPage> {
                   valueListenable: pageManager.isChooseMode,
                   builder: (_, isChooseMode, __) {
                     bool isChosen = choosedSurahs.contains(surah);
-                    return GestureDetector(
-                      onLongPress: () {
-                        pageManager.switchChooseMode();
-                        pageManager.chooseSurah(surah);
-                      },
-                      // if page is in choose mode the user should trigger the method to choose surahs, else he should go to the surah page
-                      onTap: () => isChooseMode
-                          ? pageManager.chooseSurah(surah)
-                          : goToSurah(surah),
-                      child: SurahIcon(
-                        key: index == 4 ? widget.surahIconKey : null,
-                        surah: surah,
-                        isChooseMode: isChooseMode,
-                        isChosen: isChosen,
+                    // تسمية عربية لقارئ الشاشة على عنصر السورة (FR-24).
+                    return Semantics(
+                      label: surah.arabicTitle,
+                      button: true,
+                      child: GestureDetector(
+                        onLongPress: () {
+                          pageManager.switchChooseMode();
+                          pageManager.chooseSurah(surah);
+                        },
+                        // if page is in choose mode the user should trigger the method to choose surahs, else he should go to the surah page
+                        onTap: () => isChooseMode
+                            ? pageManager.chooseSurah(surah)
+                            : goToSurah(surah),
+                        child: SurahIcon(
+                          key: index == 4 ? widget.surahIconKey : null,
+                          surah: surah,
+                          isChooseMode: isChooseMode,
+                          isChosen: isChosen,
+                        ),
                       ),
                     );
                   }));
@@ -257,7 +261,17 @@ class _SurahsPageState extends State<SurahsPage> {
   Widget recentlyPlayedList() => ValueListenableBuilder(
       valueListenable: pageManager.recentlyPlayedNotifier,
       builder: (_, recentlyPlayed, __) => recentlyPlayed.isEmpty
-          ? Center(child: Text(AppLocalizations.of(context).noSurahsPlayed))
+          ? Center(
+              child: Text(
+                AppLocalizations.of(context).noSurahsPlayed,
+                style: TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  fontSize: 14,
+                  // لون صريح من اللوحة: النص الافتراضي كان 1.14:1 على الخلفية الغامقة.
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+            )
           : ListView.builder(
               //shrinkWrap: true,
               scrollDirection: Axis.horizontal,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:quran_fi/components/surah_shapes.dart';
 import 'package:quran_fi/models/surah.dart';
@@ -111,7 +112,11 @@ class _SurahTileState extends State<SurahTile> {
                     valueListenable: pageManager.favoritesNotifier,
                     builder: (_, favorites, __) {
                       final isFavorite = favorites.contains(widget.surah);
+                      // تسمية عربية لقارئ الشاشة (FR-24).
                       return IconButton(
+                          tooltip: isFavorite
+                              ? AppLocalizations.of(context).favoriteRemove
+                              : AppLocalizations.of(context).favoriteAdd,
                           onPressed: () async {
                             final tmpFavorites = favorites;
                             if (favorites.contains(widget.surah)) {

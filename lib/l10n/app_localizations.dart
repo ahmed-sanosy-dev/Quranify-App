@@ -251,6 +251,18 @@ abstract class AppLocalizations {
   /// **'إغلاق'**
   String get aboutClose;
 
+  /// No description provided for @favoriteAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف إلى المفضلة'**
+  String get favoriteAdd;
+
+  /// No description provided for @favoriteRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'أزل من المفضلة'**
+  String get favoriteRemove;
+
   /// No description provided for @aboutQuranSourceTitle.
   ///
   /// In ar, this message translates to:

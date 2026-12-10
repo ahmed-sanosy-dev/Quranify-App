@@ -92,6 +92,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutClose => 'Close';
 
   @override
+  String get favoriteAdd => 'Add to favorites';
+
+  @override
+  String get favoriteRemove => 'Remove from favorites';
+
+  @override
   String get aboutQuranSourceTitle => 'Quran text source';
 
   @override

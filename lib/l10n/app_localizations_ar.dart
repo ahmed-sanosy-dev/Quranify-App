@@ -92,6 +92,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aboutClose => 'إغلاق';
 
   @override
+  String get favoriteAdd => 'أضف إلى المفضلة';
+
+  @override
+  String get favoriteRemove => 'أزل من المفضلة';
+
+  @override
   String get aboutQuranSourceTitle => 'مصدر نص القرآن';
 
   @override
