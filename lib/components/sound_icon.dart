@@ -63,8 +63,8 @@ class _SoundIconState extends State<SoundIcon>
         _iconKey.currentContext!.findRenderObject() as RenderBox;
     Offset position = renderBox.localToGlobal(Offset.zero);
     double iconHeight = renderBox.size.height;
-    double containerWidth = 320;
-    double containerHeigth = 220;
+    double containerWidth = 330;
+    double containerHeigth = 320;
 
     return OverlayEntry(
       builder: (context) => Stack(
@@ -155,38 +155,64 @@ class _SoundIconState extends State<SoundIcon>
                         ),
 
                         // Icons for different nature sounds
-                        // ٩ خانات (بدون صوت + ٨ أصوات): Wrap بدل Row عشان
-                        // متفيض على عرض ٣٩٠.
+                        // شبكة ٣×٣: كل صوت باسمه العربي تحت الأيقونة، والاسم
+                        // ظاهر مش tooltip، عشان المستخدم يفرّق بين النسخة
+                        // الأصلية والنسخة الإضافية.
                         SizedBox(
-                          width: 205,
+                          width: 285,
                           child: Wrap(
-                          alignment: WrapAlignment.spaceEvenly,
-                          spacing: 16,
-                          runSpacing: 12,
-                          children: List.generate(
-                            sounds.length,
-                            (index) => GestureDetector(
-                                onTap: () async {
-                                  // إغلاق نافذة الأصوات قبل أي حوار حتى لا يغطيه
-                                  _closeOverlay();
-                                  if (index != 0 &&
-                                      !await confirmNatureSound(context)) {
-                                    return;
-                                  }
-                                  pageManager.setSoundIndex(index);
-                                },
-                                child: Tooltip(
-                                    message: _soundLabel(context, index),
-                                    child: Icon(
-                                      sounds.values.elementAt(index),
-                                      color: index == soundIndex
-                                          ? Theme.of(context)
-                                              .colorScheme
-                                              .onPrimary
-                                          : null,
-                                    ))),
+                            alignment: WrapAlignment.spaceEvenly,
+                            runSpacing: 10,
+                            children: List.generate(
+                              sounds.length,
+                              (index) => SizedBox(
+                                width: 92,
+                                child: GestureDetector(
+                                  onTap: () async {
+                                    // إغلاق نافذة الأصوات قبل أي حوار حتى لا يغطيه
+                                    _closeOverlay();
+                                    if (index != 0 &&
+                                        !await confirmNatureSound(context)) {
+                                      return;
+                                    }
+                                    pageManager.setSoundIndex(index);
+                                  },
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        sounds.values.elementAt(index),
+                                        size: 26,
+                                        color: index == soundIndex
+                                            ? Theme.of(context)
+                                                .colorScheme
+                                                .onPrimary
+                                            : null,
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        _soundLabel(context, index),
+                                        textAlign: TextAlign.center,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          height: 1.2,
+                                          color: index == soundIndex
+                                              ? Theme.of(context)
+                                                  .colorScheme
+                                                  .onPrimary
+                                              : Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurface,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
                         ),
                       ],
                     ),

@@ -20,15 +20,28 @@ final Map<String, IconData> sounds = {
   "birds_cc0": Icons.park_outlined,
 };
 
-/// أسماء الأصوات بالعربي — تُستخدم في التلميحات وفي قائمة الاختيار.
+/// أسماء الأصوات بالعربي — تظهر تحت كل أيقونة في قائمة الاختيار.
 const Map<String, String> soundLabels = {
   "empty": "بدون صوت",
   "rain": "مطر",
-  "beach": "مواج",
+  "rain_cc0": "مطر خفيف",
+  "beach": "موج",
+  "beach_cc0": "موج هادئ",
   "fire": "نار",
-  "birds": "طيور",
-  "rain_cc0": "مطر هادئ",
-  "beach_cc0": "موج الشاطئ",
-  "fire_cc0": "نار الحطب",
-  "birds_cc0": "عصافير الحديقة",
+  "fire_cc0": "نار حطب",
+  "birds": "عصافير",
+  "birds_cc0": "طيور الحديقة",
 };
+
+/// ترتيب العرض في الشبكة (٣×٣): بدون صوت أولًا ثم الأصوات.
+const List<String> soundOrder = <String>[
+  "empty",
+  "rain",
+  "rain_cc0",
+  "beach",
+  "beach_cc0",
+  "fire",
+  "fire_cc0",
+  "birds",
+  "birds_cc0",
+];
