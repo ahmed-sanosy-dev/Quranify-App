@@ -37,6 +37,30 @@ class SharedPrefs {
     return prefs.getBool("isDarkTheme");
   }
 
+  /// السبحة الرقمية (FR-29): عدّاد وهدف ودورات.
+  static Future<void> setTasbih({
+    required int count,
+    required int target,
+    required int cycles,
+  }) async {
+    final prefs = await getInstance();
+    prefs.setInt("tasbihCount", count);
+    prefs.setInt("tasbihTarget", target);
+    prefs.setInt("tasbihCycles", cycles);
+  }
+
+  static Future<TasbihSaved?> getTasbih() async {
+    final prefs = await getInstance();
+    final count = prefs.getInt("tasbihCount");
+    final target = prefs.getInt("tasbihTarget");
+    if (count == null || target == null) return null;
+    return TasbihSaved(
+      count: count,
+      target: target,
+      cycles: prefs.getInt("tasbihCycles") ?? 0,
+    );
+  }
+
   static Future<void> setFavorites(List<Surah> favorites) async {
     final prefs = await getInstance();
 
@@ -151,4 +175,17 @@ class SharedPrefs {
     final prefs = await getInstance();
     return prefs.getString("playerShape");
   }
+}
+
+/// القيم المحفوظة للسبحة.
+class TasbihSaved {
+  const TasbihSaved({
+    required this.count,
+    required this.target,
+    required this.cycles,
+  });
+
+  final int count;
+  final int target;
+  final int cycles;
 }

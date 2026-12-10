@@ -77,7 +77,7 @@
   "downloads": "Downloads",
   "downloadsAndroidOnly": "Downloads are Android only. The browser build does not keep recitations for offline listening.",
   "downloadsEmpty": "No downloads yet",
-  "downloadsCount": "{count} surahs in the list",
+  "downloadsCount": "{count, plural, =0{No surahs in the list} =1{One surah in the list} other{{count} surahs in the list}}",
   "downloadQueued": "Waiting",
   "downloadRunning": "Downloading",
   "downloadPaused": "Paused",
@@ -88,5 +88,12 @@
   "downloadRetry": "Retry",
   "downloadCancel": "Cancel download",
   "deleteAllDownloads": "Delete all downloads",
-  "downloadProgress": "{done} of {total}"
+  "downloadProgress": "{done} of {total}",
+  "tasbih": "Tasbih",
+  "tasbihCycles": "Rounds: {count}",
+  "tasbihReset": "Reset",
+  "tasbihResetAll": "Reset all",
+  "tasbihTargetNone": "No limit",
+  "tasbihTapHint": "Tap to count",
+  "tasbihComplete": "Target reached"
 }

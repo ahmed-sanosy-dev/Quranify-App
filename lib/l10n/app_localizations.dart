@@ -518,7 +518,7 @@ abstract class AppLocalizations {
   /// No description provided for @downloadsCount.
   ///
   /// In ar, this message translates to:
-  /// **'{count} سورة في القائمة'**
+  /// **'{count, plural, =0{لا سور في القائمة} one{سورة واحدة في القائمة} two{سورتان في القائمة} few{{count} سور في القائمة} many{{count} سورة في القائمة} other{{count} سورة في القائمة}}'**
   String downloadsCount(int count);
 
   /// No description provided for @downloadQueued.
@@ -592,6 +592,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{done} من {total}'**
   String downloadProgress(String done, String total);
+
+  /// No description provided for @tasbih.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبحة'**
+  String get tasbih;
+
+  /// No description provided for @tasbihCycles.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدورات: {count}'**
+  String tasbihCycles(int count);
+
+  /// No description provided for @tasbihReset.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفير'**
+  String get tasbihReset;
+
+  /// No description provided for @tasbihResetAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفير الكل'**
+  String get tasbihResetAll;
+
+  /// No description provided for @tasbihTargetNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا حد'**
+  String get tasbihTargetNone;
+
+  /// No description provided for @tasbihTapHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط للتسبيح'**
+  String get tasbihTapHint;
+
+  /// No description provided for @tasbihComplete.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكملت الهدف'**
+  String get tasbihComplete;
 }
 
 class _AppLocalizationsDelegate

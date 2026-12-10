@@ -228,7 +228,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String downloadsCount(int count) {
-    return '$count سورة في القائمة';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سورة في القائمة',
+      many: '$count سورة في القائمة',
+      few: '$count سور في القائمة',
+      two: 'سورتان في القائمة',
+      one: 'سورة واحدة في القائمة',
+      zero: 'لا سور في القائمة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -270,4 +280,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String downloadProgress(String done, String total) {
     return '$done من $total';
   }
+
+  @override
+  String get tasbih => 'السبحة';
+
+  @override
+  String tasbihCycles(int count) {
+    return 'الدورات: $count';
+  }
+
+  @override
+  String get tasbihReset => 'تصفير';
+
+  @override
+  String get tasbihResetAll => 'تصفير الكل';
+
+  @override
+  String get tasbihTargetNone => 'بلا حد';
+
+  @override
+  String get tasbihTapHint => 'اضغط للتسبيح';
+
+  @override
+  String get tasbihComplete => 'أكملت الهدف';
 }

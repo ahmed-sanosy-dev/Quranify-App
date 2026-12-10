@@ -9,6 +9,7 @@ import 'package:quran_fi/models/recitator.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/about_page.dart';
 import 'package:quran_fi/pages/downloads_page.dart';
+import 'package:quran_fi/pages/tasbih_page.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
@@ -253,6 +254,19 @@ class _SettingsPageState extends State<SettingsPage> {
               onTap: () => _shareHandler(context),
               child: settingsTile(context,
                   title: l10n.shareApp, child: const Icon(Icons.share))),
+        ),
+
+        // السبحة الرقمية (FR-29)
+        Semantics(
+          button: true,
+          label: l10n.tasbih,
+          child: InkWell(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const TasbihPage()),
+            ),
+            child: settingsTile(context,
+                title: l10n.tasbih, child: const Icon(Icons.circle_outlined)),
+          ),
         ),
 
         // التنزيلات (FR-25 وFR-33)
