@@ -197,8 +197,7 @@ class _RemindersPageState extends State<RemindersPage> {
       appBar: AppBar(title: const Text('تذكيرات المواعيد')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addCustom,
-        // في هذا الثيم onPrimary يساوي لون التمييز، فنص الزر لازم لون السطح.
-        foregroundColor: theme.colorScheme.surface,
+        // لون النص والأيقونة والظل من floatingActionButtonTheme في الثيم.
         icon: const Icon(Icons.add_alarm),
         label: const Text('تذكير جديد'),
       ),

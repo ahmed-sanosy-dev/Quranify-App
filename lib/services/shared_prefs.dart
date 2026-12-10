@@ -202,6 +202,18 @@ class SharedPrefs {
     final prefs = await getInstance();
     return prefs.getString("playerShape");
   }
+
+  /// متابعة السورة اللي بعدها لما السورة تخلص (أحمد، ١٠ ديسمبر ٢٠٢٦).
+  /// الافتراضي مفعّلة، وأول مرة تُقرأ من غير مفتاح ترجع true.
+  static Future<void> setAutoNext(bool value) async {
+    final prefs = await getInstance();
+    prefs.setBool("autoNext", value);
+  }
+
+  static Future<bool> getAutoNext() async {
+    final prefs = await getInstance();
+    return prefs.getBool("autoNext") ?? true;
+  }
 }
 
 /// القيم المحفوظة للسبحة.

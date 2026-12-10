@@ -46,6 +46,9 @@ class PageManager {
 
   /// عيب ع٢: آخر نقطة تشغيل محفوظة، تعرضها الرئيسية بعد إعادة فتح التطبيق.
   final resumeNotifier = ValueNotifier<LastSession?>(null);
+
+  /// متابعة السورة اللي بعدها لما السورة تخلص (طلب أحمد ١٠ ديسمبر ٢٠٢٦).
+  final autoNextNotifier = ValueNotifier<bool>(true);
   final LastSessionStore _lastSessionStore = LastSessionStore();
 
   /// FR-20/FR-38: آخر خطأ شبكة، والواجهة تعرضه كرسالة عربية.
@@ -263,15 +266,59 @@ class PageManager {
       if (processingState == AudioProcessingState.loading ||
           processingState == AudioProcessingState.buffering) {
         playButtonNotifier.value = ButtonState.loading;
+      } else if (processingState == AudioProcessingState.completed) {
+        // عيب «المتابعة للسورة اللي بعدها مش بيشتغل» (أحمد، ١٠ ديسمبر ٢٠٢٦):
+        // هنا كان `seek(0)` ثم `pause()`، فآخر السورة كان بيرجّع للأول ويقف
+        // بدل ما يكمّل. القرار بقى في `_handleCompletion`.
+        _handleCompletion();
       } else if (!isPlaying) {
         playButtonNotifier.value = ButtonState.paused;
-      } else if (processingState != AudioProcessingState.completed) {
-        playButtonNotifier.value = ButtonState.playing;
       } else {
-        _audioHandler.seek(Duration.zero);
-        _audioHandler.pause();
+        playButtonNotifier.value = ButtonState.playing;
       }
     });
+  }
+
+  /// السورة اللي المفروض تبدأ من أولها (متابعة)، مش من موضع قديم محفوظ.
+  int? _skipRestoreForSurah;
+
+  bool _handlingCompletion = false;
+
+  /// السورة اللي اتعالجت نهايتها، عشان بثّ الحالة المتكرر ما يكرّرش المتابعة.
+  int? _completionHandledFor;
+
+  /// نهاية السورة: تكرار واحدة، أو السورة اللي بعدها، أو وقفة عند الآخر.
+  Future<void> _handleCompletion() async {
+    if (_handlingCompletion) return;
+    final id = currentSurahId;
+    if (id != null && _completionHandledFor == id) return;
+    _completionHandledFor = id;
+    _handlingCompletion = true;
+    try {
+      if (repeatModeNotifier.value == RepeatModeState.one) {
+        _completionHandledFor = null;
+        await _audioHandler.seek(Duration.zero);
+        _audioHandler.play();
+        return;
+      }
+      final canContinue =
+          autoNextNotifier.value && id != null && id < _surahs.last.id;
+      if (canContinue) {
+        final next = _surahs.firstWhere((surah) => surah.id == id + 1,
+            orElse: () => _surahs.last);
+        _skipRestoreForSurah = next.id;
+        playButtonNotifier.value = ButtonState.loading;
+        await playSurah(next);
+        return;
+      }
+      // آخر سورة في المصحف أو المتابعة مقفولة: وقفة عند آخر لحظة.
+      await _audioHandler.pause();
+      playButtonNotifier.value = ButtonState.paused;
+      await _lastSessionStore.clear();
+      resumeNotifier.value = null;
+    } finally {
+      _handlingCompletion = false;
+    }
   }
 
   /// آخر لحظة حُفظ فيها الموضع، لتقليل الكتابة على التخزين (FR-18).
@@ -299,8 +346,17 @@ class PageManager {
     });
   }
 
+  /// مدة السورة لشريط التقدّم.
+  ///
+  /// عيب «تجمد المشغل» (أحمد، ١٠ ديسمبر ٢٠٢٦): الكود القديم كان بيبني
+  /// `AudioPlayer` جديد مع كل عنصر تلاوة تظهر مدته مجهولة، ويفتح بيه نفس رابط
+  /// السورة من الشبكة لمجرد قراءة المدة، وبعدها `dispose()` بلا `await`.
+  /// البقرة (~ساعتين) معناها اتصال تانٍ بحجم الملف كله ينافس التشغيل على
+  /// الشبكة والمعالج، ومشغّل جديد لكل انتقال بين السور يتراكم بلا تحرير.
+  /// هنا: المدة بتيجي من المشغّل نفسه (`durationStream` في المعالج)، ولو ما
+  /// جاتش بعد ثانية ونص بنقراها مرة واحدة بمشغّل واحد مشترك.
   void _listenToTotalDuration() {
-    _audioHandler.mediaItem.listen((mediaItem) async {
+    _audioHandler.mediaItem.listen((mediaItem) {
       // عيب ع١: العنصر بيوصل فاضي أول ما نبدأ نسمع، وطلب المدة بمسار فاضي
       // كان بيرمي استثناء غير ملتقط. المدة المعروفة في العنصر نفسه تكفي.
       if (mediaItem == null) return;
@@ -309,24 +365,34 @@ class PageManager {
         _setTotal(known);
         return;
       }
-      final oldState = progressNotifier.value;
-      final url = mediaItem.extras?["url"];
-      if (url is! String || url.isEmpty) return;
+      _probeDurationOnce(mediaItem);
+    });
+  }
 
-      // work around to get surahs duration
-      final tmpPlayer = AudioPlayer();
-      Duration? duration;
+  AudioPlayer? _durationProbe;
+  Timer? _probeTimer;
+  final Set<String> _probedUrls = <String>{};
+
+  void _probeDurationOnce(MediaItem mediaItem) {
+    final url = mediaItem.extras?['url'];
+    if (url is! String || url.isEmpty) return;
+    final key = '${mediaItem.id}|$url';
+    if (!_probedUrls.add(key)) return;
+    _probeTimer?.cancel();
+    _probeTimer = Timer(const Duration(milliseconds: 1500), () async {
+      // المدة ممكن تكون وصلت من المشغّل نفسه في الأثناء.
+      if (_audioHandler.mediaItem.value?.id != mediaItem.id) return;
+      final probe = _durationProbe ??= AudioPlayer();
       try {
-        duration = await tmpPlayer.setUrl(url);
+        final duration = await probe.setUrl(url);
+        if (duration != null &&
+            duration > Duration.zero &&
+            _audioHandler.mediaItem.value?.id == mediaItem.id) {
+          _setTotal(duration);
+        }
       } catch (_) {
-        duration = null;
-      } finally {
-        tmpPlayer.dispose();
+        // مدة غير معروفة: الشريط يفضل زي ما هو بدون ما نعطّل التشغيل.
       }
-      progressNotifier.value = ProgressBarState(
-          current: oldState.current,
-          buffered: oldState.buffered,
-          total: duration ?? Duration(hours: 1));
     });
   }
 
@@ -388,6 +454,7 @@ class PageManager {
         recentlyPlayedNotifier.value = recentlyPlayed.toList();
       }
 
+      _completionHandledFor = null;
       currentSongTitleNotifier.value = mediaItem?.title ?? '';
       currentSurahArabicTitleNotifier.value =
           mediaItem?.extras?["arabicTitle"] ?? '';
@@ -398,8 +465,20 @@ class PageManager {
 
   /// يستكمل من الموضع المحفوظ عند فتح السورة، ويبدأ من الأول لو كان الموضع
   /// قريبًا من النهاية أو أقل من ثلاث ثوانٍ (FR-18).
+  /// آخر سورة اتظبط لها الموضع المحفوظ في الجلسة.
+  String? _lastRestoredId;
+
   Future<void> _restoreSavedPosition(MediaItem? mediaItem) async {
     if (mediaItem == null) return;
+    // عيب «سحب الشريط بيرجع لورا» (١٠ ديسمبر ٢٠٢٦): الدالة كانت بتشتغل مع كل
+    // بثّ للعنصر — وتحديث المدة نفسه بثّ — فكانت بترجّع الموضع لآخر نقطة
+    // محفوظة بعد أي سحب. بقت مرة واحدة لكل سورة فعلية.
+    if (_lastRestoredId == mediaItem.id) return;
+    _lastRestoredId = mediaItem.id;
+    if (_skipRestoreForSurah == int.tryParse(mediaItem.id)) {
+      _skipRestoreForSurah = null;
+      return;
+    }
     final surahId = int.parse(mediaItem.id);
     final saved = await SharedPrefs.getSurahPosition(surahId);
     if (saved < 3000) return;
@@ -435,12 +514,23 @@ class PageManager {
     _initFavorites();
     _initRecentlyPlayed();
     _initLastSession();
+    _initAutoNext();
     _listenToChangesInPlaylist();
     _listenToPlaybackState();
     _listenToCurrentPosition();
     _listenToBufferedPosition();
     _listenToTotalDuration();
     _listenToChangesInSurah();
+  }
+
+  Future _initAutoNext() async {
+    autoNextNotifier.value = await SharedPrefs.getAutoNext();
+  }
+
+  /// تشغيل/إيقاف متابعة السورة اللي بعدها، ويُحفظ الاختيار.
+  void setAutoNext(bool value) {
+    autoNextNotifier.value = value;
+    SharedPrefs.setAutoNext(value);
   }
 
   Future playSurah(Surah surah) async {
@@ -614,6 +704,8 @@ class PageManager {
   }
 
   void dispose() {
+    _probeTimer?.cancel();
+    _durationProbe?.dispose();
     _audioHandler.customAction("dispose");
   }
 

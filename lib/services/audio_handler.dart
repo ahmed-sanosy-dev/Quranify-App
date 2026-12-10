@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
 import 'package:audio_service/audio_service.dart';
+import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:quran_fi/consts/sounds.dart';
@@ -46,7 +48,12 @@ class MyAudioHandler extends BaseAudioHandler {
 
   bool isSoundOn = false;
 
+  StreamSubscription<AudioInterruptionEvent>? _interruptionSub;
+  StreamSubscription<void>? _noisySub;
+  bool _resumeAfterInterruption = false;
+
   MyAudioHandler() {
+    unawaited(_configureAudioSession());
     _loadEmptyPlaylist();
     _listenForSequenceStateChanges();
     _notifyAudioHandlerAboutPlaybackEvents();
@@ -56,6 +63,40 @@ class MyAudioHandler extends BaseAudioHandler {
 
   int getCurrentIndex() {
     return _player.currentIndex ?? 0;
+  }
+
+  /// جلسة الصوت: المقاطعات (مكالمة/إشعار) وفصل السماعة.
+  ///
+  /// عيب «المشغل بيتجمد» (أحمد، ١٠ ديسمبر ٢٠٢٦): مفيش أي تعامل مع مقاطعة
+  /// صوت أو فصل سماعة. المكالمة كانت بتسيب المشغّل في حالة «شغّال» والصوت
+  /// واقف، وأي ضغطة تشغيل بعدها ما بتعملش حاجة لأن الحالة متضاربة؛ وفصل
+  /// السماعة كان بيخلّي التلاوة تنط على سماعة الجهاز في نص المجلس. هنا:
+  /// وقفة عند بداية المقاطعة، ورجوع بعدها لو كنا بنشغّل، ووقفة عند فصل
+  /// السماعة (`becomingNoisy`).
+  Future<void> _configureAudioSession() async {
+    try {
+      final session = await AudioSession.instance;
+      await session.configure(const AudioSessionConfiguration.music());
+      _noisySub = session.becomingNoisyEventStream.listen((_) {
+        if (_player.playing) pause();
+      });
+      _interruptionSub = session.interruptionEventStream.listen((event) {
+        if (event.begin) {
+          _resumeAfterInterruption = _player.playing;
+          if (_player.playing) pause();
+          return;
+        }
+        if (event.type == AudioInterruptionType.pause ||
+            event.type == AudioInterruptionType.unknown) {
+          if (_resumeAfterInterruption) {
+            _resumeAfterInterruption = false;
+            play();
+          }
+        }
+      });
+    } catch (error) {
+      developer.log('audio session: $error', name: 'tarteel.audio');
+    }
   }
 
   Future<void> _loadEmptyPlaylist() async {
@@ -209,10 +250,17 @@ class MyAudioHandler extends BaseAudioHandler {
     // بلا مصدر (اتفضّى)، فالتشغيل ما بيعملش حاجة. نعيد تحميل القائمة من
     // `queue` الأول (عيب ع٣).
     if (_player.audioSource == null && queue.value.isNotEmpty) {
+      // نرجّع القائمة من نفس السورة اللي كانت بتتسمع، مش من أولها: الرجوع
+      // لأول عنصر كان بيخلي زر التشغيل في الإشعار يبدأ سورة تانية تمامًا.
+      final items = queue.value;
+      final currentId = mediaItem.value?.id;
+      final index = currentId == null
+          ? 0
+          : items.indexWhere((item) => item.id == currentId);
       try {
         await _player.setAudioSources(
-          queue.value.map(_createAudioSource).toList(),
-          initialIndex: 0,
+          items.map(_createAudioSource).toList(),
+          initialIndex: index < 0 ? 0 : index,
         );
       } catch (e) {
         if (kDebugMode) {
@@ -251,7 +299,10 @@ class MyAudioHandler extends BaseAudioHandler {
     Map<String, dynamic>? extras,
   ]) async {
     if (name == 'dispose') {
+      await _interruptionSub?.cancel();
+      await _noisySub?.cancel();
       await _player.dispose();
+      await _soundPlayer.dispose();
       super.stop();
     } else if (name == "removeAll") {
       // manage Just Audio

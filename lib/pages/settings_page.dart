@@ -303,6 +303,31 @@ class _SettingsPageState extends State<SettingsPage> {
                         Text(playerShapeName(l10n, viewShapes.playerShape)))),
           ),
 
+          // متابعة السورة اللي بعدها (أحمد، ١٠ ديسمبر ٢٠٢٦): كانت مش موجودة
+          // أصلًا، فآخر السورة كان بيقف. المفتاح ظاهر هنا والافتراضي مفعّل.
+          Semantics(
+            toggled: pageManager.autoNextNotifier.value,
+            label: 'المتابعة للسورة اللي بعدها',
+            child: settingsTile(
+              context,
+              title: 'المتابعة للسورة اللي بعدها',
+              child: MergeSemantics(
+                child: SizedBox(
+                  height: 48,
+                  child: FittedBox(
+                    fit: BoxFit.contain,
+                    child: CupertinoSwitch(
+                      value: pageManager.autoNextNotifier.value,
+                      activeTrackColor: Theme.of(context).colorScheme.primary,
+                      onChanged: (value) =>
+                          setState(() => pageManager.setAutoNext(value)),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+
           // Share App Button
           Semantics(
             button: true,

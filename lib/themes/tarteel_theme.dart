@@ -157,6 +157,18 @@ ThemeData buildTarteelTheme({
     highlightColor: Colors.transparent,
     textTheme: textTheme,
     filledButtonTheme: filledButtonTheme,
+    // سبب الإصلاح (١٠ ديسمبر ٢٠٢٦): زر «تذكير جديد» كان بيطلع بظل مصمت خلفه،
+    // لأن ظل الـFAB الافتراضي (elevation 6) هو الظل الوحيد في تطبيق مسطح
+    // بالكامل. الزر بقى مسطحًا مثل باقي الأزرار والكروت، وبنفس ألوان الثيم.
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: palette.accent,
+      foregroundColor: palette.background,
+      elevation: 0,
+      focusElevation: 0,
+      hoverElevation: 0,
+      highlightElevation: 0,
+      disabledElevation: 0,
+    ),
     iconTheme: IconThemeData(color: palette.text),
     primaryIconTheme: IconThemeData(color: palette.accent),
     appBarTheme: AppBarTheme(
