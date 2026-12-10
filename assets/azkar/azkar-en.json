@@ -1,0 +1,2280 @@
+{
+  "id": "sakina-azkar-en",
+  "name": "Azkar (Adhkar) with Translation and Transliteration — English",
+  "description": "Morning and evening adhkar, adhkar after prayer, before sleep, for travel, illness and other occasions: Arabic text, transliteration and English translation.",
+  "section": "azkar",
+  "language": "en",
+  "version": "1.0.0",
+  "translator": "SAKINA DevGroup",
+  "translated_from": "tg",
+  "license": "CC BY 4.0",
+  "homepage": "https://github.com/SakinaDevGroup/dua-azkar-translation-transliteration",
+  "mirror": "https://huggingface.co/datasets/SakinaDevGroup/dua-azkar-translation-transliteration",
+  "count": 293,
+  "items": [
+    {
+      "id": 1,
+      "title": "Morning adhkar",
+      "items": [
+        {
+          "arabic": "الْـحَمْدُ لِلّٰهِ وَحْدَهُ ۞ وَٱلصَّلَاةُ وَٱلسَّلَامُ عَلَىٰ مَنْ لَا نَبِيَّ بَعْدَهُ",
+          "transliteration": "Alhamdu lillāhi wahdahu ۞ Was-salātu was-salāmu ʿalā man lā nabiyya baʿdahu",
+          "translation": "All praise is for Allah, the One, and peace and blessings be upon the final Prophet.\n\nAnas (may Allah be pleased with him) reported that the Messenger of Allah ﷺ said:\n“Sitting with people who remember Allah from the dawn prayer until sunrise is dearer to me than freeing four slaves from the descendants of (the Prophet) Isma‘il. And sitting with people who remember Allah from the afternoon prayer until sunset is dearer to me than freeing four slaves from the descendants of (the Prophet) Isma‘il.”"
+        },
+        {
+          "arabic": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ ۞ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۞ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۞ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۞ مَنْ ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۞ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۞ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۞ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۞ وَلَا يَئُودُهُ حِفْظُهُمَا ۞ وَهُوَ الْعَلِيُّ الْعَظِيمُ ۞﴾ [البقرة: ٢٥٥].",
+          "transliteration": "Aʿuzu billāhi minash-shaytānir-rajim. Allāhu lā ilāha illā huwal-Hayyul-Qayyum lā taʿkhuzuhu sinatun wa lā nawm lahu mā fis-samāwāti wa mā fil-arzi man zallazi yashfaʿu ʿindahu illā biiznihi yaʿlamu mā bayna aydihim wa mā khalfahum wa lā yuhituna bishayyn min ʿilmihi illā bimāshāa, wasiʿa kursiyyuhus-samāwāti walarza wa lā yau-duhu hifzuhumā wa huwalʿaliyul ʿazim.",
+          "translation": "Allah: there is no god [worthy of worship] but He, the Ever-Living, the Sustainer of all. Neither drowsiness nor sleep overtakes Him. To Him belongs whatever is in the heavens and whatever is on the earth. Who is there that can intercede with Him except by His permission? He knows what is before them and what is behind them, and they encompass nothing of His knowledge except what He wills. His Footstool (Kursi) extends over the heavens and the earth, and preserving them does not tire Him. He is the Most High, the Most Great.\n\nNote:\nThe Prophet ﷺ said: “Whoever recites Ayat al-Kursi in the morning is protected from the evil of the jinn until the evening, and whoever recites it in the evening is protected from them until the morning.”\nThe Prophet ﷺ also said of Ayat al-Kursi: “Whoever recites it after every prayer, nothing prevents him from entering Paradise except death.”"
+        },
+        {
+          "arabic": "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ ۞ لَمْ يَلِدْ وَلَمْ يُولَدْ ۞ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ ۞﴾ [الإخلاص: ١-٤]",
+          "transliteration": "Bismillāhir-rahmānir-rahim. Qul huwallāhu ahad allāhus-Samad lam yalid wa lam yulad wa lam yakul-lahu kufuwan ahad.",
+          "translation": "In the name of Allah, the Most Gracious, the Most Merciful. Say: “He is Allah, the One. Allah, the Self-Sufficient [on whom all depend]. He neither begets nor is born, and there is none comparable to Him.”",
+          "repeat": 3
+        },
+        {
+          "arabic": "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ۞ قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۞ مِن شَرِّ مَا خَلَقَ ۞ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۞ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۞ وَمِن شَرِّ۞ ۞ حَاسِدٍ إِذَا حَسَدَ ۞﴾ [الفلق: ١-٥]",
+          "transliteration": "Bismillāhir-rahmānir-rahim. Qul aʿuzu birabbilfalaq min sharri mā khalaq wa min sharri ghāsiqin izā waqab wa min sharrin-naffāsāti filuqadi wa min sharri hāsidin izā hasad.",
+          "translation": "In the name of Allah, the Most Gracious, the Most Merciful. Say: “I seek refuge in the Lord of daybreak, from the evil of what He has created, from the evil of darkness when it settles, from the evil of those [sorceresses] who blow on knots, and from the evil of an envier when he envies.”",
+          "repeat": 3
+        },
+        {
+          "arabic": "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ۞ قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۞ مَلِكِ النَّاسِ ۞ إِلَٰهِ النَّاسِ ۞ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۞ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۞ مِنَ الْجِنَّةِ وَالنَّاسِ ۞﴾ [الناس: ١-٦].",
+          "transliteration": "Bismillāhir-rahmānir-rahim. Qul aʿuzu birabbin-nāsi Malikin-nāsi Ilāhin-nāsi min sharril waswāsilkhannās allazi yuwaswisu fi sudurin-nāsi minaljinnati wan-nāsi",
+          "translation": "In the name of Allah, the Most Gracious, the Most Merciful. Say: “I seek refuge in the Lord of mankind, the King of mankind, the God of mankind, from the evil of the retreating whisperer [who withdraws when Allah is remembered], who whispers into the hearts of mankind, from among the jinn and mankind.”",
+          "repeat": 3
+        },
+        {
+          "arabic": "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ ۞ وَالْحَمْدُ لِلَّهِ ۞ لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ ۞ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ ۞ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ ۞ رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ ۞ وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ ۞ رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ ۞ رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+          "transliteration": "Asbahnā wa asbahalmulku lil-lāh walhamdu lillāh lā ilāha illallāhu wahdahu lā sharika lah, lahul mulku wa lahulhamd wa huwa ʿalā kulli shayin qadir. Rabbi asʿaluka khayra mā fi hāzalyawmi wa khayra mābaʿdahu wa aʿuzu bika min sharri mā fi hāzalyawmi wa sharri mābaʿdahu. Rabbi aʿuzu bika minalkasali wa suilkibari, rabbi aʿuzu bika min-azābin finnāri wa ʿazābin filqabri.",
+          "translation": "We have reached the morning, and so has the dominion that belongs to Allah. All praise is for Allah. There is no god [worthy of worship] but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things. My Lord, I ask You for the good of this day and the good of what follows it, and I seek refuge in You from the evil of this day and the evil of what follows it. My Lord, I seek refuge in You from laziness and the miseries of old age. My Lord, I seek refuge in You from punishment in the Fire and punishment in the grave."
+        },
+        {
+          "arabic": "اللَّهُمَّ بِكَ أَصْبَحْنَا ۞ وَبِكَ أَمْسَيْنَا ۞ وَبِكَ نَحْيَا ۞ وَبِكَ نَمُوتُ ۞ وَإِلَيْكَ النُّشُورُ",
+          "transliteration": "Allāhumma bika asbahnā wa bika amsaynā wa bika nahya wa bika namutu wa ilaykannushur.",
+          "translation": "O Allah, by You we enter the morning and by You we enter the evening, by You we live and by You we die, and to You is the resurrection."
+        },
+        {
+          "arabic": "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ ۞ خَلَقْتَنِي وَأَنَا عَبْدُكَ ۞ وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ ۞ أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ ۞ أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ ۞ وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي ۞ فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+          "transliteration": "Allāhumma anta rabbi lā ilāha illā anta khalaqtani wa anā ʿabduka wa anā ʿalā ʿahdika wa waʿdika mastataʿtu. Aʿuzu bika min sharri mā sanaʿtu abuʿu laka biniʿmatika ʿalayya wa abuʿu bizanbi faghfirli fainnahu lā yaghfiruz-zunuba illā anta.",
+          "translation": "O Allah, You are my Lord; there is no god [worthy of worship] but You. You created me and I am Your servant, and I keep Your covenant and my promise to You as far as I am able. I seek refuge in You from the evil of what I have done. I acknowledge Your favours upon me and I acknowledge my sins, so forgive me, for none forgives sins but You."
+        },
+        {
+          "arabic": "اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ ۞ وَأُشْهِدُ حَمَلَةَ عَرْشِكَ ۞ وَمَلَائِكَتَكَ ۞ وَجَمِيعَ خَلْقِكَ ۞ أَنَّكَ أَنْتَ اللَّهُ ۞ لَا إِلَٰهَ إِلَّا أَنْتَ ۞ وَحْدَكَ لَا شَرِيكَ لَكَ ۞ وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ",
+          "transliteration": "Allāhumma inni asbahtu ushhiduka wa ushhidu hamalata ʿarshika wa malāikatika wa jamiʿa khalqika annaka antallāhu lā ilāha illā anta, wahdaka lā sharika lak, wa anna Muhammadan ʿabduka wa Rasuluk.",
+          "translation": "O Allah, this morning I call upon You, the bearers of Your Throne, Your angels and all Your creation to witness that You are Allah; there is no god [worthy of worship] but You alone, without partner, and that Muhammad ﷺ is Your servant and Messenger (four times).\n\nThe Prophet ﷺ said:\n“Whoever says this four times in the morning and in the evening, Allah will free him from the Fire.”",
+          "repeat": 4
+        },
+        {
+          "arabic": "اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ ۞ فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ",
+          "transliteration": "Allāhumma mā asbaha bi min niʿmatin aw biahadin min khalqika faminka wahdaka lā sharika lak falakalhamdu wa lakashshukr.",
+          "translation": "O Allah, whatever blessing has come to me this morning, or to any of Your creation, is from You alone, without partner. To You belong all praise and all thanks.\n\nThe Prophet ﷺ said:\n“Whoever says this in the morning has given thanks for that day, and whoever says it in the evening has given thanks for that night.”"
+        },
+        {
+          "arabic": "اللَّهُمَّ عَافِنِي فِي بَدَنِي ۞ اللَّهُمَّ عَافِنِي فِي سَمْعِي ۞ اللَّهُمَّ عَافِنِي فِي بَصَرِي ۞ لَا إِلَٰهَ إِلَّا أَنْتَ ۞ اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ ۞ وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ ۞ لَا إِلَٰهَ إِلَّا أَنْتَ",
+          "transliteration": "Allāhumma ʿāfini fi badani, Allāhumma ʿāfini fi samʿi, Allāhumma ʿāfini fi basari lā ilāha illā anta. Allāhumma inni aʿuzu bika minalkufri walfaqri wa aʿuzu bika min azābilqabri lā ilāha illā anta (Se bār).",
+          "translation": "O Allah, grant me well-being in my body. O Allah, grant me well-being in my hearing. O Allah, grant me well-being in my sight. There is no god but You. O Allah, I seek refuge in You from disbelief and poverty, and I seek refuge in You from the punishment of the grave. There is no god but You. (Three times.)",
+          "repeat": 3
+        },
+        {
+          "arabic": "حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ ۞ عَلَيْهِ تَوَكَّلْتُ ۞ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+          "transliteration": "Hasbiyallāhu lā ilāha illā huwa, ʿalayhi tawakkaltu wa huwa rabbulʿarshilʿazim. (Haft bār mekhāned).",
+          "translation": "Allah is sufficient for me; there is no god [worthy of worship] but He. In Him I put my trust, and He is the Lord of the Mighty Throne (seven times).",
+          "repeat": 7
+        },
+        {
+          "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ ۞ اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي ۞ اللَّهُمَّ اسْتُرْ عَوْرَاتِي وَآمِنْ رَوْعَاتِي ۞ اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ وَمِنْ خَلْفِي وَعَنْ يَمِينِي وَعَنْ شِمَالِي وَمِنْ فَوْقِي ۞ وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي",
+          "transliteration": "Allāhumma inni asalukalʿafwa walʿāfiyata fid-dunyo walākhirati. Allāhumma inni asʿalukalʿafwa walʿāfiyata fi dini wa dunyoya wa ahli wa māli. Allāhummastur awrāti wa min rawʿāti, allāhummahfazni min bayni yadayya wa min khalfi wa ʿan yamini wa ʿan shimāli wa min fawqi wa aʿuzu biʿazamatika an ughtāla min tahti.",
+          "translation": "O Allah, I ask You for pardon and well-being in this world and the Hereafter. O Allah, I ask You for pardon and well-being in my religion and my worldly affairs, my family and my wealth. O Allah, cover my faults and turn my fears into safety. O Allah, protect me from before me and behind me, from my right and my left and from above me, and I seek refuge in Your greatness from being destroyed unexpectedly from beneath me."
+        },
+        {
+          "arabic": "اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ ۞ فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ ۞ رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ ۞ أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا أَنْتَ ۞ أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي ۞ وَمِنْ شَرِّ الشَّيْطَانِ وَشَرَكِهِ ۞ وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءًا أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ",
+          "transliteration": "Allāhumma ʿālimalghaybi wa-sh-shahādati, fātiras-samāwāti walarzi, rabba kulli shayin wa malikahu, ashhadu allā ilāha illā anta aʿuzu bika min sharri nafsi wa min shari-sh-shaytāni wa shirkihi wa an aqtarifa alā nafsi suʿan aw ajurahu ilā muslim.",
+          "translation": "O Allah, Knower of the unseen and the seen, Originator of the heavens and the earth, Lord and Sovereign of all things! I bear witness that there is no god worthy of worship but You. I seek refuge in You from the evil of my own soul and from the evil of Satan and his call to associate partners with You, and from bringing evil upon myself or upon another Muslim."
+        },
+        {
+          "arabic": "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ ۞ وَلَا فِي السَّمَاءِ ۞ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+          "transliteration": "Bismillāhillazi lā yazurru maʿasmihi shayun filarzi wa lā fissamāi wa huwas-sam-iʿulʿalim.",
+          "translation": "In the name of Allah, with whose name nothing on earth or in heaven can cause harm, and He is the All-Hearing, the All-Knowing (three times).\n\nThe Prophet ﷺ said:\n“Whoever says this three times in the morning and three times in the evening, nothing will harm him.”",
+          "repeat": 3
+        },
+        {
+          "arabic": "رَضِيتُ بِاللَّهِ رَبًّا ۞ وَبِالإِسْلَامِ دِينًا ۞ وَبِمُحَمَّدٍ ﷺ نَبِيًّا",
+          "transliteration": "Raziytu billāhi rabban wa bilislāmi dinan wa bi Muhammadin (salla-l-lāhu ʿalayhi wa sallam)-a nabiyyan.",
+          "translation": "I am pleased with Allah as my Lord, with Islam as my religion and with Muhammad ﷺ as my Prophet (three times).\n\nThe Prophet ﷺ said:\n“Allah has taken it upon Himself to please, on the Day of Resurrection, whoever says this three times in the morning and three times in the evening.”",
+          "repeat": 3
+        },
+        {
+          "arabic": "يَا حَيُّ يَا قَيُّومُ ۞ بِرَحْمَتِكَ أَسْتَغِيثُ ۞ أَصْلِحْ لِي شَأْنِي كُلَّهُ ۞ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
+          "transliteration": "Yo Hayyu yo Qayyum birahmatika astaghisu aslih li shaʿni kullahu wa lā takilni ilā nafsi tarfata ʿaynin.",
+          "translation": "O Ever-Living, O Sustainer of all, by Your mercy I seek help: set right all my affairs and do not leave me to myself even for the blink of an eye."
+        },
+        {
+          "arabic": "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ ۞ اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَٰذَا الْيَوْمِ ۞ فَتْحَهُ ۞ وَنَصْرَهُ ۞ وَنُورَهُ ۞ وَبَرَكَتَهُ ۞ وَهُدَاهُ ۞ وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهِ وَشَرِّ مَا بَعْدَهُ",
+          "transliteration": "Asbahnā wa asbahal mulku lillāhi rabbilʿālamin. Allāhumma inni asʿaluka khayra hāzalyawmi fathahu wa nasrahu wa nurahu wa barakatahu wa hudāhu wa aʿuzu bika min sharri mā fihi wa sharri mā baʿdahu.",
+          "translation": "We have reached the morning, and so has the whole dominion, by the will of Allah, Lord of the worlds. O Allah, I ask You for the good of this day: its success and victory, its light, its blessing and its guidance. And I seek refuge in You from the evil of this day and the evil of what follows it."
+        },
+        {
+          "arabic": "أَصْبَحْنَا عَلَى فِطْرَةِ الْإِسْلَامِ ۞ وَعَلَى كَلِمَةِ الْإِخْلَاصِ ۞ وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ صَلَّى اللَّٰهُ عَلَيْهِ وَسَلَّمَ ۞ وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ ۞ حَنِيفًا مُسْلِمًا وَمَا كَانَ مِنَ الْمُشْرِكِينَ",
+          "transliteration": "Asbahnā ʿalā fitratilislāmi wa ʿalā kalimatilikhlāsi wa ʿalā dini nabiyinnā Myhammadin sallallāhu ʿalayhi wa sallam wa ʿalā millati abiynā Ibrāhima hanifan musliman wa mā kāna minalmushrikin.",
+          "translation": "We have entered the morning upon the natural way of Islam, the word of sincerity, the religion of our Prophet Muhammad ﷺ and the creed of our father Ibrahim (peace be upon him), who was upright, a Muslim, and was not of the polytheists."
+        },
+        {
+          "arabic": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+          "transliteration": "Subhānallāhi wa bihamdihi.",
+          "translation": "Glory be to Allah and praise be to Him (one hundred times).\n\nThe Prophet ﷺ said:\n“Whoever says this one hundred times in the morning and the evening, no one will bring anything better on the Day of Resurrection, except someone who said the same or more.”",
+          "repeat": 100
+        },
+        {
+          "arabic": "لَا إِلٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ ۞ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ ۞ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+          "transliteration": "Lā ilāha illallāhu wahdahu lā sharika lah lahul-mulku wa lahul-hamdu wa huwa ʿalā kulli shayin qadir. (Dah bār wa yo yak bār hangāmi behālī).",
+          "translation": "There is no god [worthy of worship] but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things (ten times, or once when feeling lazy).",
+          "repeat": 10
+        },
+        {
+          "arabic": "لَا إِلٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ ۞ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ ۞ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+          "transliteration": "Lā ilāha illallāhu wahdahu lā sharika lah lahul-mulku wa lahul-hamdu wa huwa ʿalā kulli shayin qadir.",
+          "translation": "There is no god [worthy of worship] but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things.",
+          "repeat": 100
+        },
+        {
+          "arabic": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ۞ عَدَدَ خَلْقِهِ ۞ وَرِضَا نَفْسِهِ ۞ وَزِنَةَ عَرْشِهِ وَمِدَادَ كَلِمَاتِهِ",
+          "transliteration": "Subhānallāh wa bihamdihi adadakhalqihi wa rizā nafsihi wa zinata ʿarshihi wa midāda kalimātihi. (Se bār hangāmi subh).",
+          "translation": "Glory be to Allah and praise be to Him, as many times as the number of His creation, as much as pleases Him, as much as the weight of His Throne and as much as the ink of His words.",
+          "repeat": 3
+        },
+        {
+          "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا ۞ وَرِزْقًا طَيِّبًا ۞ وَعَمَلًا مُتَقَبَّلًا",
+          "transliteration": "Allāhumma inni asʿaluka ʿilman nāfiʿan wa rizqan tayyiban wa ʿamalan mutaqabbalan. (Hangāmi subh).",
+          "translation": "O Allah, I ask You for beneficial knowledge, good provision and accepted deeds (in the morning)."
+        },
+        {
+          "arabic": "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ",
+          "transliteration": "Astaghfirullāha wa atubu ilayh.",
+          "translation": "I seek the forgiveness of Allah and repent to Him (one hundred times in the morning).",
+          "repeat": 100
+        },
+        {
+          "arabic": "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
+          "transliteration": "Allāhumma salli wa sallim ʿalā nabiyyinā Muhammad.",
+          "translation": "O Allah, send blessings and peace upon our Prophet Muhammad ﷺ (ten times).",
+          "repeat": 10
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Evening adhkar",
+      "items": [
+        {
+          "arabic": "الْـحَمْدُ لِلّٰهِ وَحْدَهُ ۞ وَٱلصَّلَاةُ وَٱلسَّلَامُ عَلَىٰ مَنْ لَا نَبِيَّ بَعْدَهُ",
+          "transliteration": "Alhamdu lillāhi wahdahu, Was-salātu was-salāmu ʿalā man lā nabiyya baʿdahu.",
+          "translation": "All praise is for Allah, the One, and peace and blessings be upon the final Prophet.\n\nNote:\nAnas (may Allah be pleased with him) reported that the Messenger of Allah ﷺ said: “Sitting with people who remember Allah from the dawn prayer until sunrise is dearer to me than freeing four slaves from the descendants of (the Prophet) Isma‘il. And sitting with people who remember Allah from the afternoon prayer until sunset is dearer to me than freeing four slaves from the descendants of (the Prophet) Isma‘il.”"
+        },
+        {
+          "arabic": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ ۞ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۞ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۞ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۞ مَنْ ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۞ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۞ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۞ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۞ وَلَا يَئُودُهُ حِفْظُهُمَا ۞ وَهُوَ الْعَلِيُّ الْعَظِيمُ ۞﴾ [البقرة: ٢٥٥]",
+          "transliteration": "Aʿuzu billāhi minash-shaytānir-rajim. Allāhu lā ilāha illā huwal-Hayyul-Qayyum lā taʿkhuzuhu sinatun wa lā nawm lahu mā fis-samāwāti wa mā fil-arzi man zallazi yashfaʿu ʿindahu illā biiznihi yaʿlamu mā bayna aydihim wa mā khalfahum wa lā yuhitūna bishayyn min ʿilmihi illā bimāshāa, wasiʿa kursiyyuhus-samāwāti walarza wa lā yaū-duhū hifzuhumā wa huwalʿaliyul ʿazim.",
+          "translation": "Allah: there is no god [worthy of worship] but He, the Ever-Living, the Sustainer of all. Neither drowsiness nor sleep overtakes Him. To Him belongs whatever is in the heavens and whatever is on the earth. Who is there that can intercede with Him except by His permission? He knows what is before them and what is behind them, and they encompass nothing of His knowledge except what He wills. His Footstool (Kursi) extends over the heavens and the earth, and preserving them does not tire Him. He is the Most High, the Most Great.\n\nNote:\nThe Prophet ﷺ said: “Whoever recites Ayat al-Kursi in the morning is protected from the evil of the jinn until the evening, and whoever recites it in the evening is protected from them until the morning.”\nThe Prophet ﷺ also said of Ayat al-Kursi: “Whoever recites it after every prayer, nothing prevents him from entering Paradise except death.”"
+        },
+        {
+          "arabic": "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ ۞ لَمْ يَلِدْ وَلَمْ يُولَدْ ۞ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ ۞﴾ [الإخلاص: ١-٤]",
+          "transliteration": "Bismillāhir-rahmānir-rahim. Qul huwallāhu ahad allāhus-Samad lam yalid wa lam yulad wa lam yakul-lahu kufuwan ahad.",
+          "translation": "In the name of Allah, the Most Gracious, the Most Merciful. Say: “He is Allah, the One. Allah, the Self-Sufficient [on whom all depend]. He neither begets nor is born, and there is none comparable to Him.”",
+          "repeat": 3
+        },
+        {
+          "arabic": "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ۞ قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۞ مِن شَرِّ مَا خَلَقَ ۞ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۞ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۞ وَمِن شَرِّ۞ ۞ حَاسِدٍ إِذَا حَسَدَ ۞﴾ [الفلق: ١-٥]",
+          "transliteration": "Bismillāhir-rahmānir-rahim. Qul aʿuzu birabbilfalaq min sharri mā khalaq wa min sharri ghāsiqin izā waqab wa min sharrin-naffāsāti filuqadi wa min sharri Hāsidin izā hasad.",
+          "translation": "In the name of Allah, the Most Gracious, the Most Merciful. Say: “I seek refuge in the Lord of daybreak, from the evil of what He has created, from the evil of darkness when it settles, from the evil of those [sorceresses] who blow on knots, and from the evil of an envier when he envies.”",
+          "repeat": 3
+        },
+        {
+          "arabic": "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ۞ قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۞ مَلِكِ النَّاسِ ۞ إِلَٰهِ النَّاسِ ۞ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۞ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۞ مِنَ الْجِنَّةِ وَالنَّاسِ ﴾ [الناس: ١-٦].",
+          "transliteration": "Bismillāhir-rahmānir-rahim. Qul aʿuzu birabbin-nāsi Malikin-nāsi Ilāhin-nāsi min sharril waswāsilkhannās allazi yuwaswisu fi sudurin-nāsi minaljinnati wan-nāsi",
+          "translation": "In the name of Allah, the Most Gracious, the Most Merciful. Say: “I seek refuge in the Lord of mankind, the King of mankind, the God of mankind, from the evil of the retreating whisperer [who withdraws when Allah is remembered], who whispers into the hearts of mankind, from among the jinn and mankind.”",
+          "repeat": 3
+        },
+        {
+          "arabic": "أَمْسَيْنا وَأَمْسَى الْمُلْكُ لِلَّهِ وَالْـحَمْدُ لِلَّهِ ۞ لَا إِلٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ ۞ لَهُ الْمُلْكُ وَلَهُ الْـحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ ۞ رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هٰذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا ۞ وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هٰذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا ۞ رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ ۞ رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+          "transliteration": "Amsaynā wa amsal-mulku lil-lāhi wal-hamdu lil-lāh. Lā ilāha illāl-lāhu wahdahu lā sharika lah. Lahul-mulku wa lahul-hamdu wa huwa ʿalā kulli shayin qadir. Rabbi asaluka khayra mā fi hāzihil-laylah wa khayra mā baʿdahā. Wa aʿuzu bika min sharri mā fi hāzihil-laylati wa sharri mā baʿdahā. Rabbi aʿuzu bika minal-kasali wa suil-kibar. Rabbi aʿuzu bika min ʿazābin fin-nāri wa ʿazābin fil-qabr.",
+          "translation": "We have reached the evening, and so has the dominion that belongs to Allah. All praise is for Allah. There is no god [worthy of worship] but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things. My Lord, I ask You for the good of this night and the good of what follows it, and I seek refuge in You from the evil of this night and the evil of what follows it. My Lord, I seek refuge in You from laziness and the miseries of old age. My Lord, I seek refuge in You from punishment in the Fire and punishment in the grave."
+        },
+        {
+          "arabic": "اللَّهُمَّ بِكَ أَمْسَيْنَا ۞ وَبِكَ أَصْبَحْنَا ۞ وَبِكَ نَحْيَا ۞ وَبِكَ نَمُوتُ ۞ وَإِلَيْكَ الْمَصِيرُ",
+          "transliteration": "Allāhumma bika amsaynā, wa bika asbahnā, wa bika nahya, wa bika namutu, wa ilaykal-masir.",
+          "translation": "O Allah, by You we enter the evening and by You we enter the morning, by You we live and by You we die, and to You is the return."
+        },
+        {
+          "arabic": "اللَّهُمَّ أَنْتَ رَبِّي ۞ لَا إِلٰهَ إِلَّا أَنْتَ ۞ خَلَقْتَنِي وَأَنَا عَبْدُكَ ۞ وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ ۞ أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ ۞ أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ ۞ وَأَبُوءُ بِذَنْبِي ۞ فَاغْفِرْ لِي ۞ فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+          "transliteration": "Allāhumma anta Rabbi, lā ilāha illā anta, khālaqtani wa ana ʿabduka, wa ana ʿalā ʿahdika wa waʿdika mas-tatāʿtu. Aʿuzu bika min sharri mā sanaʿtu, abuu laka bi-niʿmatika ʿalayya, wa abuu bizanbi, faghfir li, fainnahu lā yaghfiruz-zunuba illā anta.",
+          "translation": "O Allah, You are my Lord; there is no god [worthy of worship] but You. You created me and I am Your servant, and I keep Your covenant and my promise to You as far as I am able. I seek refuge in You from the evil of what I have done. I acknowledge Your favours upon me and I acknowledge my sins, so forgive me, for none forgives sins but You."
+        },
+        {
+          "arabic": "اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ ۞ وَأُشْهِدُ حَمَلَةَ عَرْشِكَ ۞ وَمَلَائِكَتَكَ ۞ وَجَمِيعَ خَلْقِكَ ۞ أَنَّكَ أَنْتَ اللَّهُ ۞ لَا إِلٰهَ إِلَّا أَنْتَ ۞ وَحْدَكَ لَا شَرِيكَ لَكَ ۞ وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ",
+          "transliteration": "Allāhumma inni amsaytu ushhiduka, wa ushhidu hamalata ʿarshika, wa malāikataka, wa jamiʿa khalqika, annaka antallāhu, lā ilāha illā anta, wahdaka lā sharika lak, wa anna Muhammadan ʿabduka wa rasuluk.",
+          "translation": "O Allah, this evening I call upon You, the bearers of Your Throne, Your angels and all Your creation to witness that You are Allah; there is no god [worthy of worship] but You alone, without partner, and that Muhammad ﷺ is Your servant and Messenger (four times).",
+          "repeat": 4
+        },
+        {
+          "arabic": "اللَّهُمَّ مَا أَمْسَى بِي مِنْ نِعْمَةٍ ۞ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ ۞ فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ ۞ فَلَكَ الْـحَمْدُ وَلَكَ الشُّكْرُ",
+          "transliteration": "Allāhumma mā amsā bi min niʿmatin, aw biahadin min khalqika, faminka wahdaka lā sharika lak, falakal-hamdu wa lakash-shukr.",
+          "translation": "O Allah, whatever blessing has come to me this evening, or to any of Your creation, is from You alone, without partner. To You belong all praise and all thanks."
+        },
+        {
+          "arabic": "اللَّهُمَّ عَافِني في بَدَني ۞ اللَّهُمَّ عَافِني في سَمْعي ۞ اللَّهُمَّ عَافِني في بَصَري ۞ لَا إِلٰهَ إِلَّا أَنْتَ ۞ اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الكُفْرِ وَالفَقْرِ ۞ وَأَعُوذُ بِكَ مِنْ عَذَابِ القَبْرِ ۞ لَا إِلٰهَ إِلَّا أَنْتَ",
+          "transliteration": "Allāhumma ʿāfini fi badani, Allāhumma ʿāfini fi samʿi, Allāhumma ʿāfini fi basari, lā ilāha illā anta. Allāhumma inni aʿuzu bika minal-kufri wal-faqr, wa aʿuzu bika min ʿazābil-qabr, lā ilāha illā anta.",
+          "translation": "O Allah, grant me well-being in my body. O Allah, grant me well-being in my hearing. O Allah, grant me well-being in my sight. There is no god but You. O Allah, I seek refuge in You from disbelief and poverty, and I seek refuge in You from the punishment of the grave. There is no god but You. (Three times.)",
+          "repeat": 3
+        },
+        {
+          "arabic": "حَسْبِيَ اللَّهُ لَا إِلٰهَ إِلَّا هُوَ ۞ عَلَيْهِ تَوَكَّلْتُ ۞ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+          "transliteration": "Hasbiyallāhu lā ilāha illā huwa, ʿalayhi tawakkaltu, wa huwa Rabbul-ʿarshil-ʿazim.",
+          "translation": "Allah is sufficient for me; there is no god [worthy of worship] but He. In Him I put my trust, and He is the Lord of the Mighty Throne (seven times).",
+          "repeat": 7
+        },
+        {
+          "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ ۞ اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي ۞ اللَّهُمَّ اسْتُرْ عَوْرَاتِي ۞ وَآمِنْ رَوْعَاتِي ۞ اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ ۞ وَمِنْ خَلْفِي ۞ وَعَنْ يَمِينِي ۞ وَعَنْ شِمَالِي ۞ وَمِنْ فَوْقِي ۞ وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي",
+          "transliteration": "Allāhumma inni asalukal-ʿafwa wal-ʿāfiyata fid-dunya wal-ākhirah. Allāhumma inni asalukal-ʿafwa wal-ʿāfiyata fi dini wa dunyaya wa ahli wa māli. Allāhumma-stur ʿawrāti, wa āmin rawʿāti. Allāhumma-hfazni min bayni yadayya, wa min khalfi, wa ʿan yamini, wa ʿan shimāli, wa min fawqi, wa aʿuzu biʿazamatika an ughtāla min tahti.",
+          "translation": "O Allah, I ask You for pardon and well-being in this world and the Hereafter. O Allah, I ask You for pardon and well-being in my religion and my worldly affairs, my family and my wealth. O Allah, cover my faults and turn my fears into safety. O Allah, protect me from before me and behind me, from my right and my left and from above me, and I seek refuge in Your greatness from being destroyed unexpectedly from beneath me."
+        },
+        {
+          "arabic": "اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ ۞ فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ ۞ رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ ۞ أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا أَنْتَ ۞ أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي ۞ وَمِنْ شَرِّ الشَّيْطَانِ وَشَرَكِهِ ۞ وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءًا أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ",
+          "transliteration": "Allāhumma ʿālimalghaybi wash-shahādati, fātiras-samāwāti walarzi, rabba kulli shayin wa malikahu, ashhadu allā ilāha illā anta aʿuzu bika min sharri nafsi wa min sharish-shaytāni wa shirkihi wa an aqtarifa alā nafsi suʿan aw ajurahu ilā muslim.",
+          "translation": "O Allah, Knower of the unseen and the seen, Originator of the heavens and the earth, Lord and Sovereign of all things! I bear witness that there is no god worthy of worship but You. I seek refuge in You from the evil of my own soul and from the evil of Satan and his call to associate partners with You, and from bringing evil upon myself or upon another Muslim."
+        },
+        {
+          "arabic": "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ ۞ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+          "transliteration": "Bismillāhil-lazi lā yazurru maʿa-smihi shayun fil-arzi wa lā fis-samāi, wa huwas-samiʿul-ʿalim.",
+          "translation": "In the name of Allah, with whose name nothing on earth or in heaven can cause harm, and He is the All-Hearing, the All-Knowing (three times).",
+          "repeat": 3
+        },
+        {
+          "arabic": "رَضِيتُ بِاللَّهِ رَبًّا ۞ وَبِالْإِسْلَامِ دِينًا ۞ وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا",
+          "transliteration": "Raziytu billāhi rabban wa bilislāmi dinan wa bi Muhammadin (salla-l-lāhu ʿalayhi wa sallam)-a nabiyyan.",
+          "translation": "I am pleased with Allah as my Lord, with Islam as my religion and with Muhammad ﷺ as my Prophet (three times).",
+          "repeat": 3
+        },
+        {
+          "arabic": "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ ۞ أَصْلِحْ لِي شَأْنِي كُلَّهُ ۞ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
+          "transliteration": "Yo Hayyu yo Qayyum birahmatika astaghisu aslih li shaʿni kullahu wa lā takilni ilā nafsi tarfata ʿaynin.",
+          "translation": "O Ever-Living, O Sustainer of all, by Your mercy I seek help: set right all my affairs and do not leave me to myself even for the blink of an eye."
+        },
+        {
+          "arabic": "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ ۞ اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذِهِ اللَّيْلَةِ ۞ فَتْحَهَا ۞ وَنَصْرَهَا ۞ وَنُورَهَا ۞ وَبَرَكَتَهَا ۞ وَهُدَاهَا ۞ وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهَا وَشَرِّ مَا بَعْدَهَا",
+          "transliteration": "Amsaynā wa amsal-mulku lillāhi Rabbil-ʿālamin. Allāhumma inni asaluka khayra hāzihil-laylati, fathahā, wa nasrahā, wa nurahā, wa barakatahā, wa hudāhā. Wa aʿuzu bika min sharri mā fihā wa sharri mā baʿdahā.",
+          "translation": "We have reached the evening, and so has the whole dominion, by the will of Allah, Lord of the worlds. O Allah, I ask You for the good of this night: its success and victory, its light, its blessing and its guidance. And I seek refuge in You from the evil of this night and the evil of what follows it."
+        },
+        {
+          "arabic": "أَمْسَيْنَا عَلَى فِطْرَةِ الْإِسْلَامِ ۞ وَعَلَى كَلِمَةِ الْإِخْلَاصِ ۞ وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ ۞ وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ ۞ حَنِيفًا مُسْلِمًا ۞ وَمَا كَانَ مِنَ الْمُشْرِكِينَ",
+          "transliteration": "Amsaynā ʿalā fitratil-Islām, wa ʿalā kalimatil-ikhlās, wa ʿalā dini nabiyyinā Muhammadin sallallāhu ʿalayhi wa sallam, wa ʿalā millati abinā Ibrāhim, hanifan musliman, wa mā kāna minal-mushrikin.",
+          "translation": "We have entered the evening upon the natural way of Islam, the word of sincerity, the religion of our Prophet Muhammad ﷺ and the creed of our father Ibrahim (peace be upon him), who was upright, a Muslim, and was not of the polytheists."
+        },
+        {
+          "arabic": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+          "transliteration": "Subhānallāhi wa bihamdihi.",
+          "translation": "Glory be to Allah and praise be to Him.",
+          "repeat": 100
+        },
+        {
+          "arabic": "لَا إِلٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ ۞ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ ۞ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+          "transliteration": "Lā ilāha illallāhu wahdahu lā sharika lah lahul-mulku wa lahul-hamdu wa huwa ʿalā kulli shayin qadir.",
+          "translation": "There is no god [worthy of worship] but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things.",
+          "repeat": 10
+        },
+        {
+          "arabic": "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+          "transliteration": "Aʿuzu bikalimatillāhit-tāmmāti min sharri mā khālaq.",
+          "translation": "I seek refuge in the perfect words of Allah from the evil of what He has created.",
+          "repeat": 3
+        },
+        {
+          "arabic": "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
+          "transliteration": "Allāhumma salli wa sallim ʿalā nabiyyinā Muhammad.",
+          "translation": "O Allah, send blessings and peace upon our Prophet Muhammad ﷺ (ten times).",
+          "repeat": 10
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Adhkar after the salam of the prayer",
+      "items": [
+        {
+          "arabic": "أَسْتَغْفِرُ ٱللّٰهَ (ثَلَاثًا) ۞ٱللّٰهُمَّ أَنْتَ ٱلسَّلَامُ ۞ وَمِنْكَ ٱلسَّلَامُ ۞ تَبَارَكْتَ يَا ذَا ٱلْجَلَالِ وَٱلْإِكْرَامِ",
+          "transliteration": "Astaghfirullāh (Se bār). Allāhumma antas-salām wa minkas-salām tabārakta yo zalj-alāli walikrām.",
+          "translation": "I seek the forgiveness of Allah (three times). O Allah, You are Peace and from You is peace. Blessed are You, O Possessor of majesty and honour.",
+          "repeat": 3
+        },
+        {
+          "arabic": "لَا إِلَٰهَ إِلَّا ٱللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ ۞ لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ ۞ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ ۞ ٱللّٰهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ ۞ وَلَا مُعْطِيَ لِمَا مَنَعْتَ ۞ وَلَا يَنفَعُ ذَا ٱلْجَدِّ مِنْكَ ٱلْجَدُّ",
+          "transliteration": "Lā ilāha ilal-lāhu wahdahu lā sharika lahu lahulmulku wa lahulhamdu wa huwa ʿalā kulli shayin qadir. Allāhumma lā māniʿa limā aʿtayta wa lā muʿtiya limā manaʿta wa lā yanfaʿu zaljaddi minkaljaddi.",
+          "translation": "There is no god [worthy of worship] but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things. O Allah, none can withhold what You give, and none can give what You withhold, and the wealth of the wealthy is of no avail before You."
+        },
+        {
+          "arabic": "لَا إِلَٰهَ إِلَّا ٱللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ ۞ لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ ۞ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ ۞ لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ ۞ لَا إِلَٰهَ إِلَّا ٱللّٰهُ ۞ وَلَا نَعْبُدُ إِلَّا إِيَّاهُ ۞ لَهُ ٱلنِّعْمَةُ وَلَهُ ٱلْفَضْلُ وَلَهُ ٱلثَّنَاءُ ٱلْحَسَنُ ۞ لَا إِلَٰهَ إِلَّا ٱللّٰهُ مُخْلِصِينَ لَهُ ٱلدِّينَ وَلَوْ كَرِهَ ٱلْكَافِرُونَ",
+          "transliteration": "Lā ilāha illā-l-lāhu wahdahu lā sharika lah. Lahulmulku wa lahulhamdu, wa huwa ʿalā kulli shayin qadir. Lā hawla wa lā quwwata illā bil-lāh. Lā ilāha illal-lāhu wa lā naʿbudu illā iyyohu. Lahunniʿmatu wa lahulfazlu wa lahus-sanāulhasanu. Lā ilāha illal-lāhu mukhlisina lahuddina wa law karihal-kāfirun.",
+          "translation": "There is no god [worthy of worship] but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things. There is no might [to avoid sin] and no power [to stay obedient] except by Allah. There is no god but Allah, and we worship none but Him. His are all grace and favour, and to Him belongs the most beautiful praise. There is no god but Allah; we make our religion sincerely His, even though the disbelievers dislike it."
+        },
+        {
+          "arabic": "سُبْحانَ اللهِ ۞ وَالْحَمْدُ للهِ ۞ وَاللهُ أَكْبَرُ (ثَلاثًا وَثَلاثِينَ) ۞ لَا إِلَٰهَ إِلَّا ٱللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ ۞ لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ ۞ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
+          "transliteration": "Subhānal-lāh walhamdu lil-lāh wallāhu akbar (Siwu se bār). Lā ilāha illal-lāhu wahdahu lā sharika lahu lahulmulku wa lahulhamdu wa huwa ʿalā kulli shayin qadir.",
+          "translation": "Glory be to Allah, all praise is for Allah, Allah is the Greatest. There is no god [worthy of worship] but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things.",
+          "repeat": 33
+        },
+        {
+          "arabic": "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ۞ قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ ۞ لَمْ يَلِدْ وَلَمْ يُولَدْ ۞ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ\n\nبِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ۞ قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۞ مِن شَرِّ مَا خَلَقَ ۞ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۞ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۞ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ \n\nبِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ۞ قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۞ مَلِكِ النَّاسِ ۞ إِلَٰهِ النَّاسِ ۞ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۞ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۞ مِنَ الْجِنَّةِ وَالنَّاسِ ۞﴾ [الناس: ١-٦].",
+          "transliteration": "Bismil-lāhir-Rahmānir-Rahim. Qul huwal-lāhu ahad. Allāhus-Samad. Lam yalid wa lam yulad. Wa lam yakul-lahu kufuwan ahad.\n\nBismil-lāhir-Rahmānir-Rahim. Qul aʿuzu birabbilfalaq. Min sharri mā khālaq. Wa min sharri ghāsiqin izā waqab. Wa min sharri-n-naffasāti filʿuqad. Wa min sharri hāsidin izā hasad.\n\nBismil-lāhir-Rahmānir-Rahim. Qul aʿuzu birabbin-nās. Malikin-nās. Ilāhin-nās. Min sharril waswāsil khānnās. Al-lazi yuwaswisu fi sudurin-nās. Minal-jinnati wan-nās.",
+          "translation": "In the name of Allah, the Most Gracious, the Most Merciful. Say: “He is Allah, the One. Allah, the Self-Sufficient [on whom all depend]. He neither begets nor is born, and there is none comparable to Him.”\n\nIn the name of Allah, the Most Gracious, the Most Merciful. Say: “I seek refuge in the Lord of daybreak, from the evil of what He has created, from the evil of darkness when it settles, from the evil of those [sorceresses] who blow on knots, and from the evil of an envier when he envies.”\n\nIn the name of Allah, the Most Gracious, the Most Merciful. Say: “I seek refuge in the Lord of mankind, the King of mankind, the God of mankind, from the evil of the retreating whisperer [who withdraws when Allah is remembered], who whispers into the hearts of mankind, from among the jinn and mankind.”"
+        },
+        {
+          "arabic": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ ۞ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۞ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۞ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۞ مَنْ ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۞ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۞ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۞ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۞ وَلَا يَئُودُهُ حِفْظُهُمَا ۞ وَهُوَ الْعَلِيُّ الْعَظِيمُ",
+          "transliteration": "Aʿuzu bil-lāhi minash-shaytānir-rajim. Allāhu lā ilāha illā huwal-Hayyul-Qayyuum lā taʿkhuzuhu sinatun wa lā nawm, lahu mā fis-samāwāti wa mā fil-arzi, man zallazi yashfaʿu ʿindahu illā biiznihi yaʿlamu mā bayna aydihim wa mā khalfahum wa lā yuhitua bishayin min ilmihi illā bimāshāa wasiʿa kursiyyuhus-samāwāti walarza wa lā yauduhu hifzuhumā wa huwalʿaliyulazim.",
+          "translation": "Allah: there is no god [worthy of worship] but He, the Ever-Living, the Sustainer of all. Neither drowsiness nor sleep overtakes Him. To Him belongs whatever is in the heavens and whatever is on the earth. Who is there that can intercede with Him except by His permission? He knows what is before them and what is behind them, and they encompass nothing of His knowledge except what He wills. His Footstool (Kursi) extends over the heavens and the earth, and preserving them does not tire Him. He is the Most High, the Most Great.\n\nThe Prophet ﷺ said of Ayat al-Kursi:\n“Whoever recites it after every prayer, nothing prevents him from entering Paradise except death.” That is, only this worldly life stands between him and Paradise; once he leaves it, he enters Paradise."
+        },
+        {
+          "arabic": "لَا إِلَٰهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ ۞ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ ۞ يُحْيِي وَيُمِيتُ ۞ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
+          "transliteration": "Lā ilāha illal-lāhu wahdahu lā sharika lah. Lahul-mulku wa lahul-hamdu, yuhyi wa yumit, wa huwa ʿalā kulli shayin qadir.",
+          "translation": "There is no god [worthy of worship] but Allah alone, without partner. His is the dominion and His is the praise; He gives life and causes death, and He has power over all things (ten times after the Maghrib and Fajr prayers).",
+          "repeat": 10
+        },
+        {
+          "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا ۞ وَرِزْقًا طَيِّبًا ۞ وَعَمَلًا مُتَقَبَّلًا",
+          "transliteration": "Allāhumma inni asaluka ʿilman nāfiʿan, wa rizqan tayyiban, wa ʿamalan mutaqabbalan.",
+          "translation": "O Allah, I ask You for beneficial knowledge, good provision and accepted deeds (after the Fajr prayer)."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Adhkar before sleep",
+      "items": [
+        {
+          "arabic": "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ۞ قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ ۞ لَمْ يَلِدْ وَلَمْ يُولَدْ ۞ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ\n\nبِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ۞ قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۞ مِن شَرِّ مَا خَلَقَ ۞ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۞ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۞ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ \n\nبِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ۞ قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۞ مَلِكِ النَّاسِ ۞ إِلَٰهِ النَّاسِ ۞ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۞ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۞ مِنَ الْجِنَّةِ وَالنَّاسِ ۞﴾ [الناس: ١-٦].",
+          "transliteration": "Bismil-lāhir-Rahmānir-Rahim. Qul huwal-lāhu ahad. Allāhus-Samad. Lam yalid wa lam yulad. Wa lam yakul-lahu kufuwan ahad.\n\nBismil-lāhir-Rahmānir-Rahim. Qul aʿuzu birabbilfalaq. Min sharri mā khālaq. Wa min sharri ghāsiqin izā waqab. Wa min sharri-n-naffasāti filʿuqad. Wa min sharri hāsidin izā hasad.\n\nBismil-lāhir-Rahmānir-Rahim. Qul aʿuzu birabbin-nās. Malikin-nās. Ilāhin-nās. Min sharril waswāsil khānnās. Al-lazi yuwaswisu fi sudurin-nās. Minal-jinnati wan-nās.",
+          "translation": "In the name of Allah, the Most Gracious, the Most Merciful. Say: “He is Allah, the One. Allah, the Self-Sufficient [on whom all depend]. He neither begets nor is born, and there is none comparable to Him.”\n\nIn the name of Allah, the Most Gracious, the Most Merciful. Say: “I seek refuge in the Lord of daybreak, from the evil of what He has created, from the evil of darkness when it settles, from the evil of those [sorceresses] who blow on knots, and from the evil of an envier when he envies.”\n\nIn the name of Allah, the Most Gracious, the Most Merciful. Say: “I seek refuge in the Lord of mankind, the King of mankind, the God of mankind, from the evil of the retreating whisperer [who withdraws when Allah is remembered], who whispers into the hearts of mankind, from among the jinn and mankind.”",
+          "repeat": 3
+        },
+        {
+          "arabic": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ ۞ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۞ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۞ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۞ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۞ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۞ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۞ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۞ وَلَا يَئُودُهُ حِفْظُهُمَا ۞ وَهُوَ الْعَلِيُّ الْعَظِيمُ ۞﴾ [البقرة: ٢٥٥].",
+          "transliteration": "Aʿuzu billāhi minash-shaytānir-rajim. Allāhu lā ilāha illā huwal-Hayyul-Qayyuum lā taʿkhuzuhu sinatun wa lā nawm, lahu mā fis-samāwāti wa mā fil-arzi, man zallazi yashfaʿu ʿindahu illā biiznihi yaʿlamu mā bayna aydihim wa mā khalfahum wa lā yuhītūna bishayin min ilmihi illā bimāshāa wasiʿa kursiyyuhus-samāwāti walarza wa lā yauduhu hifzuhumā wa huwalʿaliyulazim.",
+          "translation": "Allah: there is no god [worthy of worship] but He, the Ever-Living, the Sustainer of all. Neither drowsiness nor sleep overtakes Him. To Him belongs whatever is in the heavens and whatever is on the earth. Who is there that can intercede with Him except by His permission? He knows what is before them and what is behind them, and they encompass nothing of His knowledge except what He wills. His Footstool (Kursi) extends over the heavens and the earth, and preserving them does not tire Him. He is the Most High, the Most Great.\n\nThe Prophet ﷺ said:\n“Whoever recites it when he goes to bed, a guardian from Allah will remain with him, and no devil will come near him until morning.”"
+        },
+        {
+          "arabic": "﴿ءَامَنَ ٱلرَّسُولُ بِمَآ أُنزِلَ إِلَيْهِ مِن رَّبِّهِۦ وَٱلْمُؤْمِنُونَ ۚ كُلٌّ ءَامَنَ بِاللَّهِ وَمَلَٰٓئِكَتِهِۦ وَكُتُبِهِۦ وَرُسُلِهِۦ لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِّن رُّسُلِهِۦ ۚ وَقَالُوا سَمِعْنَا وَأَطَعْنَا ۖ غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ ٱلْمَصِيرُ لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا ٱكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَآ إِن نَّسِينَآ أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَآ إِصْرًا كَمَا حَمَلْتَهُۥ عَلَى ٱلَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِۦ ۖ وَٱعْفُ عَنَّا وَٱغْفِرْ لَنَا وَٱرْحَمْنَآ ۚ أَنتَ مَوْلَىٰنَا فَانصُرْنَا عَلَى ٱلْقَوْمِ ٱلْكَٰفِرِينَ﴾.",
+          "transliteration": "Āmana-r-rasulu bimā unzila ilayhi mir-rabihi walmuʿminuna kullun āmana bil-lāhi wa malāikatihi wa kutubihi wa rusulihi lā nufarriqu bayna ahadin mirrusulihi wa qālu samiʿnā wa ataʿnā ghufrānaka rabbanā wa ilaykal-masir. Lāyukallifullāhu nafsan illā wusʿahā, lahā mā kasabat wa ʿalayhā maktasabat, rabbanā lā tuākhiznā in nasiynā aw akhtaʿnā. Rabbanā wa lā tahmil ʿalaynā isran kamā hamaltahu ʿalallazina min qablinā. Rabbanā wa lā tuhammilnā mā lā tāqata lanā bih, waʿfu ʿannā waghfirlanā, warhamnā, anta mawlānā, fansurnā ʿalalqawmil kāfirin.",
+          "translation": "The Messenger believes in what has been sent down to him from his Lord, and so do the believers. Each of them believes in Allah, His angels, His Books and His messengers: “We make no distinction between any of His messengers.” And they say: “We hear and we obey. [We seek] Your forgiveness, our Lord, and to You is the final return.” Allah does not burden a soul beyond what it can bear. It will have the good it has earned, and it will bear the evil it has earned. “Our Lord, do not take us to task if we forget or make a mistake. Our Lord, do not place upon us a burden like the one You placed upon those before us. Our Lord, do not burden us with what we have no strength to bear. Pardon us, forgive us and have mercy on us. You are our Protector, so grant us victory over the disbelieving people.”"
+        },
+        {
+          "arabic": "بِاسْمِكَ رَبِّى وَضَعْتُ جَنْبِي ۞ وَبِكَ أَرْفَعُهُ ۞ فَإِنْ أَمْسَكْتَ نَفْسِى فَارْحَمْهَا ۞ وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا ۞ بِمَا تَحْفَظُ بِهِۦ عِبَادَكَ الصَّالِحِينَ",
+          "transliteration": "Bismika Rabbi wazaʿtu janbi, wa bika arfaʿuhu. Fa-in amsakta nafsi farhamhā, wa in arsaltahā fahfazhā bimā tahfazu bihi ibādakas-sālihin.",
+          "translation": "In Your name, my Lord, I lay down my side, and in Your name I raise it. If You take my soul, have mercy on it, and if You return it, protect it as You protect Your righteous servants.\n\nThe Prophet ﷺ said:\n“When one of you gets up from his bed and then returns to it, let him dust it off three times with the edge of his garment and mention the name of Allah, for he does not know what came onto it after him. And when he lies down on his side, let him say: ‘Bismika Rabbi wada‘tu janbi…’”"
+        },
+        {
+          "arabic": "اللَّهُمَّ إِنَّكَ خَلَقْتَ نَفْسِي وَأَنْتَ تَوَفَّاهَا ۞ لَكَ مَمَاتُهَا وَمَحْيَاهَا ۞ إِنْ أَحْيَيْتَهَا فَاحْفَظْهَا، وَإِنْ أَمَتَّهَا فَاغْفِرْ لَهَا ۞ اللَّهُمَّ إِنِّي أَسْأَلُكَ ٱلْعَافِيَةَ",
+          "transliteration": "Allāhumma innaka khālaqta nafsi wa anta tawaffāhā, laka mamātuhā wa mahyāhā. In ahyaytahā fahfazhā, wa in amattahā faghfir lahā. Allāhumma inni asʿalukal ʿāfiyah.",
+          "translation": "O Allah, You created my soul and You will take it in death. Its death and its life belong to You. If You keep it alive, protect it, and if You cause it to die, forgive it. O Allah, I ask You for well-being."
+        },
+        {
+          "arabic": "اللَّهُمَّ قِنِى عَذَابَكَ ۞ يَوْمَ تَبْعَثُ عِبَادَكَ",
+          "transliteration": "Allāhumma qini ʿazābaka yawma tabʿasu ʿibādak.",
+          "translation": "O Allah, protect me from Your punishment on the Day You resurrect Your servants.\n\nWhen the Prophet ﷺ wanted to sleep, he would place his right hand under his cheek and say: “Allahumma qini ‘adhabaka…”"
+        },
+        {
+          "arabic": "بِاسْمِكَ اللَّهُمَّ ۞ أَمُوتُ وَأَحْيَا.",
+          "transliteration": "Bismikallāhumma amutu wa ahyo.",
+          "translation": "In Your name, O Allah, I die and I live."
+        },
+        {
+          "arabic": "سُبْحَانَ اللَّهِ (ثَلاثًا وَثَلاثِينَ) ۞ وَالْـحَمْدُ لِلَّهِ (ثَلاثًا وَثَلاثِينَ) ۞ وَاللَّهُ أَكْبَرُ (أَرْبَعًا وَثَلاثِينَ)",
+          "transliteration": "Subhānallāh (Siwu se bār), Walhamdu lillāh (Siwu se bār), Wallāhu akbar (Siwu chār bār).",
+          "translation": "Subhan Allah (thirty-three times), al-hamdu lillah (thirty-three times), Allahu akbar (thirty-four times).\n\nThe Prophet ﷺ said:\n“Whoever says this when going to bed, it is better for him than a servant.”",
+          "repeat": 33
+        },
+        {
+          "arabic": "اللَّهُمَّ رَبَّ السَّمَاوَاتِ السَّبْعِ وَرَبَّ الْأَرْضِ ۞ وَرَبَّ الْعَرْشِ الْعَظِيمِ ۞ رَبَّنَا وَرَبَّ كُلِّ شَيْءٍ ۞ فَالِقَ الْحَبِّ وَالنَّوَى ۞ وَمُنَزِّلَ التَّوْرَاةِ وَالْإِنْجِيلِ وَالْفُرْقَانِ ۞ أَعُوذُ بِكَ مِنْ شَرِّ كُلِّ شَيْءٍ أَنْتَ آخِذٌ بِنَاصِيَتِهِ ۞ اللَّهُمَّ أَنْتَ الْأَوَّلُ فَلَيْسَ قَبْلَكَ شَيْءٌ ۞ وَأَنْتَ الْآخِرُ فَلَيْسَ بَعْدَكَ شَيْءٌ ۞ وَأَنْتَ الظَّاهِرُ فَلَيْسَ فَوْقَكَ شَيْءٌ ۞ وَأَنْتَ الْبَاطِنُ فَلَيْسَ دُونَكَ شَيْءٌ ۞ اقْضِ عَنَّا الدَّيْنَ ۞ وَأَغْنِنَا مِنَ الْفَقْرِ",
+          "transliteration": "Allāhumma Rabbassamāwātis-sabʿi wa Rabbal-arz, wa Rabbal-ʿarshil-ʿazim, Rabbanā wa Rabba kulli shayin fāliqal-habbi wan-nawā, wa munazzilat-tawrāti wal-injili wal-furqān. Aʿuzu bika min sharri kulli shayin anta ākhizun bināsiyatihi. Allāhumma antal awwalu falaysa qablaka shayun, wa antalākhiru falaysa baʿdaka shayun, wa antaz-zāhiru falaysa fawqaka shayun, wa antal-bātinu falaysa dunaka shayun. Iqzi ʿannad-dayna wa aghninā minalfaqr.",
+          "translation": "O Allah, Lord of the seven heavens and Lord of the Mighty Throne, our Lord and the Lord of all things, Splitter of the seed and the date-stone, Revealer of the Torah, the Gospel and the Qur’an! I seek refuge in You from the evil of everything whose forelock You hold. O Allah, You are the First, and there is nothing before You; You are the Last, and there is nothing after You; You are the Manifest, and there is nothing above You; You are the Hidden, and there is nothing closer than You. O Allah, settle our debts for us and free us from poverty."
+        },
+        {
+          "arabic": "الحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا ۞ وَكَفَانَا ۞ وَآوَانَا ۞ فَكَمْ مِمَّنْ لَا كَافِيَ لَهُ وَلَا مُؤْوِيَ",
+          "transliteration": "Alhamdu lillāhillazi atʿamanā wa saqānā, wa kafānā wa āwānā, fakam mimman lā kāfiya lahu wa lā muʿwiya.",
+          "translation": "All praise is for Allah, who fed us and gave us drink, who sufficed us and gave us shelter. For how many are there who have no one to suffice them and no one to give them shelter!"
+        },
+        {
+          "arabic": "اللَّهُمَّ عالِمَ الغَيْبِ وَالشَّهَادَةِ، فاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ ۞ أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا أَنْتَ ۞ أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ ۞ وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءًا، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ ۞",
+          "transliteration": "Allāhumma ʿālimalghaybi wash-shahādati fātira-samāwāti walarzi rabba kulli shayin wa malikahu ashhadu an lā ilāha illā anta, aʿuzu bika-min sharri nafsi wa min sharrish-shaytāni wa shirkihi wa an aqtarifa ʿalā nafsi suan aw ajurahu ilā muslim.",
+          "translation": "O Allah, Knower of the unseen and the seen, Creator of the heavens and the earth, Lord and Sovereign of all things! I bear witness that there is no god [worthy of worship] but You. I seek refuge in You from the evil of my own soul, from the evil of Satan and his call to associate partners with You, and from doing wrong to myself or bringing it upon a Muslim."
+        },
+        {
+          "arabic": "يَقْرَأُ ﴿الم﴾ تَنْزِيلَ السَّجْدَةِ ۞ وَتَبَارَكَ الَّذِي بِيَدِهِ الْمُلْكُ",
+          "transliteration": "Sūrai Alif, lām, mim tanzilas-sajdati wa Tabārakallazi biyadihilmulku-rā bikhānad.",
+          "translation": "Recite Surah Alif Lam Mim Tanzil (As-Sajdah) and Surah Tabarak alladhi biyadihil-mulk (Al-Mulk)."
+        },
+        {
+          "arabic": "اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ ۞ وَفَوَّضْتُ أَمْرِي إِلَيْكَ ۞ وَوَجَّهْتُ وَجْهِي إِلَيْكَ ۞ وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ ۞ رَغْبَةً وَرَهْبَةً إِلَيْكَ ۞ لَا مَلْجَأَ وَلَا مِنْجَا مِنْكَ إِلَّا إِلَيْكَ ۞ آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ ۞ وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ",
+          "transliteration": "Allāhumma aslamtu nafsi ilayka, wa fawwaztu amri ilayka, wa wajjahtu wajhi ilayka, wa aljaʿtu zahri ilayka, raghbatan wa rahbatan ilayk. Lā maljaa wa lā manjā minka illā ilayk. Āmantu bikitabikallazi anzalta, wa binabiyyikal-lazi arsalta.",
+          "translation": "O Allah, I submit my soul to You, I entrust my affairs to You, I turn my face to You and I lean my back on You, in hope of You and in fear of You. There is no refuge and no escape from You except to You. I believe in Your Book which You have sent down and in Your Prophet whom You have sent.\n\nThe Prophet ﷺ said:\n“When you go to bed, make wudu as you would for prayer, then lie down on your right side and say: ‘Allahumma aslamtu nafsi ilayka…’”"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Duas upon waking up",
+      "items": [
+        {
+          "arabic": "اَلْحَمْدُ لِلَّهِ الَّذي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا۞وَإِلَيْهِ النُّشُورُ",
+          "transliteration": "Alhamdu lillāhillazi ahyonā baʿdamā amātanā, wa ilayhinnushur.",
+          "translation": "All praise is for Allah, who gave us life after He had caused us to die, and to Him is the resurrection."
+        },
+        {
+          "arabic": "لَا إِلٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ ۞ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ ۞ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ ۞ سُبْحَانَ اللَّهِ ۞ وَالْحَمْدُ لِلَّهِ ۞ وَلَا إِلٰهَ إِلَّا اللَّهُ ۞ وَاللَّهُ أَكْبَرُ ۞ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ ۞ رَبِّ اغْفِرْ لِي",
+          "transliteration": "Lā ilāha illāllāhu wahdahu lā sharika lahu. Lahulmulku wa lahulhamd, wa huwa ʿalā kulli shayin qadir. Subhānallāhi, walhamdu lillāhi, wa lā ilāha illallāhu, wallāhu akbar, wa lā hawla wa lāquwwata illā billāhilʿaliyil-ʿazim. Rabbighfir li.",
+          "translation": "There is no god [worthy of worship] but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things. Glory be to Allah, all praise is for Allah, there is no god but Allah, Allah is the Greatest, and there is no might [to avoid sin] and no power [to stay obedient] except by Allah, the Most High, the Most Great. O Allah, forgive me.\n\nThe Prophet ﷺ said:\n“Whoever says this will be forgiven; if he supplicates, his supplication will be answered; and if he gets up, makes wudu and prays, his prayer will be accepted.”"
+        },
+        {
+          "arabic": "اَلْحَمْدُ لِلَّهِ ٱلَّذِي عَافَانِي فِي جَسَدِي ۞ وَرَدَّ عَلَيَّ رُوحِي ۞ وَأَذِنَ لِي بِذِكْرِهِ",
+          "transliteration": "Alhamdu lillāhil-lazi ʿāfāni fi jasadi, wa radda ʿalayya ruhi, wa azina li bizikrih.",
+          "translation": "All praise is for Allah, who gave health to my body, returned my soul to me and allowed me to remember Him."
+        },
+        {
+          "arabic": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ ۞  إِنَّ فِى خَلْقِ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ وَٱخْتِلَٰفِ ٱلَّيْلِ وَٱلنَّهَارِ لَءَايَٰتٍۢ لِّأُو۟لِى ٱلْأَلْبَٰبِ۞ٱلَّذِينَ يَذْكُرُونَ ٱللَّهَ قِيَٰمًۭا وَقُعُودًۭا وَعَلَىٰ جُنُوبِهِمْ وَيَتَفَكَّرُونَ فِى خَلْقِ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ رَبَّنَا مَا خَلَقْتَ هَٰذَا بَٰطِلًۭا سُبْحَٰنَكَ فَقِنَا عَذَابَ ٱلنَّارِ۞رَبَّنَآ إِنَّكَ مَن تُدْخِلِ ٱلنَّارَ فَقَدْ أَخْزَيْتَهُۥ ۖ وَمَا لِلظَّٰلِمِينَ مِنْ أَنصَارٍۢ۞رَّبَّنَآ إِنَّنَا سَمِعْنَا مُنَادِيًۭا يُنَادِى لِلْإِيمَٰنِ أَنْ ءَامِنُوا۟ بِرَبِّكُمْ فَـَٔامَنَّا ۚ رَبَّنَا فَٱغْفِرْ لَنَا ذُنُوبَنَا وَكَفِّرْ عَنَّا سَيِّـَٔاتِنَا وَتَوَفَّنَا مَعَ ٱلْأَبْرَارِ۞رَبَّنَا وَءَاتِنَا مَا وَعَدتَّنَا عَلَىٰ رُسُلِكَ وَلَا تُخْزِنَا يَوْمَ ٱلْقِيَٰمَةِ ۗ إِنَّكَ لَا تُخْلِفُ ٱلْمِيعَادَ۞فَٱسْتَجَابَ لَهُمْ رَبُّهُمْ أَنِّى لَآ أُضِيعُ عَمَلَ عَٰمِلٍۢ مِّنكُم مِّن ذَكَرٍ أَوْ أُنثَىٰ ۖ بَعْضُكُم مِّنۢ بَعْضٍۢ ۖ فَٱلَّذِينَ هَاجَرُوا۟ وَأُخْرِجُوا۟ مِن دِيَٰرِهِمْ وَأُوذُوا۟ فِى سَبِيلِى وَقَٰتَلُوا۟ وَقُتِلُوا۟ لَأُكَفِّرَنَّ عَنْهُمْ سَيِّـَٔاتِهِمْ وَلَأُدْخِلَنَّهُمْ جَنَّٰتٍۢ تَجْرِى مِن تَحْتِهَا ٱلْأَنْهَٰرُ ثَوَابًۭا مِّنْ عِندِ ٱللَّهِ ۗ وَٱللَّهُ عِندَهُۥ حُسْنُ ٱلثَّوَابِ۞لَا يَغُرَّنَّكَ تَقَلُّبُ ٱلَّذِينَ كَفَرُوا۟ فِى ٱلْبِلَٰدِ۞مَتَٰعٌۭ قَلِيلٌۭ ثُمَّ مَأْوَىٰهُمْ جَهَنَّمُ ۚ وَبِئْسَ ٱلْمِهَادُ۞لَٰكِنِ ٱلَّذِينَ ٱتَّقَوْا۟ رَبَّهُمْ لَهُمْ جَنَّٰتٌۭ تَجْرِى مِن تَحْتِهَا ٱلْأَنْهَٰرُ خَٰلِدِينَ فِيهَا نُزُلًۭا مِّنْ عِندِ ٱللَّهِ ۗ وَمَا عِندَ ٱللَّهِ خَيْرٌۭ لِّلْأَبْرَارِ۞وَإِنَّ مِنْ أَهْلِ ٱلْكِتَٰبِ لَمَن يُؤْمِنُ بِٱللَّهِ وَمَآ أُنزِلَ إِلَيْكُمْ وَمَآ أُنزِلَ إِلَيْهِمْ خَٰشِعِينَ لِلَّهِ لَا يَشْتَرُونَ بِـَٔايَٰتِ ٱللَّهِ ثَمَنًۭا قَلِيلًا ۗ أُو۟لَٰٓئِكَ لَهُمْ أَجْرُهُمْ عِندَ رَبِّهِمْ ۗ إِنَّ ٱللَّهَ سَرِيعُ ٱلْحِسَابِ ۞ يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ ٱصْبِرُوا۟ وَصَابِرُوا۟ وَرَابِطُوا۟ وَٱتَّقُوا۟ ٱللَّهَ لَعَلَّكُمْ تُفْلِحُونَ",
+          "transliteration": "Aʿuzu billāhi minash-shaytānir-rajim. Inna fi khalqis-samāwāti walarzi wakhtilāfil-layli wan-nahāri laāyotin liulilalbāb. Al-lazina yazkurunallāha qiyoman wa quʿudan wa ʿalā junubihim wa yatafakkaruna fi khalqis-samāwāti walarzi. Rabbanā mā khālaqta hāza bātilan. Subhānaka faqinā ʿazābannār. Rabbanā innaka man tudkhilin-nāra faqad akhzaytahu wa mā lizzālimina min ansār. Rabbanā innanā samiʿnā munādiyan yunādi lilimāni an āminu birabbikum faāmannā. Rabbanā faghfir lanā zunubanā wa kaffir ʿannā sayyiātinā wa tawaffanā maʿalabrār. Rabbanā wa ātinā mā waʿattanā ʿalā rusulika wa lā tukhzinā yawmalqiyomati. Innaka lā tukhlifulmiʿād. Fastajāba lahum Rabbuhum anni lā uziʿu ʿamala ʿāmilin minkum min zakarin aw unsā. Baʿzukum min baʿz. Fal-lazina hājaru wa ukhriju min diyorihim wa uzu fi sabili wa qātalu wa qutilu laukaffiranna ʿanhum sayyiātihim wa laudkhilannahum jannātin tajri min tahtihalanhār. Sawāban min ʿindillāh. Wallāhu ʿindahu husnus-sawāb. Lā yaghurrannaka taqallubul-lazina kafaru fil-bilādi matāʿun qalil, summa maʿwāhum jahannamu wa biʿsal-mihādu. Lākinil-lazinattaqaw Rabbahum lahum jannātun tajri min tahtihalanhāru khālidiina fihā nuzulan min ʿindillāhi. Wa mā ʿindallāhi khayrun lilabrār. Wa inna min ahlilkitābi laman yuʿminu billāhi wa mā unzila ilaykum wa mā unzila ilayhim khāshiʿina lillāhi lā yashtaruna biāyotillāhi samanan qalilā. Ulāika lahum ajruhum ʿinda Rabbihim. Innallāha sariʿulhisāb. Yo ayyuhal-lazina āmanusbiru wa sābiru wa rābitu wat-taqullāha laʿallakum tuflihun.",
+          "translation": "Indeed, in the creation of the heavens and the earth and the alternation of night and day there are signs for people of understanding, who remember Allah standing, sitting and lying on their sides, and reflect on the creation of the heavens and the earth: “Our Lord, You did not create all this in vain. Glory be to You! Protect us from the punishment of the Fire. Our Lord, whomever You admit into the Fire, You have disgraced, and the wrongdoers will have no helpers. Our Lord, we have heard a caller calling to faith: ‘Believe in your Lord,’ and we have believed. Our Lord, forgive us our sins, remove from us our misdeeds and let us die among the righteous. Our Lord, grant us what You promised us through Your messengers and do not disgrace us on the Day of Resurrection. Indeed, You never break Your promise.” And their Lord answered them: “I will not let the deed of any of you go to waste, whether male or female; you are of one another. So those who emigrated, were driven out of their homes, suffered harm in My cause, fought and were killed, I will surely remove their misdeeds and admit them into gardens beneath which rivers flow, as a reward from Allah.” And with Allah is the best reward. Do not be deceived by the movement of the disbelievers through the land. It is a brief enjoyment; then their refuge is Hell, and what an evil resting place! But those who are mindful of their Lord will have gardens beneath which rivers flow, abiding there forever, a welcome from Allah. And what is with Allah is best for the righteous. Among the People of the Book are some who believe in Allah, in what has been sent down to you and in what was sent down to them, humbling themselves before Allah. They do not sell the verses of Allah for a small price. Their reward is with their Lord. Indeed, Allah is swift in reckoning. O you who believe, be patient, outdo [your enemies] in patience, stand firm and be mindful of Allah, so that you may succeed."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Dua when getting dressed",
+      "items": [
+        {
+          "arabic": "اَلْحَمْدُ لِلَّهِ الَّذِي كَسَانِي هَذَا الثَّوْبَ ۞ وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِّنِّي وَلَا قُوَّةٍ",
+          "transliteration": "Alhamdu lillāhil-lazi kasāni hāzā assawba wa razaqanihi min ghayri hawlin minni wa lā quwwatin.",
+          "translation": "All praise is for Allah, who clothed me with this garment and provided it for me without any might or power on my part."
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Dua when wearing new clothes",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ لَكَ الحَمْدُ ۞ أَنْتَ كَسَوْتَنِيهِ ۞ أَسْأَلُكَ مِنْ خَيْرِهِ وَخَيْرِ مَا صُنِعَ لَهُ ۞ وَأَعُوذُ بِكَ مِنْ شَرِّهِ وَشَرِّ مَا صُنِعَ لَهُ",
+          "transliteration": "Allāhumma lakalhamdu anta kasawtanihi. Asʿaluka min khayrihi wa khayri mā suniʿa lahu, wa aʿuzu bika min sharrihi wa sharri mā suniʿa lahu.",
+          "translation": "O Allah, to You belongs all praise. You have clothed me with this. I ask You for its good and the good of what it was made for, and I seek refuge in You from its evil and the evil of what it was made for."
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Dua for someone wearing new clothes",
+      "items": [
+        {
+          "arabic": "تُبْلِي وَيُخْلِفُ اللّٰهُ تَعَالَىٰ",
+          "transliteration": "Tubli wa yukhlifullāhu taʿālā.",
+          "translation": "May you wear it out, and may Allah the Exalted replace it [with another]."
+        },
+        {
+          "arabic": "الْبَسْ جَدِيداً وَ عِشْ حَـمِيداً  وَ مُتْ شَهِيدا",
+          "transliteration": "Ilbas jadidan wa ʿish hamidan wa mut shahidan.",
+          "translation": "Wear new clothes, live a praiseworthy life and die a martyr."
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Before taking off one's clothes",
+      "items": [
+        {
+          "arabic": "بِسْمِ اللهِ.",
+          "transliteration": "Bismillāh.",
+          "translation": "In the name of Allah."
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Dua when entering the toilet",
+      "items": [
+        {
+          "arabic": "بِسْمِ اللهِ ۞ اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبْثِ وَالْخَبَائِثِ",
+          "transliteration": "Bismillāhi allāhumma inni aʿuzu bika minalkhubsi walkhabāisi.",
+          "translation": "In the name of Allah. O Allah, I seek refuge in You from the foul and impure, male and female devils."
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Dua when leaving the toilet",
+      "items": [
+        {
+          "arabic": "غُفْرَانَكَ.",
+          "transliteration": "Ghufrānaka.",
+          "translation": "O Allah, forgive me."
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Remembrance before wudu",
+      "items": [
+        {
+          "arabic": "بِسْمِ اللهِ.",
+          "transliteration": "Bismillāh.",
+          "translation": "In the name of Allah."
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Remembrance after wudu",
+      "items": [
+        {
+          "arabic": "أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا ٱللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ ۞ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ.",
+          "transliteration": "Ashhadu an lā ilāha il-lallāhu wahdahu lā sharika lah, wa ashhadu anna Muhammadan ʿabduhu wa rasuluhu.",
+          "translation": "I bear witness that there is no god [worthy of worship] but Allah alone, without partner, and I bear witness that Muhammad is His servant and Messenger."
+        },
+        {
+          "arabic": "اللَّهُمَّ ٱجْعَلْنِي مِنَ ٱلتَّوَّابِينَ ۞ وَٱجْعَلْنِي مِنَ ٱلْمُتَطَهِّرِينَ",
+          "transliteration": "Allāhummajʿalni minat-tawwābina, wajʿalni minal-mutatahhirin.",
+          "translation": "O Allah, make me among those who repent and make me among those who purify themselves."
+        },
+        {
+          "arabic": "سُبْحَانَكَ ٱللَّهُمَّ وَبِحَمْدِكَ ۞ أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا أَنْتَ ۞ أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ",
+          "transliteration": "Subhānakal-lāhumma wa bihamdik. Ashhadu an lā ilāha illā anta astaghfiruka wa atubu ilayk.",
+          "translation": "Glory be to You, O Allah, and praise be to You. I bear witness that there is no god [worthy of worship] but You. I seek Your forgiveness and repent to You."
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Remembrance when leaving home",
+      "items": [
+        {
+          "arabic": "بِسْمِ ٱللَّهِ ۞ تَوَكَّلْتُ عَلَى ٱللَّهِ ۞ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّهِ",
+          "transliteration": "Bismillāhi, tawakkaltu ʿalallāhi, wa lā hawla wa lā quwwata illā billāhi.",
+          "translation": "In the name of Allah, I put my trust in Allah, and there is no might [to avoid sin] and no power [to stay obedient] except by Allah."
+        },
+        {
+          "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ أَنْ أَضِلَّ ۞ أَوْ أُضَلَّ ۞ أَوْ أَزِلَّ ۞ أَوْ أُزَلَّ ۞ أَوْ أَظْلِمَ ۞ أَوْ أُظْلَمَ ۞ أَوْ أَجْهَلَ ۞ أَوْ يُجْهَلَ عَلَيَّ",
+          "transliteration": "Allāhumma inni aʿuzu bika an azilla aw uzalla, aw azilla aw uzalla, aw azlima aw uzlama, aw ajhala aw yujhala ʿalayya.",
+          "translation": "O Allah, I seek refuge in You from going astray or being led astray, from slipping or being made to slip, from doing wrong or being wronged, and from acting foolishly or being treated foolishly."
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Remembrance when entering home",
+      "items": [
+        {
+          "arabic": "بِسْمِ ٱللّٰهِ وَلَجْنَا ۞ وَبِسْمِ ٱللّٰهِ خَرَجْنَا ۞ وَعَلَى ٱللّٰهِ رَبِّنَا تَوَكَّلْنَا ۞ ثُمَّ لِيُسَلِّمْ عَلَىٰ أَهْلِهِ",
+          "transliteration": "Bismillāhi walajnā, wa bismillāhi kharajnā, wa ʿalallāhi Rabbinā tawakkalnā. (Sipas ba ahli khānawādaash salām kunad).",
+          "translation": "In the name of Allah we enter, in the name of Allah we leave, and upon our Lord we rely (then let him greet his family).\n\nThe Prophet ﷺ said:\n“When a man enters his house and remembers Allah on entering and when eating, Satan says [to his companions]: ‘You have no place to stay and no dinner here.’ But if he enters without remembering Allah, Satan says: ‘You have found a place to stay.’ And if he does not remember Allah when eating either, he says: ‘You have found both a place to stay and dinner.’”"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Dua when going to the mosque",
+      "items": [
+        {
+          "arabic": "للَّهُمَّ ٱجْعَلْ فِي قَلْبِي نُورًا ۞ وَفِي لِسَانِي نُورًا ۞ وَفِي سَمْعِي نُورًا ۞ وَفِي بَصَرِي نُورًا ۞ وَمِنْ فَوْقِي نُورًا ۞ وَمِنْ تَحْتِي نُورًا ۞ وَعَنْ يَمِينِي نُورًا ۞ وَعَنْ شِمَالِي نُورًا ۞ وَمِنْ أَمَامِي نُورًا ۞ وَمِنْ خَلْفِي نُورًا ۞ وَٱجْعَلْ فِي نَفْسِي نُورًا ۞ وَأَعْظِمْ لِي نُورًا ۞ وَعَظِّمْ لِي نُورًا ۞ وَٱجْعَلْ لِي نُورًا ۞ وَٱجْعَلْنِي نُورًا ۞ اللَّهُمَّ أَعْطِنِي نُورًا ۞ وَٱجْعَلْ فِي عَصَبِي نُورًا ۞ وَفِي لَحْمِي نُورًا ۞ وَفِي دَمِي نُورًا ۞ وَفِي شَعْرِي نُورًا ۞ وَفِي بَشَرِي نُورًا(اللَّهُمَّ ٱجْعَلْ لِي نُورًا فِي قَبْرِي ۞ وَنُورًا فِي عِظَامِي،)(وَزِدْنِي نُورًا ۞ وَزِدْنِي نُورًا ۞ وَزِدْنِي نُورًا،) (وَهَبْ لِي نُورًا عَلَىٰ نُورٍ).",
+          "transliteration": "Allāhummajʿal fi qalbi nuran, wa fi lisāni nuran, wa fi samʿi nuran, wa fi basari nuran, wa min fawqi nuran, wa min tahti nuran, wa ʿan yamini nuran, wa ʿan shimāli nuran, wa min amāmi nuran, wa min khalfi nuran, wajʿal fi nafsi nuran, wa aʿzim li nuran, wa ʿazim li nuran, wajʿal li nuran, wajʿalni nuran. Allāhumma aʿtini nuran, wajʿal fi ʿasabi nuran, wa fi lahmi nuran, wa fi dami nuran, wa fi shaʿri nuran, wa fi bashari nuran. (Allāhumma-jʿal li nuran fi qabri, wa nuran fi ʿizāmi.) (Wa zidni nuran, wa zidni nuran, wa zidni nuran,) (wa-hab li nuran ʿalā nur.)",
+          "translation": "O Allah, place light in my heart, light on my tongue, light in my hearing and light in my sight; light above me and light below me; light on my right and light on my left; light in front of me and light behind me. Place light in my soul, magnify light for me, grant me light and make me light. O Allah, give me light and place light in my sinews, my flesh, my blood, my hair and my skin. (O Lord, grant light to my grave and light to my bones. Increase my light, increase my light, increase my light, and grant me light upon light.)"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "Dua when entering the mosque",
+      "items": [
+        {
+          "arabic": "أَعُوذُ بِاللَّه ٱلْعَظِيمِ، وَبِوَجْهِهِ ٱلْكَرِيمِ، وَسُلْطَانِهِ ٱلْقَدِيمِ، مِنَ ٱلشَّيْطَانِ ٱلرَّجِيمِ ۞ بِسْمِ ٱللّٰهِ، وَٱلصَّلَاةُ وَٱلسَّلَامُ عَلَىٰ رَسُولِ ٱللّٰهِ ۞ ٱللّٰهُمَّ ٱفْتَحْ لِي أَبْوَابَ رَحْمَتِكَ",
+          "transliteration": "Bā pāi rāst wāridi masjid megardad wa megūyad: Aʿuzu billāhilʿazim, wa biwajhihilkarim, wa sultānihilqadim, minashshaytānirrajim. Bismillāhi, was-salātu was-salāmu ʿalā Rasulillāh. Allāhummaftah li abwāba rahmatika.",
+          "translation": "He enters the mosque with his right foot and says: “I seek refuge in Allah the Almighty, in His Noble Face and His eternal authority, from Satan the outcast. In the name of Allah, and blessings and peace be upon the Messenger of Allah. O Allah, open for me the gates of Your mercy.”"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "Dua when leaving the mosque",
+      "items": [
+        {
+          "arabic": "بِسْمِ ٱللّٰهِ ۞ وَالصَّلَاةُ وَالسَّلَامُ عَلَىٰ رَسُولِ ٱللّٰهِ ۞ اللَّهُمَّ إِنِّي أَسْأَلُكَ مِن فَضْلِكَ ۞ اللَّهُمَّ ٱعْصِمْنِي مِنَ ٱلشَّيْطَانِ ٱلرَّجِيمِ",
+          "transliteration": "Bā pāi chap berun az masjid megardad wa megūyad: Bismillāhi, was-salātu was-salāmu ʿalā Rasulillāh. Allāhumma inni asʿaluka min fazlika. Allāhummaʿsimni minash-shaytānir-rajim.",
+          "translation": "He leaves the mosque with his left foot and says: “In the name of Allah, and blessings and peace be upon the Messenger of Allah. O Allah, I ask You of Your bounty. O Allah, protect me from Satan the outcast.”"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "title": "Adhkar of the adhan",
+      "items": [
+        {
+          "arabic": "يَقُولُ مِثْلَ مَا يَقُولُ الْمُؤَذِّنُ إِلَّا فِي (حَيَّ عَلَى الصَّلَاةِ وَحَيَّ عَلَى الْفَلَاحِ) فَيَقُولُ: (لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ)",
+          "transliteration": "Shunawandai azān har ān chirā, ki muazzin megūyad, takrār mekunad, magar hangāmi shunidani «Hayya ʿalas-salāt» wa «Hayya ʿalalfalāh» chunin bāyad guft: «lā hawla wa lā quwwata illa billāh».",
+          "translation": "There is no might and no power except by Allah."
+        },
+        {
+          "arabic": "يَقولُ: (وَأَنَا أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ وَأَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ، رَضِيتُ بِاللَّهِ رَبًّا، وَبِمُحَمَّدٍ رَسُولًا، وَبِالْإِسْلَامِ دِينًا) (يَقُولُ ذَٰلِكَ عَقِبَ تَشَهُّدِ الْمُؤَذِّنِ).",
+          "transliteration": "Wa baʿd az tashahhudi muazzin, yaʿne baʿd az: 'Ashhadu al-lā ilāha illallāhu wa ashha-du anna Muhammadar-rasulullāh' guftani muazzin shunawanda megūyad: Wa ana ashhadu allā ilāha illallāhu wahdahu lā sharika lahu wa anna Muhammadan ʿabduhu wa rasuluhu,  Raziytu billāhi rabban wa bi Muhammadin rasulan wa biislāmi dinan.",
+          "translation": "After the muezzin says the testimony (“Ashhadu an la ilaha illallah, wa ashhadu anna Muhammadan rasulullah”), the listener says: “And I too bear witness that there is no god [worthy of worship] but Allah alone, without partner, and that Muhammad is His servant and Messenger. I am pleased with Allah as my Lord, with Muhammad ﷺ as a messenger and with Islam as my religion.”"
+        },
+        {
+          "arabic": "",
+          "translation": "When the adhan is over, send blessings and peace upon the Messenger of Allah ﷺ."
+        },
+        {
+          "arabic": "اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ وَالدَّرَجَةَ الرَّفِيعَةَ وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ [إِنَّكَ لَا تُخْلِفُ الْمِيعَادَ].",
+          "transliteration": "Baʿd az salawāt megūyad: Allāhumma rabba hāzihid-daʿwatit-tāmmati was-salātilqāimati, āti Muhammadanil-wasilata walfazilata wabʿashu maqāmam-mahmudanil-lazi waʿadtahu innaka lā tukhlifulmiʿād.",
+          "translation": "O Allah, Lord of this perfect call and of the prayer about to be established, grant Muhammad ﷺ al-Wasilah and excellence, and raise him to the Praised Station (al-Maqam al-Mahmud) that You have promised him. Indeed, You never break Your promise."
+        },
+        {
+          "arabic": "",
+          "translation": "Between the adhan and the iqamah, ask good for yourself, for a supplication made at that time is not turned away."
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "title": "Opening dua (recited in prayer before Surah al-Fatiha)",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ بَاعِدْ بَيْنِي وَبَيْنَ خَطَايَايَ كَمَا بَاعَدْتَ بَيْنَ الْمَشْرِقِ وَالْمَغْرِبِ ۞ اللَّهُمَّ نَقِّنِي مِنْ خَطَايَايَ كَمَا يُنَقَّى الثَّوْبُ الْأَبْيَضُ مِنَ الدَّنَسِ ۞ اللَّهُمَّ اغْسِلْنِي مِنْ خَطَايَايَ ۞ بِالثَّلْجِ وَالْمَاءِ وَالْبَرَدِ",
+          "transliteration": "Allāhumma bāʿid bayni wa bayna khatāyoya kamā bāʿadta baynal mashriqi walmaghrib, allāhumma naqqini min khatāyoya kamā yunaqqas-sawbul-abyazu minad-danasi, allāhummaghsilni min khatāyoya bis-salji walmāi walbaradi.",
+          "translation": "O Allah, distance me from my sins as You have distanced the east from the west. O Allah, cleanse me of my sins as a white garment is cleansed of dirt. O Allah, wash away my sins with snow, water and hail."
+        },
+        {
+          "arabic": "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ ۞ وَتَبَارَكَ اسْمُكَ ۞ وَتَعَالَى جَدُّكَ ۞ وَلَا إِلَٰهَ غَيْرُكَ",
+          "transliteration": "Subhānakallāhumma wa bihamdika wa tabārakasmuka wa taʿālā jadduka wa lāilāha ghayruk.",
+          "translation": "Glory be to You, O Allah, and praise be to You. Blessed is Your name, exalted is Your majesty, and there is no god [worthy of worship] but You."
+        },
+        {
+          "arabic": "وَجَّهْتُ وَجْهِيَ لِلَّذِي فَطَرَ السَّمَاوَاتِ وَالْأَرْضَ حَنِيفًا وَمَا أَنَا مِنَ الْمُشْرِكِينَ ۞ إِنَّ صَلَاتِي وَنُسُكِي وَمَحْيَايَ وَمَمَاتِي لِلَّهِ رَبِّ الْعَالَمِينَ ۞ لَا شَرِيكَ لَهُ وَبِذَٰلِكَ أُمِرْتُ وَأَنَا مِنَ الْمُسْلِمِينَ ۞ اللَّهُمَّ أَنْتَ الْمَلِكُ لَا إِلَٰهَ إِلَّا أَنْتَ ۞ أَنْتَ رَبِّي وَأَنَا عَبْدُكَ ظَلَمْتُ نَفْسِي وَاعْتَرَفْتُ بِذَنْبِي فَاغْفِرْ لِي ذُنُوبِي جَمِيعًا إِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ ۞ وَاهْدِنِي لِأَحْسَنِ الْأَخْلَاقِ لَا يَهْدِي لِأَحْسَنِهَا إِلَّا أَنْتَ ۞ وَاصْرِفْ عَنِّي سَيِّئَهَا لَا يَصْرِفُ عَنِّي سَيِّئَهَا إِلَّا أَنْتَ ۞ لَبَّيْكَ وَسَعْدَيْكَ وَالْخَيْرُ كُلُّهُ بِيَدَيْكَ وَالشَّرُّ لَيْسَ إِلَيْكَ أَنَا بِكَ وَإِلَيْكَ ۞ تَبَارَكْتَ وَتَعَالَيْتَ أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ ۞.",
+          "transliteration": "Wajjahtu wajhi lillazi fataras-samāwāti walarza hanifan wa mā ana minalmushrikin, inna salāti wa nusuki wa mahyoya wa mamāti lillāhi rabbilʿālamin lā sharika lahu wa bizālika umirtu wa ana minalmuslimin. Allāhumma antalmaliku lā ilāha illā anta, anta rabbi wa ana ʿabduka zalamtu nafsi waʿtaraftu bizanbi faghfir li zunubi jamiʿan innahu lā yaghfiruz-zunuba illā anta, wahdini liahsanil akhlāqi lā yahdi liahsanihā illā anta, wasrif ʿanni sayyiahā lāyasrifu ʿanni sayyiahā illā anta. Labbayka wa saʿdayka walkhayru kulluhu biyadayka wash-sharru laysa ilayka wa ana bika wa ilayka tabārakta wa taʿālayta astaghfiruka wa atubu ilayk.",
+          "translation": "I have turned my face to Him who created the heavens and the earth, as one upright, and I am not of the polytheists. Indeed, my prayer, my worship, my living and my dying are for Allah, Lord of the worlds, who has no partner. This I have been commanded, and I am of the Muslims. O Allah, You are the King; there is no god [worthy of worship] but You. You are my Lord and I am Your servant. I have wronged myself and I acknowledge my sins, so forgive me all my sins, for none forgives sins but You. Guide me to the best of character, for none guides to the best of it but You, and turn bad character away from me, for none can turn it away but You. Here I am at Your service, happy to serve You! All good is in Your hands, and evil is not to be attributed to You. I exist by You and I return to You. Blessed and exalted are You. I seek Your forgiveness and repent to You."
+        },
+        {
+          "arabic": "اللَّهُمَّ رَبَّ جِبْرَائِيلَ ۞ وَمِيكَائِيلَ ۞ وَإِسْرَافِيلَ ۞ فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ ۞ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ أَنْتَ تَحْكُمُ بَيْنَ عِبَادِكَ فِيمَا كَانُوا فِيهِ يَخْتَلِفُونَ ۞ اهْدِنِي لِمَا اخْتُلِفَ فِيهِ مِنَ الْحَقِّ بِإِذْنِكَ إِنَّكَ تَهْدِي مَنْ تَشَاءُ إِلَىٰ صِرَاطٍ مُسْتَقِيمٍ",
+          "transliteration": "Allāhumma rabba Jibrāila wa Mikāila wa Isrāfila, fātiras-samāwāti walarzi, ʿālimalghaybi washshahādati, anta tahkumu bayna ʿibādika fimā kānu fihi yakhtalifun, ihdini limakhtulifa fihi minalhaqqi biiznika, innaka tahdi man tashāʿu ilā sirātimmustaqim.",
+          "translation": "O Allah, Lord of Jibril, Mika’il and Israfil, Creator of the heavens and the earth, Knower of the unseen and the seen! You judge between Your servants in what they used to differ about. Guide me, by Your leave, to the truth in what has been disputed, for You guide whomever You will to a straight path."
+        },
+        {
+          "arabic": "(اللَّهُ أَكْبَرُ كَبِيرًا ۞ اللَّهُ أَكْبَرُ كَبِيرًا ۞ اللَّهُ أَكْبَرُ كَبِيرًا ۞ وَالْحَمْدُ لِلَّهِ كَثِيرًا ۞ وَالْحَمْدُ لِلَّهِ كَثِيرًا ۞ وَالْحَمْدُ لِلَّهِ كَثِيرًا ۞ وَسُبْحَانَ اللَّهِ بُكْرَةً وَأَصِيلًا) ثَلَاثًا ۞ (أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ ۞ مِنْ نَفْخِهِ ۞ وَنَفْثِهِ ۞ وَهَمْزِهِ ۞)",
+          "transliteration": "(Allāhu akbaru kabirā, Allāhu akbaru kabirā, Allāhu akbaru kabirā, walhamdu lilāhi kasirā, walhamdu lilāhi kasirā, walhamdu lilāhi kasirā, walhamdu lilāhi kasirā wa subhānallāhi bukratan wa asilā. (Se bār) Aʿuzu billāhi minash-shaytāni min nafkhihi wa nafsihi wa hamzihi. (yak bār)",
+          "translation": "Allah is the Greatest, Allah is the Greatest, Allah is the Greatest! Abundant praise is for Allah, abundant praise is for Allah, abundant praise is for Allah! Glory be to Allah morning and evening. I seek refuge in Allah from Satan: from his whispering, his arrogance and his sorcery.",
+          "repeat": 3
+        },
+        {
+          "arabic": "اللَّهُمَّ لَكَ الْحَمْدُ ۞ أَنْتَ نُورُ السَّمَاوَاتِ وَالْأَرْضِ وَمَنْ فِيهِنَّ ۞ وَلَكَ الْحَمْدُ أَنْتَ قَيِّمُ السَّمَاوَاتِ وَالْأَرْضِ وَمَنْ فِيهِنَّ ۞ [وَلَكَ الْحَمْدُ أَنْتَ رَبُّ السَّمَاوَاتِ وَالْأَرْضِ وَمَنْ فِيهِنَّ ۞] [وَلَكَ الْحَمْدُ لَكَ مُلْكُ السَّمَاوَاتِ وَالْأَرْضِ وَمَنْ فِيهِنَّ ۞] [وَلَكَ الْحَمْدُ أَنْتَ مَلِكُ السَّمَاوَاتِ وَالْأَرْضِ ۞] [وَلَكَ الْحَمْدُ ۞] [أَنْتَ الْحَقُّ ۞ وَوَعْدُكَ الْحَقُّ ۞ وَقَوْلُكَ الْحَقُّ ۞ وَلِقَاؤُكَ الْحَقُّ ۞ وَالْجَنَّةُ حَقٌّ ۞ وَالنَّارُ حَقٌّ ۞ وَالنَّبِيُّونَ حَقٌّ ۞ وَمُحَمَّدٌ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ حَقٌّ ۞ وَالسَّاعَةُ حَقٌّ ۞] [اللَّهُمَّ لَكَ أَسْلَمْتُ ۞ وَعَلَيْكَ تَوَكَّلْتُ ۞ وَبِكَ آمَنْتُ ۞ وَإِلَيْكَ أَنَبْتُ ۞ وَبِكَ خَاصَمْتُ ۞ وَإِلَيْكَ حَاكَمْتُ ۞ فَاغْفِرْ لِي مَا قَدَّمْتُ ۞ وَمَا أَخَّرْتُ ۞ وَمَا أَسْرَرْتُ ۞ وَمَا أَعْلَنْتُ ۞] [أَنْتَ الْمُقَدِّمُ ۞ وَأَنْتَ الْمُؤَخِّرُ لَا إِلَٰهَ إِلَّا أَنْتَ ۞] [أَنْتَ إِلَٰهِي لَا إِلَٰهَ إِلَّا أَنْتَ",
+          "transliteration": "Allāhumma lakalhamdu, anta nurus-samāwāti walarzi wa man fihinna, wa lakalhamdu, anta Qayyimus-samāwāti walarzi wa man fihinna. [wa lakalhamdu, anta Rabbus-samāwāti walarzi wa man fihinna.] [Wa lakalhamdu, laka mulkus-samāwāti walarzi wa man fihinna.] [Wa lakal-hamdu, anta Malikus-samāwāti walarz.] [Wa lakal-hamd.] [Antal-Haqq, wa waʿdukal-haqq, wa qawlukal-haqq, wa liqāukal-haqq, wal-jannatu haqq, wan-nāru haqq, wan-nabiyyuna haqq, wa Muhammadun sallallāhu ʿalayhi wa sallama haqq, was-sāʿatu haqq.] [Allāhumma, laka aslamtu, wa ʿalayka tawakkaltu, wa bika āmantu, wa ilayka anabtu, wa bika khāsamtu, wa ilayka hakamtu, faghfir li mā qaddamtu wa mā akhkhart, wa mā asrartu wa mā aʿlantu.] [Antal-Muqaddimu wa antal-Muakhkhir, lā ilāha illā ant.] [Anta ilahi, lā ilāha illā ant.]",
+          "translation": "O Allah, to You belongs all praise. You are the Light of the heavens and the earth and all that is between them. To You belongs all praise; You are the Sustainer of the heavens and the earth and all that is between them. You are the King of the heavens and the earth, and to You belongs all praise. You are the Truth, Your promise is true, Your word is true, the meeting with You is true, Paradise is true, Hell is true, the prophets are true, Muhammad ﷺ is true, and the Hour is true. O Allah, to You I have submitted, in You I trust, in You I believe, to You I turn, for Your sake I contend [with enemies] and to You I refer judgement. So forgive me what I have done before and what I will do after, what I have hidden and what I have done openly. You are the One who brings forward and the One who puts back; there is no god [worthy of worship] but You. You are my God; there is no god [worthy of worship] but You."
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "title": "Dua in rukuʿ (bowing)",
+      "items": [
+        {
+          "arabic": "سُبْحَانَ رَبِّيَ الْعَظِيمِ",
+          "transliteration": "Subhāna Rabbiyalʿazim.",
+          "translation": "Glory be to my Lord, the Most Great.",
+          "repeat": 3
+        },
+        {
+          "arabic": "سُبْحَانَكَ اللَّهُمَّ رَبَّنَا وَبِحَمْدِكَ ۞ اللَّهُمَّ اغْفِرْلِي",
+          "transliteration": "Subhānakallāhumma Rabbanā wa bihamdika, Allāhummaghfirli.",
+          "translation": "Glory be to You, O Allah, our Lord, and praise be to You. O Allah, forgive me."
+        },
+        {
+          "arabic": "سُبُّوحٌ ۞ قُدُّوسٌ ۞ رَبُّ الْمَلَائِكَةِ وَالرُّوحِ",
+          "transliteration": "Subbuhun, Quddusun, Rabbulmalāikati war-ruhi.",
+          "translation": "Most Glorious, Most Holy, Lord of the angels and the Spirit (Jibril)."
+        },
+        {
+          "arabic": "اللَّهُمَّ لَكَ رَكَعْتُ ۞ وَبِكَ آمَنْتُ ۞ وَلَكَ أَسْلَمْتُ ۞ خَشَعَ لَكَ سَمْعِي ۞ وَبَصَرِي ۞ وَمُخِّي ۞ وَعَظْمِي ۞ وَعَصَبِي ۞ [وَمَا اسْتَقَلَّتْ بِهِ قَدَمِي ۞]",
+          "transliteration": "Allāhumma, laka rakaʿtu, wa bika āmantu, wa laka aslamtu. Khashaʿa laka samʿi, wa basari, wa mukhkhi, wa ʿazm, wa ʿasabi, [wa mastaqallat bihi qadami].",
+          "translation": "O Allah, to You I have bowed, in You I believe and to You I have submitted. My hearing, my sight, my mind, my bones and my sinews are humbled before You, and all that my feet carry."
+        },
+        {
+          "arabic": "سُبْحَانَ ذِي الْجَبَرُوتِ ۞ وَالْمَلَكُوتِ ۞ وَالْكِبْرِيَاءِ ۞ وَالْعَظَمَةِ",
+          "transliteration": "Subhāna ziljabaruti, walmalakuti, walkibriyoi, walʿazamati.",
+          "translation": "Glory be to the Possessor of might, dominion, grandeur and majesty."
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "title": "Dua when rising from rukuʿ",
+      "items": [
+        {
+          "arabic": "سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ",
+          "transliteration": "Samiʿallāhu liman hamidah.",
+          "translation": "Allah hears the one who praises Him."
+        },
+        {
+          "arabic": "رَبَّنَا وَلَكَ الْحَمْدُ ۞ حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ",
+          "transliteration": "Rabbanā wa lakalhamd, hamdan kasiran tayyiban mubārakan fihi.",
+          "translation": "Our Lord, to You belongs praise, abundant, good and blessed praise. Our Lord, accept it from us."
+        },
+        {
+          "arabic": "مِلْءَ السَّمَاوَاتِ وَمِلْءَ الْأَرْضِ ۞ وَمَا بَيْنَهُمَا ۞ وَمِلْءَ مَا شِئْتَ مِنْ شَيْءٍ بَعْدُ ۞ أَهْلَ الثَّنَاءِ وَالْمَجْدِ ۞ أَحَقُّ مَا قَالَ الْعَبْدُ ۞ وَكُلُّنَا لَكَ عَبْدٌ ۞ اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ ۞ وَلَا مُعْطِيَ لِمَا مَنَعْتَ ۞ وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ",
+          "transliteration": "Mil-assamāwāti wa mil-alarzi wamābaynahumā wa mila mā shiʿta min shayin baʿdu. Ahlas-sanāi walmajdi, ahakku mā qālalʿabdu wa kullunā laka ʿabdun. Allāhumma lā māniʿa limā aʿtayta wa lā muʿtiya limā manaʿta wa lā yanfaʿu zaljaddi minkaljaddu.",
+          "translation": "O Allah, to You belongs praise filling the heavens and the earth, all that is between them and whatever else You will. O Allah, You are worthy of praise and glory. You are most deserving of what any servant says, and we are all Your servants. None can withhold what You give, and none can give what You withhold. O Allah, the wealth of the wealthy will not save him from You. All majesty and all wealth belong to You."
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "title": "Dua in sujud (prostration)",
+      "items": [
+        {
+          "arabic": "سُبْحَانَ رَبِّيَ الْأَعْلَى",
+          "transliteration": "Subhāna Rabbiyalaʿlā.",
+          "translation": "Glory be to my Lord, the Most High.",
+          "repeat": 3
+        },
+        {
+          "arabic": "سُبْحَانَكَ اللَّهُمَّ رَبَّنَا وَبِحَمْدِكَ ۞ اللَّهُمَّ اغْفِرْ لِي",
+          "transliteration": "Subhānakallāhumma Rabbanā wa bi-hamdik, Allāhumma-ghfirlī.",
+          "translation": "Glory be to You, O Allah, our Lord, and praise be to You. O Allah, forgive me."
+        },
+        {
+          "arabic": "سُبُّوحٌ ۞ قُدُّوسٌ ۞ رَبُّ الْمَلَائِكَةِ وَالرُّوحِ",
+          "transliteration": "Subbuhun, Quddusun, Rabbulmalāikati war-ruh.",
+          "translation": "Most Glorious, Most Holy, Lord of the angels and the Spirit (Jibril)."
+        },
+        {
+          "arabic": "اللَّهُمَّ لَكَ سَجَدْتُ ۞ وَبِكَ آمَنْتُ ۞ وَلَكَ أَسْلَمْتُ ۞ سَجَدَ وَجْهِيَ لِلَّذِي خَلَقَهُ ۞ وَصَوَّرَهُ ۞ وَشَقَّ سَمْعَهُ وَبَصَرَهُ ۞ تَبَارَكَ اللَّهُ أَحْسَنُ الْخَالِقِينَ",
+          "transliteration": "Allāhumma, laka sajadtu, wa bika āmantu, wa laka aslamtu. Sajada wajhi lillazi khalaqahu, wa sawwarahu, wa shaqqa samʿahu wa basarahu. Tabārakallāhu ahsanulkhāliqin.",
+          "translation": "O Allah, to You I have prostrated, in You I believe and to You I have submitted. My face has prostrated to the One who created it and shaped it and brought forth its hearing and sight. Blessed is Allah, the Best of creators."
+        },
+        {
+          "arabic": "سُبْحَانَ ذِي الْجَبَرُوتِ ۞ وَالْمَلَكُوتِ ۞ وَالْكِبْرِيَاءِ ۞ وَالْعَظَمَةِ",
+          "transliteration": "Subhāna ziljabaruti, walmalakuti, walkibriyoi walʿazamati.",
+          "translation": "Glory be to the Possessor of might, dominion, grandeur and majesty."
+        },
+        {
+          "arabic": "اللَّهُمَّ اغْفِرْ لِي ذَنْبِي كُلَّهُ ۞ دِقَّهُ ۞ وَجِلَّهُ ۞ وَأَوَّلَهُ ۞ وَآخِرَهُ ۞ وَعَلَانِيَّتَهُ ۞ وَسِرَّهُ",
+          "transliteration": "Allāhummaghfirli zanbi kullahu, diqqahu wa jillahu, wa awwalahu wa ākhirahu, wa ʿalāniyatahu wa sirrahu.",
+          "translation": "O Allah, forgive me all my sins, the small and the great, the first and the last, the open and the secret."
+        },
+        {
+          "arabic": "للَّهُمَّ إِنِّي أَعُوذُ بِرِضَاكَ مِنْ سَخَطِكَ ۞ وَبِمُعَافَاتِكَ مِنْ عُقُوبَتِكَ ۞ وَأَعُوذُ بِكَ مِنْكَ ۞ لَا أُحْصِي ثَنَاءً عَلَيْكَ ۞ أَنْتَ كَمَا أَثْنَيْتَ عَلَى نَفْسِكَ",
+          "transliteration": "Allāhumma inni aʿuzu birizāka min sakhatika wa bimuʿāfātika min ʿuqubatika wa aʿuzu bika minka lā uhsi sanāan ʿalayka anta kamā asnayta ʿalā nafsika.",
+          "translation": "O Allah, I seek refuge in Your pleasure from Your anger, in Your pardon from Your punishment, and I seek refuge in You from You. I cannot count Your praises; You are as You have praised Yourself."
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "title": "Dua when sitting between the two prostrations",
+      "items": [
+        {
+          "arabic": "رَبِّ اغْفِرْ لِي ۞ رَبِّ اغْفِرْ لِي",
+          "transliteration": "Rabbighfirli, Rabbighfirli.",
+          "translation": "My Lord, forgive me. My Lord, forgive me."
+        },
+        {
+          "arabic": "اللَّهُمَّ اغْفِرْ لِي ۞ وَارْحَمْنِي ۞ وَاهْدِنِي ۞ وَاجْبُرْنِي ۞ وَعَافِنِي ۞ وَارْزُقْنِي ۞ وَارْفَعْنِي",
+          "transliteration": "Allāhummaghfirli, warhamni, wahdini, wajburni, wa ʿāfini, warzuqni, warfaʿni.",
+          "translation": "O Allah, forgive me, have mercy on me, guide me, make up for my shortcomings, grant me well-being and provision, and raise my rank."
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "title": "Dua in the prostration of Qur'an recitation",
+      "items": [
+        {
+          "arabic": "سَجَدَ وَجْهِيَ لِلَّذِي خَلَقَهُ ۞ وَشَقَّ سَمْعَهُ وَبَصَرَهُ بِحَوْلِهِ وَقُوَّتِهِ ۞ ﴿فَتَبَارَكَ اللَّهُ أَحْسَنُ الْخَالِقِينَ﴾",
+          "transliteration": "Sajada wajhiya lil-lazi khalaqahu, wa shaqqa samʿahu wa basarahu bihawlihi wa quwwatihi. (Fatabārakallāhu ahsanulkhāliqin).",
+          "translation": "My face has prostrated to the One who created it and brought forth its hearing and sight by His might and power. (So blessed is Allah, the Best of creators.)"
+        },
+        {
+          "arabic": "اللَّهُمَّ اكْتُبْ لِي بِهَا عِنْدَكَ أَجْرًا ۞ وَضَعْ عَنِّي بِهَا وِزْرًا ۞ وَاجْعَلْهَا لِي عِنْدَكَ ذُخْرًا ۞ وَتَقَبَّلْهَا مِنِّي كَمَا تَقَبَّلْتَهَا مِنْ عَبْدِكَ دَاوُودَ",
+          "transliteration": "Allāhummaktub li bihā ʿindaka ajran wa zaʿ ʿanni bihā wizran wajʿalhā li ʿindaka zukhran wa taqabbalhā minni kamā taqabbaltahā min ʿabdika Dāwuda.",
+          "translation": "O Allah, record for me a reward with You for this prostration, remove from me a burden [of sin] by it, make it a treasure for me with You, and accept it from me as You accepted it from Your servant Dawud."
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "title": "Tashahhud (At-Tahiyyat)",
+      "items": [
+        {
+          "arabic": "التَّحِيَّاتُ لِلَّهِ ۞ وَالصَّلَوَاتُ ۞ وَالطَّيِّبَاتُ ۞ السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ ۞ السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ ۞ أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ ۞",
+          "transliteration": "Attahiyotu lillāhi wassalawātu wat-tayibāt. Assalāmu ʿalayka ayuhannabiyyu wa rahmatullāhi wa barakātuhu. Assalāmu ʿalaynā wa ʿalā ʿibādillāhissālihin. Ashhadu allā ilāha illallāhu wa ashhadu anna Muhammadan ʿabduhu wa rasuluh.",
+          "translation": "All greetings, prayers and good things are for Allah. Peace be upon you, O Prophet, and the mercy of Allah and His blessings. Peace be upon us and upon the righteous servants of Allah. I bear witness that there is no god [worthy of worship] but Allah, and I bear witness that Muhammad is His servant and Messenger."
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "title": "Blessings upon the Prophet ﷺ after the tashahhud (At-Tahiyyat)",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ ۞ وَعَلَى آلِ مُحَمَّدٍ ۞ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ ۞ وَعَلَى آلِ إِبْرَاهِيمَ ۞ إِنَّكَ حَمِيدٌ مَجِيدٌ ۞ \n\nاللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ ۞ وَعَلَى آلِ مُحَمَّدٍ ۞ كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ ۞ إِنَّكَ حَمِيدٌ مَجِيدٌ",
+          "transliteration": "Allāhumma salli ʿalā Muhammadin wa ʿalā āli Muhammadin kamā sallayta ʿalā Ibrāhima wa ʿalā āli Ibrāhima innaka hamidummachid. \n\nAllāhumma bārik ʿalā Muhammadin wa ʿalā āli Muhammad kamā bārakta ʿalā Ibrāhima wa ʿalā Āli Ibrāhima innaka hamidummachid.",
+          "translation": "O Allah, send blessings upon Muhammad and the family of Muhammad, as You sent blessings upon Ibrahim and the family of Ibrahim; You are indeed Praiseworthy, Glorious. O Allah, bless Muhammad and the family of Muhammad, as You blessed Ibrahim and the family of Ibrahim; You are indeed Praiseworthy, Glorious."
+        },
+        {
+          "arabic": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى أَزْوَاجِهِ وَذُرِّيَّتِهِ ۞ كَمَا صَلَّيْتَ عَلَى آلِ إِبْرَاهِيمَ ۞ إِنَّكَ حَمِيدٌ مَجِيدٌ ۞ وَبَارِكْ عَلَى مُحَمَّدٍ وَعَلَى أَزْوَاجِهِ وَذُرِّيَّتِهِ ۞ كَمَا بَارَكْتَ عَلَى آلِ إِبْرَاهِيمَ ۞ إِنَّكَ حَمِيدٌ مَجِيدٌ",
+          "transliteration": "Allāhumma salli ʿalā Muhammadin wa ʿalā azwājihi wa zurriyatihi, kamā sallayta ʿalā āli Ibrāhima wa bārik ʿalā Muhammadin wa ʿalā azwājihi wa zuriyatihi, kamā bārakta ʿalā āli Ibrāhima innaka hamidum majid.",
+          "translation": "O Allah, send blessings upon Muhammad, his wives and his descendants, as You sent blessings upon the family of Ibrahim, and bless Muhammad, his wives and his descendants, as You blessed the family of Ibrahim; You are indeed Praiseworthy, Glorious."
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "title": "Dua after the final tashahhud, before the salam",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ ۞ وَمِنْ عَذَابِ جَهَنَّمَ ۞ وَمِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ ۞ وَمِنْ شَرِّ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ",
+          "transliteration": "Allāhumma, inni aʿuzu bika min ʿazābil-qabr, wa min ʿazābi jahannam, wa min fitnatil-mahyo walmamāt, wa min sharri fitnatil-Masihid-Dajjāl.",
+          "translation": "O Allah, I seek refuge in You from the punishment of the grave, from the punishment of Hell, from the trials of life and death, and from the evil of the trial of the False Messiah (ad-Dajjal)."
+        },
+        {
+          "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ ۞ وَأَعُوذُ بِكَ مِنْ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ ۞ وَأَعُوذُ بِكَ مِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ ۞ اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْمَأْثَمِ وَالْمَغْرَمِ",
+          "transliteration": "Allāhumma inni aʿuzu bika min azābil qabri wa aʿuzu bika min fitnatil masihid-Dajjāli wa aʿuzu bika min fitnatil mahyo wal-mamāti. Allāhumma inni aʿuzu bika minalmaʿsami walmaghrami.",
+          "translation": "O Allah, I seek refuge in You from the punishment of the grave, I seek refuge in You from the trial of the False Messiah (ad-Dajjal), and I seek refuge in You from the trials of life and death. O Allah, I seek refuge in You from sin and from debt."
+        },
+        {
+          "arabic": "اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْمًا كَثِيرًا ۞ وَلَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ فَاغْفِرْ لِي مَغْفِرَةً مِنْ عِنْدِكَ وَارْحَمْنِي ۞ إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِيمُ",
+          "transliteration": "Allāhumma inni zalamtu nafsi zulman kasirā wa lā yaghfiruz-zunuba illā anta, faghfirli maghfiratan min ʿindika warhamni innaka antalghafurur-rahim.",
+          "translation": "O Allah, I have greatly wronged myself, and none forgives sins but You. So grant me forgiveness from You and have mercy on me; You are indeed the Most Forgiving, the Most Merciful."
+        },
+        {
+          "arabic": "اللَّهُمَّ اغْفِرْ لِي مَا قَدَّمْتُ ۞ وَمَا أَخَّرْتُ ۞ وَمَا أَسْرَرْتُ ۞ وَمَا أَعْلَنْتُ ۞ وَمَا أَسْرَفْتُ ۞ وَمَا أَنْتَ أَعْلَمُ بِهِ مِنِّي ۞ أَنْتَ الْمُقَدِّمُ ۞ وَأَنْتَ الْمُؤَخِّرُ لَا إِلَهَ إِلَّا أَنْتَ",
+          "transliteration": "Allāhummaghfirli mā qaddamtu wa mā akhkhartu wa mā asrartu wa mā aʿlantu wa mā asraftu wa mā anta aʿlamu bihi minii antalmuqaddimu wa antalmuakhkhiru lā ilāha illā anta.",
+          "translation": "O Allah, forgive me what I have done before and what I will do after, what I have hidden and what I have done openly, what I have done in excess and what You know better than I. You are the One who brings forward and the One who puts back; there is no god [worthy of worship] but You."
+        },
+        {
+          "arabic": "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ ۞ وَشُكْرِكَ ۞ وَحُسْنِ عِبَادَتِكَ",
+          "transliteration": "Allāhumma aʿinni ʿalā zikrika, wa shukrika, wa husni ʿibādatika.",
+          "translation": "O Allah, help me to remember You, to thank You and to worship You well."
+        },
+        {
+          "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْبُخْلِ ۞ وَأَعُوذُ بِكَ مِنَ الْجُبْنِ ۞ وَأَعُوذُ بِكَ مِنْ أَنْ أُرَدَّ إِلَى أَرْذَلِ الْعُمُرِ ۞ وَأَعُوذُ بِكَ مِنْ فِتْنَةِ الدُّنْيَا وَعَذَابِ الْقَبْرِ",
+          "transliteration": "Allāhumma inni aʿuzu bika minalbukhli wa aʿuzu bika minaljubni wa aʿuzu bika min an uradda ilā arzalilumri wa aʿuzu bika min fitnatid-dunyo wa azābil qabri.",
+          "translation": "O Allah, I seek refuge in You from miserliness, I seek refuge in You from cowardice, I seek refuge in You from being returned to the most decrepit age, and I seek refuge in You from the trials of this world and the punishment of the grave."
+        },
+        {
+          "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْجَنَّةَ ۞ وَأَعُوذُ بِكَ مِنَ النَّارِ",
+          "transliteration": "Allāhumma, inni asʿalukaljannata, wa aʿuzu bika minan-nār.",
+          "translation": "O Allah, I ask You for Paradise and I seek refuge in You from the Fire."
+        },
+        {
+          "arabic": "اللَّهُمَّ بِعِلْمِكَ الْغَيْبَ وَقُدْرَتِكَ عَلَى الْخَلْقِ أَحْيِنِي مَا عَلِمْتَ الْحَيَاةَ خَيْرًا لِي ۞ وَتَوَفَّنِي إِذَا عَلِمْتَ الْوَفَاةَ خَيْرًا لِي ۞ اللَّهُمَّ إِنِّي أَسْأَلُكَ خَشْيَتَكَ فِي الْغَيْبِ وَالشهَادَةِ ۞ وَأَسْأَلُكَ كَلِمَةَ الْحَقِّ فِي الرِّضَا وَالْغَضَبِ ۞ وَأَسْأَلُكَ الْقَصْدَ فِي الْغِنَى وَالْفَقْرِ ۞ وَأَسْأَلُكَ نَعِيمًا لَا يَنْفَدُ ۞ وَأَسْأَلُكَ قُرَّةَ عَيْنٍ لَا تَنْقَطِعُ ۞ وَأَسْأَلُكَ الرِّضَا بَعْدَ الْقَضَاءِ ۞ وَأَسْأَلُكَ بَرْدَ الْعَيْشِ بَعْدَ الْمَوْتِ ۞ وَأَسْأَلُكَ لَذَّةَ النَّظَرِ إِلَى وَجْهِكَ وَالشَّوْقَ إِلَى لِقَائِكَ فِي غَيْرِ ضَرَّاءَ مُضِرَّةٍ ۞ وَلَا فِتْنَةٍ مُضِلَّةٍ ۞ اللَّهُمَّ زَيِّنَّا بِزِينَةِ الْإِيمَانِ ۞ وَاجْعَلْنَا هُدَاةً مُهْتَدِينَ",
+          "transliteration": "Allāhumma biʿilmikalghayba wa qudratika ʿalalkhalqi ahyini mā ʿalimtalhayota khayran li wa tawaffani izā ʿalimtalwafāta khayran li. Allāhumma inni asʿaluka khashyataka filghaybi wash-shahādati wa asʿaluka kalimatalhakki fir-rizā walghazabi wa asʿalukalqasda filghina walfaqri wa asʿaluka naʿiman lāyanfadu wa asʿaluka qurrata ʿaynin lā tanqatiʿu wa asʿalukarrizā baʿdalqazāi wa asʿaluka bardalʿayshi baʿdalmawti wa asʿaluka lazzatan-nazari ilā wajhika wash-shawqa ilā liqāi fi ghayri zarrāa muzirratin wa lā fitnatin muzillatin. Allāhumma zayyinnā bizinatil imāni wajʿalnā hudātan muhtadin.",
+          "translation": "O Allah, by Your knowledge of the unseen and Your power over creation, keep me alive as long as You know that life is better for me, and take me when You know that death is better for me. O Allah, I ask You for fear of You in private and in public, I ask You for the word of truth in contentment and in anger, and I ask You for moderation in wealth and in poverty. I ask You for blessing that does not run out and for delight of the eye that does not cease. I ask You for contentment with Your decree, for a pleasant life after death, for the joy of looking upon Your Face and for longing to meet You, without harmful affliction or misleading trial. O Allah, adorn us with the beauty of faith and make us guides who are rightly guided."
+        },
+        {
+          "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ يَا اللَّهُ بِأَنَّكَ الْوَاحِدُ الْأَحَدُ الصَّمَدُ الَّذِي لَمْ يَلِدْ وَلَمْ يُولَدْ ۞ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ ۞ أَنْ تَغْفِرَ لِي ذُنُوبِي إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِّيمُ",
+          "transliteration": "Allāhumma inni asʿaluka yo Allāhu biannakal wāhidulahadus-samadul-lazi lam yalid wa lam yulad wa lam yakun lahu kufuwan ahad, an taghfira li zunubi innaka antalghafurur-rahim.",
+          "translation": "O Allah, I ask You, for You are the One, the Self-Sufficient, who neither begets nor is born, and there is none comparable to You, to forgive me my sins; You are indeed the Most Forgiving, the Most Merciful."
+        },
+        {
+          "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ بِأَنَّ لَكَ الْحَمْدَ لَا إِلَهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ ۞ الْمَنَّانُ ۞ يَا بَدِيعَ السَّمَاوَاتِ وَالْأَرْضِ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ ۞ يَا حَيُّ يَا قَيُّومُ إِنِّي أَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ ۞",
+          "transliteration": "Allāhumma inni asʿaluka bianna lakalhamda lā ilāha illā anta wahdaka lā sharika lakalmannān yo badiʿas-samāwāti walarzi yozaljalāli walikrām yo hayyu yo qayyumu, inni asʿalukaljannata wa aʿuzu bika minan-nāri.",
+          "translation": "O Allah, I ask You, for to You belongs all praise; there is no god [worthy of worship] but You alone, without partner, the Bestower of favours, O Originator of the heavens and the earth, O Possessor of majesty and honour, O Ever-Living, O Sustainer of all! I ask You for Paradise and I seek refuge in You from the Fire."
+        },
+        {
+          "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ بِأَنِّي أَشْهَدُ أَنَّكَ أَنْتَ اللَّهُ ۞ لَا إِلَهَ إِلَّا أَنْتَ الْأَحَدُ الصَّمَدُ الَّذِي لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+          "transliteration": "Allāhumma inni asʿaluka bianiy ashhadu annaka antallāhu lā ilāha illā antal Ahadus-Samadul-lazi lam yalid wa lam yulad wa lam yakullahu kufuwan ahad.",
+          "translation": "O Allah, I ask You, for I bear witness that You are Allah; there is no god [worthy of worship] but You, the One, the Self-Sufficient, who neither begets nor is born, and there is none comparable to You."
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "title": "Dua of the istikhara prayer",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ ۞ وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ ۞ وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ ۞ فَإِنَّكَ تَقْدِرُ وَلَا أَقْدِرُ۞ وَتَعْلَمُ وَلَا أَعْلَمُ۞ وَأَنْتَ عَلَّامُ الْغُيُوبِ۞ اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ - \n\n‫ Номи кор ё ниёзи худро бигӯед.‫\n\n -  خَيْرٌ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي – أَوْ قَالَ: عَاجِلِهِ وَآجِلِهِ - فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي ثُمَّ بَارِكْ لِي فِيهِ، وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي – أَوْ قَالَ: عَاجِلِهِ وَآجِلِهِ – فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ وَاقْدُرْ لِيَ الْخَيْرَ حَيْثُ كَانَ، ثُمَّ أَرْضِنِي بِهِ). وَمَا نَدِمَ مَنْ اسْتَخَارَ الْخَالِقَ، وَشَاوَرَ الْمَخْلُوقِينَ الْمُؤْمِنِينَ وَتَثَبَّتَ فِي أَمْرِهِ، فَقَدْ قَالَ اللَّهُ تَعَالَى: ﴿وَشَاوِرْهُمْ فِي الْأَمْرِ فَإِذَا عَزَمْتَ فَتَوَكَّلْ عَلَى اللَّهِ﴾",
+          "transliteration": "Jābir pisari Abdullāh (r) megūyad: Rasuli Khudā ﷺ istikhāra kardan dar har kārrā ba mā meāmūkht, chunān ki surae az Qurʿānrā meāmūkht, wa mefarmud:\n\nAllāhumma iniy astakhiruka biʿilmika wa astaqdiruka biqudratika wa asʿaluka min fazlikalazimi fainnaka taqdiru wa lā aqdiru wa taʿlamu wa lā aʿlamu wa anta ʿallāmulghuyub. Allāhumma in kunta taʿlamu anna hāzalamra (wa hājatashrā nām mebarad) khayrun li fi dini wa maʿāshi wa āqibati amri-aw qāla ʿājilihi wa ājilihi-faqdurhu li wa yassirhu li summa bārik li fihi wa in kunta taʿlamu anna hāzalamra sharrun li fi dini wa maʿāshī wa āqibati amri-aw qāla ʿājilihi wa ājilihifasrifhu ʿanni wasrifni ʿanhu waqdur li alkhayra haysu kāna summa arzini bihi.",
+          "translation": "Jabir ibn ‘Abdullah (may Allah be pleased with him) said: “The Messenger of Allah ﷺ used to teach us istikharah in all matters, just as he taught us a surah of the Qur’an. He would say:\n\n‘When one of you intends to do something, let him pray two rak‘ahs (other than the obligatory prayer) and then say: “O Allah, I seek Your guidance by Your knowledge, I seek ability by Your power, and I ask You of Your immense bounty, for You are able and I am not, You know and I do not, and You are the Knower of the unseen. O Allah, if You know that this matter (here name your need, for example: ‘travelling to such-and-such a place’, ‘this business deal’, ‘this marriage’) is good for me in my religion, my livelihood and the outcome of my affairs (or: in this world and the Hereafter), then decree it for me, make it easy for me and bless me in it. And if You know that this matter is bad for me in my religion, my livelihood and the outcome of my affairs (or: in this world and the Hereafter), then turn it away from me and turn me away from it, decree for me what is good wherever it may be, and then make me content with it.”’”"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "title": "Dua when turning over in bed at night",
+      "items": [
+        {
+          "arabic": "لَا إِلَهَ إِلَّا اللَّهُ الْوَاحِدُ الْقَهَّارُ ۞ رَبُّ السَّمَوَاتِ وَالْأَرْضِ وَمَا بَيْنَهُمَا الْعَزِيزُ الْغَفَّارُ",
+          "transliteration": "Lā ilāha illalāhul wāhidulqahhāru, Rabbus-samāwāti walarzi wa mā baynahumā alʿaziizulghaffār.",
+          "translation": "There is no god [worthy of worship] but Allah, the One, the Subduer, Lord of the heavens and the earth and all that is between them, the Almighty, the Most Forgiving."
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "title": "Dua for one frightened in sleep",
+      "items": [
+        {
+          "arabic": "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ غَضَبِهِ ۞ وَعِقَابِهِ ۞ وَشَرِّ عِبَادِهِ ۞ وَمِنْ هَمْزَاتِ الشَّيَاطِينِ وَأَنْ يَحْضُرُونِ",
+          "transliteration": "Aʿuzu bikalimātillāhit-tāmmāti min ghazabihi wa ʿqāābihi wa sharri ibādihi wa min hamazātish-shayotini wa ayyahzuruni.",
+          "translation": "I seek refuge in the perfect words of Allah from His anger and His punishment, from the evil of His servants, from the whisperings of the devils and from their coming near me."
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "title": "Dua for one frightened in sleep or overcome by anxiety, fear and loneliness",
+      "items": [
+        {
+          "arabic": "",
+          "translation": "1) Spit (dryly) to the left three times.\n2) Seek refuge in Allah three times from Satan and from the evil of what was seen.\n3) Tell no one about the dream.\n4) Turn over onto the other side.",
+          "repeat": 3
+        },
+        {
+          "arabic": "",
+          "translation": "If he wishes, he may get up and pray."
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "title": "Dua al-qunut in the witr prayer",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ اهْدِنِي فِيمَنْ هَدَيْتَ ۞ وَعَافِنِي فِيمَنْ عَافَيْتَ ۞ وَتَوَلَّنِي فِيمَنْ تَوَلَّيْتَ ۞ وَبَارِكْ لِي فِيمَا أَعْطَيْتَ ۞ وَقِنِي شَرَّ مَا قَضَيْتَ ۞ فَإِنَّكَ تَقْضِي وَلَا يُقْضَى عَلَيْكَ ۞ إِنَّهُ لَا يَذِلُّ مَنْ وَالَيْتَ ۞ [وَلَا يَعِزُّ مَنْ عَادَيْتَ] ۞ تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ",
+          "transliteration": "Allāhummahdini fiman hadayta wa āfini fiman āfayta wa tawallani fiman tawallayta wabārikli fimā aʿtayta wa qini sharra mā qazayta, fainnaka taqzī wa lā yuqzā ʿalayka innahu lā yazzillu man wālayta wa lā yaʿizzu man ʿādayta, tabārakta rabbanā wa taʿālayta.",
+          "translation": "O Allah, guide me among those You have guided, grant me well-being among those You have granted well-being, take me into Your care among those You have taken into Your care, bless me in what You have given, and protect me from the evil of what You have decreed. For You decree and none decrees over You. Indeed, the one You befriend is never humbled, and the one You take as an enemy is never honoured. Blessed and exalted are You, our Lord.\n\nPlease note: this is the Qunut supplication as practised in the Hanbali school, not the Hanafi school."
+        },
+        {
+          "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِرِضَاكَ مِنْ سَخَطِكَ ۞ وَبِمُعَافَاتِكَ مِنْ عُقُوبَتِكَ ۞ وَأَعُوذُ بِكَ مِنْكَ ۞ لَا أُحْصِي ثَنَاءً عَلَيْكَ ۞ أَنْتَ كَمَا أَثْنَيْتَ عَلَى نَفْسِكَ",
+          "transliteration": "Allāhumma inni aʿuzu birizāka min sakhatika wa bimuʿāfātika min ʿukubatika wa aʿuzu bika minka lā uhsi sanāan ʿalayka anta kamā asnayta ʿalā nafsika.",
+          "translation": "O Allah, I seek refuge in Your pleasure from Your anger, in Your pardon from Your punishment, and I seek refuge in You from You. I cannot count Your praises; You are as You have praised Yourself."
+        },
+        {
+          "arabic": "اللَّهُمَّ إِيَّاكَ نَعْبُدُ ۞ وَلَكَ نُصَلِّي وَنَسْجُدُ ۞ وَإِلَيْكَ نَسْعَى وَنَحْفِدُ ۞ نَرْجُو رَحْمَتَكَ ۞ وَنَخْشَى عَذَابَكَ ۞ إِنَّ عَذَابَكَ بِالْكَافِرِينَ مُلْحَقٌ.اللَّهُمَّ إِنَّا نَسْتَعِينُكَ ۞ وَنَسْتَغْفِرُكَ ۞ وَنُثْنِي عَلَيْكَ الْخَيْرَ ۞ وَلَا نَكْفُرُكَ ۞ وَنُؤْمِنُ بِكَ ۞ وَنَخْضَعُ لَكَ ۞ وَنَخْلَعُ مَنْ يَكْفُرُكَ",
+          "transliteration": "Allāhumma iyyoka naʿbudu wa laka nu salli wa nasjudu, wa ilayka nasʿā wa nahfidu, narju rahmataka wa nakhshā ʿazābaka, inna ʿazābaka bilkāfirina mulhiq. Allāhumma innā nastaʿinnuka wa nastaghfiruka wa nusni ʿalaykalkhayra wa lā nakfuruka wa nuʿminu bika wa nakhzaʿu laka wa nakhlaʿu mayyakfuruk.",
+          "translation": "O Allah, You alone we worship, to You we pray and prostrate, and to You we strive and hasten [in service]. We hope for Your mercy and fear Your punishment, for Your punishment will surely reach the disbelievers. O Allah, we seek Your help and Your forgiveness, we praise You with the best of praise, we do not disbelieve in You, we humble ourselves before You, and we abandon whoever disbelieves in You."
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "title": "Remembrance after the salam of the witr prayer",
+      "items": [
+        {
+          "arabic": "(سُبْحَانَ الْمَلِكِ الْقُدُّوسِ)  \n\n‫Се бор гуфта мешавад ва бори саввум бо овози баланду кашида мехонад ва мегӯяд‫\n\n ررَبِّ الْمَلَائِكَةِ وَالرُّوحِ",
+          "transliteration": "Subhānalmalikilquddus. Rabbilmalāikati war-ruh.",
+          "translation": "Subhanal-Malikil-Quddus.\nGlory be to the King, the Most Holy.\nIt is said three times; the third time aloud and drawn out, adding:\nRabbul-mala’ikati war-Ruh.\nLord of the angels and the Spirit (Jibril).",
+          "repeat": 3
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "title": "Dua for worry and grief",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ إِنِّي عَبْدُكَ ۞ ابْنُ عَبْدِكَ ۞ ابْنُ أَمَتِكَ ۞ نَاصِيَتِي بِيَدِكَ ۞ مَاضٍ فِيَّ حُكْمُكَ ۞ عَدْلٌ فِيَّ قَضَاؤُكَ ۞ أَسْأَلُكَ بِكُلِّ اسْمٍ هُوَ لَكَ ۞ سَمَّيْتَ بِهِ نَفْسَكَ ۞ أَوْ أَنْزَلْتَهُ فِي كِتَابِكَ ۞ أَوْ عَلَّمْتَهُ أَحَداً مِنْ خَلْقِكَ ۞ أَوِ اسْتَأْثَرْتَ بِهِ فِي عِلْمِ الْغَيْبِ عِنْدَكَ   أَنْ تَجْعَلَ الْقُرْآنَ رَبِيعَ قَلْبِي ۞ وَنُورَ صَدْرِي ۞ وَجَلَاءَ حُزْنِي ۞ وَذَهَابَ هَمِّي",
+          "transliteration": "Allāhumma inni ʿabduka ibnu ʿabdika ibnu amatika, nāsiyati biyadika māzin fiyya hukmuka ʿadlun fiyya qazāuka asʿaluka bikullismin huwa laka, sammayta bihi nafsaka aw anzaltahu fi kitābika awʿalamtahu ahadan min khalqika aw istaʿsarta bihi fi ʿilmilghaybi ʿindaka an tajʿalal Qurāna rabiʿa qalbi wa nura sadri wa jalāa huzni wa zahāba hammi.",
+          "translation": "O Allah, I am Your servant, the son of Your servant, the son of Your maidservant. My forelock is in Your hand, Your command over me is ever executed, and Your decree over me is just. I ask You by every name that is Yours, by which You have named Yourself, or revealed in Your Book, or taught to any of Your creation, or kept with Yourself in the knowledge of the unseen, to make the Qur’an the spring of my heart, the light of my chest, the remover of my sorrow and the reliever of my distress."
+        },
+        {
+          "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَ الْحَزَنِ ۞ وَالْعَجْزِ وَالْكَسَلِ ۞ وَالْبُخْلِ وَالْجُبْنِ ۞ وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ",
+          "transliteration": "Allāhumma, inni aʿuzu bika minalhammi walhazani, walʿajzi walkasali, walbukhli waljubni, wa zalaʿiddayni wa ghalabatir-rijāli.",
+          "translation": "O Allah, I seek refuge in You from worry and grief, from weakness and laziness, from miserliness and cowardice, from the burden of debt and from being overpowered by men."
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "title": "Dua in times of hardship",
+      "items": [
+        {
+          "arabic": "لَا إِلَهَ إِلَّا اللَّهُ الْعَظِيمُ الْحَلِيمُ ۞ لَا إِلَهَ إِلَّا اللَّهُ رَبُّ الْعَرْشِ الْعَظِيمِ ۞ لَا إِلَهَ إِلَّا اللَّهُ رَبُّ السَّمَاوَاتِ وَرَبُّ الأَرْضِ وَرَبُّ الْعَرْشِ الْكَرِيمِ",
+          "transliteration": "Lā ilāha illallāhul-ʿazimul-halim lā ilāha illallāhu rabbulʿarshil-ʿazim, lā ilāha illallāhu rabbus-samāwāti wa rabbularzi wa rabbul-ʿarshilkarim.",
+          "translation": "There is no god [worthy of worship] but Allah, the Most Great, the Forbearing. There is no god but Allah, Lord of the Mighty Throne. There is no god but Allah, Lord of the heavens, Lord of the earth and Lord of the Noble Throne."
+        },
+        {
+          "arabic": "اللَّهُمَّ رَحْمَتَكَ أَرْجُو ۞ فَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ ۞ وَأَصْلِحْ لِي شَأْنِي كُلَّهُ ۞ لَا إِلَهَ إِلَّا أَنْتَ",
+          "transliteration": "Allāhumma rahmataka arju, falā takilni ilā nafsi tarfata ʿaynin, wa aslih li shaʿni kullahu. Lā ilāha illā anta.",
+          "translation": "O Allah, it is Your mercy that I hope for, so do not leave me to myself even for the blink of an eye, and set right all my affairs. There is no god [worthy of worship] but You."
+        },
+        {
+          "arabic": "لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظّالِمِينَ",
+          "transliteration": "Lā ilāha illā anta subhānaka inni kuntu minazzālimin.",
+          "translation": "There is no god [worthy of worship] but You. Glory be to You! Indeed, I have been among the wrongdoers."
+        },
+        {
+          "arabic": "اللهُ اللهُ رَبِّي لَا أُشْرِكُ بِهِ شَيْئًا",
+          "transliteration": "Allāhu Allāhu Rabbi, lā ushriku bihi shayan.",
+          "translation": "Allah, Allah is my Lord; I associate nothing with Him."
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "title": "Dua when facing an enemy or an oppressor",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ إِنَّا نَجْعَلُكَ فِي نُحُورِهِمْ ۞ وَنَعُوذُ بِكَ مِنْ شُرُورِهِمْ",
+          "transliteration": "Allāhumma innā najʿaluka fi nuhurihim, wa naʿuzu bika min shururihim.",
+          "translation": "O Allah, we place You before them (our enemies) [to ward off their evil from us], and we seek refuge in You from their evil."
+        },
+        {
+          "arabic": "اللَّهُمَّ أَنْتَ عَضُدِي ۞ وَأَنْتَ نَصِيرِي ۞ بِكَ أَحُولُ وَبِكَ أَصُولُ ۞ وَبِكَ أُقَاتِلُ",
+          "transliteration": "Allāhumma anta ʿazudi, wa anta nasiri, bika ajulu wa bika asulu, wa bika uqātilu.",
+          "translation": "O Allah, You are my support and my helper. By You I advance, by You I attack and by You I fight."
+        },
+        {
+          "arabic": "حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ",
+          "transliteration": "Hasbunallāhu wa niʿmal wakil.",
+          "translation": "Allah is sufficient for us, and He is the best Disposer of affairs."
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "title": "Dua for one who fears a ruler's injustice",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ رَبَّ السَّمَاوَاتِ السَّبْعِ ۞ وَرَبَّ الْعَرْشِ الْعَظِيمِ ۞ كُنْ لِي جَاراً مِنْ فُلاَنِ بْنِ فُلاَنٍ ۞ وَأَحْزَابِهِ مِنْ خَلاَئِقِكَ  أَنْ يَفْرُطَ عَلَيَّ أَحَدٌ مِنْهُمْ أَوْ يَطْغَى ۞ عَزَّ جَارُكَ ۞ وَجَلَّ ثَنَاؤُكَ ۞ وَلَا إِلَهَ إِلَّا أَنْتَ",
+          "transliteration": "Allāhumma rabbas-samāwātis-sabʿi wa rabbulʿarshil-ʿazim, kun li jāran min fulān ibni fulān wa ahzābihi min khalāiqika ayyafruta ʿalayya ahadun minhum aw yatghā ʿazza jāruka wa jalla sanāuka wa lā ilāha illā anta.",
+          "translation": "O Allah, Lord of the seven heavens and Lord of the Mighty Throne, be my protector against so-and-so and his supporters among Your creation, lest any of them wrong me or transgress against me. Mighty is the one You protect, great is Your praise, and there is no god [worthy of worship] but You."
+        },
+        {
+          "arabic": "اللَّهُ أَكْبَرُ ۞ اللَّهُ أَعَزُّ مِنْ خَلْقِهِ جَمِيعاً ۞ اللَّهُ أَعَزُّ مِمَّا أَخَافُ وَأَحْذَرُ ۞ وَأَعُوذُ بِاللَّهِ الَّذِي لاَ إِلَهَ إِلاَّ هُوَ ۞ الْمُمْسِكُ السَّمَاوَاتِ السَّبْعَ أَنْ يَقَعْنَ عَلَى الأَرْضِ إِلاَّ بِإِذْنِهِ ۞ مِنْ شَرِّ عَبْدِكَ فُلاَنٍ ۞ وَجُنُودِهِ وَأَتْبَاعِهِ وَأَشْيَاعِهِ ۞ مِنَ الْجِنِّ وَالْإِنْسِ ۞ اللَّهُمَّ كُنْ لِي جَاراً مِنْ شَرِّهِمْ ۞ جَلَّ ثَنَاؤُكَ ۞ وَعَزَّ جَارُكَ ۞ وَتَبَارَكَ اسْمُكَ ۞ وَلَا إِلَهَ غَيْرُكَ",
+          "transliteration": "Allāhu akbar, Allāhu aʿazzu min khalqihi jamiʿan, Allāhu aʿazzu mimmā akhāfu wa ahzaru, aʿuzu billāhil-lazi lā ilāha illā Huwa, almumsikis-samāwātis-sabʿi an yaqaʿna ʿalal arzi illā biiznihi, min sharri ʿabdika fulānin, wa junudihi wa atbāʿihi wa ashyoʿihi, minal chinni wal insi. Allāhumma kun li jāran min sharrihim, jalla sanāuka wa ʿazza jāruka wa tabārakasmuka wa lā ilāha ghayruka. (Se bār).",
+          "translation": "Allah is the Greatest, Allah is mightier than all His creation, Allah is mightier than what I fear and dread. I seek refuge in Allah, besides whom there is no god [worthy of worship], who holds back the seven heavens from falling upon the earth except by His leave, from the evil of Your servant so-and-so, his armies, his followers and his supporters among mankind and jinn. O Allah, be my protector against their evil. Great is Your praise, mighty is the one You protect, blessed is Your name, and there is no god [worthy of worship] but You.",
+          "repeat": 3
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "title": "Dua against an enemy",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ مُنْزِلَ الْكِتَابِ ۞ سَرِيعَ الْحِسَابِ ۞ اهْزِمِ الْأَحْزَابَ ۞ اللَّهُمَّ اهْزِمْهُمْ وَزَلْزِلْهُمْ",
+          "transliteration": "Allāhumma munzilalkitābi, sariʿal-hisābi, ihzimil-ahzāba. Allāhummahzimhum wa zalzilhum.",
+          "translation": "O Allah, Revealer of the Book, Swift in reckoning, defeat these confederates! O Allah, defeat them and shake them."
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "title": "What to say when fearing a group of people",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ اكْفِنِيهِمْ بِمَا شِئْتَ",
+          "transliteration": "Allāhummakfinihim bimā shiʿta.",
+          "translation": "O Allah, suffice me against them however You will."
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "title": "Dua for one who has doubts in his faith",
+      "items": [
+        {
+          "arabic": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ",
+          "transliteration": "Aʿuzu billāhi mina-sh-shaytāni-r-rajim.",
+          "translation": "Let him seek refuge in Allah and stop [dwelling on] what he doubts."
+        },
+        {
+          "arabic": "يَقُولُ: (آمَنْتُ بِاللَّهِ وَرُسُلِهِ)",
+          "transliteration": "Yaqulu: (Āmantu billāhi wa rusulihi).",
+          "translation": "Let him say: “Amantu billahi wa rusulihi.”\nI believe in Allah and His messengers."
+        },
+        {
+          "arabic": "﴾يَقْرَأُ قَوْلَهُ تَعَالَى: ﴿هُوَ الْأَوَّلُ وَالْآخِرُ وَالظَّاهِرُ وَالْبَاطِنُ وَهُوَ بِكُلِّ شَيْءٍ عَلِيمٌ",
+          "transliteration": "In āyatrā bikhānad: (Huwal-Awwalu walākhiru wazzāhiru walbātinu wa huwa bikulli shayin ʿalim).",
+          "translation": "He is the First and the Last, the Manifest and the Hidden, and He has full knowledge of all things."
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "title": "Dua for one unable to pay off a debt",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ ۞ وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ",
+          "transliteration": "Allāhummakfini bihalālika ʿan harāmik, wa aghnini bifazlika ʿamman siwāka.",
+          "translation": "O Allah, suffice me with what You have made lawful against what You have made unlawful, and by Your bounty make me independent of all besides You."
+        },
+        {
+          "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ ۞ وَالْعَجْزِ وَالْكَسَلِ ۞ وَالْبُخْلِ وَالْجُبْنِ ۞ وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَال",
+          "transliteration": "Allāhumma, inni aʿuzu bika minalhammi walhazani, walʿajzi walkasali, walbukhli waljubni, wa zalaʿid-dayni wa ghalabatir-rijāl.",
+          "translation": "O Allah, I seek refuge in You from worry and grief, from weakness and laziness, from miserliness and cowardice, from the burden of debt and from being overpowered and oppressed by people."
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "title": "Dua against the whispers of Shaytan in prayer and recitation",
+      "items": [
+        {
+          "arabic": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ (ثَلاثًا)",
+          "transliteration": "Aʿuzu billāhi mina-sh-shaytāni-r-rajim.",
+          "translation": "I seek refuge in Allah from Satan the outcast.\nAnd spit (dryly) to your left three times.",
+          "repeat": 3
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "title": "Dua for one who finds a matter difficult",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ لاَ سَهْلَ إِلاَّ مَا جَعَلْتَهُ سَهْلاً ۞ وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلاً",
+          "transliteration": "Allāhumma lā sahla illā mā jaʿaltahu sahlā, wa anta tajʿalulhazna izā shiʿta sahlā.",
+          "translation": "O Allah, nothing is easy except what You make easy, and You make the difficult easy if You will."
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "title": "What one who has sinned should say and do",
+      "items": [
+        {
+          "arabic": "",
+          "translation": "Whenever a servant commits a sin, then makes wudu properly, prays two rak‘ahs and asks Allah for forgiveness, Allah forgives him."
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "title": "Dua that drives away Shaytan and his whispers",
+      "items": [
+        {
+          "arabic": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ",
+          "transliteration": "Aʿuzu billāhi mina-sh-shaytāni-r-rajim.",
+          "translation": "I seek refuge in Allah from Satan."
+        },
+        {
+          "arabic": "الْأَذَانُ",
+          "transliteration": "Azān.",
+          "translation": "The adhan."
+        },
+        {
+          "arabic": "",
+          "translation": "Remembrance of Allah and recitation of the Qur’an.\n\nThe Prophet ﷺ said:\n“Do not turn your houses into graveyards. Indeed, Satan flees from a house in which Surah Al-Baqarah is recited.”"
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "title": "Dua when something unpleasant happens or a matter fails",
+      "items": [
+        {
+          "arabic": "قَدَرُ اللَّهِ وَ مَا شَاءَ فَعَلَ",
+          "transliteration": "Qadarullāhi wa mā shāa faʿal.",
+          "translation": "Allah has decreed it, and He does whatever He wills.\n\nThe Prophet ﷺ said:\n“The strong believer is better and more beloved to Allah than the weak believer, though there is good in both. Strive for what benefits you, seek help from Allah and do not give up. If something befalls you, do not say: ‘If only I had done such-and-such…’ but say: ‘Allah has decreed it, and He does whatever He wills,’ for ‘if only’ opens the door to the work of Satan.”"
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "title": "Congratulating someone on a newborn, and the reply",
+      "items": [
+        {
+          "arabic": "(بَارَكَ اللَّهُ لَكَ فِي الْمَوْهُوبِ لَكَ، وَشَكَرْتَ الْوَاهِبَ، وَبَلَغَ أَشُدَّهُ، وَرُزِقْتَ بِرَّهُ).وَيَرُدُّ عَلَيْهِ الْمُهَــــــنَّأُ فَيَقُولُ: (بَارَكَ اللَّهُ لَكَ وَبَارَكَ عَلَيْكَ، وَجَزَاكَ اللَّهُ خَيْراً، وَرَزَقَكَ اللَّهُ مِثْلَهُ، وَأَجْزَلَ ثَوَابَكَ).",
+          "transliteration": "Bārakallāhu laka filmawhubi laka, wa shakartalwāhiba, wa balagha ashuddahu, wa ruziqta birrahu. \nWa shakhsi tabrikshuda dar jawāb megūyad: Bārakallāhu laka wa bāraka ʿalayk, wa jazākallāhu khayran, wa razaqakallāhu mislauh, wa ajzala sawābaka.",
+          "translation": "May Allah bless you in what He has given you. May you be grateful to the Giver, may the child reach maturity, and may you be granted his devotion.\nThe one congratulated replies: “May Allah bless you and shower His blessings upon you, may Allah reward you well, grant you the like of it and increase your reward.”"
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "title": "Dua for the protection of children",
+      "items": [
+        {
+          "arabic": "كَانَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ يُعَوِّذُ الْحَسَنَ وَالْحُسَيْنَ رَضِيَ اللَّهُ عَنْهُمَا: (أَعُوذُكُمَا بِكَلِمَاتِ اللَّهِ التَّامَّةِ مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ ۞ وَمِنْ كُلِّ عَيْنٍ لَامَّةٍ).",
+          "transliteration": "Rasuli Khudā ﷺ bā khāndani in duā Hasan wa Husaynrā ba Khudāwand mesupārid tā ānhārā muhāfizat kunad: Uʿizukumā bikalimātillāhit-tāmmati min kulli shaytānin wa hāmmatin, wa min kulli ʿaynin lāmmatin.",
+          "translation": "The Messenger of Allah ﷺ used to commend Hasan and Husayn to Allah’s protection with these words: “I commend you both to the protection of the perfect words of Allah from every devil, every poisonous creature and every harmful evil eye.”"
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "title": "Dua for the sick when visiting them",
+      "items": [
+        {
+          "arabic": "لَا بَأْسَ طَهُورٌ إِنْ شَاءَ اللَّهُ.",
+          "transliteration": "Lā baʿsa tahurun inshāallāh.",
+          "translation": "No harm; [this illness] is a purification [from sins], if Allah wills."
+        },
+        {
+          "arabic": "أَسْأَلُ اللَّهَ الْعَظِيمَ رَبَّ الْعَرْشِ الْعَظِيمِ أَنْ يَشْفِيَكَ",
+          "transliteration": "Asʿalullāhal ʿazima, Rabbal ʿarshil ʿazimi, ayyashfiyaka.",
+          "translation": "I ask Allah the Almighty, Lord of the Mighty Throne, to cure you (seven times).",
+          "repeat": 7
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "title": "The virtue of visiting the sick",
+      "items": [
+        {
+          "arabic": "قَالَ صلى الله عليه وسلم: (إِذَا عَادَ الرَّجُلُ أَخَاهُ الْمُسْلِمَ مَشَى فِي خِرَافَةِ الْجَنَّةِ حَتَّى يَجْلِسَ، فَإِذَا جَلَسَ غَمَرَتْهُ الرَّحْمَةُ، فَإِنْ كَانَ غُدْوَةً صَلَّى عَلَيْهِ سَبْعُونَ أَلْفَ مَلَكٍ حَتَّى يُمْسِيَ، وَإِنْ كَانَ مَسَاءً صَلَّى عَلَيْهِ سَبْعُونَ أَلْفَ مَلَكٍ حَتَّى يُصْبِحَ)",
+          "transliteration": "Qāla sallallāhu ʿalayhi wa sallama: (Izā ʿādar-rajulu akhāhul-muslima mashā fi khirāfatil-jannati hattā yajlis, fa-izā jalasa ghamarathu-r-rahmah, fa-in kāna ghudwatan sallā ʿalayhi sabʿuna alfa malakin-hattā yumsi, wa in kāna masāan sallā ʿalayhi sabʿuna alfa malakin-hattā yusbih).",
+          "translation": "The Messenger of Allah ﷺ said: “When a Muslim goes to visit his [sick] Muslim brother, he walks among the harvest of Paradise until he sits down, and when he sits down, mercy covers him. If it is morning, seventy thousand angels pray for forgiveness for him until evening, and if it is evening, seventy thousand angels pray for forgiveness for him until morning.”"
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "title": "Dua of a sick person who has lost hope of life",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ اغْفِرْ لِي ۞ وَارْحَمْنِي ۞ وَأَلْحِقْنِي بِالرَّفِيقِ الأَعْلَى",
+          "transliteration": "Allāhummaghfirli, warhamni, wa alhiqni bir-rafiqil-aʿlā.",
+          "translation": "O Allah, forgive me, have mercy on me and join me with the Highest Companions (the angels and the righteous)."
+        },
+        {
+          "arabic": "جَعَلَ النَّبِيُّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ عِنْدَ مَوْتِهِ يَدْخِلُ يَدَيْهِ فِي الْمَاءِ فَيَمْسَحُ بِهِمَا وَجْهَهُ ۞ وَيَقُولُ لَا إِلَهَ إِلَّا اللَّهُ إِنَّ لِلْمَوْتِ سَكَرَاتٍ",
+          "transliteration": "Jaʿalan-Nabiyyu sallallāhu ʿalayhi wa sallama ʿinda mawtihi yadkhilu yadayhi fil-māi fa-yamsahu bihimā wajhah, wa yaqulu Lā ilāha illallāhu inna lilmawti sakarātin.",
+          "translation": "At the time of his death, the Prophet ﷺ would dip both hands in water, wipe his face with them and say: “La ilaha illallah, inna lil-mawti sakarat.” There is no god [worthy of worship] but Allah; indeed, death has its agonies."
+        },
+        {
+          "arabic": "لَا إِلَهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ ۞ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ ۞ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ ۞ لَا إِلَهَ إِلَّا اللَّهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ ۞ لَا إِلَهَ إِلَّا اللَّهُ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
+          "transliteration": "Lā ilāha illallāhu wallāhu akbaru, lā ilāha illallāhu wahdahu lā sharika lahu, lā ilāha illalāhu lahulmulku wa lahulhamdu lā ilāha illallāhu wa lā hawla wa lā quwwata illā billāh.",
+          "translation": "There is no god [worthy of worship] but Allah, and Allah is the Greatest. There is no god but Allah alone. There is no god but Allah alone, without partner. There is no god but Allah; His is the dominion and His is the praise. There is no god but Allah, and there is no might [to avoid sin] and no power [to stay obedient] except by Allah."
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "title": "Prompting the dying (talqin)",
+      "items": [
+        {
+          "arabic": "مَنْ كَانَ آخِرُ كَلَامِهِ لَا إِلَهَ إِلَّا اللَّهُ دَخَلَ الْجَنَّةَ",
+          "transliteration": "Man kāna ākhiru kalāmihi: «Lā ilāha illallāh», dakhalal-jannah.",
+          "translation": "The Prophet ﷺ said: “Whoever’s last words are ‘La ilaha illallah’ (there is no god but Allah) will enter Paradise.”"
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "title": "Dua for one struck by a calamity",
+      "items": [
+        {
+          "arabic": "(إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ) اللَّهُمَّ أَجِرْنِي فِي مُصِيبَتِي وَاخْلُفْ لِي خَيْرًا مِنْهَا",
+          "transliteration": "Innā lillāhi wa innā ilayhi rājiʿun. Allāhumma ajurni fi musibati wa akhluf li khayran minhā.",
+          "translation": "Indeed, we belong to Allah and to Him we shall return. O Allah, reward me in my affliction and replace it for me with something better."
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "title": "Dua when closing the eyes of the deceased",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ اغْفِرْ لِفُلَانٍ (بِاسْمِهِ) وَارْفَعْ دَرَجَتَهُ فِي الْمَهْدِيِّينَ ۞ وَاخْلُفْهُ فِي عَقِبِهِ فِي الْغَابِرِينَ ۞ وَاغْفِرْ لَنَا وَلَهُ يَا رَبَّ الْعَالَمِينَ ۞ وَافْسَحْ لَهُ فِي قَبْرِهِ، وَنَوِّرْ لَهُ فِيهِ",
+          "transliteration": "Allāhummaghfir lifulānin (biismihi) warfaʿ darajatahu filmahdiyna wakhlufhu fi aqibihi filghābirina waghfir lanā wa lahu yo rabbalʿālamina wafsah lahu fi qabrihi wa nawwir lahu fihi.",
+          "translation": "O Allah, forgive so-and-so (say his name), raise his rank among the rightly guided, be his successor among those he has left behind, forgive us and him, O Lord of the worlds, make his grave spacious for him and fill it with light for him."
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "title": "Dua for the deceased in the funeral prayer",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ اغفِرْ لَهُ ۞ وَارْحَمْهُ ۞ وَعَافِهِ ۞ وَاعْفُ عَنْهُ ۞ وَأَكْرِمْ نُزُلَهُ ۞ وَوَسِّعْ مُدْخَلَهُ ۞ وَاغْسِلْهُ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ ۞ وَنَقِّهِ مِنَ الْخَطَايَا كَمَا نَقَّيْتَ الثَّوْبَ الْأَبْيَضَ مِنَ الدَّنَسِ ۞ وَأَبْدِلْهُ دَارًا خَيْرًا مِنْ دَارِهِ ۞ وَأَهْلًا خَيْرًا مِنْ أَهْلِهِ ۞ وَزَوْجًا خَيْرًا مِنْ زَوْجِهِ ۞ وَأَدْخِلْهُ الْجَنَّةَ ۞ وَأَعِذْهُ مِنْ عَذَابِ الْقَبْرِ ۞ وَعَذَابِ النَّارِ",
+          "transliteration": "Allāhummaghfir lahu warhamhu wa ʿāfihi waʿfu ʿanhu wa akrim nuzulahu wa wassiʿ mudkhalahu waghsilhu bilmāi wassalji walbaradi wa naqqihi minalkhatāyo kamā naqqaytas-sawbal abyaza minad-danasi wa abdilhu dāran khayran min dārihi wa ahlan khayran min ahlihi wa zawjan khayran min zawjihi wa adkhilhuljannata wa aʿizhu min ʿazābil qabri wa ʿazābin nāri.",
+          "translation": "O Allah, forgive him, have mercy on him, keep him safe and pardon him. Honour his arrival, make his resting place spacious, wash him with water, snow and hail, and cleanse him of sins as You cleanse a white garment of dirt. Give him a home better than his home, a family better than his family and a spouse better than his spouse. Admit him into Paradise and protect him from the punishment of the grave and the punishment of the Fire."
+        },
+        {
+          "arabic": "اللَّهُمَّ اغْفِرْ لِحَيِّنَا وَمَيِّتِنَا ۞ وَشَاهِدِنَا وَغَائِبِنَا ۞ وَصَغِيرِنَا وَكَبِيرِنَا ۞ وَذَكَرِنَا وَأُنْثَانَا. اللَّهُمَّ مَنْ أَحْيَيْتَهُ مِنَّا فَأَحْيِهِ عَلَى الْإِسْلَامِ ۞ وَمَنْ تَوَفَّيْتَهُ مِنَّا فَتَوَفَّهُ عَلَى الْإِيمَانِ ۞ اللَّهُمَّ لَا تَحْرِمْنَا أَجْرَهُ ۞ وَلَا تُضِلَّنَا بَعْدَهُ",
+          "transliteration": "Allāhummaghfir lihayyinā wa mayyitinā wa shāhidinā wa ghāibinā wa saghirinā wa kabirinā wa zakarinā wa unsānā. Allāhumma man ahyaytahu minnā faahyihi ʿalalislām wa man tawaffaytahu minnā fatawaffahu ʿalalimān. Allāhumma lā tahrimnā ajrahu wa lā tuzillanā baʿdahu.",
+          "translation": "O Allah, forgive our living and our dead, those present and those absent, our young and our old, our men and our women. O Allah, whomever of us You keep alive, keep him alive upon Islam, and whomever of us You take in death, take him upon faith. O Allah, do not deprive us of the reward for him, and do not let us go astray after him."
+        },
+        {
+          "arabic": "اللَّهُمَّ إِنَّ فُلَانَ بْنَ فُلَانٍ فِي ذِمَّتِكَ ۞ وَحَبْلِ جِوَارِكَ ۞ فَقِهِ مِنْ فِتْنَةِ الْقَبْرِ ۞ وَعَذَابِ النَّارِ ۞ وَأَنْتَ أَهْلُ الْوَفَاءِ وَالْحَقِّ ۞ فَاغْفِرْ لَهُ وَارْحَمْهُ إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِيمُ",
+          "transliteration": "Allāhumma inna fulānabna fulānin fi zimmatika wa habli jiwārika faqihi min fitnatilqabri wa ʿazābinnāri wa anta ahlulwafāi walhaqqi faghfir lahu warhamhu innaka antalghafuru-r-rahim.",
+          "translation": "O Allah, so-and-so is under Your protection and in Your care, so protect him from the trial of the grave and the punishment of the Fire. You are the One who fulfils promises and the Truth. So forgive him and have mercy on him; You are indeed the Most Forgiving, the Most Merciful."
+        },
+        {
+          "arabic": "اللَّهُمَّ عَبْدُكَ وَابْنُ أَمَتِكَ احْتَاجَ إِلَى رَحْمَتِكَ ۞ وَأَنْتَ غَنِيٌّ عَنْ عَذَابِهِ ۞ إِنْ كَانَ مُحْسِنًا فَزِدْ فِي حَسَنَاتِهِ ۞ وَإِنْ كَانَ مُسِيئًا فَتَجَاوَزْ عَنْهُ",
+          "transliteration": "Allāhumma ʿabduka wabnu amatika ihtāja ilā rahmatika wa anta ghaniyyun ʿan ʿazābihi in kāna muhsinan fazid fi hasanātihi wa in kāna musian fatajāwaz ʿanhu.",
+          "translation": "O Allah, Your servant and the son of Your maidservant is in need of Your mercy, and You have no need to punish him. If he did good, increase his good deeds, and if he did wrong, pardon him."
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "title": "Dua for a child in the funeral prayer",
+      "items": [
+        {
+          "arabic": "(اللَّهُمَّ أَعِذْهُ مِنْ عَذَابِ الْقَبْرِ) وَإِنْ قَالَ: (اللَّهُمَّ اجْعَلْهُ فَرَطاً وَذُخْراً لِوَالِدَيْهِ، وَشَفِيعاً مُجَاباً، اللَّهُمَّ ثَقِّلْ بِهِ مَوَازِينَهُمَا، وَأَعْظِمْ بِهِ أُجُورَهُما، وَأَلْحِقْهُ بِصَالِحِ الْمُؤْمِنِينَ، وَاجْعَلْهُ فِي كَفَالَةِ إِبْرَاهِيمَ، وَقِهِ بِرَحْمَتِكَ عَذَابَ الْجَحِيمِ، وَأَبْدِلْهُ دَاراً خَيْراً مِنْ دَارِهِ، وَأَهْلاً خَيْراً مِنْ أَهْلِهِ، اللَّهُمَّ اغْفِرْ لِأَسْلَافِنَا، وَأَفْرَاطِنَا، وَمَنْ سَبَقَنَا بِالْإِيمَانِ) فَحَسَنٌ",
+          "transliteration": "Allāhummajʿalhu faratan wa zukhran liwālidayhi wa shafiʿan mujāban. Allāhumma saqqil bihi mawāzinahumā wa aʿzim bihi ujurahumā wa alhiqhu bisālihilmuʿminin wajʿalhu fi kafālati Ibrāhima wa qihi birahmatika ʿazābaljahimi wa abdilhu dāran khayran min dārihi wa ahlan khayran min ahlihi. Allāhummaghfir liaslāfinā wa afrātinā wa man sabaqanā bilimāni. Fa-hasan.",
+          "translation": "O Allah, protect him from the punishment of the grave.\nIt is also good to say: “O Allah, make him for his parents a forerunner, a treasure and an intercessor whose intercession is accepted. O Allah, make their scales heavy through him and increase their reward through him. Join him with the righteous believers, place him in the care of Ibrahim, protect him by Your mercy from the punishment of Hell, and give him a home better than his home and a family better than his family. O Allah, forgive our predecessors, those who have gone before us and those who preceded us in faith.”"
+        },
+        {
+          "arabic": "اللَّهُمَّ اجْعَلْـهُ لَنَا فَرَطـاً ۞ وَسَلَـفاً وَأَجْـراً",
+          "transliteration": "Allāhumma-jʿalhu lanā faratan, wa salafan wa ajran.",
+          "translation": "O Allah, make him for us a forerunner, a treasure and a reward."
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "title": "Dua of condolence",
+      "items": [
+        {
+          "arabic": "(إِنَّ لِلَّهِ مَا أَخَذَ، وَلَهُ مَا أَعْطَى، وَكُلُّ شَيْءٍ عِنْدَهُ بِأَجَلٍ مُسَمًّى... فَلْتَصْبِرْ وَلْتَحْتَسِبْ). وَإِنْ قَالَ: (أَعْظَمَ اللَّهُ أَجْرَكَ، وَأَحْسَنَ عَزَاءَكَ، وَغَفَرَ لِمَيِّتِكَ) فَحَسَنٌ",
+          "transliteration": "Inna lillāhi mā akhaza, wa lahu mā aʿtā, wa kullu shayin ʿindahu biajalin musammā... faltasbir waltahtasib. Wa in qāla: Aʿzamallāhu ajraka, wa ahsana ʿazāaka, wa ghafara limayyitika. Fa-hasan.",
+          "translation": "Indeed, to Allah belongs what He took, and to Him belongs what He gave, and everything with Him has an appointed term… So be patient and hope for the reward from Allah.\nIt is also good to say: “May Allah increase your reward, make your patience beautiful and forgive your deceased.”"
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "title": "Dua when placing the deceased in the grave",
+      "items": [
+        {
+          "arabic": "بِسْمِ اللهِ وَعَلَى سُنَّةِ رَسُولِ اللهِ",
+          "transliteration": "Bismillāh wa ʿalā sunnati Rasulillāh.",
+          "translation": "In the name of Allah and according to the Sunnah of the Messenger of Allah (I lay him in the grave)."
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "title": "Dua after burying the deceased",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ اغْفِرْ لَهُ ۞ اللَّهُمَّ ثَبِّتْهُ",
+          "transliteration": "Allāhummaghfir lahu, Allāhumma sabbithu.",
+          "translation": "O Allah, forgive him. O Allah, make him firm."
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "title": "Dua when visiting the graves",
+      "items": [
+        {
+          "arabic": "(السَّلامُ عَلَيْكُم أَهْلَ الدِّيَارِ ۞ مِنَ الْمُؤْمِنِينَ وَالْمُسْلِمِينَ ۞ وَإِنَّا إِنْ شَاءَ اللَّهُ بِكُمْ لَاحِقُونَ ۞ [وَيَرْحَمُ اللَّهُ الْمُسْتَقْدِمِينَ مِنَّا وَالْمُسْتَأْخِرِينَ] ۞ أَسْأَلُ اللَّهَ لَنَا وَلَكُمُ الْعَافِيَةَ)",
+          "transliteration": "Assalāmu ʿalaykum ahlad-diyori minalmuʿminina wal muslimin wa innā inshāallāhu bikum lāhiquna wa yarhamullāhul mustaqdimina minnā walmustaʿkhirina, asalullāh, lanā wa lakumul ʿāfiyata.",
+          "translation": "Peace be upon you, O believing and Muslim inhabitants of these dwellings! Indeed, if Allah wills, we will join you. May Allah have mercy on those of us who have gone ahead and those who come later. I ask Allah for well-being for us and for you."
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "title": "Dua when the wind blows",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا ۞ وَأَعُوذُ بِكَ مِنْ شَرِّهَا",
+          "transliteration": "Allāhumma inni asaluka khayrahā, wa aʿuzu bika min sharrihā.",
+          "translation": "O Allah, I ask You for its (the wind’s) good, and I seek refuge in You from its evil."
+        },
+        {
+          "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا ۞ وَخَيْرَ مَا فِيهَا ۞ وَخَيْرَ مَا أُرْسِلَتْ بِهِ ۞ وَأَعُوذُ بِكَ مِنْ شَرِّهَا ۞ وَشَرِّ مَا فِيهَا ۞ وَشَرِّ مَا أُرْسِلَتْ بِهِ",
+          "transliteration": "Allāhumma inni asaluka khayrahā, wa khayra mā fihā, wa khayra mā ursilat bihi, wa aʿuzu bika min sharrihā, wa sharri mā fihā, wa sharri mā ursilat bihi.",
+          "translation": "O Allah, I ask You for its good, the good of what it contains and the good of what it has been sent with, and I seek refuge in You from its evil, the evil of what it contains and the evil of what it has been sent with."
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "title": "Dua upon hearing thunder",
+      "items": [
+        {
+          "arabic": "سُبْحَانَ الَّذِي يُسَبِّحُ الرَّعْدُ بِحَمْدِهِ وَالْمَلاَئِكَةُ مِنْ خِيفَتِهِ",
+          "transliteration": "Subhānallazi yusabbihur-raʿdu bihamdihi walmalāikatu min khifatihi.",
+          "translation": "Glory be to Him whom the thunder glorifies with His praise, and the angels too, out of awe of Him."
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "title": "Duas asking for rain",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ اسْقِنَا غَيْثًا مُغِيثًا مَرِيئًا مُرِيعًا نَافِعًا غَيْرَ ضَارٍّ عَاجِلًا غَيْرَ آجِلٍ",
+          "transliteration": "Allāhummasqinā ghaysan mughisan marian muriʿan nāfiʿan ghayrazārrin ʿājilan ghayra ājilin.",
+          "translation": "O Allah, send down upon us rain that brings relief (from drought), wholesome, abundant, beneficial and harmless, soon and not delayed."
+        },
+        {
+          "arabic": "اللَّهُمَّ أَغِثْنَا ۞ اللَّهُمَّ أَغِثْنَا ۞ اللَّهُمَّ أَغِثْنَا",
+          "transliteration": "Allāhumma aghisnā, Allāhumma aghisnā, Allāhumma aghisnā.",
+          "translation": "O Allah, send us rain! O Allah, send us rain! O Allah, send us rain!"
+        },
+        {
+          "arabic": "اللَّهُمَّ اسْقِ عِبَادَكَ ۞ وَبَهَائِمَكَ ۞ وَانْشُرْ رَحْمَتَكَ ۞ وَأَحْيِي بَلَدَكَ الْمَيِّتَ",
+          "transliteration": "Allāhummasqi ʿibādaka, wa bahāimaka, wanshur rahmataka, wa ahyi baladakalmayyita.",
+          "translation": "O Allah, give water to Your servants and Your livestock, spread Your mercy and bring Your dead land to life."
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "title": "Dua when it rains",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ صَيِّباً نَافِعاً",
+          "transliteration": "Allāhumma sayyiban nāfiʿan.",
+          "translation": "O Allah, [make it] a beneficial rain."
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "title": "Remembrance after the rain",
+      "items": [
+        {
+          "arabic": "مُطِرْنَا بِفَضْلِ اللهِ ورَحْمَتِهِ",
+          "transliteration": "Mutirnā bifazlillāhi wa rahmatihi.",
+          "translation": "We have been given rain by the grace and mercy of Allah."
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "title": "Dua for the rain to stop",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ حَوَالَيْنَا وَلَا عَلَيْنَا ۞ اللَّهُمَّ عَلَى الْآكَامِ وَالظِّرَابِ ۞ وَبُطُونِ الْأَوْدِيَةِ ۞ وَمَنَابِتِ الشَّجَرِ",
+          "transliteration": "Allāhumma hawālaynā wa lā ʿalaynā. Allāhumma ʿalalākāmi wazzirābi, wa butunil awdiyati, wa manābiti-sh-shajari.",
+          "translation": "O Allah, [let it rain] around us and not upon us. O Allah, [let it fall] on the hills and highlands, in the valleys and where the trees grow."
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "title": "Dua upon sighting the new moon",
+      "items": [
+        {
+          "arabic": "اللَّهُ أَكْبَرُ ۞ اللَّهُمَّ أَهِلَّهُ عَلَيْنَا بِالأَمْنِ وَالإِيمَانِ ۞ وَالسَّلامَةِ وَالإِسْلامِ ۞ وَالتَّوْفِيقِ لِمَا تُحِبُّ رَبَّنَا وَتَرْضَى ۞ رَبُّنَا وَرَبُّكَ اللَّهُ.",
+          "transliteration": "Allāhu Akbar, Allāhumma ahillahu ʿalaynā bilamni walimāni, was-salāmati walislām, wat-tawfiqi limā tuhibbu Rabbanā wa tarzā, Rabbunā wa Rabbukallāhu.",
+          "translation": "Allah is the Greatest! O Allah, let this crescent rise over us with security and faith, with safety and Islam, and with success in what You love and are pleased with, our Lord. Our Lord and your Lord (O crescent) is Allah."
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "title": "Dua when breaking the fast",
+      "items": [
+        {
+          "arabic": "ذَهَبَ الظَّمَأُ، وَابْتَلَّتِ العُرُوقُ، وَثَبَتَ الأَجْرُ إِنْ شَاءَ اللَّهُ",
+          "transliteration": "Zahabaz zamāu, wabtallatil ʿuruqu, wa sabatal ajru inshāallāhu.",
+          "translation": "The thirst is gone, the veins are moistened, and the reward is assured, if Allah wills."
+        },
+        {
+          "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ بِرَحْمَتِكَ الَّتِي وَسِعَتْ كُلَّ شَيْءٍ أَنْ تَغْفِرَ لِي",
+          "transliteration": "Allāhumma inni asaluka birahmatikal lati wasiʿat kulla shayin an taghfira li.",
+          "translation": "O Allah, I ask You by Your mercy, which encompasses all things, to forgive me."
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "title": "Dua before eating",
+      "items": [
+        {
+          "arabic": "",
+          "translation": "When one of you is about to eat, let him say:\nبِسْمِ اللَّهِ\nBismillah, that is, “In the name of Allah.”\nAnd if he forgets at the beginning, let him say:\nبِسْمِ اللَّهِ فِي أَوَّلِهِ وَآخِرِهِ\nBismillahi fi awwalihi wa akhirihi, that is, “In the name of Allah at its beginning and at its end.”"
+        },
+        {
+          "arabic": "",
+          "translation": "Whoever Allah has fed, let him say:\nاللَّهُمَّ بَارِكْ لَنَا فِيهِ وَأَطْعِمْنَا خَيْراً مِنْهُ\nO Allah, bless it for us and feed us with something better than it.\nAnd whoever Allah has given milk to drink, let him say:\nاللَّهُمَّ بَارِكْ لَنَا فِيهِ وَزِدْنَا مِنْهُ\nO Allah, bless it (the milk) for us and give us more of it."
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "title": "Dua after eating",
+      "items": [
+        {
+          "arabic": "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا، وَرَزَقَنِيهِ، مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ",
+          "transliteration": "Alhamdu lillāhil-lazi atʿamani hāzā, wa razaqanihi, min ghayri hawlin minni wa lā quwwahtin.",
+          "translation": "All praise is for Allah, who fed me this and provided it for me without any might or power on my part."
+        },
+        {
+          "arabic": "الْحَمْدُ لِلَّهِ حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ، غَيْرَ مَكْفِيٍّ وَلَا مُوَدَّعٍ، وَلَا مُسْتَغْنَىً عَنْهُ رَبَّنَا",
+          "transliteration": "Alhamdu lillāhi hamdan kasirā, tayyiban, mubārakan fih, ghayra makfiyyin wa lā muwaddaʿin, wa lā mustaghnan ʿanhu Rabbanā.",
+          "translation": "All praise is for Allah, abundant, good and blessed praise. He is free of all need, He is never ceased to be asked, and all are in need of Him. Our Lord, accept our praise."
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "title": "The guest's dua for the host",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ بَارِكْ لَهُمْ فِيمَا رَزَقْتَهُمْ، وَاغْفِرْ لَهُمْ وَارْحَمْهُمْ",
+          "transliteration": "Allāhumma bārik lahum fimā razaqtahum, waghfirlahum warhamhum.",
+          "translation": "O Allah, bless them in what You have provided for them, and forgive them and have mercy on them."
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "title": "Dua for one who gives us water or wishes to",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ أَطْعِمْ مَنْ أَطْعَمَنِي، وَاسْقِ مَنْ سَقَانِي",
+          "transliteration": "Allāhumma atʿim man atʿamani, wasqi man saqāni.",
+          "translation": "O Allah, feed the one who fed me and give drink to the one who gave me drink."
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "title": "Dua for the household one broke the fast with",
+      "items": [
+        {
+          "arabic": "أَفْطَرَ عِنْدَكُمُ الصَّائِمُونَ، وَأَكَلَ طَعَامَكُمُ الْأَبْرَارُ، وَصَلَّتْ عَلَيْكُمُ الْمَلَائِكَةُ",
+          "transliteration": "Aftarā ʿindakumus-sāimuna, wa akala taʿāmaku-mul abrāru, wa sallat ʿalaykumul malāikatu.",
+          "translation": "May those who fast break their fast with you, may the righteous eat your food, and may the angels pray for you."
+        }
+      ]
+    },
+    {
+      "id": 75,
+      "title": "Dua of a fasting person present at a meal who does not eat",
+      "items": [
+        {
+          "arabic": "",
+          "translation": "When one of you is invited, let him accept. If he is fasting, let him supplicate [for his hosts], and if he is not fasting, let him eat."
+        }
+      ]
+    },
+    {
+      "id": 76,
+      "title": "What a fasting person should say when insulted",
+      "items": [
+        {
+          "arabic": "إِنِّي صَائِمٌ، إِنِّي صَائِمٌ",
+          "transliteration": "Inni sāimun, inni sāimun.",
+          "translation": "I am fasting, I am fasting."
+        }
+      ]
+    },
+    {
+      "id": 77,
+      "title": "Dua upon seeing the first fruits",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ بارِكْ لَنَا فِي ثَمَرِنَا ۞ وَبارِكْ لَنَا فِي مَدِينَتِنَا ۞ وَبارِكْ لَنَا فِي صَاعِنَا ۞ وَبارِكْ لَنَا فِي مُدِّنَا",
+          "transliteration": "Allāhumma bārik lanā fi samarinā, wa bārik lanā fi madinatinā, wa bārik lanā fi sāʿinā, wa bārik lanā fi muddinā.",
+          "translation": "O Allah, bless us in our fruits, bless us in our city, and bless us in our sa‘ and our mudd."
+        }
+      ]
+    },
+    {
+      "id": 78,
+      "title": "Dua after sneezing",
+      "items": [
+        {
+          "arabic": "",
+          "translation": "When one of you sneezes, let him say:\nاَلْحَمْدُ للهِ\nAl-hamdu lillah,\nthat is, “All praise is for Allah.”\nAnd let his brother or companion (any Muslim who hears him) say to him:\nيَرْحَمُكَ اللَّهُ\nYarhamuk Allah,\nthat is, “May Allah have mercy on you.” And when he is told “Yarhamuk Allah,” let him reply:\nيَهْدِيكُمُ اللَّهُ وَيُصْلِحُ بَالَكُمْ\nYahdikumullahu wa yuslihu balakum,\nthat is, “May Allah guide you and set your affairs right.”"
+        }
+      ]
+    },
+    {
+      "id": 79,
+      "title": "Replying to a non-Muslim who says \"Alhamdulillah\" after sneezing",
+      "items": [
+        {
+          "arabic": "يَهْدِيكُمُ اللَّهُ وَيُصْلِحُ بَالَكُمْ",
+          "transliteration": "Yahdikumullāhu wa yuslih bālakum",
+          "translation": "May Allah guide you and set your affairs right."
+        }
+      ]
+    },
+    {
+      "id": 80,
+      "title": "Dua for the newly married",
+      "items": [
+        {
+          "arabic": "بَارَكَ اللَّهُ لَكَ ۞ وَبَارَكَ عَلَيْكَ ۞ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ",
+          "transliteration": "Bārakallāhu laka, wa bāraka ʿalayka, wa jamaʿa baynakumā fi khayr.",
+          "translation": "May Allah bless you [in this marriage], shower His blessings upon you and bring you together in goodness."
+        }
+      ]
+    },
+    {
+      "id": 81,
+      "title": "Dua of the newly married for himself, and when buying a riding animal",
+      "items": [
+        {
+          "arabic": "(اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا ۞ وَخَيْرَ مَا جَبَلْتَهَا عَلَيْهِ ۞ وَأَعُوذُ بِكَ مِنْ شَرِّهَا ۞ وَشَرِّ مَا جَبَلْتَهَا عَلَيْهِ)",
+          "transliteration": "Allāhumma inni asaluka khayrahā wa khayra mā jabaltahā ʿalayh, wa aʿuzu bika min sharrihā wa sharri mā jabaltahā ʿalayh.",
+          "translation": "When one of you marries a woman or acquires a servant, let him say:\nO Allah, I ask You for her (his) good and the good of the nature You have given her (him), and I seek refuge in You from her (his) evil and the evil of the nature You have given her (him).\nAnd if he buys a camel, let him take hold of the top of its hump and say the same."
+        }
+      ]
+    },
+    {
+      "id": 82,
+      "title": "Dua before intimacy with one's wife",
+      "items": [
+        {
+          "arabic": "بِسْمِ اللَّهِ ۞ اللَّهُمَّ جَنِّبْنَا الشَّيْطَانَ ۞ وَجَنِّبِ الشَّيْطَانَ مَا رَزَقْتَنَا",
+          "transliteration": "Bismillāhi, Allāhumma jannibnāshshaytāna wa janibbi-sh-shaytāna mā razaqtanā.",
+          "translation": "In the name of Allah. O Allah, keep Satan away from us and keep Satan away from what You provide for us."
+        }
+      ]
+    },
+    {
+      "id": 83,
+      "title": "Dua when angry",
+      "items": [
+        {
+          "arabic": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ",
+          "transliteration": "Aʿuzu billāhi minash-shaytānir-rajim",
+          "translation": "I seek refuge in Allah from Satan the outcast."
+        }
+      ]
+    },
+    {
+      "id": 84,
+      "title": "Dua upon seeing someone in distress",
+      "items": [
+        {
+          "arabic": "الْحَمْدُ لِلهِ الَّذِي عَافَانِي مِمَّا ابْتَلَاكَ بِهِ ۞ وَفَضَّلَنِي عَلَى كَثِيرٍ مِمَّنْ خَلَقَ تَفْضِيلًا",
+          "transliteration": "Alhamdu lillāhil-laz ʿāfāni mimmabtalāka bihi wa fazallani ʿalā kasirin miman khalaqa tafzilā.",
+          "translation": "All praise is for Allah, who has spared me what He has tested you with, and has greatly favoured me over many of those He has created."
+        }
+      ]
+    },
+    {
+      "id": 85,
+      "title": "What is said in a gathering",
+      "items": [
+        {
+          "arabic": "(رَبِّ اغْفِرْ لِي ۞ وَتُبْ عَلَيَّ ۞ إِنَّكَ أَنْتَ التَّوَّابُ الْغَفُورُ)",
+          "transliteration": "Rabbighfirli wa tub ʿalayya innaka antattawwābul-ghafur.",
+          "translation": "‘Abdullah ibn ‘Umar (may Allah be pleased with him) said that the Messenger of Allah ﷺ would be counted saying the following one hundred times before rising from a gathering:\nMy Lord, forgive me and accept my repentance; You are indeed the Accepter of repentance, the Most Forgiving."
+        }
+      ]
+    },
+    {
+      "id": 86,
+      "title": "Expiation of a gathering",
+      "items": [
+        {
+          "arabic": "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ ۞ أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ ۞ أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ",
+          "transliteration": "Subhānakallāhuma, wa bihamdika ashhadu allā ilāha illā anta astagh firuka wa atubu ilayka.",
+          "translation": "Glory be to You, O Allah, and praise be to You. I bear witness that there is no god [worthy of worship] but You. I seek Your forgiveness and repent to You."
+        }
+      ]
+    },
+    {
+      "id": 87,
+      "title": "Dua for one who says \"May Allah forgive you\"",
+      "items": [
+        {
+          "arabic": "ولَكَ",
+          "transliteration": "Wa laka",
+          "translation": "And you too."
+        }
+      ]
+    },
+    {
+      "id": 88,
+      "title": "Dua for one who has done you good",
+      "items": [
+        {
+          "arabic": "جَزَاكَ اللَّهُ خَيْرًا",
+          "transliteration": "Jazākallāhu khayran",
+          "translation": "May Allah reward you with good."
+        }
+      ]
+    },
+    {
+      "id": 89,
+      "title": "Remembrance by which Allah protects from the Dajjal",
+      "items": [
+        {
+          "arabic": "",
+          "translation": "“Whoever memorises ten verses from the beginning of Surah Al-Kahf will be protected from the Dajjal.” Also, seek refuge in Allah from the trial of the Dajjal after the final tashahhud of every prayer. Narrated by Imam Muslim."
+        }
+      ]
+    },
+    {
+      "id": 90,
+      "title": "Dua for one who says \"Inni uhibbuka fillah\", i.e. \"I love you for the sake of Allah\"",
+      "items": [
+        {
+          "arabic": "أَحَبَّكَ الَّذِي أَحْبَبْتَنِي لَهُ",
+          "transliteration": "Ahabbakal-lazi ahbabtani lahu.",
+          "translation": "May He for whose sake you love me love you."
+        }
+      ]
+    },
+    {
+      "id": 91,
+      "title": "Dua for one who offers you his wealth",
+      "items": [
+        {
+          "arabic": "بَارَكَ اللَّهُ لَكَ فِي أَهْلِكَ وَمَالِكَ",
+          "transliteration": "Bārakallāhu laka fi ahlika wa mālika.",
+          "translation": "May Allah bless you in your family and your wealth."
+        }
+      ]
+    },
+    {
+      "id": 92,
+      "title": "Dua when repaying a debt to the lender",
+      "items": [
+        {
+          "arabic": "بَارَكَ اللَّهُ لَكَ فِي أَهْلِكَ وَمَالِكَ ۞ إِنَّمَا جَزَاءُ السَّلَفِ الْحَمْدُ وَالْأَدَاءُ.",
+          "transliteration": "Bārakallāhu laka fi ahlika wa mālika, innamā jazāus-salafi alhamdu wal-adāi.",
+          "translation": "May Allah bless you in your family and your wealth. Indeed, the reward for a loan is gratitude and repayment."
+        }
+      ]
+    },
+    {
+      "id": 93,
+      "title": "Dua for fear of shirk",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ أَنْ أُشْرِكَ بِكَ وَأَنَا أَعْلَمُ ۞ وَأَسْتَغْفِرُكَ لِمَا لَا أَعْلَمُ",
+          "transliteration": "Allāhumma inni aʿuzu bika an ushrika bika wa anā aʿlamu wa astaghfiruka limā lā aʿlamu.",
+          "translation": "O Allah, I seek refuge in You from knowingly associating partners with You, and I ask Your forgiveness for what I do not know."
+        }
+      ]
+    },
+    {
+      "id": 94,
+      "title": "Dua for one who says \"Barakallahu fik\", i.e. \"May Allah bless you\"",
+      "items": [
+        {
+          "arabic": "وَفِيْكَ بَاركَ اللهُ",
+          "transliteration": "Wa fika bārakallāh.",
+          "translation": "And may Allah bless you too."
+        }
+      ]
+    },
+    {
+      "id": 95,
+      "title": "Dua against bad omens",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ لَا طَيْرَ إِلَّا طَيْرُكَ ۞ وَلَا خَيْرَ إِلَّا خَيْرُكَ ۞ وَلَا إِلَهَ غَيْرُكَ",
+          "transliteration": "Allāhumma lā tayra illā tayruka wa lā khayra illā khayruka wa lā ilāha ghayruka.",
+          "translation": "O Allah, there is no [evil] omen except what You decree, there is no good except Your good, and there is no god [worthy of worship] but You."
+        }
+      ]
+    },
+    {
+      "id": 96,
+      "title": "Dua when mounting an animal or a vehicle",
+      "items": [
+        {
+          "arabic": "بِسْمِ اللَّهِ ۞ وَالْحَمْدُ لِلَّهِ ۞ ﴿سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ ۞ وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ﴾ ۞ الْحَمْدُ لِلَّهِ ۞ الْحَمْدُ لِلَّهِ ۞ الْحَمْدُ لِلَّهِ ۞ اللَّهُ أَكْبَرُ ۞ اللَّهُ أَكْبَرُ ۞ اللَّهُ أَكْبَرُ ۞ سُبْحَانَكَ اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي فَاغْفِرْ لِي ۞ فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+          "transliteration": "Bismillāhi, alhamdu lillāh (subhānallazi sakhkhara lanā hāzā wa mā kunnā lahu muqrinin wa innā ilā rabbinā lamunqalibun, Alhamdu lillāh, Alhamdu lillāh, Alhamdu lillāh, Allāhu akbar, Allāhu akbar, Allāhu akbar, subhānakallāhuma inni zalamtu nafsi faghfir li fainnahu lā yaghfiruzzunuba illā anta.",
+          "translation": "In the name of Allah, all praise is for Allah. Glory be to Him who has subjected this to us, for we could never have done so ourselves, and indeed to our Lord we shall return. All praise is for Allah, all praise is for Allah, all praise is for Allah. Allah is the Greatest, Allah is the Greatest, Allah is the Greatest. Glory be to You, O Allah! I have wronged myself, so forgive me, for none forgives sins but You."
+        }
+      ]
+    },
+    {
+      "id": 97,
+      "title": "Dua for travel",
+      "items": [
+        {
+          "arabic": "اللَّهُ أَكْبَرُ ۞ اللَّهُ أَكْبَرُ ۞ اللَّهُ أَكْبَرُ ۞ ﴿سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ ۞ وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ﴾ ۞ اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى ۞ وَمِنَ الْعَمَلِ مَا تَرْضَى ۞ اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ ۞ اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ ۞ وَالْخَلِيفَةُ فِي الْأَهْلِ ۞ اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ ۞ وَكآبَةِ الْمَنْظَرِ ۞ وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ",
+          "transliteration": "Allāhu akbar, Allāhu akbar, Allāhu akbar. Subhānal-lazi sakhkhara lanā hāzā wa mā kunnā lahu muqrinin wa innā ilā rabbinā lamunqalibuna. Allāhumma innā nasʿaluka fi safarinā hāzā albirra wattaqwā wa minalʿamali mā tarzā. Allāhumma hawwin ʿalaynā safaranā hāzā watwi ʿannā buʿdahu, Allāhumma antas-sāhibu fis-safari walkhalifatu filahli, Allāhumma inni aʿuzu bika min waʿsāis-safari wa kaābatil manzari wa suil munqalabi filmāli walahli.",
+          "translation": "Allah is the Greatest, Allah is the Greatest, Allah is the Greatest. Glory be to Him who has subjected this to us, for we could never have done so ourselves, and indeed to our Lord we shall return. O Allah, we ask You on this journey of ours for righteousness and piety, and for deeds that please You. O Allah, make this journey easy for us and shorten its distance for us. O Allah, You are the Companion on the journey and the Guardian of the family. O Allah, I seek refuge in You from the hardships of travel, from distressing sights and from an evil return to property and family."
+        }
+      ]
+    },
+    {
+      "id": 98,
+      "title": "Dua when returning from travel",
+      "items": [
+        {
+          "arabic": "وَإِذَا رَجَعَ قَالَ: آيِبُونَ ۞ تَائِبُونَ ۞ عَابِدُونَ ۞ لِرَبِّنَا حَامِدُونَ",
+          "transliteration": "Āyibuna, tāibuna, ābiduna lirabbinā hāmidun.",
+          "translation": "We return, repentant, worshipping and praising our Lord."
+        }
+      ]
+    },
+    {
+      "id": 99,
+      "title": "Dua when entering a village or a town",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ رَبَّ السَّمَاوَاتِ السَّبْعِ وَمَا أَظْلَلْنَ، وَرَبَّ الْأَرَاضِينَ السَّبْعِ وَمَا أَقْلَلْنَ، وَرَبَّ الشَّيَاطِينِ وَمَا أَضْلَلْنَ، وَرَبَّ الرِّيَاحِ وَمَا ذَرَيْنَ، أَسْأَلُكَ خَيْرَ هَذِهِ الْقَرْيَةِ، وَخَيْرَ أَهْلِهَا، وَخَيْرَ مَا فِيهَا، وَأَعُوذُ بِكَ مِنْ شَرِّهَا، وَشَرِّ أَهْلِهَا، وَشَرِّ مَا فِيهَا",
+          "transliteration": "Allāhumma rabbas-samāwātis-sabʿi wa mā azlalna wa rabbularzinas-sabʿi wa mā aqlalna wa rabbush-shayotina wa mā azlalna wa rabbur-riyohi wa mā zarayna asʿaluka khayra hāzihilqaryati wa khayra mā fihā wa aʿuzu bika min sharrihā wa sharri ahlihā wa sharri mā fihā.",
+          "translation": "O Allah, Lord of the seven heavens and all they overshadow, Lord of the seven earths and all they carry, Lord of the winds and all they scatter! I ask You for the good of this town, the good of its people and the good of what is in it, and I seek refuge in You from the evil of this town, the evil of its people and the evil of what is in it."
+        }
+      ]
+    },
+    {
+      "id": 100,
+      "title": "Dua when entering the market",
+      "items": [
+        {
+          "arabic": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، يُحْيِي وَيُمِيتُ، وَهُوَ حَيٌّ لَا يَمُوتُ، بِيَدِهِ الْخَيْرُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.",
+          "transliteration": "Lā ilāha illallāhu wahdahu lā sharika lah, lahulmulku wa lahulhamdu yuhyi wa yumit wa huwa hayyun lā yamut, biyadihil khayru wa huwa ʿalā kulli shayin qadir.",
+          "translation": "There is no god [worthy of worship] but Allah alone, without partner. His is the dominion and His is the praise. He gives life and causes death, and He is the Ever-Living who does not die. In His hand is all good, and He has power over all things."
+        }
+      ]
+    },
+    {
+      "id": 101,
+      "title": "Dua when one's mount stumbles",
+      "items": [
+        {
+          "arabic": "بِسْمِ اللَّهِ",
+          "transliteration": "Bismillāhi",
+          "translation": "In the name of Allah."
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "title": "The traveller's dua for those staying behind",
+      "items": [
+        {
+          "arabic": "أَسْتَوْدِعُكُمُ اللَّهَ الَّذِي لَا تَضِيعُ وَدَائِعُهُ",
+          "transliteration": "Astawdiʿukumullāhal-lazi lā taziʿu wadāiʿuhu.",
+          "translation": "I entrust you to Allah, with whom nothing entrusted is ever lost."
+        }
+      ]
+    },
+    {
+      "id": 103,
+      "title": "The resident's dua for the traveller",
+      "items": [
+        {
+          "arabic": "أَسْتَوْدِعُ اللهَ دِينَكَ، وأَمَانَتَكَ، وخَواتِيمَ عَمَلِكَ",
+          "transliteration": "Astawdiʿullāha dinaka wa amānataka wa khawātima ʿamalika.",
+          "translation": "I entrust to Allah your religion, your trust and the outcome of your deeds."
+        },
+        {
+          "arabic": "زَوَّدَكَ اللَّهُ التَّقْوَى وَغَفَرَ ذَنْبَكَ ، وَيَسَّرَ لَكَ الْخَيْرَ حَيْثُ مَا كُنْتَ",
+          "transliteration": "Zawwadakallāhut-taqwā wa ghafara zanbaka wa yassara laka khayra haysu mā kunta.",
+          "translation": "May Allah provide you with piety, forgive your sins and make good easy for you wherever you are."
+        }
+      ]
+    },
+    {
+      "id": 104,
+      "title": "Takbir and tasbih while travelling",
+      "items": [
+        {
+          "arabic": "",
+          "translation": "Jabir (may Allah be pleased with him) said: “When going up [a height] we would say the takbir, ٱللّٰهُ أَكْبَرُ (Allahu akbar), and when going down we would say the tasbih, سُبْحَانَ اللَّهِ (Subhan Allah).”"
+        }
+      ]
+    },
+    {
+      "id": 105,
+      "title": "The traveller's dua on the journey",
+      "items": [
+        {
+          "arabic": "سَمَّعَ سَامِعٌ بِحَمْدِ اللهِ وَحُسْنِ بَلَائِهِ عَلَيْنَا، رَبَّنَا صَاحِبْنَا، وَأَفْضِلْ عَلَيْنَا، عَائِذًا بِاللهِ مِنَ النَّارِ",
+          "transliteration": "Samaʿa sāmiʿun bihamdillāhi wa husni balāihi ʿalaynā. Rabbanā sāhibnā wa afzil ʿalaynā ʿāyizan billāhi minan nāri.",
+          "translation": "Let a witness bear witness to our praise of Allah for His excellent favours upon us. Our Lord, be with us and bestow Your favour upon us (I say this) seeking refuge in Allah from the Fire."
+        }
+      ]
+    },
+    {
+      "id": 106,
+      "title": "Remembrance when stopping at a place on a journey",
+      "items": [
+        {
+          "arabic": "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+          "transliteration": "Aʿuzu bikalimātillāhit-tāmmāti min sharri mā khalaq.",
+          "translation": "I seek refuge in the perfect words of Allah from the evil of what He has created."
+        }
+      ]
+    },
+    {
+      "id": 107,
+      "title": "Remembrance when returning from a journey",
+      "items": [
+        {
+          "arabic": "يُكَبِّرُ عَلَى كُلِّ شَرَفٍ ثَلَاثَ تَكْبِيرَاتٍ، ثُمَّ يَقُولُ: لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، آيِبُونَ، تَائِبُونَ، عَابِدُونَ، لِرَبِّنَا حَامِدُونَ، صَدَقَ اللَّهُ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ.",
+          "transliteration": "Ba har balandī baʿdi se bār takbir bigūyad:\nLā ilāha illallāhu wahdahu lā sharika lah, lahulmulku wa lahulhamdu wa huwa ʿalā kulli shayin qadir, āyibuna, tāibuna, ʿābiduna lirabbinā hāmidun. Sadaqallāhu waʿdahu wanasara ʿabdahu wa hazamal ahzāba wahdah.",
+          "translation": "On every height, after saying the takbir three times, let him say:\nThere is no god [worthy of worship] but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things. We return, repentant, worshipping and praising our Lord. Allah has fulfilled His promise, helped His servant and Himself defeated the confederates."
+        }
+      ]
+    },
+    {
+      "id": 108,
+      "title": "What to say when something pleasing or displeasing happens",
+      "items": [
+        {
+          "arabic": "كان النَّبيُّ صلى الله عليه وسلم إذا أتاهُ الأمرُ يَسرُّهُ قالَ: (الْحَمْدُ لِلَّهِ الَّذِي بِنِعْمَتِهِ تَتِمُّ الصَّالِحَاتُ) وإذا أتاهُ الأمرُ يَكْرَهُهُ قالَ: (الْحَمْدُ لِلَّهِ عَلَى كُلِّ حَالٍ).",
+          "transliteration": "Payombari Khudā ﷺ wakte ki chize khushāyand ba way merasid, meguft:\n\nAlhamdu lillāhil-lazi biniʿmatihi tatimmus-sālihāt\n\nWa hangāme, ki chizi nāpisande merasid, mefarmud: \n\nAlhamdu lillāhi ʿalākulli hāl.",
+          "translation": "When something pleasing came to the Prophet ﷺ, he would say:\n\nAll praise is for Allah, by whose grace good things are completed.\n\nAnd when something displeasing came to him, he would say:\n\nAll praise is for Allah in every circumstance."
+        }
+      ]
+    },
+    {
+      "id": 109,
+      "title": "The virtue of sending blessings upon the Prophet ﷺ",
+      "items": [
+        {
+          "arabic": "",
+          "translation": "The Prophet ﷺ said: “Whoever sends one blessing upon me, Allah sends ten blessings upon him.”"
+        },
+        {
+          "arabic": "",
+          "translation": "The Prophet ﷺ said: “Do not make my grave a place of festivity, and send blessings upon me, for your blessings and greetings reach me wherever you are.”"
+        },
+        {
+          "arabic": "",
+          "translation": "And he said: “The miser is the one in whose presence I am mentioned and who does not send blessings upon me.”"
+        },
+        {
+          "arabic": "",
+          "translation": "He ﷺ also said: “Allah has angels who roam the earth and convey to me the greetings of my Ummah.”"
+        },
+        {
+          "arabic": "",
+          "translation": "And he said: “Whenever anyone greets me, Allah returns my soul to me so that I may return his greeting.”"
+        }
+      ]
+    },
+    {
+      "id": 110,
+      "title": "Spreading the greeting of salam",
+      "items": [
+        {
+          "arabic": "",
+          "translation": "The Prophet ﷺ said:\n\n“You will not enter Paradise until you believe, and you will not [truly] believe until you love one another. Shall I not point you to something which, if you do it, you will love one another? Spread the greeting of peace among yourselves (let greeting become common among Muslims, with everyone greeting one another).”"
+        },
+        {
+          "arabic": "",
+          "translation": "He ﷺ also said:\n\n“Whoever combines three qualities has completed his faith: fairness towards oneself, greeting all people with peace, and spending [on those in need] even when in hardship.”"
+        },
+        {
+          "arabic": "",
+          "translation": "‘Abdullah ibn ‘Amr (may Allah be pleased with him) narrated that a man asked the Prophet ﷺ:\n\n“Which [deed] in Islam is best?” He ﷺ said: “To feed [people] and to greet with peace those you know and those you do not know.”"
+        }
+      ]
+    },
+    {
+      "id": 111,
+      "title": "How to reply when a non-Muslim greets you",
+      "items": [
+        {
+          "arabic": "",
+          "translation": "When the People of the Book (Jews and Christians) greet you, say: “Wa ‘alaykum” (and upon you)."
+        }
+      ]
+    },
+    {
+      "id": 112,
+      "title": "Dua upon hearing a rooster crow or a donkey bray",
+      "items": [
+        {
+          "arabic": "",
+          "translation": "The Prophet ﷺ said:\n\n“When you hear the crowing of a rooster, ask Allah for His bounty, for it has seen an angel. And when you hear the braying of a donkey, seek refuge in Allah from Satan, for it has seen a devil.”"
+        }
+      ]
+    },
+    {
+      "id": 113,
+      "title": "Dua upon hearing dogs bark at night",
+      "items": [
+        {
+          "arabic": "",
+          "translation": "He ﷺ also said:\n\n“When you hear dogs barking or donkeys braying at night, seek refuge in Allah from them, for they see what you do not see.”"
+        }
+      ]
+    },
+    {
+      "id": 114,
+      "title": "Dua for one you have insulted",
+      "items": [
+        {
+          "arabic": "قالَ النبيُّ صلى الله عليه وسلم: (اللَّهُمَّ فَأَيُّمَا مُؤْمِنٍ سَبَبْتُهُ، فَاجْعَلْ ذَلِكَ لَهُ قُرْبَةً إِلَيْكَ يَوْمَ الْقِيَامَةِ).",
+          "transliteration": "Rasuli Khudā ﷺ mefarmāyand:\n\nAllāhumma faayyumā muʿminin sababtuhu fajʿal zālika lahu qurbatan ilayka yawmal qiyomati.",
+          "translation": "The Messenger of Allah ﷺ said:\n\n“O Allah, any believer whom I have reviled, make that a means of nearness to You for him on the Day of Resurrection.”"
+        }
+      ]
+    },
+    {
+      "id": 115,
+      "title": "What a Muslim says when praising another Muslim",
+      "items": [
+        {
+          "arabic": "قالَ النبيُّ صلى الله عليه وسلم: (إِذَا كَانَ أَحَدُكُمْ مَادِحًا صَاحِبَهُ لَا مَحَالَةَ فَلْيَقُلْ: أَحْسِبُ فُلَانًا وَاللَّهُ حَسِيبُهُ، وَلَا أُزَكِّي عَلَى اللَّهِ أَحَدًا، أَحْسِبُهُ – إِنْ كَانَ يَعْلَمُ ذَاكَ – كَذَا وَكَذَا).",
+          "transliteration": "Payombar ﷺ mefarmāyand: \n\nHar gāh lāzim bāshad, ki yake az shumā rafiqashrā taʿrif namāyad, dar surate, ki az ū ittilāʿ dāshta bigūyad: \n\nAhsibu fulānan wallāhu hasibihu wa lā uzakki ʿalallāhi ahadan ahsibuhu in kāna yaʿlamu zāka-kazā wa kazā.",
+          "translation": "The Prophet ﷺ said:\n\n“If one of you must praise his companion, then, if he knows [good of] him, let him say:\n\n‘I consider so-and-so to be such-and-such, and Allah is his Reckoner, and I do not vouch for anyone before Allah’ (that is, I do not know his end or what is within him).”"
+        }
+      ]
+    },
+    {
+      "id": 116,
+      "title": "What a Muslim says when he is praised",
+      "items": [
+        {
+          "arabic": "اللَّهُمَّ لَا تُؤَاخِذْنِي بِمَا يَقُولُونَ ۞ وَاغْفِرْ لِي مَا لَا يَعْلَمُونَ ۞ [وَاجْعَلْنِي خَيْرًا مِّمَّا يَظُنُّونَ]",
+          "transliteration": "Allāhumma lā tuākhzini bimā yaquluna waghfir li mā lā yaʿlamun wajʿalni khayran mimmā yazunnun.",
+          "translation": "O Allah, do not take me to account for what they say, forgive me for what they do not know, and make me better than they think of me."
+        }
+      ]
+    },
+    {
+      "id": 117,
+      "title": "How the pilgrim in ihram says the talbiya in Hajj or Umrah",
+      "items": [
+        {
+          "arabic": "لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ ۞ لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ ۞ إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ ۞ لَا شَرِيكَ لَكَ",
+          "transliteration": "Labbaykallāhumma labbayk, labbayka la sharika laka labbayk, innalhamda wanniʿmata laka walmulk lā sharika lak.",
+          "translation": "Here I am, O Allah, here I am! Here I am; You have no partner; here I am! Indeed, all praise, blessing and dominion belong to You; You have no partner."
+        }
+      ]
+    },
+    {
+      "id": 118,
+      "title": "Takbir upon reaching the Black Stone",
+      "items": [
+        {
+          "arabic": "",
+          "translation": "The Prophet ﷺ performed tawaf around the Ka‘bah riding a camel. Each time he came to the corner of the Black Stone, he pointed to it with his staff or his hand and said the takbir (Allahu akbar)."
+        }
+      ]
+    },
+    {
+      "id": 119,
+      "title": "Dua between the Yemeni Corner and the Black Stone",
+      "items": [
+        {
+          "arabic": "﴿رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ﴾",
+          "transliteration": "Rabbanā ātinā fiddunyo hasanatan wa filākhirati hasanatan wa qinā azābannār.",
+          "translation": "Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire."
+        }
+      ]
+    },
+    {
+      "id": 120,
+      "title": "Dua when standing on Safa and Marwa",
+      "items": [
+        {
+          "arabic": "",
+          "translation": "When the Prophet ﷺ drew near to Safa, he recited the verse:\n\nإِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللَّهِ\n\nInnas-Safa wal-Marwata min sha‘a’irillah,\n\nthat is, “Indeed, Safa and Marwah are among the symbols of Allah.”\n\nAbda’u bima bada’allahu bihi,\n\nthat is, “I begin with what Allah began with.”\n\nThen he began with Safa and climbed it until he could see the Ka‘bah. Facing the qiblah, he declared the oneness and greatness of Allah and said:\n\nلَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ أَنْجَزَ وَعْدَهُ وَنَصَرَ عَبْدَهُ وَهَزَمَ الْأَحْزَابَ وَحْدَهُ\n\nLa ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa ‘ala kulli shay’in qadir. La ilaha illallahu wahdah, anjaza wa‘dah, wa nasara ‘abdah, wa hazamal-ahzaba wahdah,\n\nthat is, “There is no god [worthy of worship] but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things. There is no god but Allah alone. He fulfilled His promise, helped His servant and Himself defeated the confederates.”\n\nThe Prophet ﷺ said this three times, supplicating in between, and he did the same on Marwah."
+        }
+      ]
+    },
+    {
+      "id": 121,
+      "title": "Dua on the Day of Arafah",
+      "items": [
+        {
+          "arabic": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+          "transliteration": "Payombar ﷺ mefarmāyand:\nBehtarin duā rūzi arafa ast wa behtarini ān chi, ki man wa payombarāni qabl az man guftaem: \n\nLā Ilāha illallāhu wahdahu lā sharika lah, lahulmulku wa lahulhamdu wa huwa ʿalā kulli shayin qadir.",
+          "translation": "The Prophet ﷺ said:\n“The best supplication is the supplication on the Day of ‘Arafah, and the best of what I and the prophets before me have said is:\n\nThere is no god [worthy of worship] but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things.”"
+        }
+      ]
+    },
+    {
+      "id": 122,
+      "title": "Remembrance at al-Mashʿar al-Haram",
+      "items": [
+        {
+          "arabic": "",
+          "translation": "The Messenger of Allah ﷺ rode al-Qaswa’ (his she-camel) until he reached al-Mash‘ar al-Haram. There he faced the qiblah, supplicated, said the takbir (Allahu akbar) and declared the oneness of Allah (“La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd…”), and he remained standing until it was fully light. Then he set off [towards Mina] before sunrise."
+        }
+      ]
+    },
+    {
+      "id": 123,
+      "title": "Takbir with each pebble at the stoning of the Jamarat",
+      "items": [
+        {
+          "arabic": "",
+          "translation": "The Prophet ﷺ [did as follows]:\n\nWhen stoning the jamarat, he said the takbir (Allahu akbar) with each pebble he threw. After stoning the first (small) and second (middle) jamrah, he would move forward a little, stand facing the qiblah, raise both hands and supplicate at length. But after stoning the third (large) jamrah, also saying the takbir with each pebble, he would leave without stopping [to supplicate]."
+        }
+      ]
+    },
+    {
+      "id": 124,
+      "title": "Dua when amazed or when something delightful happens",
+      "items": [
+        {
+          "arabic": "سُبْحَانَ اللَّهِ!",
+          "transliteration": "Subhānallāh!",
+          "translation": "Glory be to Allah."
+        },
+        {
+          "arabic": "ٱللّٰهُ أَكْبَرُ!",
+          "transliteration": "Allāhu akbar",
+          "translation": "Allah is the Greatest!"
+        }
+      ]
+    },
+    {
+      "id": 125,
+      "title": "What to do upon receiving good news",
+      "items": [
+        {
+          "arabic": "",
+          "translation": "Whenever something came to the Prophet ﷺ that delighted him, or he was given good news, he would fall into prostration in gratitude to Allah the Exalted."
+        }
+      ]
+    },
+    {
+      "id": 126,
+      "title": "What to say when feeling pain in the body",
+      "items": [
+        {
+          "arabic": "",
+          "transliteration": "Dasti khudrā dar nuqtae az jismat, ki dard az ān jā ekhsās meshawad bigzār wa se bār bigū:\n\n بِسْمِ اللَّهِ \n\n Bismillāh.\n\nSipas haft bār bigū:\n\n أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ \n\nAʿuzu billāhi wa qudratihi min sharri mā ajidu wa uhāziru.",
+          "translation": "Place your hand on the part of your body where you feel pain and say three times:\n\nبِسْمِ اللَّهِ, “In the name of Allah.”\n\nThen say seven times:\n\nأَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ\n\nthat is, “I seek refuge in Allah and His power from the evil of what I feel and what I fear.”",
+          "repeat": 3
+        }
+      ]
+    },
+    {
+      "id": 127,
+      "title": "Dua for one who fears harming something with the evil eye",
+      "items": [
+        {
+          "arabic": "",
+          "translation": "The Prophet ﷺ said: “If one of you sees something in his brother, in himself or in his wealth that he admires, let him ask for blessing upon it (say: ‘Barakallahu fihi’), for the evil eye is real.”"
+        }
+      ]
+    },
+    {
+      "id": 128,
+      "title": "What to say when afraid",
+      "items": [
+        {
+          "arabic": "لَا إِلٰهَ إِلَّا ٱللّٰهُ!",
+          "transliteration": "Lā ilāha illallāh.",
+          "translation": "There is no god [worthy of worship] but Allah."
+        }
+      ]
+    },
+    {
+      "id": 129,
+      "title": "What to say when slaughtering (dhabh) or sacrificing (nahr)",
+      "items": [
+        {
+          "arabic": "بِسْمِ اللَّهِ وَاللَّهُ أَكْبَرُ [اللَّهُمَّ مِنْكَ وَلَكَ] اللَّهُمَّ تَقَبَّلْ مِنِّي",
+          "transliteration": "Bismillāhi wallāhu akbar. Allāhumma minka wa laka, Allāhumma taqabbal mini.",
+          "translation": "In the name of Allah, and Allah is the Greatest. O Allah, [this is] from You and for You. O Allah, accept it from me."
+        }
+      ]
+    },
+    {
+      "id": 130,
+      "title": "What to recite to repel the plots of rebellious devils",
+      "items": [
+        {
+          "arabic": "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ التِّي لَا يُجَاوِزُهُنَّ بَرٌّ وَلَا فَاجِرٌ مِنْ شَرِّ مَا خَلَقَ وَبَرَأ وَذَرَأ ۞ وَمِنْ شَرِّ مَا يَنْزِلُ مِنَ السَّمَاءِ ۞ وَمِنْ شَرِّ مَا يَعْرُجُ فِيهَا ۞ وَمِنْ شَرِّ مَا ذَرَأ فِي الْأَرْضِ ۞ وَمِنْ شَرِّ مَا يَخْرُجُ مِنْهَا ۞ وَمِنْ شَرِّ فِتَنِ اللَّيْلِ وَالنَّهَارِ ۞ وَمِنْ شَرِّ كُلِّ طَارِقٍ إِلَّا طَارِقًا يَطْرُقُ بِخَيْرٍ يَا رَحْمَٰنُ",
+          "transliteration": "Aʿuzu bikalimātillāhit-tāmmātil-lati lā yujāwizuhunna barrun wa lā fājirun min sharri mā khalaqa wa baraʿa wa zaraʿa wa min sharri mā yanzilu minas-samāi wa min sharri mā yaʿruju fihā wa min sharri mā zaraʿa filarzi wa min sharri mā yakhruju minhā wa min sharri fitanil-layli wan-nahāri wa min sharri kulli tāriqan illā tāriqan yatruqu bikhayrin yo rahmānu.",
+          "translation": "I seek refuge in the perfect words of Allah, which neither the righteous nor the wicked can exceed, from the evil of what He has created, brought into being and made; from the evil of what descends from the sky and the evil of what ascends to it; from the evil of what He has spread on the earth and the evil of what comes out of it; from the evil of the trials of night and day; and from the evil of every visitor by night, except one who comes with good, O Most Merciful."
+        }
+      ]
+    },
+    {
+      "id": 131,
+      "title": "Repentance and seeking forgiveness",
+      "items": [
+        {
+          "arabic": "",
+          "translation": "The Messenger of Allah ﷺ said:\n\n“By Allah, I seek Allah’s forgiveness and repent to Him more than seventy times a day.”"
+        },
+        {
+          "arabic": "",
+          "translation": "He also said:\n\n“O people, repent to Allah, for I repent to Him one hundred times a day.”"
+        },
+        {
+          "arabic": "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ غَفَرَ اللَّهُ لَهُ وَإِنْ كَانَ فَرَّ مِنَ الزَّحْفِ",
+          "transliteration": "Wa inchinun farmudand:\n\nAstaghfirullāhalʿazimal-lazi lā ilāha illā huwalhayyul qayyumu wa atubu ilayhi",
+          "translation": "He also said:\n\n“Whoever says: ‘I seek the forgiveness of Allah the Almighty, besides whom there is no god, the Ever-Living, the Sustainer of all, and I repent to Him,’ Allah will forgive him, even if he fled from the battlefield.”"
+        },
+        {
+          "arabic": "",
+          "translation": "He ﷺ also said: “The Lord is nearest to the servant in the last part of the night. If you are able to be among those who remember Allah at that time, then be so.”"
+        },
+        {
+          "arabic": "",
+          "translation": "He also said: “The servant is nearest to his Lord when he is in prostration, so supplicate much in it.”"
+        },
+        {
+          "arabic": "",
+          "translation": "He also said:\n\n“A veil sometimes comes over my heart, and I seek Allah’s forgiveness one hundred times a day.”"
+        }
+      ]
+    },
+    {
+      "id": 132,
+      "title": "The virtue of saying SubhanAllah, Alhamdulillah and Allahu Akbar",
+      "items": [
+        {
+          "arabic": "",
+          "translation": "The Messenger of Allah ﷺ said: “Whoever says in a day [one hundred times]:\n\nسُبْحَانَ اللَّهِ وَبِحَمْدِهِ\n\nSubhanallahi wa bihamdihi,\n\nhis sins will be forgiven, even if they are like the foam of the sea.”",
+          "repeat": 100
+        },
+        {
+          "arabic": "",
+          "translation": "He also said: “Whoever says ten times:\n\nلَا إِلٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ ۞ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ ۞ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ\n\nLa ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa ‘ala kulli shay’in qadir,\n\nis like one who has freed four [slaves] from the descendants of Isma‘il.”",
+          "repeat": 10
+        },
+        {
+          "arabic": "",
+          "translation": "He also said: “Two phrases are light on the tongue, heavy on the Scale [of good deeds] and beloved to the Most Merciful:\n\nسُبْحَانَ اللَّهِ وَبِحَمْدِهِ سُبْحَانَ اللَّهِ الْعَظِيمِ\n\nSubhanallahi wa bihamdihi, subhanallahil-‘azim.\n\nGlory be to Allah and praise be to Him; glory be to Allah, the Almighty.”"
+        },
+        {
+          "arabic": "",
+          "translation": "He ﷺ also said: “To say:\n\nسُبْحَانَ اللَّهِ ۞ وَالْحَمْدُ لِلَّهِ ۞ وَلَا إِلَهَ إِلَّا اللَّهُ ۞ وَاللَّهُ أَكْبَرُ\n\nSubhanallahi wal-hamdu lillahi wa la ilaha illallahu wallahu akbar.\n\nGlory be to Allah, all praise is for Allah, there is no god but Allah, and Allah is the Greatest,\n\nis dearer to me than everything the sun rises upon.”"
+        },
+        {
+          "arabic": "",
+          "translation": "The Messenger of Allah ﷺ said:\n\n“Is any of you unable to earn a thousand good deeds every day?” One of those sitting with him asked: “How can one of us earn a thousand good deeds?” He ﷺ said: “Let him say ‘Subhan Allah’ one hundred times, and a thousand good deeds will be written for him, or a thousand sins will be wiped away from him.”",
+          "repeat": 100
+        },
+        {
+          "arabic": "",
+          "translation": "“Whoever says:\n\nسُبْحَانَ ٱللّٰهِ ٱلْعَظِيمِ وَبِحَمْدِهِ\n\nSubhanallahil-‘azimi wa bihamdihi,\n\na date palm is planted for him in Paradise.”"
+        },
+        {
+          "arabic": "",
+          "translation": "The Messenger of Allah ﷺ said:\n\n“O ‘Abdullah ibn Qays, shall I not show you one of the treasures of Paradise?” I said: “Yes, O Messenger of Allah.” He ﷺ said: “Say:\n\nلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ\n\nLa hawla wa la quwwata illa billah.\n\nThere is no might and no power except by Allah.”"
+        },
+        {
+          "arabic": "",
+          "translation": "He also said: “Four phrases are the most beloved to Allah:\n\nسُبْحَانَ اللَّهِ ۞ وَالْحَمْدُ لِلَّهِ ۞ وَلَا إِلَهَ إِلَّا اللَّهُ ۞ وَاللَّهُ أَكْبَرُ\n\nSubhanallahi wal-hamdu lillahi wa la ilaha illallahu wallahu akbar.\n\nIt does not matter which of them you begin with.”"
+        },
+        {
+          "arabic": "",
+          "translation": "A Bedouin came to the Prophet ﷺ and said: “Teach me words that I may say.” He ﷺ said: “Say:\n\nلَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ ۞ اللَّهُ أَكْبَرُ كَبِيرًا ۞ وَالْحَمْدُ لِلَّهِ كَثِيرًا ۞ سُبْحَانَ اللَّهِ رَبِّ الْعَالَمِينَ ۞ لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَزِيزِ الْحَكِيمِ\n\nLa ilaha illallahu wahdahu la sharika lah, Allahu akbaru kabira, wal-hamdu lillahi kathira, subhanallahi rabbil-‘alamin, la hawla wa la quwwata illa billahil-‘Azizil-Hakim.\n\nThere is no god [worthy of worship] but Allah alone, without partner. Allah is the Greatest, most great; abundant praise is for Allah; glory be to Allah, Lord of the worlds. There is no might [to avoid sin] and no power [to stay obedient] except by Allah, the Almighty, the All-Wise.”\n\nThe Bedouin said: “These are for my Lord; what is there for me?” He ﷺ said: “Say:\n\nاللَّهُمَّ اغْفِرْ لِي ۞ وَارْحَمْنِي ۞ وَاهْدِنِي ۞ وَارْزُقْنِي\n\nAllahummaghfir li, warhamni, wahdini, warzuqni,\n\nthat is, ‘O Allah, forgive me, have mercy on me, guide me and provide for me.’”"
+        },
+        {
+          "arabic": "",
+          "translation": "When a man embraced Islam, the Messenger of Allah ﷺ would teach him the prayer and then instruct him to supplicate with these words:\n\nاللَّهُمَّ اغْفِرْ لِي ۞ وَارْحَمْنِي ۞ وَاهْدِنِي ۞ وَعَافِنِي ۞ وَارْزُقْنِي\n\nAllahummaghfir li, warhamni, wahdini, wa ‘afini, warzuqni,\n\nthat is, “O Allah, forgive me, have mercy on me, guide me, grant me well-being (health) and provide for me.”"
+        },
+        {
+          "arabic": "",
+          "translation": "Indeed, the best supplication is\n\nٱلْـحَمْدُ لِلّٰهِ\n\n“Al-hamdu lillah,” and the best remembrance is\n\nلَا إِلٰهَ إِلَّا ٱللّٰهُ\n\n“La ilaha illallah.”"
+        },
+        {
+          "arabic": "",
+          "translation": "The enduring good deeds (the reward for these words is lasting and beautiful):\n\nسُبْحَانَ اللَّهِ ۞ وَالْحَمْدُ لِلَّهِ ۞ وَلَا إِلَهَ إِلَّا اللَّهُ ۞ وَاللَّهُ أَكْبَرُ ۞ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ\n\nSubhanallahi wal-hamdu lillahi wa la ilaha illallahu wallahu akbar, wa la hawla wa la quwwata illa billah.\n\nGlory be to Allah, all praise is for Allah, there is no god but Allah, Allah is the Greatest, and there is no might and no power except by Allah."
+        }
+      ]
+    },
+    {
+      "id": 133,
+      "title": "How did the Prophet ﷺ glorify Allah?",
+      "items": [
+        {
+          "arabic": "",
+          "translation": "‘Abdullah ibn ‘Amr (may Allah be pleased with him) said: “I saw the Prophet ﷺ counting the tasbih on [the fingers of] his right hand.”"
+        }
+      ]
+    },
+    {
+      "id": 134,
+      "title": "A collection of good manners and kinds of goodness",
+      "items": [
+        {
+          "arabic": "",
+          "translation": "The Messenger of Allah ﷺ said:\n\n“When the darkness of night falls, or evening comes, keep your children [indoors], for the devils spread out at that time. When part of the night has passed, let them go. Lock your doors and mention the name of Allah, for Satan does not open a locked door. Tie up your waterskins and mention the name of Allah, cover your vessels and mention the name of Allah, even if only by laying something across them, and put out your lamps.”\n\nMay the peace and blessings of Allah be upon our Prophet Muhammad ﷺ, his family and his companions!"
+        }
+      ]
+    }
+  ]
+}
