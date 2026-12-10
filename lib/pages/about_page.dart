@@ -99,38 +99,6 @@ class AboutPage extends StatelessWidget {
               label: 'mp3quran.net/privacy',
               url: kMp3QuranTermsUrl,
             ),
-            const SizedBox(height: TarteelTokens.spaceLg),
-            Text(
-              l10n.aboutLicenseTitle,
-              style: TextStyle(
-                fontFamily: TarteelTokens.headingFontFamily,
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: colorScheme.onSurface,
-              ),
-            ),
-            const SizedBox(height: TarteelTokens.spaceSm),
-            Container(
-              padding: const EdgeInsets.all(TarteelTokens.spaceMd),
-              decoration: BoxDecoration(
-                color: colorScheme.secondary,
-                borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
-              ),
-              // نص الرخصة إنجليزي: يُعرض باتجاه LTR داخل صفحة RTL
-              child: Directionality(
-                textDirection: TextDirection.ltr,
-                child: Text(
-                  l10n.aboutLicenseBody,
-                  textAlign: TextAlign.left,
-                  style: TextStyle(
-                    fontFamily: TarteelTokens.bodyFontFamily,
-                    fontSize: 13,
-                    height: 1.6,
-                    color: colorScheme.inversePrimary,
-                  ),
-                ),
-              ),
-            ),
             if (kQuranTextFromTanzil) ...[
               const SizedBox(height: TarteelTokens.spaceLg),
               Text(
@@ -196,12 +164,19 @@ class AboutPage extends StatelessWidget {
             _AboutLinkTile(
               label: l10n.aboutSupportDev,
               url: kSupportDevUrl,
-              icon: Icons.alternate_email,
+              icon: Icons.camera_alt_outlined,
             ),
             _AboutLinkTile(
               label: l10n.aboutSupportPersonal,
               url: kSupportPersonalUrl,
-              icon: Icons.alternate_email,
+              icon: Icons.camera_alt_outlined,
+            ),
+            const SizedBox(height: TarteelTokens.spaceLg),
+            // نص رخصة MIT طويل وإنجليزي: بلوك مطوي مقفول افتراضيًا عشان
+            // مصدر النص يبقى فوق وما ياخدش نص الشاشة.
+            _LicenseBlock(
+              title: l10n.aboutLicenseTitle,
+              body: l10n.aboutLicenseBody,
             ),
             const SizedBox(height: TarteelTokens.spaceLg),
             Align(
@@ -274,6 +249,89 @@ class _AboutLinkTile extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// بلوك مطوي: العنوان ظاهر والنص الإنجليزي الطويل (رخصة MIT) مخفي لحد ما
+/// المستخدم يفتحه، عشان ما ياخدش مساحة الشاشة من محتوى التطبيق.
+class _LicenseBlock extends StatefulWidget {
+  const _LicenseBlock({required this.title, required this.body});
+
+  final String title;
+  final String body;
+
+  @override
+  State<_LicenseBlock> createState() => _LicenseBlockState();
+}
+
+class _LicenseBlockState extends State<_LicenseBlock> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Container(
+      decoration: BoxDecoration(
+        color: colorScheme.secondary,
+        borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            onTap: () => setState(() => _open = !_open),
+            child: Padding(
+              padding: const EdgeInsets.all(TarteelTokens.spaceMd),
+              child: Row(
+                children: [
+                  Icon(
+                    _open ? Icons.expand_less : Icons.expand_more,
+                    size: 20,
+                    color: colorScheme.inversePrimary,
+                  ),
+                  const SizedBox(width: TarteelTokens.spaceSm),
+                  Expanded(
+                    child: Text(
+                      widget.title,
+                      style: TextStyle(
+                        fontFamily: TarteelTokens.headingFontFamily,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.inversePrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (_open)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                TarteelTokens.spaceMd,
+                0,
+                TarteelTokens.spaceMd,
+                TarteelTokens.spaceMd,
+              ),
+              // نص الرخصة إنجليزي: يُعرض باتجاه LTR داخل صفحة RTL
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text(
+                  widget.body,
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.bodyFontFamily,
+                    fontSize: 13,
+                    height: 1.6,
+                    color: colorScheme.inversePrimary,
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

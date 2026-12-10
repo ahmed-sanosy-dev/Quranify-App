@@ -82,7 +82,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'ترتيل تطبيق استماع للقرآن الكريم، مبني على مشروع Quranify مفتوح المصدر.';
 
   @override
-  String get aboutLicenseTitle => 'إشعار رخصة MIT';
+  String get aboutLicenseTitle => 'رخصة MIT';
 
   @override
   String get aboutLicenseBody =>
@@ -117,10 +117,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aboutSupportTitle => 'تواصل ودعم';
 
   @override
-  String get aboutSupportDev => 'ADSY DEV على إنستجرام';
+  String get aboutSupportDev => 'إنستجرام: ADSY DEV';
 
   @override
-  String get aboutSupportPersonal => 'Ahmed_AL_Sanosy على إنستجرام';
+  String get aboutSupportPersonal => 'إنستجرام: Ahmed_AL_Sanosy';
 
   @override
   String get aboutLinkFailed => 'تعذّر فتح الرابط.';

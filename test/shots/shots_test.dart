@@ -49,6 +49,7 @@ Widget host(Widget child) => MaterialApp(
 const String kIconsPath =
     '/downloads/sdk/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf';
 
+
 /// أداة الصور تحتاج خط أيقونات محليًا؛ على CI (حيث لا يوجد هذا المسار) تُتخطى
 /// بدل ما تفشل المجموعة.
 final bool kShotsEnabled = File(kIconsPath).existsSync();
@@ -214,6 +215,21 @@ void main() {
     await settle(tester, frames: 4);
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('about-tanzil.png'));
+  });
+
+  // ترتيب «عن التطبيق»: مصدر النص فوق، ورخصة MIT بلوك مطوي مقفول.
+  testWidgets('about page support and collapsed licence', (tester) async {
+    size(tester);
+    await tester.pumpWidget(host(const AboutPage()));
+    await tester.pump();
+    await settle(tester, frames: 4);
+    final target = find.text('رخصة MIT');
+    await tester.scrollUntilVisible(target, 160,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pump();
+    await settle(tester, frames: 4);
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('about-licence-collapsed.png'));
   });
 
   // عيب ١: قائمة الأصوات بقت ٨ أصوات (الأصلية + CC0).

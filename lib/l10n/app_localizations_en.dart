@@ -82,7 +82,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tarteel is a Quran listening app built on the open source Quranify project.';
 
   @override
-  String get aboutLicenseTitle => 'MIT License notice';
+  String get aboutLicenseTitle => 'MIT License';
 
   @override
   String get aboutLicenseBody =>
@@ -117,10 +117,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutSupportTitle => 'Support and contact';
 
   @override
-  String get aboutSupportDev => 'ADSY DEV on Instagram';
+  String get aboutSupportDev => 'Instagram: ADSY DEV';
 
   @override
-  String get aboutSupportPersonal => 'Ahmed_AL_Sanosy on Instagram';
+  String get aboutSupportPersonal => 'Instagram: Ahmed_AL_Sanosy';
 
   @override
   String get aboutLinkFailed => 'Couldn\'t open the link.';

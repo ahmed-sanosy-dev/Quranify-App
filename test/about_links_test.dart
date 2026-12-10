@@ -23,14 +23,16 @@ void main() {
     await tester.pumpWidget(wrap());
     await tester.pumpAndSettle();
 
-    expect(find.text('ADSY DEV على إنستجرام'), findsOneWidget);
-    expect(find.text('Ahmed_AL_Sanosy على إنستجرام'), findsOneWidget);
+    expect(find.text('إنستجرام: ADSY DEV'), findsOneWidget);
+    expect(find.text('إنستجرام: Ahmed_AL_Sanosy'), findsOneWidget);
+    // علامة @ كانت بتظهر في آخر السطر بسبب RTL، فاتشالت من الاسم خالص.
+    expect(find.textContaining('@'), findsNothing);
     // رابط خام لا يُعرض كنص.
     expect(find.text(kSupportDevUrl), findsNothing);
     expect(find.text(kSupportPersonalUrl), findsNothing);
     // كل صف رابط قابل للضغط.
     final tappable = find.ancestor(
-      of: find.text('ADSY DEV على إنستجرام'),
+      of: find.text('إنستجرام: ADSY DEV'),
       matching: find.byType(InkWell),
     );
     expect(tappable, findsOneWidget);
