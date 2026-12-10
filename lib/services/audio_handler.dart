@@ -5,8 +5,17 @@ import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:quran_fi/consts/sounds.dart';
 
-Future<AudioHandler> initAudioService() async {
-  return await AudioService.init(
+/// معالج خدمة الصوت الوحيد في التطبيق.
+///
+/// عيب ع٣ (أحمد، ١.٠.٣): «أزرار الإشعار مش بتشتغل». `AudioService.init`
+/// بيبني جلسة الوسائط في أندرويد ويربط أزرار الإشعار بالمعالج اللي بيرجّعه.
+/// نداءه أكتر من مرة (بعد مهلة تهيئة أو إعادة محاولة) بيعمل جلسة تانية،
+/// فأزرار الإشعار تفضل مربوطة بالمعالج القديم وهو ميت. هنا النداء مرة واحدة
+/// والنتيجة محفوظة.
+Future<AudioHandler>? _serviceHandler;
+
+Future<AudioHandler> initAudioService() {
+  return _serviceHandler ??= AudioService.init(
     builder: () => MyAudioHandler(),
     config: const AudioServiceConfig(
         androidNotificationChannelId: 'com.mycompany.myapp.audio',
@@ -16,6 +25,19 @@ Future<AudioHandler> initAudioService() async {
         androidNotificationIcon: "drawable/ic_launcher_monochrome"),
   );
 }
+
+/// أزرار الإشعار: سابق، تشغيل/إيقاف، تالي، وإغلاق.
+///
+/// `androidCompactActionIndices` لازم يشاور على ٣ أزرار موجودة فعلًا، وإلا
+/// أندرويد بيرمي استثناء عند تحديث الإشعار ويفضل الشكل القديم بلا أزرار شغالة.
+List<MediaControl> notificationControls(bool playing) => <MediaControl>[
+      MediaControl.skipToPrevious,
+      playing ? MediaControl.pause : MediaControl.play,
+      MediaControl.skipToNext,
+      MediaControl.stop,
+    ];
+
+const List<int> kCompactActionIndices = <int>[0, 1, 2];
 
 class MyAudioHandler extends BaseAudioHandler {
   final _player = AudioPlayer();
@@ -50,20 +72,16 @@ class MyAudioHandler extends BaseAudioHandler {
     _player.playbackEventStream.listen((PlaybackEvent event) {
       final playing = _player.playing;
       playbackState.add(playbackState.value.copyWith(
-        controls: [
-          MediaControl.skipToPrevious,
-          if (playing) MediaControl.pause else MediaControl.play,
-          //MediaControl.stop,
-          MediaControl.skipToNext,
-        ],
+        controls: notificationControls(playing),
         shuffleMode: (_player.shuffleModeEnabled)
             ? AudioServiceShuffleMode.all
             : AudioServiceShuffleMode.none,
         systemActions: const {
           MediaAction.seek,
         },
-        // ٣ أزرار فقط (سابق/تشغيل/تالي) — الفهرس ٣ كان خارج المدى وبيكسر تحديث الإشعار.
-        androidCompactActionIndices: const [0, 1, 2],
+        // ٣ أزرار مضغوطة (سابق/تشغيل/تالي) — الفهرس ٤ (إغلاق) بيظهر في
+        // القائمة الموسّعة بس، فما بيكسرش التحديث.
+        androidCompactActionIndices: kCompactActionIndices,
         processingState: const {
           ProcessingState.idle: AudioProcessingState.idle,
           ProcessingState.loading: AudioProcessingState.loading,
@@ -187,6 +205,21 @@ class MyAudioHandler extends BaseAudioHandler {
 
   @override
   Future<void> play() async {
+    // زر التشغيل في الإشعار بعد ما التطبيق يتقفل ويفتح: المشغّل ممكن يكون
+    // بلا مصدر (اتفضّى)، فالتشغيل ما بيعملش حاجة. نعيد تحميل القائمة من
+    // `queue` الأول (عيب ع٣).
+    if (_player.audioSource == null && queue.value.isNotEmpty) {
+      try {
+        await _player.setAudioSources(
+          queue.value.map(_createAudioSource).toList(),
+          initialIndex: 0,
+        );
+      } catch (e) {
+        if (kDebugMode) {
+          print('Error restoring queue: $e');
+        }
+      }
+    }
     _player.play();
     if (isSoundOn) {
       _soundPlayer.play();
@@ -207,6 +240,7 @@ class MyAudioHandler extends BaseAudioHandler {
 
   @override
   Future<void> stop() async {
+    await _player.pause();
     await _player.stop();
     return super.stop();
   }

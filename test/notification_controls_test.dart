@@ -1,0 +1,80 @@
+import 'package:audio_service/audio_service.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:quran_fi/services/audio_handler.dart';
+import 'package:quran_fi/services/deferred_audio_handler.dart';
+
+import 'helpers/fake_audio_handler.dart';
+
+/// عيب ع٣ (أحمد، ١.٠.٣): أزرار الإشعار مش بتشتغل.
+///
+/// سببين اتصلحوا: `AudioService.init` كان ممكن يتنادى أكتر من مرة فتربط
+/// أزرار الإشعار بمعالج ميت، وأزرار الإشعار نفسها ما كانش فيها إغلاق ولا
+/// ضمان إن مؤشرات الأزرار المضغوطة جوّه المدى.
+class _RecordingHandler extends FakeAudioHandler {
+  final List<String> calls = <String>[];
+
+  @override
+  Future<void> play() async => calls.add('play');
+
+  @override
+  Future<void> pause() async => calls.add('pause');
+
+  @override
+  Future<void> skipToNext() async => calls.add('next');
+
+  @override
+  Future<void> skipToPrevious() async => calls.add('previous');
+
+  @override
+  Future<void> seek(Duration position) async => calls.add('seek');
+}
+
+void main() {
+  group('أزرار الإشعار', () {
+    test('وهو شغال: سابق، إيقاف، تالي، إغلاق', () {
+      final controls = notificationControls(true);
+      expect(controls[0], MediaControl.skipToPrevious);
+      expect(controls[1], MediaControl.pause);
+      expect(controls[2], MediaControl.skipToNext);
+      expect(controls[3], MediaControl.stop);
+    });
+
+    test('وهو واقف: زر التشغيل بدل الإيقاف', () {
+      final controls = notificationControls(false);
+      expect(controls[1], MediaControl.play);
+      expect(controls.contains(MediaControl.pause), isFalse);
+    });
+
+    test('الأزرار المضغوطة جوّه المدى وما بتتكررش', () {
+      final controls = notificationControls(true);
+      for (final index in kCompactActionIndices) {
+        expect(index, lessThan(controls.length),
+            reason: 'فهرس مضغوط خارج قائمة الأزرار بيكسر تحديث الإشعار');
+      }
+      expect(kCompactActionIndices.toSet().length, kCompactActionIndices.length);
+    });
+  });
+
+  group('المعالج المؤجّل يوصّل أوامر الإشعار', () {
+    test('سابق/تالي/انتقال بيوصلوا للمعالج الحقيقي', () async {
+      final deferred = DeferredAudioHandler();
+      final real = _RecordingHandler();
+      deferred.attach(real);
+
+      await deferred.skipToNext();
+      await deferred.skipToPrevious();
+      await deferred.seek(const Duration(seconds: 30));
+
+      expect(real.calls, <String>['next', 'previous', 'seek']);
+    });
+  });
+
+  test('تهيئة خدمة الصوت بتتم مرة واحدة مهما اتندت', () async {
+    // النداء الأول بيروح للمنصة (مش موجودة في الاختبار) فيفشل، لكن المهم إن
+    // النداء التاني بيرجّع نفس المستقبل بدل ما يبني جلسة وسائط تانية.
+    final first = initAudioService();
+    final second = initAudioService();
+    expect(identical(first, second), isTrue);
+    await first.then((_) {}, onError: (_) {});
+  });
+}
