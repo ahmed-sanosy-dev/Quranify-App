@@ -36,6 +36,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resumeTitle => 'Continue where you stopped';
 
   @override
+  String get downloadsEmptyHint =>
+      'Open a surah and tap the download icon in the player; it will appear here and play offline.';
+
+  @override
+  String get downloadSurah => 'Download surah';
+
+  @override
+  String downloadStarted(String surah) => 'Downloading $surah';
+
+  @override
   String get noFavoritesYet => 'No favorites yet';
 
   @override

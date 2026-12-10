@@ -149,6 +149,16 @@ abstract class AppLocalizations {
   /// **'كمّل من حيث وقفت'**.
   String get resumeTitle;
 
+  /// No description provided for @downloadsEmptyHint.
+  String get downloadsEmptyHint;
+
+  /// No description provided for @downloadSurah.
+  String get downloadSurah;
+
+  /// No description provided for @downloadStarted.
+  String downloadStarted(String surah);
+
+
   /// No description provided for @noFavoritesYet.
   ///
   /// In ar, this message translates to:

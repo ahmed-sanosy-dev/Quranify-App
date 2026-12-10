@@ -36,6 +36,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get resumeTitle => 'كمّل من حيث وقفت';
 
   @override
+  String get downloadsEmptyHint =>
+      'افتح سورة من الرئيسية واضغط أيقونة التنزيل في المشغل، وهتلاقيها هنا تشتغل بلا إنترنت.';
+
+  @override
+  String get downloadSurah => 'تنزيل السورة';
+
+  @override
+  String downloadStarted(String surah) => 'بدأ تنزيل «$surah»';
+
+  @override
   String get noFavoritesYet => 'لا مفضلة بعد';
 
   @override

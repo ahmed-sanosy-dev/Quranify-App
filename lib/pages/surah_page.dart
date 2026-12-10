@@ -17,6 +17,8 @@ import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/notifiers/play_button_notifier.dart';
 import 'package:quran_fi/notifiers/repeat_mode_notifer.dart';
 import 'package:quran_fi/page_manager.dart';
+import 'package:quran_fi/pages/downloads_page.dart';
+import 'package:quran_fi/services/download_manager.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 import '../services/service_locator.dart';
@@ -123,6 +125,7 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
           bottomOpacity: 0,
           elevation: 0,
           actions: [
+            _DownloadAction(pageManager: pageManager),
             IconButton(
                 onPressed: (() => showPlaylist(context)),
                 icon: const Icon(Icons.queue_music)),
@@ -526,4 +529,75 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
     }
   }
 
+}
+
+/// زر تنزيل السورة اللي بتتسمع دلوقتي (ت٣).
+///
+/// قبل كده مفيش أي مكان في التطبيق بيطلب تنزيل، فشاشة التنزيلات كانت تفضل
+/// فاضية على طول. الزر ده بيوضّح الحالة: مش منزّلة، جاري التنزيل، أو منزّلة.
+class _DownloadAction extends StatelessWidget {
+  const _DownloadAction({required this.pageManager});
+
+  final PageManager pageManager;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!getIt.isRegistered<DownloadManager>()) return const SizedBox.shrink();
+    final manager = getIt<DownloadManager>();
+    final l10n = AppLocalizations.of(context);
+    return AnimatedBuilder(
+      animation: manager,
+      builder: (context, _) {
+        if (!manager.isSupported) return const SizedBox.shrink();
+        final surahId = pageManager.currentSurahId;
+        if (surahId == null) return const SizedBox.shrink();
+        final reciterId = pageManager.currentRecitator.value.id;
+        final task = manager.tasks
+            .where((t) => t.surahId == surahId && t.reciterId == reciterId)
+            .firstOrNull;
+
+        if (task != null && task.isFinished) {
+          return IconButton(
+            tooltip: l10n.downloads,
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const DownloadsPage()),
+            ),
+            icon: Icon(Icons.download_done,
+                color: Theme.of(context).colorScheme.primary),
+          );
+        }
+        if (task != null &&
+            (task.status == DownloadStatus.running ||
+                task.status == DownloadStatus.queued)) {
+          final fraction = task.fraction;
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Center(
+              child: SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                  value: fraction,
+                  strokeWidth: 2.5,
+                ),
+              ),
+            ),
+          );
+        }
+        return IconButton(
+          tooltip: l10n.downloadSurah,
+          onPressed: () async {
+            await manager.enqueue(surahId: surahId, reciterId: reciterId);
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(l10n.downloadStarted(
+                  pageManager.currentSurahArabicTitle)),
+            ));
+          },
+          icon: const Icon(Icons.download_for_offline_outlined),
+        );
+      },
+    );
+  }
 }

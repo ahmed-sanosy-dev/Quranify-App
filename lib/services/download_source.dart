@@ -42,6 +42,13 @@ abstract class DownloadSource {
   Future<void> cancel({required int surahId, required int reciterId});
 }
 
+/// مصدر يقدر يقول مكان الملف المنزَّل على الجهاز، عشان التشغيل يقرأ منه
+/// بدل الشبكة لما السورة تكون منزّلة.
+abstract class LocalFileDownloadSource implements DownloadSource {
+  /// مسار الملف المنزَّل، أو null لو مش موجود.
+  Future<String?> localPathFor({required int surahId, required int reciterId});
+}
+
 /// خطأ يُعرض للمستخدم بالعربية بدل استثناء خام.
 class DownloadUnavailable implements Exception {
   const DownloadUnavailable(this.message);

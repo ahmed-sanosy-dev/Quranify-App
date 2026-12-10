@@ -2,37 +2,43 @@
 
 ## ما بُني
 
-الشاشة وطبقتها، والاثنان مختبَران:
-
 | الملف | الدور |
 | --- | --- |
-| `lib/services/download_source.dart` | عقد مصدر المحتوى: `DownloadSource`، `DownloadProgress`، `DownloadUnavailable`، و`ContentSyncSource` |
-| `lib/services/download_manager.dart` | الطابور والحالات: `queued`/`running`/`paused`/`done`/`failed`، مع الحفظ في `SharedPreferences` تحت المفتاح `downloads` |
-| `test/download_manager_test.dart` | ٩ اختبارات: البدء، التقدّم، طابور واحد في كل مرة، إيقاف/استئناف، إلغاء، حذف جماعي، فشل وإعادة محاولة، منصة غير مدعومة، استعادة بعد إعادة التشغيل، منع التكرار |
-| `lib/pages/downloads_page.dart` | شاشة الحالة: ملاحظة أندرويد، عدد المهام، حذف الكل، ولكل مهمة تسميتها وأيقونتها ونسبة تقدّمها ورسالة فشلها وأزرارها |
-| `test/downloads_page_test.dart` | ٣ اختبارات: القائمة الفاضية والملاحظة، عرض الحالات الخمس بأسمائها وأزرارها، حذف الكل يفرّغ القائمة |
+| `lib/services/download_source.dart` | عقد المصدر: `DownloadSource`، `DownloadProgress`، `DownloadUnavailable`، و`LocalFileDownloadSource` (مصدر يعرف مكان الملف المنزَّل) |
+| `lib/services/mp3quran_source.dart` | المصدر الفعلي: mp3quran.net، بلا مفاتيح ولا مصادقة |
+| `lib/services/download_manager.dart` | الطابور والحالات: `queued`/`running`/`paused`/`done`/`failed`، الحفظ في `SharedPreferences` تحت `downloads`، و`localPathFor`/`isDownloaded` |
+| `lib/pages/downloads_page.dart` | شاشة الحالة: عدد المهام، حذف الكل، ولكل مهمة اسم السورة بالعربي ونسبتها وأزرارها، وشرح في الحالة الفاضية |
+| `lib/pages/surah_page.dart` | زر التنزيل في المشغل للسورة والقارئ الحاليين، بحالاته الثلاث |
+| `lib/page_manager.dart` | `_urlFor`: بيقرا الملف المنزَّل بدل الشبكة لما يكون موجود |
 
-مدخل الشاشة من الإعدادات: صف «التنزيلات» أسفل «شارك التطبيق». التسجيل في
-`service_locator` بمصدر `ContentSyncSource`.
+## المصدر: mp3quran.net
 
-FR-25: شاشة الحالة ستقرأ من `DownloadManager.tasks` (انتظار، تقدّم، نجاح، فشل، حذف).
-FR-33: الإيقاف والاستئناف والإلغاء والحذف الجماعي كلها منفَّذة في الطبقة نفسها، لا في الواجهة.
+قرار مالك المشروع (١٠ ديسمبر ٢٠٢٦): **لا Quran Foundation ولا مفاتيح حساب**.
+فهرس القراء `https://www.mp3quran.net/api/v3/reciters?language=ar`، وملف
+السورة `<server><رقم بثلاثة أرقام>.mp3`. النداء الحقيقي المقيس: سورة الإخلاص
+للقارئ مشاري العفاسي = 301 إلى `cdn.mp3quran.net` ثم 200، `audio/mpeg`،
+354,155 بايت، وأول بايتات الملف `ID3`.
 
-## القيد الملزم
+التخزين: `<مجلد التطبيق>/audio/<قارئ>/<سورة>.mp3` — داخل مخزن التطبيق الخاص،
+ما بيتشاركش مع تطبيقات تانية.
 
-مستندات Quran Foundation تفرض Content Sync مسارًا وحيدًا لنسخة أوفلاين:
-`https://apis.quran.foundation/content/api/v4/resources/sync`.
-النداء يحتاج ترويسَتَي `x-client-id` و`x-auth-token` من Developer Console،
-والبناء بلا بيانات اعتماد يفشل برسالة عربية واضحة (`DownloadUnavailable`)
-بدل تنزيل صامت أو خطأ خام. لا مفتاح في المستودع ولا في أي ملف:
-القيم تُمرَّر وقت البناء عبر `--dart-define=QF_CLIENT_ID=... --dart-define=QF_AUTH_TOKEN=...`
-أو من الخزنة.
+## التشغيل بلا إنترنت
 
-لا يُبنى التنزيل من ردود الـAPI العادية، ولا يُخزَّن المحتوى في مجلد مشترك
-مع تطبيقات أخرى، ويُحدَّث ويُحذف مع Content Sync، مع إسناد Quran Foundation
-والقارئ. هذه الشروط مسجّلة كقرار في الـPRD بتاريخ ١٠ ديسمبر.
+`PageManager._urlFor` بيسأل `DownloadManager.localPathFor` الأول: لو السورة
+منزَّلة لنفس القارئ بيرجّع `Uri.file(...)`، وإلا بيروح للشبكة. يعني التنزيل
+بقى معناه سماع فعلي بلا إنترنت، مش ملفات متخزنة بلا استعمال.
 
-## المنصة
+## إزاي المستخدم ينزّل
 
-التنزيل لأندرويد فقط (`DownloadManager.isSupported`). على الويب تبقى المهام في
-الطابور ولا يُنادى المصدر، والواجهة تعرض ملاحظة بدل أزرار لا تعمل.
+من المشغل: أيقونة التنزيل في الشريط العلوي. وهي بتوضّح الحالة (مش منزّلة،
+دائرة تقدّم، أو علامة تم اللي بتفتح شاشة التنزيلات). الشاشة نفسها فيها شرح
+ده في الحالة الفاضية.
+
+## القيود
+
+- التنزيل لأندرويد فقط (`DownloadManager.isSupported`): على الويب مفيش مخزن
+  تطبيق خاص، فالشاشة تعرض ملاحظة بدل أزرار لا تعمل.
+- مهمة واحدة شغالة في كل مرة حتى لا تزاحم الشبكة التشغيل.
+- الاختبارات: `test/download_manager_test.dart` (الطابور والحالات)،
+  `test/downloads_page_test.dart` (الشاشة)، و`test/download_offline_test.dart`
+  (المسار المحلي وربطه بالتشغيل).

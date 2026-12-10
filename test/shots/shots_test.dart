@@ -20,8 +20,11 @@ import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/about_page.dart';
 import 'package:quran_fi/pages/azkar_page.dart';
+import 'package:quran_fi/pages/downloads_page.dart';
 import 'package:quran_fi/pages/khatma_page.dart';
 import 'package:quran_fi/pages/mushaf_pages_page.dart';
+import 'package:quran_fi/services/download_manager.dart';
+import 'package:quran_fi/services/mp3quran_source.dart';
 import 'package:quran_fi/services/mushaf_pages.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/pages/surah_page.dart';
@@ -136,6 +139,14 @@ void main() {
     }
     GetIt.instance.registerSingleton<AudioHandler>(FakeAudioHandler());
     GetIt.instance.registerLazySingleton<PageManager>(() => PageManager());
+    // مدير تنزيلات حتى يظهر زر التنزيل في المشغل (ت٣).
+    if (GetIt.instance.isRegistered<DownloadManager>()) {
+      GetIt.instance.unregister<DownloadManager>();
+    }
+    GetIt.instance.registerSingleton<DownloadManager>(DownloadManager(
+      source: Mp3QuranSource(directory: () async => Directory.systemTemp),
+      isSupported: true,
+    ));
   });
 
   testWidgets('home with khatma entry', (tester) async {
@@ -398,6 +409,15 @@ void main() {
     handler.playbackState
         .add(handler.playbackState.value.copyWith(playing: false));
     await tester.pump();
+  });
+
+  // ت٣: شاشة التنزيلات فاضية بشرح واضح إزاي المستخدم ينزّل سورة.
+  testWidgets('downloads page empty hint', (tester) async {
+    size(tester);
+    await tester.pumpWidget(host(const DownloadsPage()));
+    await settle(tester, frames: 10);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('downloads-empty.png'));
   });
 
   // عيب ٤: أطول صفحة في المصحف (٥٥٢، ١٤٨٥ حرفًا) لازم تدخل كاملة.

@@ -19,7 +19,7 @@ import 'package:quran_fi/services/download_source.dart';
 ///
 /// هذا الملف لا يعتمد على Flutter: يمكن تشغيله بسكربت Dart للتحقق الحقيقي
 /// (`tool/verify_mp3quran.dart`).
-class Mp3QuranSource implements DownloadSource {
+class Mp3QuranSource implements LocalFileDownloadSource {
   Mp3QuranSource({
     http.Client? client,
     Future<Directory> Function()? directory,
@@ -71,6 +71,16 @@ class Mp3QuranSource implements DownloadSource {
       // فشل الفهرس لا يمنع التنزيل من الخادم الاحتياطي.
     }
     return fallbackServer;
+  }
+
+  /// مسار ملف السورة المنزَّل، أو null لو لسه ما نزلش (ت٣).
+  @override
+  Future<String?> localPathFor({
+    required int surahId,
+    required int reciterId,
+  }) async {
+    final file = await fileFor(surahId, reciterId);
+    return await file.exists() ? file.path : null;
   }
 
   /// ملف السورة على الجهاز: `<جذر التخزين>/audio/<قارئ>/<سورة>.mp3`.

@@ -11,6 +11,7 @@ import 'package:quran_fi/services/tilawa_source.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
 import 'notifiers/play_button_notifier.dart';
 import 'notifiers/progress_notifier.dart';
+import 'services/download_manager.dart';
 import 'services/last_session.dart';
 import 'services/position_stream.dart';
 import 'package:audio_service/audio_service.dart';
@@ -52,6 +53,15 @@ class PageManager {
   Timer? _timer;
 
   List<MediaItem> get playlist => _audioHandler.queue.value;
+
+  /// رقم السورة اللي بتتسمع دلوقتي، أو null لو مفيش حاجة.
+  int? get currentSurahId {
+    final id = _audioHandler.mediaItem.value?.id;
+    return id == null ? null : int.tryParse(id);
+  }
+
+  /// اسم السورة العربي اللي بتتسمع دلوقتي.
+  String get currentSurahArabicTitle => currentSurahArabicTitleNotifier.value;
 
   // all surahs
   final List<Surah> _surahs = List.generate(
@@ -460,6 +470,17 @@ class PageManager {
     play();
   }
 
+  /// رابط التلاوة: الملف المنزَّل لو موجود، وإلا الشبكة (ت٣).
+  Future<String> _urlFor(Surah surah) async {
+    final reciterId = currentRecitator.value.id;
+    if (getIt.isRegistered<DownloadManager>()) {
+      final local =
+          await getIt<DownloadManager>().localPathFor(surah.id, reciterId);
+      if (local != null && local.isNotEmpty) return Uri.file(local).toString();
+    }
+    return getRecitionUrl(reciterId, surah.id);
+  }
+
   void setQuranVolume(double volume) {
     _audioHandler.customAction("setVolume", {"volume": volume});
     quranVolume.value = volume;
@@ -514,7 +535,7 @@ class PageManager {
   /// returns true if the surah was already in the playlist
   Future<bool> add(Surah surah,
       {bool placeAtCurrentPosition = false, int? index}) async {
-    final url = await getRecitionUrl(currentRecitator.value.id, surah.id);
+    final url = await _urlFor(surah);
     final playlist = _audioHandler.queue.value;
     final MediaItem item = MediaItem(
         id: surah.id.toString().padLeft(3, "0"),

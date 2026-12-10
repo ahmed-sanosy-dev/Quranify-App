@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
+import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/services/download_manager.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
@@ -111,13 +112,35 @@ class _DownloadsPageState extends State<DownloadsPage> {
                 Padding(
                   padding: const EdgeInsets.only(top: TarteelTokens.spaceXl),
                   child: Center(
-                    child: Text(
-                      l10n.downloadsEmpty,
-                      style: TextStyle(
-                        fontFamily: TarteelTokens.bodyFontFamily,
-                        color: Theme.of(context).colorScheme.onSurface,
+                    child: Column(
+                    children: [
+                      Text(
+                        l10n.downloadsEmpty,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: TarteelTokens.bodyFontFamily,
+                          fontWeight: FontWeight.w600,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: TarteelTokens.spaceSm),
+                      // قبل ت٣ مكنش فيه أي مكان في التطبيق بيطلب تنزيل،
+                      // فالشاشة كانت تفضل فاضية بلا سبب مفهوم.
+                      Text(
+                        l10n.downloadsEmptyHint,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: TarteelTokens.bodyFontFamily,
+                          fontSize: 13,
+                          height: 1.6,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withValues(alpha: 0.75),
+                        ),
+                      ),
+                    ],
+                  ),
                   ),
                 )
               else
@@ -155,6 +178,17 @@ class _DownloadsPageState extends State<DownloadsPage> {
         ),
       );
 
+  /// اسم السورة بالعربي لو متاح، وإلا رقمها.
+  String _surahLabel(AppLocalizations l10n, int surahId) {
+    if (getIt.isRegistered<PageManager>()) {
+      final surahs = getIt<PageManager>().surahs;
+      if (surahId >= 1 && surahId <= surahs.length) {
+        return surahs[surahId - 1].arabicTitle;
+      }
+    }
+    return l10n.downloadSurahTitle(surahId);
+  }
+
   Widget _taskTile(
       BuildContext context, AppLocalizations l10n, DownloadTask task) {
     final scheme = Theme.of(context).colorScheme;
@@ -178,7 +212,7 @@ class _DownloadsPageState extends State<DownloadsPage> {
               const SizedBox(width: TarteelTokens.spaceSm),
               Expanded(
                 child: Text(
-                  l10n.downloadSurahTitle(task.surahId),
+                  _surahLabel(l10n, task.surahId),
                   style: TextStyle(
                     fontFamily: TarteelTokens.bodyFontFamily,
                     fontWeight: FontWeight.w600,

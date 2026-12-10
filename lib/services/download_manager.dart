@@ -116,6 +116,31 @@ class DownloadManager extends ChangeNotifier {
     unawaited(_pump());
   }
 
+  /// مسار النسخة المنزَّلة من السورة لو خلص تنزيلها، أو null.
+  ///
+  /// ده اللي بيخلّي التنزيل مفيد فعلًا: التشغيل بيقرأ الملف المحلي بدل
+  /// الشبكة لما يكون موجود (ت٣).
+  Future<String?> localPathFor(int surahId, int reciterId) async {
+    final source = _source;
+    if (source is! LocalFileDownloadSource) return null;
+    final done = _tasks.any((t) =>
+        t.surahId == surahId &&
+        t.reciterId == reciterId &&
+        t.status == DownloadStatus.done);
+    if (!done) return null;
+    try {
+      return await source.localPathFor(surahId: surahId, reciterId: reciterId);
+    } on Exception {
+      return null;
+    }
+  }
+
+  /// هل السورة دي منزّلة خلاص لنفس القارئ؟
+  bool isDownloaded(int surahId, int reciterId) => _tasks.any((t) =>
+      t.surahId == surahId &&
+      t.reciterId == reciterId &&
+      t.status == DownloadStatus.done);
+
   /// يضيف سورة للطابور، ولا يكرّر مهمة قائمة لنفس السورة والقارئ.
   Future<void> enqueue({required int surahId, required int reciterId}) async {
     final exists = _tasks.any(
