@@ -46,8 +46,11 @@ class _SoundIconState extends State<SoundIcon>
 
   /// اسم الصوت بالعربي من الترجمة، والفهرس صفر يعني الإيقاف.
   String _soundLabel(BuildContext context, int index) {
+    final key = sounds.keys.elementAt(index);
+    final label = soundLabels[key];
+    if (label != null) return label;
     final l10n = AppLocalizations.of(context);
-    return switch (sounds.keys.elementAt(index)) {
+    return switch (key) {
       'rain' => l10n.soundRain,
       'beach' => l10n.soundBeach,
       _ => l10n.soundOff,
@@ -60,8 +63,8 @@ class _SoundIconState extends State<SoundIcon>
         _iconKey.currentContext!.findRenderObject() as RenderBox;
     Offset position = renderBox.localToGlobal(Offset.zero);
     double iconHeight = renderBox.size.height;
-    double containerWidth = 250;
-    double containerHeigth = 150;
+    double containerWidth = 320;
+    double containerHeigth = 220;
 
     return OverlayEntry(
       builder: (context) => Stack(
@@ -152,8 +155,14 @@ class _SoundIconState extends State<SoundIcon>
                         ),
 
                         // Icons for different nature sounds
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        // ٩ خانات (بدون صوت + ٨ أصوات): Wrap بدل Row عشان
+                        // متفيض على عرض ٣٩٠.
+                        SizedBox(
+                          width: 205,
+                          child: Wrap(
+                          alignment: WrapAlignment.spaceEvenly,
+                          spacing: 16,
+                          runSpacing: 12,
                           children: List.generate(
                             sounds.length,
                             (index) => GestureDetector(
@@ -177,6 +186,7 @@ class _SoundIconState extends State<SoundIcon>
                                           : null,
                                     ))),
                           ),
+                        ),
                         ),
                       ],
                     ),

@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:provider/provider.dart';
+import 'package:quran_fi/components/sound_icon.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/page_manager.dart';
@@ -197,6 +198,24 @@ void main() {
     await settle(tester, frames: 4);
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('mushaf-page42.png'));
+  });
+
+  // عيب ١: قائمة الأصوات بقت ٨ أصوات (الأصلية + CC0).
+  testWidgets('sound picker with eight sounds', (tester) async {
+    size(tester);
+    final provider = ViewShapeProvider();
+    await provider.load();
+    await tester.pumpWidget(ChangeNotifierProvider<ViewShapeProvider>.value(
+      value: provider,
+      child: host(const SurahPage()),
+    ));
+    await tester.pump();
+    await settle(tester, frames: 6);
+    await tester.tap(find.byType(SoundIcon));
+    await tester.pump();
+    await settle(tester, frames: 4);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('sounds-picker.png'));
   });
 
   // عيب ٦: صورة المشغل الأصلية رجعت من تاريخ الريبو (assets/images/quran.jpg).
