@@ -16,6 +16,9 @@ import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/azkar_page.dart';
 import 'package:quran_fi/pages/khatma_page.dart';
+import 'package:quran_fi/pages/mushaf_pages_page.dart';
+import 'package:quran_fi/services/mushaf_pages.dart';
+import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/pages/surahs_page.dart';
 import 'package:quran_fi/services/azkar_progress.dart';
 import 'package:quran_fi/services/azkar_repository.dart';
@@ -93,9 +96,13 @@ void main() {
     return;
   }
   late List<AzkarSection> sections;
+  late QuranMushaf mushaf;
+  late MushafPages mushafPages;
   setUpAll(() async {
     await loadFonts();
     sections = await const AzkarRepository().load();
+    mushaf = await const QuranRepository().load();
+    mushafPages = await MushafPages.load(mushaf: mushaf);
   });
 
   setUp(() {
@@ -176,5 +183,18 @@ void main() {
     await settle(tester, frames: 3);
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('azkar-translation.png'));
+  });
+
+  testWidgets('mushaf page 42', (tester) async {
+    size(tester);
+    await tester.pumpWidget(host(MushafPagesPage(
+      mushaf: mushaf,
+      pages: mushafPages,
+      initialPage: 42,
+    )));
+    await tester.pump();
+    await settle(tester, frames: 4);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('mushaf-page42.png'));
   });
 }

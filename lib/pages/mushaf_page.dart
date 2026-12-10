@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
+import 'package:quran_fi/pages/mushaf_pages_page.dart';
 import 'package:quran_fi/pages/mushaf_surah_page.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/services/quran_search.dart';
@@ -110,7 +111,22 @@ class _MushafPageState extends State<MushafPage> {
 
     return Scaffold(
       backgroundColor: colors.surface,
-      appBar: AppBar(title: const Text('المصحف')),
+      appBar: AppBar(
+        title: const Text('المصحف'),
+        actions: [
+          // مدخل المصحف بالصفحات (٦٠٤ صفحة) من فهرس السور.
+          if (mushaf != null)
+            TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => MushafPagesPage(mushaf: mushaf),
+                ),
+              ),
+              icon: const Icon(Icons.auto_stories_outlined, size: 18),
+              label: const Text('صفحات'),
+            ),
+        ],
+      ),
       body: _error != null
           ? Center(
               child: Padding(
