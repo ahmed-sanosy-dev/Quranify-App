@@ -19,6 +19,23 @@ abstract class NotificationGateway {
     required String body,
   });
 
+  /// تذكير متكرر في ساعة ودقيقة، مع أيام تكرار اختيارية (١ = الاثنين … ٧ = الأحد).
+  ///
+  /// مجموعة فاضية = كل يوم. التنفيذ الافتراضي يحوّل للتذكير اليومي حتى لا تنكسر
+  /// البوابات القديمة، والتنفيذ الحقيقي يدعم الأيام.
+  Future<void> scheduleWeekly({
+    required int id,
+    required int hour,
+    required int minute,
+    required String title,
+    required String body,
+    Set<int> weekdays = const <int>{},
+  }) =>
+      scheduleDaily(hour: hour, minute: minute, title: title, body: body);
+
+  /// يلغي تذكيرًا واحدًا بمعرّفه (ولا يمس غيره).
+  Future<void> cancel(int id) async {}
+
   /// يلغي كل تذكير مجدول.
   Future<void> cancelAll();
 }

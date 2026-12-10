@@ -28,6 +28,20 @@ class _FakeGateway implements NotificationGateway {
   }
 
   @override
+  Future<void> scheduleWeekly({
+    required int id,
+    required int hour,
+    required int minute,
+    required String title,
+    required String body,
+    Set<int> weekdays = const <int>{},
+  }) async =>
+      scheduled.add(<int>[hour, minute]);
+
+  @override
+  Future<void> cancel(int id) async {}
+
+  @override
   Future<void> cancelAll() async => cancelCalls++;
 }
 

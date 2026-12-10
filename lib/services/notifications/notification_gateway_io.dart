@@ -17,7 +17,7 @@ class LocalNotificationGateway implements NotificationGateway {
   bool _ready = false;
 
   static const String channelId = 'tarteel_reminder';
-  static const String channelName = 'تذكير الورد';
+  static const String channelName = 'تذكيرات ترتيل';
   static const int reminderId = 3101;
 
   @override
@@ -95,6 +95,96 @@ class LocalNotificationGateway implements NotificationGateway {
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.time,
     );
+  }
+
+  @override
+  Future<void> scheduleWeekly({
+    required int id,
+    required int hour,
+    required int minute,
+    required String title,
+    required String body,
+    Set<int> weekdays = const <int>{},
+  }) async {
+    await initialize();
+    await cancel(id);
+    final now = tz.TZDateTime.now(tz.local);
+    if (weekdays.isEmpty) {
+      await _scheduleOne(
+        id: id,
+        now: now,
+        hour: hour,
+        minute: minute,
+        title: title,
+        body: body,
+        weekday: null,
+      );
+      return;
+    }
+    for (final weekday in weekdays) {
+      await _scheduleOne(
+        id: id + weekday,
+        now: now,
+        hour: hour,
+        minute: minute,
+        title: title,
+        body: body,
+        weekday: weekday,
+      );
+    }
+  }
+
+  /// معرّف كل يوم = معرّف التذكير + رقم اليوم (١..٧)، فإلغاء التذكير يلغي أيامه كلها.
+  Future<void> _scheduleOne({
+    required int id,
+    required tz.TZDateTime now,
+    required int hour,
+    required int minute,
+    required String title,
+    required String body,
+    required int? weekday,
+  }) async {
+    var next =
+        tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
+    if (weekday == null) {
+      if (!next.isAfter(now)) {
+        next = tz.TZDateTime(
+            tz.local, now.year, now.month, now.day + 1, hour, minute);
+      }
+    } else {
+      while (next.weekday != weekday || !next.isAfter(now)) {
+        next = tz.TZDateTime(
+            tz.local, next.year, next.month, next.day + 1, hour, minute);
+      }
+    }
+    await _plugin.zonedSchedule(
+      id: id,
+      title: title,
+      body: body,
+      scheduledDate: next,
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails(
+          channelId,
+          channelName,
+          channelDescription: 'تذكيرات ترتيل اليومية',
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+        ),
+        iOS: DarwinNotificationDetails(),
+      ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      matchDateTimeComponents: weekday == null
+          ? DateTimeComponents.time
+          : DateTimeComponents.dayOfWeekAndTime,
+    );
+  }
+
+  @override
+  Future<void> cancel(int id) async {
+    await initialize();
+    for (var weekday = 0; weekday <= 7; weekday++) {
+      await _plugin.cancel(id: id + weekday);
+    }
   }
 
   @override

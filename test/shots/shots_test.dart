@@ -22,6 +22,10 @@ import 'package:quran_fi/pages/about_page.dart';
 import 'package:quran_fi/pages/azkar_page.dart';
 import 'package:quran_fi/pages/downloads_page.dart';
 import 'package:quran_fi/pages/khatma_page.dart';
+import 'package:quran_fi/pages/reminders_page.dart';
+import 'package:quran_fi/services/notifications/notification_gateway.dart';
+import 'package:quran_fi/services/reminder_plan.dart';
+import 'package:quran_fi/services/reminder_planner.dart';
 import 'package:quran_fi/pages/mushaf_pages_page.dart';
 import 'package:quran_fi/services/download_manager.dart';
 import 'package:quran_fi/services/mp3quran_source.dart';
@@ -412,6 +416,35 @@ void main() {
   });
 
   // ت٣: شاشة التنزيلات فاضية بشرح واضح إزاي المستخدم ينزّل سورة.
+  // ت٦: شاشة تذكيرات المواعيد — تذكيرات مفعّلة ومقفولة وتذكير من المستخدم.
+  testWidgets('reminders page with plan', (tester) async {
+    size(tester);
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      ReminderPlan.prefsKey: <String>[
+        '{"id":"wird","kind":"wird","title":"ورد القرآن","body":"وقت وردك اليومي. افتح ترتيل واقرأ صفحتك.","hour":20,"minute":0,"enabled":true,"weekdays":[]}',
+        '{"id":"morning","kind":"morningAzkar","title":"أذكار الصباح","body":"ابدأ يومك بأذكار الصباح.","hour":6,"minute":30,"enabled":false,"weekdays":[]}',
+        '{"id":"evening","kind":"eveningAzkar","title":"أذكار المساء","body":"وقت أذكار المساء.","hour":18,"minute":30,"enabled":true,"weekdays":[]}',
+        '{"id":"khatma","kind":"khatma","title":"ورد الختمة","body":"لسه صفحتك النهاردة مستنية.","hour":21,"minute":0,"enabled":false,"weekdays":[]}',
+        '{"id":"friday_kahf","kind":"fridayKahf","title":"سورة الكهف","body":"يوم الجمعة: اقرأ سورة الكهف.","hour":9,"minute":0,"enabled":true,"weekdays":[5]}',
+        '{"id":"custom-1","kind":"custom","title":"مراجعة الحفظ","body":"راجع صفحة جديدة من حفظك.","hour":17,"minute":15,"enabled":true,"weekdays":[]}',
+      ],
+    });
+    if (GetIt.instance.isRegistered<ReminderPlan>()) {
+      GetIt.instance.unregister<ReminderPlan>();
+    }
+    if (GetIt.instance.isRegistered<ReminderPlanner>()) {
+      GetIt.instance.unregister<ReminderPlanner>();
+    }
+    final plan = ReminderPlan();
+    GetIt.instance.registerSingleton<ReminderPlan>(plan);
+    GetIt.instance.registerSingleton<ReminderPlanner>(
+        ReminderPlanner(plan: plan, gateway: _ShotGateway()));
+    await tester.pumpWidget(host(const RemindersPage()));
+    await settle(tester, frames: 12);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('reminders-page.png'));
+  });
+
   testWidgets('downloads page empty hint', (tester) async {
     size(tester);
     await tester.pumpWidget(host(const DownloadsPage()));
@@ -433,4 +466,36 @@ void main() {
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('mushaf-page552-longest.png'));
   });
+}
+
+class _ShotGateway implements NotificationGateway {
+  @override
+  Future<void> initialize() async {}
+
+  @override
+  Future<bool> requestPermission() async => true;
+
+  @override
+  Future<void> scheduleDaily({
+    required int hour,
+    required int minute,
+    required String title,
+    required String body,
+  }) async {}
+
+  @override
+  Future<void> scheduleWeekly({
+    required int id,
+    required int hour,
+    required int minute,
+    required String title,
+    required String body,
+    Set<int> weekdays = const <int>{},
+  }) async {}
+
+  @override
+  Future<void> cancel(int id) async {}
+
+  @override
+  Future<void> cancelAll() async {}
 }
