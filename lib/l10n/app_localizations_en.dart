@@ -319,4 +319,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aboutAzkarBody =>
       'Tasbih adhkar texts come from OpenDua v0.0.5 (opendua.org); its published dataset is under CC BY 4.0. The underlying religious text is not claimed.';
+
+  @override
+  String get reminderPermissionDenied =>
+      'Notification permission was not granted, so the reminder stays off.';
 }

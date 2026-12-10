@@ -81,6 +81,8 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // مطلوب لحزمة الإشعارات المحلية (FR-31)
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -134,6 +136,7 @@ if (hasReleaseKey) {
 
 dependencies {
     implementation("com.google.android.material:material:1.12.0")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
 kotlin {

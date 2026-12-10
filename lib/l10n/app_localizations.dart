@@ -664,6 +664,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'نصوص أذكار السبحة من OpenDua v0.0.5 (opendua.org)، وبياناتها المنشورة تحت CC BY 4.0. النص الديني نفسه غير مُدّعى ملكية.'**
   String get aboutAzkarBody;
+
+  /// No description provided for @reminderPermissionDenied.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُمنح إذن الإشعارات، فالتذكير باقٍ مقفولًا.'**
+  String get reminderPermissionDenied;
 }
 
 class _AppLocalizationsDelegate

@@ -319,4 +319,8 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get aboutAzkarBody =>
       'نصوص أذكار السبحة من OpenDua v0.0.5 (opendua.org)، وبياناتها المنشورة تحت CC BY 4.0. النص الديني نفسه غير مُدّعى ملكية.';
+
+  @override
+  String get reminderPermissionDenied =>
+      'لم يُمنح إذن الإشعارات، فالتذكير باقٍ مقفولًا.';
 }

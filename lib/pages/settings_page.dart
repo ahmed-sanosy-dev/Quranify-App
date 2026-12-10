@@ -10,6 +10,7 @@ import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/about_page.dart';
 import 'package:quran_fi/pages/downloads_page.dart';
 import 'package:quran_fi/pages/tasbih_page.dart';
+import 'package:quran_fi/services/reminder_scheduler.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
@@ -29,6 +30,7 @@ class _SettingsPageState extends State<SettingsPage> {
   late Recitator defaultRecitator;
   final pageManager = getIt<PageManager>();
   final reminder = getIt<ReminderSettings>();
+  final reminderScheduler = getIt<ReminderScheduler>();
   late final List<Recitator> recitations;
   int defaultRecitatorId = 7;
 
@@ -177,7 +179,7 @@ class _SettingsPageState extends State<SettingsPage> {
       helpText: AppLocalizations.of(context).reminderTimeTitle,
     );
     if (picked != null) {
-      await reminder.setTime(hour: picked.hour, minute: picked.minute);
+      await reminderScheduler.setTime(hour: picked.hour, minute: picked.minute);
     }
   }
 
@@ -244,7 +246,18 @@ class _SettingsPageState extends State<SettingsPage> {
                                 value: reminder.enabled,
                                 activeTrackColor:
                                     Theme.of(context).colorScheme.primary,
-                                onChanged: reminder.setEnabled,
+                                onChanged: (value) async {
+                                  if (value) {
+                                    final granted =
+                                        await reminderScheduler.enable();
+                                    if (!granted && context.mounted) {
+                                      showSnackBar(context,
+                                          l10n.reminderPermissionDenied);
+                                    }
+                                  } else {
+                                    await reminderScheduler.disable();
+                                  }
+                                },
                               ),
                             ),
                           ),
