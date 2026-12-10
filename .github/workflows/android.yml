@@ -38,10 +38,11 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: تثبيت منصة أندرويد 37 (compileSdk)
+      - name: تثبيت منصة أندرويد 37 وNDK المطلوب
         run: |
           yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
-            "platforms;android-37.0" "build-tools;36.0.0" > /dev/null
+            "platforms;android-37.0" "build-tools;36.0.0" \
+            "ndk;30.0.14904198" > /dev/null
       - run: flutter pub get
       - run: flutter build apk --debug
       - name: رفع ملف APK
