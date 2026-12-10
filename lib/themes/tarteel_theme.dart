@@ -53,8 +53,20 @@ ThemeData buildTarteelTheme({
   // الساعة المحددة كانت تُرسم بلون واحد بلا أرقام ظاهرة.
   final TimePickerThemeData timePickerTheme = TimePickerThemeData(
     backgroundColor: palette.background,
-    hourMinuteColor: palette.surface,
-    hourMinuteTextColor: palette.text,
+    // الخانة النشطة (المحددة) لها خلفية مختلفة عن الخانة الخاملة، والفرق من
+    // لوحة الاتجاه: accent للنشطة وsurface للخاملة، والنص يتبع الخلفية.
+    // سبب الإصلاح (١٠ ديسمبر ٢٠٢٦): الخانتان كانتا بنفس الخلفية بالحرف، فلم
+    // يكن هناك ما يدل على الخانة الشغالة غير عقرب القرص.
+    hourMinuteColor: WidgetStateColor.resolveWith(
+      (Set<WidgetState> states) => states.contains(WidgetState.selected)
+          ? palette.accent
+          : palette.surface,
+    ),
+    hourMinuteTextColor: WidgetStateColor.resolveWith(
+      (Set<WidgetState> states) => states.contains(WidgetState.selected)
+          ? palette.background
+          : palette.text,
+    ),
     dayPeriodColor: palette.surface,
     dayPeriodTextColor: palette.text,
     dayPeriodBorderSide: BorderSide(color: palette.secondaryText, width: 1),
