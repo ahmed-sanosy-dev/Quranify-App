@@ -70,11 +70,20 @@ void main() {
 
   setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
 
-  final now = DateTime(2026, 12, 10, 4);
+  // الوقت بيُشتق من فجر اليوم نفسه، فالاختبار ما يعتمدش على منطقة الجهاز.
+  DateTime nowBeforeFajr(PrayerSettings settings) =>
+      PrayerCalculator.timesFor(
+        city: settings.city,
+        date: DateTime(2026, 12, 10),
+        method: settings.method,
+        madhab: settings.madhab,
+      )[PrayerName.fajr]!
+          .subtract(const Duration(hours: 1));
 
   test('الجدولة بتعمل تنبيه للصلاة المفعّلة بس، بالصوت المختار', () async {
     final settings = PrayerSettings();
     await settings.load();
+    final now = nowBeforeFajr(settings);
     await settings.setEnabled(PrayerName.fajr, true);
     await settings.setSound(PrayerSound.chime);
     final gateway = _FakeGateway();
@@ -92,6 +101,7 @@ void main() {
   test('لو كل الصلوات مقفولة مفيش تنبيهات', () async {
     final settings = PrayerSettings();
     await settings.load();
+    final now = nowBeforeFajr(settings);
     final gateway = _FakeGateway();
     final scheduler = AdhanScheduler(settings: settings, gateway: gateway);
     expect(await scheduler.sync(now: now), 0);
@@ -100,6 +110,8 @@ void main() {
 
   testWidgets('الشاشة بتعرض المواقيت الخمسة والمدينة والصوت', (tester) async {
     final settings = PrayerSettings();
+    await settings.load();
+    final now = nowBeforeFajr(settings);
     final gateway = _FakeGateway();
     final scheduler = AdhanScheduler(settings: settings, gateway: gateway);
     await tester.pumpWidget(MaterialApp(
