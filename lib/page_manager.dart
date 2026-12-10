@@ -11,6 +11,7 @@ import 'package:quran_fi/services/tilawa_source.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
 import 'notifiers/play_button_notifier.dart';
 import 'notifiers/progress_notifier.dart';
+import 'services/position_stream.dart';
 import 'package:audio_service/audio_service.dart';
 import 'services/service_locator.dart';
 import 'package:just_audio/just_audio.dart';
@@ -235,7 +236,7 @@ class PageManager {
   DateTime _lastPositionSave = DateTime.fromMillisecondsSinceEpoch(0);
 
   void _listenToCurrentPosition() {
-    AudioService.position.listen((Duration position) {
+    handlerPositionStream(_audioHandler).listen((Duration position) {
       _saveCurrentPosition(position);
       final oldState = progressNotifier.value;
       progressNotifier.value = ProgressBarState(
@@ -258,19 +259,41 @@ class PageManager {
 
   void _listenToTotalDuration() {
     _audioHandler.mediaItem.listen((mediaItem) async {
+      // عيب ع١: العنصر بيوصل فاضي أول ما نبدأ نسمع، وطلب المدة بمسار فاضي
+      // كان بيرمي استثناء غير ملتقط. المدة المعروفة في العنصر نفسه تكفي.
+      if (mediaItem == null) return;
+      final known = mediaItem.duration;
+      if (known != null && known > Duration.zero) {
+        _setTotal(known);
+        return;
+      }
       final oldState = progressNotifier.value;
+      final url = mediaItem.extras?["url"];
+      if (url is! String || url.isEmpty) return;
 
       // work around to get surahs duration
       final tmpPlayer = AudioPlayer();
-      final Duration? duration =
-          await tmpPlayer.setUrl(mediaItem?.extras?["url"]);
-
-      tmpPlayer.dispose();
+      Duration? duration;
+      try {
+        duration = await tmpPlayer.setUrl(url);
+      } catch (_) {
+        duration = null;
+      } finally {
+        tmpPlayer.dispose();
+      }
       progressNotifier.value = ProgressBarState(
           current: oldState.current,
           buffered: oldState.buffered,
           total: duration ?? Duration(hours: 1));
     });
+  }
+
+  void _setTotal(Duration total) {
+    final oldState = progressNotifier.value;
+    progressNotifier.value = ProgressBarState(
+        current: oldState.current,
+        buffered: oldState.buffered,
+        total: total);
   }
 
   /// يحفظ موضع السورة الحالية كل خمس ثوانٍ على الأكثر (FR-18).

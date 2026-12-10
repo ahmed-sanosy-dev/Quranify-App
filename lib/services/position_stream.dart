@@ -1,0 +1,74 @@
+import 'dart:async';
+
+import 'package:audio_service/audio_service.dart';
+
+/// تيار موضع التشغيل مبني على `playbackState` الخاص بالمعالج الممرَّر.
+///
+/// ليه مش `AudioService.position`؟ لأنه تيار static بيقرا المعالج اللي رجّعه
+/// `AudioService.init`، وبعد ما التهيئة بقت مؤجّلة (`a546ca3`) كان بيتسجّل قبل
+/// ما المعالج يتحدد فما بيطلعش ولا قيمة، فالشريط يقف على ٠٠:٠٠ (عيب ع١).
+/// هنا الموضع بيتحسب من آخر حالة مبثوثة: موضع التحديث + الوقت اللي عدّى × السرعة
+/// وقت التشغيل، ويتحدّث كل [period] طول ما المشغّل شغال، وفورًا مع أي تغيّر
+/// في الحالة (seek مثلًا).
+Stream<Duration> handlerPositionStream(
+  AudioHandler handler, {
+  Duration period = const Duration(milliseconds: 200),
+  DateTime Function() now = DateTime.now,
+}) {
+  late StreamController<Duration> controller;
+  StreamSubscription<PlaybackState>? sub;
+  Timer? timer;
+  Duration? last;
+
+  Duration current() {
+    final state = handler.playbackState.value;
+    if (!state.playing ||
+        state.processingState == AudioProcessingState.buffering ||
+        state.processingState == AudioProcessingState.loading) {
+      return state.position;
+    }
+    final elapsed = now().difference(state.updateTime);
+    final scaled = Duration(
+        microseconds: (elapsed.inMicroseconds * state.speed).round());
+    var position = state.updatePosition + (elapsed.isNegative ? Duration.zero : scaled);
+    final total = handler.mediaItem.value?.duration;
+    if (total != null && total > Duration.zero && position > total) {
+      position = total;
+    }
+    return position;
+  }
+
+  void emit() {
+    final position = current();
+    if (position != last) {
+      last = position;
+      controller.add(position);
+    }
+  }
+
+  // المؤقّت بيشتغل وقت التشغيل بس: مش محتاجينه وهو واقف، ووجوده دائمًا
+  // بيخلّي الاختبارات تعلّق على مؤقّت شغال بعد ما الشجرة تتقفل.
+  void sync() {
+    final playing = handler.playbackState.value.playing;
+    if (playing) {
+      timer ??= Timer.periodic(period, (_) => emit());
+    } else {
+      timer?.cancel();
+      timer = null;
+    }
+    emit();
+  }
+
+  controller = StreamController<Duration>.broadcast(
+    sync: true,
+    onListen: () {
+      sync();
+      sub = handler.playbackState.listen((_) => sync());
+    },
+    onCancel: () {
+      sub?.cancel();
+      timer?.cancel();
+    },
+  );
+  return controller.stream;
+}

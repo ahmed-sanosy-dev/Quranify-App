@@ -293,6 +293,49 @@ void main() {
         find.byType(MaterialApp), matchesGoldenFile('player-original-cover.png'));
   });
 
+  // عيب ع١ (١.٠.٣): الشريط كان واقف على ٠٠:٠٠ والتلاوة شغالة. الصورة دي
+  // بتشغّل حالة مشغّل حقيقية (١:٢٣ من ٥:٠٠) وتشوف الشريط بيقول إيه.
+  testWidgets('player seek bar shows real position', (tester) async {
+    size(tester);
+    final handler = GetIt.instance<AudioHandler>() as FakeAudioHandler;
+    final pageManager = GetIt.instance<PageManager>();
+    pageManager.init();
+    handler.queue.add(const <MediaItem>[
+      MediaItem(
+        id: '001',
+        title: 'Al-Fatihah',
+        duration: Duration(minutes: 5),
+        extras: {'arabicTitle': 'الفاتحة', 'url': 'https://x/001.mp3'},
+      )
+    ]);
+    handler.mediaItem.add(const MediaItem(
+      id: '001',
+      title: 'Al-Fatihah',
+      duration: Duration(minutes: 5),
+      extras: {'arabicTitle': 'الفاتحة', 'url': 'https://x/001.mp3'},
+    ));
+    handler.playbackState.add(PlaybackState(
+      playing: true,
+      processingState: AudioProcessingState.ready,
+      updatePosition: const Duration(minutes: 1, seconds: 23),
+      updateTime: DateTime.now(),
+      speed: 1.0,
+    ));
+    final provider = ViewShapeProvider();
+    await provider.load();
+    await tester.pumpWidget(ChangeNotifierProvider<ViewShapeProvider>.value(
+      value: provider,
+      child: host(const SurahPage()),
+    ));
+    await tester.pump();
+    await settle(tester, frames: 6);
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('player-seek-position.png'));
+    // نوقف التشغيل بعد الصورة عشان مؤقّت الموضع يتقفل قبل نهاية الاختبار.
+    handler.playbackState.add(handler.playbackState.value.copyWith(playing: false));
+    await tester.pump();
+  });
+
   // عيب ٤: أطول صفحة في المصحف (٥٥٢، ١٤٨٥ حرفًا) لازم تدخل كاملة.
   testWidgets('mushaf longest page 552', (tester) async {
     size(tester);
