@@ -145,7 +145,7 @@ class AboutPage extends StatelessWidget {
               ),
               _AboutLinkTile(label: 'tanzil.net', url: kTanzilUrl),
               _AboutLinkTile(
-                label: 'نص رخصة تنزيل (CC BY 3.0)',
+                label: 'رخصة نص تنزيل (CC BY 3.0)',
                 url: kTanzilLicenseUrl,
                 icon: Icons.description_outlined,
               ),

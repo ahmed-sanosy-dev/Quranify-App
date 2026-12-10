@@ -202,15 +202,28 @@ void main() {
         find.byType(MaterialApp), matchesGoldenFile('mushaf-page42.png'));
   });
 
+  // أعلى «عن التطبيق» من غير أي زحلقة: إثبات إن الصفحة بتبدأ من أولها.
+  testWidgets('about page top no scroll', (tester) async {
+    size(tester);
+    await tester.pumpWidget(host(const AboutPage()));
+    await tester.pump();
+    await settle(tester, frames: 4);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('about-top.png'));
+  });
+
   // نسبة نص تنزيل (CC BY 3.0) في «عن التطبيق».
   testWidgets('about page tanzil attribution', (tester) async {
     size(tester);
     await tester.pumpWidget(host(const AboutPage()));
     await tester.pump();
     await settle(tester, frames: 4);
-    final target = find.text('نص رخصة تنزيل (CC BY 3.0)');
-    await tester.scrollUntilVisible(target, 160,
+    final target = find.text('رخصة نص تنزيل (CC BY 3.0)');
+    await tester.scrollUntilVisible(target, 120,
         scrollable: find.byType(Scrollable).first);
+    // نرجع لفوق شوية عشان أول سطر من النص يبان كامل مش مقطوع.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 170));
+    await tester.pump();
     await tester.pump();
     await settle(tester, frames: 4);
     await expectLater(
@@ -243,6 +256,8 @@ void main() {
     ));
     await tester.pump();
     await settle(tester, frames: 6);
+    // مستوى جزئي عشان اتجاه تعبئة الشريط (يمين ← شمال) يبان في الصورة.
+    GetIt.instance.get<PageManager>().quranVolume.value = 0.55;
     await tester.tap(find.byType(SoundIcon));
     await tester.pump();
     await settle(tester, frames: 4);

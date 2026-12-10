@@ -92,6 +92,12 @@ class _SoundIconState extends State<SoundIcon> {
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
+                        // الشريطين باتجاه RTL صريح: الممتلئ يبدأ من اليمين
+                        // ويتحرك للشمال مع زيادة المستوى.
+                        Directionality(
+                          textDirection: TextDirection.rtl,
+                          child: Column(
+                            children: [
                         // مستوى التلاوة
                         ValueListenableBuilder(
                           valueListenable: pageManager.quranVolume,
@@ -137,13 +143,28 @@ class _SoundIconState extends State<SoundIcon> {
                                 ),
                               ),
                               Expanded(
-                                child: Slider(
-                                  value: soundIndex != 0 ? soundVolume : 0,
-                                  onChanged: soundIndex != 0
-                                      ? pageManager.setSoundVolume
-                                      : null,
+                                // معطّل: مسار فاضي رمادي بدون أي تعبئة،
+                                // عشان ما يبانش كأنه على ١٠٠٪ أو على صفر.
+                                child: SliderTheme(
+                                  data: SliderTheme.of(context).copyWith(
+                                    disabledActiveTrackColor: Colors.transparent,
+                                    disabledInactiveTrackColor:
+                                        colorScheme.onSurface
+                                            .withValues(alpha: 0.18),
+                                    disabledThumbColor: colorScheme.onSurface
+                                        .withValues(alpha: 0.30),
+                                  ),
+                                  child: Slider(
+                                    value: soundIndex != 0 ? soundVolume : 0,
+                                    onChanged: soundIndex != 0
+                                        ? pageManager.setSoundVolume
+                                        : null,
+                                  ),
                                 ),
                               ),
+                            ],
+                          ),
+                        ),
                             ],
                           ),
                         ),
