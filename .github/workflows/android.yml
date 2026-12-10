@@ -4,9 +4,13 @@
 # يُقتل). البناء هنا يعطي ملف APK حقيقي للتجربة على جهاز أندرويد.
 #
 # صار البناء نسخة release مقسّمة حسب المعمارية (split-per-abi) لأن أحمد
-# يثبّت النسخة النهائية ويصوّر عليها ودجت آية اليوم. التوقيع: مفتاح debug
-# (لا يوجد keystore في الريبو ولا في الأسرار) — النسخة تُثبَّت وتعمل،
-# وغير صالحة للنشر على Google Play. التفاصيل في docs/phase-5-signing.md.
+# يثبّت النسخة النهائية ويصوّر عليها ودجت آية اليوم.
+#
+# التوقيع (١٠ ديسمبر ٢٠٢٦): مفتاح release ثابت محفوظ في أسرار الريبو
+# (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD) ولا يوجد أي
+# keystore في الملفات. المفتاح الثابت ضروري: مفتاح debug يتغيّر مع كل runner
+# فيرفض أندرويد التحديث فوق النسخة السابقة، واضطُرّ المستخدم لمسح التطبيق
+# وضياع تقدّمه المحلي. التفاصيل في docs/phase-5-signing.md.
 name: Android APK
 
 on:
@@ -49,8 +53,34 @@ jobs:
             "platforms;android-37.0" "build-tools;36.0.0" \
             "ndk;30.0.14904198" > /dev/null
       - run: flutter pub get
+      - name: تجهيز مفتاح التوقيع من الأسرار
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "سر KEYSTORE_BASE64 غير موجود" >&2
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/tarteel-release.jks"
+          echo "حجم المخزن: $(stat -c%s "$RUNNER_TEMP/tarteel-release.jks") بايت"
       - name: بناء release مقسّم حسب المعمارية
+        env:
+          TARTEEL_STORE_FILE: ${{ runner.temp }}/tarteel-release.jks
+          TARTEEL_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          TARTEEL_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          TARTEEL_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          TARTEEL_REQUIRE_SIGNING: 'true'
         run: flutter build apk --release --split-per-abi
+      - name: بصمة شهادة التوقيع لكل ملف
+        run: |
+          APKSIGNER=$(ls "$ANDROID_SDK_ROOT"/build-tools/*/apksigner | tail -1)
+          echo "## بصمة شهادة التوقيع" >> "$GITHUB_STEP_SUMMARY"
+          for f in build/app/outputs/flutter-apk/*-release.apk; do
+            echo "== $(basename "$f")" >> "$GITHUB_STEP_SUMMARY"
+            "$APKSIGNER" verify --print-certs "$f" \
+              | grep -E "Signer #1 certificate (DN|SHA-256) " \
+              | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
+          done
       - name: أحجام الملفات
         run: |
           echo "## أحجام ملفات APK" >> "$GITHUB_STEP_SUMMARY"
