@@ -8,6 +8,7 @@ import 'package:quran_fi/l10n/reciter_names_ar.dart';
 import 'package:quran_fi/models/recitator.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/about_page.dart';
+import 'package:quran_fi/pages/azkar_page.dart';
 import 'package:quran_fi/pages/downloads_page.dart';
 import 'package:quran_fi/pages/tasbih_page.dart';
 import 'package:quran_fi/services/reminder_scheduler.dart';
@@ -327,6 +328,19 @@ class _SettingsPageState extends State<SettingsPage> {
                 onTap: () => _shareHandler(context),
                 child: settingsTile(context,
                     title: l10n.shareApp, child: const Icon(Icons.share))),
+          ),
+
+          // الأذكار (FR-28)
+          Semantics(
+            button: true,
+            label: 'الأذكار',
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const AzkarPage()),
+              ),
+              child: settingsTile(context,
+                  title: 'الأذكار', child: const Icon(Icons.auto_stories)),
+            ),
           ),
 
           // السبحة الرقمية (FR-29)

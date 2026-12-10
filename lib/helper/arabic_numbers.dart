@@ -40,3 +40,14 @@ String ayahCountLabel(int count) {
   };
   return '${arabicDigits(count)} $word';
 }
+
+/// صيغة العدد مع كلمة «ذكر»: ١ ذكر، ٢ ذكران، ٣–١٠ أذكار، ١١ وأكثر ذكرًا.
+String zikrCountLabel(int count) {
+  final word = switch (count) {
+    1 => 'ذكر',
+    2 => 'ذكران',
+    >= 3 && <= 10 => 'أذكار',
+    _ => 'ذكرًا',
+  };
+  return '${arabicDigits(count)} $word';
+}

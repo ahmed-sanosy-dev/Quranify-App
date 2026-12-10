@@ -312,8 +312,10 @@ class _SectionRow extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(width: TarteelTokens.spaceSm),
               Text(
-                '${arabicDigits(withText)} ذكرًا',
+                zikrCountLabel(withText),
+                textDirection: TextDirection.rtl,
                 style: TextStyle(
                   fontFamily: TarteelTokens.bodyFontFamily,
                   fontSize: 12,
