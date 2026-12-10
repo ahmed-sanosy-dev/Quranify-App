@@ -306,7 +306,7 @@ class FullCoverPlayer extends StatelessWidget {
               stops: [0.0, 0.72, 1.0],
             ).createShader(rect),
             child: Image.asset(
-              'assets/images/tarteel-cover.jpg',
+              'assets/images/quran.jpg',
               fit: BoxFit.fitWidth,
               alignment: Alignment.topCenter,
             ),
@@ -387,7 +387,7 @@ class FloatingCardPlayer extends StatelessWidget {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
-                  child: Image.asset('assets/images/tarteel-cover.jpg',
+                  child: Image.asset('assets/images/quran.jpg',
                       height: 200, width: 200, fit: BoxFit.cover),
                 ),
                 const SizedBox(height: TarteelTokens.spaceLg),
@@ -420,7 +420,7 @@ class MinimalPlayer extends StatelessWidget {
           const Spacer(),
           ClipRRect(
             borderRadius: BorderRadius.circular(TarteelTokens.radiusLg),
-            child: Image.asset('assets/images/tarteel-cover.jpg',
+            child: Image.asset('assets/images/quran.jpg',
                 height: 240, width: 240, fit: BoxFit.cover),
           ),
           const SizedBox(height: TarteelTokens.spaceXl),

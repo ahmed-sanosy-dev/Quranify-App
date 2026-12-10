@@ -75,7 +75,7 @@ class _MyWidgetState extends State<LittleAudioPlayer> {
                           child: ClipRRect(
                               borderRadius: BorderRadius.circular(12),
                               child: Image.asset(
-                                "assets/images/tarteel-cover.jpg",
+                                "assets/images/quran.jpg",
                                 fit: BoxFit.cover,
                               )),
                         ),

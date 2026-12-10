@@ -19,6 +19,7 @@ import 'package:quran_fi/pages/khatma_page.dart';
 import 'package:quran_fi/pages/mushaf_pages_page.dart';
 import 'package:quran_fi/services/mushaf_pages.dart';
 import 'package:quran_fi/services/quran_repository.dart';
+import 'package:quran_fi/pages/surah_page.dart';
 import 'package:quran_fi/pages/surahs_page.dart';
 import 'package:quran_fi/services/azkar_progress.dart';
 import 'package:quran_fi/services/azkar_repository.dart';
@@ -196,6 +197,21 @@ void main() {
     await settle(tester, frames: 4);
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('mushaf-page42.png'));
+  });
+
+  // عيب ٦: صورة المشغل الأصلية رجعت من تاريخ الريبو (assets/images/quran.jpg).
+  testWidgets('player screen original cover', (tester) async {
+    size(tester);
+    final provider = ViewShapeProvider();
+    await provider.load();
+    await tester.pumpWidget(ChangeNotifierProvider<ViewShapeProvider>.value(
+      value: provider,
+      child: host(const SurahPage()),
+    ));
+    await tester.pump();
+    await settle(tester, frames: 6);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('player-original-cover.png'));
   });
 
   // عيب ٤: أطول صفحة في المصحف (٥٥٢، ١٤٨٥ حرفًا) لازم تدخل كاملة.

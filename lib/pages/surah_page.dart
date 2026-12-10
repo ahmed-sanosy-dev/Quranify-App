@@ -292,7 +292,7 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                     // image
                     ClipRRect(
                         borderRadius: BorderRadius.circular(8),
-                        child: Image.asset("assets/images/tarteel-cover.jpg")),
+                        child: Image.asset("assets/images/quran.jpg")),
 
                     Padding(
                       padding: const EdgeInsets.all(15),
