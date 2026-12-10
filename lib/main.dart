@@ -9,6 +9,7 @@ import 'package:quran_fi/l10n/app_localizations.dart';
 
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/page_manager.dart';
+import 'package:quran_fi/pages/mushaf_page.dart';
 import 'package:quran_fi/pages/settings_page.dart';
 import 'package:quran_fi/pages/surahs_page.dart';
 import 'package:quran_fi/services/in_app_tour_target.dart';
@@ -285,6 +286,29 @@ class _MyHomePageState extends State<MyHomePage> {
                 ? Text(AppLocalizations.of(context).tabFavorites)
                 : const Icon(Icons.home_outlined)),
         actions: [
+          // م د خ ل   ا ل م ص ح ف   ا ل ن ص ي (FR-26)
+          IconButton(
+              tooltip: 'المصحف',
+              onPressed: () => Navigator.push(
+                    context,
+                    PageRouteBuilder<void>(
+                      transitionDuration: TarteelTokens.motion,
+                      reverseTransitionDuration: TarteelTokens.motion,
+                      pageBuilder: (context, animation, secondaryAnimation) =>
+                          const MushafPage(),
+                      transitionsBuilder:
+                          (context, animation, secondaryAnimation, child) =>
+                              FadeTransition(
+                        opacity: CurvedAnimation(
+                          parent: animation,
+                          curve: TarteelTokens.motionCurve,
+                        ),
+                        child: child,
+                      ),
+                    ),
+                  ),
+              icon: const Icon(Icons.menu_book_outlined)),
+
           // S E A R C H    I C O N
           IconButton(
               key: searchIconKey,

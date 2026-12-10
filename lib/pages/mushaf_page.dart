@@ -153,7 +153,12 @@ class _SurahRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Material(
-      color: colors.primaryContainer.withValues(alpha: 0.35),
+      // تدرّج خفيف من اللون الأساسي فوق السطح: البطاقة كانت بلون مليء فضعف
+      // تباين النص فوقها (ملاحظة على أول صورة، ١٠ ديسمبر).
+      color: Color.alphaBlend(
+        colors.primary.withValues(alpha: 0.10),
+        colors.surface,
+      ),
       borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
       child: InkWell(
         onTap: onTap,
@@ -196,7 +201,7 @@ class _SurahRow extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: TarteelTokens.bodyFontFamily,
                   fontSize: 13,
-                  color: colors.primary,
+                  color: colors.onSurface,
                   fontWeight: FontWeight.w600,
                 ),
               ),

@@ -56,10 +56,7 @@ class MushafSurahPage extends StatelessWidget {
             );
           }
           final verse = verses[index - 1];
-          return Padding(
-            padding: const EdgeInsets.only(bottom: TarteelTokens.spaceMd),
-            child: _VerseBlock(verse: verse),
-          );
+          return _VerseBlock(verse: verse);
         },
       ),
     );
@@ -80,7 +77,10 @@ class _SurahHeader extends StatelessWidget {
         vertical: TarteelTokens.spaceSm,
       ),
       decoration: BoxDecoration(
-        color: colors.primaryContainer.withValues(alpha: 0.35),
+        color: Color.alphaBlend(
+          colors.primary.withValues(alpha: 0.10),
+          colors.surface,
+        ),
         borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
       ),
       child: Row(
@@ -91,7 +91,8 @@ class _SurahHeader extends StatelessWidget {
             style: TextStyle(
               fontFamily: TarteelTokens.bodyFontFamily,
               fontSize: 12,
-              color: colors.outline,
+              color: colors.primary,
+              fontWeight: FontWeight.w600,
             ),
           ),
           Text(
@@ -99,7 +100,8 @@ class _SurahHeader extends StatelessWidget {
             style: TextStyle(
               fontFamily: TarteelTokens.bodyFontFamily,
               fontSize: 12,
-              color: colors.outline,
+              color: colors.primary,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -116,28 +118,33 @@ class _VerseBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          verse.uthmani,
-          textAlign: TextAlign.justify,
-          textDirection: TextDirection.rtl,
-          style: TextStyle(
-            fontFamily: TarteelTokens.bodyFontFamily,
-            fontSize: 21,
-            height: 2.0,
-            color: colors.onSurface,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: TarteelTokens.spaceMd),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Text(
+              verse.uthmani,
+              textAlign: TextAlign.justify,
+              textDirection: TextDirection.rtl,
+              style: TextStyle(
+                fontFamily: TarteelTokens.bodyFontFamily,
+                fontSize: 22,
+                height: 1.95,
+                color: colors.onSurface,
+              ),
+            ),
           ),
-        ),
-        const SizedBox(height: TarteelTokens.spaceXs),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+          const SizedBox(width: TarteelTokens.spaceSm),
+          // رقم الآية في نهاية الآية نفسها كما في المصحف، فلا يبقى سطر فارغ.
+          Container(
+            width: 30,
+            height: 30,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              border: Border.all(color: colors.primary.withValues(alpha: 0.4)),
-              borderRadius: BorderRadius.circular(999),
+              shape: BoxShape.circle,
+              border: Border.all(color: colors.primary.withValues(alpha: 0.55)),
             ),
             child: Text(
               '${verse.ayah}',
@@ -149,8 +156,8 @@ class _VerseBlock extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
