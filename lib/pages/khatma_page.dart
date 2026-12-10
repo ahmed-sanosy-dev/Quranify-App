@@ -302,7 +302,7 @@ class _EmptyPlan extends StatelessWidget {
           ),
           const SizedBox(height: TarteelTokens.spaceXs),
           Text(
-            'ابدأ ختمة بـ$unitLabel، والتقدّم بيتحفظ على الجهاز.',
+            'ثلاث خطوات وتكون الختمة جاهزة:',
             textAlign: TextAlign.center,
             textDirection: TextDirection.rtl,
             style: TextStyle(
@@ -312,11 +312,31 @@ class _EmptyPlan extends StatelessWidget {
               color: colors.outline,
             ),
           ),
+          const SizedBox(height: TarteelTokens.spaceSm),
+          // خطوات الإنشاء ظاهرة من جوّه الختمة نفسها، مش مخفية في الإعدادات.
+          _CreateStep(
+            number: '١',
+            title: 'الوحدة',
+            detail: 'جزء أو صفحة أو آية أو ورد يومي',
+            colors: colors,
+          ),
+          _CreateStep(
+            number: '٢',
+            title: 'الهدف',
+            detail: 'العدد اللي عايز تخلصه',
+            colors: colors,
+          ),
+          _CreateStep(
+            number: '٣',
+            title: 'البداية',
+            detail: 'ابدأ من أول المصحف أو من موضع تختاره',
+            colors: colors,
+          ),
           const SizedBox(height: TarteelTokens.spaceMd),
           FilledButton(
             onPressed: () => onStart(),
             style: _primaryButtonStyle(colors),
-            child: const Text('ابدأ ختمة'),
+            child: const Text('إنشاء ختمة'),
           ),
         ],
       ),
@@ -452,6 +472,73 @@ class _PlanCard extends StatelessWidget {
               fontSize: 11,
               height: 1.6,
               color: colors.outline,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// صف خطوة واحدة في شرح إنشاء الختمة.
+class _CreateStep extends StatelessWidget {
+  const _CreateStep({
+    required this.number,
+    required this.title,
+    required this.detail,
+    required this.colors,
+  });
+
+  final String number;
+  final String title;
+  final String detail;
+  final ColorScheme colors;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          Container(
+            width: 22,
+            height: 22,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: colors.primary.withValues(alpha: 0.16),
+            ),
+            child: Text(
+              number,
+              style: TextStyle(
+                fontFamily: TarteelTokens.bodyFontFamily,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: colors.primary,
+              ),
+            ),
+          ),
+          const SizedBox(width: TarteelTokens.spaceSm),
+          Text(
+            title,
+            style: TextStyle(
+              fontFamily: TarteelTokens.bodyFontFamily,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: colors.onSurface,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              detail,
+              textAlign: TextAlign.start,
+              textDirection: TextDirection.rtl,
+              style: TextStyle(
+                fontFamily: TarteelTokens.bodyFontFamily,
+                fontSize: 12,
+                color: colors.outline,
+              ),
             ),
           ),
         ],

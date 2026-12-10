@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
+import 'package:quran_fi/services/azkar_progress.dart';
 import 'package:quran_fi/services/azkar_repository.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
@@ -149,16 +150,61 @@ class _AzkarPageState extends State<AzkarPage> {
   }
 }
 
-/// شاشة قسم واحد: كل ذكر بنصه العربي ونقله وترجمته.
-class AzkarSectionPage extends StatelessWidget {
-  const AzkarSectionPage({super.key, required this.section});
+/// شاشة قسم واحد: كل ذكر بنصه العربي ونقله وترجمته، مع عدّاد لكل ذكر
+/// وعلامة «تم» تُحفظ محليًا (طلب أحمد، ١٠ ديسمبر ٢٠٢٦).
+class AzkarSectionPage extends StatefulWidget {
+  const AzkarSectionPage({super.key, required this.section, this.progress});
 
   final AzkarSection section;
+
+  /// يُمرَّر في الاختبارات؛ في التطبيق يُقرأ من التخزين المحلي.
+  final AzkarProgress? progress;
+
+  @override
+  State<AzkarSectionPage> createState() => _AzkarSectionPageState();
+}
+
+class _AzkarSectionPageState extends State<AzkarSectionPage> {
+  AzkarProgress? _progress;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.progress != null) {
+      _progress = widget.progress;
+    } else {
+      _load();
+    }
+  }
+
+  Future<void> _load() async {
+    final progress = await AzkarProgress.load();
+    if (!mounted) return;
+    setState(() => _progress = progress);
+  }
+
+  Future<void> _increment(int position) async {
+    final progress = _progress;
+    if (progress == null) return;
+    await progress.increment(widget.section.id, position);
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  Future<void> _toggleDone(int position) async {
+    final progress = _progress;
+    if (progress == null) return;
+    await progress.toggleDone(widget.section.id, position);
+    if (!mounted) return;
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final section = widget.section;
     final items = section.items.where((item) => item.arabic.isNotEmpty).toList();
+    final progress = _progress;
 
     return Scaffold(
       backgroundColor: colors.surface,
@@ -191,7 +237,14 @@ class AzkarSectionPage extends StatelessWidget {
             for (var i = 0; i < items.length; i++)
               Padding(
                 padding: const EdgeInsets.only(bottom: TarteelTokens.spaceMd),
-                child: _ZikrCard(item: items[i], index: i + 1),
+                child: _ZikrCard(
+                  item: items[i],
+                  index: i + 1,
+                  count: progress?.countOf(section.id, i) ?? 0,
+                  done: progress?.isDone(section.id, i) ?? false,
+                  onIncrement: progress == null ? null : () => _increment(i),
+                  onToggleDone: progress == null ? null : () => _toggleDone(i),
+                ),
               ),
           ],
         ),
@@ -201,10 +254,21 @@ class AzkarSectionPage extends StatelessWidget {
 }
 
 class _ZikrCard extends StatelessWidget {
-  const _ZikrCard({required this.item, required this.index});
+  const _ZikrCard({
+    required this.item,
+    required this.index,
+    this.count = 0,
+    this.done = false,
+    this.onIncrement,
+    this.onToggleDone,
+  });
 
   final AzkarItem item;
   final int index;
+  final int count;
+  final bool done;
+  final VoidCallback? onIncrement;
+  final VoidCallback? onToggleDone;
 
   @override
   Widget build(BuildContext context) {
@@ -213,7 +277,7 @@ class _ZikrCard extends StatelessWidget {
       padding: const EdgeInsets.all(TarteelTokens.spaceMd),
       decoration: BoxDecoration(
         color: Color.alphaBlend(
-          colors.primary.withValues(alpha: 0.10),
+          colors.primary.withValues(alpha: done ? 0.04 : 0.10),
           colors.surface,
         ),
         borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
@@ -242,6 +306,25 @@ class _ZikrCard extends StatelessWidget {
                   ),
                 ),
               ),
+              const Spacer(),
+              if (onIncrement != null)
+                _CounterChip(
+                  count: count,
+                  onTap: onIncrement!,
+                ),
+              if (onToggleDone != null) ...[
+                const SizedBox(width: TarteelTokens.spaceXs),
+                IconButton(
+                  onPressed: onToggleDone,
+                  visualDensity: VisualDensity.compact,
+                  tooltip: done ? 'إلغاء علامة تم' : 'تم القراءة',
+                  icon: Icon(
+                    done ? Icons.check_circle : Icons.check_circle_outline,
+                    size: 22,
+                    color: done ? colors.primary : colors.outline,
+                  ),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: TarteelTokens.spaceXs),
@@ -384,6 +467,51 @@ class _Credit extends StatelessWidget {
           fontSize: 11,
           height: 1.5,
           color: colors.outline,
+        ),
+      ),
+    );
+  }
+}
+
+/// عدّاد ذكر واحد: يعرض العدد بالأرقام الهندية، والضغط يزيد واحدًا.
+class _CounterChip extends StatelessWidget {
+  const _CounterChip({required this.count, required this.onTap});
+
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: 'عدّاد الذكر',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: colors.primary.withValues(alpha: count > 0 ? 0.18 : 0.08),
+            borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
+            border: Border.all(color: colors.primary.withValues(alpha: 0.35)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.add, size: 14, color: colors.primary),
+              const SizedBox(width: 4),
+              Text(
+                arabicDigits(count),
+                style: TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: colors.primary,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

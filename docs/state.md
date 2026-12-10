@@ -118,3 +118,15 @@
 | التوقيع | مفتاح **debug**: لا يوجد keystore في الريبو ولا في أسرار Actions (ممنوع أي مفتاح في ملف). النسخة تُثبَّت وتعمل، وغير صالحة للنشر على Google Play |
 | قبل التثبيت | يمسح أي نسخة قديمة مثبَّتة، لأن توقيع CI يتغيّر مع كل بناء (مفتاح debug يُولَّد جديدًا على كل runner) فالتحديث فوق القديم يفشل |
 | الجهاز | arm64-v8a هو المناسب لأغلب هواتف أندرويد الحديثة؛ armeabi-v7a للأجهزة القديمة 32-بت |
+
+## نسخة ١.٠.١ — ما تغيّر (١٠ ديسمبر ٢٠٢٦)
+
+| البند | القيمة |
+| --- | --- |
+| تعليق فتح التطبيق | `lib/services/boot.dart` `safeInitAudioService`: مهلة ٨ ثوانٍ وtry/catch وبديل `BaseAudioHandler`، و`main.dart` ينادي `WidgetsFlutterBinding.ensureInitialized()` قبل التهيئة. الملف: `050008d` |
+| رسالة الويدجت | رسالة الإعدادات تُبنى على `defaultTargetPlatform == TargetPlatform.android` بدل خاصية مدعومة في Web فقط |
+| أصوات المشغّل | أربعة أصوات ظاهرة: مطر، مواج، نار، طيور (`lib/consts/sounds.dart`). thunder.mp3 باقٍ غير مستعمل |
+| عدّاد الأذكار | `lib/services/azkar_progress.dart` (مفتاح `azkarProgress`): عدّاد لكل ذكر وعلامة «تم»، يُحفظ على الجهاز مثل التسبيح. الواجهة في `lib/pages/azkar_page.dart` |
+| مدخل الختمة | بطاقة «الختمة» أعلى الرئيسية تحت «آخر ما شغّلت» تفتح شاشة الختمة، ومعها مسار إنشاء من ثلاثة خطوات (الوحدة ← الهدف ← البداية) وزر «إنشاء ختمة» |
+| الصور | `test/shots/shots_test.dart` يولّد `home-khatma.png` و`azkar-counter.png` و`khatma-create.png` بمقاس ٣٩٠×٨٤٤ منطقي |
+

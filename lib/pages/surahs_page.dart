@@ -10,6 +10,7 @@ import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/helper_functions.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/models/surah.dart';
+import 'package:quran_fi/pages/khatma_page.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/surah_page.dart';
 import 'package:quran_fi/services/service_locator.dart';
@@ -68,6 +69,24 @@ class _SurahsPageState extends State<SurahsPage> {
             slivers: [
               // Recently Played
               recentlyPlayedBlock(),
+
+              // مدخل الختمة في الرئيسية (طلب أحمد، ١٠ ديسمبر ٢٠٢٦): كان
+              // مدخلها الوحيد صفًا داخل الإعدادات فما كانش ظاهرًا.
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    TarteelTokens.spaceMd,
+                    TarteelTokens.spaceMd,
+                    TarteelTokens.spaceMd,
+                    0,
+                  ),
+                  child: _KhatmaEntryCard(
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const KhatmaPage()),
+                    ),
+                  ),
+                ),
+              ),
 
               const SliverToBoxAdapter(
                 child: SizedBox(
@@ -299,4 +318,66 @@ class _SurahsPageState extends State<SurahsPage> {
                       onTap: () => goToSurah(recentlyPlayed[index]),
                       child: RecentlyPlayedCard(surah: recentlyPlayed[index]))),
             ));
+}
+
+/// بطاقة «الختمة» في الرئيسية: مدخل واضح بدل صف مدفون في الإعدادات.
+class _KhatmaEntryCard extends StatelessWidget {
+  const _KhatmaEntryCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: Color.alphaBlend(
+        colors.primary.withValues(alpha: 0.12),
+        colors.surface,
+      ),
+      borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: TarteelTokens.spaceMd,
+            vertical: TarteelTokens.spaceSm,
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.flag_outlined, color: colors.primary),
+              const SizedBox(width: TarteelTokens.spaceSm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'الختمة',
+                      style: TextStyle(
+                        fontFamily: TarteelTokens.headingFontFamily,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: colors.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'اقرأ القرآن كاملًا بخطة جزء أو صفحة أو آية',
+                      style: TextStyle(
+                        fontFamily: TarteelTokens.bodyFontFamily,
+                        fontSize: 12,
+                        height: 1.4,
+                        color: colors.onSurface.withValues(alpha: 0.75),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_left, color: colors.outline),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

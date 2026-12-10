@@ -1,18 +1,32 @@
-// التقاط صور الشاشات بأداة goldens (كثافة ٣ = الافتراضي في flutter_test).
+// التقاط صور الشاشات بأداة goldens.
 // التشغيل: flutter test --update-goldens test/shots/shots_test.dart
+// المقاس المعتمد: 390×844 منطقي (1170×2532 بكسل عند كثافة ٣).
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:provider/provider.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
-import 'package:quran_fi/pages/about_page.dart';
+import 'package:quran_fi/models/surah.dart';
+import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/azkar_page.dart';
 import 'package:quran_fi/pages/khatma_page.dart';
+import 'package:quran_fi/pages/surahs_page.dart';
+import 'package:quran_fi/services/azkar_progress.dart';
+import 'package:quran_fi/services/azkar_repository.dart';
+import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../helpers/fake_audio_handler.dart';
+
+const Size kLogical = Size(390, 844);
 
 Widget host(Widget child) => MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -28,10 +42,6 @@ Widget host(Widget child) => MaterialApp(
 
 Future<void> loadFonts() async {
   final families = <String, List<String>>{
-    'ReemKufi': [
-      'assets/fonts/ReemKufi-Regular.ttf',
-      'assets/fonts/ReemKufi-Bold.ttf',
-    ],
     'IBMPlexSansArabic': [
       'assets/fonts/IBMPlexSansArabic-Regular.ttf',
       'assets/fonts/IBMPlexSansArabic-Medium.ttf',
@@ -53,63 +63,91 @@ Future<void> loadFonts() async {
   }
 }
 
+void size(WidgetTester tester) {
+  tester.view.physicalSize = kLogical * 3;
+  tester.view.devicePixelRatio = 3.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+Future<void> settle(WidgetTester tester, {int frames = 40}) async {
+  for (var i = 0; i < frames; i++) {
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await tester.pump();
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(loadFonts);
+  late List<AzkarSection> sections;
+  setUpAll(() async {
+    await loadFonts();
+    sections = await const AzkarRepository().load();
+  });
 
-  setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    if (GetIt.instance.isRegistered<PageManager>()) {
+      GetIt.instance.unregister<PageManager>();
+    }
+    if (GetIt.instance.isRegistered<AudioHandler>()) {
+      GetIt.instance.unregister<AudioHandler>();
+    }
+    GetIt.instance.registerSingleton<AudioHandler>(FakeAudioHandler());
+    GetIt.instance.registerLazySingleton<PageManager>(() => PageManager());
+  });
 
-  testWidgets('khatma', (tester) async {
-    tester.view.physicalSize = const Size(1200, 2400);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets('home with khatma entry', (tester) async {
+    size(tester);
+    final provider = ViewShapeProvider();
+    await provider.load();
+    await tester.pumpWidget(ChangeNotifierProvider<ViewShapeProvider>.value(
+      value: provider,
+      child: host(Scaffold(body: SurahsPage(
+        surahIconKey: GlobalKey(),
+        surahs: [
+          Surah(id: 1, title: 'Al-Fatihah', arabicTitle: 'الفاتحة'),
+          Surah(id: 2, title: 'Al-Baqarah', arabicTitle: 'البقرة'),
+          Surah(id: 3, title: 'Aal-Imran', arabicTitle: 'آل عمران'),
+          Surah(id: 18, title: 'Al-Kahf', arabicTitle: 'الكهف'),
+          Surah(id: 36, title: 'Ya-Sin', arabicTitle: 'يس'),
+        ],
+        isFavoritesPage: false,
+        isListView: true,
+      ))),
+    ));
+    await settle(tester, frames: 25);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('home-khatma.png'));
+  });
+
+  testWidgets('azkar section with counter and done', (tester) async {
+    size(tester);
+    final section = sections.firstWhere(
+        (s) => s.items.where((i) => i.arabic.isNotEmpty).length >= 2);
+    // تقدّم محفوظ مسبقًا: عدّاد ٣ على الذكر الأول مع علامة «تم»، وعدّاد ١ على
+    // الثاني — نفس الحالة اللي بتوصل بعد الاستخدام.
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'azkarProgress': jsonEncode(<String, Object>{
+        'counts': <String, int>{
+          AzkarProgress.keyOf(section.id, 0): 3,
+          AzkarProgress.keyOf(section.id, 1): 1,
+        },
+        'done': <String>[AzkarProgress.keyOf(section.id, 0)],
+      }),
+    });
+    await tester.pumpWidget(host(AzkarSectionPage(section: section)));
+    await settle(tester, frames: 25);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('azkar-counter.png'));
+  });
+
+  testWidgets('khatma create flow', (tester) async {
+    size(tester);
     await tester.pumpWidget(host(const KhatmaPage()));
-    for (var i = 0; i < 40; i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
-      await tester.pump();
-      if (find.text('اختر وحدة الهدف').evaluate().isNotEmpty) break;
-    }
+    await settle(tester, frames: 40);
     await expectLater(
-        find.byType(MaterialApp), matchesGoldenFile('khatma.png'));
-  });
-
-  testWidgets('about', (tester) async {
-    tester.view.physicalSize = const Size(1200, 2400);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(host(const AboutPage()));
-    await tester.pump();
-    await tester.drag(find.byType(ListView), const Offset(0, -420));
-    await tester.pump();
-    await expectLater(
-        find.byType(MaterialApp), matchesGoldenFile('about.png'));
-  });
-
-  testWidgets('azkar open frames', (tester) async {
-    tester.view.physicalSize = const Size(1200, 2400);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(host(const AzkarPage()));
-    for (var i = 0; i < 40; i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
-      await tester.pump();
-      if (find.byType(ListView).evaluate().isNotEmpty) break;
-    }
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 300)));
-    await tester.pump();
-    await expectLater(
-        find.byType(MaterialApp), matchesGoldenFile('frames/f00.png'));
-    await tester.tap(find.byType(InkWell).first, warnIfMissed: false);
-    for (var i = 1; i <= 6; i++) {
-      await tester.pump(const Duration(milliseconds: 40));
-      await expectLater(find.byType(MaterialApp),
-          matchesGoldenFile('frames/f0$i.png'));
-    }
+        find.byType(MaterialApp), matchesGoldenFile('khatma-create.png'));
   });
 }

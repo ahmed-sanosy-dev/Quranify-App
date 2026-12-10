@@ -1,7 +1,9 @@
 // اختبارات شاشة الأذكار: الأقسام، فتح قسم، وعرض النص كما هو.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:quran_fi/pages/azkar_page.dart';
+import 'package:quran_fi/services/azkar_progress.dart';
 import 'package:quran_fi/services/azkar_repository.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
@@ -63,5 +65,28 @@ void main() {
     await tester.pump();
     expect(find.text(section.arabicTitle), findsOneWidget);
     expect(find.text(section.title), findsOneWidget);
+  });
+
+  testWidgets('العدّاد يزيد بالضغط وعلامة «تم» تتحول وتُحفظ', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final section = sections.firstWhere(
+        (s) => s.items.where((i) => i.arabic.isNotEmpty).length >= 2);
+    await tester.pumpWidget(host(AzkarSectionPage(section: section)));
+    await tester.pump();
+
+    expect(find.text('٠'), findsWidgets);
+    await tester.tap(find.byIcon(Icons.add).first);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('١'), findsWidgets);
+
+    await tester.tap(find.byIcon(Icons.check_circle_outline).first);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byIcon(Icons.check_circle), findsWidgets);
+
+    final progress = await AzkarProgress.load();
+    expect(progress.countOf(section.id, 0), 1);
+    expect(progress.isDone(section.id, 0), isTrue);
   });
 }

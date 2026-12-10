@@ -57,7 +57,7 @@ void main() {
     await tester.pumpWidget(host(KhatmaPage(store: store, divisions: divisions)));
     await settle(tester);
 
-    await tester.tap(find.text('ابدأ ختمة'));
+    await tester.tap(find.text('إنشاء ختمة'));
     await tester.pump();
     await tester.pump();
 
@@ -79,7 +79,7 @@ void main() {
     await tester.pumpWidget(host(KhatmaPage(store: store, divisions: divisions)));
     await settle(tester);
 
-    await tester.tap(find.text('ابدأ ختمة'));
+    await tester.tap(find.text('إنشاء ختمة'));
     await tester.pump();
     await tester.pump();
 
@@ -92,7 +92,7 @@ void main() {
 
     expect(store.plan, isNull);
     expect(find.text('اختر وحدة الهدف'), findsOneWidget);
-    expect(find.text('ابدأ ختمة'), findsOneWidget);
+    expect(find.text('إنشاء ختمة'), findsOneWidget);
   });
 
   testWidgets('تغيير الوحدة إلى صفحة يغيّر الهدف إلى ٦٠٤', (tester) async {
