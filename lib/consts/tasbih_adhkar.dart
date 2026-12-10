@@ -35,7 +35,7 @@ const List<TasbihDhikr> kTasbihAdhkar = <TasbihDhikr>[
 /// سطر الإسناد الذي يظهر في «عن التطبيق».
 const String kOpenDuaUrl = 'https://opendua.org';
 const String kOpenDuaAttribution =
-    'نصوص أذكار السبحة من OpenDua v0.0.4 (opendua.org)، بياناتها التحريرية وهيكلها منشورة تحت CC BY 4.0، ولا تدّعي OpenDua ملكية النصوص الدينية الأصلية.';
+    'نصوص أذكار السبحة من OpenDua v0.0.4 (opendua.org)، بياناتها التحريرية منشورة تحت CC BY 4.0، ولا تدّعي OpenDua ملكية النصوص الدينية الأصلية.';
 
 /// نص الإسناد الإنجليزي كما تنشره OpenDua نفسها في صفحة المطوّرين، ويُعرض
 /// حرفيًا في بلوك مطوي داخل «عن التطبيق».

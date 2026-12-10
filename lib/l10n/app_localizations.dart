@@ -662,7 +662,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutAzkarBody.
   ///
   /// In ar, this message translates to:
-  /// **'نصوص أذكار السبحة من OpenDua v0.0.4 (opendua.org)، بياناتها التحريرية وهيكلها منشورة تحت CC BY 4.0، ولا تدّعي OpenDua ملكية النصوص الدينية الأصلية.'**
+  /// **'نصوص أذكار السبحة من OpenDua v0.0.4 (opendua.org)، بياناتها التحريرية منشورة تحت CC BY 4.0، ولا تدّعي OpenDua ملكية النصوص الدينية الأصلية.'**
   String get aboutAzkarBody;
 
   /// No description provided for @reminderPermissionDenied.

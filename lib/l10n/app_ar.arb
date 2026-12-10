@@ -132,10 +132,10 @@
   "reminderOff": "مقفول",
   "reminderTimeTitle": "وقت تذكير الورد",
   "aboutAzkarTitle": "إسناد أذكار السبحة",
-  "aboutAzkarBody": "نصوص أذكار السبحة من OpenDua v0.0.4 (opendua.org)، بياناتها التحريرية وهيكلها منشورة تحت CC BY 4.0، ولا تدّعي OpenDua ملكية النصوص الدينية الأصلية.",
+  "aboutAzkarBody": "نصوص أذكار السبحة من OpenDua v0.0.4 (opendua.org)، بياناتها التحريرية منشورة تحت CC BY 4.0، ولا تدّعي OpenDua ملكية النصوص الدينية الأصلية.",
   "reminderPermissionDenied": "لم يُمنح إذن الإشعارات، فالتذكير باقٍ مقفولًا.",
   "aboutAzkarSectionsTitle": "إسناد الأذكار",
-  "aboutAzkarSectionsBody": "نصوص الأذكار ونقلها اللاتيني وترجماتها من مشروع «Duas & Azkar with Translation and Transliteration, SAKINA DevGroup» تحت CC BY 4.0، وتُعرض كما هي بلا تعديل. عناوين الأقسام معرَّبة للدلالة، واسم القسم الأصلي يظهر تحتها. الريبو: github.com/SakinaDevGroup/dua-azkar-translation-transliteration",
+  "aboutAzkarSectionsBody": "نصوص الأذكار ونقلها اللاتيني وترجماتها من مشروع «Duas & Azkar with Translation and Transliteration, SAKINA DevGroup» تحت CC BY 4.0، وتُعرض كما هي بلا تعديل. عناوين الأقسام معرَّبة للدلالة، واسم القسم الأصلي يظهر تحتها. الرابط: github.com/SakinaDevGroup/dua-azkar-translation-transliteration",
   "aboutRecitationsTitle": "إسناد التلاوات",
   "aboutRecitationsBody": "ملفات التلاوة الصوتية من mp3quran.net: تُنزَّل مباشرة وقت الطلب وتُستخدم داخل التطبيق، ولا تُضمَّن فيه ولا يُعاد توزيعها ولا تُعدَّل. والموقع ينشر إتاحة مواده للجميع للاستخدام الشخصي والتجاري."
 }
