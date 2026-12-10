@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +18,7 @@ import 'package:quran_fi/services/in_app_tour_target.dart';
 import 'package:quran_fi/services/api.dart';
 import 'package:quran_fi/services/surah_search.dart';
 import 'package:quran_fi/services/boot.dart';
+import 'package:quran_fi/services/deferred_audio_handler.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
@@ -25,10 +28,10 @@ import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // FR: لا يتوقف فتح التطبيق على نجاح خدمة الصوت. انظر lib/services/boot.dart
-  await setupServiceLocator(
-    audioHandler: await safeInitAudioService(),
-  );
+  // FR: فتح التطبيق لا ينتظر خدمة الصوت إطلاقًا. انظر lib/services/boot.dart
+  // وlib/services/deferred_audio_handler.dart (عيب «تجمد المشغل» ١٠ ديسمبر ٢٠٢٦).
+  final audioHandler = DeferredAudioHandler();
+  await setupServiceLocator(audioHandler: audioHandler);
   runApp(MultiProvider(
     providers: [
       ChangeNotifierProvider(create: (_) => ThemeProvider()),
@@ -36,6 +39,11 @@ Future<void> main() async {
     ],
     child: const MyApp(),
   ));
+
+  // التهيئة في الخلفية بعد أول إطار: الشاشة ظاهرة بالفعل.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(bootAudioInBackground(audioHandler));
+  });
 
   // Set preferred orientations for the app
   SystemChrome.setPreferredOrientations(

@@ -1,0 +1,145 @@
+import 'dart:async';
+import 'dart:developer' as developer;
+
+import 'package:audio_service/audio_service.dart';
+import 'package:flutter/foundation.dart';
+
+/// معالج صوت مؤقت يسمح للواجهة بالظهور قبل أن تجهز خدمة الصوت.
+///
+/// العيب اللي بيصلحه (١٠ ديسمبر ٢٠٢٦، عيب «تجمد المشغل» عند أحمد):
+/// `main()` كان بيعمل `await` لتهيئة خدمة الصوت **قبل** `runApp`. بعد إيقاف
+/// التطبيق إجباريًا وهو بيشغّل تلاوة، الخدمة الأمامية بتكون مقتولة وطلب
+/// إعادة ربطها ممكن يعلّق، فالشاشة كانت تتجمد لحد ما المهلة تخلص (٨ ثواني)
+/// وبعدها تفتح بمعالج صامت والاستماع يبقى ميت.
+///
+/// الحل هنا: الواجهة بترسم فورًا، والتهيئة بتحصل في الخلفية، وكل نداء بيتحفظ
+/// ويتنفّذ على المعالج الحقيقي أول ما يجهز. مفيش انتظار في مسار الفتح.
+class DeferredAudioHandler extends BaseAudioHandler {
+  /// دالة تبدأ التهيئة (أو تعيد المحاولة) وترجع المعالج الحقيقي.
+  Future<AudioHandler> Function()? ensureReady;
+
+  AudioHandler? _inner;
+  Future<AudioHandler>? _inFlight;
+  final List<Future<void> Function(AudioHandler)> _pending = [];
+
+  /// آخر خطأ تهيئة — يُطبع في اللوج ويُعرض للتشخيص.
+  final ValueNotifier<Object?> initError = ValueNotifier<Object?>(null);
+
+  bool get isReady => _inner != null;
+
+  /// عدد النداءات المنتظرة للتهيئة (للتشخيص والاختبارات).
+  int get pendingCount => _pending.length;
+
+  void attach(AudioHandler inner) {
+    if (identical(_inner, inner)) return;
+    _inner = inner;
+    inner.playbackState.listen(playbackState.add, onError: _ignoreError);
+    inner.mediaItem.listen(mediaItem.add, onError: _ignoreError);
+    inner.queue.listen(queue.add, onError: _ignoreError);
+    for (final op in List<Future<void> Function(AudioHandler)>.of(_pending)) {
+      unawaited(op(inner));
+    }
+    _pending.clear();
+  }
+
+  static void _ignoreError(Object error) {
+    if (kDebugMode) {
+      developer.log('deferred audio: stream error $error', name: 'tarteel.audio');
+    }
+  }
+
+  Future<AudioHandler?> _resolve() async {
+    final ready = _inner;
+    if (ready != null) return ready;
+    final start = ensureReady;
+    if (start == null) return null;
+    try {
+      final handler = await (_inFlight ??= start());
+      _inFlight = null;
+      attach(handler);
+      return handler;
+    } catch (error, stack) {
+      _inFlight = null;
+      initError.value = error;
+      developer.log('deferred audio: init failed: $error',
+          name: 'tarteel.audio', error: error, stackTrace: stack);
+      return null;
+    }
+  }
+
+  void _run(Future<void> Function(AudioHandler) op) {
+    final inner = _inner;
+    if (inner != null) {
+      unawaited(op(inner));
+      return;
+    }
+    _pending.add(op);
+    unawaited(_resolve());
+  }
+
+  @override
+  Future<void> play() async => _run((h) => h.play());
+
+  @override
+  Future<void> pause() async => _run((h) => h.pause());
+
+  @override
+  Future<void> stop() async => _run((h) => h.stop());
+
+  @override
+  Future<void> seek(Duration position) async => _run((h) => h.seek(position));
+
+  @override
+  Future<void> skipToNext() async => _run((h) => h.skipToNext());
+
+  @override
+  Future<void> skipToPrevious() async => _run((h) => h.skipToPrevious());
+
+  @override
+  Future<void> skipToQueueItem(int index) async =>
+      _run((h) => h.skipToQueueItem(index));
+
+  @override
+  Future<void> setRepeatMode(AudioServiceRepeatMode repeatMode) async =>
+      _run((h) => h.setRepeatMode(repeatMode));
+
+  @override
+  Future<void> setShuffleMode(AudioServiceShuffleMode shuffleMode) async =>
+      _run((h) => h.setShuffleMode(shuffleMode));
+
+  @override
+  Future<void> addQueueItem(MediaItem item) async =>
+      _run((h) => h.addQueueItem(item));
+
+  @override
+  Future<void> addQueueItems(List<MediaItem> mediaItems) async =>
+      _run((h) => h.addQueueItems(mediaItems));
+
+  @override
+  Future<void> insertQueueItem(int index, MediaItem item) async =>
+      _run((h) => h.insertQueueItem(index, item));
+
+  @override
+  Future<void> removeQueueItem(MediaItem item) async =>
+      _run((h) => h.removeQueueItem(item));
+
+  @override
+  Future<void> removeQueueItemAt(int index) async =>
+      _run((h) => h.removeQueueItemAt(index));
+
+  @override
+  Future<dynamic> customAction(String name, [Map<String, dynamic>? extras]) async {
+    final inner = _inner;
+    if (inner != null) return inner.customAction(name, extras);
+    final completer = Completer<dynamic>();
+    _pending.add((h) async {
+      try {
+        completer.complete(await h.customAction(name, extras));
+      } catch (error, stack) {
+        completer.completeError(error, stack);
+      }
+    });
+    unawaited(_resolve());
+    return completer.future;
+  }
+}

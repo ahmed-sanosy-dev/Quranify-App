@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
 import 'package:audio_service/audio_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:quran_fi/services/audio_handler.dart';
+import 'package:quran_fi/services/deferred_audio_handler.dart';
 
 /// تهيئة خدمة الصوت بحيث لا تمنع فتح التطبيق أبدًا.
 ///
@@ -21,5 +24,43 @@ Future<AudioHandler> safeInitAudioService({
     return await init().timeout(timeout);
   } catch (_) {
     return BaseAudioHandler();
+  }
+}
+
+/// يهيّئ خدمة الصوت في الخلفية بعد ما الواجهة تظهر، ويسجّل الوقت والسبب.
+///
+/// عيب «تجمد المشغل» (١٠ ديسمبر ٢٠٢٦): المهلة وحدها ما كانتش كفاية، لأن
+/// الانتظار نفسه (٨ ثواني) كان قبل أول إطار. هنا مفيش انتظار في مسار الفتح:
+/// `runApp` بيتنفذ الأول، والتهيئة تحصل بعد أول إطار.
+Future<AudioHandler?> bootAudioInBackground(
+  DeferredAudioHandler deferred, {
+  Duration timeout = const Duration(seconds: 8),
+  Future<AudioHandler> Function() init = initAudioService,
+}) async {
+  final watch = Stopwatch()..start();
+  developer.log('audio boot: start', name: 'tarteel.audio');
+
+  Future<AudioHandler> start() async {
+    final handler = await safeInitAudioService(timeout: timeout, init: init);
+    if (handler is BaseAudioHandler && handler.runtimeType == BaseAudioHandler) {
+      throw StateError('audio service init failed or timed out');
+    }
+    return handler;
+  }
+
+  // أول ما أي نداء يطلب المعالج، يبدأ/يعيد التهيئة بنفس الدالة.
+  deferred.ensureReady = start;
+
+  try {
+    final handler = await start();
+    deferred.attach(handler);
+    developer.log(
+        'audio boot: ready in ${watch.elapsedMilliseconds}ms', name: 'tarteel.audio');
+    return handler;
+  } catch (error, stack) {
+    developer.log('audio boot: failed after ${watch.elapsedMilliseconds}ms: $error',
+        name: 'tarteel.audio', error: error, stackTrace: stack);
+    deferred.initError.value = error;
+    return null;
   }
 }
