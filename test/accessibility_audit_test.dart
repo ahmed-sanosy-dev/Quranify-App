@@ -68,11 +68,15 @@ void main() {
     final l10n = AppLocalizationsAr();
     await audit(tester, 'surahs');
 
-    // شاشة الإعدادات: محاولة الانتقال بالنقر على نص التبويب لم تغيّر الشاشة
-    // (نفس الأرقام بالحرف قبل وبعد)، فالأرقام اللي كانت بتتطبع لها كانت مكررة
-    // لقائمة السور. القياس بيتوقف لحد ما نلاقي طريقة تنقّل موثوقة (النقر على
-    // أيقونة التبويب أو بناء SettingsPage مباشرة في الاختبار).
-    // ignore: avoid_print
-    print('AUDIT settings NOT-MEASURED');
+    // شاشة الإعدادات: النقر على نص التبويب لم ينقل الشاشة، فنجرّب أيقونة التبويب.
+    await tester.tap(find.byIcon(Icons.settings).last);
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.pump(const Duration(milliseconds: 800));
+    if (find.text(l10n.shareApp).evaluate().isEmpty) {
+      // ignore: avoid_print
+      print('AUDIT settings NOT-MEASURED');
+    } else {
+      await audit(tester, 'settings');
+    }
   });
 }

@@ -177,11 +177,23 @@ class _SettingsPageState extends State<SettingsPage> {
             title: l10n.darkMode,
             child:
 
-                // switch
-                CupertinoSwitch(
-              value: themeProvider.isDarkMode,
-              activeTrackColor: Theme.of(context).colorScheme.primary,
-              onChanged: (_) => themeProvider.toggleTheme(),
+                // switch: تسمية لقارئ الشاشة ومساحة لمس 48×48 (FR-24)
+                MergeSemantics(
+              child: Semantics(
+                label: l10n.darkMode,
+                toggled: themeProvider.isDarkMode,
+                child: SizedBox(
+                  height: 48,
+                  child: FittedBox(
+                    fit: BoxFit.contain,
+                    child: CupertinoSwitch(
+                      value: themeProvider.isDarkMode,
+                      activeTrackColor: Theme.of(context).colorScheme.primary,
+                      onChanged: (_) => themeProvider.toggleTheme(),
+                    ),
+                  ),
+                ),
+              ),
             )),
 
         // defualt recitator
@@ -272,14 +284,17 @@ Widget settingsTile(BuildContext context,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           // dark mode
-          Text(
-            title,
-            style: TextStyle(
-              fontFamily: TarteelTokens.bodyFontFamily,
-              fontWeight: FontWeight.w600,
-              color: Theme.of(context).colorScheme.onSurface,
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                fontFamily: TarteelTokens.bodyFontFamily,
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
             ),
           ),
+          const SizedBox(width: TarteelTokens.spaceSm),
 
           if (child != null) child
         ],
