@@ -62,6 +62,14 @@ class _KhatmaPageState extends State<KhatmaPage> {
     setState(() {});
   }
 
+  /// «ابدأ من جديد»: يمسح الخطة ويرجّع اختيار الوحدة، فمافيش ختمة تتغيّر
+  /// وحدتها من غير ما المستخدم يشوف الاختيار.
+  Future<void> _restart() async {
+    await _store.clear();
+    if (!mounted) return;
+    setState(() => _selected = KhatmaUnit.juz);
+  }
+
   Future<void> _syncFromListening() async {
     final divisions = _divisions;
     final plan = _store.plan;
@@ -71,7 +79,8 @@ class _KhatmaPageState extends State<KhatmaPage> {
     if (!mounted) return;
     setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('حُسب من الاستماع: ${plan.unit.countLabel(units)}')),
+      SnackBar(
+          content: Text('حُسب من الاستماع: ${plan.unit.countLabel(units)}')),
     );
   }
 
@@ -85,70 +94,121 @@ class _KhatmaPageState extends State<KhatmaPage> {
       appBar: AppBar(title: const Text('الختمة')),
       body: !_ready
           ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                TarteelTokens.spaceLg,
-                TarteelTokens.spaceMd,
-                TarteelTokens.spaceLg,
-                TarteelTokens.spaceXl,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'اختر وحدة الهدف',
-                    style: TextStyle(
-                      fontFamily: TarteelTokens.headingFontFamily,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: colors.onSurface,
-                    ),
+          : Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    TarteelTokens.spaceLg,
+                    TarteelTokens.spaceMd,
+                    TarteelTokens.spaceLg,
+                    0,
                   ),
-                  const SizedBox(height: TarteelTokens.spaceSm),
-                  Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (final unit in KhatmaUnit.values) ...[
-                        _UnitChip(
-                          label: unit.arabicName,
-                          selected: _selected == unit,
-                          onTap: () => setState(() => _selected = unit),
+                      if (plan == null)
+                        Text(
+                          'اختر وحدة الهدف',
+                          style: TextStyle(
+                            fontFamily: TarteelTokens.headingFontFamily,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: colors.onSurface,
+                          ),
                         ),
-                        const SizedBox(width: TarteelTokens.spaceXs),
-                      ],
+                      const SizedBox(height: TarteelTokens.spaceSm),
+                      if (plan == null) ...[
+                        Row(
+                          children: [
+                            for (final unit in KhatmaUnit.values) ...[
+                              _UnitChip(
+                                label: unit.arabicName,
+                                selected: _selected == unit,
+                                onTap: () => setState(() => _selected = unit),
+                              ),
+                              const SizedBox(width: TarteelTokens.spaceXs),
+                            ],
+                          ],
+                        ),
+                        const SizedBox(height: TarteelTokens.spaceMd),
+                        Text(
+                          'ختمة كاملة = ${_selected.countLabel(_selected.targetCount)}',
+                          textDirection: TextDirection.rtl,
+                          style: TextStyle(
+                            fontFamily: TarteelTokens.bodyFontFamily,
+                            fontSize: 13,
+                            color: colors.outline,
+                          ),
+                        ),
+                      ] else
+                        Text(
+                          'الختمة الحالية بوحدة «${plan.unit.arabicName}» · '
+                          '${plan.unit.countLabel(plan.targetCount)}',
+                          textDirection: TextDirection.rtl,
+                          style: TextStyle(
+                            fontFamily: TarteelTokens.bodyFontFamily,
+                            fontSize: 13,
+                            color: colors.outline,
+                          ),
+                        ),
                     ],
                   ),
-                  const SizedBox(height: TarteelTokens.spaceMd),
-                  Text(
-                    'ختمة كاملة = ${_selected.countLabel(_selected.targetCount)}',
-                    textDirection: TextDirection.rtl,
-                    style: TextStyle(
-                      fontFamily: TarteelTokens.bodyFontFamily,
-                      fontSize: 13,
-                      color: colors.outline,
-                    ),
-                  ),
-                  const SizedBox(height: TarteelTokens.spaceLg),
-                  if (plan == null)
-                    _EmptyPlan(
-                      onStart: _startPlan,
-                      unitLabel: _selected.arabicName,
-                    )
-                  else
-                    _PlanCard(
-                      plan: plan,
-                      onAdd: () async {
-                        await _store.addCompletedUnit();
-                        if (mounted) setState(() {});
-                      },
-                      onSync: _syncFromListening,
-                      onRestart: _startPlan,
-                    ),
-                ],
-              ),
+                ),
+                Expanded(
+                  child: plan == null
+                      ? Center(
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.fromLTRB(
+                              TarteelTokens.spaceLg,
+                              TarteelTokens.spaceMd,
+                              TarteelTokens.spaceLg,
+                              TarteelTokens.spaceXl,
+                            ),
+                            child: _EmptyPlan(
+                              onStart: _startPlan,
+                              unitLabel: _selected.arabicName,
+                            ),
+                          ),
+                        )
+                      : SingleChildScrollView(
+                          padding: const EdgeInsets.fromLTRB(
+                            TarteelTokens.spaceLg,
+                            TarteelTokens.spaceLg,
+                            TarteelTokens.spaceLg,
+                            TarteelTokens.spaceXl,
+                          ),
+                          child: _PlanCard(
+                            plan: plan,
+                            onAdd: () async {
+                              await _store.addCompletedUnit();
+                              if (mounted) setState(() {});
+                            },
+                            onSync: _syncFromListening,
+                            onRestart: _restart,
+                          ),
+                        ),
+                ),
+              ],
             ),
     );
   }
 }
+
+/// زر الإجراء الأساسي: خلفية accent ونص داكن صريح، لأن لون onPrimary في هذا
+/// الثيم يساوي accent نفسه فيصير النص غير مرئي.
+ButtonStyle _primaryButtonStyle(ColorScheme colors) => FilledButton.styleFrom(
+      backgroundColor: colors.primary,
+      foregroundColor: colors.surface,
+      padding: const EdgeInsets.symmetric(
+        horizontal: TarteelTokens.spaceLg,
+        vertical: 14,
+      ),
+      textStyle: TextStyle(
+        fontFamily: TarteelTokens.bodyFontFamily,
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+      ),
+    );
 
 class _UnitChip extends StatelessWidget {
   const _UnitChip({
@@ -216,6 +276,21 @@ class _EmptyPlan extends StatelessWidget {
       ),
       child: Column(
         children: [
+          Container(
+            width: 64,
+            height: 64,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: colors.primary.withValues(alpha: 0.16),
+            ),
+            child: Icon(
+              Icons.flag_outlined,
+              size: 30,
+              color: colors.primary,
+            ),
+          ),
+          const SizedBox(height: TarteelTokens.spaceMd),
           Text(
             'مفيش ختمة شغّالة',
             style: TextStyle(
@@ -240,6 +315,7 @@ class _EmptyPlan extends StatelessWidget {
           const SizedBox(height: TarteelTokens.spaceMd),
           FilledButton(
             onPressed: () => onStart(),
+            style: _primaryButtonStyle(colors),
             child: const Text('ابدأ ختمة'),
           ),
         ],
@@ -318,8 +394,10 @@ class _PlanCard extends StatelessWidget {
           ),
           const SizedBox(height: TarteelTokens.spaceMd),
           Text(
-            'أتممت ${plan.unit.countLabel(plan.completedUnits)} '
-            'من ${plan.unit.countLabel(plan.targetCount)}',
+            plan.completedUnits == 0
+                ? 'لم تُتمّ أيَّ ${plan.unit.arabicName} بعد'
+                : 'أتممت ${plan.unit.countLabel(plan.completedUnits)} '
+                    'من ${plan.unit.countLabel(plan.targetCount)}',
             textDirection: TextDirection.rtl,
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -348,8 +426,9 @@ class _PlanCard extends StatelessWidget {
             spacing: TarteelTokens.spaceXs,
             runSpacing: TarteelTokens.spaceXs,
             children: [
-              FilledButton.tonal(
+              FilledButton(
                 onPressed: plan.isComplete ? null : () => onAdd(),
+                style: _primaryButtonStyle(colors),
                 child: Text('أتممت ${plan.unit.arabicName}'),
               ),
               OutlinedButton(

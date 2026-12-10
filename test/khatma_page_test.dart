@@ -73,6 +73,28 @@ void main() {
     expect(find.textContaining('أتممت ١ جزء'), findsOneWidget);
   });
 
+  testWidgets('بعد بدء الخطة تختفي أقراص الوحدة و«ابدأ من جديد» يرجّعها',
+      (tester) async {
+    final store = KhatmaPlanStore();
+    await tester.pumpWidget(host(KhatmaPage(store: store, divisions: divisions)));
+    await settle(tester);
+
+    await tester.tap(find.text('ابدأ ختمة'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('اختر وحدة الهدف'), findsNothing);
+    expect(find.textContaining('الختمة الحالية بوحدة'), findsOneWidget);
+
+    await tester.tap(find.text('ابدأ من جديد'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(store.plan, isNull);
+    expect(find.text('اختر وحدة الهدف'), findsOneWidget);
+    expect(find.text('ابدأ ختمة'), findsOneWidget);
+  });
+
   testWidgets('تغيير الوحدة إلى صفحة يغيّر الهدف إلى ٦٠٤', (tester) async {
     final store = KhatmaPlanStore();
     await tester.pumpWidget(host(KhatmaPage(store: store, divisions: divisions)));
