@@ -14,7 +14,10 @@ import 'package:quran_fi/consts/sounds.dart';
 Widget soundGlyph(String key, {double size = 26, Color? color}) {
   switch (key) {
     case 'empty':
-      return Icon(Icons.volume_off_outlined, size: size, color: color);
+      // «بدون صوت» بترجع سحابة مشطوبة (`cloud_off`) زي ما هي معرَّفة في
+      // `consts/sounds.dart`. كانت مكتوبة هنا يدويًا كسماعة مشطوبة، فالمشغل
+      // وقائمة الأصوات كانوا بيعرضوا شكلين مختلفين لنفس الخيار (ت١).
+      return Icon(sounds[key] ?? Icons.cloud_off, size: size, color: color);
     case 'fire':
       return Icon(Icons.local_fire_department, size: size, color: color);
     case 'fire_cc0':
