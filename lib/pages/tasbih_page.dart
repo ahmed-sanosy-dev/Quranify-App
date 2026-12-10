@@ -13,7 +13,7 @@ import 'package:quran_fi/themes/tarteel_tokens.dart';
 ///
 /// خرز حقيقي على دائرة بعدد الهدف: الخرزة الحالية مكبَّرة وملوّنة، والتي خلصت
 /// مملوءة باللون، والباقي مطفي. اللمس يحرّك الخرزة بأنيميشن قصير مع هزّاز،
-/// والنص المشكول من OpenDua v0.0.5 فوق الخرز بحجم كبير.
+/// والنص المشكول من OpenDua v0.0.4 فوق الخرز بحجم كبير.
 class TasbihPage extends StatefulWidget {
   const TasbihPage({super.key});
 

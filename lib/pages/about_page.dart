@@ -49,6 +49,13 @@ class AboutPage extends StatelessWidget {
                 color: colorScheme.onSurface,
               ),
             ),
+            const SizedBox(height: TarteelTokens.spaceSm),
+            // نص الإسناد الرسمي لـOpenDua بالإنجليزي، حرفيًا كما تنشره، في
+            // بلوك مطوي زي رخصة MIT.
+            _LicenseBlock(
+              title: 'إسناد OpenDua (CC BY 4.0)',
+              body: kOpenDuaAttributionEnglish,
+            ),
             const SizedBox(height: TarteelTokens.spaceXs),
             _AboutLinkTile(label: 'opendua.org', url: kOpenDuaUrl),
             const SizedBox(height: TarteelTokens.spaceLg),
@@ -72,7 +79,11 @@ class AboutPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: TarteelTokens.spaceXs),
-            _AboutLinkTile(label: 'SakinaDevGroup', url: kAzkarSourceUrl),
+            _AboutLinkTile(
+              label:
+                  'Duas & Azkar with Translation and Transliteration, SAKINA DevGroup',
+              url: kAzkarSourceUrl,
+            ),
             const SizedBox(height: TarteelTokens.spaceLg),
             Text(
               l10n.aboutRecitationsTitle,

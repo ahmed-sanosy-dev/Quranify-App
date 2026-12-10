@@ -318,7 +318,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutAzkarBody =>
-      'Tasbih adhkar texts come from OpenDua v0.0.5 (opendua.org); its published dataset is under CC BY 4.0. The underlying religious text is not claimed.';
+      'Tasbih adhkar texts come from OpenDua v0.0.4 (opendua.org); its editorial text and dataset structure are published under CC BY 4.0, and OpenDua makes no ownership claim over the underlying religious texts.';
 
   @override
   String get reminderPermissionDenied =>
@@ -329,7 +329,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutAzkarSectionsBody =>
-      'The adhkar texts, transliterations and translations come from the SakinaDevGroup project under CC BY 4.0 and are shown unmodified. Section titles are translated into Arabic for meaning, with the original section name kept beneath each one.';
+      'The adhkar texts, transliterations and translations come from the «Duas & Azkar with Translation and Transliteration, SAKINA DevGroup» project under CC BY 4.0 and are shown unmodified. Section titles are translated into Arabic for meaning, with the original section name kept beneath each one. Repository: github.com/SakinaDevGroup/dua-azkar-translation-transliteration';
 
   @override
   String get aboutRecitationsTitle => 'Recitations credit';

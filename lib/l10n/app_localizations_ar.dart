@@ -318,7 +318,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aboutAzkarBody =>
-      'نصوص أذكار السبحة من OpenDua v0.0.5 (opendua.org)، وبياناتها المنشورة تحت CC BY 4.0. النص الديني نفسه غير مُدّعى ملكية.';
+      'نصوص أذكار السبحة من OpenDua v0.0.4 (opendua.org)، بياناتها التحريرية وهيكلها منشورة تحت CC BY 4.0، ولا تدّعي OpenDua ملكية النصوص الدينية الأصلية.';
 
   @override
   String get reminderPermissionDenied =>
@@ -329,7 +329,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aboutAzkarSectionsBody =>
-      'نصوص الأذكار ونقلها اللاتيني وترجماتها من مشروع SakinaDevGroup تحت CC BY 4.0، وتُعرض كما هي بلا تعديل. عناوين الأقسام معرَّبة للدلالة، واسم القسم الأصلي يظهر تحتها.';
+      'نصوص الأذكار ونقلها اللاتيني وترجماتها من مشروع «Duas & Azkar with Translation and Transliteration, SAKINA DevGroup» تحت CC BY 4.0، وتُعرض كما هي بلا تعديل. عناوين الأقسام معرَّبة للدلالة، واسم القسم الأصلي يظهر تحتها. الريبو: github.com/SakinaDevGroup/dua-azkar-translation-transliteration';
 
   @override
   String get aboutRecitationsTitle => 'إسناد التلاوات';

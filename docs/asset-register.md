@@ -99,12 +99,12 @@
 
 | البند | القيمة |
 | --- | --- |
-| المصدر | OpenDua v0.0.5، `https://opendua.org/v0.0.5/catalogue.json` |
+| المصدر | OpenDua v0.0.4، `https://opendua.org/v0.0.4/catalogue.json` (رقم النسخة المنشور في صفحة التنزيل وفي نص الإسناد الرسمي. نسخة `v0.0.5` موجودة على السيرفر وبتعلن نفسها، والنصوص الأربعة متطابقة في النسختين) |
 | البنود | `entry-000069` (سُبْحَانَ اللَّهِ)، `entry-000106` (الْحَمْدُ لِلَّهِ و اللَّهُ أَكْبَرُ)، `entry-000153` و`entry-000264` (لاَ إِلَهَ إِلاَّ اللَّهُ) |
-| الترخيص | «OpenDua's own editorial material and dataset structure are published under CC BY 4.0. The underlying religious text is not claimed.» — https://opendua.org/licence/data |
+| الترخيص | CC BY 4.0 للبيانات التحريرية والهيكل — https://opendua.org/licence/data |
 | تاريخ التحقق | ١٠ ديسمبر ٢٠٢٦: النصوص الأربعة طوبقت حرفيًا مع ملف الكتالوج، وكل نص محفوظ في الكود مع رقم بنده |
 | القرار | تُستخدم في السبحة فقط، وليست بديلًا عن SakinaDevGroup لمصدر شاشة الأذكار (FR-28) |
-| الإسناد | سطر في «عن التطبيق»: OpenDua مع لينك opendua.org، بجوار إسناد Tanzil |
+| الإسناد | سطر عربي في «عن التطبيق» + بلوك مطوي بالنص الإنجليزي الرسمي حرفيًا: «OpenDua dataset v0.0.4 (https://opendua.org), by Ihsan Labs at the Human Development Fund. Based on Hisn al-Muslim by Sa'id ibn Ali ibn Wahf al-Qahtani. OpenDua editorial text, dataset structure and the recitation by Muhammad Jumah are licensed CC BY 4.0. OpenDua makes no ownership claim over the underlying religious texts.» |
 
 ## ملف الأذكار (FR-28)
 

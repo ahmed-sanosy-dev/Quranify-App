@@ -73,6 +73,9 @@ void main() {
     await tester.pumpWidget(wrap());
     await tester.pumpAndSettle();
     expect(find.text('إسناد الأذكار'), findsOneWidget);
-    expect(find.text('SakinaDevGroup'), findsOneWidget);
+    expect(
+      find.text(
+          'Duas & Azkar with Translation and Transliteration, SAKINA DevGroup'),
+      findsOneWidget);
   });
 }

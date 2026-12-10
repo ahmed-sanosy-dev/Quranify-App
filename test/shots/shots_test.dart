@@ -202,6 +202,19 @@ void main() {
         find.byType(MaterialApp), matchesGoldenFile('mushaf-page42.png'));
   });
 
+  // «عن التطبيق» كاملة من فوق لتحت في صورة واحدة (شاشة طويلة).
+  testWidgets('about page full height', (tester) async {
+    tester.view.physicalSize = const Size(390 * 3, 2400 * 3);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(host(const AboutPage()));
+    await tester.pump();
+    await settle(tester, frames: 4);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('about-full.png'));
+  });
+
   // أعلى «عن التطبيق» من غير أي زحلقة: إثبات إن الصفحة بتبدأ من أولها.
   testWidgets('about page top no scroll', (tester) async {
     size(tester);

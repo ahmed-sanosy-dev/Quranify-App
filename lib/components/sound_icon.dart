@@ -88,7 +88,8 @@ class _SoundIconState extends State<SoundIcon> {
                           height: 4,
                           margin: const EdgeInsets.only(bottom: 12),
                           decoration: BoxDecoration(
-                            color: colorScheme.onSurface.withValues(alpha: 0.25),
+                            color:
+                                colorScheme.onSurface.withValues(alpha: 0.25),
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
@@ -96,76 +97,79 @@ class _SoundIconState extends State<SoundIcon> {
                         // ويتحرك للشمال مع زيادة المستوى.
                         Directionality(
                           textDirection: TextDirection.rtl,
-                          child: Column(
-                            children: [
-                        // مستوى التلاوة
-                        ValueListenableBuilder(
-                          valueListenable: pageManager.quranVolume,
-                          builder: (context, quranVolume, _) => Row(
-                            children: [
-                              Tooltip(
-                                message: AppLocalizations.of(context)
-                                    .recitationVolume,
-                                child: Icon(
-                                  quranVolume != 0
-                                      ? Icons.record_voice_over_outlined
-                                      : Icons.voice_over_off_outlined,
-                                  size: 20,
-                                  color: colorScheme.onSurface
-                                      .withValues(alpha: 0.7),
-                                ),
-                              ),
-                              Expanded(
-                                child: Slider(
-                                  value: quranVolume,
-                                  onChanged: pageManager.setQuranVolume,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        // مستوى صوت الطبيعة: معطّل ورمادي لو مفيش صوت مختار
-                        ValueListenableBuilder(
-                          valueListenable: pageManager.soundVolume,
-                          builder: (context, soundVolume, _) => Row(
-                            children: [
-                              Tooltip(
-                                message:
-                                    AppLocalizations.of(context).natureVolume,
-                                child: Icon(
-                                  Icons.waves,
-                                  size: 20,
-                                  color: soundIndex != 0
-                                      ? colorScheme.onSurface
-                                          .withValues(alpha: 0.7)
-                                      : colorScheme.onSurface
-                                          .withValues(alpha: 0.28),
-                                ),
-                              ),
-                              Expanded(
-                                // معطّل: مسار فاضي رمادي بدون أي تعبئة،
-                                // عشان ما يبانش كأنه على ١٠٠٪ أو على صفر.
-                                child: SliderTheme(
-                                  data: SliderTheme.of(context).copyWith(
-                                    disabledActiveTrackColor: Colors.transparent,
-                                    disabledInactiveTrackColor:
-                                        colorScheme.onSurface
-                                            .withValues(alpha: 0.18),
-                                    disabledThumbColor: colorScheme.onSurface
-                                        .withValues(alpha: 0.30),
-                                  ),
-                                  child: Slider(
-                                    value: soundIndex != 0 ? soundVolume : 0,
-                                    onChanged: soundIndex != 0
-                                        ? pageManager.setSoundVolume
-                                        : null,
+                          child: SliderTheme(
+                            data: SliderTheme.of(context).copyWith(
+                              activeTrackColor: colorScheme.primary,
+                              // المسار الفاضي لونه واحد وثابت في الشريطين،
+                              // عشان ما يبانش الشريط معلق في الهوا.
+                              inactiveTrackColor:
+                                  colorScheme.onSurface.withValues(alpha: 0.18),
+                              disabledActiveTrackColor: Colors.transparent,
+                              disabledInactiveTrackColor:
+                                  colorScheme.onSurface.withValues(alpha: 0.18),
+                              disabledThumbColor:
+                                  colorScheme.onSurface.withValues(alpha: 0.30),
+                            ),
+                            child: Column(
+                              children: [
+                                // مستوى التلاوة
+                                ValueListenableBuilder(
+                                  valueListenable: pageManager.quranVolume,
+                                  builder: (context, quranVolume, _) => Row(
+                                    children: [
+                                      Tooltip(
+                                        message: AppLocalizations.of(context)
+                                            .recitationVolume,
+                                        child: Icon(
+                                          quranVolume != 0
+                                              ? Icons.record_voice_over_outlined
+                                              : Icons.voice_over_off_outlined,
+                                          size: 20,
+                                          color: colorScheme.onSurface
+                                              .withValues(alpha: 0.7),
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: Slider(
+                                          value: quranVolume,
+                                          onChanged: pageManager.setQuranVolume,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ),
-                            ],
-                          ),
-                        ),
-                            ],
+                                // مستوى صوت الطبيعة: معطّل ورمادي لو مفيش صوت مختار
+                                ValueListenableBuilder(
+                                  valueListenable: pageManager.soundVolume,
+                                  builder: (context, soundVolume, _) => Row(
+                                    children: [
+                                      Tooltip(
+                                        message: AppLocalizations.of(context)
+                                            .natureVolume,
+                                        child: Icon(
+                                          Icons.waves,
+                                          size: 20,
+                                          color: soundIndex != 0
+                                              ? colorScheme.onSurface
+                                                  .withValues(alpha: 0.7)
+                                              : colorScheme.onSurface
+                                                  .withValues(alpha: 0.28),
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: Slider(
+                                          value:
+                                              soundIndex != 0 ? soundVolume : 0,
+                                          onChanged: soundIndex != 0
+                                              ? pageManager.setSoundVolume
+                                              : null,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                         const SizedBox(height: 4),
