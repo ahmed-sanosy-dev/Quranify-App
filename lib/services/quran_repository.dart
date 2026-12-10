@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 /// سورة في فهرس المصحف: اسمها ورقمها وعدد آياتها ونوع نزولها.
@@ -137,82 +138,22 @@ class QuranRepository {
   final String simpleAsset;
   final String metadataAsset;
 
+  /// تحميل المصحف كاملًا.
+  ///
+  /// عيب ٣ (١٠ ديسمبر ٢٠٢٦): قراءة الملفات وتحليل الـJSON كانا على الـmain
+  /// isolate، فالتطبيق كان بيتجمّد لحظيًا عند أول تحميل. القراءة (I/O) تفضل
+  /// غير متزامنة، والتحليل التقيل يروح على isolate منفصل عبر `compute`.
   Future<QuranMushaf> load() async {
     final bundle = _bundle ?? rootBundle;
     final uthmaniRaw = await bundle.loadString(uthmaniAsset);
     final simpleRaw = await bundle.loadString(simpleAsset);
     final metadataRaw = await bundle.loadString(metadataAsset);
 
-    final uthmani = _parseVerses(uthmaniRaw);
-    final simple = _parseVerses(simpleRaw);
-    if (uthmani.length != simple.length) {
-      throw StateError('عدد آيات النصين مختلف: ${uthmani.length} و${simple.length}');
-    }
-
-    final metadata = (jsonDecode(metadataRaw) as Map<String, dynamic>)['surahs']
-        as List<dynamic>;
-
-    // بسملة كل سورة تُقتطع من أول آية في النصين معًا، وتُحفظ كما هي.
-    final basmalaOf = <int, String>{};
-    final strippedUthmani = <String>[];
-    final strippedSimple = <String>[];
-    for (var i = 0; i < uthmani.length; i++) {
-      final a = uthmani[i];
-      final b = simple[i];
-      final opening = a.ayah == 1 && !surahsWithoutBasmala.contains(a.surah);
-      final split = opening ? _splitBasmala(a.text, b.text) : null;
-      if (opening && split == null) {
-        throw StateError('السورة ${a.surah} لا تبدأ بالبسملة في الأصل');
-      }
-      if (split != null) basmalaOf[a.surah] = split.basmala;
-      strippedUthmani.add(split?.restUthmani ?? a.text);
-      strippedSimple.add(split?.restSimple ?? b.text);
-    }
-
-    final surahs = <QuranSurah>[];
-    for (final entry in metadata) {
-      final map = entry as Map<String, dynamic>;
-      final index = map['index'] as int;
-      surahs.add(
-        QuranSurah(
-          index: index,
-          name: map['name'] as String,
-          transliteration: map['tname'] as String,
-          englishName: map['ename'] as String,
-          ayahCount: map['ayas'] as int,
-          revelationType: map['type'] as String,
-          basmala: basmalaOf[index],
-        ),
-      );
-    }
-
-    final verses = <QuranVerse>[];
-    for (var i = 0; i < uthmani.length; i++) {
-      final a = uthmani[i];
-      final b = simple[i];
-      if (a.surah != b.surah || a.ayah != b.ayah) {
-        throw StateError('ترتيب النصين مختلف عند ${a.surah}:${a.ayah}');
-      }
-      verses.add(
-        QuranVerse(
-          surah: a.surah,
-          ayah: a.ayah,
-          uthmani: strippedUthmani[i],
-          simple: strippedSimple[i],
-        ),
-      );
-    }
-
-    for (final surah in surahs) {
-      final count = verses.where((v) => v.surah == surah.index).length;
-      if (count != surah.ayahCount) {
-        throw StateError(
-          'عدد آيات السورة ${surah.index} لا يطابق الفهرس: $count ≠ ${surah.ayahCount}',
-        );
-      }
-    }
-
-    return QuranMushaf(surahs: surahs, verses: verses);
+    return compute(_buildMushafFromRaw, <String>[
+      uthmaniRaw,
+      simpleRaw,
+      metadataRaw,
+    ]);
   }
 
   static List<_RawVerse> _parseVerses(String raw) {
@@ -278,4 +219,82 @@ class _SplitVerse {
   final String basmala;
   final String restUthmani;
   final String restSimple;
+}
+
+
+/// تحليل نصوص المصحف — يعمل على isolate منفصل (أو inline على الويب).
+QuranMushaf _buildMushafFromRaw(List<String> raws) {
+  final uthmaniRaw = raws[0];
+  final simpleRaw = raws[1];
+  final metadataRaw = raws[2];
+    final uthmani = QuranRepository._parseVerses(uthmaniRaw);
+    final simple = QuranRepository._parseVerses(simpleRaw);
+    if (uthmani.length != simple.length) {
+      throw StateError('عدد آيات النصين مختلف: ${uthmani.length} و${simple.length}');
+    }
+
+    final metadata = (jsonDecode(metadataRaw) as Map<String, dynamic>)['surahs']
+        as List<dynamic>;
+
+    // بسملة كل سورة تُقتطع من أول آية في النصين معًا، وتُحفظ كما هي.
+    final basmalaOf = <int, String>{};
+    final strippedUthmani = <String>[];
+    final strippedSimple = <String>[];
+    for (var i = 0; i < uthmani.length; i++) {
+      final a = uthmani[i];
+      final b = simple[i];
+      final opening = a.ayah == 1 && !QuranRepository.surahsWithoutBasmala.contains(a.surah);
+      final split = opening ? QuranRepository._splitBasmala(a.text, b.text) : null;
+      if (opening && split == null) {
+        throw StateError('السورة ${a.surah} لا تبدأ بالبسملة في الأصل');
+      }
+      if (split != null) basmalaOf[a.surah] = split.basmala;
+      strippedUthmani.add(split?.restUthmani ?? a.text);
+      strippedSimple.add(split?.restSimple ?? b.text);
+    }
+
+    final surahs = <QuranSurah>[];
+    for (final entry in metadata) {
+      final map = entry as Map<String, dynamic>;
+      final index = map['index'] as int;
+      surahs.add(
+        QuranSurah(
+          index: index,
+          name: map['name'] as String,
+          transliteration: map['tname'] as String,
+          englishName: map['ename'] as String,
+          ayahCount: map['ayas'] as int,
+          revelationType: map['type'] as String,
+          basmala: basmalaOf[index],
+        ),
+      );
+    }
+
+    final verses = <QuranVerse>[];
+    for (var i = 0; i < uthmani.length; i++) {
+      final a = uthmani[i];
+      final b = simple[i];
+      if (a.surah != b.surah || a.ayah != b.ayah) {
+        throw StateError('ترتيب النصين مختلف عند ${a.surah}:${a.ayah}');
+      }
+      verses.add(
+        QuranVerse(
+          surah: a.surah,
+          ayah: a.ayah,
+          uthmani: strippedUthmani[i],
+          simple: strippedSimple[i],
+        ),
+      );
+    }
+
+    for (final surah in surahs) {
+      final count = verses.where((v) => v.surah == surah.index).length;
+      if (count != surah.ayahCount) {
+        throw StateError(
+          'عدد آيات السورة ${surah.index} لا يطابق الفهرس: $count ≠ ${surah.ayahCount}',
+        );
+      }
+    }
+
+    return QuranMushaf(surahs: surahs, verses: verses);
 }

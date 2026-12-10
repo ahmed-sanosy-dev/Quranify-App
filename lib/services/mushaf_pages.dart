@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 
@@ -61,7 +62,8 @@ class MushafPages {
   }) async {
     final loaded = mushaf ?? await const QuranRepository().load();
     final raw = await (bundle ?? rootBundle).loadString(divisionsAsset);
-    final data = jsonDecode(raw) as Map<String, dynamic>;
+    // عيب ٣ (١٠ ديسمبر ٢٠٢٦): تحليل الـJSON على isolate منفصل بدل الـmain isolate.
+    final data = await compute(_decodeDivisions, raw);
 
     final pageStarts = (data['pages'] as List<dynamic>)
         .map((e) => e as Map<String, dynamic>)
@@ -179,3 +181,7 @@ class _Start {
   final int surah;
   final int ayah;
 }
+
+/// تحليل ملف التقسيمات — يعمل على isolate منفصل (أو inline على الويب).
+Map<String, dynamic> _decodeDivisions(String raw) =>
+    jsonDecode(raw) as Map<String, dynamic>;

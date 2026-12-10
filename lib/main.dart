@@ -18,6 +18,7 @@ import 'package:quran_fi/services/in_app_tour_target.dart';
 import 'package:quran_fi/services/api.dart';
 import 'package:quran_fi/services/surah_search.dart';
 import 'package:quran_fi/services/boot.dart';
+import 'package:quran_fi/services/home_widget.dart';
 import 'package:quran_fi/services/deferred_audio_handler.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
@@ -43,6 +44,8 @@ Future<void> main() async {
   // التهيئة في الخلفية بعد أول إطار: الشاشة ظاهرة بالفعل.
   WidgetsBinding.instance.addPostFrameCallback((_) {
     unawaited(bootAudioInBackground(audioHandler));
+    // عيب ٥: الودجت يتحدّث تلقائيًا، والتحميل على isolate منفصل.
+    unawaited(syncHomeWidgetOnStartup());
   });
 
   // Set preferred orientations for the app

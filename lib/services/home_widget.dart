@@ -1,3 +1,7 @@
+import 'dart:developer' as developer;
+
+import 'package:flutter/foundation.dart';
+
 import 'package:flutter/services.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/services/quran_repository.dart';
@@ -67,32 +71,78 @@ class DailyVerse {
 /// لا شيء يحدث على المنصات التي لا ودجت فيها (الويب والاختبارات): الاستدعاء
 /// يرجع false بدل أن يرمي، فالواجهة تتصرف بهدوء.
 class HomeWidgetBridge {
-  const HomeWidgetBridge({MethodChannel? channel})
+  HomeWidgetBridge({MethodChannel? channel})
       : _channel = channel ?? const MethodChannel(channelName);
 
   static const String channelName = 'tarteel/widget';
 
   final MethodChannel _channel;
 
+  /// سبب آخر فشل — يُعرض في اللوج ويسهّل تشخيص «تعذّر تحديث الودجت».
+  String? lastError;
+
   Future<bool> update(HomeWidgetPayload payload) async {
     try {
       await _channel.invokeMethod<void>('update', payload.toMap());
+      lastError = null;
+      developer.log('widget update ok len=${payload.body.length}',
+          name: 'tarteel.widget');
       return true;
-    } on MissingPluginException {
+    } on MissingPluginException catch (error) {
+      lastError = 'MissingPluginException: ${error.message}';
+      developer.log('widget update failed: $lastError',
+          name: 'tarteel.widget', error: error);
       return false;
-    } on PlatformException {
+    } on PlatformException catch (error) {
+      lastError = '${error.code}: ${error.message}';
+      developer.log('widget update failed: $lastError',
+          name: 'tarteel.widget', error: error);
       return false;
     }
   }
 
+  /// هل الودجت مدعوم على هذه المنصة؟
+  ///
+  /// على أندرويد نرجع `true` حتى لو القناة ما ردّتش (مثلاً قبل ما الـengine
+  /// يجهز)، لأن الرسالة الخاطئة «الودجت متاح على أندرويد فقط» ظهرت للمستخدم
+  /// وهو على أندرويد. الرسالة تُعرض فقط على المنصات اللي فعلاً مالهاش ودجت.
   Future<bool> isSupported() async {
+    final android = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     try {
       final supported = await _channel.invokeMethod<bool>('isSupported');
-      return supported ?? false;
-    } on MissingPluginException {
-      return false;
-    } on PlatformException {
-      return false;
+      return supported ?? android;
+    } on MissingPluginException catch (error) {
+      lastError = 'isSupported: ${error.message}';
+      developer.log('widget isSupported missing plugin: $lastError',
+          name: 'tarteel.widget', error: error);
+      return android;
+    } on PlatformException catch (error) {
+      lastError = 'isSupported ${error.code}: ${error.message}';
+      developer.log('widget isSupported failed: $lastError',
+          name: 'tarteel.widget', error: error);
+      return android;
     }
+  }
+}
+
+/// يحدّث الودجت عند فتح التطبيق — بدون ما يحتاج المستخدم يفتح شاشة الإعدادات.
+///
+/// عيب ٥ (١٠ ديسمبر ٢٠٢٦): الودجت كان بيفضل على «افتح التطبيق» لحد ما المستخدم
+/// يدوس زر التحديث بنفسه. دلوقتي أول فتح بيحفظ آية اليوم في الودجت تلقائيًا.
+Future<bool> syncHomeWidgetOnStartup({
+  HomeWidgetBridge? bridge,
+  DateTime? now,
+  QuranMushaf? mushaf,
+}) async {
+  try {
+    final loaded = mushaf ?? await const QuranRepository().load();
+    final payload = DailyVerse.payloadFor(loaded, now ?? DateTime.now());
+    final ok = await (bridge ?? HomeWidgetBridge()).update(payload);
+    developer.log('startup widget sync ok=$ok', name: 'tarteel.widget');
+    return ok;
+  } catch (error, stack) {
+    developer.log('startup widget sync failed: $error',
+        name: 'tarteel.widget', error: error, stackTrace: stack);
+    return false;
   }
 }

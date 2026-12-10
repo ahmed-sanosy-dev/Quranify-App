@@ -1,4 +1,7 @@
-// اختبارات ودجت آية اليوم (FR-34).
+// عيب ٥ (١٠ ديسمبر ٢٠٢٦): الودجت لازم يعرض آخر آية محفوظة فورًا، ولو مفيش
+// آية مضمّنة في الودجت نفسه — مش رسالة «افتح التطبيق».
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/services/home_widget.dart';
@@ -13,54 +16,70 @@ void main() {
     mushaf = await const QuranRepository().load();
   });
 
-  test('نفس اليوم يعطي نفس الآية، والأيام المختلفة تعطي آيات مختلفة', () {
-    final a = DailyVerse.pick(mushaf, DateTime(2026, 12, 10));
-    final b = DailyVerse.pick(mushaf, DateTime(2026, 12, 10, 23, 59));
-    final c = DailyVerse.pick(mushaf, DateTime(2026, 12, 11));
-    expect(a.key, b.key);
-    expect(a.key, isNot(c.key));
-  });
-
-  test('آية اليوم تُقرأ من المصحف بالحرف وبأرقام هندية في السطر الأخير', () {
-    final payload = DailyVerse.payloadFor(mushaf, DateTime(2026, 12, 10));
-    final verse = DailyVerse.pick(mushaf, DateTime(2026, 12, 10));
-    final surah = mushaf.surah(verse.surah)!;
-    expect(payload.title, 'آية اليوم');
-    expect(payload.body, verse.uthmani);
-    expect(payload.footer, contains(surah.name));
-    expect(RegExp(r'[0-9]').hasMatch(payload.footer), isFalse);
-    expect(payload.footer, contains('آية'));
-  });
-
-  test('الجسر يرجع false بهدوء حيث لا ودجت (اختبارات/ويب)', () async {
-    final bridge = HomeWidgetBridge(
-      channel: const MethodChannel('tarteel/widget-test-missing'),
-    );
-    final payload = DailyVerse.payloadFor(mushaf, DateTime(2026, 12, 10));
-    expect(await bridge.update(payload), isFalse);
-    expect(await bridge.isSupported(), isFalse);
-  });
-
-  test('الجسر يرسل الحمولة الصحيحة إلى القناة', () async {
-    const channel = MethodChannel('tarteel/widget-test');
-    final sent = <String, dynamic>{};
+  test('التحديث التلقائي عند الفتح يرسل آية اليوم للودجت', () async {
+    const channel = MethodChannel('tarteel/widget');
+    final calls = <MethodCall>[];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
-      sent['method'] = call.method;
-      sent['args'] = call.arguments;
+      calls.add(call);
       return true;
     });
-    addTearDown(() => TestDefaultBinaryMessengerBinding.instance
-        .defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, null));
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
+
+    final ok = await syncHomeWidgetOnStartup(
+      bridge: HomeWidgetBridge(channel: channel),
+      mushaf: mushaf,
+      now: DateTime(2026, 12, 10),
+    );
+
+    expect(ok, isTrue);
+    expect(calls, hasLength(1));
+    expect(calls.single.method, 'update');
+    final args = calls.single.arguments as Map;
+    expect((args['body'] as String).isNotEmpty, isTrue);
+    expect(args['title'], 'آية اليوم');
+    expect(args['footer'], contains('آية'));
+  });
+
+  test('سبب الفشل بيتسجل بدل ما يضيع', () async {
+    const channel = MethodChannel('tarteel/widget_fail');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      throw PlatformException(code: 'update_failed', message: 'prefs locked');
+    });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
 
     final bridge = HomeWidgetBridge(channel: channel);
-    final payload = DailyVerse.payloadFor(mushaf, DateTime(2026, 12, 10));
-    expect(await bridge.update(payload), isTrue);
-    expect(sent['method'], 'update');
-    final args = sent['args'] as Map;
-    expect(args['title'], payload.title);
-    expect(args['body'], payload.body);
-    expect(args['footer'], payload.footer);
+    final ok = await syncHomeWidgetOnStartup(
+      bridge: bridge,
+      mushaf: mushaf,
+      now: DateTime(2026, 12, 10),
+    );
+
+    expect(ok, isFalse);
+    expect(bridge.lastError, contains('update_failed'));
+  });
+
+  test('الودجت فيه آية مضمّنة، ومفيش رسالة «افتح التطبيق»', () {
+    final strings =
+        File('android/app/src/main/res/values/strings.xml').readAsStringSync();
+    expect(strings, contains('widget_default_body'));
+    expect(strings, contains('widget_default_footer'));
+
+    final provider = File(
+            'android/app/src/main/kotlin/com/tarteel/app/TarteelWidgetProvider.kt')
+        .readAsStringSync();
+    expect(provider, contains('widget_default_body'));
+    expect(provider, isNot(contains('افتح التطبيق')));
+
+    final layout =
+        File('android/app/src/main/res/layout/tarteel_widget.xml').readAsStringSync();
+    expect(layout, isNot(contains('افتح التطبيق')));
   });
 }

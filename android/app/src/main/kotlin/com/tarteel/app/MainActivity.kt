@@ -1,6 +1,7 @@
 package com.tarteel.app
 
 import android.content.Context
+import android.util.Log
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -14,26 +15,38 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     "isSupported" -> result.success(true)
                     "update" -> {
-                        val prefs = getSharedPreferences(
-                            TarteelWidgetProvider.PREFS,
-                            Context.MODE_PRIVATE,
-                        )
-                        prefs.edit()
-                            .putString(
-                                TarteelWidgetProvider.KEY_TITLE,
-                                call.argument<String>("title") ?: "",
+                        try {
+                            val body = call.argument<String>("body") ?: ""
+                            if (body.isBlank()) {
+                                Log.w(TarteelWidgetProvider.TAG, "update rejected: empty body")
+                                result.error("empty_body", "نص الآية فاضي", null)
+                                return@setMethodCallHandler
+                            }
+                            val prefs = getSharedPreferences(
+                                TarteelWidgetProvider.PREFS,
+                                Context.MODE_PRIVATE,
                             )
-                            .putString(
-                                TarteelWidgetProvider.KEY_BODY,
-                                call.argument<String>("body") ?: "",
+                            prefs.edit()
+                                .putString(
+                                    TarteelWidgetProvider.KEY_TITLE,
+                                    call.argument<String>("title") ?: "",
+                                )
+                                .putString(TarteelWidgetProvider.KEY_BODY, body)
+                                .putString(
+                                    TarteelWidgetProvider.KEY_FOOTER,
+                                    call.argument<String>("footer") ?: "",
+                                )
+                                .apply()
+                            TarteelWidgetProvider.refreshAll(this)
+                            Log.d(
+                                TarteelWidgetProvider.TAG,
+                                "update ok len=" + body.length,
                             )
-                            .putString(
-                                TarteelWidgetProvider.KEY_FOOTER,
-                                call.argument<String>("footer") ?: "",
-                            )
-                            .apply()
-                        TarteelWidgetProvider.refreshAll(this)
-                        result.success(true)
+                            result.success(true)
+                        } catch (error: Exception) {
+                            Log.e(TarteelWidgetProvider.TAG, "update failed", error)
+                            result.error("update_failed", error.message, null)
+                        }
                     }
                     else -> result.notImplemented()
                 }

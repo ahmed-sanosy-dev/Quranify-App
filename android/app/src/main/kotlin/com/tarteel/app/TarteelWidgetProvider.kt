@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import android.widget.RemoteViews
 
 /**
@@ -27,6 +28,7 @@ class TarteelWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
+        const val TAG = "TarteelWidget"
         const val PREFS = "tarteel_widget"
         const val KEY_TITLE = "title"
         const val KEY_BODY = "body"
@@ -35,17 +37,29 @@ class TarteelWidgetProvider : AppWidgetProvider() {
         fun buildViews(context: Context): RemoteViews {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val views = RemoteViews(context.packageName, R.layout.tarteel_widget)
+            // عيب ٥ (١٠ ديسمبر ٢٠٢٦): الودجت كان بيطلب من المستخدم يفتح التطبيق.
+            // دلوقتي بيعرض آخر آية محفوظة، ولو مفيش، آية مضمّنة في الودجت نفسه.
+            val savedTitle = prefs.getString(KEY_TITLE, null)
+            val savedBody = prefs.getString(KEY_BODY, null)
+            val savedFooter = prefs.getString(KEY_FOOTER, null)
+            Log.d(
+                TAG,
+                "buildViews saved=" + (savedBody != null) + " len=" + (savedBody?.length ?: 0),
+            )
             views.setTextViewText(
                 R.id.widget_title,
-                prefs.getString(KEY_TITLE, "ترتيل") ?: "ترتيل",
+                savedTitle?.takeIf { it.isNotBlank() }
+                    ?: context.getString(R.string.widget_default_title),
             )
             views.setTextViewText(
                 R.id.widget_body,
-                prefs.getString(KEY_BODY, "افتح التطبيق ليظهر لك ورد اليوم") ?: "",
+                savedBody?.takeIf { it.isNotBlank() }
+                    ?: context.getString(R.string.widget_default_body),
             )
             views.setTextViewText(
                 R.id.widget_footer,
-                prefs.getString(KEY_FOOTER, "") ?: "",
+                savedFooter?.takeIf { it.isNotBlank() }
+                    ?: context.getString(R.string.widget_default_footer),
             )
             val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
             if (launch != null) {
@@ -62,6 +76,7 @@ class TarteelWidgetProvider : AppWidgetProvider() {
 
         /** يعيد رسم كل نسخ الودجت بعد تغيّر المحتوى. */
         fun refreshAll(context: Context) {
+            Log.d(TAG, "refreshAll requested")
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(
                 ComponentName(context, TarteelWidgetProvider::class.java),

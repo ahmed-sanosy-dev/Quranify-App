@@ -448,7 +448,7 @@ Widget settingsTile(BuildContext context,
 
 /// إرشاد إضافة ودجت آية اليوم وزر تحديث فوري (FR-34).
 Future<void> showWidgetDialog(BuildContext context) async {
-  const bridge = HomeWidgetBridge();
+  final bridge = HomeWidgetBridge();
   // الرسالة تتبع المنصة اللي التطبيق شغال عليها فعلًا، مش نتيجة نداء الجسر:
   // لو النداء فشل لأي سبب على أندرويد كانت الرسالة بتقول «أندرويد فقط» وهو
   // بالفعل على أندرويد. النداء يُستعمل للتحديث فقط.
@@ -478,7 +478,7 @@ Future<void> showWidgetDialog(BuildContext context) async {
                 SnackBar(
                   content: Text(ok
                       ? 'تم تحديث الودجت بآية اليوم'
-                      : 'تعذّر تحديث الودجت'),
+                      : 'تعذّر تحديث الودجت (${bridge.lastError ?? "سبب غير معروف"})'),
                 ),
               );
             },

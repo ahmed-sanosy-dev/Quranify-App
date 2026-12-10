@@ -1,1 +1,7 @@
-<resources><string name="widget_description">آية اليوم من ترتيل</string></resources>
+<resources>
+    <string name="widget_description">آية اليوم من ترتيل</string>
+    <!-- آية مضمّنة في الودجت نفسه: تظهر قبل أول فتح للتطبيق وبعد أي مسح للبيانات. -->
+    <string name="widget_default_title">ترتيل</string>
+    <string name="widget_default_body">إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا</string>
+    <string name="widget_default_footer">الشرح · آية ٦</string>
+</resources>

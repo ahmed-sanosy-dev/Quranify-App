@@ -24,7 +24,7 @@
         android:layout_marginTop="6dp"
         android:ellipsize="end"
         android:maxLines="4"
-        android:text="افتح التطبيق ليظهر لك ورد اليوم"
+        android:text="إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا"
         android:textColor="#EDE6D8"
         android:textDirection="rtl"
         android:textSize="16sp" />
@@ -34,7 +34,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:text=""
+        android:text="الشرح · آية ٦"
         android:textColor="#96A8A5"
         android:textSize="11sp" />
 </LinearLayout>
