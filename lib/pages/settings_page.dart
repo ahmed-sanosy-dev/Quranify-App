@@ -9,6 +9,7 @@ import 'package:quran_fi/models/recitator.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/about_page.dart';
 import 'package:quran_fi/pages/azkar_page.dart';
+import 'package:quran_fi/pages/khatma_page.dart';
 import 'package:quran_fi/services/home_widget.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/pages/downloads_page.dart';
@@ -330,6 +331,19 @@ class _SettingsPageState extends State<SettingsPage> {
                 onTap: () => _shareHandler(context),
                 child: settingsTile(context,
                     title: l10n.shareApp, child: const Icon(Icons.share))),
+          ),
+
+          // الختمة (FR-30)
+          Semantics(
+            button: true,
+            label: 'الختمة',
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const KhatmaPage()),
+              ),
+              child: settingsTile(context,
+                  title: 'الختمة', child: const Icon(Icons.flag_outlined)),
+            ),
           ),
 
           // الأذكار (FR-28)
