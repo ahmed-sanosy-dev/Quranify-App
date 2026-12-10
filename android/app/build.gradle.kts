@@ -75,7 +75,9 @@ if (requireSigning && !hasReleaseKey) {
 
 android {
     namespace = "com.tarteel.app"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications (FR-31) يُترجم ضد Android SDK 37، فرفع
+    // compileSdk مطلوب لبناء APK. سبب التغيير: ١٠ ديسمبر ٢٠٢٦.
+    compileSdk = 37
     ndkVersion = "30.0.14904198"
 
     compileOptions {

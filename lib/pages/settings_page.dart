@@ -9,6 +9,8 @@ import 'package:quran_fi/models/recitator.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/about_page.dart';
 import 'package:quran_fi/pages/azkar_page.dart';
+import 'package:quran_fi/services/home_widget.dart';
+import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/pages/downloads_page.dart';
 import 'package:quran_fi/pages/tasbih_page.dart';
 import 'package:quran_fi/services/reminder_scheduler.dart';
@@ -343,6 +345,17 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
 
+          // الودجت (FR-34)
+          Semantics(
+            button: true,
+            label: 'الودجت',
+            child: InkWell(
+              onTap: () => showWidgetDialog(context),
+              child: settingsTile(context,
+                  title: 'الودجت', child: const Icon(Icons.widgets_outlined)),
+            ),
+          ),
+
           // السبحة الرقمية (FR-29)
           Semantics(
             button: true,
@@ -417,3 +430,47 @@ Widget settingsTile(BuildContext context,
         ],
       ),
     );
+
+/// إرشاد إضافة ودجت آية اليوم وزر تحديث فوري (FR-34).
+Future<void> showWidgetDialog(BuildContext context) async {
+  const bridge = HomeWidgetBridge();
+  final supported = await bridge.isSupported();
+  if (!context.mounted) return;
+  await showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('ودجت ترتيل'),
+      content: Text(
+        supported
+            ? 'أضف ودجت ترتيل من شاشة الهوم: اضغط مطوّلًا على الشاشة، '
+                'ثم الودجت، ثم ترتيل. الودجت يعرض آية اليوم.'
+            : 'الودجت متاح على أندرويد فقط.',
+      ),
+      actions: [
+        if (supported)
+          TextButton(
+            onPressed: () async {
+              final mushaf = await const QuranRepository().load();
+              final ok = await bridge
+                  .update(DailyVerse.payloadFor(mushaf, DateTime.now()));
+              if (!dialogContext.mounted) return;
+              Navigator.of(dialogContext).pop();
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(ok
+                      ? 'تم تحديث الودجت بآية اليوم'
+                      : 'تعذّر تحديث الودجت'),
+                ),
+              );
+            },
+            child: const Text('حدّث الآن'),
+          ),
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          child: const Text('تم'),
+        ),
+      ],
+    ),
+  );
+}
