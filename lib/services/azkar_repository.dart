@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:quran_fi/consts/azkar_titles_ar.dart';
 
 /// ذكر واحد: النص العربي المشكول، والنقل اللاتيني، والترجمة.
 class AzkarItem {
@@ -21,14 +22,25 @@ class AzkarSection {
     required this.id,
     required this.title,
     required this.items,
+    this.arabicTitle = '',
   });
 
   final int id;
+
+  /// اسم القسم كما هو في المصدر بالإنجليزية. لا يُعدَّل، ويُعرض سطر إسناد صغير.
   final String title;
+
+  /// عنوان القسم بالعربية، ترجمة أمينة للمعنى (قرار أحمد، ١٠ ديسمبر ٢٠٢٦).
+  final String arabicTitle;
+
   final List<AzkarItem> items;
+
+  /// ما يُعرض عنوانًا: العربي إن وُجد، وإلا الأصل الإنجليزي.
+  String get displayTitle => arabicTitle.isEmpty ? title : arabicTitle;
 }
 
-/// يقرأ أذكار المستودع المعتمد كما هي بلا أي تعديل.
+/// يقرأ أذكار المستودع المعتمد كما هي بلا أي تعديل، ويضيف عنوانًا عربيًا للقسم
+/// من `lib/consts/azkar_titles_ar.dart` مع إبقاء الاسم الأصلي للإسناد.
 ///
 /// المصدر: SakinaDevGroup/dua-azkar-translation-transliteration، ملف
 /// `data/english/azkar-english-translation-transliteration.json`، ترخيص CC BY 4.0.
@@ -59,9 +71,11 @@ class AzkarRepository {
           translation: (entry['translation'] as String?) ?? '',
         );
       }).toList();
+      final id = (map['id'] as int?) ?? 0;
       return AzkarSection(
-        id: (map['id'] as int?) ?? 0,
+        id: id,
         title: (map['title'] as String?) ?? '',
+        arabicTitle: azkarSectionTitlesAr[id] ?? '',
         items: items,
       );
     }).toList();

@@ -6,7 +6,8 @@ import 'package:quran_fi/themes/tarteel_tokens.dart';
 /// شاشة الأذكار: أقسام المستودع المعتمد، وبحث داخلها.
 ///
 /// المصدر: SakinaDevGroup (CC BY 4.0)، والنصوص تُعرض كما هي بلا تعديل.
-/// عناوين الأقسام تبقى بلغة المصدر حتى يصل قرار أحمد في تعريبها.
+/// عناوين الأقسام معرَّبة بترجمة أمينة للمعنى، واسم القسم الأصلي يبقى تحتها
+/// سطرًا صغيرًا للإسناد (قرار أحمد، ١٠ ديسمبر ٢٠٢٦).
 class AzkarPage extends StatefulWidget {
   const AzkarPage({super.key, this.repository = const AzkarRepository()});
 
@@ -42,6 +43,7 @@ class _AzkarPageState extends State<AzkarPage> {
     final q = _query.trim().toLowerCase();
     if (q.isEmpty) return sections;
     return sections.where((section) {
+      if (section.arabicTitle.contains(_query.trim())) return true;
       if (section.title.toLowerCase().contains(q)) return true;
       return section.items.any((item) =>
           item.arabic.contains(_query.trim()) ||
@@ -160,7 +162,7 @@ class AzkarSectionPage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: colors.surface,
-      appBar: AppBar(title: Text(section.title)),
+      appBar: AppBar(title: Text(section.displayTitle)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           TarteelTokens.spaceLg,
@@ -171,6 +173,21 @@ class AzkarSectionPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (section.arabicTitle.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: TarteelTokens.spaceMd),
+                child: Text(
+                  section.title,
+                  textDirection: TextDirection.ltr,
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.bodyFontFamily,
+                    fontSize: 11,
+                    height: 1.5,
+                    color: colors.outline,
+                  ),
+                ),
+              ),
             for (var i = 0; i < items.length; i++)
               Padding(
                 padding: const EdgeInsets.only(bottom: TarteelTokens.spaceMd),
@@ -300,16 +317,35 @@ class _SectionRow extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Text(
-                  section.title,
-                  textDirection: TextDirection.ltr,
-                  textAlign: TextAlign.left,
-                  style: TextStyle(
-                    fontFamily: TarteelTokens.headingFontFamily,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                    color: colors.onSurface,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      section.displayTitle,
+                      textDirection: TextDirection.rtl,
+                      textAlign: TextAlign.right,
+                      style: TextStyle(
+                        fontFamily: TarteelTokens.headingFontFamily,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: colors.onSurface,
+                      ),
+                    ),
+                    if (section.arabicTitle.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        section.title,
+                        textDirection: TextDirection.ltr,
+                        textAlign: TextAlign.right,
+                        style: TextStyle(
+                          fontFamily: TarteelTokens.bodyFontFamily,
+                          fontSize: 10,
+                          height: 1.4,
+                          color: colors.outline,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
               const SizedBox(width: TarteelTokens.spaceSm),

@@ -42,4 +42,26 @@ void main() {
     await tester.pump();
     expect(find.text(item.arabic), findsOneWidget);
   });
+
+  testWidgets('قائمة الأذكار تعرض العنوان العربي وسطر إسناد باسم القسم الأصلي',
+      (tester) async {
+    await tester.pumpWidget(host(const AzkarPage()));
+    for (var i = 0; i < 40; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 25)));
+      await tester.pump();
+      if (find.text(sections.first.arabicTitle).evaluate().isNotEmpty) break;
+    }
+    expect(find.text(sections.first.arabicTitle), findsOneWidget);
+    expect(find.text(sections.first.title), findsOneWidget);
+  });
+
+  testWidgets('فتح قسم يعرض عنوانه العربي في الشريط والاسم الأصلي أعلاه',
+      (tester) async {
+    final section = sections.first;
+    await tester.pumpWidget(host(AzkarSectionPage(section: section)));
+    await tester.pump();
+    expect(find.text(section.arabicTitle), findsOneWidget);
+    expect(find.text(section.title), findsOneWidget);
+  });
 }

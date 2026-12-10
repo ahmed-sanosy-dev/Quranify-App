@@ -20,4 +20,20 @@ void main() {
     expect(items.where((i) => i.arabic.trim().isEmpty).length, 49);
     expect(sections.first.title, isNotEmpty);
   });
+
+  // FR-28: عنوان عربي لكل قسم، ترجمة أمينة للمعنى، والاسم الأصلي يبقى للإسناد.
+  test('كل قسم له عنوان عربي بلا حروف لاتينية، والاسم الأصلي محفوظ', () async {
+    final sections = await const AzkarRepository().load();
+    for (final section in sections) {
+      expect(section.arabicTitle.trim(), isNotEmpty,
+          reason: 'القسم ${section.id} بلا عنوان عربي');
+      expect(RegExp(r'[A-Za-z]').hasMatch(section.arabicTitle), isFalse,
+          reason: 'القسم ${section.id} فيه حروف لاتينية');
+      expect(section.title.trim(), isNotEmpty,
+          reason: 'القسم ${section.id} فقد اسمه الأصلي');
+      expect(section.displayTitle, section.arabicTitle);
+    }
+    expect(sections.map((s) => s.arabicTitle).toSet().length, sections.length,
+        reason: 'عنوانان متطابقان في قسمين');
+  });
 }
