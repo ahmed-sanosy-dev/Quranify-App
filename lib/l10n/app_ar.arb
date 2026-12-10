@@ -127,5 +127,10 @@
   "tasbihResetAll": "تصفير الكل",
   "tasbihTargetNone": "بلا حد",
   "tasbihTapHint": "اضغط للتسبيح",
-  "tasbihComplete": "أكملت الهدف"
+  "tasbihComplete": "أكملت الهدف",
+  "reminder": "تذكير الورد",
+  "reminderOff": "مقفول",
+  "reminderTimeTitle": "وقت تذكير الورد",
+  "aboutAzkarTitle": "إسناد أذكار السبحة",
+  "aboutAzkarBody": "نصوص أذكار السبحة من OpenDua v0.0.5 (opendua.org)، وبياناتها المنشورة تحت CC BY 4.0. النص الديني نفسه غير مُدّعى ملكية."
 }

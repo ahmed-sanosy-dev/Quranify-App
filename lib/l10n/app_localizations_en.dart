@@ -303,4 +303,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tasbihComplete => 'Target reached';
+
+  @override
+  String get reminder => 'Daily reminder';
+
+  @override
+  String get reminderOff => 'Off';
+
+  @override
+  String get reminderTimeTitle => 'Reminder time';
+
+  @override
+  String get aboutAzkarTitle => 'Tasbih adhkar credit';
+
+  @override
+  String get aboutAzkarBody =>
+      'Tasbih adhkar texts come from OpenDua v0.0.5 (opendua.org); its published dataset is under CC BY 4.0. The underlying religious text is not claimed.';
 }

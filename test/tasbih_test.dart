@@ -93,17 +93,18 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('0'), findsOneWidget);
-    final counter = find.bySemanticsLabel('اضغط للتسبيح');
+    final counter = find.byKey(const ValueKey<String>('tasbih-ring'));
     await tester.tap(counter);
     await tester.pump();
     await tester.tap(counter);
     await tester.pump();
     await tester.tap(counter);
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('3'), findsOneWidget);
 
-    await tester.tap(find.text('تصفير'));
-    await tester.pump();
+    await tester.tap(find.byTooltip('تصفير'));
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('0'), findsOneWidget);
   });
 }

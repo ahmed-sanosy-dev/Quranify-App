@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:quran_fi/consts/quran_text_source.dart';
+import 'package:quran_fi/consts/tasbih_adhkar.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -30,6 +31,28 @@ class AboutPage extends StatelessWidget {
             ),
             const SizedBox(height: TarteelTokens.spaceLg),
             Text(
+              l10n.aboutAzkarTitle,
+              style: TextStyle(
+                fontFamily: TarteelTokens.headingFontFamily,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: TarteelTokens.spaceSm),
+            Text(
+              l10n.aboutAzkarBody,
+              style: TextStyle(
+                fontFamily: TarteelTokens.bodyFontFamily,
+                fontSize: 14,
+                height: 1.7,
+                color: colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: TarteelTokens.spaceXs),
+            _AboutLinkTile(label: 'opendua.org', url: kOpenDuaUrl),
+            const SizedBox(height: TarteelTokens.spaceLg),
+            Text(
               l10n.aboutLicenseTitle,
               style: TextStyle(
                 fontFamily: TarteelTokens.headingFontFamily,
@@ -43,8 +66,7 @@ class AboutPage extends StatelessWidget {
               padding: const EdgeInsets.all(TarteelTokens.spaceMd),
               decoration: BoxDecoration(
                 color: colorScheme.secondary,
-                borderRadius:
-                    BorderRadius.circular(TarteelTokens.radiusMd),
+                borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
               ),
               // نص الرخصة إنجليزي: يُعرض باتجاه LTR داخل صفحة RTL
               child: Directionality(
@@ -53,9 +75,9 @@ class AboutPage extends StatelessWidget {
                   l10n.aboutLicenseBody,
                   textAlign: TextAlign.left,
                   style: TextStyle(
-                  fontFamily: TarteelTokens.bodyFontFamily,
-                  fontSize: 13,
-                  height: 1.6,
+                    fontFamily: TarteelTokens.bodyFontFamily,
+                    fontSize: 13,
+                    height: 1.6,
                     color: colorScheme.inversePrimary,
                   ),
                 ),

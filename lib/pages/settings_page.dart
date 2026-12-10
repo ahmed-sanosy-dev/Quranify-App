@@ -10,6 +10,7 @@ import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/about_page.dart';
 import 'package:quran_fi/pages/downloads_page.dart';
 import 'package:quran_fi/pages/tasbih_page.dart';
+import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
@@ -27,6 +28,7 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   late Recitator defaultRecitator;
   final pageManager = getIt<PageManager>();
+  final reminder = getIt<ReminderSettings>();
   late final List<Recitator> recitations;
   int defaultRecitatorId = 7;
 
@@ -35,6 +37,7 @@ class _SettingsPageState extends State<SettingsPage> {
     super.initState();
     recitations = pageManager.recitators;
     _loadPrefs();
+    reminder.load();
   }
 
   void _shareHandler(BuildContext context) async {
@@ -166,6 +169,18 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  /// اختيار وقت تذكير الورد (FR-31). الافتراضي ٨ مساءً.
+  Future<void> _pickReminderTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: reminder.hour, minute: reminder.minute),
+      helpText: AppLocalizations.of(context).reminderTimeTitle,
+    );
+    if (picked != null) {
+      await reminder.setTime(hour: picked.hour, minute: picked.minute);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -197,6 +212,47 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
               ),
             )),
+
+        // تذكير الورد (FR-31): الافتراضي ٨ مساءً، ويُغيَّر بالضغط على الصف.
+        AnimatedBuilder(
+          animation: reminder,
+          builder: (context, _) => Semantics(
+            button: true,
+            label: l10n.reminder,
+            child: InkWell(
+              onTap: _pickReminderTime,
+              child: settingsTile(
+                context,
+                title: l10n.reminder,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(reminder.enabled ? reminder.label : l10n.reminderOff),
+                    const SizedBox(width: TarteelTokens.spaceXs),
+                    MergeSemantics(
+                      child: Semantics(
+                        label: l10n.reminder,
+                        toggled: reminder.enabled,
+                        child: SizedBox(
+                          height: 48,
+                          child: FittedBox(
+                            fit: BoxFit.contain,
+                            child: CupertinoSwitch(
+                              value: reminder.enabled,
+                              activeTrackColor:
+                                  Theme.of(context).colorScheme.primary,
+                              onChanged: reminder.setEnabled,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
 
         // defualt recitator
         Semantics(

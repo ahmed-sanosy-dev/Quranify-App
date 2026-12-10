@@ -42,11 +42,13 @@ class SharedPrefs {
     required int count,
     required int target,
     required int cycles,
+    int dhikrIndex = 0,
   }) async {
     final prefs = await getInstance();
     prefs.setInt("tasbihCount", count);
     prefs.setInt("tasbihTarget", target);
     prefs.setInt("tasbihCycles", cycles);
+    prefs.setInt("tasbihDhikr", dhikrIndex);
   }
 
   static Future<TasbihSaved?> getTasbih() async {
@@ -58,6 +60,31 @@ class SharedPrefs {
       count: count,
       target: target,
       cycles: prefs.getInt("tasbihCycles") ?? 0,
+      dhikrIndex: prefs.getInt("tasbihDhikr") ?? 0,
+    );
+  }
+
+  /// تذكير الورد (FR-31): الساعة والدقيقة والتفعيل.
+  static Future<void> setReminder({
+    required int hour,
+    required int minute,
+    required bool enabled,
+  }) async {
+    final prefs = await getInstance();
+    prefs.setInt("reminderHour", hour);
+    prefs.setInt("reminderMinute", minute);
+    prefs.setBool("reminderEnabled", enabled);
+  }
+
+  static Future<ReminderSaved?> getReminder() async {
+    final prefs = await getInstance();
+    final hour = prefs.getInt("reminderHour");
+    final minute = prefs.getInt("reminderMinute");
+    if (hour == null || minute == null) return null;
+    return ReminderSaved(
+      hour: hour,
+      minute: minute,
+      enabled: prefs.getBool("reminderEnabled") ?? false,
     );
   }
 
@@ -183,9 +210,24 @@ class TasbihSaved {
     required this.count,
     required this.target,
     required this.cycles,
+    this.dhikrIndex = 0,
   });
 
   final int count;
   final int target;
   final int cycles;
+  final int dhikrIndex;
+}
+
+/// القيم المحفوظة لتذكير الورد.
+class ReminderSaved {
+  const ReminderSaved({
+    required this.hour,
+    required this.minute,
+    required this.enabled,
+  });
+
+  final int hour;
+  final int minute;
+  final bool enabled;
 }

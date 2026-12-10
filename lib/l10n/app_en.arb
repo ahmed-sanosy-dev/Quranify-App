@@ -95,5 +95,10 @@
   "tasbihResetAll": "Reset all",
   "tasbihTargetNone": "No limit",
   "tasbihTapHint": "Tap to count",
-  "tasbihComplete": "Target reached"
+  "tasbihComplete": "Target reached",
+  "reminder": "Daily reminder",
+  "reminderOff": "Off",
+  "reminderTimeTitle": "Reminder time",
+  "aboutAzkarTitle": "Tasbih adhkar credit",
+  "aboutAzkarBody": "Tasbih adhkar texts come from OpenDua v0.0.5 (opendua.org); its published dataset is under CC BY 4.0. The underlying religious text is not claimed."
 }

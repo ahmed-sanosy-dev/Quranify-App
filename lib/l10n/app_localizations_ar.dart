@@ -303,4 +303,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tasbihComplete => 'أكملت الهدف';
+
+  @override
+  String get reminder => 'تذكير الورد';
+
+  @override
+  String get reminderOff => 'مقفول';
+
+  @override
+  String get reminderTimeTitle => 'وقت تذكير الورد';
+
+  @override
+  String get aboutAzkarTitle => 'إسناد أذكار السبحة';
+
+  @override
+  String get aboutAzkarBody =>
+      'نصوص أذكار السبحة من OpenDua v0.0.5 (opendua.org)، وبياناتها المنشورة تحت CC BY 4.0. النص الديني نفسه غير مُدّعى ملكية.';
 }

@@ -5,6 +5,7 @@ import 'package:quran_fi/services/download_manager.dart';
 import 'package:quran_fi/services/download_source.dart';
 import 'package:quran_fi/services/listening_progress.dart';
 import 'package:quran_fi/services/playlist_repository.dart';
+import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/services/tasbih_state.dart';
 import 'package:quran_fi/services/tilawa_source.dart';
 import 'audio_handler.dart';
@@ -23,6 +24,7 @@ Future<void> setupServiceLocator() async {
   getIt.registerLazySingleton<TasbihState>(() => TasbihState());
   getIt.registerLazySingleton<ListeningProgressStore>(
       () => ListeningProgressStore());
+  getIt.registerLazySingleton<ReminderSettings>(() => ReminderSettings());
 
   // page state
   getIt.registerLazySingleton<PageManager>(() => PageManager());

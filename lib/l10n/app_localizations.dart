@@ -634,6 +634,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أكملت الهدف'**
   String get tasbihComplete;
+
+  /// No description provided for @reminder.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير الورد'**
+  String get reminder;
+
+  /// No description provided for @reminderOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقفول'**
+  String get reminderOff;
+
+  /// No description provided for @reminderTimeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت تذكير الورد'**
+  String get reminderTimeTitle;
+
+  /// No description provided for @aboutAzkarTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إسناد أذكار السبحة'**
+  String get aboutAzkarTitle;
+
+  /// No description provided for @aboutAzkarBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نصوص أذكار السبحة من OpenDua v0.0.5 (opendua.org)، وبياناتها المنشورة تحت CC BY 4.0. النص الديني نفسه غير مُدّعى ملكية.'**
+  String get aboutAzkarBody;
 }
 
 class _AppLocalizationsDelegate

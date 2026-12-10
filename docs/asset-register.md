@@ -82,3 +82,14 @@
 | شاشة البداية (`assets/splash/splash-light-*`, `splash-dark-*`, `splash_icon_1152.png`) | نفس الحزمة، مولَّدة بأمر `dart run flutter_native_splash:create` | مركَّبة للوضعين: نهاري `#F1EADC` وليلي كما في الحزمة، ولون أندرويد/iOS في `pubspec.yaml` | 9 ديسمبر 2026 |
 
 حُذفت آثار الأيقونة القديمة من `assets/icons/` (انظر القسم السابق)، وأصبحت أيقونة الإشعارات `drawable/ic_launcher_monochrome` بدل ملفات الهوية القديمة.
+
+## أذكار السبحة (FR-29)
+
+| البند | القيمة |
+| --- | --- |
+| المصدر | OpenDua v0.0.5، `https://opendua.org/v0.0.5/catalogue.json` |
+| البنود | `entry-000069` (سُبْحَانَ اللَّهِ)، `entry-000106` (الْحَمْدُ لِلَّهِ و اللَّهُ أَكْبَرُ)، `entry-000153` و`entry-000264` (لاَ إِلَهَ إِلاَّ اللَّهُ) |
+| الترخيص | «OpenDua's own editorial material and dataset structure are published under CC BY 4.0. The underlying religious text is not claimed.» — https://opendua.org/licence/data |
+| تاريخ التحقق | ١٠ ديسمبر ٢٠٢٦: النصوص الأربعة طوبقت حرفيًا مع ملف الكتالوج، وكل نص محفوظ في الكود مع رقم بنده |
+| القرار | تُستخدم في السبحة فقط، وليست بديلًا عن SakinaDevGroup لمصدر شاشة الأذكار (FR-28) |
+| الإسناد | سطر في «عن التطبيق»: OpenDua مع لينك opendua.org، بجوار إسناد Tanzil |

@@ -16,6 +16,9 @@ class TasbihState extends ChangeNotifier {
   int count = 0;
   int cycles = 0;
 
+  /// الذكر المختار من قائمة الأذكار الأربعة.
+  int dhikrIndex = 0;
+
   bool get isComplete => target > 0 && count >= target;
 
   /// النسبة 0..1 للهدف، أو null حين لا حد.
@@ -27,6 +30,7 @@ class TasbihState extends ChangeNotifier {
       target = saved.target;
       count = saved.count;
       cycles = saved.cycles;
+      dhikrIndex = saved.dhikrIndex;
       notifyListeners();
     }
   }
@@ -41,14 +45,14 @@ class TasbihState extends ChangeNotifier {
       if (isComplete) cycles++;
     }
     notifyListeners();
-    await SharedPrefs.setTasbih(count: count, target: target, cycles: cycles);
+    await _save();
   }
 
   /// تصفير العدّاد مع الحفاظ على عدد الدورات.
   Future<void> reset() async {
     count = 0;
     notifyListeners();
-    await SharedPrefs.setTasbih(count: count, target: target, cycles: cycles);
+    await _save();
   }
 
   /// تغيير الهدف يبدأ من صفر حتى لا تختلط الدورات.
@@ -56,7 +60,23 @@ class TasbihState extends ChangeNotifier {
     target = newTarget;
     count = 0;
     notifyListeners();
-    await SharedPrefs.setTasbih(count: count, target: target, cycles: cycles);
+    await _save();
+  }
+
+  Future<void> _save() => SharedPrefs.setTasbih(
+        count: count,
+        target: target,
+        cycles: cycles,
+        dhikrIndex: dhikrIndex,
+      );
+
+  /// اختيار ذكر آخر يبدأ العدّ من صفر حتى لا تختلط الدورات.
+  Future<void> setDhikr(int index) async {
+    if (index == dhikrIndex) return;
+    dhikrIndex = index;
+    count = 0;
+    notifyListeners();
+    await _save();
   }
 
   /// تصفير كل شيء (العدّاد والدورات).
@@ -64,6 +84,6 @@ class TasbihState extends ChangeNotifier {
     count = 0;
     cycles = 0;
     notifyListeners();
-    await SharedPrefs.setTasbih(count: count, target: target, cycles: cycles);
+    await _save();
   }
 }
