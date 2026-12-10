@@ -1,0 +1,262 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:quran_fi/services/download_source.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// حالة مهمة تنزيل واحدة (FR-25).
+enum DownloadStatus { queued, running, paused, done, failed }
+
+/// مهمة تنزيل سورة لقارئ معيّن.
+class DownloadTask {
+  DownloadTask({
+    required this.surahId,
+    required this.reciterId,
+    this.status = DownloadStatus.queued,
+    this.receivedBytes = 0,
+    this.totalBytes = 0,
+    this.error,
+  });
+
+  final int surahId;
+  final int reciterId;
+  DownloadStatus status;
+  int receivedBytes;
+  int totalBytes;
+  String? error;
+
+  bool get isFinished => status == DownloadStatus.done;
+  bool get isActive =>
+      status == DownloadStatus.running || status == DownloadStatus.queued;
+
+  /// نسبة التقدم 0..1 أو null حين لا يُعرف الحجم الكلي بعد.
+  double? get fraction =>
+      totalBytes > 0 ? (receivedBytes / totalBytes).clamp(0.0, 1.0) : null;
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'surahId': surahId,
+        'reciterId': reciterId,
+        'status': status.name,
+        'receivedBytes': receivedBytes,
+        'totalBytes': totalBytes,
+        if (error != null) 'error': error,
+      };
+
+  static DownloadTask fromJson(Map<String, dynamic> json) => DownloadTask(
+        surahId: json['surahId'] as int,
+        reciterId: json['reciterId'] as int,
+        status: DownloadStatus.values.firstWhere(
+          (s) => s.name == json['status'],
+          orElse: () => DownloadStatus.queued,
+        ),
+        receivedBytes: (json['receivedBytes'] as int?) ?? 0,
+        totalBytes: (json['totalBytes'] as int?) ?? 0,
+        error: json['error'] as String?,
+      );
+}
+
+/// يدير قائمة التنزيلات: طابور، تقدّم، إيقاف/استئناف، إلغاء، حذف جماعي.
+///
+/// التنزيل للجوال فقط: على الويب لا يوجد مخزن تطبيق خاص، فالواجهة تعرض
+/// ملاحظة بدل أزرار لا تعمل. حالة واحدة تعمل في كل مرة حتى لا تزاحم
+/// الشبكة التشغيل.
+class DownloadManager extends ChangeNotifier {
+  DownloadManager({
+    required DownloadSource source,
+    Future<SharedPreferences> Function()? prefs,
+    bool? isSupported,
+  })  : _source = source,
+        _prefs = prefs ?? SharedPreferences.getInstance,
+        _isSupportedOverride = isSupported;
+
+  static const String prefsKey = 'downloads';
+
+  final DownloadSource _source;
+  final Future<SharedPreferences> Function() _prefs;
+  final bool? _isSupportedOverride;
+
+  final List<DownloadTask> _tasks = <DownloadTask>[];
+  StreamSubscription<DownloadProgress>? _subscription;
+  int? _runningSurahId;
+
+  /// التنزيل متاح على أندرويد فقط.
+  bool get isSupported =>
+      _isSupportedOverride ??
+      (!kIsWeb && defaultTargetPlatform == TargetPlatform.android);
+
+  List<DownloadTask> get tasks => List<DownloadTask>.unmodifiable(_tasks);
+
+  DownloadTask? get runningTask {
+    for (final task in _tasks) {
+      if (task.status == DownloadStatus.running) return task;
+    }
+    return null;
+  }
+
+  /// يقرأ المهام المحفوظة. أي مهمة كانت تعمل وقت الإغلاق تعود للطابور.
+  Future<void> load() async {
+    final prefs = await _prefs();
+    final raw = prefs.getStringList(prefsKey) ?? const <String>[];
+    _tasks
+      ..clear()
+      ..addAll(
+        raw.map((item) {
+          final task = DownloadTask.fromJson(
+            jsonDecode(item) as Map<String, dynamic>,
+          );
+          if (task.status == DownloadStatus.running) {
+            task.status = DownloadStatus.queued;
+          }
+          return task;
+        }),
+      );
+    notifyListeners();
+    unawaited(_pump());
+  }
+
+  /// يضيف سورة للطابور، ولا يكرّر مهمة قائمة لنفس السورة والقارئ.
+  Future<void> enqueue({required int surahId, required int reciterId}) async {
+    final exists = _tasks.any(
+      (t) => t.surahId == surahId && t.reciterId == reciterId,
+    );
+    if (exists) return;
+    _tasks.add(DownloadTask(surahId: surahId, reciterId: reciterId));
+    notifyListeners();
+    await _save();
+    await _pump();
+  }
+
+  /// يوقف المهمة الجارية ويحفظ ما نزل منها لاستئنافه.
+  Future<void> pause(DownloadTask task) async {
+    if (task.status != DownloadStatus.running) return;
+    await _subscription?.cancel();
+    _subscription = null;
+    _runningSurahId = null;
+    task.status = DownloadStatus.paused;
+    notifyListeners();
+    await _save();
+    await _pump();
+  }
+
+  /// يستأنف مهمة موقوفة أو يعيد محاولة مهمة فاشلة.
+  Future<void> resume(DownloadTask task) async {
+    if (task.status != DownloadStatus.paused &&
+        task.status != DownloadStatus.failed) {
+      return;
+    }
+    task
+      ..status = DownloadStatus.queued
+      ..error = null;
+    notifyListeners();
+    await _save();
+    await _pump();
+  }
+
+  /// يلغي المهمة ويمسح أثرها الجزئي.
+  Future<void> cancel(DownloadTask task) async {
+    if (task.status == DownloadStatus.running) {
+      await _subscription?.cancel();
+      _subscription = null;
+      _runningSurahId = null;
+    }
+    _tasks.remove(task);
+    notifyListeners();
+    await _save();
+    try {
+      await _source.cancel(surahId: task.surahId, reciterId: task.reciterId);
+    } on DownloadUnavailable {
+      // لا أثر جزئي لمسحه.
+    }
+    await _pump();
+  }
+
+  /// يحذف كل التنزيلات (FR-33).
+  Future<void> deleteAll() async {
+    await _subscription?.cancel();
+    _subscription = null;
+    _runningSurahId = null;
+    final snapshot = List<DownloadTask>.of(_tasks);
+    _tasks.clear();
+    notifyListeners();
+    await _save();
+    for (final task in snapshot) {
+      try {
+        await _source.cancel(surahId: task.surahId, reciterId: task.reciterId);
+      } on DownloadUnavailable {
+        continue;
+      }
+    }
+  }
+
+  Future<void> _pump() async {
+    if (!isSupported || _runningSurahId != null) return;
+    DownloadTask? next;
+    for (final task in _tasks) {
+      if (task.status == DownloadStatus.queued) {
+        next = task;
+        break;
+      }
+    }
+    if (next == null) return;
+
+    next.status = DownloadStatus.running;
+    _runningSurahId = next.surahId;
+    notifyListeners();
+
+    final task = next;
+    try {
+      _subscription = _source
+          .start(surahId: task.surahId, reciterId: task.reciterId)
+          .listen(
+        (progress) {
+          task
+            ..receivedBytes = progress.receivedBytes
+            ..totalBytes = progress.totalBytes;
+          if (progress.error != null) {
+            task
+              ..status = DownloadStatus.failed
+              ..error = progress.error;
+          } else if (progress.done) {
+            task.status = DownloadStatus.done;
+          }
+          notifyListeners();
+        },
+        onError: (Object error) {
+          task
+            ..status = DownloadStatus.failed
+            ..error = error.toString();
+          _finishRun(task);
+        },
+        onDone: () {
+          if (task.status == DownloadStatus.running) {
+            task.status = DownloadStatus.done;
+          }
+          _finishRun(task);
+        },
+        cancelOnError: true,
+      );
+    } on DownloadUnavailable catch (error) {
+      task
+        ..status = DownloadStatus.failed
+        ..error = error.message;
+      _finishRun(task);
+    }
+  }
+
+  void _finishRun(DownloadTask task) {
+    _subscription = null;
+    _runningSurahId = null;
+    notifyListeners();
+    unawaited(_save());
+    unawaited(_pump());
+  }
+
+  Future<void> _save() async {
+    final prefs = await _prefs();
+    await prefs.setStringList(
+      prefsKey,
+      _tasks.map((task) => jsonEncode(task.toJson())).toList(),
+    );
+  }
+}
