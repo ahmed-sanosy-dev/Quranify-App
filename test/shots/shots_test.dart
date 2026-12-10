@@ -40,6 +40,13 @@ Widget host(Widget child) => MaterialApp(
       home: child,
     );
 
+const String kIconsPath =
+    '/downloads/sdk/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf';
+
+/// أداة الصور تحتاج خط أيقونات محليًا؛ على CI (حيث لا يوجد هذا المسار) تُتخطى
+/// بدل ما تفشل المجموعة.
+final bool kShotsEnabled = File(kIconsPath).existsSync();
+
 Future<void> loadFonts() async {
   final families = <String, List<String>>{
     'IBMPlexSansArabic': [
@@ -48,12 +55,13 @@ Future<void> loadFonts() async {
       'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
     ],
   };
-  final icons = FontLoader('MaterialIcons')
-    ..addFont(File(
-            '/downloads/sdk/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf')
-        .readAsBytes()
-        .then((b) => ByteData.view(b.buffer)));
-  await icons.load();
+  if (kShotsEnabled) {
+    final icons = FontLoader('MaterialIcons')
+      ..addFont(File(kIconsPath)
+          .readAsBytes()
+          .then((b) => ByteData.view(b.buffer)));
+    await icons.load();
+  }
   for (final e in families.entries) {
     final loader = FontLoader(e.key);
     for (final p in e.value) {
@@ -80,6 +88,10 @@ Future<void> settle(WidgetTester tester, {int frames = 40}) async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  if (!kShotsEnabled) {
+    test('golden shots skipped: no local icon font', () {}, skip: true);
+    return;
+  }
   late List<AzkarSection> sections;
   setUpAll(() async {
     await loadFonts();
