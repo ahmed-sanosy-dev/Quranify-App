@@ -7,7 +7,9 @@ import 'package:quran_fi/services/mp3quran_source.dart';
 import 'package:quran_fi/services/listening_progress.dart';
 import 'package:quran_fi/services/playlist_repository.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
+import 'package:quran_fi/services/adhan_scheduler.dart';
 import 'package:quran_fi/services/khatma_run.dart';
+import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/reminder_plan.dart';
 import 'package:quran_fi/services/reminder_planner.dart';
 import 'package:quran_fi/services/reminder_scheduler.dart';
@@ -37,6 +39,13 @@ Future<void> setupServiceLocator({AudioHandler? audioHandler}) async {
   getIt.registerLazySingleton<ReminderSettings>(() => ReminderSettings());
   getIt.registerLazySingleton<NotificationGateway>(createNotificationGateway);
   getIt.registerLazySingleton<KhatmaRunsStore>(() => KhatmaRunsStore());
+  getIt.registerLazySingleton<PrayerSettings>(() => PrayerSettings());
+  getIt.registerLazySingleton<AdhanScheduler>(
+    () => AdhanScheduler(
+      settings: getIt<PrayerSettings>(),
+      gateway: getIt<NotificationGateway>(),
+    ),
+  );
   getIt.registerLazySingleton<ReminderPlan>(() => ReminderPlan());
   getIt.registerLazySingleton<ReminderPlanner>(
     () => ReminderPlanner(

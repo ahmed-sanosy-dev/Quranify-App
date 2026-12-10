@@ -33,6 +33,15 @@ abstract class NotificationGateway {
   }) =>
       scheduleDaily(hour: hour, minute: minute, title: title, body: body);
 
+  /// إشعار واحد في لحظة محددة، بصوت من ملفاتنا المولّدة (أذان الصلاة).
+  Future<void> scheduleAt({
+    required int id,
+    required DateTime at,
+    required String title,
+    required String body,
+    String? soundResource,
+  }) async {}
+
   /// يلغي تذكيرًا واحدًا بمعرّفه (ولا يمس غيره).
   Future<void> cancel(int id) async {}
 

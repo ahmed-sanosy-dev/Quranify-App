@@ -63,6 +63,7 @@ dependencies:
   flutter_local_notifications: ^23.0.4
   timezone: ^0.11.2
   flutter_timezone: ^5.1.1
+  adhan_dart: ^2.0.2
 
 dev_dependencies:
   flutter_test:

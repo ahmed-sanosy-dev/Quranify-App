@@ -180,6 +180,42 @@ class LocalNotificationGateway implements NotificationGateway {
   }
 
   @override
+  Future<void> scheduleAt({
+    required int id,
+    required DateTime at,
+    required String title,
+    required String body,
+    String? soundResource,
+  }) async {
+    await initialize();
+    await _plugin.cancel(id: id);
+    if (!at.isAfter(DateTime.now())) return;
+    await _plugin.zonedSchedule(
+      id: id,
+      title: title,
+      body: body,
+      scheduledDate: tz.TZDateTime.from(at, tz.local),
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          // قناة منفصلة لكل صوت: أندرويد ما بيغيّرش صوت قناة موجودة.
+          soundResource == null
+              ? channelId
+              : '${channelId}_$soundResource',
+          channelName,
+          channelDescription: 'تذكيرات ترتيل ومواقيت الصلاة',
+          importance: Importance.high,
+          priority: Priority.high,
+          sound: soundResource == null
+              ? null
+              : RawResourceAndroidNotificationSound(soundResource),
+        ),
+        iOS: const DarwinNotificationDetails(),
+      ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+    );
+  }
+
+  @override
   Future<void> cancel(int id) async {
     await initialize();
     for (var weekday = 0; weekday <= 7; weekday++) {

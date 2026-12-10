@@ -1,0 +1,283 @@
+import 'package:adhan_dart/adhan_dart.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
+
+/// الصلوات الخمس اللي بيظهر لها وقت وتنبيه.
+enum PrayerName { fajr, dhuhr, asr, maghrib, isha }
+
+extension PrayerNameLabel on PrayerName {
+  String get arabic => switch (this) {
+        PrayerName.fajr => 'الفجر',
+        PrayerName.dhuhr => 'الظهر',
+        PrayerName.asr => 'العصر',
+        PrayerName.maghrib => 'المغرب',
+        PrayerName.isha => 'العشاء',
+      };
+
+  Prayer get adhanPrayer => switch (this) {
+        PrayerName.fajr => Prayer.fajr,
+        PrayerName.dhuhr => Prayer.dhuhr,
+        PrayerName.asr => Prayer.asr,
+        PrayerName.maghrib => Prayer.maghrib,
+        PrayerName.isha => Prayer.isha,
+      };
+}
+
+/// مدينة جاهزة بإحداثياتها (المستخدم في رشيد، والقاهرة والإسكندرية أقرب
+/// المراكز الكبيرة، والباقي مدن مصرية شائعة).
+class PrayerCity {
+  const PrayerCity(this.nameAr, this.latitude, this.longitude);
+
+  final String nameAr;
+  final double latitude;
+  final double longitude;
+
+  static const List<PrayerCity> presets = <PrayerCity>[
+    PrayerCity('رشيد', 31.4044, 30.4164),
+    PrayerCity('الإسكندرية', 31.2001, 29.9187),
+    PrayerCity('القاهرة', 30.0444, 31.2357),
+    PrayerCity('طنطا', 30.7865, 31.0004),
+    PrayerCity('المنصورة', 31.0409, 31.3785),
+    PrayerCity('أسيوط', 27.1809, 31.1837),
+    PrayerCity('أسوان', 24.0889, 32.8998),
+  ];
+}
+
+/// طريقة الحساب المعروضة في الشاشة، مربوطة بطريقة adhan_dart.
+enum PrayerMethod {
+  egyptian,
+  ummAlQura,
+  muslimWorldLeague,
+  karachi,
+  northAmerica;
+
+  String get arabic => switch (this) {
+        PrayerMethod.egyptian => 'الهيئة المصرية العامة للمساحة',
+        PrayerMethod.ummAlQura => 'أم القرى (مكة)',
+        PrayerMethod.muslimWorldLeague => 'رابطة العالم الإسلامي',
+        PrayerMethod.karachi => 'جامعة العلوم الإسلامية (كراتشي)',
+        PrayerMethod.northAmerica => 'أمريكا الشمالية (ISNA)',
+      };
+
+  CalculationParameters get parameters => switch (this) {
+        PrayerMethod.egyptian => CalculationMethodParameters.egyptian(),
+        PrayerMethod.ummAlQura => CalculationMethodParameters.ummAlQura(),
+        PrayerMethod.muslimWorldLeague =>
+          CalculationMethodParameters.muslimWorldLeague(),
+        PrayerMethod.karachi => CalculationMethodParameters.karachi(),
+        PrayerMethod.northAmerica => CalculationMethodParameters.northAmerica(),
+      };
+}
+
+/// المذهب في وقت العصر (الجمهور أو الحنفي).
+enum AsrMadhab {
+  standard,
+  hanafi;
+
+  String get arabic =>
+      this == AsrMadhab.hanafi ? 'الحنفي' : 'الجمهور (الشافعي ومالك وأحمد)';
+
+  Madhab get madhab =>
+      this == AsrMadhab.hanafi ? Madhab.hanafi : Madhab.shafi;
+}
+
+/// حساب مواقيت الصلاة ليوم معيّن بلا إنترنت.
+class PrayerCalculator {
+  const PrayerCalculator._();
+
+  static bool _timeZonesReady = false;
+
+  /// يجهّز قاعدة المناطق الزمنية مرة واحدة، ويضبط منطقة الجهاز لو الإعدادات
+  /// بتسمح (في الاختبارات بيفضل UTC أو اللي الاختبار بيحدده).
+  static Future<void> configureTimeZone() async {
+    if (!_timeZonesReady) {
+      tzdata.initializeTimeZones();
+      _timeZonesReady = true;
+    }
+    try {
+      final name = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(name.identifier));
+    } catch (_) {
+      // لو تعذّر اسم المنطقة، نكمل بتوقيت الجهاز الافتراضي.
+    }
+  }
+
+  /// يحوّل لحظة UTC من المكتبة إلى التوقيت المحلي. لو قاعدة المناطق ما
+  /// اتجهّزتش بعد، بيرجع لتوقيت الجهاز بدل ما يفشل.
+  static DateTime _toLocal(DateTime time) {
+    try {
+      return tz.TZDateTime.from(time, tz.local);
+    } catch (_) {
+      return time.toLocal();
+    }
+  }
+
+  /// المواقيت مرتبة، وكلها بالتوقيت المحلي للجهاز.
+  static Map<PrayerName, DateTime> timesFor({
+    required PrayerCity city,
+    required DateTime date,
+    required PrayerMethod method,
+    required AsrMadhab madhab,
+  }) {
+    final parameters = method.parameters..madhab = madhab.madhab;
+    final times = PrayerTimes(
+      coordinates: Coordinates(city.latitude, city.longitude),
+      date: DateTime(date.year, date.month, date.day, 12),
+      calculationParameters: parameters,
+      precision: true,
+    );
+    // المكتبة بترجّع لحظات UTC؛ بنحوّلها للتوقيت المحلي قبل العرض والجدولة.
+    return <PrayerName, DateTime>{
+      PrayerName.fajr: _toLocal(times.fajr),
+      PrayerName.dhuhr: _toLocal(times.dhuhr),
+      PrayerName.asr: _toLocal(times.asr),
+      PrayerName.maghrib: _toLocal(times.maghrib),
+      PrayerName.isha: _toLocal(times.isha),
+    };
+  }
+
+  /// الصلاة الجاية بعد [now] في يومها، أو فجر بكرة لو خلص اليوم.
+  static ({PrayerName name, DateTime at})? nextPrayer({
+    required PrayerCity city,
+    required DateTime now,
+    required PrayerMethod method,
+    required AsrMadhab madhab,
+  }) {
+    final today = timesFor(
+        city: city, date: now, method: method, madhab: madhab);
+    final ordered = PrayerName.values;
+    for (final name in ordered) {
+      final at = today[name]!;
+      if (at.isAfter(now)) return (name: name, at: at);
+    }
+    final tomorrow = timesFor(
+      city: city,
+      date: now.add(const Duration(days: 1)),
+      method: method,
+      madhab: madhab,
+    );
+    return (name: PrayerName.fajr, at: tomorrow[PrayerName.fajr]!);
+  }
+
+  /// نص الوقت بصيغة ١٢ ساعة بالعربية: «٥:١٢ ص».
+  static String label(DateTime at) {
+    final isPm = at.hour >= 12;
+    final h12 = at.hour % 12 == 0 ? 12 : at.hour % 12;
+    final mm = at.minute.toString().padLeft(2, '0');
+    return '$h12:$mm ${isPm ? 'م' : 'ص'}';
+  }
+}
+
+/// أصوات تنبيه الصلاة: نغمات مولّدة داخل التطبيق (بلا أي ترخيص خارجي).
+enum PrayerSound {
+  soft('tone_soft', 'هادي'),
+  chime('tone_chime', 'جرس'),
+  alert('tone_alert', 'تنبيه');
+
+  const PrayerSound(this.resource, this.arabic);
+
+  /// اسم الملف في `android/app/src/main/res/raw`.
+  final String resource;
+  final String arabic;
+}
+
+/// إعدادات مواقيت الصلاة: المدينة وطريقة الحساب والمذهب والصوت والتنبيهات.
+class PrayerSettings extends ChangeNotifier {
+  PrayerSettings({Future<SharedPreferences> Function()? prefs})
+      : _prefs = prefs ?? SharedPreferences.getInstance;
+
+  static const String cityKey = 'prayerCity';
+  static const String methodKey = 'prayerMethod';
+  static const String madhabKey = 'prayerMadhab';
+  static const String soundKey = 'prayerSound';
+  static const String enabledKey = 'prayerEnabled';
+
+  final Future<SharedPreferences> Function() _prefs;
+
+  PrayerCity city = PrayerCity.presets.first;
+  PrayerMethod method = PrayerMethod.egyptian;
+  AsrMadhab madhab = AsrMadhab.standard;
+  PrayerSound sound = PrayerSound.soft;
+  final Set<PrayerName> enabled = <PrayerName>{};
+
+  Future<void> load() async {
+    final prefs = await _prefs();
+    final cityName = prefs.getString(cityKey);
+    if (cityName != null) {
+      for (final preset in PrayerCity.presets) {
+        if (preset.nameAr == cityName) city = preset;
+      }
+    }
+    method = PrayerMethod.values.firstWhere(
+      (value) => value.name == prefs.getString(methodKey),
+      orElse: () => PrayerMethod.egyptian,
+    );
+    madhab = AsrMadhab.values.firstWhere(
+      (value) => value.name == prefs.getString(madhabKey),
+      orElse: () => AsrMadhab.standard,
+    );
+    sound = PrayerSound.values.firstWhere(
+      (value) => value.name == prefs.getString(soundKey),
+      orElse: () => PrayerSound.soft,
+    );
+    enabled
+      ..clear()
+      ..addAll(PrayerName.values.where((name) =>
+          prefs.getStringList(enabledKey)?.contains(name.name) ?? false));
+    notifyListeners();
+  }
+
+  Future<void> setCity(PrayerCity value) async {
+    city = value;
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> setMethod(PrayerMethod value) async {
+    method = value;
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> setMadhab(AsrMadhab value) async {
+    madhab = value;
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> setSound(PrayerSound value) async {
+    sound = value;
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> setEnabled(PrayerName name, bool value) async {
+    if (value) {
+      enabled.add(name);
+    } else {
+      enabled.remove(name);
+    }
+    notifyListeners();
+    await _save();
+  }
+
+  Map<PrayerName, DateTime> today(DateTime now) => PrayerCalculator.timesFor(
+        city: city,
+        date: now,
+        method: method,
+        madhab: madhab,
+      );
+
+  Future<void> _save() async {
+    final prefs = await _prefs();
+    await prefs.setString(cityKey, city.nameAr);
+    await prefs.setString(methodKey, method.name);
+    await prefs.setString(madhabKey, madhab.name);
+    await prefs.setString(soundKey, sound.name);
+    await prefs.setStringList(
+        enabledKey, enabled.map((name) => name.name).toList());
+  }
+}

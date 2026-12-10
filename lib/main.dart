@@ -19,6 +19,7 @@ import 'package:quran_fi/services/api.dart';
 import 'package:quran_fi/services/surah_search.dart';
 import 'package:quran_fi/services/boot.dart';
 import 'package:quran_fi/services/home_widget.dart';
+import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/deferred_audio_handler.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
@@ -33,6 +34,8 @@ Future<void> main() async {
   // وlib/services/deferred_audio_handler.dart (عيب «تجمد المشغل» ١٠ ديسمبر ٢٠٢٦).
   final audioHandler = DeferredAudioHandler();
   await setupServiceLocator(audioHandler: audioHandler);
+  // مواقيت الصلاة تُحسب بالتوقيت المحلي، فنضبط منطقة الجهاز مرة واحدة.
+  await PrayerCalculator.configureTimeZone();
   runApp(MultiProvider(
     providers: [
       ChangeNotifierProvider(create: (_) => ThemeProvider()),

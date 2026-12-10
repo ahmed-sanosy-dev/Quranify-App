@@ -24,6 +24,9 @@ import 'package:quran_fi/pages/about_page.dart';
 import 'package:quran_fi/pages/azkar_page.dart';
 import 'package:quran_fi/pages/downloads_page.dart';
 import 'package:quran_fi/pages/khatma_page.dart';
+import 'package:quran_fi/pages/prayer_times_page.dart';
+import 'package:quran_fi/services/adhan_scheduler.dart';
+import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/pages/reminders_page.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:quran_fi/services/reminder_plan.dart';
@@ -448,6 +451,24 @@ void main() {
         find.byType(MaterialApp), matchesGoldenFile('reminders-page.png'));
   });
 
+  // مواقيت الصلاة والأذان (م٢).
+  testWidgets('prayer times screen', (tester) async {
+    size(tester);
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final settings = PrayerSettings();
+    await settings.load();
+    await settings.setEnabled(PrayerName.fajr, true);
+    await settings.setEnabled(PrayerName.maghrib, true);
+    await tester.pumpWidget(host(PrayerTimesPage(
+      settings: settings,
+      scheduler: AdhanScheduler(settings: settings, gateway: _ShotGateway()),
+      now: DateTime(2026, 12, 10, 4),
+    )));
+    await settle(tester, frames: 12);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('prayer-times.png'));
+  });
+
   // إعادة تصميم الختمة: شاشة التقدم بختمة نشطة (٢٠٪ وسلسلة ٣ أيام).
   testWidgets('khatma progress screen', (tester) async {
     size(tester);
@@ -546,6 +567,14 @@ class _ShotGateway implements NotificationGateway {
     Set<int> weekdays = const <int>{},
   }) async {}
 
+  @override
+  Future<void> scheduleAt({
+    required int id,
+    required DateTime at,
+    required String title,
+    required String body,
+    String? soundResource,
+  }) async {}
   @override
   Future<void> cancel(int id) async {}
 

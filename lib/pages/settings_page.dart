@@ -12,6 +12,7 @@ import 'package:quran_fi/pages/about_page.dart';
 import 'package:quran_fi/pages/azkar_page.dart';
 import 'package:quran_fi/components/reciter_picker.dart';
 import 'package:quran_fi/pages/khatma_page.dart';
+import 'package:quran_fi/pages/prayer_times_page.dart';
 import 'package:quran_fi/pages/reminders_page.dart';
 import 'package:quran_fi/services/home_widget.dart';
 import 'package:quran_fi/services/quran_repository.dart';
@@ -373,6 +374,20 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
               child: settingsTile(context,
                   title: l10n.tasbih, child: const Icon(Icons.circle_outlined)),
+            ),
+          ),
+
+          // مواقيت الصلاة والأذان (م٢)
+          Semantics(
+            button: true,
+            label: 'مواقيت الصلاة',
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const PrayerTimesPage()),
+              ),
+              child: settingsTile(context,
+                  title: 'مواقيت الصلاة',
+                  child: const Icon(Icons.mosque_outlined)),
             ),
           ),
 

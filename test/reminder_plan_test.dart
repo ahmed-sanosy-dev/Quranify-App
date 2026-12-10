@@ -45,6 +45,14 @@ class _FakeGateway implements NotificationGateway {
   }
 
   @override
+  Future<void> scheduleAt({
+    required int id,
+    required DateTime at,
+    required String title,
+    required String body,
+    String? soundResource,
+  }) async {}
+  @override
   Future<void> cancel(int id) async => cancelled.add(id);
 
   @override

@@ -27,6 +27,14 @@ class NoopNotificationGateway implements NotificationGateway {
   }) async {}
 
   @override
+  Future<void> scheduleAt({
+    required int id,
+    required DateTime at,
+    required String title,
+    required String body,
+    String? soundResource,
+  }) async {}
+  @override
   Future<void> cancel(int id) async {}
 
   @override
