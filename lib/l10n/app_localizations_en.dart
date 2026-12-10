@@ -30,12 +30,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recentlyPlayed => 'Recently Played';
 
   @override
-  String get noSurahsPlayed => 'No Surahs played yet';
-
-  @override
-  String get resumeTitle => 'Continue where you stopped';
-
-  @override
   String get downloadsEmptyHint =>
       'Open a surah and tap the download icon in the player; it will appear here and play offline.';
 
@@ -43,7 +37,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get downloadSurah => 'Download surah';
 
   @override
-  String downloadStarted(String surah) => 'Downloading $surah';
+  String downloadStarted(String surah) {
+    return 'Downloading $surah';
+  }
+
+  @override
+  String get resumeTitle => 'Continue where you stopped';
+
+  @override
+  String get noSurahsPlayed => 'No Surahs played yet';
 
   @override
   String get noFavoritesYet => 'No favorites yet';
@@ -286,7 +288,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String downloadSurahTitle(int number) {
-    return 'سورة رقم $number';
+    return 'Surah $number';
   }
 
   @override

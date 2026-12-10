@@ -9,7 +9,14 @@
   "recentlyPlayed": "آخر ما شغّلت",
   "downloadsEmptyHint": "افتح سورة من الرئيسية واضغط أيقونة التنزيل في المشغل، وهتلاقيها هنا تشتغل بلا إنترنت.",
   "downloadSurah": "تنزيل السورة",
-  "downloadStarted": "بدأ تنزيل «%s»",
+  "downloadStarted": "بدأ تنزيل «{surah}»",
+  "@downloadStarted": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      }
+    }
+  },
   "resumeTitle": "كمّل من حيث وقفت",
   "noSurahsPlayed": "لم تشغّل سورة بعد",
   "noFavoritesYet": "لا مفضلة بعد",

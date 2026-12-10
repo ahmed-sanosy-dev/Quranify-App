@@ -30,12 +30,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recentlyPlayed => 'آخر ما شغّلت';
 
   @override
-  String get noSurahsPlayed => 'لم تشغّل سورة بعد';
-
-  @override
-  String get resumeTitle => 'كمّل من حيث وقفت';
-
-  @override
   String get downloadsEmptyHint =>
       'افتح سورة من الرئيسية واضغط أيقونة التنزيل في المشغل، وهتلاقيها هنا تشتغل بلا إنترنت.';
 
@@ -43,7 +37,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get downloadSurah => 'تنزيل السورة';
 
   @override
-  String downloadStarted(String surah) => 'بدأ تنزيل «$surah»';
+  String downloadStarted(String surah) {
+    return 'بدأ تنزيل «$surah»';
+  }
+
+  @override
+  String get resumeTitle => 'كمّل من حيث وقفت';
+
+  @override
+  String get noSurahsPlayed => 'لم تشغّل سورة بعد';
 
   @override
   String get noFavoritesYet => 'لا مفضلة بعد';

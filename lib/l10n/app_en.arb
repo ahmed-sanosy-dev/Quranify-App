@@ -9,7 +9,7 @@
   "recentlyPlayed": "Recently Played",
   "downloadsEmptyHint": "Open a surah and tap the download icon in the player; it will appear here and play offline.",
   "downloadSurah": "Download surah",
-  "downloadStarted": "Downloading %s",
+  "downloadStarted": "Downloading {surah}",
   "resumeTitle": "Continue where you stopped",
   "noSurahsPlayed": "No Surahs played yet",
   "noFavoritesYet": "No favorites yet",
@@ -109,5 +109,6 @@
   "aboutAzkarSectionsTitle": "Azkar credit",
   "aboutAzkarSectionsBody": "The adhkar texts, transliterations and translations come from the «Duas & Azkar with Translation and Transliteration, SAKINA DevGroup» project under CC BY 4.0 and are shown unmodified. Section titles are translated into Arabic for meaning, with the original section name kept beneath each one. Repository: github.com/SakinaDevGroup/dua-azkar-translation-transliteration",
   "aboutRecitationsTitle": "Recitations credit",
-  "aboutRecitationsBody": "Recitations are downloaded from mp3quran.net at request time. They are not bundled in the app, not redistributed and not modified. mp3quran.net publishes that its material is available to everyone for personal and commercial use."
+  "aboutRecitationsBody": "Recitations are downloaded from mp3quran.net at request time. They are not bundled in the app, not redistributed and not modified. mp3quran.net publishes that its material is available to everyone for personal and commercial use.",
+  "downloadSurahTitle": "Surah {number}"
 }

@@ -137,27 +137,35 @@ abstract class AppLocalizations {
   /// **'آخر ما شغّلت'**
   String get recentlyPlayed;
 
+  /// No description provided for @downloadsEmptyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح سورة من الرئيسية واضغط أيقونة التنزيل في المشغل، وهتلاقيها هنا تشتغل بلا إنترنت.'**
+  String get downloadsEmptyHint;
+
+  /// No description provided for @downloadSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل السورة'**
+  String get downloadSurah;
+
+  /// No description provided for @downloadStarted.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدأ تنزيل «{surah}»'**
+  String downloadStarted(String surah);
+
+  /// No description provided for @resumeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل من حيث وقفت'**
+  String get resumeTitle;
+
   /// No description provided for @noSurahsPlayed.
   ///
   /// In ar, this message translates to:
   /// **'لم تشغّل سورة بعد'**
   String get noSurahsPlayed;
-
-  /// No description provided for @resumeTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'كمّل من حيث وقفت'**.
-  String get resumeTitle;
-
-  /// No description provided for @downloadsEmptyHint.
-  String get downloadsEmptyHint;
-
-  /// No description provided for @downloadSurah.
-  String get downloadSurah;
-
-  /// No description provided for @downloadStarted.
-  String downloadStarted(String surah);
-
 
   /// No description provided for @noFavoritesYet.
   ///
@@ -252,7 +260,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutLicenseTitle.
   ///
   /// In ar, this message translates to:
-  /// **'إشعار رخصة MIT'**
+  /// **'رخصة MIT'**
   String get aboutLicenseTitle;
 
   /// No description provided for @aboutLicenseBody.
@@ -318,13 +326,13 @@ abstract class AppLocalizations {
   /// No description provided for @aboutSupportDev.
   ///
   /// In ar, this message translates to:
-  /// **'ADSY DEV على إنستجرام'**
+  /// **'إنستجرام: ADSY DEV'**
   String get aboutSupportDev;
 
   /// No description provided for @aboutSupportPersonal.
   ///
   /// In ar, this message translates to:
-  /// **'Ahmed_AL_Sanosy على إنستجرام'**
+  /// **'إنستجرام: Ahmed_AL_Sanosy'**
   String get aboutSupportPersonal;
 
   /// No description provided for @aboutLinkFailed.
@@ -696,7 +704,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutAzkarSectionsBody.
   ///
   /// In ar, this message translates to:
-  /// **'نصوص الأذكار ونقلها اللاتيني وترجماتها من مشروع SakinaDevGroup تحت CC BY 4.0، وتُعرض كما هي بلا تعديل. عناوين الأقسام معرَّبة للدلالة، واسم القسم الأصلي يظهر تحتها.'**
+  /// **'نصوص الأذكار ونقلها اللاتيني وترجماتها من مشروع «Duas & Azkar with Translation and Transliteration, SAKINA DevGroup» تحت CC BY 4.0، وتُعرض كما هي بلا تعديل. عناوين الأقسام معرَّبة للدلالة، واسم القسم الأصلي يظهر تحتها. الرابط: github.com/SakinaDevGroup/dua-azkar-translation-transliteration'**
   String get aboutAzkarSectionsBody;
 
   /// No description provided for @aboutRecitationsTitle.
@@ -708,7 +716,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutRecitationsBody.
   ///
   /// In ar, this message translates to:
-  /// **'التلاوات تُنزَّل من mp3quran.net مباشرة وقت الطلب، ولا تُضمَّن في التطبيق ولا يُعاد توزيعها ولا تُعدَّل. والموقع ينشر إتاحة مواده للجميع للاستخدام الشخصي والتجاري.'**
+  /// **'ملفات التلاوة الصوتية من mp3quran.net: تُنزَّل مباشرة وقت الطلب وتُستخدم داخل التطبيق، ولا تُضمَّن فيه ولا يُعاد توزيعها ولا تُعدَّل. والموقع ينشر إتاحة مواده للجميع للاستخدام الشخصي والتجاري.'**
   String get aboutRecitationsBody;
 }
 
