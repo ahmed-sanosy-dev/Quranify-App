@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 /// أذكار السبحة (FR-29) بنصّها الحرفي ومصدرها.
 ///
 /// المصدر: OpenDua v0.0.5 — https://opendua.org/downloads

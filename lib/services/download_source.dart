@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 /// مصدر محتوى التنزيل (FR-25 وFR-33).
 ///
 /// التنزيل مسموح فقط عبر Content Sync الموثّق من Quran Foundation:
