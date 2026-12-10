@@ -219,21 +219,9 @@ class _AzkarSectionPageState extends State<AzkarSectionPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (section.arabicTitle.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: TarteelTokens.spaceMd),
-                child: Text(
-                  section.title,
-                  textDirection: TextDirection.ltr,
-                  textAlign: TextAlign.left,
-                  style: TextStyle(
-                    fontFamily: TarteelTokens.bodyFontFamily,
-                    fontSize: 11,
-                    height: 1.5,
-                    color: colors.outline,
-                  ),
-                ),
-              ),
+            // اسم القسم الأصلي بالإنجليزية كان سطرًا ظاهرًا تحت العنوان؛
+            // اتشال بقرار ١٠ ديسمبر ٢٠٢٦ (العربي أولًا). المصدر موثّق في
+            // docs/asset-register.md وشاشة «عن التطبيق».
             for (var i = 0; i < items.length; i++)
               Padding(
                 padding: const EdgeInsets.only(bottom: TarteelTokens.spaceMd),
@@ -474,20 +462,7 @@ class _SectionRow extends StatelessWidget {
                         color: colors.onSurface,
                       ),
                     ),
-                    if (section.arabicTitle.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        section.title,
-                        textDirection: TextDirection.ltr,
-                        textAlign: TextAlign.right,
-                        style: TextStyle(
-                          fontFamily: TarteelTokens.bodyFontFamily,
-                          fontSize: 10,
-                          height: 1.4,
-                          color: colors.outline,
-                        ),
-                      ),
-                    ],
+
                   ],
                 ),
               ),

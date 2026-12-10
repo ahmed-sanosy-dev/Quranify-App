@@ -31,9 +31,10 @@ void main() {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 25)));
       await tester.pump();
-      if (find.text(sections.first.title).evaluate().isNotEmpty) break;
+      if (find.text(sections.first.arabicTitle).evaluate().isNotEmpty) break;
     }
-    expect(find.text(sections.first.title), findsOneWidget);
+    expect(find.text(sections.first.arabicTitle), findsOneWidget);
+    expect(find.text(sections.first.title), findsNothing);
   });
 
   testWidgets('فتح قسم يعرض نصه العربي كما هو', (tester) async {
@@ -55,7 +56,8 @@ void main() {
       if (find.text(sections.first.arabicTitle).evaluate().isNotEmpty) break;
     }
     expect(find.text(sections.first.arabicTitle), findsOneWidget);
-    expect(find.text(sections.first.title), findsOneWidget);
+    // اسم القسم بالإنجليزية لم يبق سطرًا ظاهرًا (قرار العربي أولًا).
+    expect(find.text(sections.first.title), findsNothing);
   });
 
   testWidgets('فتح قسم يعرض عنوانه العربي في الشريط والاسم الأصلي أعلاه',
@@ -64,7 +66,7 @@ void main() {
     await tester.pumpWidget(host(AzkarSectionPage(section: section)));
     await tester.pump();
     expect(find.text(section.arabicTitle), findsOneWidget);
-    expect(find.text(section.title), findsOneWidget);
+    expect(find.text(section.title), findsNothing);
   });
 
   testWidgets('العدّاد يزيد بالضغط وعلامة «تم» تتحول وتُحفظ', (tester) async {
