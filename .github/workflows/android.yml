@@ -71,6 +71,16 @@ jobs:
           TARTEEL_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           TARTEEL_REQUIRE_SIGNING: 'true'
         run: flutter build apk --release --split-per-abi
+      - name: بصمة مفتاح التوقيع نفسه (تحقق من الشهادة)
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          echo "## مفتاح التوقيع" >> "$GITHUB_STEP_SUMMARY"
+          echo "keystore sha256: $(sha256sum "$RUNNER_TEMP/tarteel-release.jks" | cut -d' ' -f1)" >> "$GITHUB_STEP_SUMMARY"
+          keytool -list -v -keystore "$RUNNER_TEMP/tarteel-release.jks" \
+            -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" \
+            | grep -E "Owner:|SHA256:" | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
       - name: بصمة شهادة التوقيع لكل ملف
         run: |
           APKSIGNER=$(ls "$ANDROID_SDK_ROOT"/build-tools/*/apksigner | tail -1)
@@ -78,7 +88,7 @@ jobs:
           for f in build/app/outputs/flutter-apk/*-release.apk; do
             echo "== $(basename "$f")" >> "$GITHUB_STEP_SUMMARY"
             "$APKSIGNER" verify --print-certs "$f" \
-              | grep -E "Signer #1 certificate (DN|SHA-256) " \
+              | grep -E "Signer #1 certificate (DN|SHA-256)" \
               | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
           done
       - name: أحجام الملفات
