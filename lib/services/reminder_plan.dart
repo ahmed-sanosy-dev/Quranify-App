@@ -6,7 +6,17 @@ import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// نوع التذكير: واحد من تذكيرات ترتيل الجاهزة، أو تذكير كتبه المستخدم بنفسه.
-enum ReminderKind { wird, morningAzkar, eveningAzkar, khatma, fridayKahf, custom }
+enum ReminderKind {
+  wird,
+  morningAzkar,
+  eveningAzkar,
+  khatma,
+  fridayKahf,
+  whiteDays,
+  ramadan,
+  ashura,
+  custom,
+}
 
 /// تذكير واحد: نص ووقت وأيام تكرار.
 ///
@@ -37,6 +47,13 @@ class ReminderItem {
   final Set<int> weekdays;
 
   bool get isCustom => kind == ReminderKind.custom;
+
+  /// تذكير مرتبط بتاريخ هجري (مش بأيام أسبوع): الأيام البيض ورمضان وعاشوراء.
+  /// الجدولة دي بتتحسب بالتاريخ الهجري في `ReminderPlanner`.
+  bool get isHijriBased =>
+      kind == ReminderKind.whiteDays ||
+      kind == ReminderKind.ramadan ||
+      kind == ReminderKind.ashura;
 
   /// هل اليوم داخل أيام التكرار؟
   bool repeatsOn(int weekday) => weekdays.isEmpty || weekdays.contains(weekday);
@@ -145,6 +162,32 @@ class ReminderPlan extends ChangeNotifier {
           hour: 9,
           minute: 0,
           weekdays: <int>{5}, // الجمعة
+        ),
+        // مناسبات هجرية اختيارية (طلب أحمد، ١٠ ديسمبر ٢٠٢٦): نفس نظام
+        // التذكيرات، لكن الجدولة بالتاريخ الهجري مش بأيام الأسبوع.
+        ReminderItem(
+          id: 'white_days',
+          kind: ReminderKind.whiteDays,
+          title: 'الأيام البيض',
+          body: 'النهاردة من الأيام البيض (١٣–١٥). صيامها سُنّة.',
+          hour: 21,
+          minute: 0,
+        ),
+        ReminderItem(
+          id: 'ramadan',
+          kind: ReminderKind.ramadan,
+          title: 'رمضان',
+          body: 'أول أيام رمضان. تقبّل الله صيامك وقيامك.',
+          hour: 20,
+          minute: 0,
+        ),
+        ReminderItem(
+          id: 'ashura',
+          kind: ReminderKind.ashura,
+          title: 'عاشوراء',
+          body: 'يوم عاشوراء. صيامه يكفّر السنة الماضية.',
+          hour: 20,
+          minute: 0,
         ),
       ];
 

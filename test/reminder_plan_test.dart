@@ -63,13 +63,22 @@ class _FakeGateway implements NotificationGateway {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
 
-  test('الخطة بتبدأ بخمسة تذكيرات جاهزة كلها مقفولة', () async {
+  test('الخطة بتبدأ بتمانية تذكيرات جاهزة كلها مقفولة', () async {
     final plan = ReminderPlan();
     await plan.load();
-    expect(plan.items.length, 5);
+    // ١.٠.٨: اتضافت تلات مناسبات هجرية (الأيام البيض، رمضان، عاشوراء).
+    expect(plan.items.length, 8);
     expect(plan.enabledItems, isEmpty);
-    expect(plan.items.map((item) => item.id),
-        <String>['wird', 'morning', 'evening', 'khatma', 'friday_kahf']);
+    expect(plan.items.map((item) => item.id), <String>[
+      'wird',
+      'morning',
+      'evening',
+      'khatma',
+      'friday_kahf',
+      'white_days',
+      'ramadan',
+      'ashura',
+    ]);
   });
 
   test('الكهف يوم الجمعة بس، والورد ٨ مساءً', () async {
@@ -108,7 +117,7 @@ void main() {
     });
     final upgraded = ReminderPlan();
     await upgraded.load();
-    expect(upgraded.items.length, 5);
+    expect(upgraded.items.length, 8);
     expect(upgraded.byId('wird')!.enabled, isTrue);
   });
 

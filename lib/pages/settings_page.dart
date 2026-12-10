@@ -12,7 +12,9 @@ import 'package:quran_fi/pages/about_page.dart';
 import 'package:quran_fi/pages/azkar_page.dart';
 import 'package:quran_fi/components/reciter_picker.dart';
 import 'package:quran_fi/pages/khatma_page.dart';
+import 'package:quran_fi/pages/asma_allah_page.dart';
 import 'package:quran_fi/pages/prayer_times_page.dart';
+import 'package:quran_fi/pages/qibla_page.dart';
 import 'package:quran_fi/pages/reminders_page.dart';
 import 'package:quran_fi/services/home_widget.dart';
 import 'package:quran_fi/services/quran_repository.dart';
@@ -399,6 +401,33 @@ class _SettingsPageState extends State<SettingsPage> {
               child: settingsTile(context,
                   title: 'مواقيت الصلاة',
                   child: const Icon(Icons.mosque_outlined)),
+            ),
+          ),
+
+          // القبلة (طلب أحمد، ١٠ ديسمبر ٢٠٢٦): بوصلة من حسّاس الجهاز بلا إنترنت.
+          Semantics(
+            button: true,
+            label: 'القبلة',
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const QiblaPage()),
+              ),
+              child: settingsTile(context,
+                  title: 'القبلة', child: const Icon(Icons.explore_outlined)),
+            ),
+          ),
+
+          // أسماء الله الحسنى (طلب أحمد، ١٠ ديسمبر ٢٠٢٦)
+          Semantics(
+            button: true,
+            label: 'أسماء الله الحسنى',
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const AsmaAllahPage()),
+              ),
+              child: settingsTile(context,
+                  title: 'أسماء الله الحسنى',
+                  child: const Icon(Icons.auto_awesome_outlined)),
             ),
           ),
 

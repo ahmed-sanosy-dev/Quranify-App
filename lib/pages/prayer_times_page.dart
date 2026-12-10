@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:quran_fi/components/hijri_banner.dart';
 import 'package:quran_fi/services/adhan_scheduler.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/service_locator.dart';
@@ -104,6 +105,9 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                 TarteelTokens.spaceXl,
               ),
               children: [
+                // التاريخ الهجري (طلب أحمد، ١٠ ديسمبر ٢٠٢٦).
+                HijriBanner(date: _now),
+                const SizedBox(height: TarteelTokens.spaceSm),
                 if (next != null)
                   Container(
                     padding: const EdgeInsets.all(TarteelTokens.spaceMd),

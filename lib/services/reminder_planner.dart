@@ -1,3 +1,4 @@
+import 'package:quran_fi/services/hijri_date.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:quran_fi/services/reminder_plan.dart';
 
@@ -17,6 +18,16 @@ class ReminderPlanner {
 
   /// أول معرّف في مساحة معرّفات التذكيرات (كل تذكير بياخد ١٠ أرقام).
   static const int idBase = 4200;
+
+  /// كل معرّفات الإشعارات اللي بيستخدمها التذكير. الأيام البيض بتاخد تلاتة
+  /// (١٣ و١٤ و١٥)، وغيرها معرّف واحد.
+  List<int> gatewayIdsFor(ReminderItem item) {
+    final base = gatewayIdFor(item);
+    if (item.kind == ReminderKind.whiteDays) {
+      return <int>[base, base + 1, base + 2];
+    }
+    return <int>[base];
+  }
 
   int gatewayIdFor(ReminderItem item) {
     final index = plan.items.indexWhere((entry) => entry.id == item.id);
@@ -40,7 +51,9 @@ class ReminderPlanner {
     final item = plan.byId(id);
     if (item == null) return;
     await plan.toggle(id, false);
-    await gateway.cancel(gatewayIdFor(item));
+    for (final gatewayId in gatewayIdsFor(item)) {
+      await gateway.cancel(gatewayId);
+    }
   }
 
   /// بيرجع false لو الوقت الجديد بيتعارض مع تذكير مفعّل بنفس الهدف.
@@ -77,10 +90,14 @@ class ReminderPlanner {
   }
 
   /// يطبّق الخطة كلها على الإشعارات: يلغي كل التذكيرات ثم يجدول المفعّل فقط.
-  Future<void> syncAll({bool isListening = false}) async {
+  Future<void> syncAll({bool isListening = false, DateTime? now}) async {
     await gateway.cancelAll();
     if (isListening) return;
     for (final item in plan.enabledItems) {
+      if (item.isHijriBased) {
+        await scheduleHijri(item, now: now);
+        continue;
+      }
       await gateway.scheduleWeekly(
         id: gatewayIdFor(item),
         hour: item.hour,
@@ -89,6 +106,71 @@ class ReminderPlanner {
         body: item.body,
         weekdays: item.weekdays,
       );
+    }
+  }
+
+  /// تذكيرات المناسبات الهجرية: بنحسب أول موعد قادم بالتاريخ الهجري ونرسله
+  /// للجدولة مرة واحدة. الأيام البيض = ١٣ و١٤ و١٥، رمضان = ١ رمضان،
+  /// عاشوراء = ١٠ محرم.
+  Future<void> scheduleHijri(ReminderItem item, {DateTime? now}) async {
+    final current = now ?? DateTime.now();
+    switch (item.kind) {
+      case ReminderKind.whiteDays:
+        final start = HijriDate.nextWhiteDaysStart(
+          hour: item.hour,
+          minute: item.minute,
+          now: current,
+        );
+        if (start == null) return;
+        for (var index = 0; index < 3; index++) {
+          final day = DateTime(start.year, start.month, start.day + index,
+              item.hour, item.minute);
+          // نوقف عند ١٥: بعد كده مش أيام بيض.
+          if (HijriDate.fromGregorian(day).day > 15) break;
+          await gateway.scheduleAt(
+            id: gatewayIdFor(item) + index,
+            at: day,
+            title: item.title,
+            body: item.body,
+          );
+        }
+        return;
+      case ReminderKind.ramadan:
+        final at = HijriDate.nextOccurrence(
+          month: 9,
+          day: 1,
+          hour: item.hour,
+          minute: item.minute,
+          now: current,
+        );
+        if (at != null) {
+          await gateway.scheduleAt(
+            id: gatewayIdFor(item),
+            at: at,
+            title: item.title,
+            body: item.body,
+          );
+        }
+        return;
+      case ReminderKind.ashura:
+        final at = HijriDate.nextOccurrence(
+          month: 1,
+          day: 10,
+          hour: item.hour,
+          minute: item.minute,
+          now: current,
+        );
+        if (at != null) {
+          await gateway.scheduleAt(
+            id: gatewayIdFor(item),
+            at: at,
+            title: item.title,
+            body: item.body,
+          );
+        }
+        return;
+      default:
+        return;
     }
   }
 }

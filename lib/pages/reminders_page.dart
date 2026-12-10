@@ -49,6 +49,17 @@ class _RemindersPageState extends State<RemindersPage> {
   }
 
   String daysLabel(ReminderItem item) {
+    // المناسبات الهجرية مش بأيام أسبوع، فنعرض موعدها الهجري.
+    switch (item.kind) {
+      case ReminderKind.whiteDays:
+        return '١٣ و١٤ و١٥ من كل شهر هجري';
+      case ReminderKind.ramadan:
+        return '١ رمضان';
+      case ReminderKind.ashura:
+        return '١٠ محرم';
+      default:
+        break;
+    }
     if (item.weekdays.isEmpty) return 'كل يوم';
     final names = item.weekdays.toList()..sort();
     return names.map((day) => _weekdayNames[day - 1]).join('، ');

@@ -11,7 +11,9 @@ import 'package:quran_fi/helper_functions.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
+import 'package:quran_fi/components/hijri_banner.dart';
 import 'package:quran_fi/pages/khatma_page.dart';
+import 'package:quran_fi/pages/prayer_times_page.dart';
 import 'package:quran_fi/services/khatma_run.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/surah_page.dart';
@@ -70,6 +72,28 @@ class _SurahsPageState extends State<SurahsPage> {
         if (!widget.isFavoritesPage)
           CustomScrollView(
             slivers: [
+              // التاريخ الهجري في الرئيسية (طلب أحمد، ١٠ ديسمبر ٢٠٢٦)، والضغط
+              // عليه يفتح مواقيت الصلاة.
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    TarteelTokens.spaceMd,
+                    TarteelTokens.spaceSm,
+                    TarteelTokens.spaceMd,
+                    0,
+                  ),
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: HijriBanner(
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                            builder: (_) => const PrayerTimesPage()),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
               // عيب ع٢: «كمّل من حيث وقفت» أول ما يفتح التطبيق.
               resumeBlock(),
 

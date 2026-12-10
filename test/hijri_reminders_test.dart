@@ -1,0 +1,144 @@
+// تذكيرات المناسبات الهجرية: الأيام البيض ورمضان وعاشوراء على نفس نظام
+// التذكيرات، لكن بجدولة بالتاريخ الهجري.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:quran_fi/services/hijri_date.dart';
+import 'package:quran_fi/services/notifications/notification_gateway.dart';
+import 'package:quran_fi/services/reminder_plan.dart';
+import 'package:quran_fi/services/reminder_planner.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _RecordingGateway implements NotificationGateway {
+  final List<({int id, DateTime at, String title})> scheduledAt =
+      <({int id, DateTime at, String title})>[];
+  final List<int> weekly = <int>[];
+  final List<int> cancelled = <int>[];
+  int cancelAllCalls = 0;
+
+  @override
+  Future<void> initialize() async {}
+
+  @override
+  Future<bool> requestPermission() async => true;
+
+  @override
+  Future<void> scheduleDaily({
+    required int hour,
+    required int minute,
+    required String title,
+    required String body,
+  }) async {}
+
+  @override
+  Future<void> scheduleWeekly({
+    required int id,
+    required int hour,
+    required int minute,
+    required String title,
+    required String body,
+    Set<int> weekdays = const <int>{},
+  }) async {
+    weekly.add(id);
+  }
+
+  @override
+  Future<void> scheduleAt({
+    required int id,
+    required DateTime at,
+    required String title,
+    required String body,
+    String? soundResource,
+  }) async {
+    scheduledAt.add((id: id, at: at, title: title));
+  }
+
+  @override
+  Future<void> cancel(int id) async => cancelled.add(id);
+
+  @override
+  Future<void> cancelAll() async => cancelAllCalls++;
+}
+
+void main() {
+  late _RecordingGateway gateway;
+  late ReminderPlan plan;
+  late ReminderPlanner planner;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    gateway = _RecordingGateway();
+    plan = ReminderPlan();
+    await plan.load();
+    planner = ReminderPlanner(plan: plan, gateway: gateway);
+  });
+
+  test('التذكيرات الجاهزة فيها الأيام البيض ورمضان وعاشوراء', () {
+    expect(plan.byId('white_days'), isNotNull);
+    expect(plan.byId('ramadan'), isNotNull);
+    expect(plan.byId('ashura'), isNotNull);
+    expect(plan.byId('white_days')!.isHijriBased, isTrue);
+    expect(plan.byId('ramadan')!.isHijriBased, isTrue);
+    expect(plan.byId('ashura')!.isHijriBased, isTrue);
+    // الافتراضي مقفولة: المستخدم هو اللي يفعّلها.
+    expect(plan.byId('white_days')!.enabled, isFalse);
+    expect(plan.byId('ramadan')!.enabled, isFalse);
+    expect(plan.byId('ashura')!.enabled, isFalse);
+  });
+
+  test('الأيام البيض بتجدول ١٣ و١٤ و١٥ بمعرّفات مختلفة', () async {
+    final item = plan.byId('white_days')!;
+    await planner.scheduleHijri(item, now: DateTime(2026, 12, 10, 12));
+
+    expect(gateway.scheduledAt.length, 3);
+    final days = gateway.scheduledAt
+        .map((entry) => HijriDate.fromGregorian(entry.at).day)
+        .toList();
+    expect(days, <int>[13, 14, 15]);
+    expect(gateway.scheduledAt.map((entry) => entry.id).toSet().length, 3);
+    for (final entry in gateway.scheduledAt) {
+      expect(entry.at.hour, item.hour);
+      expect(entry.at.isAfter(DateTime(2026, 12, 10, 12)), isTrue);
+    }
+  });
+
+  test('رمضان بيتجدول على ١ رمضان', () async {
+    final item = plan.byId('ramadan')!;
+    await planner.scheduleHijri(item, now: DateTime(2026, 12, 10, 12));
+
+    expect(gateway.scheduledAt.length, 1);
+    final hijri = HijriDate.fromGregorian(gateway.scheduledAt.single.at);
+    expect(hijri.month, 9);
+    expect(hijri.day, 1);
+  });
+
+  test('عاشوراء بتتجدول على ١٠ محرم', () async {
+    final item = plan.byId('ashura')!;
+    await planner.scheduleHijri(item, now: DateTime(2026, 12, 10, 12));
+
+    expect(gateway.scheduledAt.length, 1);
+    final hijri = HijriDate.fromGregorian(gateway.scheduledAt.single.at);
+    expect(hijri.month, 1);
+    expect(hijri.day, 10);
+  });
+
+  test('syncAll بيروح للتاريخ الهجري للمناسبات وللأسبوعي لباقي التذكيرات',
+      () async {
+    await plan.toggle('white_days', true);
+    await plan.toggle('wird', true);
+    await planner.syncAll(now: DateTime(2026, 12, 10, 12));
+
+    expect(gateway.cancelAllCalls, 1);
+    expect(gateway.scheduledAt.length, 3);
+    expect(gateway.weekly.length, 1);
+  });
+
+  test('قفل الأيام البيض بيلغي التلات معرّفات', () async {
+    final item = plan.byId('white_days')!;
+    await plan.toggle('white_days', true);
+    await planner.disable('white_days');
+
+    expect(gateway.cancelled.length, 3);
+    expect(gateway.cancelled.toSet().length, 3);
+    expect(planner.gatewayIdsFor(item).length, 3);
+    expect(plan.byId('white_days')!.enabled, isFalse);
+  });
+}

@@ -1,6 +1,7 @@
 // التقاط صور الشاشات بأداة goldens.
 // التشغيل: flutter test --update-goldens test/shots/shots_test.dart
 // المقاس المعتمد: 390×844 منطقي (1170×2532 بكسل عند كثافة ٣).
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -28,7 +29,10 @@ import 'package:quran_fi/pages/prayer_times_page.dart';
 import 'package:quran_fi/pages/tafsir_sheet.dart';
 import 'package:quran_fi/services/adhan_scheduler.dart';
 import 'package:quran_fi/services/prayer_times.dart';
+import 'package:quran_fi/pages/asma_allah_page.dart';
+import 'package:quran_fi/pages/qibla_page.dart';
 import 'package:quran_fi/pages/reminders_page.dart';
+import 'package:quran_fi/services/compass.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:quran_fi/services/reminder_plan.dart';
 import 'package:quran_fi/services/reminder_planner.dart';
@@ -477,6 +481,45 @@ void main() {
     await settle(tester, frames: 12);
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('reminders-page-migrated.png'));
+  });
+
+  // القبلة: بوصلة ثابتة على اتجاه معلوم (رشيد، الجهاز متجه ١٠٠°).
+  testWidgets('qibla page', (tester) async {
+    size(tester);
+    final controller = StreamController<CompassReading>();
+    await tester.pumpWidget(host(QiblaPage(
+      readings: controller.stream,
+      city: const PrayerCity('رشيد', 31.4044, 30.4164),
+    )));
+    controller.add(const CompassReading(heading: 100, needsCalibration: false));
+    await tester.pump();
+    await tester.pump();
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('qibla.png'));
+    await controller.close();
+  });
+
+  // أسماء الله الحسنى: القائمة، وتفصيل أول اسم.
+  testWidgets('asma allah list', (tester) async {
+    size(tester);
+    await tester.pumpWidget(host(const AsmaAllahPage()));
+    await settle(tester, frames: 6);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('asma-allah.png'));
+  });
+
+  testWidgets('asma allah detail', (tester) async {
+    size(tester);
+    await tester.pumpWidget(host(const AsmaAllahPage()));
+    await settle(tester, frames: 6);
+    await tester.tap(find.byType(ListTile).first);
+    // pump بمدة عشان انتقال الصفحة (تلاشي ٢٤٠ms) يخلص فعلًا؛ settle بتعمل
+    // pump بلا مدة فالحركة ما بتتقدمش.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(AsmaDetailPage), findsOneWidget);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('asma-detail.png'));
   });
 
   // مصحف بالتفسير: ورقة التفسير بنص حقيقي من المصدر (١:١ إلى ١:٣).
