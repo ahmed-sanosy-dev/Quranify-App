@@ -25,6 +25,7 @@ import 'package:quran_fi/pages/azkar_page.dart';
 import 'package:quran_fi/pages/downloads_page.dart';
 import 'package:quran_fi/pages/khatma_page.dart';
 import 'package:quran_fi/pages/prayer_times_page.dart';
+import 'package:quran_fi/pages/tafsir_sheet.dart';
 import 'package:quran_fi/services/adhan_scheduler.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/pages/reminders_page.dart';
@@ -44,6 +45,9 @@ import 'package:quran_fi/services/azkar_repository.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:quran_fi/services/tafsir_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/fake_audio_handler.dart';
@@ -449,6 +453,44 @@ void main() {
     await settle(tester, frames: 12);
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('reminders-page.png'));
+  });
+
+  // مصحف بالتفسير: ورقة التفسير بنص حقيقي من المصدر (١:١ إلى ١:٣).
+  testWidgets('tafsir sheet with real text', (tester) async {
+    size(tester);
+    final fixture = jsonDecode(
+        File('test/fixtures/tafsir_sample.json').readAsStringSync())
+        as Map<String, dynamic>;
+    final client = MockClient((request) async {
+      final parts = request.url.path.split('/');
+      final key = '${parts[parts.length - 2]}:'
+          '${parts.last.replaceAll('.json', '')}';
+      final text = fixture[key] as String? ?? '';
+      return http.Response.bytes(utf8.encode(jsonEncode({'text': text})), 200,
+          headers: <String, String>{
+            'content-type': 'application/json; charset=utf-8'
+          });
+    });
+    await tester.pumpWidget(host(Scaffold(
+      body: TafsirSheet(
+        repository: TafsirRepository(client: client),
+        verses: const <QuranVerse>[
+          QuranVerse(
+              surah: 1,
+              ayah: 1,
+              uthmani: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+              simple: 'بسم الله الرحمن الرحيم'),
+          QuranVerse(
+              surah: 1,
+              ayah: 2,
+              uthmani: 'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ',
+              simple: 'الحمد لله رب العالمين'),
+        ],
+      ),
+    )));
+    await settle(tester, frames: 12);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('tafsir-sheet.png'));
   });
 
   // مواقيت الصلاة والأذان (م٢).

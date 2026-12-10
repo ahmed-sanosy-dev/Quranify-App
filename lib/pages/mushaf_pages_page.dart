@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
+import 'package:quran_fi/pages/tafsir_sheet.dart';
 import 'package:quran_fi/services/khatma_run.dart';
 import 'package:quran_fi/services/mushaf_pages.dart';
 import 'package:quran_fi/services/service_locator.dart';
@@ -126,6 +127,20 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
         title: Text(
           pages == null ? 'المصحف' : 'المصحف · صفحة ${arabicDigits(_current)}',
         ),
+        actions: [
+          if (pages != null)
+            IconButton(
+              tooltip: 'التفسير',
+              icon: const Icon(Icons.menu_book_outlined),
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: colors.surface,
+                builder: (_) =>
+                    TafsirSheet(verses: pages.page(_current).verses),
+              ),
+            ),
+        ],
       ),
       body: _error != null
           ? Center(

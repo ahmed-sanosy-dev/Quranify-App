@@ -161,6 +161,35 @@ class AboutPage extends StatelessWidget {
                 icon: Icons.description_outlined,
               ),
             ],
+            // إسناد التفسير (مصحف بالتفسير): المصدر والرخصة كما يعلنها GitHub.
+            const SizedBox(height: TarteelTokens.spaceLg),
+            Text(
+              'التفسير',
+              style: TextStyle(
+                fontFamily: TarteelTokens.headingFontFamily,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: TarteelTokens.spaceSm),
+            Text(
+              'التفسير الميسر من مشروع spa5k/tafsir_api، ورخصة المستودع MIT. '
+              'النص يُعرض كما هو بلا تعديل، ويتنزّل عند الطلب ويُحفظ على الجهاز.',
+              textDirection: TextDirection.rtl,
+              style: TextStyle(
+                fontFamily: TarteelTokens.bodyFontFamily,
+                fontSize: 14,
+                height: 1.7,
+                color: colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: TarteelTokens.spaceXs),
+            _AboutLinkTile(
+              label: 'spa5k/tafsir_api (MIT)',
+              url: 'https://github.com/spa5k/tafsir_api',
+              icon: Icons.description_outlined,
+            ),
             const SizedBox(height: TarteelTokens.spaceLg),
             Text(
               l10n.aboutSupportTitle,
