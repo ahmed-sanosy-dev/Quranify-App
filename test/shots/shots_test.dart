@@ -455,6 +455,30 @@ void main() {
         find.byType(MaterialApp), matchesGoldenFile('reminders-page.png'));
   });
 
+  // ترحيل تذكير الورد القديم: التذكير القديم ٩:٣٠م بقى مفعّلًا في الشاشة.
+  testWidgets('reminders page after legacy migration', (tester) async {
+    size(tester);
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'reminderHour': 21,
+      'reminderMinute': 30,
+      'reminderEnabled': true,
+    });
+    if (GetIt.instance.isRegistered<ReminderPlan>()) {
+      GetIt.instance.unregister<ReminderPlan>();
+    }
+    if (GetIt.instance.isRegistered<ReminderPlanner>()) {
+      GetIt.instance.unregister<ReminderPlanner>();
+    }
+    final plan = ReminderPlan();
+    GetIt.instance.registerSingleton<ReminderPlan>(plan);
+    GetIt.instance.registerSingleton<ReminderPlanner>(
+        ReminderPlanner(plan: plan, gateway: _ShotGateway()));
+    await tester.pumpWidget(host(const RemindersPage()));
+    await settle(tester, frames: 12);
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('reminders-page-migrated.png'));
+  });
+
   // مصحف بالتفسير: ورقة التفسير بنص حقيقي من المصدر (١:١ إلى ١:٣).
   testWidgets('tafsir sheet with real text', (tester) async {
     size(tester);

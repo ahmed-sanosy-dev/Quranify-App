@@ -6,6 +6,9 @@ import 'package:quran_fi/services/reminder_plan.dart';
 /// كل تذكير مفعّل ياخد معرّفًا ثابتًا مشتقًا من ترتيبه في الخطة، فإعادة الجدولة
 /// ما تكررش الإشعارات وما تسيبش إشعارات يتيمة. شرط الـPRD: مفيش تذكير أثناء
 /// جلسة إنصات، فالجدولة كلها تتأجل لآخر الجلسة.
+/// نتيجة تفعيل تذكير من الشاشة.
+enum ReminderEnableResult { ok, permissionDenied, conflict, failed }
+
 class ReminderPlanner {
   ReminderPlanner({required this.plan, required this.gateway});
 
@@ -21,15 +24,16 @@ class ReminderPlanner {
     return idBase + safeIndex * 10;
   }
 
-  /// يفعّل تذكيرًا: يطلب الإذن أول مرة، ويرجع false لو المستخدم رفض.
-  Future<bool> enable(String id) async {
+  /// نتيجة محاولة تفعيل تذكير.
+  Future<ReminderEnableResult> enable(String id) async {
     final item = plan.byId(id);
-    if (item == null) return false;
+    if (item == null) return ReminderEnableResult.failed;
     final granted = await gateway.requestPermission();
-    if (!granted) return false;
-    await plan.toggle(id, true);
+    if (!granted) return ReminderEnableResult.permissionDenied;
+    final activated = await plan.toggle(id, true);
+    if (!activated) return ReminderEnableResult.conflict;
     await syncAll();
-    return true;
+    return ReminderEnableResult.ok;
   }
 
   Future<void> disable(String id) async {
@@ -39,10 +43,12 @@ class ReminderPlanner {
     await gateway.cancel(gatewayIdFor(item));
   }
 
-  Future<void> setTime(String id,
+  /// بيرجع false لو الوقت الجديد بيتعارض مع تذكير مفعّل بنفس الهدف.
+  Future<bool> setTime(String id,
       {required int hour, required int minute}) async {
-    await plan.setTime(id, hour: hour, minute: minute);
-    await syncAll();
+    final ok = await plan.setTime(id, hour: hour, minute: minute);
+    if (ok) await syncAll();
+    return ok;
   }
 
   Future<void> addCustom({

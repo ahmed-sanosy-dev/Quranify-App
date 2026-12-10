@@ -56,8 +56,12 @@ class _RemindersPageState extends State<RemindersPage> {
 
   Future<void> _toggle(ReminderItem item, bool value) async {
     if (value) {
-      final granted = await planner.enable(item.id);
-      if (!granted && mounted) {
+      final result = await planner.enable(item.id);
+      if (result == ReminderEnableResult.conflict && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('فيه تذكير مفعّل تاني بنفس الوقت وبنفس الهدف'),
+        ));
+      } else if (result == ReminderEnableResult.permissionDenied && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
           content: Text('محتاج إذن الإشعارات من إعدادات الجهاز عشان التذكير يوصلك'),
         ));
@@ -75,7 +79,13 @@ class _RemindersPageState extends State<RemindersPage> {
       helpText: 'وقت التذكير',
     );
     if (picked == null) return;
-    await planner.setTime(item.id, hour: picked.hour, minute: picked.minute);
+    final ok = await planner.setTime(item.id,
+        hour: picked.hour, minute: picked.minute);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('الوقت ده فيه تذكير مفعّل بنفس الهدف'),
+      ));
+    }
     if (mounted) setState(() {});
   }
 

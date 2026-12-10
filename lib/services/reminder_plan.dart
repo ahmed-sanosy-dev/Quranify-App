@@ -2,6 +2,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// نوع التذكير: واحد من تذكيرات ترتيل الجاهزة، أو تذكير كتبه المستخدم بنفسه.
@@ -80,6 +81,9 @@ class ReminderPlan extends ChangeNotifier {
       : _prefs = prefs ?? SharedPreferences.getInstance;
 
   static const String prefsKey = 'reminderPlan';
+
+  /// علامة إن التذكير القديم (تذكير الورد الواحد) اترحّل مرة واحدة.
+  static const String migratedKey = 'reminderPlanMigrated';
 
   final Future<SharedPreferences> Function() _prefs;
   final List<ReminderItem> _items = <ReminderItem>[];
@@ -165,26 +169,82 @@ class ReminderPlan extends ChangeNotifier {
         if (byId(item.id) == null) _items.add(item);
       }
     }
+    await _migrateLegacy(prefs);
     notifyListeners();
     await _save();
   }
 
-  Future<void> toggle(String id, bool enabled) async {
+  /// هل فيه تذكير مفعّل تاني بنفس الوقت ونفس الهدف؟
+  ///
+  /// القاعدة (١٠ ديسمبر ٢٠٢٦): تذكيران مفعّلان بنفس الوقت لنفس الهدف يعني
+  /// إشعارين في نفس الدقيقة، فالتفعيل الثاني يُرفض بدل ما يزعج المستخدم.
+  ReminderItem? conflictFor(
+    ReminderItem item, {
+    int? hour,
+    int? minute,
+  }) {
+    final h = hour ?? item.hour;
+    final m = minute ?? item.minute;
+    for (final other in _items) {
+      if (other.id == item.id || !other.enabled) continue;
+      if (other.hour == h &&
+          other.minute == m &&
+          other.title.trim() == item.title.trim()) {
+        return other;
+      }
+    }
+    return null;
+  }
+
+  /// الترحيل مرة واحدة من تذكير الورد القديم: لو كان مفعّلًا ينتقل إلى خطة
+  /// التذكيرات بنفس الوقت، ويُقفل النظام القديم حتى ما يجدولش إشعارًا ثانيًا.
+  Future<void> _migrateLegacy(SharedPreferences prefs) async {
+    if (prefs.getBool(migratedKey) == true) return;
+    final legacy = await SharedPrefs.getReminder();
+    final wird = byId('wird');
+    if (legacy != null && legacy.enabled && wird != null) {
+      wird
+        ..enabled = true
+        ..hour = legacy.hour
+        ..minute = legacy.minute;
+    }
+    if (legacy != null) {
+      // إسكات القديم: أي إشعار كان مجدولًا منه يتلغي، والخطة الجديدة تتولى.
+      await SharedPrefs.setReminder(
+        hour: legacy.hour,
+        minute: legacy.minute,
+        enabled: false,
+      );
+    }
+    await prefs.setBool(migratedKey, true);
+  }
+
+  /// يفعّل/يقفل تذكيرًا. بيرجع false لو فيه تذكير مفعّل بنفس الوقت والهدف.
+  Future<bool> toggle(String id, bool enabled) async {
     final item = byId(id);
-    if (item == null) return;
+    if (item == null) return false;
+    if (enabled && conflictFor(item) != null) return false;
     item.enabled = enabled;
     notifyListeners();
     await _save();
+    return true;
   }
 
-  Future<void> setTime(String id, {required int hour, required int minute}) async {
+  /// يغيّر الوقت. بيرجع false لو التغيير هيخلي تذكيرين مفعّلين بنفس الوقت
+  /// ونفس الهدف.
+  Future<bool> setTime(String id,
+      {required int hour, required int minute}) async {
     final item = byId(id);
-    if (item == null) return;
+    if (item == null) return false;
+    if (item.enabled && conflictFor(item, hour: hour, minute: minute) != null) {
+      return false;
+    }
     item
       ..hour = hour
       ..minute = minute;
     notifyListeners();
     await _save();
+    return true;
   }
 
   /// تذكير يكتبه المستخدم بنفسه. بيرجع false لو النص فاضي.
@@ -204,9 +264,12 @@ class ReminderPlan extends ChangeNotifier {
       body: body.trim(),
       hour: hour,
       minute: minute,
-      enabled: true,
+      // التذكير الجديد يتفعّل تلقائيًا، إلا لو فيه تذكير مفعّل بنفس الوقت
+      // ونفس الهدف — ساعتها يتضاف مقفولًا حتى ما يبقاش فيه إشعارين.
+      enabled: false,
       weekdays: weekdays,
     );
+    item.enabled = conflictFor(item) == null;
     _items.add(item);
     notifyListeners();
     await _save();

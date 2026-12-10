@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/services/reminder_plan.dart';
 import 'package:quran_fi/services/reminder_planner.dart';
 import 'package:quran_fi/services/reminder_schedule.dart';
+import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -169,7 +170,7 @@ void main() {
     final plan = ReminderPlan();
     await plan.load();
     final planner = ReminderPlanner(plan: plan, gateway: gateway);
-    expect(await planner.enable('evening'), isFalse);
+    expect(await planner.enable('evening'), ReminderEnableResult.permissionDenied);
     expect(plan.byId('evening')!.enabled, isFalse);
   });
 
@@ -182,6 +183,82 @@ void main() {
     await planner.syncAll(isListening: true);
     expect(gateway.cancelAllCalls, 1);
     expect(gateway.scheduled, isEmpty);
+  });
+
+  test('تذكير الورد القديم المفعّل بيترحّل مرة واحدة بنفس الوقت', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'reminderHour': 21,
+      'reminderMinute': 30,
+      'reminderEnabled': true,
+    });
+    final plan = ReminderPlan();
+    await plan.load();
+    final wird = plan.byId('wird')!;
+    expect(wird.enabled, isTrue);
+    expect(<int>[wird.hour, wird.minute], <int>[21, 30]);
+    // النظام القديم اتقفل حتى ما يجدولش إشعارًا ثانيًا.
+    expect(await SharedPrefs.getReminder(), isNotNull);
+    expect((await SharedPrefs.getReminder())!.enabled, isFalse);
+  });
+
+  test('الترحيل ما بيكررش لو المستخدم فتح الإعدادات كذا مرة', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'reminderHour': 21,
+      'reminderMinute': 30,
+      'reminderEnabled': true,
+    });
+    final first = ReminderPlan();
+    await first.load();
+    await first.setTime('wird', hour: 19, minute: 0);
+
+    final second = ReminderPlan();
+    await second.load();
+    final third = ReminderPlan();
+    await third.load();
+
+    expect(third.items.where((item) => item.id == 'wird').length, 1);
+    expect(third.byId('wird')!.hour, 19, reason: 'وقت المستخدم ما يتلغيش');
+    expect(third.enabledItems.where((item) => item.id == 'wird').length, 1);
+  });
+
+  test('تذكيران مفعّلان بنفس الوقت ونفس الهدف مرفوضان', () async {
+    final plan = ReminderPlan();
+    await plan.load();
+    expect(await plan.toggle('wird', true), isTrue);
+    // تذكير المستخدم بنفس عنوان الورد ونفس الوقت.
+    await plan.addCustom(title: 'ورد القرآن', hour: 20, minute: 0);
+    final duplicate = plan.customItems.single;
+    expect(await plan.toggle(duplicate.id, true), isFalse);
+    expect(duplicate.enabled, isFalse, reason: 'التفعيل التاني يُرفض');
+  });
+
+  test('تغيير الوقت لوقت مستخدم بهدف مفعّل مرفوض', () async {
+    final plan = ReminderPlan();
+    await plan.load();
+    await plan.toggle('wird', true); // ٢٠:٠٠
+    await plan.addCustom(title: 'ورد القرآن', hour: 9, minute: 0);
+    final duplicate = plan.customItems.single;
+    expect(
+      await plan.setTime(duplicate.id, hour: 20, minute: 0),
+      isFalse,
+      reason: 'الوقت ده فيه تذكير مفعّل بنفس الهدف',
+    );
+    expect(<int>[duplicate.hour, duplicate.minute], <int>[9, 0]);
+  });
+
+  test('مفيش تذكيرين مفعّلين بنفس الوقت ونفس الهدف بعد الترحيل', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'reminderHour': 20,
+      'reminderMinute': 0,
+      'reminderEnabled': true,
+    });
+    final plan = ReminderPlan();
+    await plan.load();
+    final seen = <String>{};
+    for (final item in plan.enabledItems) {
+      final key = '${item.hour}:${item.minute}:${item.title.trim()}';
+      expect(seen.add(key), isTrue, reason: 'تذكير مكرر: $key');
+    }
   });
 
   test('أول موعد بيحترم أيام التكرار', () {

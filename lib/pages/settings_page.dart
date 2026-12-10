@@ -18,7 +18,7 @@ import 'package:quran_fi/services/home_widget.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/pages/downloads_page.dart';
 import 'package:quran_fi/pages/tasbih_page.dart';
-import 'package:quran_fi/services/reminder_scheduler.dart';
+import 'package:quran_fi/services/reminder_plan.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
@@ -38,7 +38,7 @@ class _SettingsPageState extends State<SettingsPage> {
   late Recitator defaultRecitator;
   final pageManager = getIt<PageManager>();
   final reminder = getIt<ReminderSettings>();
-  final reminderScheduler = getIt<ReminderScheduler>();
+  int reminderPlanCount = 0;
   late final List<Recitator> recitations;
   int defaultRecitatorId = 7;
 
@@ -48,6 +48,20 @@ class _SettingsPageState extends State<SettingsPage> {
     recitations = pageManager.recitators;
     _loadPrefs();
     reminder.load();
+    _loadReminderCount();
+  }
+
+  /// خطة التذكيرات إن كانت مسجّلة (بعض الاختبارات تبني الشاشة بلا تسجيل).
+  ReminderPlan? get _reminderPlan =>
+      getIt.isRegistered<ReminderPlan>() ? getIt<ReminderPlan>() : null;
+
+  /// عدد التذكيرات المفعّلة، بيظهر في صف «التذكير».
+  Future<void> _loadReminderCount() async {
+    final reminderPlan = _reminderPlan;
+    if (reminderPlan == null) return;
+    await reminderPlan.load();
+    if (!mounted) return;
+    setState(() => reminderPlanCount = reminderPlan.enabledItems.length);
   }
 
   void _shareHandler(BuildContext context) async {
@@ -169,18 +183,6 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  /// اختيار وقت تذكير الورد (FR-31). الافتراضي ٨ مساءً.
-  Future<void> _pickReminderTime() async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: reminder.hour, minute: reminder.minute),
-      helpText: AppLocalizations.of(context).reminderTimeTitle,
-    );
-    if (picked != null) {
-      await reminderScheduler.setTime(hour: picked.hour, minute: picked.minute);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -217,12 +219,20 @@ class _SettingsPageState extends State<SettingsPage> {
 
           // تذكير الورد (FR-31): الافتراضي ٨ مساءً، ويُغيَّر بالضغط على الصف.
           AnimatedBuilder(
+            // تذكير الورد بقى جزءًا من شاشة «تذكيرات المواعيد» (١٠ ديسمبر
+            // ٢٠٢٦): الصف هنا مدخل يفتحها بدل مفتاح تانٍ كان ممكن يجدول
+            // إشعارين في نفس الدقيقة. مفيش حذف: نفس الاسم ونفس المكان.
             animation: reminder,
             builder: (context, _) => Semantics(
               button: true,
               label: l10n.reminder,
               child: InkWell(
-                onTap: _pickReminderTime,
+                onTap: () async {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const RemindersPage()),
+                  );
+                  if (mounted) setState(() {});
+                },
                 child: settingsTile(
                   context,
                   title: l10n.reminder,
@@ -230,37 +240,13 @@ class _SettingsPageState extends State<SettingsPage> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                          reminder.enabled ? reminder.label : l10n.reminderOff),
-                      const SizedBox(width: TarteelTokens.spaceXs),
-                      MergeSemantics(
-                        child: Semantics(
-                          label: l10n.reminder,
-                          toggled: reminder.enabled,
-                          child: SizedBox(
-                            height: 48,
-                            child: FittedBox(
-                              fit: BoxFit.contain,
-                              child: CupertinoSwitch(
-                                value: reminder.enabled,
-                                activeTrackColor:
-                                    Theme.of(context).colorScheme.primary,
-                                onChanged: (value) async {
-                                  if (value) {
-                                    final granted =
-                                        await reminderScheduler.enable();
-                                    if (!granted && context.mounted) {
-                                      showSnackBar(context,
-                                          l10n.reminderPermissionDenied);
-                                    }
-                                  } else {
-                                    await reminderScheduler.disable();
-                                  }
-                                },
-                              ),
-                            ),
-                          ),
-                        ),
+                        reminderPlanCount == 0
+                            ? l10n.reminderOff
+                            : '$reminderPlanCount',
                       ),
+                      const SizedBox(width: TarteelTokens.spaceXs),
+                      Icon(Icons.chevron_left,
+                          color: Theme.of(context).colorScheme.outline),
                     ],
                   ),
                 ),
