@@ -33,6 +33,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noSurahsPlayed => 'No Surahs played yet';
 
   @override
+  String get resumeTitle => 'Continue where you stopped';
+
+  @override
   String get noFavoritesYet => 'No favorites yet';
 
   @override

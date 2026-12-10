@@ -33,6 +33,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noSurahsPlayed => 'لم تشغّل سورة بعد';
 
   @override
+  String get resumeTitle => 'كمّل من حيث وقفت';
+
+  @override
   String get noFavoritesYet => 'لا مفضلة بعد';
 
   @override

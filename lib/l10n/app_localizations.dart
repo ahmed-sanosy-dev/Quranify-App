@@ -143,6 +143,12 @@ abstract class AppLocalizations {
   /// **'لم تشغّل سورة بعد'**
   String get noSurahsPlayed;
 
+  /// No description provided for @resumeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل من حيث وقفت'**.
+  String get resumeTitle;
+
   /// No description provided for @noFavoritesYet.
   ///
   /// In ar, this message translates to:

@@ -17,6 +17,9 @@ class FakeAudioHandler implements AudioHandler {
 
   final List<String> commands = <String>[];
 
+  /// كل طلبات الانتقال المسجّلة (عيب ع٢: استكمال من موضع الوقوف).
+  final List<Duration> seeks = <Duration>[];
+
   @override
   Future<void> addQueueItem(MediaItem item) async {
     queue.add(<MediaItem>[...queue.value, item]);
@@ -52,7 +55,9 @@ class FakeAudioHandler implements AudioHandler {
   @override
   Future<void> stop() async {}
   @override
-  Future<void> seek(Duration position) async {}
+  Future<void> seek(Duration position) async {
+    seeks.add(position);
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;

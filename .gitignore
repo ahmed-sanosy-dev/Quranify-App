@@ -56,3 +56,5 @@ key.properties
 
 # مخرجات Kotlin المؤقتة (FR-34)
 android/.kotlin/
+# مخرجات مقارنة الصور عند الفشل
+test/shots/failures/

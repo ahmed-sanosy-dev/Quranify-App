@@ -13,6 +13,7 @@ import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/pages/khatma_page.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/surah_page.dart';
+import 'package:quran_fi/services/last_session.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
@@ -67,6 +68,9 @@ class _SurahsPageState extends State<SurahsPage> {
         if (!widget.isFavoritesPage)
           CustomScrollView(
             slivers: [
+              // عيب ع٢: «كمّل من حيث وقفت» أول ما يفتح التطبيق.
+              resumeBlock(),
+
               // Recently Played
               recentlyPlayedBlock(),
 
@@ -269,6 +273,43 @@ class _SurahsPageState extends State<SurahsPage> {
       );
 
   // Widget for recently played list
+  /// بطاقة الاستكمال: بتظهر بس لما يكون فيه وقفة محفوظة ومفيش تشغيل حالي.
+  Widget resumeBlock() => ValueListenableBuilder<LastSession?>(
+        valueListenable: pageManager.resumeNotifier,
+        builder: (_, session, __) {
+          if (session == null) {
+            return const SliverToBoxAdapter(child: SizedBox.shrink());
+          }
+          return ValueListenableBuilder<String>(
+            valueListenable: pageManager.currentSongTitleNotifier,
+            builder: (_, playing, __) {
+              if (playing.isNotEmpty) {
+                return const SliverToBoxAdapter(child: SizedBox.shrink());
+              }
+              final surah = Surah(
+                id: session.surahId,
+                title: session.surahTitle,
+                arabicTitle: session.arabicTitle,
+              );
+              return SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    TarteelTokens.spaceMd,
+                    TarteelTokens.spaceSm,
+                    TarteelTokens.spaceMd,
+                    0,
+                  ),
+                  child: _ResumeCard(
+                    session: session,
+                    onTap: () => goToSurah(surah),
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      );
+
   Widget recentlyPlayedBlock() => SliverToBoxAdapter(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -374,6 +415,86 @@ class _KhatmaEntryCard extends StatelessWidget {
                 ),
               ),
               Icon(Icons.chevron_left, color: colors.outline),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// بطاقة «كمّل من حيث وقفت»: آخر سورة وموضع الوقوف بعد إعادة فتح التطبيق.
+class _ResumeCard extends StatelessWidget {
+  const _ResumeCard({required this.session, required this.onTap});
+
+  final LastSession session;
+  final VoidCallback onTap;
+
+  static String _clock(Duration duration) {
+    final minutes = duration.inMinutes;
+    final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: Color.alphaBlend(
+        colors.primary.withValues(alpha: 0.14),
+        colors.surface,
+      ),
+      borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: TarteelTokens.spaceMd,
+            vertical: TarteelTokens.spaceSm,
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: colors.primary,
+                  shape: BoxShape.circle,
+                ),
+                // onPrimary يساوي accent في هذا الثيم، فالأيقونة كانت تختفي
+                // داخل الدائرة؛ لون السطح بيضمن تباينًا في الوضعين.
+                child: Icon(Icons.play_arrow_rounded,
+                    size: 26, color: colors.surface),
+              ),
+              const SizedBox(width: TarteelTokens.spaceSm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      AppLocalizations.of(context).resumeTitle,
+                      style: TextStyle(
+                        fontFamily: TarteelTokens.bodyFontFamily,
+                        fontSize: 12,
+                        color: colors.onSurface.withValues(alpha: 0.75),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${session.arabicTitle} · ${_clock(session.position)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: TarteelTokens.headingFontFamily,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: colors.onSurface,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),

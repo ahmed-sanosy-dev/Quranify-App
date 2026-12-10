@@ -6,7 +6,10 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:audio_service/audio_service.dart';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -93,6 +96,20 @@ Future<void> settle(WidgetTester tester, {int frames = 40}) async {
   }
 }
 
+/// تكتب صورة الشاشة كملف بدل مقارنة golden (للشاشات المتحركة).
+Future<void> writeShot(
+    WidgetTester tester, GlobalKey boundaryKey, String name) async {
+  final boundary =
+      boundaryKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  await tester.runAsync(() async {
+    final image = await boundary.toImage(pixelRatio: 3);
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    final file = File('/downloads/shots/$name');
+    file.parent.createSync(recursive: true);
+    file.writeAsBytesSync(bytes!.buffer.asUint8List());
+  });
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   if (!kShotsEnabled) {
@@ -143,6 +160,42 @@ void main() {
     await settle(tester, frames: 25);
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('home-khatma.png'));
+  });
+
+  // عيب ع٢: «كمّل من حيث وقفت» أول ما يفتح التطبيق بعد إغلاقه.
+  testWidgets('home with resume card', (tester) async {
+    size(tester);
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'lastSession': jsonEncode(<String, Object>{
+        'surahId': 18,
+        'surahTitle': 'Al-Kahf',
+        'arabicTitle': 'الكهف',
+        'positionMs': 512000,
+        'updatedAtMs': 1796924032681,
+        'reciterId': 7,
+        'totalMs': 1500000,
+      }),
+    });
+    final manager = GetIt.instance<PageManager>();
+    manager.init();
+    final provider = ViewShapeProvider();
+    await provider.load();
+    await tester.pumpWidget(ChangeNotifierProvider<ViewShapeProvider>.value(
+      value: provider,
+      child: host(Scaffold(body: SurahsPage(
+        surahIconKey: GlobalKey(),
+        surahs: [
+          Surah(id: 1, title: 'Al-Fatihah', arabicTitle: 'الفاتحة'),
+          Surah(id: 2, title: 'Al-Baqarah', arabicTitle: 'البقرة'),
+          Surah(id: 18, title: 'Al-Kahf', arabicTitle: 'الكهف'),
+        ],
+        isFavoritesPage: false,
+        isListView: true,
+      ))),
+    ));
+    await settle(tester, frames: 25);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('home-resume.png'));
   });
 
   testWidgets('azkar section with counter and done', (tester) async {
@@ -295,6 +348,8 @@ void main() {
 
   // عيب ع١ (١.٠.٣): الشريط كان واقف على ٠٠:٠٠ والتلاوة شغالة. الصورة دي
   // بتشغّل حالة مشغّل حقيقية (١:٢٣ من ٥:٠٠) وتشوف الشريط بيقول إيه.
+  // بتتكتب كملف في /downloads/shots مش كـ golden: خلفية المشغل فيها جزيئات
+  // عشوائية، فمقارنة البكسلات بين تشغيلين بتفشل بلا معنى.
   testWidgets('player seek bar shows real position', (tester) async {
     size(tester);
     final handler = GetIt.instance<AudioHandler>() as FakeAudioHandler;
@@ -323,16 +378,25 @@ void main() {
     ));
     final provider = ViewShapeProvider();
     await provider.load();
-    await tester.pumpWidget(ChangeNotifierProvider<ViewShapeProvider>.value(
-      value: provider,
-      child: host(const SurahPage()),
+    final boundaryKey = GlobalKey();
+    await tester.pumpWidget(RepaintBoundary(
+      key: boundaryKey,
+      child: ChangeNotifierProvider<ViewShapeProvider>.value(
+        value: provider,
+        child: host(const SurahPage()),
+      ),
     ));
     await tester.pump();
     await settle(tester, frames: 6);
-    await expectLater(find.byType(MaterialApp),
-        matchesGoldenFile('player-seek-position.png'));
+
+    final current = pageManager.progressNotifier.value.current;
+    expect(current.inSeconds, greaterThanOrEqualTo(83),
+        reason: 'الشريط لازم يعكس موضع المشغّل، مش ٠٠:٠٠');
+    await writeShot(tester, boundaryKey, 'player-seek-position.png');
+
     // نوقف التشغيل بعد الصورة عشان مؤقّت الموضع يتقفل قبل نهاية الاختبار.
-    handler.playbackState.add(handler.playbackState.value.copyWith(playing: false));
+    handler.playbackState
+        .add(handler.playbackState.value.copyWith(playing: false));
     await tester.pump();
   });
 

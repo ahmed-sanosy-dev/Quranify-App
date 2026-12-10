@@ -11,6 +11,7 @@ import 'package:quran_fi/services/tilawa_source.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
 import 'notifiers/play_button_notifier.dart';
 import 'notifiers/progress_notifier.dart';
+import 'services/last_session.dart';
 import 'services/position_stream.dart';
 import 'package:audio_service/audio_service.dart';
 import 'services/service_locator.dart';
@@ -41,6 +42,10 @@ class PageManager {
   final isChooseMode = ValueNotifier<bool>(false);
   final choosedSurahs = ValueNotifier<List<Surah>>([]);
   final sleepTimer = ValueNotifier<int>(0);
+
+  /// عيب ع٢: آخر نقطة تشغيل محفوظة، تعرضها الرئيسية بعد إعادة فتح التطبيق.
+  final resumeNotifier = ValueNotifier<LastSession?>(null);
+  final LastSessionStore _lastSessionStore = LastSessionStore();
 
   /// FR-20/FR-38: آخر خطأ شبكة، والواجهة تعرضه كرسالة عربية.
   final playbackErrorNotifier = ValueNotifier<ApiErrorKind?>(null);
@@ -96,6 +101,33 @@ class PageManager {
 
   Future _initRecentlyPlayed() async {
     recentlyPlayedNotifier.value = await SharedPrefs.getRecentlyPlayed();
+  }
+
+  /// عيب ع٢: بعد إعادة الفتح، الرئيسية تعرف آخر سورة وموضع الوقوف.
+  Future _initLastSession() async {
+    final saved = await _lastSessionStore.load();
+    if (saved == null) return;
+    if (saved.positionMs < 3000) return;
+    final total = saved.totalMs;
+    if (total != null && total > 0 && saved.positionMs >= total - 5000) {
+      // السورة كانت خلصت: مفيش حاجة نكمّل منها.
+      await _lastSessionStore.clear();
+      return;
+    }
+    resumeNotifier.value = saved;
+  }
+
+  /// يشغّل آخر سورة من الموضع المحفوظ. بيرجع false لو مفيش حاجة محفوظة.
+  Future<bool> resumeLast() async {
+    final saved = resumeNotifier.value;
+    if (saved == null) return false;
+    final surah = _surahs.firstWhere((item) => item.id == saved.surahId,
+        orElse: () => Surah(
+            id: saved.surahId,
+            title: saved.surahTitle,
+            arabicTitle: saved.arabicTitle));
+    await playSurah(surah);
+    return true;
   }
 
   // updates favorites list to newFavorites parameter
@@ -303,8 +335,26 @@ class PageManager {
     final now = DateTime.now();
     if (now.difference(_lastPositionSave).inSeconds < 5) return;
     _lastPositionSave = now;
-    SharedPrefs.setSurahPosition(
-        int.parse(mediaItem.id), position.inMilliseconds);
+    final surahId = int.parse(mediaItem.id);
+    SharedPrefs.setSurahPosition(surahId, position.inMilliseconds);
+    _saveLastSession(mediaItem, position);
+  }
+
+  /// يحفظ «إيه اللي كان بيتسمع وفين وقف» بعد إعادة الفتح (عيب ع٢).
+  void _saveLastSession(MediaItem mediaItem, Duration position) {
+    if (position.inMilliseconds < 3000) return;
+    final total = progressNotifier.value.total;
+    final session = LastSession(
+      surahId: int.parse(mediaItem.id),
+      surahTitle: mediaItem.title,
+      arabicTitle: mediaItem.extras?['arabicTitle'] as String? ?? '',
+      positionMs: position.inMilliseconds,
+      updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+      reciterId: currentRecitator.value.id,
+      totalMs: total > Duration.zero ? total.inMilliseconds : null,
+    );
+    _lastSessionStore.save(session);
+    resumeNotifier.value = session;
   }
 
   void _listenToChangesInSurah() {
@@ -374,6 +424,7 @@ class PageManager {
     _initDefaultRecitator();
     _initFavorites();
     _initRecentlyPlayed();
+    _initLastSession();
     _listenToChangesInPlaylist();
     _listenToPlaybackState();
     _listenToCurrentPosition();
@@ -420,6 +471,11 @@ class PageManager {
 
   void pause() {
     _audioHandler.pause();
+    // نحفظ الوقفة الحالية فورًا بدل ما نستنى دورة الحفظ الجاية (عيب ع٢).
+    final mediaItem = _audioHandler.mediaItem.value;
+    if (mediaItem != null) {
+      _saveLastSession(mediaItem, progressNotifier.value.current);
+    }
   }
 
   void seek(Duration position) => _audioHandler.seek(position);
