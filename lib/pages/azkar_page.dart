@@ -253,7 +253,7 @@ class _AzkarSectionPageState extends State<AzkarSectionPage> {
   }
 }
 
-class _ZikrCard extends StatelessWidget {
+class _ZikrCard extends StatefulWidget {
   const _ZikrCard({
     required this.item,
     required this.index,
@@ -271,7 +271,40 @@ class _ZikrCard extends StatelessWidget {
   final VoidCallback? onToggleDone;
 
   @override
+  State<_ZikrCard> createState() => _ZikrCardState();
+}
+
+class _ZikrCardState extends State<_ZikrCard> {
+  /// النقل والترجمة مطويان افتراضيًا: العربي أولًا (قرار ١٠ ديسمبر ٢٠٢٦).
+  bool _showTranslation = false;
+
+  /// رمز ﷺ غير موجود في خط النص اللاتيني فيظهر مربعًا فارغًا، فيُستبدل في
+  /// النقل والترجمة فقط. النص العربي لا يُمس.
+  static const Map<String, String> _latinFallback = <String, String>{
+    'ā': 'a', 'ī': 'i', 'ū': 'u', 'ṣ': 's', 'ḍ': 'd', 'ḥ': 'h',
+    'ṭ': 't', 'ẓ': 'z', 'Ṣ': 'S', 'Ḍ': 'D', 'Ḥ': 'H', 'Ṭ': 'T',
+    'Ẓ': 'Z', 'Ā': 'A', 'Ī': 'I', 'Ū': 'U', 'ʿ': "'", 'ʾ': "'",
+    '’': "'", '‘': "'", '“': '"', '”': '"', '–': '-', '—': '-',
+  };
+
+  static String latin(String text) {
+    var out = text
+        .replaceAll('\uFD3E\uFDFA\uFD3F', '(peace be upon him)')
+        .replaceAll('\uFDFA', '(peace be upon him)')
+        .replaceAll('\uFD3E', '')
+        .replaceAll('\uFD3F', '');
+    _latinFallback.forEach((from, to) => out = out.replaceAll(from, to));
+    return out;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final item = widget.item;
+    final index = widget.index;
+    final count = widget.count;
+    final done = widget.done;
+    final onIncrement = widget.onIncrement;
+    final onToggleDone = widget.onToggleDone;
     final colors = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(TarteelTokens.spaceMd),
@@ -310,7 +343,7 @@ class _ZikrCard extends StatelessWidget {
               if (onIncrement != null)
                 _CounterChip(
                   count: count,
-                  onTap: onIncrement!,
+                  onTap: onIncrement,
                 ),
               if (onToggleDone != null) ...[
                 const SizedBox(width: TarteelTokens.spaceXs),
@@ -339,33 +372,60 @@ class _ZikrCard extends StatelessWidget {
               color: colors.onSurface,
             ),
           ),
-          if (item.transliteration.isNotEmpty) ...[
+          if (item.transliteration.isNotEmpty || item.translation.isNotEmpty) ...[
             const SizedBox(height: TarteelTokens.spaceXs),
-            Text(
-              item.transliteration,
-              textDirection: TextDirection.ltr,
-              textAlign: TextAlign.left,
-              style: TextStyle(
-                fontFamily: TarteelTokens.bodyFontFamily,
-                fontSize: 13,
-                height: 1.6,
-                color: colors.primary,
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () =>
+                    setState(() => _showTranslation = !_showTranslation),
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  minimumSize: const Size(0, 32),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  foregroundColor: colors.primary,
+                ),
+                icon: Icon(
+                  _showTranslation ? Icons.expand_less : Icons.translate,
+                  size: 16,
+                ),
+                label: Text(
+                  _showTranslation ? 'إخفاء الترجمة' : 'الترجمة',
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.bodyFontFamily,
+                    fontSize: 12,
+                  ),
+                ),
               ),
             ),
-          ],
-          if (item.translation.isNotEmpty) ...[
-            const SizedBox(height: TarteelTokens.spaceXs),
-            Text(
-              item.translation,
-              textDirection: TextDirection.ltr,
-              textAlign: TextAlign.left,
-              style: TextStyle(
-                fontFamily: TarteelTokens.bodyFontFamily,
-                fontSize: 13,
-                height: 1.7,
-                color: colors.onSurface.withValues(alpha: 0.78),
-              ),
-            ),
+            if (_showTranslation) ...[
+              if (item.transliteration.isNotEmpty)
+                Text(
+                  latin(item.transliteration),
+                  textDirection: TextDirection.ltr,
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.bodyFontFamily,
+                    fontSize: 13,
+                    height: 1.6,
+                    color: colors.primary,
+                  ),
+                ),
+              if (item.translation.isNotEmpty) ...[
+                const SizedBox(height: TarteelTokens.spaceXs),
+                Text(
+                  latin(item.translation),
+                  textDirection: TextDirection.ltr,
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.bodyFontFamily,
+                    fontSize: 13,
+                    height: 1.7,
+                    color: colors.onSurface.withValues(alpha: 0.78),
+                  ),
+                ),
+              ],
+            ],
           ],
         ],
       ),

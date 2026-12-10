@@ -150,4 +150,19 @@ void main() {
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('khatma-create.png'));
   });
+
+  testWidgets('azkar translation expanded', (tester) async {
+    size(tester);
+    final section = sections.firstWhere(
+        (s) => s.items.where((i) => i.arabic.isNotEmpty).length >= 1);
+    await tester.pumpWidget(host(AzkarSectionPage(section: section)));
+    await settle(tester, frames: 20);
+    final toggle = find.text('الترجمة');
+    expect(toggle, findsWidgets);
+    await tester.tap(toggle.first);
+    await tester.pump();
+    await settle(tester, frames: 3);
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('azkar-translation.png'));
+  });
 }

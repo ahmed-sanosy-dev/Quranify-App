@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/helper_functions.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/services/service_locator.dart';
@@ -140,7 +141,7 @@ class _SurahIconState extends State<SurahIcon> {
 
   Widget innerContent() => Center(
           child: Text(
-        widget.surah.id.toString(),
+        arabicDigits(widget.surah.id),
         style: TextStyle(
             fontFamily: TarteelTokens.headingFontFamily,
             fontSize: 20,

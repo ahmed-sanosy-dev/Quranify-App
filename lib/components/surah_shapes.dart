@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/consts/view_shapes.dart';
 import 'package:quran_fi/models/surah.dart';
@@ -78,7 +79,7 @@ class SurahShapesSliver extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  SurahNumberBadge(number: surah.id.toString(), size: 38),
+                  SurahNumberBadge(number: arabicDigits(surah.id), size: 38),
                   const SizedBox(width: TarteelTokens.spaceMd),
                   Expanded(
                     child: Column(
@@ -126,7 +127,7 @@ class SurahShapesSliver extends StatelessWidget {
             child: Row(
               children: [
                 Text(
-                  surah.id.toString(),
+                  arabicDigits(surah.id),
                   style: TextStyle(
                     fontFamily: TarteelTokens.headingFontFamily,
                     fontSize: 16,
@@ -199,7 +200,7 @@ class SurahShapesSliver extends StatelessWidget {
                           SurahArabicName(text: surah.arabicTitle, size: 18),
                           const SizedBox(height: 6),
                           SurahLatinName(
-                              text: '${surah.id} · ${surah.title}', size: 10),
+                              text: '${arabicDigits(surah.id)} · ${surah.title}', size: 10),
                         ],
                       ),
                     ),

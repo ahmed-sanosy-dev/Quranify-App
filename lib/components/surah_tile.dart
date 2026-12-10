@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:quran_fi/components/surah_shapes.dart';
@@ -70,7 +71,7 @@ class _SurahTileState extends State<SurahTile> {
                         child: Image.asset("assets/images/tarteel-frame.png"),
                       ),
                       Text(
-                        widget.surah.id.toString(),
+                        arabicDigits(widget.surah.id),
                         style: headingStyle.copyWith(
                           color: colorScheme.primary,
                           fontSize: 14,
