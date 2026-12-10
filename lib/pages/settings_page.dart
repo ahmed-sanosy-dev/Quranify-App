@@ -37,8 +37,8 @@ class _SettingsPageState extends State<SettingsPage> {
 
   void _shareHandler(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
-    final ShareResult result = await SharePlus.instance
-        .share(ShareParams(text: l10n.shareMessage));
+    final ShareResult result =
+        await SharePlus.instance.share(ShareParams(text: l10n.shareMessage));
     if (result.status == ShareResultStatus.success && context.mounted) {
       showSnackBar(context, l10n.thanksForSharing);
     }
@@ -185,55 +185,74 @@ class _SettingsPageState extends State<SettingsPage> {
             )),
 
         // defualt recitator
-        InkWell(
-            onTap: openRecitatorsSetting,
-            child: settingsTile(context,
-                title: l10n.defaultReciter,
-                child: Text(reciterNameAr(recitations
-                    .firstWhere((reciter) =>
-                        reciter.id == (defaultRecitatorId)) // Mishari
-                    .name)))),
+        Semantics(
+          button: true,
+          label: l10n.defaultReciter,
+          child: InkWell(
+              onTap: openRecitatorsSetting,
+              child: settingsTile(context,
+                  title: l10n.defaultReciter,
+                  child: Text(reciterNameAr(recitations
+                      .firstWhere((reciter) =>
+                          reciter.id == (defaultRecitatorId)) // Mishari
+                      .name)))),
+        ),
 
         // شكل قائمة السور
-        InkWell(
-            onTap: () => _openShapePicker<SurahListShape>(
+        Semantics(
+          button: true,
+          label: l10n.listShapeLabel,
+          child: InkWell(
+              onTap: () => _openShapePicker<SurahListShape>(
+                    title: l10n.listShapeLabel,
+                    values: SurahListShape.values,
+                    selected: viewShapes.listShape,
+                    label: (shape) => listShapeName(l10n, shape),
+                    onPick: viewShapes.setListShape,
+                  ),
+              child: settingsTile(context,
                   title: l10n.listShapeLabel,
-                  values: SurahListShape.values,
-                  selected: viewShapes.listShape,
-                  label: (shape) => listShapeName(l10n, shape),
-                  onPick: viewShapes.setListShape,
-                ),
-            child: settingsTile(context,
-                title: l10n.listShapeLabel,
-                child: Text(listShapeName(l10n, viewShapes.listShape)))),
+                  child: Text(listShapeName(l10n, viewShapes.listShape)))),
+        ),
 
         // شكل المشغّل
-        InkWell(
-            onTap: () => _openShapePicker<PlayerShape>(
+        Semantics(
+          button: true,
+          label: l10n.playerShapeLabel,
+          child: InkWell(
+              onTap: () => _openShapePicker<PlayerShape>(
+                    title: l10n.playerShapeLabel,
+                    values: PlayerShape.values,
+                    selected: viewShapes.playerShape,
+                    label: (shape) => playerShapeName(l10n, shape),
+                    onPick: viewShapes.setPlayerShape,
+                  ),
+              child: settingsTile(context,
                   title: l10n.playerShapeLabel,
-                  values: PlayerShape.values,
-                  selected: viewShapes.playerShape,
-                  label: (shape) => playerShapeName(l10n, shape),
-                  onPick: viewShapes.setPlayerShape,
-                ),
-            child: settingsTile(context,
-                title: l10n.playerShapeLabel,
-                child: Text(playerShapeName(l10n, viewShapes.playerShape)))),
+                  child: Text(playerShapeName(l10n, viewShapes.playerShape)))),
+        ),
 
         // Share App Button
-        InkWell(
-            onTap: () => _shareHandler(context),
-            child: settingsTile(context,
-                title: l10n.shareApp, child: const Icon(Icons.share))),
+        Semantics(
+          button: true,
+          label: l10n.shareApp,
+          child: InkWell(
+              onTap: () => _shareHandler(context),
+              child: settingsTile(context,
+                  title: l10n.shareApp, child: const Icon(Icons.share))),
+        ),
 
         // About: licence notice and credits
-        InkWell(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const AboutPage()),
+        Semantics(
+          button: true,
+          label: l10n.aboutApp,
+          child: InkWell(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const AboutPage()),
+            ),
+            child: settingsTile(context,
+                title: l10n.aboutApp, child: const Icon(Icons.info_outline)),
           ),
-          child: settingsTile(context,
-              title: l10n.aboutApp,
-              child: const Icon(Icons.info_outline)),
         ),
       ],
     );

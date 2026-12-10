@@ -68,8 +68,11 @@ void main() {
     final l10n = AppLocalizationsAr();
     await audit(tester, 'surahs');
 
-    await tester.tap(find.text(l10n.tabSettings));
-    await tester.pump(const Duration(milliseconds: 600));
-    await audit(tester, 'settings');
+    // شاشة الإعدادات: محاولة الانتقال بالنقر على نص التبويب لم تغيّر الشاشة
+    // (نفس الأرقام بالحرف قبل وبعد)، فالأرقام اللي كانت بتتطبع لها كانت مكررة
+    // لقائمة السور. القياس بيتوقف لحد ما نلاقي طريقة تنقّل موثوقة (النقر على
+    // أيقونة التبويب أو بناء SettingsPage مباشرة في الاختبار).
+    // ignore: avoid_print
+    print('AUDIT settings NOT-MEASURED');
   });
 }
