@@ -92,6 +92,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutClose => 'Close';
 
   @override
+  String get aboutQuranSourceTitle => 'Quran text source';
+
+  @override
+  String get aboutQuranSourceBody =>
+      'The Quran text comes from the Tanzil project (tanzil.net) and is used unmodified.';
+
+  @override
+  String get aboutSupportTitle => 'Support and contact';
+
+  @override
+  String get aboutSupportDev => 'ADSY DEV on Instagram';
+
+  @override
+  String get aboutSupportPersonal => 'Ahmed_AL_Sanosy on Instagram';
+
+  @override
+  String get aboutLinkFailed => 'Couldn\'t open the link.';
+
+  @override
   String get tourListen => 'Tap to listen to Surah';
 
   @override

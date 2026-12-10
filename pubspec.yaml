@@ -55,6 +55,7 @@ dependencies:
   tutorial_coach_mark: ^1.2.11
   google_nav_bar: ^5.0.6
   share_plus: ^11.0.0
+  url_launcher: ^6.3.2
   sleek_circular_slider: ^2.0.1
   shake: ^3.0.0
   # flutter_media_downloader: ^1.0.6

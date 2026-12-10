@@ -44,3 +44,12 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 AGENTS.md
+
+# مفتاح توقيع release — لا يُرفع أبدًا
+key.properties
+**/*.keystore
+**/*.jks
+**/*.p12
+
+# تقارير Gradle المولّدة
+/android/build/reports/

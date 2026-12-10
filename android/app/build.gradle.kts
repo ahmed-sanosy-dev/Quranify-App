@@ -1,4 +1,5 @@
 import java.util.Properties
+import java.io.File
 import java.io.FileInputStream
 
 plugins {
@@ -7,16 +8,69 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-/// هل المطلوب في هذا التشغيل مهمة release؟ يُستخدم لمنع بناء release بدون مفتاح
-/// دون تعطيل بناء debug.
-val requestedReleaseBuild = gradle.startParameter.taskNames.any {
-    it.contains("Release", ignoreCase = true)
-}
+// ---------------------------------------------------------------------------
+// إعدادات التوقيع (release signing)
+// ---------------------------------------------------------------------------
+// مفتاح التوقيع لا يعيش داخل الريبو. يقرأه البناء من أحد المصادر التالية:
+//
+//   1) متغير البيئة TARTEEL_KEY_PROPERTIES = مسار مطلق لملف key.properties
+//      موجود خارج الريبو (المسار الموصى به، وهو الملف الموجود في درايف).
+//   2) ملف android/key.properties داخل الريبو (مستثنى في .gitignore).
+//   3) متغيرات بيئة منفصلة بدون أي ملف:
+//        TARTEEL_STORE_FILE      مسار ملف الـkeystore (.keystore / .jks)
+//        TARTEEL_STORE_PASSWORD  كلمة سر المخزن
+//        TARTEEL_KEY_ALIAS       اسم المفتاح (tarteel)
+//        TARTEEL_KEY_PASSWORD    كلمة سر المفتاح (اختياري، الافتراضي = كلمة سر المخزن)
+//
+// لو لم يوجد أي مفتاح: البناء ينجح لكنه يوقّع بمفتاح debug، ويطبع في اللوج
+// سطرًا صريحًا يقول إن الناتج موقَّع بـdebug وغير صالح للنشر. لفرض الفشل في
+// CI أو قبل النشر عيّن TARTEEL_REQUIRE_SIGNING=true فيفشل البناء بدل التوقيع debug.
+//
+// لا تُطبع أي كلمة سر في اللوج في أي حال.
+val signingEnv = System.getenv()
 
 val keystoreProperties = Properties()
-val keystorePropertiesFile = rootProject.file("key.properties")
-if (keystorePropertiesFile.exists()) {
-    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+val keystorePropertiesCandidates = buildList {
+    signingEnv["TARTEEL_KEY_PROPERTIES"]?.takeIf { it.isNotBlank() }?.let { add(File(it)) }
+    add(rootProject.file("key.properties"))
+    add(file("key.properties"))
+}
+val keystorePropertiesFile: File? = keystorePropertiesCandidates.firstOrNull { it.isFile }
+if (keystorePropertiesFile != null) {
+    FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
+}
+
+fun signingValue(envKey: String, propKey: String): String? =
+    signingEnv[envKey]?.takeIf { it.isNotBlank() }
+        ?: keystoreProperties.getProperty(propKey)?.takeIf { it.isNotBlank() }
+
+val signingStorePath = signingValue("TARTEEL_STORE_FILE", "storeFile")
+val signingStorePassword = signingValue("TARTEEL_STORE_PASSWORD", "storePassword")
+val signingKeyAlias = signingValue("TARTEEL_KEY_ALIAS", "keyAlias")
+val signingKeyPassword = signingValue("TARTEEL_KEY_PASSWORD", "keyPassword") ?: signingStorePassword
+
+// مسار نسبي داخل key.properties يُفسَّر بالنسبة لمجلد الملف نفسه.
+val signingStoreFile: File? = signingStorePath?.let { raw ->
+    val candidate = File(raw)
+    when {
+        candidate.isAbsolute -> candidate
+        keystorePropertiesFile != null -> File(keystorePropertiesFile.parentFile, raw)
+        else -> file(raw)
+    }
+}
+
+val hasReleaseKey = signingStoreFile?.isFile == true &&
+    !signingStorePassword.isNullOrBlank() &&
+    !signingKeyAlias.isNullOrBlank()
+
+val requireSigning = signingEnv["TARTEEL_REQUIRE_SIGNING"]?.equals("true", ignoreCase = true) == true
+
+if (requireSigning && !hasReleaseKey) {
+    throw GradleException(
+        "TARTEEL_REQUIRE_SIGNING=true لكن مفتاح التوقيع غير متاح: " +
+            "عيّن TARTEEL_KEY_PROPERTIES أو TARTEEL_STORE_FILE مع كلمة السر والـalias. " +
+            "راجع docs/phase-5-signing.md."
+    )
 }
 
 android {
@@ -41,34 +95,41 @@ android {
     }
 
     signingConfigs {
-        if (keystorePropertiesFile.exists()) {
+        if (hasReleaseKey) {
             create("release") {
-                storeFile = file(keystoreProperties["storeFile"]!!)
-                storePassword = keystoreProperties["storePassword"] as String?
-                keyAlias = keystoreProperties["keyAlias"] as String?
-                keyPassword = keystoreProperties["keyPassword"] as String?
+                storeFile = signingStoreFile
+                storePassword = signingStorePassword
+                keyAlias = signingKeyAlias
+                keyPassword = signingKeyPassword
             }
         }
     }
 
     buildTypes {
         getByName("release") {
-            // لا يوجد fallback صامت لتوقيع debug: بناء release بدون مفتاح
-            // يفشل بخطأ صريح بدل إنتاج APK موقَّع بمفتاح debug.
-            //
-            // الفحص مربوط بمهمة release المطلوبة فقط، لأن Gradle يهيّئ كل
-            // أنواع البناء في كل تشغيل، وفشل التهيئة كان يمنع بناء debug أيضًا.
-            if (keystorePropertiesFile.exists()) {
-                signingConfig = signingConfigs.getByName("release")
-            } else if (requestedReleaseBuild) {
-                throw GradleException(
-                    "مفتاح التوقيع مطلوب لبناء release: android/key.properties غير موجود. " +
-                        "راجع docs/phase-5-signing.md."
-                )
+            // بدون مفتاح: توقيع debug مع تحذير صريح في اللوج، لا فشل صامت.
+            // مع TARTEEL_REQUIRE_SIGNING=true يكون الفشل قد حدث أعلى الملف.
+            signingConfig = if (hasReleaseKey) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
             }
         }
     }
 
+}
+
+if (hasReleaseKey) {
+    logger.lifecycle(
+        "[Tarteel] التوقيع: مفتاح release من " +
+            (keystorePropertiesFile?.absolutePath ?: "متغيرات البيئة") +
+            " (alias=${signingKeyAlias}); لن تُطبع كلمة السر."
+    )
+} else {
+    logger.warn(
+        "[Tarteel] ⚠ تنبيه: لا يوجد مفتاح release (لا TARTEEL_KEY_PROPERTIES ولا key.properties). " +
+            "هذا البناء موقَّع بمفتاح DEBUG وليس نسخة توزيع، ولا يصلح للنشر على Google Play."
+    )
 }
 
 dependencies {

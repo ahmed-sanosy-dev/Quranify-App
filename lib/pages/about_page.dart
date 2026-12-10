@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:quran_fi/consts/quran_text_source.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// شاشة «عن التطبيق»: تعريف مختصر وإشعار رخصة MIT مطابق لملف LICENSE.
 class AboutPage extends StatelessWidget {
@@ -59,12 +61,117 @@ class AboutPage extends StatelessWidget {
                 ),
               ),
             ),
+            if (kQuranTextFromTanzil) ...[
+              const SizedBox(height: TarteelTokens.spaceLg),
+              Text(
+                l10n.aboutQuranSourceTitle,
+                style: TextStyle(
+                  fontFamily: TarteelTokens.headingFontFamily,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: TarteelTokens.spaceSm),
+              Text(
+                l10n.aboutQuranSourceBody,
+                style: TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  fontSize: 14,
+                  height: 1.7,
+                  color: colorScheme.onSurface,
+                ),
+              ),
+              _AboutLinkTile(label: 'tanzil.net', url: kTanzilUrl),
+            ],
+            const SizedBox(height: TarteelTokens.spaceLg),
+            Text(
+              l10n.aboutSupportTitle,
+              style: TextStyle(
+                fontFamily: TarteelTokens.headingFontFamily,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: TarteelTokens.spaceSm),
+            _AboutLinkTile(
+              label: l10n.aboutSupportDev,
+              url: kSupportDevUrl,
+              icon: Icons.alternate_email,
+            ),
+            _AboutLinkTile(
+              label: l10n.aboutSupportPersonal,
+              url: kSupportPersonalUrl,
+              icon: Icons.alternate_email,
+            ),
             const SizedBox(height: TarteelTokens.spaceLg),
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: TextButton(
                 onPressed: () => Navigator.of(context).pop(),
                 child: Text(l10n.aboutClose),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// صف رابط خارجي: اسم واضح قابل للضغط بدل إظهار الرابط الخام.
+class _AboutLinkTile extends StatelessWidget {
+  const _AboutLinkTile({
+    required this.label,
+    required this.url,
+    this.icon = Icons.open_in_new,
+  });
+
+  final String label;
+  final String url;
+  final IconData icon;
+
+  Future<void> _open(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = AppLocalizations.of(context).aboutLinkFailed;
+    try {
+      final opened = await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!opened) messenger.showSnackBar(SnackBar(content: Text(failed)));
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return InkWell(
+      onTap: () => _open(context),
+      borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          vertical: TarteelTokens.spaceSm,
+          horizontal: TarteelTokens.spaceXs,
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: colorScheme.primary),
+            const SizedBox(width: TarteelTokens.spaceSm),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  fontSize: 14,
+                  height: 1.6,
+                  color: colorScheme.primary,
+                  decoration: TextDecoration.underline,
+                  decorationColor: colorScheme.primary,
+                ),
               ),
             ),
           ],

@@ -92,6 +92,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aboutClose => 'إغلاق';
 
   @override
+  String get aboutQuranSourceTitle => 'مصدر نص القرآن';
+
+  @override
+  String get aboutQuranSourceBody =>
+      'نص القرآن الكريم من مشروع تنزيل (tanzil.net)، ويُستخدم كما هو دون أي تعديل.';
+
+  @override
+  String get aboutSupportTitle => 'تواصل ودعم';
+
+  @override
+  String get aboutSupportDev => 'ADSY DEV على إنستجرام';
+
+  @override
+  String get aboutSupportPersonal => 'Ahmed_AL_Sanosy على إنستجرام';
+
+  @override
+  String get aboutLinkFailed => 'تعذّر فتح الرابط.';
+
+  @override
   String get tourListen => 'اضغط للاستماع إلى السورة';
 
   @override

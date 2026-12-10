@@ -251,6 +251,42 @@ abstract class AppLocalizations {
   /// **'إغلاق'**
   String get aboutClose;
 
+  /// No description provided for @aboutQuranSourceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصدر نص القرآن'**
+  String get aboutQuranSourceTitle;
+
+  /// No description provided for @aboutQuranSourceBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص القرآن الكريم من مشروع تنزيل (tanzil.net)، ويُستخدم كما هو دون أي تعديل.'**
+  String get aboutQuranSourceBody;
+
+  /// No description provided for @aboutSupportTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل ودعم'**
+  String get aboutSupportTitle;
+
+  /// No description provided for @aboutSupportDev.
+  ///
+  /// In ar, this message translates to:
+  /// **'ADSY DEV على إنستجرام'**
+  String get aboutSupportDev;
+
+  /// No description provided for @aboutSupportPersonal.
+  ///
+  /// In ar, this message translates to:
+  /// **'Ahmed_AL_Sanosy على إنستجرام'**
+  String get aboutSupportPersonal;
+
+  /// No description provided for @aboutLinkFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح الرابط.'**
+  String get aboutLinkFailed;
+
   /// No description provided for @tourListen.
   ///
   /// In ar, this message translates to:
