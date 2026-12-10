@@ -191,6 +191,52 @@ class _AzkarSectionPageState extends State<AzkarSectionPage> {
     setState(() {});
   }
 
+  Future<void> _decrement(int position) async {
+    final progress = _progress;
+    if (progress == null) return;
+    await progress.decrement(widget.section.id, position);
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  Future<void> _resetZikr(int position) async {
+    final progress = _progress;
+    if (progress == null) return;
+    await progress.resetZikr(widget.section.id, position);
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  /// تصفير القسم كله بعد تأكيد: المستخدم بيعمل كده أول اليوم، والضغطة
+  /// الغلط بتمسح عدّادات كل الأذكار.
+  Future<void> _resetSection() async {
+    final progress = _progress;
+    if (progress == null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('إعادة ضبط القسم'),
+        content: Text(
+            'هيتصفّر عدّاد كل أذكار «${widget.section.displayTitle}» وتتشال علامات «تم». '
+            'مش هيتأثر أي قسم تاني.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('إعادة الضبط'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await progress.resetSection(widget.section.id);
+    if (!mounted) return;
+    setState(() {});
+  }
+
   Future<void> _toggleDone(int position) async {
     final progress = _progress;
     if (progress == null) return;
@@ -208,7 +254,17 @@ class _AzkarSectionPageState extends State<AzkarSectionPage> {
 
     return Scaffold(
       backgroundColor: colors.surface,
-      appBar: AppBar(title: Text(section.displayTitle)),
+      appBar: AppBar(
+        title: Text(section.displayTitle),
+        actions: [
+          if (progress != null)
+            IconButton(
+              onPressed: _resetSection,
+              tooltip: 'إعادة ضبط القسم',
+              icon: const Icon(Icons.restart_alt),
+            ),
+        ],
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           TarteelTokens.spaceLg,
@@ -231,6 +287,8 @@ class _AzkarSectionPageState extends State<AzkarSectionPage> {
                   count: progress?.countOf(section.id, i) ?? 0,
                   done: progress?.isDone(section.id, i) ?? false,
                   onIncrement: progress == null ? null : () => _increment(i),
+                  onDecrement: progress == null ? null : () => _decrement(i),
+                  onReset: progress == null ? null : () => _resetZikr(i),
                   onToggleDone: progress == null ? null : () => _toggleDone(i),
                 ),
               ),
@@ -248,6 +306,8 @@ class _ZikrCard extends StatefulWidget {
     this.count = 0,
     this.done = false,
     this.onIncrement,
+    this.onDecrement,
+    this.onReset,
     this.onToggleDone,
   });
 
@@ -256,6 +316,8 @@ class _ZikrCard extends StatefulWidget {
   final int count;
   final bool done;
   final VoidCallback? onIncrement;
+  final VoidCallback? onDecrement;
+  final VoidCallback? onReset;
   final VoidCallback? onToggleDone;
 
   @override
@@ -292,6 +354,8 @@ class _ZikrCardState extends State<_ZikrCard> {
     final count = widget.count;
     final done = widget.done;
     final onIncrement = widget.onIncrement;
+    final onDecrement = widget.onDecrement;
+    final onReset = widget.onReset;
     final onToggleDone = widget.onToggleDone;
     final colors = Theme.of(context).colorScheme;
     return Container(
@@ -332,6 +396,18 @@ class _ZikrCardState extends State<_ZikrCard> {
                 _CounterChip(
                   count: count,
                   onTap: onIncrement,
+                  onDecrement: onDecrement,
+                ),
+              if (onReset != null)
+                IconButton(
+                  onPressed: count == 0 && !done ? null : onReset,
+                  visualDensity: VisualDensity.compact,
+                  tooltip: 'تصفير هذا الذكر',
+                  icon: Icon(
+                    Icons.restart_alt,
+                    size: 20,
+                    color: count == 0 && !done ? colors.outline : colors.primary,
+                  ),
                 ),
               if (onToggleDone != null) ...[
                 const SizedBox(width: TarteelTokens.spaceXs),
@@ -510,10 +586,15 @@ class _Credit extends StatelessWidget {
 
 /// عدّاد ذكر واحد: يعرض العدد بالأرقام الهندية، والضغط يزيد واحدًا.
 class _CounterChip extends StatelessWidget {
-  const _CounterChip({required this.count, required this.onTap});
+  const _CounterChip({
+    required this.count,
+    required this.onTap,
+    this.onDecrement,
+  });
 
   final int count;
   final VoidCallback onTap;
+  final VoidCallback? onDecrement;
 
   @override
   Widget build(BuildContext context) {
@@ -534,8 +615,26 @@ class _CounterChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.add, size: 14, color: colors.primary),
-              const SizedBox(width: 4),
+              // الطرح: ما بينزلش تحت صفر، وبيتقفل وهو على صفر.
+              Semantics(
+                button: true,
+                label: 'إنقاص العدّاد',
+                child: InkResponse(
+                  onTap: count == 0 ? null : onDecrement,
+                  radius: 16,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Icon(
+                      Icons.remove,
+                      size: 14,
+                      color: count == 0
+                          ? colors.outline
+                          : colors.primary,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 2),
               Text(
                 arabicDigits(count),
                 style: TextStyle(
@@ -545,6 +644,8 @@ class _CounterChip extends StatelessWidget {
                   color: colors.primary,
                 ),
               ),
+              const SizedBox(width: 4),
+              Icon(Icons.add, size: 14, color: colors.primary),
             ],
           ),
         ),

@@ -33,6 +33,30 @@ class AzkarProgress {
     await save();
   }
 
+  /// ينقص العدّاد واحدًا ولا ينزل تحت صفر.
+  Future<void> decrement(int sectionId, int index) async {
+    final key = keyOf(sectionId, index);
+    final value = (counts[key] ?? 0) - 1;
+    counts[key] = value < 0 ? 0 : value;
+    await save();
+  }
+
+  /// تصفير ذكر واحد: العدّاد يرجع صفر وعلامة «تم» تتشال.
+  Future<void> resetZikr(int sectionId, int index) async {
+    final key = keyOf(sectionId, index);
+    counts.remove(key);
+    done.remove(key);
+    await save();
+  }
+
+  /// تصفير قسم كامل دفعة واحدة (طلب أحمد: بدل ذكر ذكر).
+  Future<void> resetSection(int sectionId) async {
+    final prefix = '$sectionId:';
+    counts.removeWhere((key, _) => key.startsWith(prefix));
+    done.removeWhere((key) => key.startsWith(prefix));
+    await save();
+  }
+
   Future<void> toggleDone(int sectionId, int index) async {
     final key = keyOf(sectionId, index);
     if (!done.remove(key)) done.add(key);
