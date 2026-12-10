@@ -211,29 +211,34 @@ class _SurahsPageState extends State<SurahsPage> {
           // get individual surah
           final Surah surah = widget.surahs[index];
           // return list tile UI
-          return GestureDetector(
-            onLongPress: () {
-              pageManager.switchChooseMode();
-              pageManager.chooseSurah(surah);
-            },
-            child: ValueListenableBuilder(
-                valueListenable: pageManager.isChooseMode,
-                builder: (_, isChooseMode, __) {
-                  return ValueListenableBuilder(
-                      valueListenable: pageManager.choosedSurahs,
-                      builder: (_, chosenSurahs, __) {
-                        final isChosen = chosenSurahs.contains(surah);
-                        return SurahTile(
-                          surah: surah,
-                          onSlide: (context) =>
-                              addSurahToPlaylist(context, surah),
-                          onTap: () => isChooseMode
-                              ? pageManager.chooseSurah(surah)
-                              : goToSurah(surah),
-                          isChosen: isChosen,
-                        );
-                      });
-                }),
+          // تسمية عربية لقارئ الشاشة على صف السورة (FR-24).
+          return Semantics(
+            label: surah.arabicTitle,
+            button: true,
+            child: GestureDetector(
+              onLongPress: () {
+                pageManager.switchChooseMode();
+                pageManager.chooseSurah(surah);
+              },
+              child: ValueListenableBuilder(
+                  valueListenable: pageManager.isChooseMode,
+                  builder: (_, isChooseMode, __) {
+                    return ValueListenableBuilder(
+                        valueListenable: pageManager.choosedSurahs,
+                        builder: (_, chosenSurahs, __) {
+                          final isChosen = chosenSurahs.contains(surah);
+                          return SurahTile(
+                            surah: surah,
+                            onSlide: (context) =>
+                                addSurahToPlaylist(context, surah),
+                            onTap: () => isChooseMode
+                                ? pageManager.chooseSurah(surah)
+                                : goToSurah(surah),
+                            isChosen: isChosen,
+                          );
+                        });
+                  }),
+            ),
           );
         },
       );
