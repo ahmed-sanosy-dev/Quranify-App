@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:quran_fi/consts/view_shapes.dart';
@@ -448,7 +449,10 @@ Widget settingsTile(BuildContext context,
 /// إرشاد إضافة ودجت آية اليوم وزر تحديث فوري (FR-34).
 Future<void> showWidgetDialog(BuildContext context) async {
   const bridge = HomeWidgetBridge();
-  final supported = await bridge.isSupported();
+  // الرسالة تتبع المنصة اللي التطبيق شغال عليها فعلًا، مش نتيجة نداء الجسر:
+  // لو النداء فشل لأي سبب على أندرويد كانت الرسالة بتقول «أندرويد فقط» وهو
+  // بالفعل على أندرويد. النداء يُستعمل للتحديث فقط.
+  final supported = defaultTargetPlatform == TargetPlatform.android;
   if (!context.mounted) return;
   await showDialog<void>(
     context: context,

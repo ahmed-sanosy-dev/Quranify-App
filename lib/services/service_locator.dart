@@ -15,8 +15,8 @@ import 'audio_handler.dart';
 
 GetIt getIt = GetIt.instance;
 
-Future<void> setupServiceLocator() async {
-  getIt.registerSingleton<AudioHandler>(await initAudioService());
+Future<void> setupServiceLocator({AudioHandler? audioHandler}) async {
+  getIt.registerSingleton<AudioHandler>(audioHandler ?? await initAudioService());
   // services
   getIt.registerLazySingleton<PlaylistRepository>(() => DemoPlaylist());
   getIt.registerLazySingleton<TilawaSource>(() => const QuranComTilawaSource());

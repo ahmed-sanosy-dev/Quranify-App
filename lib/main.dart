@@ -15,6 +15,7 @@ import 'package:quran_fi/pages/surahs_page.dart';
 import 'package:quran_fi/services/in_app_tour_target.dart';
 import 'package:quran_fi/services/api.dart';
 import 'package:quran_fi/services/surah_search.dart';
+import 'package:quran_fi/services/boot.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
@@ -23,7 +24,11 @@ import 'package:quran_fi/themes/theme_provider.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
 Future<void> main() async {
-  await setupServiceLocator();
+  WidgetsFlutterBinding.ensureInitialized();
+  // FR: لا يتوقف فتح التطبيق على نجاح خدمة الصوت. انظر lib/services/boot.dart
+  await setupServiceLocator(
+    audioHandler: await safeInitAudioService(),
+  );
   runApp(MultiProvider(
     providers: [
       ChangeNotifierProvider(create: (_) => ThemeProvider()),
