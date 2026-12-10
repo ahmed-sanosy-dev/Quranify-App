@@ -15,15 +15,17 @@
 
 | الملف | الحجم (بايت) | المدة (ثانية) | الوسوم الموجودة في الملف | الظهور في الواجهة | القرار | تاريخ التحقق |
 | --- | --- | --- | --- | --- | --- | --- |
-| rain.mp3 | 6,324,950 | 157.99 | title=«Rain and storm 2»، artist=«Sound Effects»، genre=«Blues»، bit_rate=320260 | يظهر (المطر) | يبقى ويعمل، بلا استبدال | 9 ديسمبر 2026 |
-| beach.mp3 | 7,274,551 | 181.69 | title=«Beach Waves»، artist=«Sound Effects»، encoder=«Lavf58.76.100»، bit_rate=320307 | يظهر (المواج) | يبقى ويعمل، بلا استبدال | 9 ديسمبر 2026 |
+| rain.mp3 | 312,887 | 26.00 | بلا وسوم فنية (تحويلنا من MP3 إلى mono 96k، 44.1kHz، loudnorm) | يظهر (المطر) | **مُستبدل بملف CC0 موثّق** (١٠ ديسمبر ٢٠٢٦): «Rain (loopable)» — https://opengameart.org/content/rain-loopable — من OpenGameArt، رخصة CC0 (صفحة الأصل تعرض License(s): CC0)، الملف الأصلي 2.mp3 من حزمة Rain MP3.zip، نُزّل في 2026-12-10. sha256 للملف النهائي: c8b4da728c4314dc41aa1b096e08ecf2028575853cbcd041f212173542e1efd9 | 10 ديسمبر 2026 |
+| beach.mp3 | 667,734 | 55.57 | بلا وسوم فنية (تحويلنا من FLAC إلى mono 96k، 44.1kHz، loudnorm) | يظهر (المواج) | **مُستبدل بملف CC0 موثّق** (١٠ ديسمبر ٢٠٢٦): «Beach Ocean Waves» — https://opengameart.org/content/beach-ocean-waves — من OpenGameArt، رخصة CC0 (صفحة الأصل تعرض License(s): CC0)، المؤلف jasinski، الملفات الأصلية wave_01..wave_04 (FLAC) دُمجت بتلاشي ١ ثانية بين كل موجة، نُزّل في 2026-12-10. sha256 للملف النهائي: 6609c63395ff2b6beb60d4d8a8fc3e37764bbcc8798aa73012584d148d87c890 | 10 ديسمبر 2026 |
 | birds.mp3 | 594,383 | 49.48 | بلا وسوم فنية (تحويلنا من OGG إلى MP3، mono 96k، 44.1kHz) | ظاهر في المشغّل | **مُستبدل بملف CC0 موثّق** (١٠ ديسمبر ٢٠٢٦): «Birds singing in garden.ogg» — https://commons.wikimedia.org/wiki/File:Birds_singing_in_garden.ogg — رخصة CC0/Public Domain حسب بيانات Wikimedia Commons، نُزّل في 2026-12-10. sha256 للملف النهائي: 676e327006ab61e1dd49073617973725514068af8c014cb607c69c2dea93c96d | 10 ديسمبر 2026 |
 | fire.mp3 | 889,984 | 74.11 | بلا وسوم فنية (تحويلنا من OGG إلى MP3، mono 96k، 44.1kHz) | ظاهر في المشغّل | **مُستبدل بملف Public Domain موثّق** (١٠ ديسمبر ٢٠٢٦): «Bones breaking wood fire ice crackling.ogg» — https://commons.wikimedia.org/wiki/File:Bones_breaking_wood_fire_ice_crackling.ogg — رخصة Public domain حسب بيانات Wikimedia Commons (المؤلف: stephan)، نُزّل في 2026-12-10. sha256 للملف النهائي: e87c7195bbf0da715ab6bc56a2e6bbe441720a522e1f7574c719b8ee9c0c3a82 | 10 ديسمبر 2026 |
 | thunder.mp3 | 740,544 | 18.41 | title=«thunder»، bit_rate=321779 | مخفي (وغير مذكور أصلًا في lib/consts/sounds.dart) | يبقى في المستودع بلا ظهور في الواجهة | 9 ديسمبر 2026 |
 
 **الملفات التي أُزيلت (١٠ ديسمبر ٢٠٢٦):** `birds.mp3` القديم (Chosic/BurghRecords) و`fire.mp3` القديم (Pro Sound Effects/Blastwave FX) استُبدلا بالكامل بملفين CC0/Public Domain موثّقين أعلاه، ولم يبق أي ملف من مكتبة تجارية في `assets/audio`.
 
-**ملفات لسه ترخيصها غير موثّق:** `rain.mp3` و`beach.mp3` (artist=«Sound Effects»، 320kbps — نمط مكتبات تجارية) و`thunder.mp3` (غير مستعمل في الواجهة). بديل CC0 جاهز لكل منها على OpenGameArt: «Rain (loopable)» ليلمير — https://opengameart.org/content/rain-loopable — و«Beach Ocean Waves» لجاسينسكي — https://opengameart.org/content/beach-ocean-waves. الاستبدال لم يُنفَّذ بعد لأنه خارج ما أُمر به في هذه الجولة.
+**الحالة بعد جولة ١٠ ديسمبر:** الملفات الأربعة الظاهرة في الواجهة (`rain`, `beach`, `fire`, `birds`) كلها الآن CC0/Public Domain موثّقة أعلاه. الملف الوحيد الباقي بترخيص غير موثّق هو `thunder.mp3`، وهو غير مستعمل في الواجهة أصلًا (مخفي وغير مذكور في `lib/consts/sounds.dart`).
+
+**توفير الحجم:** حجم الأصوات الأربعة قبل الجولة 16,572,432 بايت، وبعدها 2,464,988 بايت — توفير 14,107,444 بايت (نحو 13.5 ميجا) من حجم التطبيق.
 
 الأساس القانوني في هذا السجل هو تأكيد مالك المنتج، وليس تحليلًا مني للوسوم. الوسوم مسجَّلة كما هي لأنها الدليل المتاح داخل المستودع، وبعضها يحمل اسم منتج تجاري أو ناشر؛ ولذلك تُقرأ مع تأكيد المالك لا بدلًا منه.
 
