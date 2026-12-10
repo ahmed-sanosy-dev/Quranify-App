@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 import 'package:quran_fi/l10n/app_localizations_ar.dart';
 import 'package:quran_fi/main.dart';
 import 'package:quran_fi/page_manager.dart';
+import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/themes/theme_provider.dart';
@@ -68,6 +69,10 @@ void main() {
     getIt.registerSingleton<AudioHandler>(FakeAudioHandler());
     if (getIt.isRegistered<PageManager>()) getIt.unregister<PageManager>();
     getIt.registerLazySingleton<PageManager>(() => _TestPageManager());
+    if (getIt.isRegistered<ReminderSettings>()) {
+      getIt.unregister<ReminderSettings>();
+    }
+    getIt.registerSingleton<ReminderSettings>(ReminderSettings());
 
     tester.view.physicalSize = const Size(420, 900);
     tester.view.devicePixelRatio = 1.0;

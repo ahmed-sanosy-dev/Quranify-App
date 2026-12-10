@@ -187,171 +187,176 @@ class _SettingsPageState extends State<SettingsPage> {
     final themeProvider = Provider.of<ThemeProvider>(context);
     final viewShapes = context.watch<ViewShapeProvider>();
 
-    return Column(
-      children: [
-        // dark and light mode
-        settingsTile(context,
-            title: l10n.darkMode,
-            child:
+    // الشاشة قابلة للتمرير: صفوف الإعدادات زادت فصارت تتجاوز ارتفاع الشاشة.
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          // dark and light mode
+          settingsTile(context,
+              title: l10n.darkMode,
+              child:
 
-                // switch: تسمية لقارئ الشاشة ومساحة لمس 48×48 (FR-24)
-                MergeSemantics(
-              child: Semantics(
-                label: l10n.darkMode,
-                toggled: themeProvider.isDarkMode,
-                child: SizedBox(
-                  height: 48,
-                  child: FittedBox(
-                    fit: BoxFit.contain,
-                    child: CupertinoSwitch(
-                      value: themeProvider.isDarkMode,
-                      activeTrackColor: Theme.of(context).colorScheme.primary,
-                      onChanged: (_) => themeProvider.toggleTheme(),
+                  // switch: تسمية لقارئ الشاشة ومساحة لمس 48×48 (FR-24)
+                  MergeSemantics(
+                child: Semantics(
+                  label: l10n.darkMode,
+                  toggled: themeProvider.isDarkMode,
+                  child: SizedBox(
+                    height: 48,
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      child: CupertinoSwitch(
+                        value: themeProvider.isDarkMode,
+                        activeTrackColor: Theme.of(context).colorScheme.primary,
+                        onChanged: (_) => themeProvider.toggleTheme(),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            )),
+              )),
 
-        // تذكير الورد (FR-31): الافتراضي ٨ مساءً، ويُغيَّر بالضغط على الصف.
-        AnimatedBuilder(
-          animation: reminder,
-          builder: (context, _) => Semantics(
-            button: true,
-            label: l10n.reminder,
-            child: InkWell(
-              onTap: _pickReminderTime,
-              child: settingsTile(
-                context,
-                title: l10n.reminder,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(reminder.enabled ? reminder.label : l10n.reminderOff),
-                    const SizedBox(width: TarteelTokens.spaceXs),
-                    MergeSemantics(
-                      child: Semantics(
-                        label: l10n.reminder,
-                        toggled: reminder.enabled,
-                        child: SizedBox(
-                          height: 48,
-                          child: FittedBox(
-                            fit: BoxFit.contain,
-                            child: CupertinoSwitch(
-                              value: reminder.enabled,
-                              activeTrackColor:
-                                  Theme.of(context).colorScheme.primary,
-                              onChanged: reminder.setEnabled,
+          // تذكير الورد (FR-31): الافتراضي ٨ مساءً، ويُغيَّر بالضغط على الصف.
+          AnimatedBuilder(
+            animation: reminder,
+            builder: (context, _) => Semantics(
+              button: true,
+              label: l10n.reminder,
+              child: InkWell(
+                onTap: _pickReminderTime,
+                child: settingsTile(
+                  context,
+                  title: l10n.reminder,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                          reminder.enabled ? reminder.label : l10n.reminderOff),
+                      const SizedBox(width: TarteelTokens.spaceXs),
+                      MergeSemantics(
+                        child: Semantics(
+                          label: l10n.reminder,
+                          toggled: reminder.enabled,
+                          child: SizedBox(
+                            height: 48,
+                            child: FittedBox(
+                              fit: BoxFit.contain,
+                              child: CupertinoSwitch(
+                                value: reminder.enabled,
+                                activeTrackColor:
+                                    Theme.of(context).colorScheme.primary,
+                                onChanged: reminder.setEnabled,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
 
-        // defualt recitator
-        Semantics(
-          button: true,
-          label: l10n.defaultReciter,
-          child: InkWell(
-              onTap: openRecitatorsSetting,
-              child: settingsTile(context,
-                  title: l10n.defaultReciter,
-                  child: Text(reciterNameAr(recitations
-                      .firstWhere((reciter) =>
-                          reciter.id == (defaultRecitatorId)) // Mishari
-                      .name)))),
-        ),
+          // defualt recitator
+          Semantics(
+            button: true,
+            label: l10n.defaultReciter,
+            child: InkWell(
+                onTap: openRecitatorsSetting,
+                child: settingsTile(context,
+                    title: l10n.defaultReciter,
+                    child: Text(reciterNameAr(recitations
+                        .firstWhere((reciter) =>
+                            reciter.id == (defaultRecitatorId)) // Mishari
+                        .name)))),
+          ),
 
-        // شكل قائمة السور
-        Semantics(
-          button: true,
-          label: l10n.listShapeLabel,
-          child: InkWell(
-              onTap: () => _openShapePicker<SurahListShape>(
+          // شكل قائمة السور
+          Semantics(
+            button: true,
+            label: l10n.listShapeLabel,
+            child: InkWell(
+                onTap: () => _openShapePicker<SurahListShape>(
+                      title: l10n.listShapeLabel,
+                      values: SurahListShape.values,
+                      selected: viewShapes.listShape,
+                      label: (shape) => listShapeName(l10n, shape),
+                      onPick: viewShapes.setListShape,
+                    ),
+                child: settingsTile(context,
                     title: l10n.listShapeLabel,
-                    values: SurahListShape.values,
-                    selected: viewShapes.listShape,
-                    label: (shape) => listShapeName(l10n, shape),
-                    onPick: viewShapes.setListShape,
-                  ),
-              child: settingsTile(context,
-                  title: l10n.listShapeLabel,
-                  child: Text(listShapeName(l10n, viewShapes.listShape)))),
-        ),
+                    child: Text(listShapeName(l10n, viewShapes.listShape)))),
+          ),
 
-        // شكل المشغّل
-        Semantics(
-          button: true,
-          label: l10n.playerShapeLabel,
-          child: InkWell(
-              onTap: () => _openShapePicker<PlayerShape>(
+          // شكل المشغّل
+          Semantics(
+            button: true,
+            label: l10n.playerShapeLabel,
+            child: InkWell(
+                onTap: () => _openShapePicker<PlayerShape>(
+                      title: l10n.playerShapeLabel,
+                      values: PlayerShape.values,
+                      selected: viewShapes.playerShape,
+                      label: (shape) => playerShapeName(l10n, shape),
+                      onPick: viewShapes.setPlayerShape,
+                    ),
+                child: settingsTile(context,
                     title: l10n.playerShapeLabel,
-                    values: PlayerShape.values,
-                    selected: viewShapes.playerShape,
-                    label: (shape) => playerShapeName(l10n, shape),
-                    onPick: viewShapes.setPlayerShape,
-                  ),
+                    child:
+                        Text(playerShapeName(l10n, viewShapes.playerShape)))),
+          ),
+
+          // Share App Button
+          Semantics(
+            button: true,
+            label: l10n.shareApp,
+            child: InkWell(
+                onTap: () => _shareHandler(context),
+                child: settingsTile(context,
+                    title: l10n.shareApp, child: const Icon(Icons.share))),
+          ),
+
+          // السبحة الرقمية (FR-29)
+          Semantics(
+            button: true,
+            label: l10n.tasbih,
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const TasbihPage()),
+              ),
               child: settingsTile(context,
-                  title: l10n.playerShapeLabel,
-                  child: Text(playerShapeName(l10n, viewShapes.playerShape)))),
-        ),
+                  title: l10n.tasbih, child: const Icon(Icons.circle_outlined)),
+            ),
+          ),
 
-        // Share App Button
-        Semantics(
-          button: true,
-          label: l10n.shareApp,
-          child: InkWell(
-              onTap: () => _shareHandler(context),
+          // التنزيلات (FR-25 وFR-33)
+          Semantics(
+            button: true,
+            label: l10n.downloads,
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const DownloadsPage()),
+              ),
               child: settingsTile(context,
-                  title: l10n.shareApp, child: const Icon(Icons.share))),
-        ),
-
-        // السبحة الرقمية (FR-29)
-        Semantics(
-          button: true,
-          label: l10n.tasbih,
-          child: InkWell(
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const TasbihPage()),
+                  title: l10n.downloads,
+                  child: const Icon(Icons.download_outlined)),
             ),
-            child: settingsTile(context,
-                title: l10n.tasbih, child: const Icon(Icons.circle_outlined)),
           ),
-        ),
 
-        // التنزيلات (FR-25 وFR-33)
-        Semantics(
-          button: true,
-          label: l10n.downloads,
-          child: InkWell(
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const DownloadsPage()),
+          // About: licence notice and credits
+          Semantics(
+            button: true,
+            label: l10n.aboutApp,
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const AboutPage()),
+              ),
+              child: settingsTile(context,
+                  title: l10n.aboutApp, child: const Icon(Icons.info_outline)),
             ),
-            child: settingsTile(context,
-                title: l10n.downloads,
-                child: const Icon(Icons.download_outlined)),
           ),
-        ),
-
-        // About: licence notice and credits
-        Semantics(
-          button: true,
-          label: l10n.aboutApp,
-          child: InkWell(
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const AboutPage()),
-            ),
-            child: settingsTile(context,
-                title: l10n.aboutApp, child: const Icon(Icons.info_outline)),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
