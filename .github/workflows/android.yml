@@ -2,6 +2,11 @@
 #
 # السبب: جهاز التطوير المتاح للتاسك لا يستطيع بناء APK (رام 2 جيجا وGradle
 # يُقتل). البناء هنا يعطي ملف APK حقيقي للتجربة على جهاز أندرويد.
+#
+# صار البناء نسخة release مقسّمة حسب المعمارية (split-per-abi) لأن أحمد
+# يثبّت النسخة النهائية ويصوّر عليها ودجت آية اليوم. التوقيع: مفتاح debug
+# (لا يوجد keystore في الريبو ولا في الأسرار) — النسخة تُثبَّت وتعمل،
+# وغير صالحة للنشر على Google Play. التفاصيل في docs/phase-5-signing.md.
 name: Android APK
 
 on:
@@ -26,7 +31,7 @@ jobs:
       - run: flutter pub get
       - run: flutter test
 
-  apk:
+  release-apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -44,10 +49,24 @@ jobs:
             "platforms;android-37.0" "build-tools;36.0.0" \
             "ndk;30.0.14904198" > /dev/null
       - run: flutter pub get
-      - run: flutter build apk --debug
-      - name: رفع ملف APK
+      - name: بناء release مقسّم حسب المعمارية
+        run: flutter build apk --release --split-per-abi
+      - name: أحجام الملفات
+        run: |
+          echo "## أحجام ملفات APK" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| الملف | البايتات | الميجابايت |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| --- | --- | --- |" >> "$GITHUB_STEP_SUMMARY"
+          for f in build/app/outputs/flutter-apk/*-release.apk; do
+            name=$(basename "$f")
+            size=$(stat -c%s "$f")
+            mb=$(awk -v s="$size" 'BEGIN { printf "%.2f", s/1048576 }')
+            echo "| $name | $size | $mb |" >> "$GITHUB_STEP_SUMMARY"
+            echo "$name $size bytes ($mb MB)"
+          done
+      - name: رفع ملفات APK
         uses: actions/upload-artifact@v4
         with:
-          name: tarteel-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: tarteel-release-apk
+          path: build/app/outputs/flutter-apk/*-release.apk
           if-no-files-found: error
