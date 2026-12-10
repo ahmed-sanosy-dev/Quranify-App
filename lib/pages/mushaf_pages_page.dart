@@ -141,15 +141,68 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
   }
 }
 
+/// يحسب أكبر حجم خط يخلي نص الصفحة يدخل كامل في الارتفاع المتاح بدون قص.
+///
+/// عيب ٤ (١٠ ديسمبر ٢٠٢٦): الصفحة كانت `SingleChildScrollView` بخط ثابت ٢١،
+/// فالصفحات الطويلة كانت بتتقص من تحت وشريط التنقل بيبان فوقها. الحل: قياس
+/// فعلي بـ`TextPainter` وبحث ثنائي على الحجم، فالصفحة تاخد الارتفاع المتاح
+/// بالظبط والنص يتوزّع جواها من غير قص ولا تمرير.
+double fitMushafFontSize({
+  required double maxWidth,
+  required double maxHeight,
+  required List<InlineSpan> Function(double fontSize) buildSpans,
+  required TextStyle baseStyle,
+  TextDirection textDirection = TextDirection.rtl,
+  double minFontSize = 11,
+  double maxFontSize = 26,
+}) {
+  double heightAt(double fontSize) {
+    final painter = TextPainter(
+      text: TextSpan(
+        children: buildSpans(fontSize),
+        style: baseStyle.copyWith(fontSize: fontSize),
+      ),
+      textDirection: textDirection,
+      textAlign: TextAlign.justify,
+    )..layout(maxWidth: maxWidth);
+    return painter.height;
+  }
+
+  if (heightAt(maxFontSize) <= maxHeight) return maxFontSize;
+  if (heightAt(minFontSize) > maxHeight) return minFontSize;
+
+  var low = minFontSize;
+  var high = maxFontSize;
+  for (var i = 0; i < 12; i++) {
+    final mid = (low + high) / 2;
+    if (heightAt(mid) <= maxHeight) {
+      low = mid;
+    } else {
+      high = mid;
+    }
+  }
+  return low;
+}
+
 class _PageView extends StatelessWidget {
   const _PageView({required this.page});
 
   final MushafPageData page;
 
+  static const double _minFontSize = 11;
+  static const double _maxFontSize = 26;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return SingleChildScrollView(
+    final baseStyle = TextStyle(
+      fontFamily: TarteelTokens.bodyFontFamily,
+      fontSize: _maxFontSize,
+      height: 1.75,
+      color: colors.onSurface,
+    );
+
+    return Padding(
       padding: const EdgeInsets.fromLTRB(
         TarteelTokens.spaceMd,
         TarteelTokens.spaceSm,
@@ -198,15 +251,35 @@ class _PageView extends StatelessWidget {
               ),
             const SizedBox(height: TarteelTokens.spaceXs),
           ],
-          Text.rich(
-            TextSpan(children: _spans(colors)),
-            textAlign: TextAlign.justify,
-            textDirection: TextDirection.rtl,
-            style: TextStyle(
-              fontFamily: TarteelTokens.bodyFontFamily,
-              fontSize: 21,
-              height: 2.0,
-              color: colors.onSurface,
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final fitted = fitMushafFontSize(
+                  maxWidth: constraints.maxWidth,
+                  maxHeight: constraints.maxHeight,
+                  baseStyle: baseStyle,
+                  minFontSize: _minFontSize,
+                  maxFontSize: _maxFontSize,
+                  buildSpans: (size) => _spans(colors, size),
+                );
+                final text = Text.rich(
+                  TextSpan(
+                    children: _spans(colors, fitted),
+                    style: baseStyle.copyWith(fontSize: fitted),
+                  ),
+                  textAlign: TextAlign.justify,
+                  textDirection: TextDirection.rtl,
+                );
+                // احتياط أخير: لو أطول صفحة ما دخلتش حتى بأصغر حجم، نسمح
+                // بالتمرير بدل ما يتقص نص.
+                final needsScroll = fitted <= _minFontSize &&
+                    _textHeight(_spans(colors, fitted), baseStyle, fitted,
+                            constraints.maxWidth) >
+                        constraints.maxHeight;
+                return needsScroll
+                    ? SingleChildScrollView(child: text)
+                    : Align(alignment: Alignment.topCenter, child: text);
+              },
             ),
           ),
         ],
@@ -214,16 +287,28 @@ class _PageView extends StatelessWidget {
     );
   }
 
+  double _textHeight(List<InlineSpan> spans, TextStyle baseStyle, double fontSize,
+      double maxWidth) {
+    final painter = TextPainter(
+      text: TextSpan(children: spans, style: baseStyle.copyWith(fontSize: fontSize)),
+      textDirection: TextDirection.rtl,
+      textAlign: TextAlign.justify,
+    )..layout(maxWidth: maxWidth);
+    return painter.height;
+  }
+
   /// الآيات متصلة كما في المصحف، وبين كل آية والتالية رقمها بالأرقام العربية.
-  List<TextSpan> _spans(ColorScheme colors) {
-    final spans = <TextSpan>[];
+  List<InlineSpan> _spans(ColorScheme colors, double fontSize) {
+    final spans = <InlineSpan>[];
     for (final verse in page.verses) {
-      spans.add(TextSpan(text: '${verse.uthmani} '));
+      // بلا مسافة قبل الرقم: رقم الآية يلزم آخر كلمة بدل ما ينزل سطر لوحده
+      // (كان بيحصل في أطول صفحة، ٥٥٢).
+      spans.add(TextSpan(text: verse.uthmani));
       spans.add(TextSpan(
-        text: '﴿${arabicDigits(verse.ayah)}﴾ ',
+        text: '\u2060\uFD3F${arabicDigits(verse.ayah)}\uFD3E ',
         style: TextStyle(
           fontFamily: TarteelTokens.bodyFontFamily,
-          fontSize: 15,
+          fontSize: fontSize * 0.72,
           color: colors.primary,
         ),
       ));
@@ -262,24 +347,38 @@ class _BottomBar extends StatelessWidget {
             top: BorderSide(color: colors.primary.withValues(alpha: 0.12)),
           ),
         ),
+        // الشريط كان بيفيض ١٤ بكسل على ٣٩٠ (Row غير مرن)، وده كان بيخلي
+        // شريط التنقل يركب على آخر سطر. الوسط بقى مرن والطرفين بحجمهم.
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             TextButton.icon(
               onPressed: onJuzTap,
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                visualDensity: VisualDensity.compact,
+              ),
               icon: const Icon(Icons.grid_view_rounded, size: 18),
               label: Text('الجزء ${arabicDigits(page.juz)}'),
             ),
-            Text(
-              'صفحة ${arabicDigits(page.index)}',
-              style: TextStyle(
-                fontFamily: TarteelTokens.bodyFontFamily,
-                fontSize: 13,
-                color: colors.onSurface.withValues(alpha: 0.7),
+            Expanded(
+              child: Text(
+                'صفحة ${arabicDigits(page.index)}',
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  fontSize: 13,
+                  color: colors.onSurface.withValues(alpha: 0.7),
+                ),
               ),
             ),
             TextButton.icon(
               onPressed: onPageTap,
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                visualDensity: VisualDensity.compact,
+              ),
               icon: const Icon(Icons.menu_book_outlined, size: 18),
               label: const Text('صفحة'),
             ),

@@ -197,4 +197,18 @@ void main() {
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('mushaf-page42.png'));
   });
+
+  // عيب ٤: أطول صفحة في المصحف (٥٥٢، ١٤٨٥ حرفًا) لازم تدخل كاملة.
+  testWidgets('mushaf longest page 552', (tester) async {
+    size(tester);
+    await tester.pumpWidget(host(MushafPagesPage(
+      mushaf: mushaf,
+      pages: mushafPages,
+      initialPage: 552,
+    )));
+    await tester.pump();
+    await settle(tester, frames: 4);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('mushaf-page552-longest.png'));
+  });
 }
