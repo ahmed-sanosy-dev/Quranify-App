@@ -110,5 +110,106 @@ const recitations = [
       "language_name": "english",
     },
     "server": "https://server11.mp3quran.net/yasser/"
-  }
+  },
+
+  // قرّاء mp3quran الإضافيون (قراء أكتر، ١٠ ديسمبر ٢٠٢٦).
+  {
+    "id": 1102,
+    "reciter_name": "Maher Al Muaiqly",
+    "style": "Murattal",
+    "translated_name": {
+      "name": "Maher Al Muaiqly",
+      "language_name": "english"
+    }
+  },
+  {
+    "id": 1030,
+    "reciter_name": "Saad Al Ghamdi",
+    "style": "Murattal",
+    "translated_name": {
+      "name": "Saad Al Ghamdi",
+      "language_name": "english"
+    }
+  },
+  {
+    "id": 1005,
+    "reciter_name": "Ahmad Al Ajmi",
+    "style": "Murattal",
+    "translated_name": {
+      "name": "Ahmad Al Ajmi",
+      "language_name": "english"
+    }
+  },
+  {
+    "id": 1020,
+    "reciter_name": "Khalid Al Jalil",
+    "style": "Murattal",
+    "translated_name": {
+      "name": "Khalid Al Jalil",
+      "language_name": "english"
+    }
+  },
+  {
+    "id": 1081,
+    "reciter_name": "Fares Abbad",
+    "style": "Murattal",
+    "translated_name": {
+      "name": "Fares Abbad",
+      "language_name": "english"
+    }
+  },
+  {
+    "id": 1080,
+    "reciter_name": "Omar Al Kazabri",
+    "style": "Murattal",
+    "translated_name": {
+      "name": "Omar Al Kazabri",
+      "language_name": "english"
+    }
+  },
+  {
+    "id": 1076,
+    "reciter_name": "Ali Jaber",
+    "style": "Murattal",
+    "translated_name": {
+      "name": "Ali Jaber",
+      "language_name": "english"
+    }
+  },
+  {
+    "id": 1012,
+    "reciter_name": "Idrees Abkar",
+    "style": "Murattal",
+    "translated_name": {
+      "name": "Idrees Abkar",
+      "language_name": "english"
+    }
+  },
+  {
+    "id": 1109,
+    "reciter_name": "Muhammad Ayyoub",
+    "style": "Murattal",
+    "translated_name": {
+      "name": "Muhammad Ayyoub",
+      "language_name": "english"
+    }
+  },
+  {
+    "id": 1107,
+    "reciter_name": "Muhammad Al Luhaidan",
+    "style": "Murattal",
+    "translated_name": {
+      "name": "Muhammad Al Luhaidan",
+      "language_name": "english"
+    }
+  },
+  {
+    "id": 1009,
+    "reciter_name": "Ahmad Naina",
+    "style": "Murattal",
+    "translated_name": {
+      "name": "Ahmad Naina",
+      "language_name": "english"
+    }
+  },
 ];

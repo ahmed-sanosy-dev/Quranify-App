@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
+import 'package:quran_fi/consts/mp3quran_reciters.dart';
 import 'package:quran_fi/services/download_source.dart';
 
 /// مصدر التنزيل من mp3quran.net (FR-25 وFR-33).
@@ -51,6 +52,12 @@ class Mp3QuranSource implements LocalFileDownloadSource {
   Future<String> serverFor(int reciterId) async {
     final cached = _servers[reciterId];
     if (cached != null) return cached;
+    // قائمة معروفة مقدمًا (قراء أكتر): ما نستناش الفهرس.
+    final known = mp3quranServerFor(reciterId);
+    if (known != null) {
+      _servers[reciterId] = known;
+      return known;
+    }
     try {
       final response = await _client.get(Uri.parse(recitersEndpoint));
       if (response.statusCode != 200) return fallbackServer;
@@ -58,7 +65,10 @@ class Mp3QuranSource implements LocalFileDownloadSource {
       final reciters = decoded['reciters'] as List<dynamic>? ?? const [];
       for (final entry in reciters) {
         final reciter = entry as Map<String, dynamic>;
-        if ((reciter['id'] as num?)?.toInt() != reciterId) continue;
+        // معرّفاتنا الإضافية = ١٠٠٠ + معرّف mp3quran.
+        final wanted =
+            reciterId >= mp3quranIdBase ? reciterId - mp3quranIdBase : reciterId;
+        if ((reciter['id'] as num?)?.toInt() != wanted) continue;
         final moshafs = reciter['moshaf'] as List<dynamic>? ?? const [];
         if (moshafs.isEmpty) break;
         final server = (moshafs.first as Map<String, dynamic>)['server'];

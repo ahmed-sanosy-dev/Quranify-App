@@ -478,6 +478,11 @@ class PageManager {
           await getIt<DownloadManager>().localPathFor(surah.id, reciterId);
       if (local != null && local.isNotEmpty) return Uri.file(local).toString();
     }
+    // من نفس مصدر التلاوة، حتى يعمل القرّاء الإضافيون (mp3quran) هنا أيضًا.
+    if (getIt.isRegistered<TilawaSource>()) {
+      return getIt<TilawaSource>()
+          .urlFor(reciterId: reciterId, surahNumber: surah.id);
+    }
     return getRecitionUrl(reciterId, surah.id);
   }
 

@@ -10,6 +10,7 @@ import 'package:quran_fi/models/recitator.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/about_page.dart';
 import 'package:quran_fi/pages/azkar_page.dart';
+import 'package:quran_fi/components/reciter_picker.dart';
 import 'package:quran_fi/pages/khatma_page.dart';
 import 'package:quran_fi/pages/reminders_page.dart';
 import 'package:quran_fi/services/home_widget.dart';
@@ -79,26 +80,16 @@ class _SettingsPageState extends State<SettingsPage> {
 
   void openRecitatorsSetting() {
     showDialog(
-        context: context,
-        builder: (context) => Dialog(
-              child: RadioGroup<int>(
-                groupValue: defaultRecitator.id,
-                onChanged: (int? newId) => changeReciter(
-                  recitations.firstWhere((recitator) => recitator.id == newId),
-                ),
-                child: ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: recitations.length,
-                    itemBuilder: (context, index) {
-                      final reciter = recitations[index];
-
-                      return RadioListTile(
-                        title: Text(reciterNameAr(reciter.name)),
-                        value: reciter.id,
-                      );
-                    }),
-              ),
-            ));
+      context: context,
+      builder: (dialogContext) => ReciterPickerDialog(
+        reciters: recitations,
+        selectedId: defaultRecitator.id,
+        onPick: (reciter) {
+          changeReciter(reciter);
+          Navigator.of(dialogContext).pop();
+        },
+      ),
+    );
   }
 
   /// اسم شكل قائمة السور كما يظهر في الإعدادات.

@@ -14,8 +14,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:provider/provider.dart';
+import 'package:quran_fi/components/reciter_picker.dart';
 import 'package:quran_fi/components/sound_icon.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
+import 'package:quran_fi/models/recitator.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/about_page.dart';
@@ -443,6 +445,28 @@ void main() {
     await settle(tester, frames: 12);
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('reminders-page.png'));
+  });
+
+  // بحث القارئ: نافذة الاختيار وفيها حقل بحث وقائمة بالقرّاء.
+  testWidgets('reciter picker with search', (tester) async {
+    size(tester);
+    await tester.pumpWidget(host(Scaffold(
+      body: ReciterPickerDialog(
+        reciters: <Recitator>[
+          Recitator(id: 1, name: 'AbdulBaset AbdulSamad', style: 'Mujawwad'),
+          Recitator(id: 7, name: 'Mishari Rashid al-`Afasy', style: 'Murattal'),
+          Recitator(id: 1102, name: 'Maher Al Muaiqly', style: 'Murattal'),
+          Recitator(id: 1030, name: 'Saad Al Ghamdi', style: 'Murattal'),
+          Recitator(id: 1005, name: 'Ahmad Al Ajmi', style: 'Murattal'),
+          Recitator(id: 1020, name: 'Khalid Al Jalil', style: 'Murattal'),
+        ],
+        selectedId: 1102,
+        onPick: (_) {},
+      ),
+    )));
+    await settle(tester, frames: 8);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('reciter-picker.png'));
   });
 
   testWidgets('downloads page empty hint', (tester) async {

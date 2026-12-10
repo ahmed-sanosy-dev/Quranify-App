@@ -14,6 +14,17 @@ const Map<String, String> reciterNamesAr = {
   'Sa`ud ash-Shuraym': 'سعود الشريم',
   'Mohamed al-Tablawi': 'محمد الطبلاوي',
   'Yasser Al-Dosari': 'ياسر الدوسري',
+  'Maher Al Muaiqly': 'ماهر المعيقلي',
+  'Saad Al Ghamdi': 'سعد الغامدي',
+  'Ahmad Al Ajmi': 'أحمد بن علي العجمي',
+  'Khalid Al Jalil': 'خالد الجليل',
+  'Fares Abbad': 'فارس عباد',
+  'Omar Al Kazabri': 'عمر القزابري',
+  'Ali Jaber': 'علي جابر',
+  'Idrees Abkar': 'إدريس أبكر',
+  'Muhammad Ayyoub': 'محمد أيوب',
+  'Muhammad Al Luhaidan': 'محمد اللحيدان',
+  'Ahmad Naina': 'أحمد نعينع',
 };
 
 /// يرجع الاسم العربي إن كان معروفًا، وإلا الاسم الأصلي كما هو.

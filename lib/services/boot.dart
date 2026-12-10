@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:audio_service/audio_service.dart';
-import 'package:flutter/foundation.dart';
 import 'package:quran_fi/services/audio_handler.dart';
 import 'package:quran_fi/services/deferred_audio_handler.dart';
 
