@@ -149,8 +149,10 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
                           setState(() => _current = index + 1);
                           _startDwell(index + 1);
                         },
-                        itemBuilder: (context, index) =>
-                            _PageView(page: pages.pages[index]),
+                        itemBuilder: (context, index) => _PageView(
+                          page: pages.pages[index],
+                          surahName: pages.surahNameOfPage(index + 1),
+                        ),
                       ),
                     ),
                     _BottomBar(
@@ -208,9 +210,10 @@ double fitMushafFontSize({
 }
 
 class _PageView extends StatelessWidget {
-  const _PageView({required this.page});
+  const _PageView({required this.page, this.surahName});
 
   final MushafPageData page;
+  final String? surahName;
 
   static const double _minFontSize = 11;
   static const double _maxFontSize = 26;
@@ -227,14 +230,49 @@ class _PageView extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        TarteelTokens.spaceMd,
         TarteelTokens.spaceSm,
-        TarteelTokens.spaceMd,
+        TarteelTokens.spaceXs,
         TarteelTokens.spaceSm,
+        TarteelTokens.spaceXs,
       ),
-      child: Column(
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(
+          TarteelTokens.spaceSm,
+          TarteelTokens.spaceXs,
+          TarteelTokens.spaceSm,
+          TarteelTokens.spaceXs,
+        ),
+        decoration: BoxDecoration(
+          // إطار الصفحة: يخلي النص في مساحة قراءة محددة زي المصحف المطبوع.
+          border: Border.all(color: colors.outlineVariant, width: 1),
+          borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
+        ),
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // ترويسة الصفحة: الجزء واسم السورة الحالية (تحسين تخطيط المصحف).
+          Row(
+            children: [
+              Text(
+                'جزء ${arabicDigits(page.juz)}',
+                style: TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  fontSize: 11,
+                  color: colors.outline,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                surahName ?? page.startsSurah?.name ?? 'المصحف',
+                style: TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  fontSize: 11,
+                  color: colors.outline,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
           if (page.startsSurah != null) ...[
             Container(
               padding: const EdgeInsets.symmetric(vertical: 6),
@@ -305,10 +343,22 @@ class _PageView extends StatelessWidget {
               },
             ),
           ),
+          // رقم الصفحة في التذييل، زي المصحف.
+          Text(
+            arabicDigits(page.index),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: TarteelTokens.bodyFontFamily,
+              fontSize: 11,
+              color: colors.outline,
+            ),
+          ),
         ],
+        ),
       ),
     );
   }
+
 
   double _textHeight(List<InlineSpan> spans, TextStyle baseStyle, double fontSize,
       double maxWidth) {

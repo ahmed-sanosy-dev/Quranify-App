@@ -134,6 +134,14 @@ class MushafPages {
   }
 
   /// البسملة كما فصلها المستودع من أول آية، بلا أي كتابة يدوية.
+  /// اسم السورة اللي فيها صفحة معيّنة (من أول آية فيها).
+  String? surahNameOfPage(int page) {
+    if (page < 1 || page > pages.length) return null;
+    final first = pages[page - 1].firstVerse;
+    if (first == null) return null;
+    return mushaf.surah(first.surah)?.name;
+  }
+
   static String? _basmalaFor(QuranMushaf mushaf, int surah) =>
       mushaf.surah(surah)?.basmala;
 
