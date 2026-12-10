@@ -48,6 +48,30 @@ ThemeData buildTarteelTheme({
     shadow: palette.text.withValues(alpha: TarteelTokens.shadowOpacity),
   );
 
+  // منتقي الوقت: ألوان صريحة من اللوحة.
+  // سبب الإصلاح (١٠ ديسمبر ٢٠٢٦): onPrimary يساوي accent في هذا الثيم، فخانة
+  // الساعة المحددة كانت تُرسم بلون واحد بلا أرقام ظاهرة.
+  final TimePickerThemeData timePickerTheme = TimePickerThemeData(
+    backgroundColor: palette.background,
+    hourMinuteColor: palette.surface,
+    hourMinuteTextColor: palette.text,
+    dayPeriodColor: palette.surface,
+    dayPeriodTextColor: palette.text,
+    dayPeriodBorderSide: BorderSide(color: palette.secondaryText, width: 1),
+    dialBackgroundColor: palette.background,
+    dialHandColor: palette.accent,
+    dialTextColor: palette.text,
+    entryModeIconColor: palette.text,
+    helpTextStyle: TextStyle(
+      fontFamily: TarteelTokens.bodyFontFamily,
+      color: palette.text,
+      fontSize: 15,
+      fontWeight: FontWeight.w600,
+    ),
+    cancelButtonStyle: TextButton.styleFrom(foregroundColor: palette.accent),
+    confirmButtonStyle: TextButton.styleFrom(foregroundColor: palette.accent),
+  );
+
   TextStyle heading(double size, FontWeight weight) => TextStyle(
         fontFamily: TarteelTokens.headingFontFamily,
         fontSize: size,
@@ -100,6 +124,7 @@ ThemeData buildTarteelTheme({
   );
 
   return ThemeData(
+    timePickerTheme: timePickerTheme,
     useMaterial3: true,
     brightness: brightness,
     colorScheme: colorScheme,
