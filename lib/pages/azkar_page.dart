@@ -669,11 +669,17 @@ class _CounterChip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               // الطرح: ما بينزلش تحت صفر، وبيتقفل وهو على صفر.
+              // R4: كان `null` فالضغطة بتعدّي للـInkWell الأب (الزيادة)،
+              // فالمستخدم بيدوس «ناقص» على صفر فيلاقي العدّاد زاد. الدالة
+              // الفاضية بتستهلك الضغطة بدل ما تسيبها تعدّي.
               Semantics(
                 button: true,
+                enabled: count > 0,
                 label: 'إنقاص العدّاد',
                 child: InkResponse(
-                  onTap: count == 0 ? null : onDecrement,
+                  onTap: (count == 0 || onDecrement == null)
+                      ? () {}
+                      : onDecrement,
                   radius: 16,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
