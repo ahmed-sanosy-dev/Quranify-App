@@ -422,6 +422,10 @@ double fitFontSize({
   return low;
 }
 
+/// مفتاح النص القرآني في صفحة المصحف، عشان الاختبارات تقيس حجم الخط فعليًا
+/// (R1-١: التكبير لازم يغيّر الرسم، مش بس الحدود).
+const Key mushafVerseTextKey = Key('mushaf_verse_text');
+
 /// جزء من الصفحة: آيات متصلة، وله اسم سورة وبسملة لو السورة بدأت هنا.
 class _Segment {
   const _Segment({required this.verses, this.surah, this.basmala});
@@ -462,8 +466,6 @@ class _PageView extends StatelessWidget {
     final align =
         page.verses.length <= 8 ? TextAlign.center : TextAlign.justify;
 
-    final minSize = _minFontSize * fontScale;
-    final maxSize = _maxFontSize * fontScale;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -564,17 +566,25 @@ class _PageView extends StatelessWidget {
                   // بيعمل فيض ٢٢ بكسل في صفحة بداية الجزء ٣٠، وأكتر في الصفحات
                   // اللي فيها أكتر من سورة (كل عنوان سورة بياخد سطر كامل).
                   final margin = 16.0 + 8.0 * _segments().where((s) => s.surah != null).length;
+                  // R1-١ (١١ ديسمبر ٢٠٢٦): التكبير كان بيوسّع حدود البحث فقط
+                  // (`minSize`/`maxSize` = الحد × المعامل)، والبحث بيرجع أكبر
+                  // حجم يدخل ارتفاع الصفحة، فكان بيرجع لنفس الحجم قبل وبعد
+                  // التكبير — صفحة ٥٥٢ كانت متطابقة بايت ببايت. دلوقتي بنحسب
+                  // الحجم اللي يدخل الصفحة مرة واحدة، وبعدين بنضرب الناتج في
+                  // معامل التكبير، فالخط بيكبر فعلًا والصفحة بتتمرّر رأسيًا.
                   final fitted = fitFontSize(
                     heightAt: heightAt,
                     maxHeight: constraints.maxHeight - margin,
-                    minFontSize: minSize,
-                    maxFontSize: maxSize,
+                    minFontSize: _minFontSize,
+                    maxFontSize: _maxFontSize,
                   );
-                  final content = _content(colors, baseStyle, fitted, align);
-                  // احتياط أخير: لو أطول صفحة ما دخلتش حتى بأصغر حجم، نسمح
-                  // بالتمرير بدل ما يتقص نص (وبيحصل كمان لما المستخدم يكبّر).
-                  final needsScroll = fitted <= minSize + 0.01 &&
-                      heightAt(fitted) > constraints.maxHeight - margin;
+                  final size = (fitted * fontScale)
+                      .clamp(_minFontSize, _maxFontSize * MushafPosition.maxScale);
+                  final content = _content(colors, baseStyle, size, align);
+                  // لو الصفحة أطول من المساحة (أطول صفحة بأصغر حجم، أو أي صفحة
+                  // بعد التكبير) بنسمح بالتمرير بدل ما يتقص نص.
+                  final needsScroll =
+                      heightAt(size) > constraints.maxHeight - margin + 0.5;
                   return needsScroll
                       ? SingleChildScrollView(child: content)
                       : Align(alignment: Alignment.topCenter, child: content);
@@ -678,6 +688,8 @@ class _PageView extends StatelessWidget {
               ),
             ),
           Text.rich(
+            // مفتاح للنص نفسه: اختبار R1-١ بيقيس حجم الخط ورسم الصفحة منه.
+            key: mushafVerseTextKey,
             TextSpan(
               children: _spans(segment, colors, fontSize),
               style: baseStyle.copyWith(fontSize: fontSize),
