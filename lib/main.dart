@@ -149,6 +149,13 @@ class _MyHomePageState extends State<MyHomePage> {
   bool isChooseMode = false;
   final List<Surah> choosedSurahs = [];
 
+  @override
+  void dispose() {
+    _tourTimer?.cancel();
+
+    super.dispose();
+  }
+
   final surahPageKey = GlobalKey();
   final searchIconKey = GlobalKey();
   final changeViewKey = GlobalKey();
@@ -168,11 +175,16 @@ class _MyHomePageState extends State<MyHomePage> {
   ///   • «تخطي» ظاهر في كل خطوة.
   ///   • الضغط على التعتيم يقدّم الخطوة.
   ///   • بنستنى أول هدف يترسم بدل ما نبدأ من الخطوة التانية.
+  /// مؤقّت الانتظار قبل عرض الحلقة؛ بيتلغي مع الشاشة عشان ما يفضلش شغال
+  /// بعد ما التطبيق يقفل (اختبار r1_tour_targets كان بيفشل بسبب ده).
+  Timer? _tourTimer;
+
   void _showInAppTour({int attempt = 0}) {
     final delay = attempt == 0
         ? const Duration(seconds: 1)
         : const Duration(milliseconds: 400);
-    Future.delayed(delay, () {
+    _tourTimer?.cancel();
+    _tourTimer = Timer(delay, () {
       if (!mounted) return;
       final all = surahsTargetsPage(
           context: context,
@@ -196,6 +208,8 @@ class _MyHomePageState extends State<MyHomePage> {
         colorShadow: TarteelTokens.dark.background,
         paddingFocus: 10,
         hideSkip: false,
+        // «تخطي» كان ملزوق فوق أيقونات الـAppBar في أول تشغيل (R5).
+        alignSkip: Alignment.bottomCenter,
         opacityShadow: 0.8,
         // زر التخطي الافتراضي للحزمة هو الوحيد القابل للضغط (هي بتلف
         // skipWidget في IgnorePointer)، فبنعرّب نصه بدل ما نستبدله.
