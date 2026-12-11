@@ -280,9 +280,12 @@ class PageManager {
         '${_audioHandler.queue.value.map((e) => e.id).toList()} '
         'current=${_audioHandler.mediaItem.value?.id} surah=$surahId');
     if (surahId != null && current != null) {
-      final index = _audioHandler.queue.value
+      var index = _audioHandler.queue.value
           .indexWhere((item) => _surahNumberOf(item) == surahId);
       debugPrint('[reciter] فهرس السورة $surahId = $index');
+      if (index < 0) {
+        index = await _ensureSurahInQueue(surahId);
+      }
       if (index >= 0) {
         _lastRestoredId = current.id;
         _skipRestoreForSurah = surahId;
@@ -293,9 +296,17 @@ class PageManager {
         if (wasPlaying) {
           play();
         } else {
-          // المشغّل ممكن يبدأ من نفسه بعد إعادة البناء: نوقفه صريحًا.
+          // المشغّل ممكن يبدأ من نفسه بعد إعادة البناء: نوقفه صريحًا ونأكد
+          // إن الصوت وقف فعلًا (النداء الأول كان بيضيع وقت البناء).
           await _audioHandler.pause();
+          for (var i = 0; i < 10; i++) {
+            if (!_audioHandler.playbackState.value.playing) break;
+            await Future<void>.delayed(const Duration(milliseconds: 100));
+            await _audioHandler.pause();
+          }
           playButtonNotifier.value = ButtonState.paused;
+          debugPrint('[reciter] بعد pause: '
+              'playing=${_audioHandler.playbackState.value.playing}');
         }
         if (position > Duration.zero) {
           if (total > Duration.zero) {
@@ -333,6 +344,35 @@ class PageManager {
     }
     await _audioHandler.skipToQueueItem(index);
     debugPrint('[playlist] الفهرس بقى $index للسورة $surahId');
+  }
+
+  /// R2: لو السورة الحالية مش في الطابور المُعاد بناؤه، بنضيفها بنفسها
+  /// (برابط القارئ الجديد) بدل ما نعيد بناء طابور ناقص ونشغّل غلط.
+  Future<int> _ensureSurahInQueue(int surahId) async {
+    Surah? surah;
+    for (final candidate in _surahs) {
+      if (candidate.id == surahId) {
+        surah = candidate;
+        break;
+      }
+    }
+    if (surah == null) return -1;
+    try {
+      final url = await _urlFor(surah);
+      await _audioHandler.addQueueItem(MediaItem(
+        id: surah.id.toString().padLeft(3, "0"),
+        album: currentRecitator.value.name,
+        title: surah.title,
+        extras: {"url": url, "arabicTitle": surah.arabicTitle},
+      ));
+      final index = _audioHandler.queue.value
+          .indexWhere((item) => _surahNumberOf(item) == surahId);
+      debugPrint('[reciter] أضفنا السورة $surahId للطابور، فهرسها $index');
+      return index;
+    } catch (error) {
+      debugPrint('[reciter] تعذّرت إضافة السورة $surahId: $error');
+      return -1;
+    }
   }
 
   /// يستنى لحد ما المشغّل يعلن العنصر المطلوب (أو مهلة قصيرة).
