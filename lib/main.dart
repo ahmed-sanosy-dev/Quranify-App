@@ -224,7 +224,7 @@ class _MyHomePageState extends State<MyHomePage> {
         targets: targets,
         colorShadow: TarteelTokens.dark.background,
         paddingFocus: 10,
-        hideSkip: false,
+        hideSkip: true,
         // «تخطي» كان ملزوق فوق أيقونات الـAppBar في أول تشغيل (R5).
         alignSkip: Alignment.bottomCenter,
         opacityShadow: 0.8,

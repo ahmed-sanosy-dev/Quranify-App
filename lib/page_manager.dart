@@ -791,8 +791,12 @@ class PageManager {
       // R2: `playlist` هنا كانت لقطة قديمة (قبل `add`)، فطولها ١ دايمًا
       // والانتقال ما كانش بيتنفّذ: السورة تتضاف والطابور يبقى ٢ والمشغّل
       // يفضل على السورة القديمة. لازم نقرا الطابور بعد الإضافة.
-      if (_audioHandler.queue.value.length > 1) {
+      final q = _audioHandler.queue.value;
+      debugPrint('[next] بعد الإضافة: force=true queue=${q.length} '
+          'ids=${q.map((e) => e.id).toList()} بننادي _switchTrack');
+      if (q.length > 1) {
         await _switchTrack(forward: true, force: true);
+        debugPrint('[next] _switchTrack رجع');
       }
     }
     play();
@@ -1035,7 +1039,12 @@ class PageManager {
     // R2: `_playAdjacentSurah` بيقفل العلم قبل ما ينادي playSurah، فلما
     // playSurah يضيف السورة ويطلب الانتقال كان بيلاقي العلم مقفول ويرجع
     // بصمت — وده اللي كان بيخلي «التالي» يضيف السورة وما يشغّلهاش.
-    if (!force && isSwitchingTrack.value) return;
+    debugPrint('[next] _switchTrack دخل: force=$force '
+        'isSwitching=${isSwitchingTrack.value}');
+    if (!force && isSwitchingTrack.value) {
+      debugPrint('[next] _switchTrack رجع: العلم مقفول');
+      return;
+    }
     isSwitchingTrack.value = true;
     try {
       // مهلة: لو المشغّل ما ردّش، الزر ما يفضلش مقفول للأبد.

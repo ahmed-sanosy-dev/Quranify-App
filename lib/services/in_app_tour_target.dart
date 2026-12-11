@@ -15,7 +15,6 @@ List<TargetFocus> surahsTargetsPage(
   TargetFocus target({required GlobalKey keyTarget, required Widget child}) =>
       TargetFocus(
           keyTarget: keyTarget,
-          alignSkip: Alignment.topLeft,
           radius: 10,
           shape: ShapeLightFocus.Circle,
           contents: [
@@ -24,7 +23,33 @@ List<TargetFocus> surahsTargetsPage(
               builder: (context, controller) {
                 // بنمسك المتحكم عشان ضغطة على التعتيم تقدّم الخطوة.
                 onController?.call(controller);
-                return Container(alignment: Alignment.center, child: child);
+                return Container(
+                  alignment: Alignment.center,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      child,
+                      const SizedBox(height: 12),
+                      // R5: زر «تخطي» بتاع الحزمة بيقع في (٠,٠) فوق أيقونات
+                      // الـAppBar (Align جوه Stack بلا مساحة + alignSkip هنا
+                      // كان topLeft). بقى زر حقيقي جوه كارت الخطوة: مساحة
+                      // لمس ٤٨×٤٨ على الأقل، وأقل وزن بصري من «التالي».
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(
+                            minWidth: 96, minHeight: 48),
+                        child: TextButton(
+                          onPressed: controller.skip,
+                          style: TextButton.styleFrom(
+                            foregroundColor: Colors.white70,
+                            textStyle: const TextStyle(
+                                fontSize: 15, fontWeight: FontWeight.w400),
+                          ),
+                          child: const Text('تخطي'),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
               },
             )
           ]);
