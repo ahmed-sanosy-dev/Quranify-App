@@ -16,6 +16,12 @@ class _QuietGateway implements NotificationGateway {
   Future<void> initialize() async {}
   @override
   Future<bool> requestPermission() async => true;
+
+  @override
+  Future<bool> canScheduleExact() async => true;
+
+  @override
+  Future<bool> requestExactAlarmsPermission() async => true;
   @override
   Future<void> scheduleDaily({
     required int hour,

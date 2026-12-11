@@ -22,6 +22,12 @@ class _FakeGateway implements NotificationGateway {
   Future<bool> requestPermission() async => true;
 
   @override
+  Future<bool> canScheduleExact() async => true;
+
+  @override
+  Future<bool> requestExactAlarmsPermission() async => true;
+
+  @override
   Future<void> scheduleDaily({
     required int hour,
     required int minute,

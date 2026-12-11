@@ -11,6 +11,15 @@ abstract class NotificationGateway {
   /// إذن المستخدم (أندرويد ١٣ وما بعده). ترجع true لو الإشعارات مسموحة.
   Future<bool> requestPermission();
 
+  /// هل جدولة التنبيهات الدقيقة (بالثانية) متاحة الآن؟
+  ///
+  /// أندرويد ١٢+ بيسأل المستخدم إذن «المنبّهات والتذكيرات» (SCHEDULE_EXACT_ALARM)،
+  /// ولو رفضه لازم نجدول تنبيهًا غير دقيق بدل ما نرمي استثناء.
+  Future<bool> canScheduleExact();
+
+  /// يطلب إذن المنبّهات الدقيقة، ويرجع true لو بقى متاحًا.
+  Future<bool> requestExactAlarmsPermission();
+
   /// تذكير يومي في ساعة ودقيقة محددتين بالتوقيت المحلي للجهاز.
   Future<void> scheduleDaily({
     required int hour,

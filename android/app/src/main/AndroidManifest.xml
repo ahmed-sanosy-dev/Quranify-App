@@ -7,6 +7,9 @@
     <!-- R3-١: تحديد موقع الجهاز لاختيار أقرب مدينة للمواقيت. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <!-- R3-٢: إذن المنبّهات الدقيقة (أندرويد ١٢+). الأذان محتاج وقته بالثانية،
+         ولو المستخدم رفضه بنكمل بجدولة غير دقيقة مع رسالة تأخير. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>

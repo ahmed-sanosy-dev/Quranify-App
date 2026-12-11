@@ -22,6 +22,7 @@ class PrayerTimesPage extends StatefulWidget {
     this.scheduler,
     this.now,
     this.location,
+    this.gateway,
   });
 
   final PrayerSettings? settings;
@@ -30,6 +31,9 @@ class PrayerTimesPage extends StatefulWidget {
 
   /// مصدر الموقع؛ الاختبارات بتحقن بديلًا بلا حزمة geolocator.
   final PrayerLocation? location;
+
+  /// بوابة الإشعارات؛ الاختبارات بتحقن بديلًا بلا حزمة إشعارات.
+  final NotificationGateway? gateway;
 
   @override
   State<PrayerTimesPage> createState() => _PrayerTimesPageState();
@@ -40,7 +44,15 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
   late final AdhanScheduler? _scheduler =
       widget.scheduler ?? (getIt.isRegistered<AdhanScheduler>() ? getIt<AdhanScheduler>() : null);
   late final PrayerLocation _location = widget.location ?? PrayerLocation();
+  late final NotificationGateway? _gateway = widget.gateway ??
+      (getIt.isRegistered<NotificationGateway>()
+          ? getIt<NotificationGateway>()
+          : null);
   bool _ready = false;
+
+  /// R3-٢: هل تنبيهات المنبّهات الدقيقة مسموحة؟ لو لأ، بنقول للمستخدم إن
+  /// الأذان ممكن يتأخر دقايق بدل ما يفتكر إن التنبيه مظبوط بالثانية.
+  bool _exactOk = true;
 
   /// R3-١: «موقعي» بيتكلم مع الجهاز، فبنقفل الصف وهو شغال.
   bool _locating = false;
@@ -82,7 +94,27 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
 
   Future<void> _init() async {
     await _settings.load();
-    if (mounted) setState(() => _ready = true);
+    final exact = await _gateway?.canScheduleExact() ?? true;
+    if (mounted) {
+      setState(() {
+        _exactOk = exact;
+        _ready = true;
+      });
+    }
+  }
+
+  /// R3-٢: طلب إذن المنبّهات الدقيقة ثم إعادة الجدولة على المسار الدقيق.
+  Future<void> _askExactAlarms() async {
+    final granted = await _gateway?.requestExactAlarmsPermission() ?? false;
+    if (!mounted) return;
+    setState(() => _exactOk = granted);
+    if (granted) await _sync();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(granted
+          ? 'تم · تنبيه الأذان بقى في وقته بالثانية'
+          : 'لسه مرفوض. هنفضل ننبّه، بس ممكن يتأخر دقايق.'),
+    ));
   }
 
   Future<void> _sync() async {
@@ -94,9 +126,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
     // R3-٣: أول ما المستخدم يفعّل أذان، لازم نطلب إذن الإشعارات. قبل كده
     // كان بيتفعّل والإشعارات مرفوضة، فما بيوصلهوش حاجة وهو فاكر إنه مفعّل.
     if (value) {
-      final gateway =
-          getIt.isRegistered<NotificationGateway>() ? getIt<NotificationGateway>() : null;
-      final granted = await gateway?.requestPermission() ?? true;
+      final granted = await _gateway?.requestPermission() ?? true;
       if (!granted && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: const Text('من غير إذن الإشعارات الأذان مش هيوصلك'),
@@ -401,6 +431,41 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                         height: 1.5,
                         color: colors.outline,
                       ),
+                    ),
+                  ),
+                if (!_exactOk)
+                  Container(
+                    margin: const EdgeInsets.only(top: TarteelTokens.spaceSm),
+                    padding: const EdgeInsets.all(TarteelTokens.spaceSm),
+                    decoration: BoxDecoration(
+                      color: Color.alphaBlend(
+                        colors.error.withValues(alpha: 0.10),
+                        colors.surface,
+                      ),
+                      borderRadius:
+                          BorderRadius.circular(TarteelTokens.radiusMd),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'إذن المنبّهات الدقيقة مرفوض، فتنبيه الأذان ممكن '
+                          'يتأخر دقايق. المواقيت نفسها مظبوطة.',
+                          style: TextStyle(
+                            fontFamily: TarteelTokens.bodyFontFamily,
+                            fontSize: 12,
+                            height: 1.5,
+                            color: colors.onSurface,
+                          ),
+                        ),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TextButton(
+                            onPressed: _askExactAlarms,
+                            child: const Text('اسمح بالمنبّهات الدقيقة'),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 const SizedBox(height: TarteelTokens.spaceMd),

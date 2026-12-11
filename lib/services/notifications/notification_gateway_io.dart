@@ -16,6 +16,9 @@ class LocalNotificationGateway implements NotificationGateway {
   final FlutterLocalNotificationsPlugin _plugin;
   bool _ready = false;
 
+  /// آخر نتيجة معروفة لإذن المنبّهات الدقيقة (أندرويد ١٢+).
+  bool? _exactAllowed;
+
   static const String channelId = 'tarteel_reminder';
   static const String channelName = 'تذكيرات ترتيل';
   static const int reminderId = 3101;
@@ -62,6 +65,92 @@ class LocalNotificationGateway implements NotificationGateway {
   }
 
   @override
+  Future<bool> canScheduleExact() async {
+    await initialize();
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    // غير أندرويد (iOS): الجدولة دقيقة بطبيعتها ومفيش إذن منبّهات منفصل.
+    if (android == null) return true;
+    try {
+      final allowed = await android.canScheduleExactNotifications();
+      _exactAllowed = allowed ?? true;
+      return _exactAllowed!;
+    } catch (error) {
+      debugPrint('TARTEEL exact alarm check failed: $error');
+      _exactAllowed = false;
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> requestExactAlarmsPermission() async {
+    await initialize();
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    if (android == null) return true;
+    try {
+      final granted = await android.requestExactAlarmsPermission();
+      _exactAllowed = granted ?? false;
+      return _exactAllowed!;
+    } catch (error) {
+      debugPrint('TARTEEL exact alarm request failed: $error');
+      _exactAllowed = false;
+      return false;
+    }
+  }
+
+  /// الوضع المناسب للجدولة الآن: دقيق لو الإذن متاح، وغير دقيق بدل ما نرمي.
+  Future<AndroidScheduleMode> _scheduleMode() async =>
+      await canScheduleExact()
+          ? AndroidScheduleMode.exactAllowWhileIdle
+          : AndroidScheduleMode.inexactAllowWhileIdle;
+
+  /// جدولة واحدة مع مسار احتياطي: لو أندرويد رفض الدقيق (الإذن اتسحب بين
+  /// السؤال والجدولة) بنكمل غير دقيق بلا ما نرمي استثناء للمستخدم.
+  Future<void> _zonedSchedule({
+    required int id,
+    required String title,
+    required String body,
+    required tz.TZDateTime scheduledDate,
+    required NotificationDetails notificationDetails,
+    DateTimeComponents? matchDateTimeComponents,
+    required AndroidScheduleMode mode,
+  }) async {
+    try {
+      await _plugin.zonedSchedule(
+        id: id,
+        title: title,
+        body: body,
+        scheduledDate: scheduledDate,
+        notificationDetails: notificationDetails,
+        androidScheduleMode: mode,
+        matchDateTimeComponents: matchDateTimeComponents,
+      );
+    } catch (error) {
+      if (mode == AndroidScheduleMode.inexactAllowWhileIdle) {
+        // مفيش مسار أضيق من كده: بنسجّل ونكمل بدل ما نكسر الجدولة كلها.
+        debugPrint('TARTEEL notification schedule failed: $error');
+        return;
+      }
+      debugPrint('TARTEEL exact alarm refused, falling back to inexact: $error');
+      _exactAllowed = false;
+      try {
+        await _plugin.zonedSchedule(
+          id: id,
+          title: title,
+          body: body,
+          scheduledDate: scheduledDate,
+          notificationDetails: notificationDetails,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          matchDateTimeComponents: matchDateTimeComponents,
+        );
+      } catch (fallbackError) {
+        debugPrint('TARTEEL inexact fallback failed: $fallbackError');
+      }
+    }
+  }
+
+  @override
   Future<void> scheduleDaily({
     required int hour,
     required int minute,
@@ -77,7 +166,7 @@ class LocalNotificationGateway implements NotificationGateway {
       next = tz.TZDateTime(
           tz.local, now.year, now.month, now.day + 1, hour, minute);
     }
-    await _plugin.zonedSchedule(
+    await _zonedSchedule(
       id: reminderId,
       title: title,
       body: body,
@@ -92,7 +181,7 @@ class LocalNotificationGateway implements NotificationGateway {
         ),
         iOS: DarwinNotificationDetails(),
       ),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      mode: await _scheduleMode(),
       matchDateTimeComponents: DateTimeComponents.time,
     );
   }
@@ -157,7 +246,7 @@ class LocalNotificationGateway implements NotificationGateway {
             tz.local, next.year, next.month, next.day + 1, hour, minute);
       }
     }
-    await _plugin.zonedSchedule(
+    await _zonedSchedule(
       id: id,
       title: title,
       body: body,
@@ -172,7 +261,7 @@ class LocalNotificationGateway implements NotificationGateway {
         ),
         iOS: DarwinNotificationDetails(),
       ),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      mode: await _scheduleMode(),
       matchDateTimeComponents: weekday == null
           ? DateTimeComponents.time
           : DateTimeComponents.dayOfWeekAndTime,
@@ -190,11 +279,12 @@ class LocalNotificationGateway implements NotificationGateway {
     await initialize();
     await _plugin.cancel(id: id);
     if (!at.isAfter(DateTime.now())) return;
-    await _plugin.zonedSchedule(
+    await _zonedSchedule(
       id: id,
       title: title,
       body: body,
       scheduledDate: tz.TZDateTime.from(at, tz.local),
+      mode: await _scheduleMode(),
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           // قناة منفصلة لكل صوت: أندرويد ما بيغيّرش صوت قناة موجودة.
@@ -211,7 +301,6 @@ class LocalNotificationGateway implements NotificationGateway {
         ),
         iOS: const DarwinNotificationDetails(),
       ),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     );
   }
 

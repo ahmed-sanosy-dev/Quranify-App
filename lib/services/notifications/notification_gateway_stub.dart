@@ -9,6 +9,12 @@ class NoopNotificationGateway implements NotificationGateway {
   Future<bool> requestPermission() async => false;
 
   @override
+  Future<bool> canScheduleExact() async => true;
+
+  @override
+  Future<bool> requestExactAlarmsPermission() async => false;
+
+  @override
   Future<void> scheduleDaily({
     required int hour,
     required int minute,
