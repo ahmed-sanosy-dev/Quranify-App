@@ -3,6 +3,7 @@ import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/services/reminder_plan.dart';
 import 'package:quran_fi/services/reminder_planner.dart';
 import 'package:quran_fi/services/service_locator.dart';
+import 'package:quran_fi/services/system_settings.dart';
 
 /// شاشة تذكيرات المواعيد (ت٦).
 ///
@@ -74,8 +75,16 @@ class _RemindersPageState extends State<RemindersPage> {
           content: Text('فيه تذكير مفعّل تاني بنفس الوقت وبنفس الهدف'),
         ));
       } else if (result == ReminderEnableResult.permissionDenied && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('محتاج إذن الإشعارات من إعدادات الجهاز عشان التذكير يوصلك'),
+        // عيب R4-١٠: الرسالة كانت بتقول للمستخدم يفتح الإعدادات من غير طريق.
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: const Text(
+            'محتاج إذن الإشعارات من إعدادات الجهاز عشان التذكير يوصلك',
+          ),
+          duration: const Duration(seconds: 8),
+          action: SnackBarAction(
+            label: 'افتح الإعدادات',
+            onPressed: () => const SystemSettings().openNotificationSettings(),
+          ),
         ));
       }
     } else {
