@@ -12,6 +12,11 @@ import 'package:quran_fi/themes/tarteel_tokens.dart';
 /// كل شكل يرجع Sliver حتى يبقى رأس الصفحة وقائمة «اتسمع قريبًا» فوقه.
 /// زر القلب موجود في كل شكل، والاسم العربي هو الأساس والاسم الإنجليزي تحته
 /// أو أصغر منه، والأسماء الطويلة تتقلّص بدل أن تُقطع.
+/// نص السطر الصغير في البطاقة المصغّرة: الرقم العربي ثم الاسم العربي.
+/// عيب R5-٢ كان «١ · Al-Fatihah»: رقم عربي واسم لاتيني في نفس السطر.
+String surahCardCaption(Surah surah) =>
+    '${arabicDigits(surah.id)} · ${surah.arabicTitle}';
+
 class SurahShapesSliver extends StatelessWidget {
   const SurahShapesSliver({
     super.key,
@@ -199,8 +204,9 @@ class SurahShapesSliver extends StatelessWidget {
                         children: [
                           SurahArabicName(text: surah.arabicTitle, size: 18),
                           const SizedBox(height: 6),
+                          // R5-٢: كان «١ · Al-Fatihah» — رقم عربي واسم لاتيني.
                           SurahLatinName(
-                              text: '${arabicDigits(surah.id)} · ${surah.title}', size: 10),
+                              text: surahCardCaption(surah), size: 10),
                         ],
                       ),
                     ),

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/pages/mushaf_page.dart';
 import 'package:quran_fi/pages/mushaf_pages_page.dart';
+import 'package:quran_fi/pages/tafsir_sheet.dart';
 import 'package:quran_fi/services/mushaf_pages.dart';
 import 'package:quran_fi/services/mushaf_position.dart';
 import 'package:quran_fi/services/quran_repository.dart';
@@ -192,6 +193,19 @@ void main() {
       }
       expect(bodySize(), greaterThan(before));
       expect(await MushafPosition.fontScale(), greaterThan(1.0));
+    });
+
+    testWidgets('و٦: ورقة التفسير بتعرض اسم السورة ورقم الآية', (tester) async {
+      await tester.pumpWidget(host(Scaffold(
+        body: TafsirSheet(
+          verses: <QuranVerse>[pages.page(1).verses.first],
+          mushaf: mushaf,
+        ),
+      )));
+      await tester.pump();
+
+      expect(find.text('سورة الفاتحة · آية ١'), findsOneWidget);
+      expect(find.byTooltip('إغلاق'), findsOneWidget);
     });
 
     testWidgets('و٥: العلامة المرجعية بتتحفظ وبترجع', (tester) async {

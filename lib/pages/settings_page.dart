@@ -222,42 +222,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
               )),
 
-          // تذكير الورد (FR-31): الافتراضي ٨ مساءً، ويُغيَّر بالضغط على الصف.
-          AnimatedBuilder(
-            // تذكير الورد بقى جزءًا من شاشة «تذكيرات المواعيد» (١٠ ديسمبر
-            // ٢٠٢٦): الصف هنا مدخل يفتحها بدل مفتاح تانٍ كان ممكن يجدول
-            // إشعارين في نفس الدقيقة. مفيش حذف: نفس الاسم ونفس المكان.
-            animation: reminder,
-            builder: (context, _) => Semantics(
-              button: true,
-              label: l10n.reminder,
-              child: InkWell(
-                onTap: () async {
-                  await Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const RemindersPage()),
-                  );
-                  if (mounted) setState(() {});
-                },
-                child: settingsTile(
-                  context,
-                  title: l10n.reminder,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        reminderPlanCount == 0
-                            ? l10n.reminderOff
-                            : '$reminderPlanCount',
-                      ),
-                      const SizedBox(width: TarteelTokens.spaceXs),
-                      Icon(Icons.chevron_left,
-                          color: Theme.of(context).colorScheme.outline),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
+          // R5-١: كان هنا صف «تذكير الورد» بيفتح نفس شاشة «تذكيرات المواعيد»
+          // اللي تحت، فبقى فيه مدخلين لنفس الشاشة. المدخل الوحيد بقى
+          // «تذكيرات المواعيد»، وتذكير الورد جوّاه زي ما هو.
 
           // defualt recitator
           Semantics(
