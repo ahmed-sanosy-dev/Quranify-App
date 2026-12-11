@@ -356,6 +356,7 @@ class PageManager {
       final processingState = playbackState.processingState;
       if (processingState == AudioProcessingState.loading ||
           processingState == AudioProcessingState.buffering) {
+        _markPlaybackProgress();
         playButtonNotifier.value = ButtonState.loading;
       } else if (processingState == AudioProcessingState.completed) {
         // عيب «المتابعة للسورة اللي بعدها مش بيشتغل» (أحمد، ١٠ ديسمبر ٢٠٢٦):
@@ -434,6 +435,9 @@ class PageManager {
   void _listenToBufferedPosition() {
     _audioHandler.playbackState.listen((playbackState) {
       final oldState = progressNotifier.value;
+      if (playbackState.bufferedPosition > oldState.buffered) {
+        _markPlaybackProgress();
+      }
       progressNotifier.value = ProgressBarState(
           current: oldState.current,
           buffered: playbackState.bufferedPosition,
@@ -766,18 +770,35 @@ class PageManager {
   }
 
   /// R5: أربعة عيوب (المتابعة، «التالي»، تغيير القارئ، فشل الستريم) شكلهم
-  /// واحد: العنوان بيتغيّر والعدّاد ٠:٠٠ والمدة غير معروفة والصوت ما بيبدأش.
-  /// السبب إن `play()` بترجع فورًا والمقطع لسه ما اتحمّلش. هنا بنراقب أول
-  /// ٨ ثواني: لو المدة لسه صفر والمقطع هو نفسه، نعتبرها فشل تحميل صريح.
+  /// واحد: العنوان بيتغيّر، المدة ٠:٠٠، والصوت ما بيبدأش. الفشل بس لما يبقى
+  /// **صفر تقدّم**، مش لما يعدّي وقت: البقرة ٥٨ ميجا على شبكة بطيئة بتاخد
+  /// دقايق وهي شغالة طبيعي، ومهلة مطلقة كانت هتعلن فشل عليها وتعيد التحميل
+  /// من الأول كل مرة.
   Timer? _startWatchdog;
+  DateTime _lastProgressAt = DateTime.now();
+
+  /// أي إشارة إن المصدر شغال (بافر اتقدّم، أو حالة loading/buffering).
+  void _markPlaybackProgress() {
+    _lastProgressAt = DateTime.now();
+  }
 
   void _watchPlaybackStart(int surahId) {
     _startWatchdog?.cancel();
-    _startWatchdog = Timer(const Duration(seconds: 8), () {
-      if (currentSurahId != surahId) return;
-      final total = progressNotifier.value.total;
-      if (total > Duration.zero) return;
-      debugPrint('[player] المقطع $surahId مش بيتحمّل: مدة صفر بعد ٨ ثواني');
+    _lastProgressAt = DateTime.now();
+    _startWatchdog = Timer.periodic(const Duration(seconds: 2), (timer) {
+      if (currentSurahId != surahId) {
+        timer.cancel();
+        return;
+      }
+      if (progressNotifier.value.total > Duration.zero) {
+        timer.cancel();
+        return;
+      }
+      final idle = DateTime.now().difference(_lastProgressAt);
+      if (idle < const Duration(seconds: 10)) return;
+      timer.cancel();
+      debugPrint(
+          '[player] المقطع $surahId من غير أي تقدّم ${idle.inSeconds} ثانية');
       reportPlaybackFailure(
         const ApiException(ApiErrorKind.network, 'المقطع ما اتحمّلش'),
         retry: _retryCurrentSurah,
