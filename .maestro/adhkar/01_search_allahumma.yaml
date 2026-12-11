@@ -1,0 +1,32 @@
+appId: com.tarteel.app
+name: adhkar/01 search for Allahumma
+---
+- launchApp:
+    permissions:
+      all: allow
+- waitForAnimationToEnd:
+    timeout: 25000
+- tapOn:
+    text: "اضغط للاستماع إلى السورة"
+    optional: true
+- tapOn:
+    text: "ابحث عن سورة"
+    optional: true
+- tapOn:
+    text: "غيّر طريقة العرض"
+    optional: true
+- tapOn: "الإعدادات"
+- waitForAnimationToEnd:
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: "الأذكار"
+    direction: DOWN
+    timeout: 30000
+- tapOn: "الأذكار"
+- waitForAnimationToEnd:
+    timeout: 20000
+- assertVisible: "ابحث في الأذكار"
+- tapOn: "ابحث في الأذكار"
+- inputText: "اللهم"
+- hideKeyboard
