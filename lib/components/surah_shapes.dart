@@ -17,6 +17,11 @@ import 'package:quran_fi/themes/tarteel_tokens.dart';
 String surahCardCaption(Surah surah) =>
     '${arabicDigits(surah.id)} · ${surah.arabicTitle}';
 
+/// R5: السطر التاني في الكارت/الصف. قبل كده كان الاسم اللاتيني («Al-Fatihah»)
+/// وهو عنصر بصري مش في السيمانتكس — يعني المستخدم بيشوف لاتيني وقارئ الشاشة
+/// بيقرا عربي. بقى سطر عربي واحد («مكية · ٧ آيات») وهو نفسه المقروء.
+String surahInfoLine(Surah surah) => surah.infoLine(arabicDigits);
+
 class SurahShapesSliver extends StatelessWidget {
   const SurahShapesSliver({
     super.key,
@@ -93,7 +98,7 @@ class SurahShapesSliver extends StatelessWidget {
                       children: [
                         SurahArabicName(text: surah.arabicTitle, size: 19),
                         const SizedBox(height: 2),
-                        SurahLatinName(text: surah.title, size: 12),
+                        SurahInfoLine(text: surahInfoLine(surah), size: 12),
                       ],
                     ),
                   ),
@@ -151,7 +156,7 @@ class SurahShapesSliver extends StatelessWidget {
                       const SizedBox(width: TarteelTokens.spaceSm),
                       Flexible(
                         flex: 2,
-                        child: SurahLatinName(text: surah.title, size: 11),
+                        child: SurahInfoLine(text: surahInfoLine(surah), size: 11),
                       ),
                     ],
                   ),
@@ -209,9 +214,8 @@ class SurahShapesSliver extends StatelessWidget {
                           children: [
                             SurahArabicName(text: surah.arabicTitle, size: 18),
                             const SizedBox(height: 6),
-                            // R5-٢: كان «١ · Al-Fatihah» — رقم عربي واسم لاتيني.
-                            SurahLatinName(
-                                text: surahCardCaption(surah), size: 10),
+                            // R5: كان «١ · Al-Fatihah» — رقم عربي واسم لاتيني.
+                            SurahInfoLine(text: surahInfoLine(surah), size: 10),
                           ],
                         ),
                       ),
@@ -264,6 +268,31 @@ class SurahArabicName extends StatelessWidget {
 }
 
 /// الاسم اللاتيني: ثانوي وأصغر من العربي دائمًا.
+/// R5: سطر عربي واحد تحت اسم السورة، مقروء للعين ولقارئ الشاشة مع بعض.
+class SurahInfoLine extends StatelessWidget {
+  const SurahInfoLine({super.key, required this.text, this.size = 12});
+
+  final String text;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = Theme.of(context).brightness == Brightness.dark
+        ? TarteelTokens.dark
+        : TarteelTokens.light;
+    return Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontFamily: TarteelTokens.bodyFontFamily,
+        fontSize: size,
+        color: palette.secondaryText,
+      ),
+    );
+  }
+}
+
 class SurahLatinName extends StatelessWidget {
   const SurahLatinName({super.key, required this.text, this.size = 12});
 

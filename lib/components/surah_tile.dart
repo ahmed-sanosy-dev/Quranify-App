@@ -80,22 +80,10 @@ class _SurahTileState extends State<SurahTile> {
                     ]),
                   ),
             title: SurahArabicName(text: widget.surah.arabicTitle, size: 19),
-            // R5-١: الاسم اللاتيني بصري بس، ما بيتحسبش في تسمية قارئ الشاشة.
-            subtitle: ExcludeSemantics(
-              child: Text(
-                widget.surah.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textDirection: TextDirection.ltr,
-                style: TextStyle(
-                  fontFamily: TarteelTokens.bodyFontFamily,
-                  fontSize: 12,
-                  color: Theme.of(context).brightness == Brightness.dark
-                      ? TarteelTokens.dark.secondaryText
-                      : TarteelTokens.light.secondaryText,
-                ),
-              ),
-            ),
+            // R5: كان سطر لاتيني بصري مش في السيمانتكس (المستخدم بيشوف
+            // «Al-Fatihah» وقارئ الشاشة بيقرا «الفاتحة»). بقى سطر عربي واحد
+            // («مكية · ٧ آيات») وهو نفسه المقروء.
+            subtitle: SurahInfoLine(text: surahInfoLine(widget.surah), size: 12),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

@@ -77,6 +77,7 @@ class _MyAppState extends State<MyApp> {
     super.initState();
     getIt<PageManager>().init();
     getIt<PageManager>().playbackErrorNotifier.addListener(_showPlaybackError);
+    getIt<PageManager>().userNoticeNotifier.addListener(_showUserNotice);
   }
 
   @override
@@ -84,7 +85,22 @@ class _MyAppState extends State<MyApp> {
     getIt<PageManager>()
         .playbackErrorNotifier
         .removeListener(_showPlaybackError);
+    getIt<PageManager>()
+        .userNoticeNotifier
+        .removeListener(_showUserNotice);
     super.dispose();
+  }
+
+  /// R2: رسالة قصيرة بلا زرار (زي «إنت في أول سورة») بدل سكوت.
+  void _showUserNotice() {
+    final notice = getIt<PageManager>().userNoticeNotifier.value;
+    final messengerContext = _messengerKey.currentContext;
+    if (notice == null || messengerContext == null) return;
+    _messengerKey.currentState?.showSnackBar(SnackBar(
+      content: Text(notice),
+      duration: const Duration(seconds: 3),
+    ));
+    getIt<PageManager>().userNoticeNotifier.value = null;
   }
 
   /// FR-20: رسالة خطأ عربية بدل استثناء خام.

@@ -60,6 +60,9 @@ class PageManager {
   /// FR-20/FR-38: آخر خطأ شبكة، والواجهة تعرضه كرسالة عربية.
   final playbackErrorNotifier = ValueNotifier<ApiErrorKind?>(null);
 
+  /// R2: رسالة قصيرة للمستخدم من غير زرار إعادة (مثال: «إنت في أول سورة»).
+  final userNoticeNotifier = ValueNotifier<String?>(null);
+
   /// R2: العملية اللي فشلت، عشان زرار «جرّب تاني» يعيدها بنفس المعطيات.
   Future<void> Function()? _retryAction;
 
@@ -761,8 +764,11 @@ class PageManager {
       await add(surah, placeAtCurrentPosition: true);
       debugPrint('[next] السورة اتضافت، الطابور=${_audioHandler.queue.value.length}');
 
-      if (playlist.length > 1) {
-        await _switchTrack(forward: true);
+      // R2: `playlist` هنا كانت لقطة قديمة (قبل `add`)، فطولها ١ دايمًا
+      // والانتقال ما كانش بيتنفّذ: السورة تتضاف والطابور يبقى ٢ والمشغّل
+      // يفضل على السورة القديمة. لازم نقرا الطابور بعد الإضافة.
+      if (_audioHandler.queue.value.length > 1) {
+        await _switchTrack(forward: true, force: true);
       }
     }
     play();
@@ -969,6 +975,11 @@ class PageManager {
     final target = currentId + (forward ? 1 : -1);
     if (target < 1 || target > 114) {
       debugPrint('[next] مسار طرف المصحف: target=$target خارج ١..١١٤');
+      // R2: «السابق» في أول سورة كان سكوت كامل. رسالة قصيرة بدل الضغطة الميتة.
+      if (!forward) {
+        userNoticeNotifier.value = null;
+        userNoticeNotifier.value = 'إنت في أول سورة في المصحف';
+      }
       return;
     }
     Surah? surah;
@@ -992,8 +1003,11 @@ class PageManager {
     }
   }
 
-  Future<void> _switchTrack({required bool forward}) async {
-    if (isSwitchingTrack.value) return;
+  Future<void> _switchTrack({required bool forward, bool force = false}) async {
+    // R2: `_playAdjacentSurah` بيقفل العلم قبل ما ينادي playSurah، فلما
+    // playSurah يضيف السورة ويطلب الانتقال كان بيلاقي العلم مقفول ويرجع
+    // بصمت — وده اللي كان بيخلي «التالي» يضيف السورة وما يشغّلهاش.
+    if (!force && isSwitchingTrack.value) return;
     isSwitchingTrack.value = true;
     try {
       // مهلة: لو المشغّل ما ردّش، الزر ما يفضلش مقفول للأبد.

@@ -111,4 +111,20 @@ void main() {
         reason: 'الصوت بيرجع لوحده لما الشبكة ترجع');
     expect(source.calls, greaterThanOrEqualTo(2));
   });
+
+  test('«التالي»: بعد إضافة السورة للطابور لازم يعمل انتقال فعلًا', () async {
+    // R2 قاس: الطابور=1، الضغطة بتضيف السورة (الطابور=2) وبعدها صفر سطور —
+    // لإن الشرط كان بيقرا لقطة قديمة للطابور (طولها ١) فالانتقال ما اتنفّذش.
+    source.calls = 99;
+    handler.queue.add(<MediaItem>[
+      MediaItem(id: '001', title: 'سورة ١', extras: <String, dynamic>{'url': 'a'}),
+    ]);
+    handler.mediaItem.add(handler.queue.value.first);
+
+    await pageManager.next();
+
+    expect(handler.queue.value.length, 2, reason: 'السورة التانية اتضافت');
+    expect(handler.commands, contains('skipToNext'),
+        reason: 'ولازم المشغّل ينتقل للتاني بدل ما يفضل على الأول');
+  });
 }
