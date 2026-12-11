@@ -431,12 +431,6 @@ abstract class AppLocalizations {
   /// **'مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرب تاني.'**
   String get errorNetwork;
 
-  /// No description provided for @retry.
-  ///
-  /// In ar, this message translates to:
-  /// **'جرّب تاني'**
-  String get retry;
-
   /// No description provided for @errorNotFound.
   ///
   /// In ar, this message translates to:
@@ -454,6 +448,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حصلت مشكلة غير متوقعة. جرب تاني.'**
   String get errorUnknown;
+
+  /// No description provided for @retry.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تاني'**
+  String get retry;
 
   /// No description provided for @statusLoading.
   ///

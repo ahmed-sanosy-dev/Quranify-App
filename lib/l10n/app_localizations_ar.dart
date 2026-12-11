@@ -187,9 +187,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorNetwork => 'مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرب تاني.';
 
   @override
-  String get retry => 'جرّب تاني';
-
-  @override
   String get errorNotFound => 'التلاوة دي مش متاحة دلوقتي. جرب قارئ تاني.';
 
   @override
@@ -197,6 +194,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorUnknown => 'حصلت مشكلة غير متوقعة. جرب تاني.';
+
+  @override
+  String get retry => 'جرّب تاني';
 
   @override
   String get statusLoading => 'جارٍ التحميل…';
@@ -249,10 +249,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count تنزيل في القائمة',
-      many: '$count تنزيل في القائمة',
-      few: '$count تنزيل في القائمة',
-      two: 'تنزيلان في القائمة',
+      other: '$count سورة في القائمة',
+      many: '$count سورة في القائمة',
+      few: '$count سور في القائمة',
+      two: 'سورتان في القائمة',
       one: 'سورة واحدة في القائمة',
       zero: 'لا سور في القائمة',
     );
