@@ -422,9 +422,14 @@ double fitFontSize({
   return low;
 }
 
-/// مفتاح النص القرآني في صفحة المصحف، عشان الاختبارات تقيس حجم الخط فعليًا
-/// (R1-١: التكبير لازم يغيّر الرسم، مش بس الحدود).
-const Key mushafVerseTextKey = Key('mushaf_verse_text');
+/// مفتاح نص كل سورة في صفحة المصحف، عشان الاختبارات تقيس حجم الخط فعليًا
+/// (R1-١: التكبير لازم يغيّر الرسم، مش بس الحدود). المفتاح فيه رقم أول آية
+/// عشان يبقى فريد لما الصفحة فيها أكتر من سورة (صفحة ٦٠٤ فيها تلاتة).
+Key mushafVerseTextKeyFor(int surah, int ayah) =>
+    ValueKey<String>('mushaf_verse_text_${surah}_$ayah');
+
+/// بداية أي مفتاح لنص سورة — للبحث في الاختبارات.
+const String mushafVerseTextKeyPrefix = 'mushaf_verse_text_';
 
 /// جزء من الصفحة: آيات متصلة، وله اسم سورة وبسملة لو السورة بدأت هنا.
 class _Segment {
@@ -689,7 +694,7 @@ class _PageView extends StatelessWidget {
             ),
           Text.rich(
             // مفتاح للنص نفسه: اختبار R1-١ بيقيس حجم الخط ورسم الصفحة منه.
-            key: mushafVerseTextKey,
+            key: mushafVerseTextKeyFor(segment.verses.first.surah, segment.verses.first.ayah),
             TextSpan(
               children: _spans(segment, colors, fontSize),
               style: baseStyle.copyWith(fontSize: fontSize),

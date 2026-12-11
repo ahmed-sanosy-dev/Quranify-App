@@ -39,7 +39,14 @@ Widget host(Widget child) => MaterialApp(
 
 /// حجم الخط الفعلي على أول مقطع نص في الصفحة.
 double verseFontSize(WidgetTester tester) {
-  final text = tester.widget<Text>(find.byKey(mushafVerseTextKey).first);
+  final text = tester.widget<Text>(find
+      .byWidgetPredicate((widget) =>
+          widget is Text &&
+          widget.key is ValueKey<String> &&
+          (widget.key! as ValueKey<String>)
+              .value
+              .startsWith(mushafVerseTextKeyPrefix))
+      .first);
   return text.textSpan!.style!.fontSize!;
 }
 
