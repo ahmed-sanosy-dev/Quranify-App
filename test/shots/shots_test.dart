@@ -568,6 +568,10 @@ void main() {
   });
 
   // مواقيت الصلاة والأذان (م٢).
+  // ملاحظة: التاريخ هنا **١٠ ديسمبر ٢٠٢٦** عن قصد (ثابت للقطات)، فاللافتة
+  // بتقول «١ رجب ١٤٤٨» وده صح ليومها. الرئيسية بتستخدم ساعة الجهاز الحقيقية،
+  // فبتقول تاريخ النهاردة. الاتنين متغطيين باختبار
+  // `test/prayer_times_hijri_banner_test.dart`.
   testWidgets('prayer times screen', (tester) async {
     size(tester);
     SharedPreferences.setMockInitialValues(<String, Object>{});
