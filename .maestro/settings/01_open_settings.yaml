@@ -6,19 +6,10 @@ name: settings/01 open settings
       all: allow
 - waitForAnimationToEnd:
     timeout: 25000
-# الحلقة التعريفية بتظهر أول تشغيل وبتعتّم الشاشة. أي لمسة على غلافها بتقدّمها،
-# وبعد ٣ خطوات بتخلص وبتسجّل إنها اتشافت. بنلمس أسفل الشاشة (شريط التنقل) ٤ مرات
-# عشان ما نفتحش شاشة تانية لو الحلقة مش ظاهرة.
+# شريط التنقل السفلي (google_nav_bar) مش بيعرّض نصوصه لشجرة الإتاحة،
+# فبنضغط على التبويب بإحداثيات: تبويب الإعدادات هو التالت (يمين تحت).
 - tapOn:
-    point: "50%,93%"
-- tapOn:
-    point: "50%,93%"
-- tapOn:
-    point: "50%,93%"
-- tapOn:
-    point: "50%,93%"
-- assertVisible: "الإنصات"
-- tapOn: "الإعدادات"
+    point: "83%,93%"
 - waitForAnimationToEnd:
     timeout: 15000
-- assertVisible: "الإعدادات"
+- assertVisible: "الأذكار"
