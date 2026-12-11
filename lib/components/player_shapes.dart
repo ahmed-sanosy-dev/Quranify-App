@@ -41,23 +41,23 @@ class PlayerFavoriteButton extends StatelessWidget {
             toggled: isFavorite,
             label: isFavorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة',
             child: IconButton(
-            onPressed: () async {
-              final surah = pageManager.surahs
-                  .firstWhere((element) => element.title == title);
-              final next = favorites.toList();
-              if (isFavorite) {
-                next.removeWhere((f) => f.id == surah.id);
-              } else {
-                next.add(surah);
-              }
-              await pageManager.changeFavorites(next);
-            },
-            icon: Icon(
-              isFavorite ? Icons.favorite : Icons.favorite_border,
-              size: size,
-              color: isFavorite ? palette.accent : palette.secondaryText,
+              onPressed: () async {
+                final surah = pageManager.surahs
+                    .firstWhere((element) => element.title == title);
+                final next = favorites.toList();
+                if (isFavorite) {
+                  next.removeWhere((f) => f.id == surah.id);
+                } else {
+                  next.add(surah);
+                }
+                await pageManager.changeFavorites(next);
+              },
+              icon: Icon(
+                isFavorite ? Icons.favorite : Icons.favorite_border,
+                size: size,
+                color: isFavorite ? palette.accent : palette.secondaryText,
+              ),
             ),
-          ),
           );
         },
       ),
@@ -152,22 +152,23 @@ class PlayerProgress extends StatelessWidget {
             value: clockLabel(value.current),
             child: ExcludeSemantics(
               child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Row(
-              children: [
-                Text(clockLabel(value.current), style: labelStyle),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: LinearProgressIndicator(
-                    minHeight: 3,
-                    backgroundColor: palette.secondaryText.withValues(alpha: 0.3),
-                    color: palette.accent,
-                  ),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Row(
+                  children: [
+                    Text(clockLabel(value.current), style: labelStyle),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: LinearProgressIndicator(
+                        minHeight: 3,
+                        backgroundColor:
+                            palette.secondaryText.withValues(alpha: 0.3),
+                        color: palette.accent,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text('—', style: labelStyle),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                Text('—', style: labelStyle),
-              ],
-            ),
               ),
             ),
           );
@@ -195,18 +196,18 @@ class PlayerProgress extends StatelessWidget {
           // نفس المستطيل، فكانت بتطلع عقدتين. عايزين عقدة slider واحدة عربي.
           child: ExcludeSemantics(
             child: ProgressBar(
-          progress: value.current,
-          buffered: value.buffered,
-          total: value.total,
-          onSeek: pageManager.seek,
-          thumbColor: palette.accent,
-          progressBarColor: palette.accent,
-          baseBarColor: palette.secondaryText.withValues(alpha: 0.3),
-          bufferedBarColor: palette.secondaryText.withValues(alpha: 0.45),
-          timeLabelTextStyle: labelStyle,
-          barHeight: 4,
-          thumbRadius: 6,
-          ),
+              progress: value.current,
+              buffered: value.buffered,
+              total: value.total,
+              onSeek: pageManager.seek,
+              thumbColor: palette.accent,
+              progressBarColor: palette.accent,
+              baseBarColor: palette.secondaryText.withValues(alpha: 0.3),
+              bufferedBarColor: palette.secondaryText.withValues(alpha: 0.45),
+              timeLabelTextStyle: labelStyle,
+              barHeight: 4,
+              thumbRadius: 6,
+            ),
           ),
         );
       },
@@ -257,13 +258,17 @@ class PlayerTransport extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (showStatus) ...[
-              Text(
-                label,
-                style: TextStyle(
-                  fontFamily: TarteelTokens.bodyFontFamily,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: palette.text.withValues(alpha: 0.85),
+              // R5: كلمة الحالة خارج شجرة الإتاحة — الفعل على زرار
+              // التشغيل («إيقاف مؤقت»/«تشغيل») هو اللي بيتقري.
+              ExcludeSemantics(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.bodyFontFamily,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: palette.text.withValues(alpha: 0.85),
+                  ),
                 ),
               ),
               const SizedBox(height: 6),
@@ -280,20 +285,20 @@ class PlayerTransport extends StatelessWidget {
                     label: 'السورة السابقة',
                     enabled: !switching,
                     child: IconButton(
-                    tooltip: 'السورة السابقة',
-                    onPressed: switching ? null : pageManager.previous,
-                    iconSize: sideSize,
-                    color: palette.text,
-                    icon: switching
-                        ? SizedBox(
-                            width: sideSize * 0.8,
-                            height: sideSize * 0.8,
-                            child: const CircularProgressIndicator(
-                              strokeWidth: 3,
-                            ),
-                          )
-                        : const Icon(Icons.skip_previous_rounded),
-                  ),
+                      tooltip: 'السورة السابقة',
+                      onPressed: switching ? null : pageManager.previous,
+                      iconSize: sideSize,
+                      color: palette.text,
+                      icon: switching
+                          ? SizedBox(
+                              width: sideSize * 0.8,
+                              height: sideSize * 0.8,
+                              child: const CircularProgressIndicator(
+                                strokeWidth: 3,
+                              ),
+                            )
+                          : const Icon(Icons.skip_previous_rounded),
+                    ),
                   ),
                 ),
                 const SizedBox(width: TarteelTokens.spaceMd),
@@ -330,20 +335,20 @@ class PlayerTransport extends StatelessWidget {
                     label: 'السورة التالية',
                     enabled: !switching,
                     child: IconButton(
-                    tooltip: 'السورة التالية',
-                    onPressed: switching ? null : pageManager.next,
-                    iconSize: sideSize,
-                    color: palette.text,
-                    icon: switching
-                        ? SizedBox(
-                            width: sideSize * 0.8,
-                            height: sideSize * 0.8,
-                            child: const CircularProgressIndicator(
-                              strokeWidth: 3,
-                            ),
-                          )
-                        : const Icon(Icons.skip_next_rounded),
-                  ),
+                      tooltip: 'السورة التالية',
+                      onPressed: switching ? null : pageManager.next,
+                      iconSize: sideSize,
+                      color: palette.text,
+                      icon: switching
+                          ? SizedBox(
+                              width: sideSize * 0.8,
+                              height: sideSize * 0.8,
+                              child: const CircularProgressIndicator(
+                                strokeWidth: 3,
+                              ),
+                            )
+                          : const Icon(Icons.skip_next_rounded),
+                    ),
                   ),
                 ),
               ],
@@ -377,11 +382,11 @@ class PlayerSecondaryRow extends StatelessWidget {
             label: 'خلط عشوائي',
             toggled: enabled,
             child: IconButton(
-            onPressed: pageManager.shuffle,
-            icon: Icon(Icons.shuffle_rounded,
-                size: 20,
-                color: enabled ? palette.accent : palette.secondaryText),
-          ),
+              onPressed: pageManager.shuffle,
+              icon: Icon(Icons.shuffle_rounded,
+                  size: 20,
+                  color: enabled ? palette.accent : palette.secondaryText),
+            ),
           ),
         ),
         const SizedBox(width: TarteelTokens.spaceMd),
@@ -398,19 +403,19 @@ class PlayerSecondaryRow extends StatelessWidget {
               RepeatModeState.one => 'السورة مرة واحدة',
             },
             child: IconButton(
-            onPressed: pageManager.repeat,
-            icon: Icon(
-              switch (mode) {
-                RepeatModeState.none => Icons.repeat_rounded,
-                RepeatModeState.all => Icons.repeat_on_rounded,
-                RepeatModeState.one => Icons.repeat_one_on_rounded,
-              },
-              size: 20,
-              color: mode == RepeatModeState.none
-                  ? palette.secondaryText
-                  : palette.accent,
+              onPressed: pageManager.repeat,
+              icon: Icon(
+                switch (mode) {
+                  RepeatModeState.none => Icons.repeat_rounded,
+                  RepeatModeState.all => Icons.repeat_on_rounded,
+                  RepeatModeState.one => Icons.repeat_one_on_rounded,
+                },
+                size: 20,
+                color: mode == RepeatModeState.none
+                    ? palette.secondaryText
+                    : palette.accent,
+              ),
             ),
-          ),
           ),
         ),
         const SizedBox(width: TarteelTokens.spaceMd),

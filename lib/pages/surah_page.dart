@@ -87,9 +87,10 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                           ),
                           // R2: كان بيعرض «Mujawwad/Murattal» لاتيني في واجهة عربية.
                           subtitle: recitator.style != null
-                              ? Text(recitator.style == 'Murattal'
-                                  ? 'مرتّل'
-                                  : 'مجوّد',
+                              ? Text(
+                                  recitator.style == 'Murattal'
+                                      ? 'مرتّل'
+                                      : 'مجوّد',
                                   style: TextStyle(
                                       color: Theme.of(context)
                                           .colorScheme
@@ -219,8 +220,8 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                 // R6: كان «Al-Fatihah» فوق و«الفاتحة» تحت. نص عربي واحد.
                 title: Text(
                   surah.extras?["arabicTitle"] as String? ?? surah.title,
-                  style: const TextStyle(
-                      fontFamily: TarteelTokens.bodyFontFamily),
+                  style:
+                      const TextStyle(fontFamily: TarteelTokens.bodyFontFamily),
                 ),
                 onTap: () {
                   playSurah(Surah.fromMediaItem(surah));
@@ -371,11 +372,10 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                                   }),
                               ValueListenableBuilder(
                                   valueListenable: pageManager.currentRecitator,
-                                  builder: (_, recitator, __) => Text(
-                                      reciterNameAr(recitator.name))),
+                                  builder: (_, recitator, __) =>
+                                      Text(reciterNameAr(recitator.name))),
                             ],
                           ),
-
                         ],
                       ),
                     )
@@ -402,37 +402,40 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                         //print("total: ${value.total}");
                         //print("Position: ${value.current}");
                         // R5: عقدة slider واحدة بقيمة، زي باقي الأشكال.
-                        final step = value.total * 0.1 >
-                                const Duration(seconds: 5)
-                            ? value.total * 0.1
-                            : const Duration(seconds: 5);
+                        final step =
+                            value.total * 0.1 > const Duration(seconds: 5)
+                                ? value.total * 0.1
+                                : const Duration(seconds: 5);
                         Duration clampTo(Duration d) => d < Duration.zero
                             ? Duration.zero
                             : (d > value.total ? value.total : d);
                         String clock(Duration d) =>
                             '${d.inMinutes}:${d.inSeconds.remainder(60).toString().padLeft(2, '0')}';
                         return Semantics(
-                          slider: true,
-                          label: 'شريط التقدّم',
-                          value: value.total > Duration.zero
-                              ? '${clock(value.current)} من ${clock(value.total)}'
-                              : clock(value.current),
-                          increasedValue: clock(clampTo(value.current + step)),
-                          decreasedValue: clock(clampTo(value.current - step)),
-                          onIncrease: () =>
-                              pageManager.seek(clampTo(value.current + step)),
-                          onDecrease: () =>
-                              pageManager.seek(clampTo(value.current - step)),
-                          child: ExcludeSemantics(
-                              child: ProgressBar(
-                          thumbColor: Theme.of(context).colorScheme.onPrimary,
-                          progressBarColor:
-                              Theme.of(context).colorScheme.onPrimary,
-                          progress: value.current,
-                          buffered: value.buffered,
-                          total: value.total,
-                          onSeek: pageManager.seek,
-                        )));
+                            slider: true,
+                            label: 'شريط التقدّم',
+                            value: value.total > Duration.zero
+                                ? '${clock(value.current)} من ${clock(value.total)}'
+                                : clock(value.current),
+                            increasedValue:
+                                clock(clampTo(value.current + step)),
+                            decreasedValue:
+                                clock(clampTo(value.current - step)),
+                            onIncrease: () =>
+                                pageManager.seek(clampTo(value.current + step)),
+                            onDecrease: () =>
+                                pageManager.seek(clampTo(value.current - step)),
+                            child: ExcludeSemantics(
+                                child: ProgressBar(
+                              thumbColor:
+                                  Theme.of(context).colorScheme.onPrimary,
+                              progressBarColor:
+                                  Theme.of(context).colorScheme.onPrimary,
+                              progress: value.current,
+                              buffered: value.buffered,
+                              total: value.total,
+                              onSeek: pageManager.seek,
+                            )));
                       }),
                 ],
               ),
@@ -488,16 +491,22 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                         return Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
-                              label,
-                              style: TextStyle(
-                                fontFamily: TarteelTokens.bodyFontFamily,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurface
-                                    .withValues(alpha: 0.85),
+                            // R5: كلمة الحالة صفة، واللي محتاجه قارئ الشاشة
+                            // فعل على الزرار («إيقاف مؤقت»/«تشغيل»). النص
+                            // المرئي زي ما هو، لكنه خارج شجرة الإتاحة عشان
+                            // ما يتدمجش في اسم السورة.
+                            ExcludeSemantics(
+                              child: Text(
+                                label,
+                                style: TextStyle(
+                                  fontFamily: TarteelTokens.bodyFontFamily,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurface
+                                      .withValues(alpha: 0.85),
+                                ),
                               ),
                             ),
                             playPauseButton(value),
@@ -576,7 +585,6 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
         );
     }
   }
-
 }
 
 /// زر تنزيل السورة اللي بتتسمع دلوقتي (ت٣).
@@ -639,8 +647,8 @@ class _DownloadAction extends StatelessWidget {
             await manager.enqueue(surahId: surahId, reciterId: reciterId);
             if (!context.mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(l10n.downloadStarted(
-                  pageManager.currentSurahArabicTitle)),
+              content: Text(
+                  l10n.downloadStarted(pageManager.currentSurahArabicTitle)),
             ));
           },
           icon: const Icon(Icons.download_for_offline_outlined),
