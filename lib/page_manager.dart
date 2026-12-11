@@ -753,7 +753,9 @@ class PageManager {
       }
       _audioHandler.skipToQueueItem(indexOfSurah);
     } else {
+      debugPrint('[next] بنبني الرابط ونضيف السورة ${surah.id} للطابور');
       await add(surah, placeAtCurrentPosition: true);
+      debugPrint('[next] السورة اتضافت، الطابور=${_audioHandler.queue.value.length}');
 
       if (playlist.length > 1) {
         await _switchTrack(forward: true);
@@ -763,7 +765,16 @@ class PageManager {
   }
 
   /// رابط التلاوة: الملف المنزَّل لو موجود، وإلا الشبكة (ت٣).
+  /// R2: أي نداء شبكة في مسار التشغيل لازم يكون له سقف زمني. من غير سقف،
+  /// «التالي» على الويب كان بيفضل مستني رد api.quran.com للأبد: مفيش صوت
+  /// جديد، مفيش رسالة، ولا حتى استثناء يتسجل.
+  static const Duration _urlTimeout = Duration(seconds: 10);
+
   Future<String> _urlFor(Surah surah) async {
+    return await _urlForInner(surah).timeout(_urlTimeout);
+  }
+
+  Future<String> _urlForInner(Surah surah) async {
     final reciterId = currentRecitator.value.id;
     if (getIt.isRegistered<DownloadManager>()) {
       final local =
@@ -906,6 +917,7 @@ class PageManager {
   /// (وده الوضع الطبيعي لما المستخدم يشغّل سورة من الرئيسية)، لأن المشغّل
   /// مالوش عنصر تالي فيرجع من غير ما يعمل حاجة. بنكمّل من ترتيب المصحف.
   Future<void> _playAdjacentSurah({required bool forward}) async {
+    debugPrint('[next] دخلنا _playAdjacentSurah forward=$forward');
     final currentId = currentSurahId;
     if (currentId == null) {
       debugPrint('[next] مسار ٧٦٧: currentSurahId فاضي '
