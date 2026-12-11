@@ -22,7 +22,7 @@ adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 2; adb wait-for-device
 say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log")"
 # --- التثبيت أولًا (قبل adb root: adb root بيعيد تشغيل adbd وبيقطع التثبيت) ---
 APK_FILE="$APK_PATH"
-[ -f "$APK_FILE" ] || APK_FILE="$(ls apk/*x86_64*.apk apk/*.apk 2>/dev/null | head -1)"
+[ -f "$APK_FILE" ] || APK_FILE="$(find apk -name "*.apk" 2>/dev/null | head -1)"
 say "  apk_file=$APK_FILE apk_size=$(stat -c%s "$APK_FILE" 2>/dev/null)"
 say "  apk_files=$(ls -l apk/*.apk 2>/dev/null | tr '\n' ' ')"
 say "  device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') device_abilist=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
