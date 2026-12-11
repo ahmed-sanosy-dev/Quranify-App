@@ -742,8 +742,17 @@ class PageManager {
   }
 
   Future<void> next() async {
-    if (isSwitchingTrack.value) return;
-    if (_hasQueueNeighbour(forward: true)) {
+    // R2: مسارات «التالي» كانت بترجع بصمت. اللوج ده بيقول أي مسار اتنفّذ.
+    debugPrint('[next] gate isSwitchingTrack=${isSwitchingTrack.value}');
+    if (isSwitchingTrack.value) {
+      debugPrint('[next] مسار ٧٤٥: العلم isSwitchingTrack عالق، الضغطة اتبلعت');
+      return;
+    }
+    final hasNeighbour = _hasQueueNeighbour(forward: true);
+    debugPrint('[next] hasQueueNeighbour=$hasNeighbour '
+        'queue=${_audioHandler.queue.value.length} '
+        'currentId=${_audioHandler.mediaItem.value?.id}');
+    if (hasNeighbour) {
       await _switchTrack(forward: true);
       return;
     }
@@ -764,9 +773,16 @@ class PageManager {
   /// مالوش عنصر تالي فيرجع من غير ما يعمل حاجة. بنكمّل من ترتيب المصحف.
   Future<void> _playAdjacentSurah({required bool forward}) async {
     final currentId = currentSurahId;
-    if (currentId == null) return;
+    if (currentId == null) {
+      debugPrint('[next] مسار ٧٦٧: currentSurahId فاضي '
+          '(mediaItem.id=${_audioHandler.mediaItem.value?.id})');
+      return;
+    }
     final target = currentId + (forward ? 1 : -1);
-    if (target < 1 || target > 114) return;
+    if (target < 1 || target > 114) {
+      debugPrint('[next] مسار طرف المصحف: target=$target خارج ١..١١٤');
+      return;
+    }
     Surah? surah;
     for (final candidate in _surahs) {
       if (candidate.id == target) {
@@ -774,7 +790,10 @@ class PageManager {
         break;
       }
     }
-    if (surah == null) return;
+    if (surah == null) {
+      debugPrint('[next] مسار ٧٧٦: مفيش سورة بالرقم $target في القائمة');
+      return;
+    }
     isSwitchingTrack.value = true;
     try {
       // سورة جديدة تبدأ من الأول: مفيش استرجاع لموضع محفوظ قديم.
@@ -796,6 +815,9 @@ class PageManager {
           .timeout(const Duration(seconds: 8));
     } on TimeoutException {
       // التبديل اتأخر أكتر من اللازم: بنفكّ الزر بدل ما يعلّق.
+      debugPrint('[next] مسار المهلة: skipToNext ما ردّش في ٨ ثواني');
+    } catch (error) {
+      debugPrint('[next] مسار الاستثناء: skipToNext رمى $error');
     } finally {
       isSwitchingTrack.value = false;
     }
