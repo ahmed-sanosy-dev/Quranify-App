@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:quran_fi/l10n/app_localizations_ar.dart';
 import 'package:quran_fi/main.dart';
+import 'package:quran_fi/pages/settings_page.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
@@ -59,6 +60,37 @@ void main() {
       expect(labels, contains(tab),
           reason: 'تبويب «$tab» مش في الشجرة: $labels');
     }
+    handle.dispose();
+  });
+
+  testWidgets('الضغط على تبويب في الشريط بيفتح شاشته', (tester) async {
+    SharedPreferences.setMockInitialValues(
+        <String, Object>{'isFirstTime': false});
+    if (getIt.isRegistered<AudioHandler>()) getIt.unregister<AudioHandler>();
+    getIt.registerSingleton<AudioHandler>(FakeAudioHandler());
+    if (getIt.isRegistered<PageManager>()) getIt.unregister<PageManager>();
+    getIt.registerLazySingleton<PageManager>(() => _TestPageManager());
+    if (getIt.isRegistered<ReminderSettings>()) {
+      getIt.unregister<ReminderSettings>();
+    }
+    getIt.registerLazySingleton<ReminderSettings>(() => ReminderSettings());
+
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider(create: (_) => ViewShapeProvider()),
+      ],
+      child: const MyApp(),
+    ));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final l10n = AppLocalizationsAr();
+    await tester.tap(find.bySemanticsLabel(l10n.tabSettings).last);
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.byType(SettingsPage), findsOneWidget,
+        reason: 'الضغط على التبويب لازم يفتح شاشته');
     handle.dispose();
   });
 }

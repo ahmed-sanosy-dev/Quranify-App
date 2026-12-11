@@ -347,12 +347,21 @@ class _MyHomePageState extends State<MyHomePage> {
                                 (l10n.tabSettings, Icons.settings),
                               ].indexed)
                                 Expanded(
-                                  child: Semantics(
-                                    button: true,
-                                    selected: pageIndex == entry.$1,
-                                    label: entry.$2.$1,
+                                  // GestureDetector عشان الضغطة توصل للتبويب
+                                  // مهما كانت طبقة GNav تحت: قبل كده الطبقة
+                                  // كانت Semantics بس، والضغطة كانت بتتبلع
+                                  // (المحاكي: التاب بيتقري و«يتضغط» والشاشة
+                                  // ما بتتغيّرش).
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
                                     onTap: () => _selectTabIndex(entry.$1),
-                                    child: const SizedBox.expand(),
+                                    child: Semantics(
+                                      button: true,
+                                      selected: pageIndex == entry.$1,
+                                      label: entry.$2.$1,
+                                      onTap: () => _selectTabIndex(entry.$1),
+                                      child: const SizedBox.expand(),
+                                    ),
                                   ),
                                 ),
                             ],
