@@ -17,6 +17,8 @@ on:
   push:
     branches:
       - 'tarteel/**'
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 jobs:
@@ -39,6 +41,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: بصمة الكوميت
+        run: |
+          COMMIT=$(git rev-parse HEAD)
+          TAG=$(git describe --tags --exact-match 2>/dev/null || echo "بدون تاج")
+          CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | wc -l)
+          {
+            echo "## بصمة البناء"
+            echo ""
+            echo "- commit: $COMMIT"
+            echo "- tag: $TAG"
+            echo "- ملفات معدّلة عن الكوميت السابق: $CHANGED"
+          } >> "$GITHUB_STEP_SUMMARY"
+          printf 'commit=%s\ntag=%s\nchanged_files=%s\n' "$COMMIT" "$TAG" "$CHANGED" > build-info.txt
+          cat build-info.txt
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -108,5 +124,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: tarteel-release-apk
-          path: build/app/outputs/flutter-apk/*-release.apk
+          path: |
+            build/app/outputs/flutter-apk/*-release.apk
+            build-info.txt
           if-no-files-found: error
