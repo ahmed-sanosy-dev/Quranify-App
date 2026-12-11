@@ -27,7 +27,11 @@ String normalizeArabicForSearch(String input) {
         buffer.writeCharCode(0x0627);
         break;
       case 0x0649: // ى
+      case 0x0626: // ئ
         buffer.writeCharCode(0x064A);
+        break;
+      case 0x0624: // ؤ
+        buffer.writeCharCode(0x0648);
         break;
       case 0x0629: // ة
         buffer.writeCharCode(0x0647);
@@ -47,7 +51,24 @@ bool arabicContains(String haystack, String needle) {
   final normalizedNeedle = normalizeArabicForSearch(_unifyDigits(needle));
   if (normalizedNeedle.trim().isEmpty) return true;
   final normalizedHaystack = normalizeArabicForSearch(_unifyDigits(haystack));
-  return normalizedHaystack.contains(normalizedNeedle);
+  if (normalizedHaystack.contains(normalizedNeedle)) return true;
+  // «الروف» بلا همزة مقابل «الرؤوف»: بعد توحيد الهمزة بتبقى «الرووف» بحرف
+  // واو مضعّف، فبنقارن كمان بالصيغة اللي الحروف المضعّفة فيها حرف واحد.
+  final looseNeedle = _collapseDoubles(normalizedNeedle);
+  // بحث قصير جدًا بعد التضعيف (زي «زززز» ← «ز») بيدّي نتايج عشوائية.
+  if (looseNeedle.length < 3) return false;
+  return _collapseDoubles(normalizedHaystack).contains(looseNeedle);
+}
+
+/// بتحوّل الحروف المضعّفة لحرف واحد («الرووف» ← «الروف»).
+String _collapseDoubles(String input) {
+  final buffer = StringBuffer();
+  int? previous;
+  for (final rune in input.runes) {
+    if (rune != previous) buffer.writeCharCode(rune);
+    previous = rune;
+  }
+  return buffer.toString();
 }
 
 String _unifyDigits(String input) {

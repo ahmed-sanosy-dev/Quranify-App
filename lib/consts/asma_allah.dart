@@ -4,6 +4,8 @@
 /// بن مسلم)، وهي ألفاظ ثابتة لا تُغيَّر. المعاني المختصرة مكتوبة لترتيل من
 /// المعاني المتعارف عليها، مش منقولة من كتاب أو موقع، فمفيش نص محمي بحقوق
 /// هنا. الشاشة بتعرض نفس السطر ده كإسناد.
+import 'package:quran_fi/services/arabic_search.dart';
+
 class AsmaName {
   const AsmaName(this.number, this.name, this.meaning);
 
@@ -124,7 +126,10 @@ AsmaName? asmaByNameNumber(int number) {
 List<AsmaName> searchAsma(String query) {
   final text = query.trim();
   if (text.isEmpty) return asmaAllah;
+  // عيب R4-٦ (١١ ديسمبر ٢٠٢٦): البحث كان `contains` خام، فـ«الروف» ما كانتش
+  // بتلاقي «الرؤوف». بقى بيتطبع النص والبحث (تشكيل + همزات) قبل المقارنة.
   return asmaAllah
-      .where((item) => item.name.contains(text) || item.meaning.contains(text))
+      .where((item) =>
+          arabicContains(item.name, text) || arabicContains(item.meaning, text))
       .toList();
 }

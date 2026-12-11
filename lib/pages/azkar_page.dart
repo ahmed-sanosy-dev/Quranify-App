@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:quran_fi/services/arabic_bidi.dart';
 import 'package:quran_fi/services/arabic_search.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/services/azkar_progress.dart';
@@ -477,7 +478,8 @@ class _ZikrCardState extends State<_ZikrCard> {
           ),
           const SizedBox(height: TarteelTokens.spaceXs),
           Text(
-            item.arabic,
+            // مراجع الآيات معزولة اتجاهيًا وقت العرض فقط (النص المخزَّن كما هو).
+            isolateVerseReferences(item.arabic),
             textAlign: TextAlign.right,
             textDirection: TextDirection.rtl,
             style: TextStyle(
