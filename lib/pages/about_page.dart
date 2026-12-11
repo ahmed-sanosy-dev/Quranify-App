@@ -190,6 +190,45 @@ class AboutPage extends StatelessWidget {
               url: 'https://github.com/spa5k/tafsir_api',
               icon: Icons.description_outlined,
             ),
+            // إسناد الأحاديث والإذاعات والتلاوات المرئية (١.٠.٩).
+            const SizedBox(height: TarteelTokens.spaceLg),
+            Text(
+              'الأحاديث والإذاعات والتلاوات',
+              style: TextStyle(
+                fontFamily: TarteelTokens.headingFontFamily,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: TarteelTokens.spaceSm),
+            Text(
+              'الأحاديث من مشروع fawazahmed0/hadith-api، ترخيصه Unlicense '
+              '(ملك عام). النصوص مخزّنة مع التطبيق كما هي بلا تعديل، والقسم '
+              'يعمل بدون إنترنت.\n'
+              'الإذاعات من مكتبة mp3quran.net وتعمل بثًّا مباشرًا.\n'
+              'التلاوات المرئية من أرشيف الإنترنت (archive.org)، ترخيص '
+              'Public Domain Mark 1.0، وتُبثّ وقت التشغيل ولا تُخزَّن مع التطبيق.',
+              textDirection: TextDirection.rtl,
+              style: TextStyle(
+                fontFamily: TarteelTokens.bodyFontFamily,
+                fontSize: 14,
+                height: 1.7,
+                color: colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: TarteelTokens.spaceXs),
+            _AboutLinkTile(
+              label: 'fawazahmed0/hadith-api (Unlicense)',
+              url: 'https://github.com/fawazahmed0/hadith-api',
+              icon: Icons.description_outlined,
+            ),
+            _AboutLinkTile(
+              label: 'أرشيف التلاوات المرئية (Public Domain Mark 1.0)',
+              url:
+                  'https://archive.org/details/QariAbdulKabirHadidi_Suwar_Video',
+              icon: Icons.ondemand_video_outlined,
+            ),
             const SizedBox(height: TarteelTokens.spaceLg),
             Text(
               l10n.aboutSupportTitle,

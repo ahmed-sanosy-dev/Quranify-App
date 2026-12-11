@@ -374,6 +374,8 @@ class PageManager {
   final Set<String> _probedUrls = <String>{};
 
   void _probeDurationOnce(MediaItem mediaItem) {
+    // البثّ المباشر مالوش مدة، فمفيش فايدة من قراءتها.
+    if (mediaItem.extras?['isRadio'] == true) return;
     final url = mediaItem.extras?['url'];
     if (url is! String || url.isEmpty) return;
     final key = '${mediaItem.id}|$url';
@@ -399,9 +401,7 @@ class PageManager {
   void _setTotal(Duration total) {
     final oldState = progressNotifier.value;
     progressNotifier.value = ProgressBarState(
-        current: oldState.current,
-        buffered: oldState.buffered,
-        total: total);
+        current: oldState.current, buffered: oldState.buffered, total: total);
   }
 
   /// يحفظ موضع السورة الحالية كل خمس ثوانٍ على الأكثر (FR-18).
@@ -411,7 +411,9 @@ class PageManager {
     final now = DateTime.now();
     if (now.difference(_lastPositionSave).inSeconds < 5) return;
     _lastPositionSave = now;
-    final surahId = int.parse(mediaItem.id);
+    // الإذاعة عنصر مش سورة: مفيش موضع يتحفظ لها.
+    final surahId = _surahNumberOf(mediaItem);
+    if (surahId == null) return;
     SharedPrefs.setSurahPosition(surahId, position.inMilliseconds);
     _saveLastSession(mediaItem, position);
   }
@@ -419,9 +421,11 @@ class PageManager {
   /// يحفظ «إيه اللي كان بيتسمع وفين وقف» بعد إعادة الفتح (عيب ع٢).
   void _saveLastSession(MediaItem mediaItem, Duration position) {
     if (position.inMilliseconds < 3000) return;
+    final surahId = _surahNumberOf(mediaItem);
+    if (surahId == null) return;
     final total = progressNotifier.value.total;
     final session = LastSession(
-      surahId: int.parse(mediaItem.id),
+      surahId: surahId,
       surahTitle: mediaItem.title,
       arabicTitle: mediaItem.extras?['arabicTitle'] as String? ?? '',
       positionMs: position.inMilliseconds,
@@ -435,16 +439,18 @@ class PageManager {
 
   void _listenToChangesInSurah() {
     _audioHandler.mediaItem.listen((mediaItem) async {
+      final surahId = mediaItem == null ? null : _surahNumberOf(mediaItem);
       if (mediaItem != null &&
+          surahId != null &&
           currentSongTitleNotifier.value != mediaItem.title) {
         final recentlyPlayed = recentlyPlayedNotifier.value;
 
         // checks weither mediaItem is already in recently played list
         if (recentlyPlayed.any(
-          (element) => element.id == int.parse(mediaItem.id),
+          (element) => element.id == surahId,
         )) {
           recentlyPlayed.removeWhere(
-            (element) => element.id == int.parse(mediaItem.id),
+            (element) => element.id == surahId,
           );
         } else if (recentlyPlayed.length > 4) {
           recentlyPlayed.removeLast();
@@ -479,7 +485,8 @@ class PageManager {
       _skipRestoreForSurah = null;
       return;
     }
-    final surahId = int.parse(mediaItem.id);
+    final surahId = _surahNumberOf(mediaItem);
+    if (surahId == null) return;
     final saved = await SharedPrefs.getSurahPosition(surahId);
     if (saved < 3000) return;
 
@@ -580,6 +587,19 @@ class PageManager {
     _audioHandler.customAction("setVolume", {"volume": volume});
     quranVolume.value = volume;
   }
+
+  /// يشغّل إذاعة مباشرة في نفس مشغّل التطبيق.
+  ///
+  /// نفس الجلسة (audio_service) معناها إن البثّ بيكمل في الخلفية وأزرار
+  /// الإشعار بتشتغل زي التلاوة تمامًا. قبل التشغيل بنفضّي القائمة عشان
+  /// الإذاعة ما تدخلش في «التالي/السابق» بتاعة السور.
+  Future<void> playRadio({required String title, required String url}) async {
+    await _audioHandler.customAction("removeAll");
+    await _audioHandler.customAction("playRadio", {"title": title, "url": url});
+  }
+
+  /// رقم السورة من عنصر التشغيل، أو null لو العنصر مش سورة (زي الإذاعة).
+  int? _surahNumberOf(MediaItem mediaItem) => int.tryParse(mediaItem.id);
 
   void play() {
     _audioHandler.play();

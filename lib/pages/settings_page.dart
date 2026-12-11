@@ -13,6 +13,9 @@ import 'package:quran_fi/pages/azkar_page.dart';
 import 'package:quran_fi/components/reciter_picker.dart';
 import 'package:quran_fi/pages/khatma_page.dart';
 import 'package:quran_fi/pages/asma_allah_page.dart';
+import 'package:quran_fi/pages/hadith_page.dart';
+import 'package:quran_fi/pages/radio_page.dart';
+import 'package:quran_fi/pages/videos_page.dart';
 import 'package:quran_fi/pages/prayer_times_page.dart';
 import 'package:quran_fi/pages/qibla_page.dart';
 import 'package:quran_fi/pages/reminders_page.dart';
@@ -428,6 +431,47 @@ class _SettingsPageState extends State<SettingsPage> {
               child: settingsTile(context,
                   title: 'أسماء الله الحسنى',
                   child: const Icon(Icons.auto_awesome_outlined)),
+            ),
+          ),
+
+          // الأحاديث (طلب أحمد، ١١ ديسمبر ٢٠٢٦): ١٩١١ حديثًا مخزّنة مع التطبيق،
+          // بتفتح وتُبحث وتُقرأ بلا إنترنت.
+          Semantics(
+            button: true,
+            label: 'الأحاديث',
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const HadithPage()),
+              ),
+              child: settingsTile(context,
+                  title: 'الأحاديث', child: const Icon(Icons.menu_book_outlined)),
+            ),
+          ),
+
+          // إذاعات القرآن (طلب أحمد، ١١ ديسمبر ٢٠٢٦): بثّ مباشر بنفس المشغّل.
+          Semantics(
+            button: true,
+            label: 'إذاعات القرآن',
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const RadioPage()),
+              ),
+              child: settingsTile(context,
+                  title: 'إذاعات القرآن', child: const Icon(Icons.radio)),
+            ),
+          ),
+
+          // التلاوات المرئية (طلب أحمد، ١١ ديسمبر ٢٠٢٦): فيديو داخل التطبيق.
+          Semantics(
+            button: true,
+            label: 'تلاوات مرئية',
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const VideosPage()),
+              ),
+              child: settingsTile(context,
+                  title: 'تلاوات مرئية',
+                  child: const Icon(Icons.ondemand_video_outlined)),
             ),
           ),
 

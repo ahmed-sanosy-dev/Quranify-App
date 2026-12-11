@@ -30,6 +30,9 @@ import 'package:quran_fi/pages/tafsir_sheet.dart';
 import 'package:quran_fi/services/adhan_scheduler.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/pages/asma_allah_page.dart';
+import 'package:quran_fi/pages/hadith_page.dart';
+import 'package:quran_fi/pages/radio_page.dart';
+import 'package:quran_fi/pages/videos_page.dart';
 import 'package:quran_fi/pages/qibla_page.dart';
 import 'package:quran_fi/pages/reminders_page.dart';
 import 'package:quran_fi/services/compass.dart';
@@ -648,6 +651,29 @@ void main() {
     await settle(tester, frames: 4);
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('mushaf-page552-longest.png'));
+  });
+
+  // الأقسام الجديدة في ١.٠.٩ (طلب أحمد، ١١ ديسمبر ٢٠٢٦).
+  testWidgets('hadith section', (tester) async {
+    size(tester);
+    await tester.pumpWidget(host(const HadithPage()));
+    await settle(tester, frames: 12);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('hadith.png'));
+  });
+
+  testWidgets('radio section', (tester) async {
+    size(tester);
+    await tester.pumpWidget(host(const RadioPage()));
+    await settle(tester, frames: 6);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('radio.png'));
+  });
+
+  testWidgets('videos section', (tester) async {
+    size(tester);
+    await tester.pumpWidget(host(const VideosPage()));
+    await settle(tester, frames: 6);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('videos.png'));
   });
 }
 

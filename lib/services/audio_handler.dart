@@ -336,6 +336,23 @@ class MyAudioHandler extends BaseAudioHandler {
         // moves AudioSource from oldIndex to NewIndex
         _player.moveAudioSource(extras["oldIndex"], extras["newIndex"]);
       }
+    } else if (name == "playRadio") {
+      // إذاعة مباشرة في نفس الجلسة: بثّ واحد بلا قائمة، والإشعار بياخد اسم
+      // الإذاعة. البثّ مالوش مدة، فالشريط بيفضل عند الصفر (سلوك متوقع).
+      final url = extras?["url"] as String?;
+      final title = extras?["title"] as String? ?? '';
+      if (url == null || url.isEmpty) return;
+      final item = MediaItem(
+        id: 'radio:$title',
+        title: title,
+        album: 'إذاعة القرآن الكريم',
+        artist: 'بث مباشر',
+        extras: {"url": url, "isRadio": true, "arabicTitle": ""},
+      );
+      await _player.setAudioSources([
+        AudioSource.uri(Uri.parse(url), tag: item),
+      ]);
+      await _player.play();
     } else if (name == "setSleepTimer") {
       _sleepTimer?.cancel();
       if (extras != null &&

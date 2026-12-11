@@ -8,7 +8,7 @@
 الحالات: **موجودة** (تعمل بنفس الفكرة) · **بديل مختلف** (الفكرة موجودة بتنفيذ
 ومصدر مختلفين) · **ناقصة** (غير موجودة الآن).
 
-آخر مراجعة: ١٠ ديسمبر ٢٠٢٦، بند بند على الكود في `lib/` (v1.0.7).
+آخر مراجعة: ١١ ديسمبر ٢٠٢٦، بند بند على الكود في `lib/` (v1.0.9).
 
 | # | الميزة في Skoon | الحالة في ترتيل | فين في التطبيق |
 |---|---|---|---|
@@ -16,12 +16,12 @@
 | ٢ | الصوتيات والقراء (`features/audiopage`) | **موجودة** | `lib/services/audio_handler.dart`، `lib/page_manager.dart`، `lib/pages/surah_page.dart`: قائمة تشغيل، تكرار، عشوائي، مؤقت نوم، إشعار بأزراره، و٢٤ قارئًا (`lib/consts/recitations.dart`) بروابط mp3quran (`lib/consts/mp3quran_reciters.dart`، `lib/services/tilawa_source.dart`)، مع بحث بالاسم العربي والإنجليزي (`lib/components/reciter_picker.dart`) |
 | ٣ | الأذكار (`features/azkar`) | **موجودة** | `lib/pages/azkar_page.dart`، `lib/services/azkar_repository.dart`، `lib/services/azkar_progress.dart` |
 | ٤ | السبحة (`features/sibha`) | **موجودة** | `lib/pages/tasbih_page.dart`، `lib/services/tasbih_state.dart` |
-| ٥ | الحديث والأربعون حديثًا (`features/hadith`) | **ناقصة** | لا يوجد قسم حديث في `lib/pages/` ولا مصدر نصوص. لو طُلب: `fawazahmed0/hadith-api` (Unlicense) بنصوص تُراجع قبل التضمين |
-| ٦ | القبلة (`features/qibla`) | **ناقصة** | لا شاشة قبلة ولا استخدام لـ`sensors_plus` في الكود. التنفيذ النظيف: دائرة عظمى نحو الكعبة + `sensors_plus` الموجود في `pubspec.yaml` |
-| ٧ | أسماء الله الحسنى (`allah_names`) | **ناقصة** | لا شاشة ولا أصل بيانات. تُؤخذ من مصدر موثّق الترخيص لا من Skoon |
-| ٨ | الراديو (`radio_page`) | **ناقصة** | لا صفحة راديو ولا مصدر بث. المرشّح: إذاعات mp3quran الرسمية بعد قراءة شروط الواجهة |
-| ٩ | التلفزيون والفيديوهات القصيرة (`live_tv`، `shortvideos`) | **ناقصة** | خارج النطاق حاليًا (حقوق بث وفيديو) |
-| ١٠ | التقويم الهجري (`calender`) | **ناقصة** | لا تاريخ هجري في أي شاشة (لا `hijri` في `pubspec.yaml` ولا حساب في `lib/`). التنفيذ: حساب أم القرى مدمج أو حزمة `hijri` بعد التحقق من رخصتها |
+| ٥ | الحديث والأربعون حديثًا (`features/hadith`) | **موجودة** | `lib/pages/hadith_page.dart` + `lib/services/hadith_repository.dart` على `assets/hadith/hadith.json` (١٩١١ حديثًا: الأربعون النووية، الأربعون القدسية، موطأ مالك) من `fawazahmed0/hadith-api` بترخيص Unlicense. قائمة وبحث عربي بلا تشكيل وفلتر كتاب وصفحة حديث كامل، والكل يعمل بدون إنترنت |
+| ٦ | القبلة (`features/qibla`) | **موجودة** | `lib/pages/qibla_page.dart` + `lib/services/qibla.dart` + `lib/services/compass.dart` على `sensors_plus`، بلا صلاحية موقع وبلا شبكة (١.٠.٨) |
+| ٧ | أسماء الله الحسنى (`allah_names`) | **موجودة** | `lib/pages/asma_allah_page.dart` + `lib/consts/asma_allah.dart`: ٩٩ اسمًا بمعانيها مكتوبة لترتيل، بلا نقل من Skoon (١.٠.٨) |
+| ٨ | الراديو (`radio_page`) | **موجودة** | `lib/pages/radio_page.dart` + `lib/consts/radio_stations.dart`: ١٧٧ إذاعة من `mp3quran.net/api/v3/radios`، بثّ مباشر بنفس مشغّل التطبيق (`playRadio` في `audio_handler.dart`)، فبيكمل في الخلفية بأزرار الإشعار |
+| ٩ | التلفزيون والفيديوهات القصيرة (`live_tv`، `shortvideos`) | **بديل مختلف** | مفيش بثّ تلفزيون مباشر ولا فيديوهات قصيرة (حقوق البث مش محلولة). البديل: `lib/pages/videos_page.dart` + `lib/consts/video_lectures.dart`: ١١٤ تلاوة مرئية كاملة لكل سورة من `archive.org` بترخيص Public Domain Mark 1.0، بتُبثّ وتُشغَّل داخل التطبيق بـ`video_player` |
+| ١٠ | التقويم الهجري (`calender`) | **موجودة** | `lib/services/hijri_date.dart` حساب جدولي على الجهاز + `lib/components/hijri_banner.dart` وتذكيرات المناسبات الهجرية (١.٠.٨) |
 | ١١ | مواقيت الصلاة والأذان (`adhan` + `workmanager` + `periodic_alarm`) | **موجودة** | `lib/services/prayer_times.dart` على `adhan_dart` (MIT) بلا إنترنت، `lib/pages/prayer_times_page.dart` (المدينة، طريقة الحساب، المذهب، تشغيل تنبيه لكل صلاة)، `lib/services/adhan_scheduler.dart` (جدولة ٣ أيام مقدمًا بمعرّفات ثابتة)، ونغمات أذان مولّدة في `android/app/src/main/res/raw/` |
 | ١٢ | الإشعارات الدورية (`notifications/logic`) | **موجودة** | `lib/pages/reminders_page.dart` + `lib/services/reminder_plan.dart` + `reminder_planner.dart` + `reminder_schedule.dart`: خمسة تذكيرات جاهزة وتذكيرات يكتبها المستخدم بأيام تكرار، منع تذكيرين بنفس الوقت والهدف، وترحيل تذكير الورد القديم مرة واحدة. صف «التذكير» في `lib/pages/settings_page.dart` مدخل للشاشة |
 | ١٣ | الإعدادات والتخزين (Hive + BLoC) | **بديل مختلف** | إعداداتنا بـ`SharedPreferences` (`lib/services/shared_prefs.dart`) وحالة بـ`ChangeNotifier`/`Provider`؛ الفرق تقني لا يخص المستخدم |
@@ -29,10 +29,10 @@
 
 ## الخلاصة
 
-- **موجودة (٥):** الأذكار، السبحة، الصوتيات والقراء، مواقيت الصلاة والأذان، التذكيرات.
-- **بديل مختلف (٣):** المصحف بالصفحات، التخزين/الإعدادات، اللغات.
-- **ناقصة (٦):** الحديث، القبلة، أسماء الله الحسنى، الراديو، التلفزيون والفيديو، التقويم الهجري.
+- **موجودة (١٠):** الصوتيات والقراء، الأذكار، السبحة، الحديث، القبلة، أسماء الله الحسنى، الراديو، التقويم الهجري، مواقيت الصلاة والأذان، التذكيرات.
+- **بديل مختلف (٤):** المصحف بالصفحات، التخزين/الإعدادات، اللغات، التلفزيون والفيديو (بديله تلاوات مرئية من أرشيف عام).
+- **ناقصة (٠):** مفيش بند ناقص في الجرد الحالي.
 
-الست الناقصة كلها لها طريق نظيف بلا نسخ: إما حساب/نص من مصدر مرخّص
-(القبلة، الهجري)، أو محتوى من مصدر حر موثّق (الحديث، الأسماء، الراديو)،
-أو خارج النطاق بقرار (الفيديو).
+البند الوحيد اللي لسه مش مطابق حرفيًا هو التلفزيون المباشر والفيديوهات القصيرة:
+محتاج اتفاقية بثّ تلفزيوني، وهو خارج النطاق بقرار. البديل المنفَّذ تلاوات
+مرئية كاملة من أرشيف الإنترنت بترخيص ملك عام.

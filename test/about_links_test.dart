@@ -14,6 +14,22 @@ void main() {
         home: const AboutPage(),
       );
 
+  testWidgets('إسناد الأحاديث والإذاعات والتلاوات ظاهر', (tester) async {
+    tester.view.physicalSize = const Size(600, 3600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(wrap());
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('fawazahmed0/hadith-api'), findsWidgets);
+    expect(find.textContaining('Unlicense'), findsWidgets);
+    expect(find.textContaining('Public Domain Mark 1.0'), findsWidgets);
+    expect(find.textContaining('mp3quran.net'), findsWidgets);
+    expect(
+        find.text('fawazahmed0/hadith-api (Unlicense)'), findsOneWidget);
+  });
+
   testWidgets('روابط الدعم معروضة كأسماء قابلة للضغط', (tester) async {
     // الشاشة طويلة حتى تُبنى أقسام القائمة كلها (ListView يبني الظاهر فقط).
     tester.view.physicalSize = const Size(600, 2400);
