@@ -792,11 +792,7 @@ void main() {
       key: boundaryKey,
       child: ChangeNotifierProvider<ViewShapeProvider>.value(
         value: provider,
-        child: host(const Scaffold(
-          body: Center(
-            child: PlayerTransport(playSize: 110, sideSize: 64),
-          ),
-        )),
+        child: host(const Scaffold(body: FullCoverPlayer())),
       ),
     ));
     await settle(tester, frames: 6);

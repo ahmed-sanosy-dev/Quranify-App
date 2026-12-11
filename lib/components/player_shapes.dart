@@ -206,7 +206,7 @@ class PlayerTransport extends StatelessWidget {
                             width: sideSize * 0.8,
                             height: sideSize * 0.8,
                             child: const CircularProgressIndicator(
-                              strokeWidth: 2,
+                              strokeWidth: 3,
                             ),
                           )
                         : const Icon(Icons.skip_previous_rounded),
@@ -244,7 +244,7 @@ class PlayerTransport extends StatelessWidget {
                             width: sideSize * 0.8,
                             height: sideSize * 0.8,
                             child: const CircularProgressIndicator(
-                              strokeWidth: 2,
+                              strokeWidth: 3,
                             ),
                           )
                         : const Icon(Icons.skip_next_rounded),
