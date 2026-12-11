@@ -287,6 +287,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get downloadCancel => 'Cancel download';
 
   @override
+  String get downloadDelete => 'Delete download';
+
+  @override
   String get deleteAllDownloads => 'Delete all downloads';
 
   @override

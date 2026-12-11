@@ -36,7 +36,14 @@ class _FakeLocalSource implements LocalFileDownloadSource {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    // R6: المشغّل بقى يتحقق من وجود الملف وحجمه قبل ما يرجع المسار المحلي،
+    // فالمصدر الوهمي لازم يكون بيكتب ملف حقيقي بالحجم المتوقع.
+    final file = File('/tmp/audio/7/112.mp3');
+    file.parent.createSync(recursive: true);
+    file.writeAsBytesSync(List<int>.filled(2048, 0));
+  });
 
   test('السورة قبل التنزيل مالهاش ملف محلي', () async {
     final manager = DownloadManager(

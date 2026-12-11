@@ -92,6 +92,7 @@
   "downloadResume": "Resume",
   "downloadRetry": "Retry",
   "downloadCancel": "Cancel download",
+  "downloadDelete": "Delete download",
   "deleteAllDownloads": "Delete all downloads",
   "downloadProgress": "{done} of {total}",
   "tasbih": "Tasbih",

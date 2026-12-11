@@ -249,10 +249,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count سورة في القائمة',
-      many: '$count سورة في القائمة',
-      few: '$count سور في القائمة',
-      two: 'سورتان في القائمة',
+      other: '$count تنزيل في القائمة',
+      many: '$count تنزيل في القائمة',
+      few: '$count تنزيل في القائمة',
+      two: 'تنزيلان في القائمة',
       one: 'سورة واحدة في القائمة',
       zero: 'لا سور في القائمة',
     );
@@ -285,6 +285,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get downloadCancel => 'إلغاء التنزيل';
+
+  @override
+  String get downloadDelete => 'حذف التنزيل';
 
   @override
   String get deleteAllDownloads => 'حذف كل التنزيلات';

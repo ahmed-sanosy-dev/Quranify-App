@@ -123,6 +123,7 @@
   "downloadResume": "استئناف",
   "downloadRetry": "إعادة المحاولة",
   "downloadCancel": "إلغاء التنزيل",
+  "downloadDelete": "حذف التنزيل",
   "deleteAllDownloads": "حذف كل التنزيلات",
   "downloadSurahTitle": "سورة رقم {number}",
   "downloadProgress": "{done} من {total}",

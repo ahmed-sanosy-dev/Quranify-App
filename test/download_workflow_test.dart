@@ -329,6 +329,10 @@ void main() {
         const DownloadProgress(receivedBytes: 10, totalBytes: 10, done: true));
     await settle();
     localSource.path = '/tmp/tarteel/audio/92/001.mp3';
+    // R6: المشغّل بقى يتحقق من وجود الملف وحجمه (١٠ بايت هنا) قبل ما يستخدمه.
+    final localFile = File(localSource.path!);
+    localFile.parent.createSync(recursive: true);
+    localFile.writeAsBytesSync(List<int>.filled(10, 0));
 
     await pageManager.playSurah(surah);
     expect(

@@ -75,7 +75,7 @@ void main() {
     manager.seedDemoTasksForTest();
     await tester.pump();
 
-    expect(find.text('5 سور في القائمة'), findsOneWidget);
+    expect(find.text('5 تنزيل في القائمة'), findsOneWidget);
     expect(find.text('جارٍ التنزيل'), findsOneWidget);
     expect(find.text('تم التنزيل'), findsOneWidget);
     expect(find.text('موقوف'), findsOneWidget);

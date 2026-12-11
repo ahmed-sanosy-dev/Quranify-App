@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:quran_fi/services/download_source.dart';
@@ -123,16 +124,47 @@ class DownloadManager extends ChangeNotifier {
   Future<String?> localPathFor(int surahId, int reciterId) async {
     final source = _source;
     if (source is! LocalFileDownloadSource) return null;
-    final done = _tasks.any((t) =>
-        t.surahId == surahId &&
-        t.reciterId == reciterId &&
-        t.status == DownloadStatus.done);
-    if (!done) return null;
+    final task = _tasks.firstWhere(
+      (t) =>
+          t.surahId == surahId &&
+          t.reciterId == reciterId &&
+          t.status == DownloadStatus.done,
+      orElse: () => DownloadTask(surahId: -1, reciterId: -1),
+    );
+    if (task.surahId < 0) return null;
     try {
-      return await source.localPathFor(surahId: surahId, reciterId: reciterId);
+      final path =
+          await source.localPathFor(surahId: surahId, reciterId: reciterId);
+      if (path == null || path.isEmpty) return null;
+      final file = File(path);
+      // R6: المهمة ممكن تفضل `done` والملف متمسوح أو ناقص. التحقق بيتم لما
+      // يكون الحجم المتوقع معروف (تنزيل حقيقي بيسجل totalBytes من الرد).
+      if (task.totalBytes > 0) {
+        if (!await file.exists()) {
+          _markMissing(task, 'الملف مش موجود على الجهاز');
+          return null;
+        }
+        final size = await file.length();
+        if (size < task.totalBytes * 0.98) {
+          _markMissing(task, 'الملف ناقص على الجهاز');
+          return null;
+        }
+      }
+      return path;
     } on Exception {
       return null;
     }
+  }
+
+  /// ملف التنزيل مش سليم: بنرجّع المهمة لحالة فشل بسبب واضح، وبنسمح
+  /// بإعادة تنزيلها من غير ما المستخدم يدوس X الأول.
+  void _markMissing(DownloadTask task, String reason) {
+    task
+      ..status = DownloadStatus.failed
+      ..error = reason
+      ..receivedBytes = 0;
+    notifyListeners();
+    unawaited(_save());
   }
 
   /// هل السورة دي منزّلة خلاص لنفس القارئ؟
@@ -143,10 +175,18 @@ class DownloadManager extends ChangeNotifier {
 
   /// يضيف سورة للطابور، ولا يكرّر مهمة قائمة لنفس السورة والقارئ.
   Future<void> enqueue({required int surahId, required int reciterId}) async {
+    // R6: مهمة فاشلة (زي ملف اتمسح من الجهاز) ما تمنعش إعادة التنزيل.
     final exists = _tasks.any(
-      (t) => t.surahId == surahId && t.reciterId == reciterId,
+      (t) =>
+          t.surahId == surahId &&
+          t.reciterId == reciterId &&
+          t.status != DownloadStatus.failed,
     );
     if (exists) return;
+    _tasks.removeWhere((t) =>
+        t.surahId == surahId &&
+        t.reciterId == reciterId &&
+        t.status == DownloadStatus.failed);
     _tasks.add(DownloadTask(surahId: surahId, reciterId: reciterId));
     notifyListeners();
     await _save();

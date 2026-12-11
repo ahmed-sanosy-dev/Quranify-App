@@ -605,6 +605,12 @@ abstract class AppLocalizations {
   /// **'إلغاء التنزيل'**
   String get downloadCancel;
 
+  /// No description provided for @downloadDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف التنزيل'**
+  String get downloadDelete;
+
   /// No description provided for @deleteAllDownloads.
   ///
   /// In ar, this message translates to:

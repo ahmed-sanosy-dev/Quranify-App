@@ -237,7 +237,10 @@ class _DownloadsPageState extends State<DownloadsPage> {
                       : Icons.play_arrow),
                 ),
               IconButton(
-                tooltip: l10n.downloadCancel,
+                // R6: المهمة المكتملة مش «إلغاء»، ده حذف للملف المنزّل.
+                tooltip: task.status == DownloadStatus.done
+                    ? l10n.downloadDelete
+                    : l10n.downloadCancel,
                 onPressed: () => manager.cancel(task),
                 icon: const Icon(Icons.close),
               ),
