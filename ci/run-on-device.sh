@@ -46,12 +46,20 @@ say "  packages=$(adb shell pm list packages 2>/dev/null | grep tarteel | tr -d 
 say "  pkg_meta=$(adb shell dumpsys package $APP 2>/dev/null | grep -i -E 'primaryCpuAbi|versionName' | tr -d '\r' | tr '\n' ' ')"
 MAIN_ACT="$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
 say "  main_activity=$MAIN_ACT"
+adb shell settings put global immersive_mode_confirmations confirmed > /dev/null 2>&1
+adb shell settings put secure immersive_mode_confirmations confirmed > /dev/null 2>&1
+adb shell wm dismiss-keyguard > /dev/null 2>&1
+adb shell input keyevent 82 > /dev/null 2>&1
 LAUNCH_OK=no
 for attempt in 1 2 3; do
   adb shell am start -W -n "$MAIN_ACT" > "$OUT/logs/launch_$attempt.log" 2>&1
   sleep 5
   LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
   say "  launch_attempt_$attempt focus=$LAUNCH_FOCUS pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+  sleep 2
+  LAUNCH_FOCUS2="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+  say "  launch_attempt_${attempt}_focus2=$LAUNCH_FOCUS2"
+  [ -n "$LAUNCH_FOCUS2" ] && LAUNCH_FOCUS="$LAUNCH_FOCUS2"
   if echo "$LAUNCH_FOCUS" | grep -q "$APP"; then LAUNCH_OK=yes; break; fi
   adb shell monkey -p $APP -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
   sleep 5
@@ -63,6 +71,9 @@ for attempt in 1 2 3; do
 done
 if [ "$LAUNCH_OK" != "yes" ]; then
   say "launch FAILED — التطبيق مش في المقدمة"
+  say "  resumed=$(adb shell dumpsys activity activities 2>/dev/null | grep -E 'ResumedActivity|mFocusedApp|topResumedActivity' | head -4 | tr -d '\r' | tr '\n' ' ' | cut -c1-600)"
+  LPID="$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+  say "  app_logcat=$(adb shell logcat -d --pid=$LPID 2>/dev/null | tail -60 | tr '\n' ' ' | cut -c1-2500)"
   say "  crash=$(adb logcat -d -b crash 2>/dev/null | tail -20 | tr '\n' ' ' | cut -c1-1500)"
   say "  logcat=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|SIGILL|FATAL|died' | tail -15 | tr '\n' ' ' | cut -c1-1500)"
   exit 1
@@ -75,6 +86,8 @@ reset_state() {
   adb shell settings put global airplane_mode_on 0 > /dev/null 2>&1
   adb shell pm grant $APP android.permission.POST_NOTIFICATIONS > /dev/null 2>&1
   adb shell "date -u $(date -u +%m%d%H%M%Y.%S)" > /dev/null 2>&1
+  adb shell settings put secure immersive_mode_confirmations confirmed > /dev/null 2>&1
+  adb shell settings put global policy_control null > /dev/null 2>&1
   adb shell settings put global window_animation_scale 0 > /dev/null 2>&1
   adb shell settings put global transition_animation_scale 0 > /dev/null 2>&1
   adb shell settings put global animator_duration_scale 0 > /dev/null 2>&1
