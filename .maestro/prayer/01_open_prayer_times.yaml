@@ -1,0 +1,29 @@
+appId: com.tarteel.app
+name: prayer/01 open prayer times
+---
+- launchApp:
+    permissions:
+      all: allow
+- waitForAnimationToEnd:
+    timeout: 25000
+- tapOn:
+    text: "اضغط للاستماع إلى السورة"
+    optional: true
+- tapOn:
+    text: "ابحث عن سورة"
+    optional: true
+- tapOn:
+    text: "غيّر طريقة العرض"
+    optional: true
+- tapOn: "الإعدادات"
+- waitForAnimationToEnd:
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: "مواقيت الصلاة"
+    direction: DOWN
+    timeout: 30000
+- tapOn: "مواقيت الصلاة"
+- waitForAnimationToEnd:
+    timeout: 20000
+- assertVisible: "مواقيت الصلاة"
