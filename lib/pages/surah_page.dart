@@ -119,6 +119,7 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(
+              tooltip: 'رجوع',
               onPressed: Navigator.of(context).pop,
               icon: const Icon(Icons.keyboard_arrow_down)),
           backgroundColor: Colors.transparent,
@@ -127,12 +128,15 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
           actions: [
             _DownloadAction(pageManager: pageManager),
             IconButton(
+                tooltip: 'قائمة التشغيل',
                 onPressed: (() => showPlaylist(context)),
                 icon: const Icon(Icons.queue_music)),
             IconButton(
+                tooltip: 'القارئ',
                 onPressed: () => showMenu(context),
                 icon: const Icon(Icons.person)),
             IconButton(
+                tooltip: 'مؤقت النوم',
                 onPressed: () => _handleSleepTimer(context),
                 icon: ValueListenableBuilder(
                   valueListenable: pageManager.sleepTimer,
@@ -393,7 +397,11 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                       builder: (_, value, __) {
                         //print("total: ${value.total}");
                         //print("Position: ${value.current}");
-                        return ProgressBar(
+                        return Semantics(
+                          container: true,
+                          label: 'شريط التقدم',
+                          child: ExcludeSemantics(
+                              child: ProgressBar(
                           thumbColor: Theme.of(context).colorScheme.onPrimary,
                           progressBarColor:
                               Theme.of(context).colorScheme.onPrimary,
@@ -401,7 +409,7 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                           buffered: value.buffered,
                           total: value.total,
                           onSeek: pageManager.seek,
-                        );
+                        )));
                       }),
                 ],
               ),
@@ -419,6 +427,7 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                       valueListenable: pageManager.isShuffleModeEnabledNotifier,
                       builder: (_, isShuffleModeEnabled, __) {
                         return IconButton(
+                          tooltip: 'عشوائي',
                           icon: Icon(
                             Icons.shuffle,
                             color: isShuffleModeEnabled
@@ -430,10 +439,14 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                       }),
 
                   // skip previous
-                  GestureDetector(
-                      onTap: /*(isFirst) ? null :*/
-                          pageManager.previous,
-                      child: const Icon(Icons.skip_previous)),
+                  Semantics(
+                    button: true,
+                    label: 'السابق',
+                    child: GestureDetector(
+                        onTap: /*(isFirst) ? null :*/
+                            pageManager.previous,
+                        child: const Icon(Icons.skip_previous)),
+                  ),
 
                   // play pause
                   ValueListenableBuilder(
@@ -467,9 +480,13 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                       }),
 
                   // skip forward
-                  GestureDetector(
-                      onTap: /*isLast ? null :*/ pageManager.next,
-                      child: const Icon(Icons.skip_next)),
+                  Semantics(
+                    button: true,
+                    label: 'التالي',
+                    child: GestureDetector(
+                        onTap: /*isLast ? null :*/ pageManager.next,
+                        child: const Icon(Icons.skip_next)),
+                  ),
 
                   // repeat icon
                   ValueListenableBuilder(
@@ -493,6 +510,7 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                       }
 
                       return IconButton(
+                          tooltip: 'تكرار',
                           onPressed: pageManager.repeat,
                           icon: Icon(
                             iconData,
@@ -518,11 +536,13 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
         return const Center(child: CircularProgressIndicator());
       case ButtonState.paused:
         return IconButton(
+          tooltip: 'تشغيل',
           icon: const Icon(Icons.play_arrow),
           onPressed: pageManager.play,
         );
       case ButtonState.playing:
         return IconButton(
+          tooltip: 'إيقاف مؤقت',
           onPressed: pageManager.pause,
           icon: const Icon(Icons.pause),
         );
