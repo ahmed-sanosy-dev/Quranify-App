@@ -5,6 +5,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/models/recitator.dart';
 import 'package:quran_fi/models/surah.dart';
+import 'package:quran_fi/notifiers/play_button_notifier.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/services/api.dart';
 import 'package:quran_fi/services/service_locator.dart';
@@ -126,5 +127,33 @@ void main() {
     expect(handler.queue.value.length, 2, reason: 'السورة التانية اتضافت');
     expect(handler.commands, contains('skipToNext'),
         reason: 'ولازم المشغّل ينتقل للتاني بدل ما يفضل على الأول');
+  });
+
+  test('تغيير القارئ والمشغّل موقوف: ما بيبدأش تشغيل، ويفضل على نفس السورة',
+      () async {
+    source.calls = 99;
+    handler.queue.add(<MediaItem>[
+      MediaItem(
+          id: '001',
+          title: 'الفاتحة',
+          extras: <String, dynamic>{'url': 'a', 'arabicTitle': 'الفاتحة'}),
+      MediaItem(
+          id: '002',
+          title: 'البقرة',
+          extras: <String, dynamic>{'url': 'b', 'arabicTitle': 'البقرة'}),
+    ]);
+    handler.mediaItem.add(handler.queue.value[1]);
+    handler.playbackState.add(PlaybackState(playing: false));
+    await Future<void>.delayed(Duration.zero);
+    pageManager.playButtonNotifier.value = ButtonState.paused;
+    handler.commands.clear();
+
+    await pageManager.changeRecitator(1);
+
+    expect(handler.commands, isNot(contains('play')),
+        reason: 'المستخدم موقوف — ممنوع الصوت يبدأ لوحده');
+    expect(pageManager.playButtonNotifier.value, ButtonState.paused);
+    expect(handler.commands, contains('skipToQueueItem:1'),
+        reason: 'يفضل على نفس السورة (البقرة) مش أول الطابور');
   });
 }

@@ -246,13 +246,37 @@ class PageManager {
   }
 
   Future<void> changeRecitator(int id) async {
+    // R6: تغيير القارئ والمشغّل **موقوف** كان بيبدأ تشغيل لوحده: الدالة
+    // كانت بتنادي `play()` في الآخر مهما كانت الحالة. القاعدة: بدّل
+    // المصدر واحفظ السورة والموضع، وسيب حالة التشغيل زي ما هي.
+    final wasPlaying =
+        _audioHandler.playbackState.value.playing &&
+            playButtonNotifier.value == ButtonState.playing;
+    final surahId = currentSurahId;
+    final position = progressNotifier.value.current;
+
     currentRecitator.value = _recitators.firstWhere(
       (element) => element.id == id,
     );
 
-    stop();
     await _loadNewPlaylist();
-    play();
+
+    // R6: بعد إعادة البناء كان المشغّل بيرجع لأول عنصر في الطابور. بنحدّد
+    // عنصر نفس السورة يدويًا بدل ما نسيب الـindex صفر.
+    if (surahId != null) {
+      final index = _audioHandler.queue.value.indexWhere(
+          (item) => _surahNumberOf(item) == surahId);
+      if (index >= 0) {
+        await _audioHandler.skipToQueueItem(index);
+        if (position > Duration.zero) await _audioHandler.seek(position);
+      }
+    }
+
+    if (wasPlaying) {
+      play();
+    } else {
+      playButtonNotifier.value = ButtonState.paused;
+    }
   }
 
   Future<void> _initDefaultRecitator() async {
