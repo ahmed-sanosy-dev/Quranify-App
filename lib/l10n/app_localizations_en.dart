@@ -188,6 +188,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'No internet connection. Check your network and try again.';
 
   @override
+  String get retry => 'Try again';
+
+  @override
   String get errorNotFound =>
       'This recitation is not available right now. Try another reciter.';
 

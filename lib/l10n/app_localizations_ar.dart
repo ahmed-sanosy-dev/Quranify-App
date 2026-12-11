@@ -187,6 +187,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorNetwork => 'مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرب تاني.';
 
   @override
+  String get retry => 'جرّب تاني';
+
+  @override
   String get errorNotFound => 'التلاوة دي مش متاحة دلوقتي. جرب قارئ تاني.';
 
   @override

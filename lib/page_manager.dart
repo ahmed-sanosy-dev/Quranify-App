@@ -59,6 +59,36 @@ class PageManager {
 
   /// FR-20/FR-38: آخر خطأ شبكة، والواجهة تعرضه كرسالة عربية.
   final playbackErrorNotifier = ValueNotifier<ApiErrorKind?>(null);
+
+  /// R2: العملية اللي فشلت، عشان زرار «جرّب تاني» يعيدها بنفس المعطيات.
+  Future<void> Function()? _retryAction;
+
+  /// R2: نقطة واحدة لكل فشل في المشغّل. التحميل فشل، الـstream رجع خطأ،
+  /// الـtimeout عدّى، أو أي استثناء تاني: بنصنّف الخطأ، بنحفظ إعادة المحاولة،
+  /// وبننبّه الواجهة (main بيسمع الـnotifier ويطلع رسالة عربية + «جرّب تاني»).
+  /// القاعدة دي بدل ما كل مسار يرجع بصمت.
+  void reportPlaybackFailure(Object error, {Future<void> Function()? retry}) {
+    _retryAction = retry;
+    final ApiErrorKind kind;
+    if (error is ApiException) {
+      kind = error.kind;
+    } else if (error is TimeoutException) {
+      kind = ApiErrorKind.network;
+    } else {
+      kind = ApiErrorKind.parse;
+    }
+    debugPrint('[player] فشل: $error (kind=$kind)');
+    playbackErrorNotifier.value = null;
+    playbackErrorNotifier.value = kind;
+  }
+
+  /// R2: إعادة آخر عملية فشلت (زرار «جرّب تاني»).
+  Future<void> retryLastAction() async {
+    final action = _retryAction;
+    _retryAction = null;
+    if (action == null) return;
+    await action();
+  }
   Timer? _timer;
 
   List<MediaItem> get playlist => _audioHandler.queue.value;
@@ -602,6 +632,15 @@ class PageManager {
   }
 
   Future playSurah(Surah surah) async {
+    try {
+      await _playSurahInner(surah);
+    } catch (error) {
+      // R2: بدل ما الضغطة تبلع بصمت، رسالة عربية + «جرّب تاني».
+      reportPlaybackFailure(error, retry: () => playSurah(surah));
+    }
+  }
+
+  Future<void> _playSurahInner(Surah surah) async {
     // R2-٣: الضغط على «آخر ما شغّلت» لسورة شغّالة دلوقتي كان بيعمل stop()
     // فالتلاوة توقف وترجع ٠:٠٠ والمشغّل المصغّر يفضل معلّق على سورة تانية.
     // لو هي هي، نكمّل تشغيل بس.
@@ -727,6 +766,14 @@ class PageManager {
   final ValueNotifier<bool> isSwitchingTrack = ValueNotifier<bool>(false);
 
   Future<void> previous() async {
+    try {
+      await _previousInner();
+    } catch (error) {
+      reportPlaybackFailure(error, retry: previous);
+    }
+  }
+
+  Future<void> _previousInner() async {
     if (isSwitchingTrack.value) return;
     if (_hasQueueNeighbour(forward: false)) {
       await _switchTrack(forward: false);
@@ -742,6 +789,16 @@ class PageManager {
   }
 
   Future<void> next() async {
+    try {
+      await _nextInner();
+    } catch (error) {
+      // R2: أي استثناء في الطريق (بناء الرابط، التبديل، الشبكة) بيوصل
+      // للمستخدم كرسالة عربية + «جرّب تاني»، مش ضغطة ميتة.
+      reportPlaybackFailure(error, retry: next);
+    }
+  }
+
+  Future<void> _nextInner() async {
     // R2: مسارات «التالي» كانت بترجع بصمت. اللوج ده بيقول أي مسار اتنفّذ.
     debugPrint('[next] gate isSwitchingTrack=${isSwitchingTrack.value}');
     if (isSwitchingTrack.value) {

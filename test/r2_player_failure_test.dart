@@ -1,0 +1,84 @@
+// R2 (١١ ديسمبر ٢٠٢٦): قاعدة واحدة لكل فشل في المشغّل.
+// قبل كده لو بناء رابط التلاوة فشل (شبكة/سيرفر) الضغطة كانت بتتبلع بصمت:
+// مفيش صوت ومفيش رسالة. دلوقتي كل فشل بيوصل للواجهة كرسالة عربية + «جرّب تاني».
+import 'package:audio_service/audio_service.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:quran_fi/models/recitator.dart';
+import 'package:quran_fi/models/surah.dart';
+import 'package:quran_fi/page_manager.dart';
+import 'package:quran_fi/services/api.dart';
+import 'package:quran_fi/services/service_locator.dart';
+import 'package:quran_fi/services/tilawa_source.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/fake_audio_handler.dart';
+
+/// مصدر تلاوة بيفشل أول مرة (شبكة) وبينجح بعدها.
+class _FlakyTilawa implements TilawaSource {
+  int calls = 0;
+
+  @override
+  Future<String> urlFor({required int reciterId, required int surahNumber}) async {
+    calls++;
+    if (calls == 1) {
+      throw const ApiException(ApiErrorKind.network, 'no internet');
+    }
+    return 'https://example.invalid/$reciterId/$surahNumber.mp3';
+  }
+}
+
+void main() {
+  late FakeAudioHandler handler;
+  late _FlakyTilawa source;
+  late PageManager pageManager;
+  final surah = Surah(id: 1, title: 'Al-Fatihah', arabicTitle: 'الفاتحة');
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    handler = FakeAudioHandler();
+    source = _FlakyTilawa();
+    if (getIt.isRegistered<AudioHandler>()) getIt.unregister<AudioHandler>();
+    getIt.registerSingleton<AudioHandler>(handler);
+    if (getIt.isRegistered<TilawaSource>()) getIt.unregister<TilawaSource>();
+    getIt.registerSingleton<TilawaSource>(source);
+    pageManager = PageManager();
+    pageManager.currentRecitator.value = Recitator(id: 92, name: 'ياسر الدوسري');
+    if (getIt.isRegistered<PageManager>()) getIt.unregister<PageManager>();
+    getIt.registerSingleton<PageManager>(pageManager);
+    pageManager.init();
+  });
+
+  test('فشل بناء الرابط بيطلع رسالة، مش ضغطة ميتة', () async {
+    await pageManager.playSurah(surah);
+
+    expect(pageManager.playbackErrorNotifier.value, ApiErrorKind.network,
+        reason: 'المستخدم لازم يشوف رسالة عربية بدل السكوت');
+    expect(handler.queue.value, isEmpty, reason: 'مفيش صوت اتحط في القائمة');
+  });
+
+  test('«جرّب تاني» بيعيد نفس العملية وبينجح', () async {
+    await pageManager.playSurah(surah);
+    expect(pageManager.playbackErrorNotifier.value, ApiErrorKind.network);
+
+    await pageManager.retryLastAction();
+
+    expect(handler.queue.value.map((i) => i.id), contains('001'),
+        reason: 'إعادة المحاولة بتشغّل نفس السورة');
+    expect(source.calls, 2);
+  });
+
+  test('فشل «التالي» بيطلع رسالة برضه', () async {
+    // قائمة فيها السورة الأولى بس، والمصدر بيفشل.
+    // أول نداء لبناء الرابط جوه next() هيفشل (calls == 0).
+    handler.queue.add(<MediaItem>[
+      MediaItem(id: '001', title: 'سورة ١', extras: <String, dynamic>{'url': 'x'}),
+    ]);
+    handler.mediaItem.add(handler.queue.value.first);
+
+    await pageManager.next();
+
+    expect(pageManager.playbackErrorNotifier.value, ApiErrorKind.network);
+    expect(pageManager.isSwitchingTrack.value, isFalse,
+        reason: 'الزر ما يفضلش مقفول بعد الفشل');
+  });
+}

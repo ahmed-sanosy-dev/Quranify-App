@@ -66,6 +66,7 @@
   "errorNotFound": "This recitation is not available right now. Try another reciter.",
   "errorServer": "The server is not available right now. Try again shortly.",
   "errorUnknown": "Something went wrong. Please try again.",
+  "retry": "Try again",
   "statusLoading": "Loading…",
   "statusPlaying": "Playing",
   "statusPaused": "Paused",

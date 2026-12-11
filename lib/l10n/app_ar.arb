@@ -73,6 +73,7 @@
   "errorNotFound": "التلاوة دي مش متاحة دلوقتي. جرب قارئ تاني.",
   "errorServer": "السيرفر مش متاح دلوقتي. جرب بعد شوية.",
   "errorUnknown": "حصلت مشكلة غير متوقعة. جرب تاني.",
+  "retry": "جرّب تاني",
   "statusLoading": "جارٍ التحميل…",
   "statusPlaying": "شغّال",
   "statusPaused": "متوقف",

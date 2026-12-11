@@ -99,7 +99,15 @@ class _MyAppState extends State<MyApp> {
       ApiErrorKind.server => l10n.errorServer,
       ApiErrorKind.parse => l10n.errorUnknown,
     };
-    _messengerKey.currentState?.showSnackBar(SnackBar(content: Text(message)));
+    // R2: رسالة عربية + زرار «جرّب تاني» بيعيد نفس العملية اللي فشلت.
+    _messengerKey.currentState?.showSnackBar(SnackBar(
+      content: Text(message),
+      duration: const Duration(seconds: 6),
+      action: SnackBarAction(
+        label: l10n.retry,
+        onPressed: () => getIt<PageManager>().retryLastAction(),
+      ),
+    ));
     getIt<PageManager>().playbackErrorNotifier.value = null;
   }
 
