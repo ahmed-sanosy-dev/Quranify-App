@@ -18,7 +18,7 @@ on:
       ref:
         description: "الفرع أو الكوميت اللي هيتحاكم ويتشغّل عليه التطبيق"
         required: false
-        default: "f92899ac763f83b031a742caca718ce097fd2e38"
+        default: "624cbd062e3649f3b314df3485f2c2a7a3e55d03"
       surface:
         description: "سطح واحد أو all"
         required: false
@@ -68,7 +68,7 @@ jobs:
       - name: جلب كود التطبيق من ref
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.ref || 'f92899ac763f83b031a742caca718ce097fd2e38' }}
+          ref: ${{ github.event.inputs.ref || '624cbd062e3649f3b314df3485f2c2a7a3e55d03' }}
           path: app
       - uses: actions/setup-java@v4
         with:
