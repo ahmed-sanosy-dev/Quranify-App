@@ -80,17 +80,20 @@ class _SurahTileState extends State<SurahTile> {
                     ]),
                   ),
             title: SurahArabicName(text: widget.surah.arabicTitle, size: 19),
-            subtitle: Text(
-              widget.surah.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textDirection: TextDirection.ltr,
-              style: TextStyle(
-                fontFamily: TarteelTokens.bodyFontFamily,
-                fontSize: 12,
-                color: Theme.of(context).brightness == Brightness.dark
-                    ? TarteelTokens.dark.secondaryText
-                    : TarteelTokens.light.secondaryText,
+            // R5-١: الاسم اللاتيني بصري بس، ما بيتحسبش في تسمية قارئ الشاشة.
+            subtitle: ExcludeSemantics(
+              child: Text(
+                widget.surah.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textDirection: TextDirection.ltr,
+                style: TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  fontSize: 12,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? TarteelTokens.dark.secondaryText
+                      : TarteelTokens.light.secondaryText,
+                ),
               ),
             ),
             trailing: Row(

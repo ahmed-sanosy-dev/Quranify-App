@@ -195,19 +195,25 @@ class SurahShapesSliver extends StatelessWidget {
                     start: 2,
                     child: SurahFavoriteButton(surah: surah, size: 18),
                   ),
-                  Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: TarteelTokens.spaceSm),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SurahArabicName(text: surah.arabicTitle, size: 18),
-                          const SizedBox(height: 6),
-                          // R5-٢: كان «١ · Al-Fatihah» — رقم عربي واسم لاتيني.
-                          SurahLatinName(
-                              text: surahCardCaption(surah), size: 10),
-                        ],
+                  // R5-١: التسمية زي النص الظاهر بالحرف («١ · الفاتحة»)، عربي
+                  // بالكامل — بدل «الفاتحة Al-Fatihah» اللي كانت بتتجمّع.
+                  Semantics(
+                    label: surahCardCaption(surah),
+                    excludeSemantics: true,
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: TarteelTokens.spaceSm),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SurahArabicName(text: surah.arabicTitle, size: 18),
+                            const SizedBox(height: 6),
+                            // R5-٢: كان «١ · Al-Fatihah» — رقم عربي واسم لاتيني.
+                            SurahLatinName(
+                                text: surahCardCaption(surah), size: 10),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -269,16 +275,21 @@ class SurahLatinName extends StatelessWidget {
     final palette = Theme.of(context).brightness == Brightness.dark
         ? TarteelTokens.dark
         : TarteelTokens.light;
-    return Text(
-      text,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      textDirection: TextDirection.ltr,
-      textAlign: TextAlign.start,
-      style: TextStyle(
-        fontFamily: TarteelTokens.bodyFontFamily,
-        fontSize: size,
-        color: palette.secondaryText,
+    // R5-١ (١١ ديسمبر ٢٠٢٦): الاسم اللاتيني كان بيتجمّع في تسمية قارئ
+    // الشاشة («الفاتحة Al-Fatihah») بينما النص الظاهر عربي بالكامل
+    // («١ · الفاتحة»). الاسم اللاتيني بصري بس، فبيتشال من التسمية.
+    return ExcludeSemantics(
+      child: Text(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        textDirection: TextDirection.ltr,
+        textAlign: TextAlign.start,
+        style: TextStyle(
+          fontFamily: TarteelTokens.bodyFontFamily,
+          fontSize: size,
+          color: palette.secondaryText,
+        ),
       ),
     );
   }

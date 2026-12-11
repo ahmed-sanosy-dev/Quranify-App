@@ -35,96 +35,98 @@ class _SurahIconState extends State<SurahIcon> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-            ValueListenableBuilder(
-                valueListenable: pageManager.playlistNotifier,
-                builder: (_, playlist, __) {
-                  final isInPlaylist = playlist.contains(widget.surah.title);
-                  return ValueListenableBuilder(
-                      valueListenable: pageManager.favoritesNotifier,
-                      builder: (_, favorites, __) {
-                        bool isFavorite = favorites.contains(widget.surah);
-                        return Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            ClipOval(
-                                child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 300),
-                                    height: 75,
-                                    width: 85,
-                                    decoration: BoxDecoration(
-                                        color: widget.isChosen
-                                            ? colorScheme.primary
-                                            : currentPage == 0
-                                                ? null
-                                                : (currentPage == 1
-                                                    ? colorScheme.primary
-                                                        .withValues(alpha: 0.7)
-                                                    : colorScheme.secondary),
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                            color: widget.isChooseMode
-                                                ? colorScheme.primary
-                                                : colorScheme.primary)),
-                                    child: PageView(
-                                        padEnds: true,
-                                        controller: pageController,
-                                        onPageChanged: (value) =>
-                                            setState(() => currentPage = value),
-                                        scrollDirection: Axis.vertical,
-                                        children: [
-                                          innerContent(),
-                                          addToPlaylistWidget(widget.surah),
-                                          addToFavoritesWidget(
-                                              widget.surah, favorites)
-                                        ]))),
-                            if (isFavorite)
-                              Positioned(
-                                  bottom: 0,
-                                  right: 0,
-                                  child: Icon(
-                                    Icons.favorite,
-                                    size: 25,
-                                    color: colorScheme.primary,
-                                    shadows: [
-                                      Shadow(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .surface,
-                                          blurRadius: 10)
-                                    ],
-                                  )),
-                            if (isInPlaylist)
-                              Positioned(
-                                  top: 0,
-                                  right: 0,
-                                  child: Icon(
-                                    Icons.queue_music,
-                                    size: 25,
-                                    color: colorScheme.primary,
-                                    shadows: [
-                                      Shadow(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .surface,
-                                          blurRadius: 10)
-                                    ],
-                                  ))
-                          ],
-                        );
-                      });
-                }),
-            Text(
-              widget.surah.arabicTitle,
-              style: TextStyle(
-                fontFamily: TarteelTokens.headingFontFamily,
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: colorScheme.onSurface,
-                height: 1.7,
-                leadingDistribution: TextLeadingDistribution.even,
-              ),
+          ValueListenableBuilder(
+              valueListenable: pageManager.playlistNotifier,
+              builder: (_, playlist, __) {
+                final isInPlaylist = playlist.contains(widget.surah.title);
+                return ValueListenableBuilder(
+                    valueListenable: pageManager.favoritesNotifier,
+                    builder: (_, favorites, __) {
+                      bool isFavorite = favorites.contains(widget.surah);
+                      return Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          ClipOval(
+                              child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 300),
+                                  height: 75,
+                                  width: 85,
+                                  decoration: BoxDecoration(
+                                      color: widget.isChosen
+                                          ? colorScheme.primary
+                                          : currentPage == 0
+                                              ? null
+                                              : (currentPage == 1
+                                                  ? colorScheme.primary
+                                                      .withValues(alpha: 0.7)
+                                                  : colorScheme.secondary),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                          color: widget.isChooseMode
+                                              ? colorScheme.primary
+                                              : colorScheme.primary)),
+                                  child: PageView(
+                                      padEnds: true,
+                                      controller: pageController,
+                                      onPageChanged: (value) =>
+                                          setState(() => currentPage = value),
+                                      scrollDirection: Axis.vertical,
+                                      children: [
+                                        innerContent(),
+                                        addToPlaylistWidget(widget.surah),
+                                        addToFavoritesWidget(
+                                            widget.surah, favorites)
+                                      ]))),
+                          if (isFavorite)
+                            Positioned(
+                                bottom: 0,
+                                right: 0,
+                                child: Icon(
+                                  Icons.favorite,
+                                  size: 25,
+                                  color: colorScheme.primary,
+                                  shadows: [
+                                    Shadow(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .surface,
+                                        blurRadius: 10)
+                                  ],
+                                )),
+                          if (isInPlaylist)
+                            Positioned(
+                                top: 0,
+                                right: 0,
+                                child: Icon(
+                                  Icons.queue_music,
+                                  size: 25,
+                                  color: colorScheme.primary,
+                                  shadows: [
+                                    Shadow(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .surface,
+                                        blurRadius: 10)
+                                  ],
+                                ))
+                        ],
+                      );
+                    });
+              }),
+          Text(
+            widget.surah.arabicTitle,
+            style: TextStyle(
+              fontFamily: TarteelTokens.headingFontFamily,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: colorScheme.onSurface,
+              height: 1.7,
+              leadingDistribution: TextLeadingDistribution.even,
             ),
-            Text(
+          ),
+          // R5-١: الاسم اللاتيني بصري بس، ما بيتحسبش في تسمية قارئ الشاشة.
+          ExcludeSemantics(
+            child: Text(
               widget.surah.title,
               style: TextStyle(
                 fontFamily: TarteelTokens.headingFontFamily,
@@ -133,7 +135,8 @@ class _SurahIconState extends State<SurahIcon> {
                 height: 1.5,
                 leadingDistribution: TextLeadingDistribution.even,
               ),
-            )
+            ),
+          )
         ],
       ),
     );
