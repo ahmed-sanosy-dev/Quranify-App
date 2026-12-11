@@ -762,6 +762,27 @@ class PageManager {
       }
     }
     play();
+    _watchPlaybackStart(surah.id);
+  }
+
+  /// R5: أربعة عيوب (المتابعة، «التالي»، تغيير القارئ، فشل الستريم) شكلهم
+  /// واحد: العنوان بيتغيّر والعدّاد ٠:٠٠ والمدة غير معروفة والصوت ما بيبدأش.
+  /// السبب إن `play()` بترجع فورًا والمقطع لسه ما اتحمّلش. هنا بنراقب أول
+  /// ٨ ثواني: لو المدة لسه صفر والمقطع هو نفسه، نعتبرها فشل تحميل صريح.
+  Timer? _startWatchdog;
+
+  void _watchPlaybackStart(int surahId) {
+    _startWatchdog?.cancel();
+    _startWatchdog = Timer(const Duration(seconds: 8), () {
+      if (currentSurahId != surahId) return;
+      final total = progressNotifier.value.total;
+      if (total > Duration.zero) return;
+      debugPrint('[player] المقطع $surahId مش بيتحمّل: مدة صفر بعد ٨ ثواني');
+      reportPlaybackFailure(
+        const ApiException(ApiErrorKind.network, 'المقطع ما اتحمّلش'),
+        retry: _retryCurrentSurah,
+      );
+    });
   }
 
   /// رابط التلاوة: الملف المنزَّل لو موجود، وإلا الشبكة (ت٣).
