@@ -195,6 +195,9 @@ class PageManager {
   Future _initLastSession() async {
     final saved = await _lastSessionStore.load();
     if (saved == null) return;
+    // R6: المشغّل كان بيرجع على العنصر الأول بعد إعادة الفتح حتى لو الـsession
+    // فيها سورة تانية. بنحدّد فهرس السورة المحفوظة في الطابور المسترجع.
+    await _selectQueueItemForSurah(saved.surahId);
     if (saved.positionMs < 3000) return;
     final total = saved.totalMs;
     if (total != null && total > 0 && saved.positionMs >= total - 5000) {
@@ -252,8 +255,10 @@ class PageManager {
     final wasPlaying =
         _audioHandler.playbackState.value.playing &&
             playButtonNotifier.value == ButtonState.playing;
+    final current = _audioHandler.mediaItem.value;
     final surahId = currentSurahId;
     final position = progressNotifier.value.current;
+    final total = progressNotifier.value.total;
 
     currentRecitator.value = _recitators.firstWhere(
       (element) => element.id == id,
@@ -261,14 +266,29 @@ class PageManager {
 
     await _loadNewPlaylist();
 
-    // R6: بعد إعادة البناء كان المشغّل بيرجع لأول عنصر في الطابور. بنحدّد
-    // عنصر نفس السورة يدويًا بدل ما نسيب الـindex صفر.
-    if (surahId != null) {
-      final index = _audioHandler.queue.value.indexWhere(
-          (item) => _surahNumberOf(item) == surahId);
+    // R6: بعد إعادة البناء كان المشغّل بيرجع لأول عنصر في الطابور (خصوصًا
+    // وهو شغال). بنحدّد عنصر نفس السورة، ونرجّع الموضع **بالنسبة** لأن مدة
+    // السورة بتختلف من قارئ لقارئ (البقرة ٧٢٦٤ ث للعفاسي و١١٩٧٢ للحصري):
+    // الموضع المطلق كان بيودّي لمكان تاني خالص في السورة.
+    if (surahId != null && current != null) {
+      final index = _audioHandler.queue.value
+          .indexWhere((item) => _surahNumberOf(item) == surahId);
       if (index >= 0) {
+        _lastRestoredId = current.id;
+        _skipRestoreForSurah = surahId;
         await _audioHandler.skipToQueueItem(index);
-        if (position > Duration.zero) await _audioHandler.seek(position);
+        if (wasPlaying) play();
+        if (position > Duration.zero) {
+          if (total > Duration.zero) {
+            _pendingSeekRatio = position.inMilliseconds / total.inMilliseconds;
+            debugPrint('[reciter] نسبة الموضع المحفوظة: '
+                '${(_pendingSeekRatio! * 100).toStringAsFixed(1)}%');
+          } else {
+            await _restoreAfterReload(position, current.id);
+          }
+        }
+        if (!wasPlaying) playButtonNotifier.value = ButtonState.paused;
+        return;
       }
     }
 
@@ -277,6 +297,33 @@ class PageManager {
     } else {
       playButtonNotifier.value = ButtonState.paused;
     }
+  }
+
+  /// يحدّد عنصر السورة في الطابور من غير تشغيل (بعد استرجاع القائمة).
+  Future<void> _selectQueueItemForSurah(int surahId) async {
+    final index = _audioHandler.queue.value
+        .indexWhere((item) => _surahNumberOf(item) == surahId);
+    if (index < 0) {
+      debugPrint('[playlist] السورة $surahId مش في الطابور المسترجع');
+      return;
+    }
+    await _audioHandler.skipToQueueItem(index);
+    debugPrint('[playlist] الفهرس بقى $index للسورة $surahId');
+  }
+
+  /// نسبة الموضع المطلوب استرجاعها بعد تبديل القارئ (٠..١)، بتتطبق أول ما
+  /// تبقى مدة المقطع الجديد معروفة.
+  double? _pendingSeekRatio;
+
+  void _applyPendingSeekRatio(Duration total) {
+    final ratio = _pendingSeekRatio;
+    if (ratio == null || total <= Duration.zero) return;
+    _pendingSeekRatio = null;
+    final target = Duration(
+        milliseconds: (total.inMilliseconds * ratio).round().clamp(
+            0, total.inMilliseconds));
+    debugPrint('[reciter] بنرجّع الموضع النسبي عند $target');
+    unawaited(_audioHandler.seek(target));
   }
 
   Future<void> _initDefaultRecitator() async {
@@ -556,6 +603,7 @@ class PageManager {
         if (duration == null || duration <= Duration.zero) return;
         _confirmedDurations[id] = duration;
         _setTotal(duration);
+        _applyPendingSeekRatio(duration);
       });
     }
     _audioHandler.mediaItem.listen((mediaItem) {

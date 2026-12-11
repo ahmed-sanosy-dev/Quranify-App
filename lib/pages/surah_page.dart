@@ -85,8 +85,11 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                           title: Text(
                             reciterNameAr(recitator.name),
                           ),
+                          // R2: كان بيعرض «Mujawwad/Murattal» لاتيني في واجهة عربية.
                           subtitle: recitator.style != null
-                              ? Text(recitator.style!,
+                              ? Text(recitator.style == 'Murattal'
+                                  ? 'مرتّل'
+                                  : 'مجوّد',
                                   style: TextStyle(
                                       color: Theme.of(context)
                                           .colorScheme
