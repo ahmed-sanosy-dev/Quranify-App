@@ -12,6 +12,11 @@ name: downloads/01 open downloads
 - waitForAnimationToEnd:
     timeout: 15000
 - assertVisible: "الوضع الليلي"
+- scrollUntilVisible:
+    element:
+      text: ".*التنزيلات.*"
+    direction: DOWN
+    timeout: 40000
 - tapOn: ".*التنزيلات.*"
 - waitForAnimationToEnd:
     timeout: 20000
