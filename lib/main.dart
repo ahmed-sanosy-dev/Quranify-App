@@ -195,56 +195,91 @@ class _MyHomePageState extends State<MyHomePage> {
   /// مؤقّت الانتظار قبل عرض الحلقة؛ بيتلغي مع الشاشة عشان ما يفضلش شغال
   /// بعد ما التطبيق يقفل (اختبار r1_tour_targets كان بيفشل بسبب ده).
   Timer? _tourTimer;
+  int _tourTicks = 0;
 
-  void _showInAppTour({int attempt = 0}) {
-    final delay = attempt == 0
-        ? const Duration(seconds: 1)
-        : const Duration(milliseconds: 400);
+  /// مفتاح «جاهز» = مرسوم وله حجم فعلي، مش مجرد `currentContext != null`.
+  bool _targetReady(GlobalKey key) {
+    final ctx = key.currentContext;
+    if (ctx == null) return false;
+    final box = ctx.findRenderObject();
+    return box is RenderBox && box.hasSize && box.size.width > 0 && box.size.height > 0;
+  }
+
+  int _readyTargetCount() {
+    var ready = 0;
+    for (final key in <GlobalKey>[surahPageKey, changeViewKey, searchIconKey]) {
+      if (_targetReady(key)) ready++;
+    }
+    return ready;
+  }
+
+  /// R5 (١١ ديسمبر ٢٠٢٦): الانتظار بقى على الحدث مش على مؤقّت.
+  ///
+  /// قبل كده كان ١٢ محاولة × ٤٠٠ ملي = عدّاد وقت أعمى؛ لو المفاتيح ما
+  /// اترسمتش في ٥ ثواني مش هتترسم في ١٠. دلوقتي كل تِك بيسأل الشجرة عن
+  /// جاهزية المفاتيح التلاتة، وأول ما التلاتة يبقوا جاهزين الجولة تبدأ
+  /// بخطواتها التلاتة. السقف (٥ ثواني) مش عشان «نستنى أكتر» — عشان ما
+  /// نمنعش الجولة خالص لو هدف مش بيترسم أبدًا في البيئة دي.
+  void _showInAppTour() {
     _tourTimer?.cancel();
-    _tourTimer = Timer(delay, () {
-      if (!mounted) return;
-      final all = surahsTargetsPage(
-          context: context,
-          surahIconKey: surahPageKey,
-          changeViewKey: changeViewKey,
-          searchIconKey: searchIconKey,
-          onController: (controller) => _tourController = controller);
-      final targets = positionedTourTargets(attachedTourTargets(all));
-      // أول خطوة في الأونبوردنغ لازم تبقى الخطوة الأولى: نستنى رسم هدف
-      // السورة بدل ما نبدأ من «ابحث عن سورة».
-      if (targets.length < all.length && attempt < 12) {
-        _showInAppTour(attempt: attempt + 1);
+    _tourTicks = 0;
+    var lastReady = -1;
+    _tourTimer = Timer.periodic(const Duration(milliseconds: 200), (timer) {
+      if (!mounted) {
+        timer.cancel();
         return;
       }
-      if (targets.isEmpty) {
-        SharedPrefs.setIsFirstTime(false);
-        return;
+      _tourTicks++;
+      final ready = _readyTargetCount();
+      if (ready != lastReady) {
+        lastReady = ready;
+        debugPrint('[tour] مفاتيح جاهزة: $ready/3');
       }
-      TutorialCoachMark(
-        targets: targets,
-        colorShadow: TarteelTokens.dark.background,
-        paddingFocus: 10,
-        hideSkip: true,
-        // «تخطي» كان ملزوق فوق أيقونات الـAppBar في أول تشغيل (R5).
-        alignSkip: Alignment.bottomCenter,
-        opacityShadow: 0.8,
-        // زر التخطي الافتراضي للحزمة هو الوحيد القابل للضغط (هي بتلف
-        // skipWidget في IgnorePointer)، فبنعرّب نصه بدل ما نستبدله.
-        textSkip: 'تخطي',
-        textStyleSkip: TextStyle(
-          fontFamily: TarteelTokens.bodyFontFamily,
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-          color: TarteelTokens.dark.accent,
-        ),
-        onClickOverlay: (_) => _tourController?.next(),
-        onFinish: () => SharedPrefs.setIsFirstTime(false),
-        onSkip: () {
-          SharedPrefs.setIsFirstTime(false);
-          return true;
-        },
-      ).show(context: context);
+      if (ready == 3 || _tourTicks >= 25) {
+        timer.cancel();
+        _startTour();
+      }
     });
+  }
+
+  void _startTour() {
+    if (!mounted) return;
+    final all = surahsTargetsPage(
+        context: context,
+        surahIconKey: surahPageKey,
+        changeViewKey: changeViewKey,
+        searchIconKey: searchIconKey,
+        onController: (controller) => _tourController = controller);
+    final targets = positionedTourTargets(attachedTourTargets(all));
+    if (targets.isEmpty) {
+      SharedPrefs.setIsFirstTime(false);
+      return;
+    }
+    debugPrint('[tour] بدء الجولة بـ${targets.length} خطوة من ${all.length}');
+    TutorialCoachMark(
+      targets: targets,
+      colorShadow: TarteelTokens.dark.background,
+      paddingFocus: 10,
+      hideSkip: true,
+      // «تخطي» كان ملزوق فوق أيقونات الـAppBar في أول تشغيل (R5).
+      alignSkip: Alignment.bottomCenter,
+      opacityShadow: 0.8,
+      // زر التخطي الافتراضي للحزمة هو الوحيد القابل للضغط (هي بتلف
+      // skipWidget في IgnorePointer)، فبنعرّب نصه بدل ما نستبدله.
+      textSkip: 'تخطي',
+      textStyleSkip: TextStyle(
+        fontFamily: TarteelTokens.bodyFontFamily,
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        color: TarteelTokens.dark.accent,
+      ),
+      onClickOverlay: (_) => _tourController?.next(),
+      onFinish: () => SharedPrefs.setIsFirstTime(false),
+      onSkip: () {
+        SharedPrefs.setIsFirstTime(false);
+        return true;
+      },
+    ).show(context: context);
   }
 
   @override
