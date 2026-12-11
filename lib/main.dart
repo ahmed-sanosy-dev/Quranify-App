@@ -212,7 +212,9 @@ class _MyHomePageState extends State<MyHomePage> {
       final targets = positionedTourTargets(attachedTourTargets(all));
       // أول خطوة في الأونبوردنغ لازم تبقى الخطوة الأولى: نستنى رسم هدف
       // السورة بدل ما نبدأ من «ابحث عن سورة».
-      if (targets.length < all.length && attempt < 12) {
+      // R5: نافذة الانتظار كانت ١٢ × ٤٠٠ مللي = ٥ ثواني، فلو مفتاح لسه ما
+      // اترسمش كانت الحلقة بتبدأ بخطوة واحدة. بقت ١٠ ثواني (٢٥ محاولة).
+      if (targets.length < all.length && attempt < 25) {
         _showInAppTour(attempt: attempt + 1);
         return;
       }
