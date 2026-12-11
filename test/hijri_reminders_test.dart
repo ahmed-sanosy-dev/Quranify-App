@@ -13,6 +13,7 @@ class _RecordingGateway implements NotificationGateway {
       <({int id, DateTime at, String title})>[];
   final List<int> weekly = <int>[];
   final List<int> cancelled = <int>[];
+  final List<String> bodies = <String>[];
   int cancelAllCalls = 0;
 
   @override
@@ -50,6 +51,7 @@ class _RecordingGateway implements NotificationGateway {
     String? soundResource,
   }) async {
     scheduledAt.add((id: id, at: at, title: title));
+    bodies.add(body);
   }
 
   @override
@@ -231,6 +233,40 @@ void main() {
       expect(gateway.cancelled, contains(id));
     }
   });
+
+  // عيب R4: التذكيرات كانت بتتعرض كأن تاريخها مؤكد، ورمضان ١٤٤٨ تقديري.
+  test('تذكير شهر مش معلن بيقول إن التاريخ تقديري', () async {
+    final gateway = _RecordingGateway();
+    final plan = ReminderPlan();
+    await plan.load();
+    final planner = ReminderPlanner(plan: plan, gateway: gateway);
+
+    final item = plan.byId('ramadan')!;
+    await planner.scheduleHijri(item, now: DateTime(2026, 12, 11, 12));
+
+    expect(gateway.scheduledAt.length, 1);
+    final entry = gateway.scheduledAt.single;
+    expect(HijriDate.fromGregorian(entry.at).month, 9);
+    expect(entry.at.year, 2027);
+    expect(gateway.bodies.single, contains(HijriDate.estimatedNote),
+        reason: 'رمضان ١٤٤٨ لسه ما اتعلنش، فلازم تنبيه إن التاريخ تقديري');
+  });
+
+  test('تذكير شهر معلن مفيش عليه تنبيه تقديري', () async {
+    final gateway = _RecordingGateway();
+    final plan = ReminderPlan();
+    await plan.load();
+    final planner = ReminderPlanner(plan: plan, gateway: gateway);
+
+    // الأيام البيض في شعبان/رمضان ١٤٤٧ المعلنة (فبراير ٢٠٢٦).
+    final item = plan.byId('white_days')!;
+    await planner.scheduleHijri(item, now: DateTime(2026, 2, 19, 12));
+
+    expect(gateway.scheduledAt, isNotEmpty);
+    for (final body in gateway.bodies) {
+      expect(body, isNot(contains(HijriDate.estimatedNote)));
+    }
+  });
 }
 
 /// بوابة بتحاكي أندرويد: التذكير الأسبوعي بيتسجل بمعرّف لكل يوم.
@@ -245,5 +281,4 @@ class _WeekdayIdGateway extends _RecordingGateway {
     Set<int> weekdays = const <int>{},
   }) async {
     weekly.addAll(weekdays.map((weekday) => id + weekday));
-  }
-}
+  }}

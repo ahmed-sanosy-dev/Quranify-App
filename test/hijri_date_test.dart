@@ -190,4 +190,20 @@ void main() {
     expect(HijriDate.fromGregorian(ashura!).month, 1);
     expect(HijriDate.fromGregorian(ashura).day, 10);
   });
+
+  test('الشهور المعلنة متأكدة والمستقبلية تقديرية', () {
+    expect(HijriDate.fromGregorian(DateTime(2026, 2, 19)).confirmed, isTrue,
+        reason: 'رمضان ١٤٤٧ معلن من دار الإفتاء');
+    expect(HijriDate.fromGregorian(DateTime(2026, 3, 20)).confirmed, isTrue);
+    expect(HijriDate.fromGregorian(DateTime(2027, 2, 8)).confirmed, isFalse,
+        reason: 'رمضان ١٤٤٨ لسه ما اتعلنش');
+    expect(HijriDate.fromGregorian(DateTime(2027, 3, 9)).confirmed, isFalse);
+    expect(HijriDate.fromGregorian(DateTime(2026, 12, 11)).confirmed, isFalse,
+        reason: 'رجب ١٤٤٨ مطابق لأم القرى لكن مش مسجّل كإعلان في الجدول');
+    final unconfirmed = HijriDate.fromGregorian(DateTime(2027, 2, 8));
+    expect(unconfirmed.sourceLabel, contains('تقديري'));
+    expect(unconfirmed.sourceLabel, contains('دار الإفتاء'));
+    final confirmed = HijriDate.fromGregorian(DateTime(2026, 2, 19));
+    expect(confirmed.sourceLabel, '· إعلان دار الإفتاء');
+  });
 }

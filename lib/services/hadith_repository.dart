@@ -1,6 +1,10 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:quran_fi/services/arabic_search.dart';
+
+export 'package:quran_fi/services/arabic_search.dart'
+    show normalizeArabicForSearch;
 
 /// حديث واحد كما هو في المصدر: بلا تعديل ولا اقتطاع.
 class HadithItem {
@@ -64,42 +68,6 @@ class HadithLibrary {
     }
     return results;
   }
-}
-
-/// تطبيع عربي للبحث: يشيل التشكيل والتطويل ويوحّد الألف والياء والتاء المربوطة.
-///
-/// ده بحث نصي فقط، والنص المعروض نفسه ما بيتغيّرش أبدًا.
-String normalizeArabicForSearch(String input) {
-  final buffer = StringBuffer();
-  for (final rune in input.runes) {
-    // التشكيل: الفتحة والضمة والكسرة والسكون والشدة والتنوين والألف الخنجرية
-    // وعلامات الوقف والمدّ.
-    if ((rune >= 0x064B && rune <= 0x065F) ||
-        rune == 0x0670 ||
-        (rune >= 0x06D6 && rune <= 0x06ED) ||
-        rune == 0x0640 ||
-        rune == 0x0610 ||
-        (rune >= 0x0612 && rune <= 0x061A)) {
-      continue;
-    }
-    switch (rune) {
-      case 0x0623: // أ
-      case 0x0625: // إ
-      case 0x0622: // آ
-      case 0x0671: // ٱ
-        buffer.writeCharCode(0x0627);
-        break;
-      case 0x0649: // ى
-        buffer.writeCharCode(0x064A);
-        break;
-      case 0x0629: // ة
-        buffer.writeCharCode(0x0647);
-        break;
-      default:
-        buffer.writeCharCode(rune);
-    }
-  }
-  return buffer.toString();
 }
 
 /// يقرأ الأحاديث المخزّنة مع التطبيق (بتشتغل بلا إنترنت).

@@ -117,6 +117,15 @@ class ReminderPlanner {
   /// تذكيرات المناسبات الهجرية: بنحسب أول موعد قادم بالتاريخ الهجري ونرسله
   /// للجدولة مرة واحدة. الأيام البيض = ١٣ و١٤ و١٥، رمضان = ١ رمضان،
   /// عاشوراء = ١٠ محرم.
+  /// نص التذكير، مع تنبيه صريح لو تاريخ الشهر تقديري (لسه ما اتعلنش من دار
+  /// الإفتاء). عيب R4 (١١ ديسمبر ٢٠٢٦): المناسبات كانت بتتعرض كأنها مؤكدة.
+  String _bodyFor(ReminderItem item, DateTime at) {
+    final hijri = HijriDate.fromGregorian(at);
+    if (hijri.confirmed) return item.body;
+    if (item.body.contains(HijriDate.estimatedNote)) return item.body;
+    return '${item.body}\n${HijriDate.estimatedNote}';
+  }
+
   Future<void> scheduleHijri(ReminderItem item, {DateTime? now}) async {
     final current = now ?? DateTime.now();
     switch (item.kind) {
@@ -136,7 +145,7 @@ class ReminderPlanner {
             id: gatewayIdFor(item) + index,
             at: day,
             title: item.title,
-            body: item.body,
+            body: _bodyFor(item, day),
           );
         }
         return;
@@ -153,7 +162,7 @@ class ReminderPlanner {
             id: gatewayIdFor(item),
             at: at,
             title: item.title,
-            body: item.body,
+            body: _bodyFor(item, at),
           );
         }
         return;
@@ -170,7 +179,7 @@ class ReminderPlanner {
             id: gatewayIdFor(item),
             at: at,
             title: item.title,
-            body: item.body,
+            body: _bodyFor(item, at),
           );
         }
         return;

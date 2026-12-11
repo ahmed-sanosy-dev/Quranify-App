@@ -1,17 +1,17 @@
 // ignore_for_file: deprecated_member_use
 /// مصدر محتوى التنزيل (FR-25 وFR-33).
 ///
-/// التنزيل مسموح فقط عبر Content Sync الموثّق من Quran Foundation:
-/// `https://apis.quran.foundation/content/api/v4/resources/sync`
-/// (البديل prelive: `https://apis-prelive.quran.foundation/content/api/v4`).
-/// الشروط الملزمة: المستخدم هو من يطلب التنزيل، والملفات في مخزن التطبيق
-/// الخاص وغير متاحة لتطبيقات أخرى، وتتحدّث وتُحذف مع Content Sync، مع إسناد
-/// Quran Foundation والقارئ.
+/// المسار الحقيقي والمستخدم في التطبيق هو `Mp3QuranSource`
+/// (`lib/services/mp3quran_source.dart`): بينزّل من `cdn.mp3quran.net` بعد ما
+/// يقرا فهرس القراء من `mp3quran.net/api/v3/reciters`. **مفيش أي بيانات
+/// اعتماد ولا مفتاح** في المسار ده، وmp3quran معلنة إن كل حقوقها متاحة
+/// للجميع (انظر `docs/asset-register.md`).
 ///
-/// النداء يحتاج ترويسَتَي `x-client-id` و`x-auth-token` من Developer Console،
-/// ولذلك لا يُخزَّن أي مفتاح في الكود ولا في المستودع: القيم تُقرأ وقت التشغيل
-/// من بيئة البناء (`--dart-define`) أو من الخزنة، ولو غابت يفشل المصدر برسالة
-/// واضحة بدل سلوك صامت.
+/// تصحيح توثيق (١١ ديسمبر ٢٠٢٦): الفقرة القديمة هنا كانت بتقول إن Content Sync
+/// من Quran Foundation هو المسار الوحيد المسموح، وده ضلّل مراجعًا خارجيًا
+/// لدرجة إنه افتكر إن التنزيل بيرمي «غير متاح» في البناء المنشور. الكلاس اللي
+/// كان بيعمل كده (`ContentSyncSource`) كان كودًا ميتًا غير مسجّل في أي مكان،
+/// واتشال.
 library;
 
 /// تقدم تنزيل واحد.
@@ -58,36 +58,3 @@ class DownloadUnavailable implements Exception {
   String toString() => message;
 }
 
-/// مصدر Content Sync. لا يبنى أي تنزيل من ردود الـAPI العادية: المستندات
-/// تنص على أن Content Sync هو المسار الوحيد المسموح لنسخة أوفلاين.
-class ContentSyncSource implements DownloadSource {
-  const ContentSyncSource({
-    this.clientId = const String.fromEnvironment('QF_CLIENT_ID'),
-    this.authToken = const String.fromEnvironment('QF_AUTH_TOKEN'),
-  });
-
-  final String clientId;
-  final String authToken;
-
-  static const String productionBase =
-      'https://apis.quran.foundation/content/api/v4';
-
-  bool get hasCredentials => clientId.isNotEmpty && authToken.isNotEmpty;
-
-  @override
-  Stream<DownloadProgress> start(
-      {required int surahId, required int reciterId}) {
-    if (!hasCredentials) {
-      throw const DownloadUnavailable(
-        'تنزيل التلاوات يحتاج بيانات اعتماد Quran Foundation '
-        '(x-client-id وx-auth-token). لم تُضبط في هذا البناء.',
-      );
-    }
-    throw const DownloadUnavailable(
-      'مسار Content Sync لم يُوصَل بعد ببيانات الاعتماد.',
-    );
-  }
-
-  @override
-  Future<void> cancel({required int surahId, required int reciterId}) async {}
-}

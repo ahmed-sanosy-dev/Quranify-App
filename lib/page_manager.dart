@@ -469,6 +469,21 @@ class PageManager {
       }
 
       _completionHandledFor = null;
+      // عيب D1 (١١ ديسمبر ٢٠٢٦): مدة السورة كانت بتفضل من اللي قبلها،
+      // فالبقرة (٢:٠١:٠٤) تفضل ظاهرة بعد ما تفتح الفاتحة (٠:٤٦)، والسحب على
+      // الشريط بالإجمالي الغلط كان بيقلب السورة ويوقف التشغيل (D2).
+      // بنصفّر الشريط ونحط مدة العنصر الجديد (أو صفر لحد ما توصل من المشغّل).
+      if (mediaItem?.id != _totalResetForId) {
+        _totalResetForId = mediaItem?.id;
+        final known = mediaItem?.duration;
+        progressNotifier.value = ProgressBarState(
+          current: Duration.zero,
+          buffered: Duration.zero,
+          total: (known != null && known > Duration.zero)
+              ? known
+              : Duration.zero,
+        );
+      }
       currentMediaIdNotifier.value = mediaItem?.id ?? '';
       currentSongTitleNotifier.value = mediaItem?.title ?? '';
       currentSurahArabicTitleNotifier.value =
@@ -482,6 +497,9 @@ class PageManager {
   /// قريبًا من النهاية أو أقل من ثلاث ثوانٍ (FR-18).
   /// آخر سورة اتظبط لها الموضع المحفوظ في الجلسة.
   String? _lastRestoredId;
+
+  /// آخر عنصر اتظبط له شريط التقدم (عشان نصفّره مرة واحدة لكل سورة).
+  String? _totalResetForId;
 
   Future<void> _restoreSavedPosition(MediaItem? mediaItem) async {
     if (mediaItem == null) return;

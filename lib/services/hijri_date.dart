@@ -16,11 +16,33 @@ import 'package:hijri/hijri_calendar.dart';
 /// يوم في شهر معيّن لو الرؤية خالفت الجدول. التحويل برة مدى جدول أم القرى
 /// (قبل ١٣٤٤ هـ أو بعد ١٤٩٩ هـ) بيرجع للخوارزمية الجدولية.
 class HijriDate {
-  const HijriDate({required this.year, required this.month, required this.day});
+  const HijriDate({
+    required this.year,
+    required this.month,
+    required this.day,
+    this.confirmed = false,
+  });
 
   final int year;
   final int month;
   final int day;
+
+  /// هل الشهر ده **متأكد بإعلان دار الإفتاء المصرية**؟
+  ///
+  /// `false` يعني التاريخ محسوب (أم القرى أو جدولي) لشهر لسه ما اتعلنش،
+  /// فلازم يتعرض للمستخدم كتقديري مش كحقيقة. عيب R4 (١١ ديسمبر ٢٠٢٦):
+  /// رمضان ١٤٤٧ فرق يوم بين أم القرى وإعلان مصر، فالشهور المستقبلية ما ينفعش
+  /// تتقدم على إنها مؤكدة.
+  final bool confirmed;
+
+  /// سطر المصدر اللي بيتعرض جنب التاريخ.
+  String get sourceLabel => confirmed
+      ? '· إعلان دار الإفتاء'
+      : '· تقديري — بانتظار إعلان دار الإفتاء';
+
+  /// تنبيه يتحط في نص تذكير المناسبات لما التاريخ يكون تقديريًا.
+  static const String estimatedNote =
+      'التاريخ تقديري — بانتظار إعلان دار الإفتاء المصرية.';
 
   static const List<String> monthNames = <String>[
     'محرم',
@@ -108,6 +130,7 @@ class HijriDate {
         year: entry.year,
         month: entry.month,
         day: offset,
+        confirmed: true,
       );
     }
     return null;

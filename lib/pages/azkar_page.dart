@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:quran_fi/services/arabic_search.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/services/azkar_progress.dart';
 import 'package:quran_fi/services/azkar_repository.dart';
@@ -41,13 +42,19 @@ class _AzkarPageState extends State<AzkarPage> {
   }
 
   List<AzkarSection> _filtered(List<AzkarSection> sections) {
-    final q = _query.trim().toLowerCase();
+    final raw = _query.trim();
+    final q = raw.toLowerCase();
     if (q.isEmpty) return sections;
+    // عيب R4-٤ (١١ ديسمبر ٢٠٢٦): البحث كان `contains` على النص الخام، فكلمة
+    // «اللهم» بلا تشكيل ما كانتش بتلاقي «اللَّهُمَّ». بقى بيتطبع النص والبحث
+    // (تشكيل + همزات + ة/ه + أرقام) قبل المقارنة.
     return sections.where((section) {
-      if (section.arabicTitle.contains(_query.trim())) return true;
+      if (arabicContains(section.arabicTitle, raw)) return true;
+      if (arabicContains(section.title, raw)) return true;
       if (section.title.toLowerCase().contains(q)) return true;
       return section.items.any((item) =>
-          item.arabic.contains(_query.trim()) ||
+          arabicContains(item.arabic, raw) ||
+          arabicContains(item.transliteration, raw) ||
           item.transliteration.toLowerCase().contains(q) ||
           item.translation.toLowerCase().contains(q));
     }).toList();
@@ -103,7 +110,44 @@ class _AzkarPageState extends State<AzkarPage> {
                       ),
                     ),
                     Expanded(
-                      child: ListView.separated(
+                      child: _filtered(sections).isEmpty
+                          ? Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(
+                                    TarteelTokens.spaceXl),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.search_off,
+                                        size: 32, color: colors.outline),
+                                    const SizedBox(
+                                        height: TarteelTokens.spaceSm),
+                                    Text(
+                                      'مفيش نتايج',
+                                      style: TextStyle(
+                                        fontFamily:
+                                            TarteelTokens.bodyFontFamily,
+                                        fontSize: 15,
+                                        color: colors.onSurface,
+                                      ),
+                                    ),
+                                    const SizedBox(
+                                        height: TarteelTokens.spaceXs),
+                                    Text(
+                                      'جرّب كلمة تانية أو امسح البحث',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontFamily:
+                                            TarteelTokens.bodyFontFamily,
+                                        fontSize: 12,
+                                        color: colors.outline,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(
                           TarteelTokens.spaceLg,
                           0,
