@@ -20,6 +20,7 @@ import 'package:quran_fi/components/sound_icon.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/models/recitator.dart';
 import 'package:quran_fi/models/surah.dart';
+import 'package:quran_fi/notifiers/play_button_notifier.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/about_page.dart';
 import 'package:quran_fi/pages/azkar_page.dart';
@@ -31,8 +32,11 @@ import 'package:quran_fi/services/adhan_scheduler.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/pages/asma_allah_page.dart';
 import 'package:quran_fi/pages/hadith_page.dart';
+import 'package:quran_fi/pages/videos_page.dart' show TilawaVideoPage;
 import 'package:quran_fi/pages/radio_page.dart';
+import 'package:quran_fi/consts/video_lectures.dart';
 import 'package:quran_fi/pages/videos_page.dart';
+import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 import 'package:quran_fi/pages/qibla_page.dart';
 import 'package:quran_fi/pages/reminders_page.dart';
 import 'package:quran_fi/services/compass.dart';
@@ -675,6 +679,93 @@ void main() {
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('videos.png'));
   });
+
+  // صور مراجعة ١.٠.٩: حالات كانت مكسورة واتصلحت.
+  testWidgets('video error state', (tester) async {
+    size(tester);
+    VideoPlayerPlatform.instance = _FailingVideoPlatform();
+    await tester.pumpWidget(host(const TilawaVideoPage(
+      video: TilawaVideo(1, 'الفاتحة', 'https://example.invalid/1.mp4', 39),
+    )));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('video-error.png'));
+  });
+
+  testWidgets('video player layout', (tester) async {
+    size(tester);
+    VideoPlayerPlatform.instance = _FakeVideoPlatform();
+    await tester.pumpWidget(host(const TilawaVideoPage(
+      video: TilawaVideo(36, 'يس', 'https://example.invalid/36.mp4', 830),
+    )));
+    await tester.pumpAndSettle();
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('video-player.png'));
+  });
+
+  testWidgets('radio now playing bar', (tester) async {
+    size(tester);
+    final manager = GetIt.I<PageManager>();
+    manager.currentMediaIdNotifier.value = 'radio:74';
+    manager.playButtonNotifier.value = ButtonState.playing;
+    await tester.pumpWidget(host(const RadioPage()));
+    await settle(tester, frames: 6);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('radio-playing.png'));
+    manager.currentMediaIdNotifier.value = '';
+    manager.playButtonNotifier.value = ButtonState.paused;
+  });
+
+}
+
+class _FakeVideoPlatform extends VideoPlayerPlatform {
+  @override
+  Future<void> init() async {}
+  @override
+  Future<int?> create(DataSource dataSource) async => 1;
+  @override
+  Stream<VideoEvent> videoEventsFor(int playerId) =>
+      Stream<VideoEvent>.fromIterable(<VideoEvent>[
+        VideoEvent(
+          eventType: VideoEventType.initialized,
+          duration: const Duration(minutes: 13),
+          size: const Size(1280, 720),
+        ),
+      ]);
+  @override
+  Future<void> dispose(int playerId) async {}
+  @override
+  Future<void> setLooping(int playerId, bool looping) async {}
+  @override
+  Future<void> play(int playerId) async {}
+  @override
+  Future<void> pause(int playerId) async {}
+  @override
+  Future<void> setVolume(int playerId, double volume) async {}
+  @override
+  Future<void> seekTo(int playerId, Duration position) async {}
+  @override
+  Future<Duration> getPosition(int playerId) async => Duration.zero;
+  @override
+  Future<void> setMixWithOthers(bool mixWithOthers) async {}
+  @override
+  Widget buildView(int playerId) => const ColoredBox(color: Colors.black87);
+}
+
+class _FailingVideoPlatform extends VideoPlayerPlatform {
+  @override
+  Future<void> init() async {}
+  @override
+  Future<int?> create(DataSource dataSource) async =>
+      throw StateError('offline');
+  @override
+  Stream<VideoEvent> videoEventsFor(int playerId) =>
+      const Stream<VideoEvent>.empty();
+  @override
+  Future<void> dispose(int playerId) async {}
+  @override
+  Widget buildView(int playerId) => const SizedBox.shrink();
 }
 
 class _ShotGateway implements NotificationGateway {

@@ -61,9 +61,11 @@ class _RadioPageState extends State<RadioPage> {
           ),
           if (pageManager != null)
             ValueListenableBuilder<String>(
-              valueListenable: pageManager.currentSongTitleNotifier,
-              builder: (context, title, _) {
-                final station = _stationFor(title);
+              // المعرّف مش الاسم: فيه ٣ إذاعات بنفس الاسم (محمود خليل الحصري)،
+              // والمطابقة بالاسم كانت بتعرض الإذاعة الغلط في الشريط.
+              valueListenable: pageManager.currentMediaIdNotifier,
+              builder: (context, mediaId, _) {
+                final station = _stationForMediaId(mediaId);
                 if (station == null) return const SizedBox.shrink();
                 return ValueListenableBuilder(
                   valueListenable: pageManager.playButtonNotifier,
@@ -88,7 +90,9 @@ class _RadioPageState extends State<RadioPage> {
                           const SizedBox(width: TarteelTokens.spaceXs),
                           Expanded(
                             child: Text(
-                              'شغّال الآن: ${station.name}',
+                              playing
+                                  ? 'شغّال الآن: ${station.name}'
+                                  : 'متوقف: ${station.name}',
                               style: TextStyle(
                                 fontFamily: TarteelTokens.bodyFontFamily,
                                 fontSize: 13,
@@ -176,9 +180,13 @@ class _RadioPageState extends State<RadioPage> {
     );
   }
 
-  RadioStation? _stationFor(String title) {
+  /// الإذاعة اللي بتتسمع دلوقتي من معرّف عنصر التشغيل (`radio:<id>`).
+  RadioStation? _stationForMediaId(String mediaId) {
+    if (!mediaId.startsWith('radio:')) return null;
+    final id = int.tryParse(mediaId.substring('radio:'.length));
+    if (id == null) return null;
     for (final station in widget.stations) {
-      if (station.name == title) return station;
+      if (station.id == id) return station;
     }
     return null;
   }
@@ -195,7 +203,8 @@ class _RadioPageState extends State<RadioPage> {
       RadioStation station) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await pageManager.playRadio(title: station.name, url: station.url);
+      await pageManager.playRadio(
+          title: station.name, url: station.url, id: station.id);
     } catch (_) {
       messenger.showSnackBar(
         const SnackBar(

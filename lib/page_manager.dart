@@ -23,6 +23,11 @@ class PageManager {
   // Listeners: Updates going to the UI
   final currentSongTitleNotifier = ValueNotifier<String>('');
 
+  /// معرّف العنصر اللي بيتشغّل دلوقتي (سورة أو إذاعة). لازم عشان الإذاعات
+  /// اللي بنفس الاسم (محمود خليل الحصري متكرر ٣ مرات) تتعرف بمعرّفها مش
+  /// باسمها.
+  final currentMediaIdNotifier = ValueNotifier<String>('');
+
   /// اسم السورة بالعربي (name_arabic من api.quran.com) للعرض في الواجهة.
   final currentSurahArabicTitleNotifier = ValueNotifier<String>('');
   final playlistNotifier = ValueNotifier<List<String>>([]);
@@ -206,7 +211,10 @@ class PageManager {
   Future _loadNewPlaylist() async {
     final recitator = currentRecitator.value;
 
-    final newMediaItems = playlist.map((item) async {
+    // الإذاعة في القائمة معرّفها مش رقم سورة، فبنبني القائمة من السور بس.
+    final newMediaItems = playlist
+        .where((item) => _surahNumberOf(item) != null)
+        .map((item) async {
       final String url;
       try {
         url = await getIt<TilawaSource>()
@@ -461,6 +469,7 @@ class PageManager {
       }
 
       _completionHandledFor = null;
+      currentMediaIdNotifier.value = mediaItem?.id ?? '';
       currentSongTitleNotifier.value = mediaItem?.title ?? '';
       currentSurahArabicTitleNotifier.value =
           mediaItem?.extras?["arabicTitle"] ?? '';
@@ -542,17 +551,26 @@ class PageManager {
 
   Future playSurah(Surah surah) async {
     stop();
+    // عنصر الإذاعة في القائمة مش سورة ومعرّفه مش رقم، فأي `int.parse` عليه
+    // بيرمي استثناء ويوقف التشغيل. بنفضّي القائمة من العناصر اللي مش سور
+    // الأول (عيب: «تشغيل سورة بعد إذاعة بيكسر التطبيق»).
+    if (_audioHandler.queue.value.any((item) => _surahNumberOf(item) == null)) {
+      await _audioHandler.customAction("removeAll");
+    }
     bool inPlaylist = false;
 
     // checks if surah is already in playlist
     for (var mediaItem in playlist) {
-      int.parse(mediaItem.id) == surah.id ? inPlaylist = true : null;
+      if (_surahNumberOf(mediaItem) == surah.id) {
+        inPlaylist = true;
+        break;
+      }
     }
 
     if (inPlaylist) {
       // returns the item(Surah) that already is in the playlist
       final itemInPlaylist = playlist
-          .firstWhere((mediaItem) => int.parse(mediaItem.id) == surah.id);
+          .firstWhere((mediaItem) => _surahNumberOf(mediaItem) == surah.id);
 
       // returns the index of the item in the playlist
       int indexOfSurah = _audioHandler.queue.value.indexOf(itemInPlaylist);
@@ -593,9 +611,11 @@ class PageManager {
   /// نفس الجلسة (audio_service) معناها إن البثّ بيكمل في الخلفية وأزرار
   /// الإشعار بتشتغل زي التلاوة تمامًا. قبل التشغيل بنفضّي القائمة عشان
   /// الإذاعة ما تدخلش في «التالي/السابق» بتاعة السور.
-  Future<void> playRadio({required String title, required String url}) async {
+  Future<void> playRadio(
+      {required String title, required String url, int? id}) async {
     await _audioHandler.customAction("removeAll");
-    await _audioHandler.customAction("playRadio", {"title": title, "url": url});
+    await _audioHandler.customAction(
+        "playRadio", {"title": title, "url": url, "id": id});
   }
 
   /// رقم السورة من عنصر التشغيل، أو null لو العنصر مش سورة (زي الإذاعة).
@@ -664,7 +684,10 @@ class PageManager {
 
     // checks if surah is already in playlist
     for (var mediaItem in playlist) {
-      int.parse(mediaItem.id) == surah.id ? inPlaylist = true : null;
+      if (_surahNumberOf(mediaItem) == surah.id) {
+        inPlaylist = true;
+        break;
+      }
     }
 
     if (inPlaylist) return true;
@@ -699,8 +722,10 @@ class PageManager {
   Future<void> remove(Surah surah) async {
     final playlist = _audioHandler.queue.value;
 
-    final itemInPlaylist =
-        playlist.firstWhere((mediaItem) => int.parse(mediaItem.id) == surah.id);
+    final matches =
+        playlist.where((mediaItem) => _surahNumberOf(mediaItem) == surah.id);
+    if (matches.isEmpty) return;
+    final itemInPlaylist = matches.first;
 
     // returns the index of the item in the playlist
     int indexOfSurah = playlist.indexOf(itemInPlaylist);

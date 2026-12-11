@@ -127,4 +127,26 @@ void main() {
     expect(find.textContaining('fawazahmed0/hadith-api'), findsOneWidget);
     expect(find.textContaining('Unlicense'), findsOneWidget);
   });
+
+  // أطول حديث في الملف (٥٨٣٧ حرفًا) لازم يتعرض كامل بلا فيض في التخطيط.
+  testWidgets('أطول حديث في المكتبة بيتعرض كامل بلا فيض', (tester) async {
+    late HadithLibrary library;
+    await tester.runAsync(() async {
+      library = await const HadithRepository().load();
+    });
+    final longest = library.items.reduce(
+        (a, b) => a.text.length >= b.text.length ? a : b);
+    expect(longest.text.length, greaterThan(5000));
+
+    await tester.pumpWidget(host(HadithDetailPage(
+      item: longest,
+      collectionName: library.collectionName(longest.collectionId),
+    )));
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    final rendered = tester.widget<SelectableText>(find.byType(SelectableText));
+    expect(rendered.data, longest.text,
+        reason: 'النص لازم يتعرض كامل بلا اقتطاع');
+  });
 }

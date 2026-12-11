@@ -342,8 +342,9 @@ class MyAudioHandler extends BaseAudioHandler {
       final url = extras?["url"] as String?;
       final title = extras?["title"] as String? ?? '';
       if (url == null || url.isEmpty) return;
+      final stationId = extras?["id"];
       final item = MediaItem(
-        id: 'radio:$title',
+        id: stationId == null ? 'radio:$title' : 'radio:$stationId',
         title: title,
         album: 'إذاعة القرآن الكريم',
         artist: 'بث مباشر',

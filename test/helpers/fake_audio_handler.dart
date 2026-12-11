@@ -40,6 +40,9 @@ class FakeAudioHandler implements AudioHandler {
   @override
   Future<void> customAction(String name, [Map<String, dynamic>? extras]) async {
     commands.add(name);
+    if (name == 'removeAll' || name == 'clear') {
+      queue.add(<MediaItem>[]);
+    }
     if (name == 'move' && extras != null) {
       final list = <MediaItem>[...queue.value];
       final item = list.removeAt(extras['oldIndex'] as int);
@@ -49,14 +52,37 @@ class FakeAudioHandler implements AudioHandler {
   }
 
   @override
-  Future<void> play() async {}
+  Future<void> play() async {
+    commands.add('play');
+  }
+
   @override
-  Future<void> pause() async {}
+  Future<void> pause() async {
+    commands.add('pause');
+  }
+
   @override
-  Future<void> stop() async {}
+  Future<void> stop() async {
+    commands.add('stop');
+  }
   @override
   Future<void> seek(Duration position) async {
     seeks.add(position);
+  }
+
+  @override
+  Future<void> skipToNext() async {
+    commands.add('skipToNext');
+  }
+
+  @override
+  Future<void> skipToPrevious() async {
+    commands.add('skipToPrevious');
+  }
+
+  @override
+  Future<void> skipToQueueItem(int index) async {
+    commands.add('skipToQueueItem:$index');
   }
 
   @override

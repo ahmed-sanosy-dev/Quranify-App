@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:quran_fi/consts/video_lectures.dart';
+import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/services/hijri_date.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:video_player/video_player.dart';
@@ -165,7 +169,8 @@ class TilawaVideoPage extends StatefulWidget {
   State<TilawaVideoPage> createState() => _TilawaVideoPageState();
 }
 
-class _TilawaVideoPageState extends State<TilawaVideoPage> {
+class _TilawaVideoPageState extends State<TilawaVideoPage>
+    with WidgetsBindingObserver {
   VideoPlayerController? _controller;
   String? _error;
   bool _loading = true;
@@ -173,16 +178,39 @@ class _TilawaVideoPageState extends State<TilawaVideoPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // وقف التلاوة الصوتية قبل الفيديو: مشغّل الفيديو مش تابع لجلسة الصوت،
+    // فبدون السطر ده الاتنين بيشتغلوا مع بعض (عيب: صوتين في نفس الوقت).
+    if (GetIt.I.isRegistered<PageManager>()) {
+      GetIt.I<PageManager>().pause();
+    }
     _open();
   }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // الفيديو مالوش إشعار تحكّم، فلو التطبيق راح للخلفية أو الشاشة اتقفلت
+    // الصوت بيفضل شغّال من غير أي وسيلة إيقاف. بنوقفه.
+    if (state != AppLifecycleState.resumed) {
+      _controller?.pause();
+    }
+  }
+
+  static const String _errorMessage =
+      'مش قادر يشغّل التلاوة دلوقتي. اتأكد من الاتصال وجرّب تاني.';
 
   Future<void> _open() async {
     final controller =
         VideoPlayerController.networkUrl(Uri.parse(widget.video.url));
     try {
       await controller.initialize();
+      // المشغّل أحيانًا ما بيرميش استثناء لكن بيحط الخطأ في قيمته (فشل شبكة
+      // في نص التحميل)، وكانت الشاشة تفضل مستطيل أسود بلا أي رسالة.
+      if (controller.value.hasError) {
+        throw StateError('video init error');
+      }
       if (!mounted) {
-        await controller.dispose();
+        _disposeQuietly(controller);
         return;
       }
       setState(() {
@@ -192,19 +220,46 @@ class _TilawaVideoPageState extends State<TilawaVideoPage> {
       });
       await controller.play();
     } catch (_) {
-      await controller.dispose();
+      // dispose نفسه بيرمي لو الإنشاء فشل، وكان الاستثناء بيهرب قبل ما
+      // رسالة الخطأ تظهر، فالمستخدم يشوف مؤشر تحميل بيلف للأبد.
+      _disposeQuietly(controller);
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'مش قادر يشغّل التلاوة دلوقتي. اتأكد من الاتصال وجرّب تاني.';
+        _error = _errorMessage;
       });
     }
   }
 
+  /// تنظيف المشغّل بلا انتظار.
+  ///
+  /// `dispose()` بيستنى اكتمال الإنشاء، ولو الإنشاء نفسه فشل (مفيش نت مثلًا)
+  /// الـFuture ده بيفضل معلّق للأبد. الانتظار عليه كان بيخلّي رسالة الخطأ
+  /// ما توصلش أبدًا والمستخدم يشوف مؤشر تحميل بيلف بلا نهاية.
+  static void _disposeQuietly(VideoPlayerController controller) {
+    unawaited(controller.dispose().catchError((Object _) {}));
+  }
+
   @override
   void dispose() {
-    _controller?.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    // بدون pause() قبل dispose: الأمر غير المتزامن كان بيوصل بعد التخلص
+    // من المشغّل فيرمي «used after being disposed». dispose بيوقف الصوت.
+    final controller = _controller;
+    if (controller != null) _disposeQuietly(controller);
     super.dispose();
+  }
+
+  /// إعادة المحاولة بعد فشل التحميل بدل ما المستخدم يخرج ويرجع.
+  Future<void> _retry() async {
+    final old = _controller;
+    setState(() {
+      _controller = null;
+      _error = null;
+      _loading = true;
+    });
+    if (old != null) _disposeQuietly(old);
+    await _open();
   }
 
   @override
@@ -214,16 +269,24 @@ class _TilawaVideoPageState extends State<TilawaVideoPage> {
     return Scaffold(
       backgroundColor: colors.surface,
       appBar: AppBar(title: Text('سورة ${widget.video.surahName}')),
+      // الفيديو في Expanded: على شاشة قصيرة (موبايل بالعرض) النسخة القديمة
+      // كانت بتفيض ٣٧ بكسل وتقصّر شريط التقدّم والإسناد. دلوقتي مساحة الفيديو
+      // بتاخد المتاح والباقي بيتحسب تحتها.
       body: Column(
         children: [
-          Container(
-            color: Colors.black,
-            width: double.infinity,
-            child: AspectRatio(
-              aspectRatio: controller != null && controller.value.isInitialized
-                  ? controller.value.aspectRatio
-                  : 16 / 9,
-              child: _body(colors, controller),
+          Expanded(
+            child: Container(
+              color: Colors.black,
+              width: double.infinity,
+              child: Center(
+                child: AspectRatio(
+                  aspectRatio:
+                      controller != null && controller.value.isInitialized
+                          ? controller.value.aspectRatio
+                          : 16 / 9,
+                  child: _body(colors, controller),
+                ),
+              ),
             ),
           ),
           if (controller != null)
@@ -263,7 +326,6 @@ class _TilawaVideoPageState extends State<TilawaVideoPage> {
                 ),
               ],
             ),
-          const Spacer(),
           Padding(
             padding: const EdgeInsets.all(TarteelTokens.spaceLg),
             child: Text(
@@ -286,13 +348,37 @@ class _TilawaVideoPageState extends State<TilawaVideoPage> {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(TarteelTokens.spaceLg),
-          child: Text(
-            _error!,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontFamily: TarteelTokens.bodyFontFamily,
-              color: colors.surface,
-            ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // الخلفية هنا سوداء دايمًا (مساحة الفيديو)، فلون `surface` في
+              // الثيم الغامق كان بيطلع نص غامق على أسود = غير مقروء.
+              Text(
+                _error!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  fontSize: 13,
+                  height: 1.6,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: TarteelTokens.spaceSm),
+              OutlinedButton.icon(
+                onPressed: _retry,
+                icon: const Icon(Icons.refresh, color: Colors.white),
+                label: const Text(
+                  'جرّب تاني',
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.bodyFontFamily,
+                    color: Colors.white,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: Colors.white70),
+                ),
+              ),
+            ],
           ),
         ),
       );

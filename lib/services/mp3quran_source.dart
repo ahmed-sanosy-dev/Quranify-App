@@ -38,6 +38,12 @@ class Mp3QuranSource implements LocalFileDownloadSource {
   final Future<Directory> Function() _directory;
   final Map<int, String> _servers = <int, String>{};
   final Set<String> _cancelled = <String>{};
+
+  /// التنزيلات الشغالة: مفتاح المهمة → (الملف، مقبض الكتابة).
+  ///
+  /// لازمة عشان الإلغاء يقفل المقبض ويمسح الملف فورًا بدل ما يستنى مولّد
+  /// المجرى يتفكّ (اللي ممكن يتأخر أو ما يحصلش، فيفضل ملف ناقص على الجهاز).
+  final Map<String, _ActiveDownload> _active = <String, _ActiveDownload>{};
   Directory? _root;
 
   static String _key(int surahId, int reciterId) => '$reciterId:$surahId';
@@ -121,28 +127,60 @@ class Mp3QuranSource implements LocalFileDownloadSource {
     final total = response.contentLength ?? 0;
     final file = await fileFor(surahId, reciterId);
     final sink = file.openWrite();
+    _active[key] = _ActiveDownload(file: file, sink: sink);
     var received = 0;
-    yield DownloadProgress(receivedBytes: 0, totalBytes: total);
-    await for (final chunk in response.stream) {
-      if (_cancelled.contains(key)) {
-        await sink.close();
-        if (await file.exists()) await file.delete();
-        return;
+    var completed = false;
+    // try/finally: إلغاء الاشتراك من برّة (إيقاف/إلغاء تنزيل) بيقفل الـsink
+    // ويمسح الملف الناقص. قبل كده كان الملف الجزئي بيفضل على الجهاز ومقبض
+    // الملف مفتوح، وأي إلغاء كان بيسيب زبالة في مخزن التطبيق.
+    try {
+      yield DownloadProgress(receivedBytes: 0, totalBytes: total);
+      await for (final chunk in response.stream) {
+        if (_cancelled.contains(key)) break;
+        sink.add(chunk);
+        received += chunk.length;
+        yield DownloadProgress(receivedBytes: received, totalBytes: total);
       }
-      sink.add(chunk);
-      received += chunk.length;
-      yield DownloadProgress(receivedBytes: received, totalBytes: total);
+      completed = !_cancelled.contains(key);
+      if (completed) {
+        yield DownloadProgress(
+          receivedBytes: received,
+          totalBytes: received,
+          done: true,
+        );
+      }
+    } finally {
+      _active.remove(key);
+      try {
+        await sink.close();
+      } catch (_) {
+        // المقبض ممكن يكون اتقفل من الإلغاء.
+      }
+      if (!completed && await file.exists()) {
+        await file.delete();
+      }
     }
-    await sink.close();
-    yield DownloadProgress(
-      receivedBytes: received,
-      totalBytes: received,
-      done: true,
-    );
   }
 
   @override
   Future<void> cancel({required int surahId, required int reciterId}) async {
-    _cancelled.add(_key(surahId, reciterId));
+    final key = _key(surahId, reciterId);
+    _cancelled.add(key);
+    final active = _active.remove(key);
+    if (active == null) return;
+    try {
+      await active.sink.close();
+    } catch (_) {
+      // مقبض مقفول بالفعل.
+    }
+    if (await active.file.exists()) await active.file.delete();
   }
+}
+
+/// تنزيل شغّال: الملف ومقبض الكتابة، عشان الإلغاء يقدر يقفل ويمسح.
+class _ActiveDownload {
+  const _ActiveDownload({required this.file, required this.sink});
+
+  final File file;
+  final IOSink sink;
 }

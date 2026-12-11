@@ -156,9 +156,10 @@ class DownloadManager extends ChangeNotifier {
   /// يوقف المهمة الجارية ويحفظ ما نزل منها لاستئنافه.
   Future<void> pause(DownloadTask task) async {
     if (task.status != DownloadStatus.running) return;
-    await _subscription?.cancel();
+    final subscription = _subscription;
     _subscription = null;
     _runningSurahId = null;
+    if (subscription != null) unawaited(subscription.cancel());
     task.status = DownloadStatus.paused;
     notifyListeners();
     await _save();
@@ -181,19 +182,25 @@ class DownloadManager extends ChangeNotifier {
 
   /// يلغي المهمة ويمسح أثرها الجزئي.
   Future<void> cancel(DownloadTask task) async {
-    if (task.status == DownloadStatus.running) {
-      await _subscription?.cancel();
-      _subscription = null;
-      _runningSurahId = null;
-    }
-    _tasks.remove(task);
-    notifyListeners();
-    await _save();
+    // ترتيب مهم: علامة الإلغاء عند المصدر الأول، وبعدها إلغاء الاشتراك.
+    // العكس كان بيخلّي الملف الناقص يفضل على الجهاز لأن المصدر بيشوف علامة
+    // الإلغاء وقت التنظيف في finally.
     try {
       await _source.cancel(surahId: task.surahId, reciterId: task.reciterId);
     } on DownloadUnavailable {
       // لا أثر جزئي لمسحه.
     }
+    if (task.status == DownloadStatus.running) {
+      // مش بنستنى `cancel()` بيرجع: المولّد ممكن يفضل معلّق على الشبكة،
+      // والمصدر خلاص قفل المقبض ومسح الملف فوق.
+      final subscription = _subscription;
+      _subscription = null;
+      _runningSurahId = null;
+      if (subscription != null) unawaited(subscription.cancel());
+    }
+    _tasks.remove(task);
+    notifyListeners();
+    await _save();
     await _pump();
   }
 
@@ -289,7 +296,7 @@ class DownloadManager extends ChangeNotifier {
           if (progress.error != null) {
             task
               ..status = DownloadStatus.failed
-              ..error = progress.error;
+              ..error = arabicDownloadError(progress.error!);
           } else if (progress.done) {
             task.status = DownloadStatus.done;
           }
@@ -298,7 +305,7 @@ class DownloadManager extends ChangeNotifier {
         onError: (Object error) {
           task
             ..status = DownloadStatus.failed
-            ..error = error.toString();
+            ..error = arabicDownloadError(error);
           _finishRun(task);
         },
         onDone: () {
@@ -332,4 +339,24 @@ class DownloadManager extends ChangeNotifier {
       _tasks.map((task) => jsonEncode(task.toJson())).toList(),
     );
   }
+}
+
+/// رسالة خطأ عربية للمستخدم بدل نص الاستثناء الخام.
+///
+/// قبل كده كانت شاشة التنزيلات بتعرض «SocketException: Connection reset by
+/// peer…» لمستخدم عربي، وده مش رسالة ولا بيدي خطوة يعملها.
+String arabicDownloadError(Object error) {
+  if (error is DownloadUnavailable) return error.message;
+  final text = error.toString();
+  if (text.contains('SocketException') ||
+      text.contains('ClientException') ||
+      text.contains('Connection') ||
+      text.contains('Handshake') ||
+      text.contains('Failed host lookup')) {
+    return 'انقطع الاتصال أثناء التنزيل. اتأكد من الشبكة وابدأ التنزيل تاني.';
+  }
+  if (text.contains('ENOSPC') || text.contains('No space left')) {
+    return 'مفيش مساحة كفاية على الجهاز. امسح تنزيل قديم وجرّب تاني.';
+  }
+  return 'تعذّر إكمال التنزيل. جرّب تاني.';
 }
