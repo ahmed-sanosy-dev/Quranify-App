@@ -385,24 +385,64 @@ class PageManager {
   /// هنا: المدة بتيجي من المشغّل نفسه (`durationStream` في المعالج)، ولو ما
   /// جاتش بعد ثانية ونص بنقراها مرة واحدة بمشغّل واحد مشترك.
   StreamSubscription<Duration?>? _trackDurationSub;
-  String? _durationItemId;
+  String? _durationItemKey;
 
+  /// هوية المقطع لمدة الشريط: رابط البث لو موجود، وإلا المعرّف.
+  ///
+  /// مهم: معرّف العنصر عندنا رقم السورة، فالفاتحة عند قارئين ليها نفس
+  /// المعرّف. الرابط هو اللي بيفرّق بينهم، وهو اللي بيمنع مدة قارئ تظهر
+  /// على قارئ تاني.
+  static String _durationKeyOf(MediaItem item) {
+    final url = item.extras?['url'];
+    if (url is String && url.isNotEmpty) return url;
+    return item.id;
+  }
+
+  /// مدد اتأكدت من المشغّل نفسه لكل مقطع (id ← مدة). بتستعمل كحارس هوية:
+  /// قيمة معروفة لمقطع ما تتغلبش على قيمة مجهولة لنفس المقطع.
+  final Map<String, Duration> _confirmedDurations = <String, Duration>{};
+
+  /// D1/D2 (إعادة قياس R6 على fc05271): «المصدر الوحيد durationStream» كان
+  /// انحدار: على الويب المشغّل ما بيعلنش المدة أبدًا، فالشريط وقع على
+  /// ٠:٠٠/٠:٠٠ والصوت شغال. القاعدة الجديدة: مصدرين، بشرط الهوية.
+  ///   • المشغّل نفسه (`durationStream`) لما يعلن مدة للمقطع الحالي،
+  ///     بقت هي المرجع وبتتحفظ في `_confirmedDurations`.
+  ///   • `MediaItem.duration` بتتقبل لو المقطع لسه ما اتأكدش من المشغّل،
+  ///     ولو عندنا مدة مؤكدة لنفس المقطع بنستعملها ونضرب القيمة الجديدة عرض
+  ///     الحائط — دي حالة المقطع الجديد اللي بيوصل شايل مدة اللي قبله.
   void _listenToTotalDuration() {
-    // D1 (إعادة قياس R6 على 587bf56): العنصر نفسه بيوصل شايل مدة السورة
-    // اللي قبلها. القرار: أي مدة جاية من `MediaItem.duration` تتجاهل خالص،
-    // والمصدر الوحيد هو `durationStream` بتاع المشغّل (TrackDurationSource).
     if (_audioHandler is TrackDurationSource) {
       final source = _audioHandler as TrackDurationSource;
       _trackDurationSub ??= source.trackDurationStream.listen((duration) {
-        _setTotal(duration ?? Duration.zero);
+        final id = _durationItemKey;
+        if (id == null) return;
+        if (duration == null || duration <= Duration.zero) return;
+        _confirmedDurations[id] = duration;
+        _setTotal(duration);
       });
     }
     _audioHandler.mediaItem.listen((mediaItem) {
       if (mediaItem == null) return;
-      // عنصر جديد = مدة غير معروفة لحد ما المشغّل يعلنها.
-      if (mediaItem.id != _durationItemId) {
-        _durationItemId = mediaItem.id;
+      final key = _durationKeyOf(mediaItem);
+      if (key != _durationItemKey) {
+        // مقطع جديد: صفّر، وبعدين أول قيمة تخص المقطع الجديد هي اللي تتحسب.
+        _durationItemKey = key;
         _setTotal(Duration.zero);
+      }
+      final confirmed = _confirmedDurations[key];
+      if (confirmed != null) {
+        _setTotal(confirmed);
+        return;
+      }
+      final claimed = mediaItem.duration;
+      if (claimed != null && claimed > Duration.zero) {
+        // حارس الهوية: لو المدة دي متأكدة لمقطع تاني، فالعنصر ده شايل مدة
+        // المقطع اللي قبله (اللي بيحصل فعليًا مع just_audio) — تترمي.
+        final belongsToAnotherItem = _confirmedDurations.entries.any(
+            (entry) => entry.key != key && entry.value == claimed);
+        if (!belongsToAnotherItem) {
+          _setTotal(claimed);
+        }
       }
     });
   }
@@ -474,16 +514,10 @@ class PageManager {
       // فالبقرة (٢:٠١:٠٤) تفضل ظاهرة بعد ما تفتح الفاتحة (٠:٤٦)، والسحب على
       // الشريط بالإجمالي الغلط كان بيقلب السورة ويوقف التشغيل (D2).
       // بنصفّر الشريط ونحط مدة العنصر الجديد (أو صفر لحد ما توصل من المشغّل).
-      if (mediaItem?.id != _totalResetForId) {
-        _totalResetForId = mediaItem?.id;
-        // D1: مدة العنصر بتتجاهل خالص — المدة بتيجي من `durationStream` بس
-        // (شوف _listenToTotalDuration).
-        progressNotifier.value = ProgressBarState(
-          current: Duration.zero,
-          buffered: Duration.zero,
-          total: Duration.zero,
-        );
-      }
+      // D1: تصفير الشريط واختيار مدة المقطع بقوا في `_listenToTotalDuration`
+      // (اللي بيسمع mediaItem قبلي هنا)، لأن التصفير هنا كان بيمسح المدة
+      // اللي اتقبلت من العنصر نفسه على الويب.
+      _totalResetForId = mediaItem?.id;
       currentMediaIdNotifier.value = mediaItem?.id ?? '';
       currentSongTitleNotifier.value = mediaItem?.title ?? '';
       currentSurahArabicTitleNotifier.value =

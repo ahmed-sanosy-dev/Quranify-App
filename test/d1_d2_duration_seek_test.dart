@@ -17,11 +17,15 @@ class _FakeTilawa implements TilawaSource {
       'https://example.invalid/$reciterId/$surahNumber.mp3';
 }
 
-MediaItem item(String id, {Duration? duration}) => MediaItem(
+MediaItem item(String id, {Duration? duration, int reciter = 1}) => MediaItem(
       id: id,
       title: 'سورة $id',
       duration: duration,
-      extras: <String, dynamic>{'url': 'https://example.invalid/$id.mp3'},
+      // هوية المقطع عند الشريط هي الرابط: نفس السورة عند قارئين ليها نفس
+      // المعرّف، فالرابط هو اللي بيفرّق.
+      extras: <String, dynamic>{
+        'url': 'https://example.invalid/$reciter/$id.mp3',
+      },
     );
 
 void main() {
@@ -53,8 +57,9 @@ void main() {
     // العنصر بيوصل شايل مدة السورة القديمة (اللي بيحصل فعليًا مع just_audio).
     handler.mediaItem.add(item('002', duration: baqaraLength));
     await Future<void>.delayed(Duration.zero);
-    expect(pageManager.progressNotifier.value.total, Duration.zero,
-        reason: 'مدة العنصر مش مصدر موثوق');
+    // R6: المشغّل على الويب ما بيعلنش مدة، فمدة المقطع نفسه بتتقبل كأول
+    // معلومة متاحة (والمشغّل لو علن بعدها بتبقى هي المرجع).
+    expect(pageManager.progressNotifier.value.total, baqaraLength);
 
     handler.announceDuration(baqaraLength);
     await Future<void>.delayed(Duration.zero);
@@ -75,19 +80,23 @@ void main() {
 
   test('D1: تغيير القارئ ما بيسيبش مدة القارئ القديم', () async {
     const afasyFatiha = Duration(seconds: 46);
+    const sudaisFatiha = Duration(milliseconds: 34926);
     handler.queue.add(<MediaItem>[item('001', duration: afasyFatiha)]);
     handler.mediaItem.add(item('001', duration: afasyFatiha));
     handler.announceDuration(afasyFatiha);
     await Future<void>.delayed(Duration.zero);
     expect(pageManager.progressNotifier.value.total, afasyFatiha);
 
-    // قائمة جديدة بقارئ تاني: العنصر شايل المدة القديمة والمشغّل لسه ساكت.
-    handler.queue.add(<MediaItem>[item('001', duration: afasyFatiha)]);
-    handler.mediaItem.add(item('001', duration: afasyFatiha));
+    // نفس السورة بقارئ تاني (رابط تاني): المدة المؤكدة للقارئ الأول ما
+    // تفضلش على الشريط، والمدة المعروفة بقت مدة المقطع الجديد.
+    handler.queue
+        .add(<MediaItem>[item('001', reciter: 2, duration: sudaisFatiha)]);
+    handler.mediaItem.add(item('001', reciter: 2, duration: sudaisFatiha));
     handler.announceDuration(null);
     await Future<void>.delayed(Duration.zero);
 
-    expect(pageManager.progressNotifier.value.total, Duration.zero);
+    expect(pageManager.progressNotifier.value.total, sudaisFatiha,
+        reason: 'مدة القارئ القديم ما تفضلش، ومدة المقطع الجديد هي اللي تتحسب');
   });
 
   test('D2: seek بيتقيّد بالمدة الحقيقية مش بمدة العنصر', () async {

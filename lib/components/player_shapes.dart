@@ -107,32 +107,71 @@ class PlayerTitles extends StatelessWidget {
 }
 
 /// شريط التقدّم الحقيقي مع زمن التلاوة.
+///
+/// R6 (١١ ديسمبر ٢٠٢٦): لو المشغّل ما علنش المدة (على الويب مثلًا) ما ينفعش
+/// الشريط يكتب ٠:٠٠/٠:٠٠ وكأن الملف فاضي. في الحالة دي بنعرض الموضع
+/// المعروف وشرطة «—» مكان المدة.
 class PlayerProgress extends StatelessWidget {
   const PlayerProgress({super.key});
+
+  /// نص زمن بالعربية بصيغة س:ث أو س:ث:ث.
+  static String clockLabel(Duration d) {
+    final hours = d.inHours;
+    final minutes = d.inMinutes.remainder(60);
+    final seconds = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    if (hours > 0) {
+      return '$hours:${minutes.toString().padLeft(2, '0')}:$seconds';
+    }
+    return '$minutes:$seconds';
+  }
 
   @override
   Widget build(BuildContext context) {
     final pageManager = getIt<PageManager>();
     final palette = _palette(context);
+    final labelStyle = TextStyle(
+      fontFamily: TarteelTokens.bodyFontFamily,
+      fontSize: 11,
+      color: palette.secondaryText,
+    );
     return ValueListenableBuilder(
       valueListenable: pageManager.progressNotifier,
-      builder: (_, value, __) => ProgressBar(
-        progress: value.current,
-        buffered: value.buffered,
-        total: value.total,
-        onSeek: pageManager.seek,
-        thumbColor: palette.accent,
-        progressBarColor: palette.accent,
-        baseBarColor: palette.secondaryText.withValues(alpha: 0.3),
-        bufferedBarColor: palette.secondaryText.withValues(alpha: 0.45),
-        timeLabelTextStyle: TextStyle(
-          fontFamily: TarteelTokens.bodyFontFamily,
-          fontSize: 11,
-          color: palette.secondaryText,
-        ),
-        barHeight: 4,
-        thumbRadius: 6,
-      ),
+      builder: (_, value, __) {
+        if (value.total <= Duration.zero) {
+          // مدة غير معروفة: موضع معروف + شرطة، ومفيش سحب بلا مدة.
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Row(
+              children: [
+                Text(clockLabel(value.current), style: labelStyle),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: LinearProgressIndicator(
+                    minHeight: 3,
+                    backgroundColor: palette.secondaryText.withValues(alpha: 0.3),
+                    color: palette.accent,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text('—', style: labelStyle),
+              ],
+            ),
+          );
+        }
+        return ProgressBar(
+          progress: value.current,
+          buffered: value.buffered,
+          total: value.total,
+          onSeek: pageManager.seek,
+          thumbColor: palette.accent,
+          progressBarColor: palette.accent,
+          baseBarColor: palette.secondaryText.withValues(alpha: 0.3),
+          bufferedBarColor: palette.secondaryText.withValues(alpha: 0.45),
+          timeLabelTextStyle: labelStyle,
+          barHeight: 4,
+          thumbRadius: 6,
+        );
+      },
     );
   }
 }
