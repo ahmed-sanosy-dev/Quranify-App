@@ -20,6 +20,11 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      ref:
+        description: 'الفرع أو الـSHA المطلوب بناءه'
+        required: true
+        default: 'tarteel/phase-0-baseline'
 
 jobs:
   test:
@@ -45,13 +50,13 @@ jobs:
         run: |
           COMMIT=$(git rev-parse HEAD)
           TAG=$(git describe --tags --exact-match 2>/dev/null || echo "بدون تاج")
-          CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | wc -l)
+          CHANGED=$(git status --porcelain 2>/dev/null | wc -l)
           {
             echo "## بصمة البناء"
             echo ""
             echo "- commit: $COMMIT"
             echo "- tag: $TAG"
-            echo "- ملفات معدّلة عن الكوميت السابق: $CHANGED"
+            echo "- تعديلات غير مدفوعة في شجرة العمل: $CHANGED"
           } >> "$GITHUB_STEP_SUMMARY"
           printf 'commit=%s\ntag=%s\nchanged_files=%s\n' "$COMMIT" "$TAG" "$CHANGED" > build-info.txt
           cat build-info.txt
