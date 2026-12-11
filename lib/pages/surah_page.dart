@@ -115,6 +115,10 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      // R5 (١٢ ديسمبر ٢٠٢٦): الغلاف ده بيعمل عقدة إتاحة بتغطي الشاشة كلها
+      // (bounds = الشاشة، clickable) — أي ضغطة ممكن تروح لها بدل الزرار اللي
+      // تحتها. وظيفته سحب لتحت للإغلاق، وفيه زر «رجوع» مسمّى، فبنستثنيه.
+      excludeFromSemantics: true,
       onPanUpdate: (details) {
         if (details.delta.dy > 5) {
           Navigator.pop(context);
@@ -471,9 +475,13 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                     container: true,
                     excludeSemantics: true,
                     label: 'السورة السابقة',
+                    // R5 (١٢ ديسمبر ٢٠٢٦): الفعل كان على GestureDetector
+                    // الداخلي، وexcludeSemantics كان بيشيله — فالعقدة طلعت
+                    // clickable=false على أندرويد. الفعل بقى على العقدة.
+                    onTap: pageManager.previous,
                     child: GestureDetector(
-                        onTap: /*(isFirst) ? null :*/
-                            pageManager.previous,
+                        excludeFromSemantics: true,
+                        onTap: pageManager.previous,
                         child: const Icon(Icons.skip_previous)),
                   ),
 
@@ -520,8 +528,10 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                     container: true,
                     excludeSemantics: true,
                     label: 'السورة التالية',
+                    onTap: pageManager.next,
                     child: GestureDetector(
-                        onTap: /*isLast ? null :*/ pageManager.next,
+                        excludeFromSemantics: true,
+                        onTap: pageManager.next,
                         child: const Icon(Icons.skip_next)),
                   ),
 
