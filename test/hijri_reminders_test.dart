@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/services/hijri_date.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:quran_fi/services/reminder_plan.dart';
+import 'package:quran_fi/services/reminder_boot.dart';
 import 'package:quran_fi/services/reminder_planner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -131,14 +132,118 @@ void main() {
     expect(gateway.weekly.length, 1);
   });
 
-  test('قفل الأيام البيض بيلغي التلات معرّفات', () async {
+  test('قفل الأيام البيض بيلغي معرّفات أيامه التلاتة', () async {
     final item = plan.byId('white_days')!;
     await plan.toggle('white_days', true);
     await planner.disable('white_days');
 
-    expect(gateway.cancelled.length, 3);
-    expect(gateway.cancelled.toSet().length, 3);
-    expect(planner.gatewayIdsFor(item).length, 3);
+    final base = planner.gatewayIdFor(item);
+    // التلات معرّفات بتاعة ١٣ و١٤ و١٥ لازم تكون ملغية.
+    expect(gateway.cancelled, containsAll(<int>[base, base + 1, base + 2]));
+    // وكمان المدى الكامل (base..base+7) عشان مفيش إشعار بيفضل مجدول.
+    expect(gateway.cancelled.length, 8);
     expect(plan.byId('white_days')!.enabled, isFalse);
   });
+
+  // عيب R4-٣: التذكيرات الهجرية كانت بتتجدول مرة واحدة وتختفي للأبد.
+  test('إعادة الجدولة عند فتح التطبيق: بعد ما المنبّه يرنّ بيتجدول تاني',
+      () async {
+    final item = plan.byId('white_days')!;
+    await plan.toggle(item.id, true);
+
+    // أول فتح: ١١ ديسمبر ٢٠٢٦ → ٢٢ و٢٣ و٢٤ ديسمبر.
+    await resyncHijriRemindersOnStartup(
+      plan: plan,
+      planner: planner,
+      now: DateTime(2026, 12, 11, 8),
+    );
+    expect(gateway.scheduledAt.map((e) => e.at.day).toList(),
+        <int>[22, 23, 24]);
+
+    // عدّى شهر: فتح تاني يوم ٢٥ ديسمبر بعد ما التلات منبّهات رنّوا.
+    gateway.scheduledAt.clear();
+    await resyncHijriRemindersOnStartup(
+      plan: plan,
+      planner: planner,
+      now: DateTime(2026, 12, 25, 8),
+    );
+    expect(gateway.scheduledAt.length, 3, reason: 'لازم يتجدول تاني');
+    final days = gateway.scheduledAt
+        .map((entry) => HijriDate.fromGregorian(entry.at).day)
+        .toList();
+    expect(days, <int>[13, 14, 15]);
+    expect(gateway.scheduledAt.first.at.month, 1,
+        reason: 'الأيام البيض الجاية في يناير ٢٠٢٧');
+    // ومفيش مسح لكل الإشعارات (الأذان وغيره).
+    expect(gateway.cancelAllCalls, 0);
+  });
+
+  test('إعادة الجدولة بتتجاهل التذكيرات المقفولة ومش بتلمس غير الهجري', () async {
+    await resyncHijriRemindersOnStartup(
+      plan: plan,
+      planner: planner,
+      now: DateTime(2026, 12, 11, 8),
+    );
+    expect(gateway.scheduledAt, isEmpty);
+    expect(gateway.weekly, isEmpty);
+    expect(gateway.cancelAllCalls, 0);
+  });
+
+  // عيب R4: القفل كان بيلغي معرّف واحد والتذكير الأسبوعي مسجّل بمعرّف لكل يوم.
+  test('قفل تذكير أسبوعي بيلغي معرّفات كل أيامه', () async {
+    final gateway = _WeekdayIdGateway();
+    final plan = ReminderPlan();
+    await plan.load();
+    final planner = ReminderPlanner(plan: plan, gateway: gateway);
+
+    await planner.enable('friday_kahf');
+    final base = planner.gatewayIdFor(plan.byId('friday_kahf')!);
+    expect(gateway.weekly, contains(base + DateTime.friday),
+        reason: 'التسجيل بيحصل بمعرّف اليوم');
+
+    await planner.disable('friday_kahf');
+    for (final id in gateway.weekly) {
+      expect(gateway.cancelled, contains(id),
+          reason: 'كل معرّف اتسجل لازم يتلغي عند القفل ($id)');
+    }
+  });
+
+  test('قفل تذكير مخصص بأيام متعددة بيلغي معرّفات كل الأيام', () async {
+    final gateway = _WeekdayIdGateway();
+    final plan = ReminderPlan();
+    await plan.load();
+    final planner = ReminderPlanner(plan: plan, gateway: gateway);
+
+    await plan.addCustom(
+      title: 'ورد',
+      body: 'اقرأ وردك',
+      hour: 7,
+      minute: 30,
+      weekdays: <int>{DateTime.monday, DateTime.friday},
+    );
+    final custom = plan.customItems.last;
+    // التذكير الجديد بيتفعّل تلقائيًا، فبنجدوله بـsyncAll.
+    await planner.syncAll();
+    expect(gateway.weekly.length, 2);
+
+    await planner.disable(custom.id);
+    for (final id in gateway.weekly) {
+      expect(gateway.cancelled, contains(id));
+    }
+  });
+}
+
+/// بوابة بتحاكي أندرويد: التذكير الأسبوعي بيتسجل بمعرّف لكل يوم.
+class _WeekdayIdGateway extends _RecordingGateway {
+  @override
+  Future<void> scheduleWeekly({
+    required int id,
+    required int hour,
+    required int minute,
+    required String title,
+    required String body,
+    Set<int> weekdays = const <int>{},
+  }) async {
+    weekly.addAll(weekdays.map((weekday) => id + weekday));
+  }
 }

@@ -18,6 +18,7 @@ import 'package:quran_fi/services/in_app_tour_target.dart';
 import 'package:quran_fi/services/api.dart';
 import 'package:quran_fi/services/surah_search.dart';
 import 'package:quran_fi/services/boot.dart';
+import 'package:quran_fi/services/reminder_boot.dart';
 import 'package:quran_fi/services/home_widget.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/deferred_audio_handler.dart';
@@ -47,6 +48,9 @@ Future<void> main() async {
   // التهيئة في الخلفية بعد أول إطار: الشاشة ظاهرة بالفعل.
   WidgetsBinding.instance.addPostFrameCallback((_) {
     unawaited(bootAudioInBackground(audioHandler));
+    // عيب R4-٣: تذكيرات المناسبات الهجرية بتُجدول مرة واحدة وتختفي. بنعيد
+    // جدولتها عند كل فتح (من غير ما نمسح إشعارات تانية زي الأذان).
+    unawaited(resyncHijriRemindersOnStartup());
     // عيب ٥: الودجت يتحدّث تلقائيًا، والتحميل على isolate منفصل.
     unawaited(syncHomeWidgetOnStartup());
   });

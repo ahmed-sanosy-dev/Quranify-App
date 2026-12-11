@@ -1,14 +1,20 @@
-/// التاريخ الهجري: تحويل جدولي دقيق (تقويم الكويتي/الجدولي) بلا إنترنت.
+import 'package:hijri/hijri_calendar.dart';
+
+/// التاريخ الهجري: تقويم أم القرى (جدول معتمد) بلا إنترنت.
 ///
-/// إسناد الطريقة: خوارزمية التقويم الإسلامي الجدولي (دورة الثلاثين سنة)،
-/// وهي نفس الطريقة المنشورة في المراجع الفلكية القياسية (Fliegel–Van Flandern
-/// لليوم اليولياني، ثم تحويل جدولي إلى هجري). مفيش بيانات مسحوبة من أي مصدر
-/// مرخّص، ومفيش حزمة خارجية.
+/// **إصلاح ١١ ديسمبر ٢٠٢٦:** كان التحويل جدوليًا خالصًا (دورة الثلاثين سنة)،
+/// وكان متأخرًا يومًا كاملًا عن إعلان مصر: التطبيق كان يقول «١ رجب ١٤٤٨» يوم
+/// ١١ ديسمبر ٢٠٢٦، والصحيح «٢ رجب ١٤٤٨» (دار الإفتاء المصرية أعلنت الخميس
+/// ١٠ ديسمبر أول رجب، وأكده المعهد القومي للبحوث الفلكية).
 ///
-/// دقّة التحويل: بتطابق أم القرى في التواريخ المرجعية المعلومة (١ رمضان ١٤٤٧ =
-/// ١٨ فبراير ٢٠٢٦، و١ شوال ١٤٤٧ = ٢٠ مارس ٢٠٢٦، و١ رمضان ١٤٤٥ = ١١ مارس
-/// ٢٠٢٤). الفرق ممكن يكون يومًا واحدًا عن الرؤية المحلية، والشاشة بتقول
-/// «حساب جدولي» صراحةً.
+/// الحل: جدول **أم القرى** من حزمة `hijri` (ترخيص BSD-3-Clause)، وهو تقويم
+/// معتمد بأطوال شهور محسوبة لا خوارزمية دورة. بيتطابق مع الإعلان المصري في
+/// التواريخ المرجعية المفحوصة (١ رمضان ١٤٤٧ = ١٨ فبراير ٢٠٢٦، ١ شوال ١٤٤٧ =
+/// ٢٠ مارس ٢٠٢٦، ١ رمضان ١٤٤٥ = ١١ مارس ٢٠٢٤، ١ رجب ١٤٤٨ = ١٠ ديسمبر ٢٠٢٦).
+///
+/// الحد المعروف بأمانة: الشهور الهجرية في مصر تُعلن بالرؤية، فممكن يحصل فرق
+/// يوم في شهر معيّن لو الرؤية خالفت الجدول. التحويل برة مدى جدول أم القرى
+/// (قبل ١٣٤٤ هـ أو بعد ١٤٩٩ هـ) بيرجع للخوارزمية الجدولية.
 class HijriDate {
   const HijriDate({required this.year, required this.month, required this.day});
 
@@ -53,9 +59,40 @@ class HijriDate {
     return buffer.toString();
   }
 
-  /// تحويل تاريخ ميلادي إلى هجري.
-  static HijriDate fromGregorian(DateTime date) =>
-      _fromJulianDay(_julianDay(date.year, date.month, date.day));
+  /// مدى جدول أم القرى في حزمة `hijri` (خارجه نرجع للخوارزمية الجدولية).
+  static const int _umalquraMinYear = 1344;
+  static const int _umalquraMaxYear = 1499;
+
+  /// تحويل تاريخ ميلادي إلى هجري بتقويم أم القرى.
+  static HijriDate fromGregorian(DateTime date) {
+    final tabular =
+        _fromJulianDay(_julianDay(date.year, date.month, date.day));
+    if (tabular.year < _umalquraMinYear || tabular.year > _umalquraMaxYear) {
+      return tabular;
+    }
+    try {
+      final umalqura =
+          HijriCalendar.fromDate(DateTime(date.year, date.month, date.day));
+      // حزمة `hijri` بترمي لتواريخ برة جدولها، وبترجع قيم غريبة أحيانًا على
+      // حدود الجدول؛ في الحالتين نرجع للخوارزمية الجدولية بدل ما نعرض تاريخ
+      // غلط أو نوقع التطبيق.
+      if (umalqura.hYear < _umalquraMinYear ||
+          umalqura.hYear > _umalquraMaxYear ||
+          umalqura.hMonth < 1 ||
+          umalqura.hMonth > 12 ||
+          umalqura.hDay < 1 ||
+          umalqura.hDay > 30) {
+        return tabular;
+      }
+      return HijriDate(
+        year: umalqura.hYear,
+        month: umalqura.hMonth,
+        day: umalqura.hDay,
+      );
+    } catch (_) {
+      return tabular;
+    }
+  }
 
   /// اليوم اليولياني (Fliegel–Van Flandern).
   static int _julianDay(int year, int month, int day) {

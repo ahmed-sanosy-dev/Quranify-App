@@ -4,7 +4,7 @@ import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 /// سطر التاريخ الهجري في الرئيسية وشاشة المواقيت (طلب أحمد، ١٠ ديسمبر ٢٠٢٦).
 ///
-/// الحساب جدولي على الجهاز بلا إنترنت (`HijriDate`)، والسطر بيقول «حساب جدولي»
+/// تقويم أم القرى على الجهاز بلا إنترنت (`HijriDate`)، والسطر بيقول «أم القرى»
 /// صراحةً لأن الرؤية المحلية ممكن تفرق يومًا.
 class HijriBanner extends StatelessWidget {
   const HijriBanner({super.key, this.date, this.onTap});
@@ -56,7 +56,7 @@ class HijriBanner extends StatelessWidget {
                   const SizedBox(width: TarteelTokens.spaceXs),
                   Flexible(
                     child: Text(
-                      '· حساب جدولي',
+                      '· أم القرى',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

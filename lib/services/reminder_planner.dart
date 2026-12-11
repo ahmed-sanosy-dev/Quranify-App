@@ -21,12 +21,17 @@ class ReminderPlanner {
 
   /// كل معرّفات الإشعارات اللي بيستخدمها التذكير. الأيام البيض بتاخد تلاتة
   /// (١٣ و١٤ و١٥)، وغيرها معرّف واحد.
+  /// كل معرّفات الإشعارات اللي ممكن يكون التذكير مسجّل بيها.
+  ///
+  /// عيب R4 (١١ ديسمبر ٢٠٢٦): التذكير الأسبوعي بيتسجل في أندرويد بمعرّف لكل
+  /// يوم (`base + رقم اليوم`، ١..٧)، لكن `disable()` كانت بتلغي `base` بس،
+  /// فالإشعار يفضل مجدول بعد ما المستخدم يقفل التذكير (الكهف اتسجل ٤٢٤٥
+  /// والقفل لغى ٤٢٤٠). الأيام البيض بتستخدم base..base+2، فإرجاع
+  /// base..base+7 بيغطي كل الحالات، ومسافات المعرّفات بين التذكيرات ١٠
+  /// فمفيش تعارض بين تذكير وتاني.
   List<int> gatewayIdsFor(ReminderItem item) {
     final base = gatewayIdFor(item);
-    if (item.kind == ReminderKind.whiteDays) {
-      return <int>[base, base + 1, base + 2];
-    }
-    return <int>[base];
+    return <int>[for (var offset = 0; offset <= 7; offset++) base + offset];
   }
 
   int gatewayIdFor(ReminderItem item) {

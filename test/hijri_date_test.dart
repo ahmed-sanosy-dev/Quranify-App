@@ -1,4 +1,4 @@
-// التاريخ الهجري: تحويل جدولي، الأيام البيض، وأول موعد قادم.
+// التاريخ الهجري: تقويم أم القرى، الأيام البيض، وأول موعد قادم.
 // المرجع: تواريخ معلومة (١ رمضان ١٤٤٧ = ١٨ فبراير ٢٠٢٦، و١ شوال ١٤٤٧ =
 // ٢٠ مارس ٢٠٢٦، و١ رمضان ١٤٤٥ = ١١ مارس ٢٠٢٤).
 import 'package:flutter_test/flutter_test.dart';
@@ -85,5 +85,55 @@ void main() {
         isTrue);
     expect(HijriDate.fromGregorian(later).day, 13);
     expect(hijri.year, greaterThan(1400));
+  });
+
+  // عيب R4-١: التطبيق كان متأخر يومًا عن إعلان مصر.
+  test('مطابق لإعلان مصر: ١٠ ديسمبر ٢٠٢٦ = ١ رجب، و١١ ديسمبر = ٢ رجب', () {
+    final first = HijriDate.fromGregorian(DateTime(2026, 12, 10));
+    expect(first.year, 1448);
+    expect(first.month, 7);
+    expect(first.day, 1);
+    expect(first.monthName, 'رجب');
+
+    final second = HijriDate.fromGregorian(DateTime(2026, 12, 11));
+    expect(second.year, 1448);
+    expect(second.month, 7);
+    expect(second.day, 2);
+    expect(second.label, '٢ رجب ١٤٤٨ هـ');
+  });
+
+  // عيب R4-٢: الأيام البيض كانت بتتحسب على التاريخ المتأخر.
+  test('الأيام البيض في رجب ١٤٤٨ = ٢٢ و٢٣ و٢٤ ديسمبر ٢٠٢٦', () {
+    final start = HijriDate.nextWhiteDaysStart(
+      hour: 9,
+      minute: 0,
+      now: DateTime(2026, 12, 11, 12),
+    );
+    expect(start, isNotNull);
+    expect(start, DateTime(2026, 12, 22, 9, 0));
+    expect(HijriDate.fromGregorian(start!).day, 13);
+    expect(HijriDate.fromGregorian(DateTime(2026, 12, 23)).day, 14);
+    expect(HijriDate.fromGregorian(DateTime(2026, 12, 24)).day, 15);
+    expect(HijriDate.fromGregorian(DateTime(2026, 12, 25)).day, 16);
+  });
+
+  test('التحويل شغال برة مدى أم القرى كمان (مش بيرمي)', () {
+    final old = HijriDate.fromGregorian(DateTime(1930, 1, 1));
+    expect(old.year, greaterThan(1300));
+    expect(old.month, inInclusiveRange(1, 12));
+    expect(old.day, inInclusiveRange(1, 30));
+  });
+
+  // مرجع خارجي: ١ رمضان = ٨ فبراير ٢٠٢٧. سنة أم القرى لهذا اليوم ١٤٤٨
+  // (رمضان ١٤٤٩ يبدأ في ٢٠٢٨)، فالتاريخ صح والسنة اللي في المرجع كانت مكتوبة
+  // ١٤٤٩ بالغلط.
+  test('١ رمضان = ٨ فبراير ٢٠٢٧ (سنة أم القرى ١٤٤٨)', () {
+    final ramadan = HijriDate.fromGregorian(DateTime(2027, 2, 8));
+    expect(ramadan.year, 1448);
+    expect(ramadan.month, 9);
+    expect(ramadan.day, 1);
+    final dayBefore = HijriDate.fromGregorian(DateTime(2027, 2, 7));
+    expect(dayBefore.month, 8);
+    expect(dayBefore.day, 30);
   });
 }
