@@ -69,7 +69,9 @@ for attempt in 1 2 3; do
   adb shell input keyevent KEYCODE_WAKEUP > /dev/null 2>&1
   adb shell wm dismiss-keyguard > /dev/null 2>&1
 done
-if [ "$LAUNCH_OK" != "yes" ]; then
+RESUMED="$(adb shell dumpsys activity activities 2>/dev/null | grep -m1 topResumedActivity | tr -d '\r')"
+say "  resumed_final=$RESUMED"
+if [ "$LAUNCH_OK" != "yes" ] && ! echo "$RESUMED" | grep -q "$APP"; then
   say "launch FAILED — التطبيق مش في المقدمة"
   say "  resumed=$(adb shell dumpsys activity activities 2>/dev/null | grep -E 'ResumedActivity|mFocusedApp|topResumedActivity' | head -4 | tr -d '\r' | tr '\n' ' ' | cut -c1-600)"
   LPID="$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
