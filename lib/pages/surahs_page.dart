@@ -321,6 +321,9 @@ class _SurahsPageState extends State<SurahsPage> {
                         builder: (_, chosenSurahs, __) {
                           final isChosen = chosenSurahs.contains(surah);
                           return SurahTile(
+                            // R5: مفتاح الجولة لازم يترسم في وضع القائمة كمان،
+                            // مش في الشبكة بس — القائمة هي الافتراضي.
+                            key: index == 0 ? widget.surahIconKey : null,
                             surah: surah,
                             onSlide: (context) =>
                                 addSurahToPlaylist(context, surah),
