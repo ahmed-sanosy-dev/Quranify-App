@@ -235,7 +235,11 @@ class PlayerTransport extends StatelessWidget {
               children: [
                 ValueListenableBuilder<bool>(
                   valueListenable: pageManager.isSwitchingTrack,
-                  builder: (_, switching, __) => IconButton(
+                  builder: (_, switching, __) => Semantics(
+                    button: true,
+                    label: 'السورة السابقة',
+                    enabled: !switching,
+                    child: IconButton(
                     tooltip: 'السورة السابقة',
                     onPressed: switching ? null : pageManager.previous,
                     iconSize: sideSize,
@@ -250,11 +254,15 @@ class PlayerTransport extends StatelessWidget {
                           )
                         : const Icon(Icons.skip_previous_rounded),
                   ),
+                  ),
                 ),
                 const SizedBox(width: TarteelTokens.spaceMd),
                 Semantics(
                   button: true,
-                  label: label,
+                  // R5: التسمية لازم تقول الفعل («إيقاف مؤقت»/«تشغيل») مش
+                  // كلمة الحالة («شغّال»)، وإلا قارئ الشاشة بيقول جملة بلا فعل.
+                  label: state == ButtonState.playing ? 'إيقاف مؤقت' : 'تشغيل',
+                  enabled: state != ButtonState.loading,
                   child: SizedBox(
                     width: playSize,
                     height: playSize,
@@ -273,7 +281,11 @@ class PlayerTransport extends StatelessWidget {
                 const SizedBox(width: TarteelTokens.spaceMd),
                 ValueListenableBuilder<bool>(
                   valueListenable: pageManager.isSwitchingTrack,
-                  builder: (_, switching, __) => IconButton(
+                  builder: (_, switching, __) => Semantics(
+                    button: true,
+                    label: 'السورة التالية',
+                    enabled: !switching,
+                    child: IconButton(
                     tooltip: 'السورة التالية',
                     onPressed: switching ? null : pageManager.next,
                     iconSize: sideSize,
@@ -287,6 +299,7 @@ class PlayerTransport extends StatelessWidget {
                             ),
                           )
                         : const Icon(Icons.skip_next_rounded),
+                  ),
                   ),
                 ),
               ],
@@ -313,17 +326,30 @@ class PlayerSecondaryRow extends StatelessWidget {
       children: [
         ValueListenableBuilder(
           valueListenable: pageManager.isShuffleModeEnabledNotifier,
-          builder: (_, enabled, __) => IconButton(
+          builder: (_, enabled, __) => Semantics(
+            button: true,
+            label: 'خلط عشوائي',
+            toggled: enabled,
+            child: IconButton(
             onPressed: pageManager.shuffle,
             icon: Icon(Icons.shuffle_rounded,
                 size: 20,
                 color: enabled ? palette.accent : palette.secondaryText),
           ),
+          ),
         ),
         const SizedBox(width: TarteelTokens.spaceMd),
         ValueListenableBuilder(
           valueListenable: pageManager.repeatModeNotifier,
-          builder: (_, mode, __) => IconButton(
+          builder: (_, mode, __) => Semantics(
+            button: true,
+            label: 'تكرار',
+            value: switch (mode) {
+              RepeatModeState.none => 'مقفول',
+              RepeatModeState.all => 'السورة كلها',
+              RepeatModeState.one => 'السورة مرة واحدة',
+            },
+            child: IconButton(
             onPressed: pageManager.repeat,
             icon: Icon(
               switch (mode) {
@@ -336,6 +362,7 @@ class PlayerSecondaryRow extends StatelessWidget {
                   ? palette.secondaryText
                   : palette.accent,
             ),
+          ),
           ),
         ),
         const SizedBox(width: TarteelTokens.spaceMd),
