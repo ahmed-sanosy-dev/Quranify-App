@@ -122,6 +122,44 @@ void auditNoDuplicateLabels(WidgetTester tester, String screen) {
   print('AUDIT $screen duplicates ${dup == 0 ? 'PASS' : 'FAIL items=$dup'}');
 }
 
+/// R5 (١٢ ديسمبر ٢٠٢٦): عيب متكرر — عقدتين بنفس الحدود بالحرف، واحدة ليبل
+/// (مش قابلة للضغط) وواحدة تفاعلية. النتيجة: الاسم بيتقرا مرتين، والليبل
+/// مش زرار. `labeledTapTargetGuideline` ما بيمسكش ده.
+void auditDuplicateBounds(WidgetTester tester, String screen) {
+  final root = tester.binding.pipelineOwner.semanticsOwner?.rootSemanticsNode;
+  if (root == null) {
+    print('AUDIT $screen bounds NO-SEMANTICS');
+    return;
+  }
+  final byRect = <String, List<String>>{};
+  void walk(SemanticsNode n, Matrix4 parent) {
+    final m = Matrix4.copy(parent);
+    if (n.transform != null) m.multiply(n.transform!);
+    final data = n.getSemanticsData();
+    if (data.label.isNotEmpty || data.hasAction(SemanticsAction.tap)) {
+      final r = MatrixUtils.transformRect(m, n.rect);
+      final key = '${r.left.round()},${r.top.round()},'
+          '${r.right.round()},${r.bottom.round()}';
+      byRect.putIfAbsent(key, () => <String>[]).add(
+          '${data.hasAction(SemanticsAction.tap) ? 'TAP' : 'LBL'}:${data.label}');
+    }
+    for (final c
+        in n.debugListChildrenInOrder(DebugSemanticsDumpOrder.traversalOrder)) {
+      walk(c, m);
+    }
+  }
+
+  walk(root, Matrix4.identity());
+  var dups = 0;
+  byRect.forEach((rect, items) {
+    if (items.length > 1) {
+      dups++;
+      print('AUDIT $screen same-bounds [$rect] $items');
+    }
+  });
+  print('AUDIT $screen same-bounds ${dups == 0 ? 'PASS' : 'FAIL items=$dups'}');
+}
+
 void main() {
   testWidgets('تدقيق الوصولية على الشاشات الأساسية', (tester) async {
     SharedPreferences.setMockInitialValues(
@@ -160,6 +198,7 @@ void main() {
     final l10n = AppLocalizationsAr();
     await audit(tester, 'surahs');
     auditNoDuplicateLabels(tester, 'surahs');
+    auditDuplicateBounds(tester, 'surahs');
     await auditTraversal(tester, 'surahs');
 
     // شاشة الإعدادات: النقر على نص التبويب لم ينقل الشاشة، فنجرّب أيقونة التبويب.
@@ -171,6 +210,7 @@ void main() {
     } else {
       await audit(tester, 'settings');
       auditNoDuplicateLabels(tester, 'settings');
+      auditDuplicateBounds(tester, 'settings');
       await auditTraversal(tester, 'settings');
     }
   });

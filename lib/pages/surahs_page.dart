@@ -304,37 +304,45 @@ class _SurahsPageState extends State<SurahsPage> {
           // get individual surah
           final Surah surah = widget.surahs[index];
           // return list tile UI
-          // تسمية عربية لقارئ الشاشة على صف السورة (FR-24).
-          return Semantics(
-            label: surah.arabicTitle,
-            button: true,
-            child: GestureDetector(
-              onLongPress: () {
-                pageManager.switchChooseMode();
-                pageManager.chooseSurah(surah);
-              },
-              child: ValueListenableBuilder(
-                  valueListenable: pageManager.isChooseMode,
-                  builder: (_, isChooseMode, __) {
-                    return ValueListenableBuilder(
-                        valueListenable: pageManager.choosedSurahs,
-                        builder: (_, chosenSurahs, __) {
-                          final isChosen = chosenSurahs.contains(surah);
-                          return SurahTile(
-                            // R5: مفتاح الجولة لازم يترسم في وضع القائمة كمان،
-                            // مش في الشبكة بس — القائمة هي الافتراضي.
-                            key: index == 0 ? widget.surahIconKey : null,
-                            surah: surah,
-                            onSlide: (context) =>
-                                addSurahToPlaylist(context, surah),
-                            onTap: () => isChooseMode
-                                ? pageManager.chooseSurah(surah)
-                                : goToSurah(surah),
-                            isChosen: isChosen,
-                          );
-                        });
-                  }),
-            ),
+          // R5 (١٢ ديسمبر ٢٠٢٦): كان فيه عقدتين بنفس الحدود بالحرف — واحدة
+          // ليبل بالاسم (مش قابلة للضغط) وواحدة للصف القابل للضغط — فقارئ
+          // الشاشة يقول الاسم مرتين، وأداة التحكم الصوتي ما تقدرش تفتح السورة
+          // من الليبل. MergeSemantics بتعمل عقدة واحدة: النص الكامل + الضغط.
+          return GestureDetector(
+            // اللمس الطويل مسجّل على العقدة الداخلية المسمّاة، فمش محتاج عقدة
+            // تانية من غير اسم (كانت بتطلع عقدة بـlongPress بلا label).
+            excludeFromSemantics: true,
+            onLongPress: () {
+              pageManager.switchChooseMode();
+              pageManager.chooseSurah(surah);
+            },
+            child: ValueListenableBuilder(
+                valueListenable: pageManager.isChooseMode,
+                builder: (_, isChooseMode, __) {
+                  return ValueListenableBuilder(
+                      valueListenable: pageManager.choosedSurahs,
+                      builder: (_, chosenSurahs, __) {
+                        final isChosen = chosenSurahs.contains(surah);
+                        // R5 (١٢ ديسمبر ٢٠٢٦): الغلاف المسمّى (Semantics
+                        // label) اتشال. كان بيعمل عقدتين بنفس الحدود — ليبل
+                        // بالاسم (مش زرار) وصف قابل للضغط — فقارئ الشاشة كان
+                        // يقول الاسم مرتين. عقدة الصف بقت واحدة من SurahTile
+                        // نفسها: «٢ / البقرة / مدنية · ٢٨٦ آية» + الضغط، وزر
+                        // القلب جواها بيفضل عقدة مستقلة مسمّاة.
+                        return SurahTile(
+                          // R5: مفتاح الجولة لازم يترسم في وضع القائمة كمان،
+                          // مش في الشبكة بس — القائمة هي الافتراضي.
+                          key: index == 0 ? widget.surahIconKey : null,
+                          surah: surah,
+                          onSlide: (context) =>
+                              addSurahToPlaylist(context, surah),
+                          onTap: () => isChooseMode
+                              ? pageManager.chooseSurah(surah)
+                              : goToSurah(surah),
+                          isChosen: isChosen,
+                        );
+                      });
+                }),
           );
         },
       );
