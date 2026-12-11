@@ -215,13 +215,12 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                 iconColor:
                     isPlaying ? Theme.of(context).colorScheme.onPrimary : null,
                 leading: const Icon(Icons.drag_handle),
+                // R6: كان «Al-Fatihah» فوق و«الفاتحة» تحت. نص عربي واحد.
                 title: Text(
-                  surah.title,
+                  surah.extras?["arabicTitle"] as String? ?? surah.title,
+                  style: const TextStyle(
+                      fontFamily: TarteelTokens.bodyFontFamily),
                 ),
-                subtitle: Text(surah.extras!["arabicTitle"],
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.primary,
-                    )),
                 onTap: () {
                   playSurah(Surah.fromMediaItem(surah));
                   Navigator.pop(context);
