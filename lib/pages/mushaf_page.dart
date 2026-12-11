@@ -4,6 +4,7 @@ import 'package:quran_fi/pages/mushaf_pages_page.dart';
 import 'package:quran_fi/pages/mushaf_surah_page.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/services/quran_search.dart';
+import 'package:quran_fi/components/modal_sheet_player.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 /// فهرس المصحف النصي: ١١٤ سورة من نص تنزيل، مع بحث بالاسم أو داخل الآيات.
@@ -147,111 +148,127 @@ class _MushafPageState extends State<MushafPage> {
     final mushaf = _mushaf;
 
     return Scaffold(
-      backgroundColor: colors.surface,
-      appBar: AppBar(
-        title: const Text('المصحف'),
-        actions: [
-          // مدخل المصحف بالصفحات (٦٠٤ صفحة) من فهرس السور.
-          if (mushaf != null)
-            TextButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => MushafPagesPage(mushaf: mushaf),
+        backgroundColor: colors.surface,
+        appBar: AppBar(
+          title: const Text('المصحف'),
+          actions: [
+            // مدخل المصحف بالصفحات (٦٠٤ صفحة) من فهرس السور.
+            if (mushaf != null)
+              TextButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => MushafPagesPage(mushaf: mushaf),
+                  ),
                 ),
+                icon: const Icon(Icons.auto_stories_outlined, size: 18),
+                label: const Text('صفحات'),
               ),
-              icon: const Icon(Icons.auto_stories_outlined, size: 18),
-              label: const Text('صفحات'),
-            ),
-        ],
-      ),
-      body: _error != null
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(TarteelTokens.spaceLg),
-                child: Text(
-                  'تعذّر تحميل نص المصحف',
-                  style: TextStyle(color: colors.error),
-                ),
-              ),
-            )
-          : mushaf == null
-              ? const Center(child: CircularProgressIndicator())
-              : Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        TarteelTokens.spaceLg,
-                        TarteelTokens.spaceSm,
-                        TarteelTokens.spaceLg,
-                        TarteelTokens.spaceXs,
-                      ),
-                      child: TextField(
-                        controller: _controller,
-                        onChanged: _onQueryChanged,
-                        textInputAction: TextInputAction.search,
-                        style: TextStyle(color: colors.onSurface),
-                        decoration: InputDecoration(
-                          hintText: _mode == _MushafMode.surahs
-                              ? 'ابحث باسم السورة أو رقمها'
-                              : 'ابحث داخل الآيات',
-                          hintStyle: TextStyle(
-                            color: colors.outline,
-                            fontFamily: TarteelTokens.bodyFontFamily,
-                          ),
-                          prefixIcon: Icon(Icons.search, color: colors.outline),
-                          // عيب R1-ب٣: حقل البحث كان بلا زر مسح.
-                          suffixIcon: _query.isEmpty
-                              ? null
-                              : IconButton(
-                                  tooltip: 'مسح البحث',
-                                  icon: Icon(Icons.close, color: colors.outline),
-                                  onPressed: () {
-                                    _controller.clear();
-                                    _onQueryChanged('');
-                                  },
-                                ),
-                          filled: true,
-                          fillColor: Color.alphaBlend(
-                            colors.primary.withValues(alpha: 0.08),
-                            colors.surface,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius:
-                                BorderRadius.circular(TarteelTokens.radiusMd),
-                            borderSide: BorderSide.none,
-                          ),
+          ],
+        ),
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: _error != null
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(TarteelTokens.spaceLg),
+                        child: Text(
+                          'تعذّر تحميل نص المصحف',
+                          style: TextStyle(color: colors.error),
                         ),
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: TarteelTokens.spaceLg,
-                        vertical: TarteelTokens.spaceXs,
-                      ),
-                      child: Row(
-                        children: [
-                          _ModeChip(
-                            label: 'السور',
-                            selected: _mode == _MushafMode.surahs,
-                            onTap: () => _setMode(_MushafMode.surahs),
-                          ),
-                          const SizedBox(width: TarteelTokens.spaceXs),
-                          _ModeChip(
-                            label: 'الآيات',
-                            selected: _mode == _MushafMode.verses,
-                            onTap: () => _setMode(_MushafMode.verses),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: _mode == _MushafMode.surahs
-                          ? _surahList(mushaf)
-                          : _verseResults(mushaf),
-                    ),
-                  ],
-                ),
-    );
+                    )
+                  : mushaf == null
+                      ? const Center(child: CircularProgressIndicator())
+                      : Column(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                TarteelTokens.spaceLg,
+                                TarteelTokens.spaceSm,
+                                TarteelTokens.spaceLg,
+                                TarteelTokens.spaceXs,
+                              ),
+                              child: TextField(
+                                controller: _controller,
+                                onChanged: _onQueryChanged,
+                                textInputAction: TextInputAction.search,
+                                style: TextStyle(color: colors.onSurface),
+                                decoration: InputDecoration(
+                                  hintText: _mode == _MushafMode.surahs
+                                      ? 'ابحث باسم السورة أو رقمها'
+                                      : 'ابحث داخل الآيات',
+                                  hintStyle: TextStyle(
+                                    color: colors.outline,
+                                    fontFamily: TarteelTokens.bodyFontFamily,
+                                  ),
+                                  prefixIcon:
+                                      Icon(Icons.search, color: colors.outline),
+                                  // عيب R1-ب٣: حقل البحث كان بلا زر مسح.
+                                  suffixIcon: _query.isEmpty
+                                      ? null
+                                      : IconButton(
+                                          tooltip: 'مسح البحث',
+                                          icon: Icon(Icons.close,
+                                              color: colors.outline),
+                                          onPressed: () {
+                                            _controller.clear();
+                                            _onQueryChanged('');
+                                          },
+                                        ),
+                                  filled: true,
+                                  fillColor: Color.alphaBlend(
+                                    colors.primary.withValues(alpha: 0.08),
+                                    colors.surface,
+                                  ),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(
+                                        TarteelTokens.radiusMd),
+                                    borderSide: BorderSide.none,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: TarteelTokens.spaceLg,
+                                vertical: TarteelTokens.spaceXs,
+                              ),
+                              child: Row(
+                                children: [
+                                  _ModeChip(
+                                    label: 'السور',
+                                    selected: _mode == _MushafMode.surahs,
+                                    onTap: () => _setMode(_MushafMode.surahs),
+                                  ),
+                                  const SizedBox(width: TarteelTokens.spaceXs),
+                                  _ModeChip(
+                                    label: 'الآيات',
+                                    selected: _mode == _MushafMode.verses,
+                                    onTap: () => _setMode(_MushafMode.verses),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Expanded(
+                              child: _mode == _MushafMode.surahs
+                                  ? _surahList(mushaf)
+                                  : _verseResults(mushaf),
+                            ),
+                          ],
+                        ),
+            ),
+            // R2: تحكم صوت جوه المصحف — التلاوة كانت شغالة في الخلفية والمستخدم
+            // بيقرأ وما يقدرش يوقفها. الشريط عائم فوق المحتوى مش بياخد مساحة
+            // من صفحة القراءة.
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: MiniPlayerBar(),
+            ),
+          ],
+        ));
   }
 
   Widget _surahList(QuranMushaf mushaf) {

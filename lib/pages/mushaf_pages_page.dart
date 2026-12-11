@@ -9,6 +9,7 @@ import 'package:quran_fi/services/mushaf_pages.dart';
 import 'package:quran_fi/services/mushaf_position.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/services/service_locator.dart';
+import 'package:quran_fi/components/modal_sheet_player.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:share_plus/share_plus.dart';
 

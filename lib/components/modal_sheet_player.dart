@@ -7,6 +7,33 @@ import 'package:quran_fi/pages/surah_page.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
+/// شريط المشغّل الصغير اللي بيظهر تحت أي شاشة لما فيه تلاوة شغالة.
+///
+/// R2 (١٢ ديسمبر ٢٠٢٦): شاشة المصحف ما كانش فيها أي تحكم صوت — المستخدم
+/// بيدخل يقرأ والتلاوة شغالة في الخلفية وما يقدرش يوقفها. الشريط ده هو نفسه
+/// اللي في الرئيسية، فالتجربة متسقة.
+class MiniPlayerBar extends StatelessWidget {
+  const MiniPlayerBar({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // بعض الشاشات بتتفتح في اختبارات بدون تسجيل PageManager؛ الشريط ما
+    // يبقاش سبب انهيار، يختفي بس.
+    if (!getIt.isRegistered<PageManager>()) return const SizedBox.shrink();
+    final pageManager = getIt<PageManager>();
+    return ValueListenableBuilder<String>(
+      valueListenable: pageManager.currentSongTitleNotifier,
+      builder: (_, surah, __) {
+        if (surah == "") return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(18, 0, 18, 5),
+          child: const LittleAudioPlayer(),
+        );
+      },
+    );
+  }
+}
+
 class LittleAudioPlayer extends StatefulWidget {
   const LittleAudioPlayer({super.key});
 
@@ -87,8 +114,8 @@ class _MyWidgetState extends State<LittleAudioPlayer> {
                           children: [
                             // Surah title
                             ValueListenableBuilder(
-                              valueListenable: pageManager
-                                  .currentSurahArabicTitleNotifier,
+                              valueListenable:
+                                  pageManager.currentSurahArabicTitleNotifier,
                               builder: (_, surah, __) => Text(
                                 surah,
                                 style: TextStyle(
@@ -107,8 +134,7 @@ class _MyWidgetState extends State<LittleAudioPlayer> {
                               builder: (_, recitator, __) => Text(
                                   reciterNameAr(recitator.name),
                                   style: TextStyle(
-                                      fontFamily:
-                                          TarteelTokens.bodyFontFamily,
+                                      fontFamily: TarteelTokens.bodyFontFamily,
                                       color: Theme.of(context)
                                           .colorScheme
                                           .inversePrimary)),
@@ -160,9 +186,8 @@ class _MyWidgetState extends State<LittleAudioPlayer> {
                       child: LinearProgressIndicator(
                           value: currentPos,
                           color: Theme.of(context).colorScheme.primary,
-                          backgroundColor: Theme.of(context)
-                              .colorScheme
-                              .outlineVariant,
+                          backgroundColor:
+                              Theme.of(context).colorScheme.outlineVariant,
                           minHeight: 5),
                     );
                   }),
