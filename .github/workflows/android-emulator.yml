@@ -1,0 +1,172 @@
+# محاكي أندرويد حقيقي على GitHub Actions — أداة تنفيذ سيناريوهات، مش سيناريوهات.
+#
+# السيناريوهات بتتكتب في .maestro/<surface>/*.yaml. الورك فلو بيكتشف الأسطح
+# لوحده، ويعمل job لكل سطح (matrix) ففشل سطح ما يوقفش الباقي.
+#
+# مدخلات workflow_dispatch:
+#   surface: all | reader | player | prayer | adhkar | settings | downloads | slow
+#   slow:    true يشغّل job إضافي لسيناريوهات الوقت الحقيقي (.maestro/slow)
+#
+# كل سيناريو بيبدأ من حالة معروفة (pm clear + إذن الإشعارات + وضع طيران مقفول +
+# تاريخ الجهاز مرجَّع)، وبعد كل سيناريو: صورة شاشة مرقّمة، uiautomator dump،
+# dumpsys notification، dumpsys meminfo. وفي الآخر فيديو للسطح + report.json.
+name: Android emulator harness
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "الفرع أو الكوميت اللي هيتحاكم ويتشغّل عليه التطبيق"
+        required: false
+        default: "dff82dd95016adf98cf4c12f179dea15898ceb62"
+      surface:
+        description: "سطح واحد أو all"
+        required: false
+        default: "all"
+      slow:
+        description: "شغّل سيناريوهات الوقت الحقيقي كمان (.maestro/slow)"
+        type: boolean
+        required: false
+        default: false
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: emulator-${{ github.ref }}-${{ github.event.inputs.surface || 'all' }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      surfaces: ${{ steps.discover.outputs.surfaces }}
+      count: ${{ steps.discover.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: discover
+        run: |
+          wanted="${{ github.event.inputs.surface }}"
+          [ -z "$wanted" ] && wanted=all
+          found=""
+          for d in .maestro/*/; do
+            s=$(basename "$d")
+            [ "$s" = "slow" ] && continue
+            compgen -G ".maestro/$s/*.yaml" > /dev/null || continue
+            if [ "$wanted" = "all" ] || [ "$wanted" = "$s" ]; then found="$found $s"; fi
+          done
+          arr=$(printf '%s\n' $found | sed 's/.*/"&"/' | paste -sd, -)
+          echo "surfaces=[$arr]" >> "$GITHUB_OUTPUT"
+          echo "count=$(echo $found | wc -w)" >> "$GITHUB_OUTPUT"
+          echo "الأسطح: [$arr]"
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: جلب كود التطبيق من ref
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.ref || 'dff82dd95016adf98cf4c12f179dea15898ceb62' }}
+          path: app
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: تثبيت منصة أندرويد 37 وNDK
+        run: |
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-37.0" "build-tools;36.0.0" "ndk;30.0.14904198" > /dev/null
+      - run: flutter pub get
+        working-directory: app
+      - name: تجهيز مفتاح التوقيع إن وُجد
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/tarteel-release.jks"
+            echo "TARTEEL_STORE_FILE=$RUNNER_TEMP/tarteel-release.jks" >> "$GITHUB_ENV"
+            echo "SIGNING_KEY=release" >> "$GITHUB_ENV"
+          else
+            echo "SIGNING_KEY=debug (لا يوجد سر KEYSTORE_BASE64)" >> "$GITHUB_ENV"
+          fi
+      - name: بناء APK
+        env:
+          TARTEEL_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          TARTEEL_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          TARTEEL_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        working-directory: app
+        run: |
+          flutter --version
+          echo "app_ref=$(git rev-parse HEAD)" | tee app_sha.txt
+          echo "## app_ref: $(cat app_sha.txt)" >> "$GITHUB_STEP_SUMMARY"
+          flutter build apk --release --split-per-abi --dart-define=TARTEEL_SKIP_ONBOARDING=true
+          ls -l build/app/outputs/flutter-apk/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: |
+            app/build/app/outputs/flutter-apk/app-x86_64-release.apk
+            app/app_sha.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  surface:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        surface: [tabs, reader, player, prayer, adhkar, settings, downloads]
+    steps:
+      - uses: actions/checkout@v4
+      - name: تنزيل الـAPK
+        uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: apk
+      - name: طباعة الكوميت
+        run: echo "app_sha=$(cat apk/app_sha.txt 2>/dev/null || echo unknown)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: تفعيل KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: تثبيت Maestro CLI
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          "$HOME/.maestro/bin/maestro" --version
+      - name: تشغيل السطح
+        uses: ReactiveCircus/android-emulator-runner@v2
+        env:
+          SURFACE: ${{ matrix.surface }}
+          APK_PATH: apk/app-x86_64-release.apk
+          EVIDENCE: artifacts
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash ci/run-on-device.sh "$SURFACE"
+      - name: رفع دليل السطح
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-${{ matrix.surface }}
+          path: artifacts
+          if-no-files-found: warn
