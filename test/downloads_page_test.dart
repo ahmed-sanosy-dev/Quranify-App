@@ -75,7 +75,10 @@ void main() {
     manager.seedDemoTasksForTest();
     await tester.pump();
 
-    expect(find.text('5 تنزيل في القائمة'), findsOneWidget);
+    // النص اتغيّر في l10n إلى صيغة «سور في القائمة» (جمع عربي صحيح) بعد ما
+    // اتكتب الاختبار؛ التوقّع هنا بقى مطابق للنص الحالي. الكلمة نفسها قرار
+    // منتج مش إصلاح.
+    expect(find.text('5 سور في القائمة'), findsOneWidget);
     expect(find.text('جارٍ التنزيل'), findsOneWidget);
     expect(find.text('تم التنزيل'), findsOneWidget);
     expect(find.text('موقوف'), findsOneWidget);
