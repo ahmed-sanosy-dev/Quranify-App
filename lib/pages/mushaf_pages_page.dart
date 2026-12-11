@@ -150,7 +150,8 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
   }
 
   void _changeScale(double delta) {
-    final next = (_scale + delta).clamp(MushafPosition.minScale, MushafPosition.maxScale);
+    final next = (_scale + delta)
+        .clamp(MushafPosition.minScale, MushafPosition.maxScale);
     setState(() => _scale = next);
     MushafPosition.saveFontScale(next);
   }
@@ -274,7 +275,8 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     if (pages == null) return;
     final juz = await showDialog<int>(
       context: context,
-      builder: (context) => _JuzPickerDialog(currentJuz: pages.page(_current).juz),
+      builder: (context) =>
+          _JuzPickerDialog(currentJuz: pages.page(_current).juz),
     );
     if (juz != null) {
       final page = pages.juzStarts[juz];
@@ -471,7 +473,6 @@ class _PageView extends StatelessWidget {
     final align =
         page.verses.length <= 8 ? TextAlign.center : TextAlign.justify;
 
-
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         TarteelTokens.spaceSm,
@@ -570,7 +571,8 @@ class _PageView extends StatelessWidget {
                   // الفعلي بشوية (تباعد الأسطر بيتقرّب لأعلى)، والفرق ده كان
                   // بيعمل فيض ٢٢ بكسل في صفحة بداية الجزء ٣٠، وأكتر في الصفحات
                   // اللي فيها أكتر من سورة (كل عنوان سورة بياخد سطر كامل).
-                  final margin = 16.0 + 8.0 * _segments().where((s) => s.surah != null).length;
+                  final margin = 16.0 +
+                      8.0 * _segments().where((s) => s.surah != null).length;
                   // R1-١ (١١ ديسمبر ٢٠٢٦): التكبير كان بيوسّع حدود البحث فقط
                   // (`minSize`/`maxSize` = الحد × المعامل)، والبحث بيرجع أكبر
                   // حجم يدخل ارتفاع الصفحة، فكان بيرجع لنفس الحجم قبل وبعد
@@ -583,8 +585,8 @@ class _PageView extends StatelessWidget {
                     minFontSize: _minFontSize,
                     maxFontSize: _maxFontSize,
                   );
-                  final size = (fitted * fontScale)
-                      .clamp(_minFontSize, _maxFontSize * MushafPosition.maxScale);
+                  final size = (fitted * fontScale).clamp(
+                      _minFontSize, _maxFontSize * MushafPosition.maxScale);
                   final content = _content(colors, baseStyle, size, align);
                   // لو الصفحة أطول من المساحة (أطول صفحة بأصغر حجم، أو أي صفحة
                   // بعد التكبير) بنسمح بالتمرير بدل ما يتقص نص.
@@ -694,7 +696,8 @@ class _PageView extends StatelessWidget {
             ),
           Text.rich(
             // مفتاح للنص نفسه: اختبار R1-١ بيقيس حجم الخط ورسم الصفحة منه.
-            key: mushafVerseTextKeyFor(segment.verses.first.surah, segment.verses.first.ayah),
+            key: mushafVerseTextKeyFor(
+                segment.verses.first.surah, segment.verses.first.ayah),
             TextSpan(
               children: _spans(segment, colors, fontSize),
               style: baseStyle.copyWith(fontSize: fontSize),
@@ -758,7 +761,8 @@ class _PageView extends StatelessWidget {
   }
 
   /// الآيات متصلة كما في المصحف، وبين كل آية والتالية رقمها بالأرقام العربية.
-  List<InlineSpan> _spans(_Segment segment, ColorScheme colors, double fontSize) {
+  List<InlineSpan> _spans(
+      _Segment segment, ColorScheme colors, double fontSize) {
     final spans = <InlineSpan>[];
     for (final verse in segment.verses) {
       // بلا مسافة قبل الرقم: رقم الآية يلزم آخر كلمة بدل ما ينزل سطر لوحده
@@ -794,9 +798,11 @@ class _BottomBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Container(
+        // padding رأسي ٢ بدل ٦: الأزرار بقت ٤٨ (FR-24)، فالمساحة الزيادة
+        // اتاخدت من الحشو بدل ما الشريط يفيض.
         padding: const EdgeInsets.symmetric(
           horizontal: TarteelTokens.spaceSm,
-          vertical: 6,
+          vertical: 2,
         ),
         decoration: BoxDecoration(
           color: Color.alphaBlend(
@@ -815,7 +821,10 @@ class _BottomBar extends StatelessWidget {
               onPressed: onJuzTap,
               style: TextButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                visualDensity: VisualDensity.compact,
+                // FR-24: هدف اللمس ٤٨ على الأقل. visualDensity.compact كان
+                // بينزّل ارتفاع الزر لـ٤٠ (قياس labeledTapTargetGuideline).
+                minimumSize: const Size(0, 48),
+                tapTargetSize: MaterialTapTargetSize.padded,
               ),
               icon: const Icon(Icons.grid_view_rounded, size: 18),
               label: Text('الجزء ${arabicDigits(page.juz)}'),
@@ -837,7 +846,10 @@ class _BottomBar extends StatelessWidget {
               onPressed: onPageTap,
               style: TextButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                visualDensity: VisualDensity.compact,
+                // FR-24: هدف اللمس ٤٨ على الأقل. visualDensity.compact كان
+                // بينزّل ارتفاع الزر لـ٤٠ (قياس labeledTapTargetGuideline).
+                minimumSize: const Size(0, 48),
+                tapTargetSize: MaterialTapTargetSize.padded,
               ),
               icon: const Icon(Icons.menu_book_outlined, size: 18),
               label: const Text('صفحة'),
@@ -880,13 +892,16 @@ class _PageNumberDialogState extends State<_PageNumberDialog> {
 
   void _submit() {
     final value = int.tryParse(
-      _controller.text.replaceAllMapped(
-        RegExp(r'[٠-٩]'),
-        (m) => '${m[0]!.codeUnitAt(0) - 0x0660}',
-      ).trim(),
+      _controller.text
+          .replaceAllMapped(
+            RegExp(r'[٠-٩]'),
+            (m) => '${m[0]!.codeUnitAt(0) - 0x0660}',
+          )
+          .trim(),
     );
     if (value == null || value < 1 || value > widget.total) {
-      setState(() => _error = 'اكتب رقم صفحة من ١ إلى ${arabicDigits(widget.total)}');
+      setState(() =>
+          _error = 'اكتب رقم صفحة من ١ إلى ${arabicDigits(widget.total)}');
       return;
     }
     Navigator.of(context).pop(value);
@@ -948,8 +963,7 @@ class _JuzPickerDialog extends StatelessWidget {
                     color: juz == currentJuz
                         ? colors.primary.withValues(alpha: 0.22)
                         : colors.primary.withValues(alpha: 0.08),
-                    borderRadius:
-                        BorderRadius.circular(TarteelTokens.radiusMd),
+                    borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
                   ),
                   child: Text(
                     arabicDigits(juz),
