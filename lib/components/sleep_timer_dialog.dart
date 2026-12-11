@@ -28,6 +28,19 @@ class _SleepTimerDialogState extends State<SleepTimerDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       actions: [
+        // قرار أحمد: إلغاء صريح للمؤقّت (مش بس اختيار مدة جديدة).
+        ValueListenableBuilder<int>(
+          valueListenable: getIt<PageManager>().sleepTimer,
+          builder: (context, remaining, _) => remaining <= 0
+              ? const SizedBox.shrink()
+              : TextButton(
+                  onPressed: () {
+                    getIt<PageManager>().cancelSleepTimer();
+                    Navigator.of(context).pop();
+                  },
+                  child: const Text('إلغاء المؤقّت'),
+                ),
+        ),
         TextButton(
             onPressed: Navigator.of(context).pop,
             child: Text(AppLocalizations.of(context).cancel)),

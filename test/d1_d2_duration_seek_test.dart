@@ -44,29 +44,31 @@ void main() {
     pageManager.init();
   });
 
-  test('D1: البقرة (2:01:04) ← الفاتحة: المدة تتصفّر بدل ما تفضل 2:01:04',
-      () async {
+  test('D1: مدة العنصر بتتجاهل خالص، والمصدر durationStream بس', () async {
     const baqaraLength = Duration(hours: 2, minutes: 1, seconds: 4);
     handler.queue.add(<MediaItem>[
       item('002', duration: baqaraLength),
       item('001'),
     ]);
+    // العنصر بيوصل شايل مدة السورة القديمة (اللي بيحصل فعليًا مع just_audio).
     handler.mediaItem.add(item('002', duration: baqaraLength));
+    await Future<void>.delayed(Duration.zero);
+    expect(pageManager.progressNotifier.value.total, Duration.zero,
+        reason: 'مدة العنصر مش مصدر موثوق');
+
+    handler.announceDuration(baqaraLength);
     await Future<void>.delayed(Duration.zero);
     expect(pageManager.progressNotifier.value.total, baqaraLength);
 
-    // الانتقال للفاتحة: العنصر بيوصل بلا مدة معروفة زي ما بيحصل مع just_audio.
-    handler.mediaItem.add(item('001'));
+    // الانتقال للفاتحة: العنصر بيوصل شايل مدة البقرة، والمشغّل لسه ما قالش.
+    handler.mediaItem.add(item('001', duration: baqaraLength));
+    handler.announceDuration(null);
     await Future<void>.delayed(Duration.zero);
-
-    expect(
-      pageManager.progressNotifier.value.total,
-      isNot(baqaraLength),
-      reason: 'مدة البقرة ما تفضلش معروضة على الفاتحة',
-    );
+    expect(pageManager.progressNotifier.value.total, Duration.zero,
+        reason: 'مدة البقرة ما تفضلش معروضة على الفاتحة');
 
     // وبعد ما المشغّل يعلن مدة الفاتحة، الشريط ياخدها.
-    handler.mediaItem.add(item('001', duration: const Duration(seconds: 46)));
+    handler.announceDuration(const Duration(seconds: 46));
     await Future<void>.delayed(Duration.zero);
     expect(pageManager.progressNotifier.value.total, const Duration(seconds: 46));
   });
@@ -75,15 +77,77 @@ void main() {
     const afasyFatiha = Duration(seconds: 46);
     handler.queue.add(<MediaItem>[item('001', duration: afasyFatiha)]);
     handler.mediaItem.add(item('001', duration: afasyFatiha));
+    handler.announceDuration(afasyFatiha);
     await Future<void>.delayed(Duration.zero);
     expect(pageManager.progressNotifier.value.total, afasyFatiha);
 
-    // قائمة جديدة بقارئ تاني: نفس السورة بلا مدة معروفة.
+    // قائمة جديدة بقارئ تاني: العنصر شايل المدة القديمة والمشغّل لسه ساكت.
+    handler.queue.add(<MediaItem>[item('001', duration: afasyFatiha)]);
+    handler.mediaItem.add(item('001', duration: afasyFatiha));
+    handler.announceDuration(null);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(pageManager.progressNotifier.value.total, Duration.zero);
+  });
+
+  test('D2: seek بيتقيّد بالمدة الحقيقية مش بمدة العنصر', () async {
+    const baqaraLength = Duration(hours: 2, minutes: 1, seconds: 4);
+    handler.queue.add(<MediaItem>[item('001', duration: baqaraLength)]);
+    handler.mediaItem.add(item('001', duration: baqaraLength));
+    handler.announceDuration(const Duration(seconds: 46));
+    await Future<void>.delayed(Duration.zero);
+
+    // المستخدم بيسحب لـ٦٠٪ من الشريط (٦٠٪ من ٤٦ ثانية = ٢٧.٦).
+    await pageManager.seek(const Duration(milliseconds: 27600));
+
+    expect(handler.seeks.single, const Duration(milliseconds: 27600));
+    expect(pageManager.progressNotifier.value.current,
+        const Duration(milliseconds: 27600));
+  });
+
+  test('D2: طلب موضع أكبر من المدة بيتقصّر قبل ما يوصل للمشغّل', () async {
+    handler.queue.add(<MediaItem>[item('001')]);
+    handler.mediaItem.add(item('001'));
+    handler.announceDuration(const Duration(seconds: 46));
+    await Future<void>.delayed(Duration.zero);
+
+    await pageManager.seek(const Duration(hours: 2));
+
+    expect(handler.seeks.single, const Duration(milliseconds: 45500));
+  });
+
+  test('R2-١: زر «التالي» بيشتغل وقائمة التشغيل فيها سورة واحدة', () async {
     handler.queue.add(<MediaItem>[item('001')]);
     handler.mediaItem.add(item('001'));
     await Future<void>.delayed(Duration.zero);
 
-    expect(pageManager.progressNotifier.value.total, isNot(afasyFatiha));
+    await pageManager.next();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(handler.queue.value.map((i) => i.id), contains('002'),
+        reason: 'السورة اللي بعدها بتضاف وتشتغل');
+    expect(pageManager.isSwitchingTrack.value, isFalse);
+  });
+
+  test('R2-١: «السابق» في أول السورة بيروح للسورة اللي قبلها', () async {
+    handler.queue.add(<MediaItem>[item('002')]);
+    handler.mediaItem.add(item('002'));
+    await Future<void>.delayed(Duration.zero);
+
+    await pageManager.previous();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(handler.queue.value.map((i) => i.id), contains('001'));
+  });
+
+  test('R2-٥: مؤقّت النوم بيتلغي صريحًا', () async {
+    pageManager.setSleepTimer(5);
+    expect(pageManager.sleepTimer.value, 5);
+
+    pageManager.cancelSleepTimer();
+
+    expect(pageManager.sleepTimer.value, 0);
+    expect(handler.commands, contains('setSleepTimer'));
   });
 
   test('D2: السحب لـ٦٠٪ على مدة قديمة ما بيعدّيش مدة السورة الحالية',

@@ -6,6 +6,7 @@ import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:quran_fi/consts/sounds.dart';
+import 'package:quran_fi/services/track_duration.dart';
 
 /// معالج خدمة الصوت الوحيد في التطبيق.
 ///
@@ -52,9 +53,16 @@ List<MediaControl> notificationControls(bool playing) => <MediaControl>[
 
 const List<int> kCompactActionIndices = <int>[0, 1, 2];
 
-class MyAudioHandler extends BaseAudioHandler {
+class MyAudioHandler extends BaseAudioHandler implements TrackDurationSource {
   final _player = AudioPlayer();
   final _soundPlayer = AudioPlayer();
+
+  /// D1: مدة الملف الحقيقي من `durationStream` بتاع just_audio وحده.
+  final StreamController<Duration?> _trackDurationController =
+      StreamController<Duration?>.broadcast();
+
+  @override
+  Stream<Duration?> get trackDurationStream => _trackDurationController.stream;
   Timer? _sleepTimer;
 
   bool isSoundOn = false;
@@ -161,6 +169,11 @@ class MyAudioHandler extends BaseAudioHandler {
 
   void _listenForDurationChanges() {
     _player.durationStream.listen((duration) {
+      // D1: مدة `null` معناها «مش معروفة» (بتحصل لحظة تبديل السورة). قبل كده
+      // كان `copyWith(duration: null)` بيتجاهل null، فالعنصر يفضل شايل مدة
+      // السورة القديمة وتتعرض على الجديدة.
+      if (duration == null || duration <= Duration.zero) return;
+      _trackDurationController.add(duration);
       var index = _player.currentIndex;
       final newQueue = queue.value;
       if (index == null || newQueue.isEmpty) return;
@@ -187,6 +200,8 @@ class MyAudioHandler extends BaseAudioHandler {
       if (_player.shuffleModeEnabled) {
         index = _player.shuffleIndices.indexOf(index);
       }
+      // D1: مع تبديل العنصر المدة القديمة بتبقى غير صالحة فورًا.
+      _trackDurationController.add(null);
       mediaItem.add(playlist[index]);
     });
   }

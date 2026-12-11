@@ -14,9 +14,10 @@ import 'notifiers/progress_notifier.dart';
 import 'services/download_manager.dart';
 import 'services/last_session.dart';
 import 'services/position_stream.dart';
+import 'services/track_duration.dart';
+import 'services/audio_handler.dart' show clampSeekPosition;
 import 'package:audio_service/audio_service.dart';
 import 'services/service_locator.dart';
-import 'package:just_audio/just_audio.dart';
 
 class PageManager {
   final _audioHandler = getIt<AudioHandler>();
@@ -213,10 +214,11 @@ class PageManager {
         final index = _audioHandler.queue.value
             .indexWhere((item) => item.id == current.id);
         if (index >= 0) {
+          // مفيش استرجاع لموضع قديم محفوظ: إحنا اللي بنرجّع الموضع.
+          _lastRestoredId = current.id;
+          _skipRestoreForSurah = int.tryParse(current.id);
           await _audioHandler.skipToQueueItem(index);
-          if (position > Duration.zero) {
-            await _audioHandler.seek(position);
-          }
+          await _restoreAfterReload(position, current.id);
         }
       }
       if (wasPlaying) play();
@@ -351,8 +353,12 @@ class PageManager {
     handlerPositionStream(_audioHandler).listen((Duration position) {
       _saveCurrentPosition(position);
       final oldState = progressNotifier.value;
+      // D2: الشريط ما يعرضش موضع أكبر من المدة الحقيقية.
+      final total = oldState.total;
+      final shown =
+          (total > Duration.zero && position > total) ? total : position;
       progressNotifier.value = ProgressBarState(
-        current: position,
+        current: shown,
         buffered: oldState.buffered,
         total: oldState.total,
       );
@@ -378,50 +384,25 @@ class PageManager {
   /// الشبكة والمعالج، ومشغّل جديد لكل انتقال بين السور يتراكم بلا تحرير.
   /// هنا: المدة بتيجي من المشغّل نفسه (`durationStream` في المعالج)، ولو ما
   /// جاتش بعد ثانية ونص بنقراها مرة واحدة بمشغّل واحد مشترك.
+  StreamSubscription<Duration?>? _trackDurationSub;
+  String? _durationItemId;
+
   void _listenToTotalDuration() {
+    // D1 (إعادة قياس R6 على 587bf56): العنصر نفسه بيوصل شايل مدة السورة
+    // اللي قبلها. القرار: أي مدة جاية من `MediaItem.duration` تتجاهل خالص،
+    // والمصدر الوحيد هو `durationStream` بتاع المشغّل (TrackDurationSource).
+    if (_audioHandler is TrackDurationSource) {
+      final source = _audioHandler as TrackDurationSource;
+      _trackDurationSub ??= source.trackDurationStream.listen((duration) {
+        _setTotal(duration ?? Duration.zero);
+      });
+    }
     _audioHandler.mediaItem.listen((mediaItem) {
-      // عيب ع١: العنصر بيوصل فاضي أول ما نبدأ نسمع، وطلب المدة بمسار فاضي
-      // كان بيرمي استثناء غير ملتقط. المدة المعروفة في العنصر نفسه تكفي.
       if (mediaItem == null) return;
-      // D1 (١١ ديسمبر ٢٠٢٦): المدة القديمة كانت بتفضل معروضة لما السورة
-      // تتغيّر (البقرة → الفاتحة كانت بتفضل 2:01:04)، لأن العنصر الجديد بيوصل
-      // بلا مدة و`total` ما كانش بيتصفّر. بنصفّره الأول، وبعدها إما مدة
-      // معروفة في العنصر أو سؤال المشغّل.
-      _setTotal(Duration.zero);
-      final known = mediaItem.duration;
-      if (known != null && known > Duration.zero) {
-        _setTotal(known);
-        return;
-      }
-      _probeDurationOnce(mediaItem);
-    });
-  }
-
-  AudioPlayer? _durationProbe;
-  Timer? _probeTimer;
-  final Set<String> _probedUrls = <String>{};
-
-  void _probeDurationOnce(MediaItem mediaItem) {
-    // البثّ المباشر مالوش مدة، فمفيش فايدة من قراءتها.
-    if (mediaItem.extras?['isRadio'] == true) return;
-    final url = mediaItem.extras?['url'];
-    if (url is! String || url.isEmpty) return;
-    final key = '${mediaItem.id}|$url';
-    if (!_probedUrls.add(key)) return;
-    _probeTimer?.cancel();
-    _probeTimer = Timer(const Duration(milliseconds: 1500), () async {
-      // المدة ممكن تكون وصلت من المشغّل نفسه في الأثناء.
-      if (_audioHandler.mediaItem.value?.id != mediaItem.id) return;
-      final probe = _durationProbe ??= AudioPlayer();
-      try {
-        final duration = await probe.setUrl(url);
-        if (duration != null &&
-            duration > Duration.zero &&
-            _audioHandler.mediaItem.value?.id == mediaItem.id) {
-          _setTotal(duration);
-        }
-      } catch (_) {
-        // مدة غير معروفة: الشريط يفضل زي ما هو بدون ما نعطّل التشغيل.
+      // عنصر جديد = مدة غير معروفة لحد ما المشغّل يعلنها.
+      if (mediaItem.id != _durationItemId) {
+        _durationItemId = mediaItem.id;
+        _setTotal(Duration.zero);
       }
     });
   }
@@ -495,13 +476,12 @@ class PageManager {
       // بنصفّر الشريط ونحط مدة العنصر الجديد (أو صفر لحد ما توصل من المشغّل).
       if (mediaItem?.id != _totalResetForId) {
         _totalResetForId = mediaItem?.id;
-        final known = mediaItem?.duration;
+        // D1: مدة العنصر بتتجاهل خالص — المدة بتيجي من `durationStream` بس
+        // (شوف _listenToTotalDuration).
         progressNotifier.value = ProgressBarState(
           current: Duration.zero,
           buffered: Duration.zero,
-          total: (known != null && known > Duration.zero)
-              ? known
-              : Duration.zero,
+          total: Duration.zero,
         );
       }
       currentMediaIdNotifier.value = mediaItem?.id ?? '';
@@ -640,7 +620,7 @@ class PageManager {
       await add(surah, placeAtCurrentPosition: true);
 
       if (playlist.length > 1) {
-        next();
+        await _switchTrack(forward: true);
       }
     }
     play();
@@ -695,26 +675,121 @@ class PageManager {
     }
   }
 
-  void seek(Duration position) => _audioHandler.seek(position);
+  /// D2: السحب على الشريط بيتقيّد بمدة السورة الحقيقية.
+  ///
+  /// قبل كده لما `total` كان مدة سورة تانية، السحب لـ٦٠٪ كان بيطلب موضع أكبر
+  /// من مدة السورة الحالية، فالمشغّل يخلّصها وينتقل للسورة اللي بعدها.
+  Future<void> seek(Duration position) async {
+    final total = progressNotifier.value.total;
+    final target =
+        clampSeekPosition(position, total > Duration.zero ? total : null);
+    final oldState = progressNotifier.value;
+    progressNotifier.value = ProgressBarState(
+        current: target, buffered: oldState.buffered, total: oldState.total);
+    await _audioHandler.seek(target);
+  }
   /// R2-١/٢: حالة «بين سورتين». الواجهة بتوري مؤشر تحميل عليها، والضغط
   /// المتكرر أثناء التبديل بيتجاهل بدل ما يبعت طلبات متراكمة.
   final ValueNotifier<bool> isSwitchingTrack = ValueNotifier<bool>(false);
 
-  Future<void> previous() => _switchTrack(forward: false);
-  Future<void> next() => _switchTrack(forward: true);
+  Future<void> previous() async {
+    if (isSwitchingTrack.value) return;
+    if (_hasQueueNeighbour(forward: false)) {
+      await _switchTrack(forward: false);
+      return;
+    }
+    // نفس سلوك المشغّل الحالي: بعد أول ٣ ثوانٍ «السابق» بيرجّع لأول السورة،
+    // وقبلها بيروح للسورة اللي قبلها.
+    if (progressNotifier.value.current > const Duration(seconds: 3)) {
+      await seek(Duration.zero);
+      return;
+    }
+    await _playAdjacentSurah(forward: false);
+  }
+
+  Future<void> next() async {
+    if (isSwitchingTrack.value) return;
+    if (_hasQueueNeighbour(forward: true)) {
+      await _switchTrack(forward: true);
+      return;
+    }
+    await _playAdjacentSurah(forward: true);
+  }
+
+  bool _hasQueueNeighbour({required bool forward}) {
+    final items = _audioHandler.queue.value;
+    final current = _audioHandler.mediaItem.value;
+    if (current == null) return false;
+    final index = items.indexWhere((item) => item.id == current.id);
+    if (index < 0) return false;
+    return forward ? index + 1 < items.length : index > 0;
+  }
+
+  /// R2-١: زر «التالي» كان ميت تمامًا لما قائمة التشغيل فيها سورة واحدة
+  /// (وده الوضع الطبيعي لما المستخدم يشغّل سورة من الرئيسية)، لأن المشغّل
+  /// مالوش عنصر تالي فيرجع من غير ما يعمل حاجة. بنكمّل من ترتيب المصحف.
+  Future<void> _playAdjacentSurah({required bool forward}) async {
+    final currentId = currentSurahId;
+    if (currentId == null) return;
+    final target = currentId + (forward ? 1 : -1);
+    if (target < 1 || target > 114) return;
+    Surah? surah;
+    for (final candidate in _surahs) {
+      if (candidate.id == target) {
+        surah = candidate;
+        break;
+      }
+    }
+    if (surah == null) return;
+    isSwitchingTrack.value = true;
+    try {
+      // سورة جديدة تبدأ من الأول: مفيش استرجاع لموضع محفوظ قديم.
+      _skipRestoreForSurah = target;
+      await playSurah(surah);
+    } finally {
+      isSwitchingTrack.value = false;
+    }
+  }
 
   Future<void> _switchTrack({required bool forward}) async {
     if (isSwitchingTrack.value) return;
     isSwitchingTrack.value = true;
     try {
-      if (forward) {
-        await _audioHandler.skipToNext();
-      } else {
-        await _audioHandler.skipToPrevious();
-      }
+      // مهلة: لو المشغّل ما ردّش، الزر ما يفضلش مقفول للأبد.
+      await (forward
+              ? _audioHandler.skipToNext()
+              : _audioHandler.skipToPrevious())
+          .timeout(const Duration(seconds: 8));
+    } on TimeoutException {
+      // التبديل اتأخر أكتر من اللازم: بنفكّ الزر بدل ما يعلّق.
     } finally {
       isSwitchingTrack.value = false;
     }
+  }
+
+  /// R2-٦: بعد بناء القائمة على القارئ الجديد، المشغّل محتاج وقت يحمّل
+  /// العنصر. طلب `seek` قبل كده بيتوه أثناء التحميل فالتلاوة تبدأ من الأول
+  /// (٠.٤ ثانية في قياس R2). بنستنى حالة `ready` بعدين نرجّع الموضع.
+  Future<void> _restoreAfterReload(Duration position, String itemId) async {
+    if (position <= Duration.zero) return;
+    try {
+      await _audioHandler.playbackState
+          .firstWhere((state) =>
+              state.processingState == AudioProcessingState.ready &&
+              _audioHandler.mediaItem.value?.id == itemId)
+          .timeout(const Duration(seconds: 8));
+    } catch (_) {
+      return; // ما وصلناش لحالة جاهزة: نبدأ من الأول بدل ما نعلّق.
+    }
+    await _audioHandler.seek(position);
+  }
+
+  /// مؤقّت النوم: إلغاء صريح (قرار أحمد ١١ ديسمبر ٢٠٢٦).
+  void cancelSleepTimer() {
+    _timer?.cancel();
+    _timer = null;
+    sleepTimer.value = 0;
+    _audioHandler.customAction("setSleepTimer", {"minutes": 0});
   }
 
   void repeat() {
@@ -828,8 +903,7 @@ class PageManager {
   }
 
   void dispose() {
-    _probeTimer?.cancel();
-    _durationProbe?.dispose();
+    _trackDurationSub?.cancel();
     _audioHandler.customAction("dispose");
   }
 

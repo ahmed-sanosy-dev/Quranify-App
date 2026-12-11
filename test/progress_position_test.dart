@@ -50,6 +50,8 @@ void _tests() {
       updateTime: DateTime.now(),
       speed: 1.0,
     ));
+    // D1: المدة بتيجي من durationStream بس.
+    handler.announceDuration(const Duration(minutes: 5));
     await tester.pump(const Duration(seconds: 2));
     await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)));

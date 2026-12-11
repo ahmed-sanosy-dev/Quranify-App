@@ -30,12 +30,10 @@ Stream<Duration> handlerPositionStream(
     final elapsed = now().difference(state.updateTime);
     final scaled = Duration(
         microseconds: (elapsed.inMicroseconds * state.speed).round());
-    var position = state.updatePosition + (elapsed.isNegative ? Duration.zero : scaled);
-    final total = handler.mediaItem.value?.duration;
-    if (total != null && total > Duration.zero && position > total) {
-      position = total;
-    }
-    return position;
+    // D1: التقييد بمدة `MediaItem` اتشال. مدة العنصر مش موثوقة (بتحمل مدة
+    // السورة اللي قبلها)، والتقييد بالمدة الحقيقية بقى في PageManager اللي
+    // بيعرف مدة `durationStream`.
+    return state.updatePosition + (elapsed.isNegative ? Duration.zero : scaled);
   }
 
   void emit() {

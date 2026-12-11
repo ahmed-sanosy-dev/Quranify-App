@@ -39,14 +39,17 @@ void main() {
       Future<void>.delayed(const Duration(milliseconds: 30));
 
   test('إجمالي المدة بيتصفّر ويتغيّر مع السورة الجديدة', () async {
+    // D1: المدة بتيجي من durationStream بس، ومدة العنصر بتتجاهل.
     handler.mediaItem.add(surahItem('002', 'Al-Baqarah',
         const Duration(hours: 2, minutes: 1, seconds: 4)));
+    handler.announceDuration(const Duration(hours: 2, minutes: 1, seconds: 4));
     await settle();
     expect(pageManager.progressNotifier.value.total,
         const Duration(hours: 2, minutes: 1, seconds: 4));
 
     handler.mediaItem.add(
         surahItem('001', 'Al-Fatihah', const Duration(seconds: 46)));
+    handler.announceDuration(const Duration(seconds: 46));
     await settle();
 
     expect(pageManager.progressNotifier.value.total,
@@ -59,8 +62,10 @@ void main() {
       () async {
     handler.mediaItem.add(surahItem('002', 'Al-Baqarah',
         const Duration(hours: 2, minutes: 1, seconds: 4)));
+    handler.announceDuration(const Duration(hours: 2, minutes: 1, seconds: 4));
     await settle();
 
+    handler.announceDuration(null);
     handler.mediaItem.add(MediaItem(
       id: '112',
       title: 'Al-Ikhlas',

@@ -1,10 +1,13 @@
+import 'dart:async';
+
 import 'package:audio_service/audio_service.dart';
+import 'package:quran_fi/services/track_duration.dart';
 import 'package:rxdart/rxdart.dart';
 
 /// بديل بسيط لمشغّل الصوت: يحفظ قائمة التشغيل في الذاكرة ويسجّل الأوامر.
 ///
 /// يُستخدم لاختبار منطق قائمة التشغيل بدون جهاز ولا شبكة.
-class FakeAudioHandler implements AudioHandler {
+class FakeAudioHandler implements AudioHandler, TrackDurationSource {
   @override
   final BehaviorSubject<List<MediaItem>> queue =
       BehaviorSubject<List<MediaItem>>.seeded(<MediaItem>[]);
@@ -16,6 +19,16 @@ class FakeAudioHandler implements AudioHandler {
       BehaviorSubject<MediaItem?>.seeded(null);
 
   final List<String> commands = <String>[];
+
+  /// D1: المشغّل الحقيقي بيعلن المدة على `durationStream` وحده.
+  final StreamController<Duration?> _trackDuration =
+      StreamController<Duration?>.broadcast();
+
+  @override
+  Stream<Duration?> get trackDurationStream => _trackDuration.stream;
+
+  /// يحاكي `durationStream`: null عند تبديل السورة، وقيمة لما تُعرف.
+  void announceDuration(Duration? duration) => _trackDuration.add(duration);
 
   /// كل طلبات الانتقال المسجّلة (عيب ع٢: استكمال من موضع الوقوف).
   final List<Duration> seeks = <Duration>[];
