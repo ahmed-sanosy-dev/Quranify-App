@@ -59,12 +59,68 @@ class HijriDate {
     return buffer.toString();
   }
 
+  /// غرّة الشهور اللي **أعلنتها دار الإفتاء المصرية** وبتختلف عن أم القرى.
+  ///
+  /// مصر بتعلن الشهور بالرؤية، فممكن تختلف عن جدول أم القرى يومًا. الجدول ده
+  /// هو مصدر الحقيقة للشهور اللي اتعلنت، والتحويل بيستخدمه قبل أم القرى.
+  /// الشهور اللي مصر وافقت فيها أم القرى مش محتاجة سطر هنا.
+  ///
+  /// المصادر (بيانات رسمية منشورة على dar-alifta.org):
+  /// - ١ شعبان ١٤٤٧ = ٢٠ يناير ٢٠٢٦ (مشتق من إعلان رمضان: ١٨ فبراير = ٣٠ شعبان)
+  /// - ١ رمضان ١٤٤٧ = ١٩ فبراير ٢٠٢٦ (بيان دار الإفتاء، ١٧ فبراير ٢٠٢٦)
+  /// - ١ شوال ١٤٤٧ = ٢٠ مارس ٢٠٢٦ (بيان دار الإفتاء، ١٩ مارس ٢٠٢٦)
+  /// - ١ رجب ١٤٤٨ = ١٠ ديسمبر ٢٠٢٦ (بيان دار الإفتاء، ٩ ديسمبر ٢٠٢٦) — مطابق
+  ///   لأم القرى، فمش محتاج سطر.
+  ///
+  /// كل شهر جديد بتعلنه الدار بيتضاف هنا بسطر واحد، والاختبارات بتتأكد إن
+  /// الشهور المتجاورة متسقة (مفيش شهر ٢٨ يوم ولا ٣١).
+  static const List<({int year, int month, String start})> egyptOverrides =
+      <({int year, int month, String start})>[
+    (year: 1447, month: 8, start: '2026-01-20'),
+    (year: 1447, month: 9, start: '2026-02-19'),
+    (year: 1447, month: 10, start: '2026-03-20'),
+  ];
+
+  static List<({int year, int month, DateTime start})>? _parsedOverrides;
+
+  static List<({int year, int month, DateTime start})> get _overrides {
+    return _parsedOverrides ??= <({int year, int month, DateTime start})>[
+      for (final entry in egyptOverrides)
+        (
+          year: entry.year,
+          month: entry.month,
+          start: DateTime.parse(entry.start),
+        ),
+    ]..sort((a, b) => a.start.compareTo(b.start));
+  }
+
+  /// الشهر المعلن من دار الإفتاء اللي التاريخ ده واقع فيه، أو null.
+  static HijriDate? _fromEgyptAnnouncement(DateTime date) {
+    final day = DateTime(date.year, date.month, date.day);
+    final entries = _overrides;
+    for (var index = entries.length - 1; index >= 0; index--) {
+      final entry = entries[index];
+      if (day.isBefore(entry.start)) continue;
+      final offset = day.difference(entry.start).inDays + 1;
+      // برة طول الشهر المعقول: الشهر المعلن انتهى ومفيش إعلان للي بعده.
+      if (offset < 1 || offset > 30) return null;
+      return HijriDate(
+        year: entry.year,
+        month: entry.month,
+        day: offset,
+      );
+    }
+    return null;
+  }
+
   /// مدى جدول أم القرى في حزمة `hijri` (خارجه نرجع للخوارزمية الجدولية).
   static const int _umalquraMinYear = 1344;
   static const int _umalquraMaxYear = 1499;
 
-  /// تحويل تاريخ ميلادي إلى هجري بتقويم أم القرى.
+  /// تحويل تاريخ ميلادي إلى هجري: إعلان مصر الأول، وبعده أم القرى.
   static HijriDate fromGregorian(DateTime date) {
+    final egypt = _fromEgyptAnnouncement(date);
+    if (egypt != null) return egypt;
     final tabular =
         _fromJulianDay(_julianDay(date.year, date.month, date.day));
     if (tabular.year < _umalquraMinYear || tabular.year > _umalquraMaxYear) {

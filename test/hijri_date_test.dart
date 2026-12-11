@@ -6,10 +6,14 @@ import 'package:quran_fi/services/hijri_date.dart';
 
 void main() {
   test('تحويل تواريخ مرجعية معروفة', () {
-    final ramadan1447 = HijriDate.fromGregorian(DateTime(2026, 2, 18));
+    // إعلان مصر: ١ رمضان ١٤٤٧ = ١٩ فبراير ٢٠٢٦ (مش ١٨ زي أم القرى).
+    final ramadan1447 = HijriDate.fromGregorian(DateTime(2026, 2, 19));
     expect(ramadan1447.year, 1447);
     expect(ramadan1447.month, 9);
     expect(ramadan1447.day, 1);
+    final dayBeforeRamadan = HijriDate.fromGregorian(DateTime(2026, 2, 18));
+    expect(dayBeforeRamadan.month, 8);
+    expect(dayBeforeRamadan.day, 30);
 
     final eid1447 = HijriDate.fromGregorian(DateTime(2026, 3, 20));
     expect(eid1447.month, 10);
@@ -135,5 +139,55 @@ void main() {
     final dayBefore = HijriDate.fromGregorian(DateTime(2027, 2, 7));
     expect(dayBefore.month, 8);
     expect(dayBefore.day, 30);
+  });
+
+  // فرق حقيقي بين أم القرى وإعلان مصر: رمضان ١٤٤٧.
+  test('الشهور اللي أعلنتها مصر بتغلب أم القرى (رمضان ١٤٤٧)', () {
+    expect(HijriDate.fromGregorian(DateTime(2026, 2, 18)).day, 30);
+    expect(HijriDate.fromGregorian(DateTime(2026, 2, 18)).month, 8);
+    expect(HijriDate.fromGregorian(DateTime(2026, 2, 19)).month, 9);
+    expect(HijriDate.fromGregorian(DateTime(2026, 2, 19)).day, 1);
+    // شوال ١٤٤٧ = ٢٠ مارس ٢٠٢٦ (مطابق لأم القرى).
+    expect(HijriDate.fromGregorian(DateTime(2026, 3, 20)).month, 10);
+    expect(HijriDate.fromGregorian(DateTime(2026, 3, 20)).day, 1);
+    // رمضان ٢٩ يوم: ١٩ مارس آخر رمضان.
+    final lastRamadan = HijriDate.fromGregorian(DateTime(2026, 3, 19));
+    expect(lastRamadan.month, 9);
+    expect(lastRamadan.day, 29);
+  });
+
+  test('الشهور المعلنة متسقة: مفيش شهر أقل من ٢٩ ولا أكتر من ٣٠', () {
+    final entries = HijriDate.egyptOverrides;
+    for (var i = 0; i < entries.length; i++) {
+      final start = DateTime.parse(entries[i].start);
+      final nextStart = i + 1 < entries.length
+          ? DateTime.parse(entries[i + 1].start)
+          : null;
+      if (nextStart == null) continue;
+      final length = nextStart.difference(start).inDays;
+      expect(length, inInclusiveRange(29, 30),
+          reason: '${entries[i].year}-${entries[i].month} طوله $length يوم');
+      // الشهر اللي بعد كده لازم يكون الشهر التالي في التقويم.
+      final expectedMonth =
+          entries[i].month == 12 ? 1 : entries[i].month + 1;
+      expect(entries[i + 1].month, expectedMonth);
+    }
+  });
+
+  test('المناسبات على إعلان مصر: عاشوراء ورمضان ١٤٤٧/١٤٤٨', () {
+    // ١ رمضان ١٤٤٨ = ٨ فبراير ٢٠٢٧ (أم القرى؛ مصر هتعلنه في وقته).
+    expect(HijriDate.fromGregorian(DateTime(2027, 2, 8)).month, 9);
+    expect(HijriDate.fromGregorian(DateTime(2027, 2, 8)).day, 1);
+    // ١٠ محرم ١٤٤٨: نحسبه من التحويل ونعيد التحويل عليه.
+    final ashura = HijriDate.nextOccurrence(
+      month: 1,
+      day: 10,
+      hour: 8,
+      minute: 0,
+      now: DateTime(2026, 6, 20),
+    );
+    expect(ashura, isNotNull);
+    expect(HijriDate.fromGregorian(ashura!).month, 1);
+    expect(HijriDate.fromGregorian(ashura).day, 10);
   });
 }
