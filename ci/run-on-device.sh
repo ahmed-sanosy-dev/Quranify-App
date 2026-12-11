@@ -81,6 +81,12 @@ if [ "$LAUNCH_OK" != "yes" ] && ! echo "$RESUMED" | grep -q "$APP"; then
   exit 1
 fi
 adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 3; adb wait-for-device
+# تقليل ضوضاء المحاكي: ANR بتاع الـlauncher كان بيسرق التركيز ويوقف السيناريو
+adb shell settings put global anr_show_background 0 > /dev/null 2>&1
+adb shell settings put secure immersive_mode_confirmations confirmed > /dev/null 2>&1
+adb shell am kill-all > /dev/null 2>&1
+adb shell input keyevent KEYCODE_HOME > /dev/null 2>&1
+sleep 3
 say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log" 2>/dev/null)"
 
 reset_state() {
