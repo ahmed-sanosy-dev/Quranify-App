@@ -7,7 +7,8 @@ List<TargetFocus> surahsTargetsPage(
     {required BuildContext context,
     required GlobalKey surahIconKey,
     required GlobalKey searchIconKey,
-    required GlobalKey changeViewKey}) {
+    required GlobalKey changeViewKey,
+    void Function(TutorialCoachMarkController controller)? onController}) {
   final l10n = AppLocalizations.of(context);
   List<TargetFocus> targets = [];
 
@@ -20,8 +21,11 @@ List<TargetFocus> surahsTargetsPage(
           contents: [
             TargetContent(
               align: ContentAlign.bottom,
-              builder: (context, controller) =>
-                  Container(alignment: Alignment.center, child: child),
+              builder: (context, controller) {
+                // بنمسك المتحكم عشان ضغطة على التعتيم تقدّم الخطوة.
+                onController?.call(controller);
+                return Container(alignment: Alignment.center, child: child);
+              },
             )
           ]);
 
@@ -66,3 +70,37 @@ List<TargetFocus> surahsTargetsPage(
 List<TargetFocus> attachedTourTargets(List<TargetFocus> targets) => targets
     .where((target) => target.keyTarget?.currentContext != null)
     .toList(growable: false);
+
+/// يحوّل الأهداف المرسومة إلى أهداف بموضع محسوب مسبقًا.
+///
+/// R3 (١١ ديسمبر ٢٠٢٦): `tutorial_coach_mark` بتحاول تحسب موضع الهدف بنفسها
+/// من المفتاح، ولو الحساب ده فشل لأي سبب (هدف في sliver أو لسه ما اترسمش
+/// كفاية) بتعمل skip وتنط للخطوة اللي بعدها — فالأونبوردنغ كان بيبدأ من
+/// «ابحث عن سورة» بدل الخطوة الأولى. بنحسب الموضع هنا مرة واحدة من الشجرة
+/// وبنمرره جاهزًا، فمفيش حساب ممكن يفشل جوّه الحلقة.
+List<TargetFocus> positionedTourTargets(List<TargetFocus> targets) {
+  final ready = <TargetFocus>[];
+  for (final target in targets) {
+    final context = target.keyTarget?.currentContext;
+    if (context == null) continue;
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) continue;
+    ready.add(TargetFocus(
+      identify: target.identify,
+      targetPosition: TargetPosition(box.size, box.localToGlobal(Offset.zero)),
+      contents: target.contents,
+      shape: target.shape,
+      radius: target.radius,
+      borderSide: target.borderSide,
+      color: target.color,
+      alignSkip: target.alignSkip,
+      paddingFocus: target.paddingFocus,
+      focusAnimationDuration: target.focusAnimationDuration,
+      unFocusAnimationDuration: target.unFocusAnimationDuration,
+      pulseVariation: target.pulseVariation,
+      enableTargetTab: target.enableTargetTab,
+      enableOverlayTab: target.enableOverlayTab,
+    ));
+  }
+  return ready;
+}

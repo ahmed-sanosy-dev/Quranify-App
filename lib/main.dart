@@ -151,14 +151,34 @@ class _MyHomePageState extends State<MyHomePage> {
   /// position (null)` — المصدر `tutorial_coach_mark` نفسه، مش حفظ موضع
   /// القراءة. دلوقتي بنمرر الأهداف المرسومة بس، ولو مفيش ولا هدف بنقفل
   /// الحلقة نهائي بدل ما نعيد المحاولة كل تشغيل.
-  void _showInAppTour() {
-    Future.delayed(const Duration(seconds: 1), () {
+  /// المتحكم اللي الحلقة بتديه لبناء محتوى الخطوات؛ بنستخدمه عشان الضغط
+  /// على التعتيم يقدّم الخطوة بدل ما يبلوك.
+  TutorialCoachMarkController? _tourController;
+
+  /// R3 (١١ ديسمبر ٢٠٢٦): مستخدم جديد كان بيدخل على شاشة معتّمة بلا «تخطي»
+  /// وأي ضغطة برة الهدف ممنوعة، فما كانش يقدر يوصل للإعدادات. الإصلاح:
+  ///   • «تخطي» ظاهر في كل خطوة.
+  ///   • الضغط على التعتيم يقدّم الخطوة.
+  ///   • بنستنى أول هدف يترسم بدل ما نبدأ من الخطوة التانية.
+  void _showInAppTour({int attempt = 0}) {
+    final delay = attempt == 0
+        ? const Duration(seconds: 1)
+        : const Duration(milliseconds: 400);
+    Future.delayed(delay, () {
       if (!mounted) return;
-      final targets = attachedTourTargets(surahsTargetsPage(
+      final all = surahsTargetsPage(
           context: context,
           surahIconKey: surahPageKey,
           changeViewKey: changeViewKey,
-          searchIconKey: searchIconKey));
+          searchIconKey: searchIconKey,
+          onController: (controller) => _tourController = controller);
+      final targets = positionedTourTargets(attachedTourTargets(all));
+      // أول خطوة في الأونبوردنغ لازم تبقى الخطوة الأولى: نستنى رسم هدف
+      // السورة بدل ما نبدأ من «ابحث عن سورة».
+      if (targets.length < all.length && attempt < 12) {
+        _showInAppTour(attempt: attempt + 1);
+        return;
+      }
       if (targets.isEmpty) {
         SharedPrefs.setIsFirstTime(false);
         return;
@@ -167,8 +187,18 @@ class _MyHomePageState extends State<MyHomePage> {
         targets: targets,
         colorShadow: TarteelTokens.dark.background,
         paddingFocus: 10,
-        hideSkip: true,
+        hideSkip: false,
         opacityShadow: 0.8,
+        // زر التخطي الافتراضي للحزمة هو الوحيد القابل للضغط (هي بتلف
+        // skipWidget في IgnorePointer)، فبنعرّب نصه بدل ما نستبدله.
+        textSkip: 'تخطي',
+        textStyleSkip: TextStyle(
+          fontFamily: TarteelTokens.bodyFontFamily,
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: TarteelTokens.dark.accent,
+        ),
+        onClickOverlay: (_) => _tourController?.next(),
         onFinish: () => SharedPrefs.setIsFirstTime(false),
         onSkip: () {
           SharedPrefs.setIsFirstTime(false);
