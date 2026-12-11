@@ -327,7 +327,11 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                                         ? Icons.favorite
                                         : Icons.favorite_border;
 
+                                    // R5: كان زرار بدون تسمية في الشكل الحالي.
                                     return IconButton(
+                                        tooltip: isFavorite
+                                            ? 'إزالة من المفضلة'
+                                            : 'إضافة إلى المفضلة',
                                         onPressed: () {
                                           final surah =
                                               pageManager.surahs.firstWhere(
