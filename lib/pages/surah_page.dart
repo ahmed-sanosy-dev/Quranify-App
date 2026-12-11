@@ -446,7 +446,8 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                       valueListenable: pageManager.isShuffleModeEnabledNotifier,
                       builder: (_, isShuffleModeEnabled, __) {
                         return IconButton(
-                          tooltip: 'عشوائي',
+                          // R5: توحيد الاسم مع باقي الأشكال.
+                          tooltip: 'خلط عشوائي',
                           icon: Icon(
                             Icons.shuffle,
                             color: isShuffleModeEnabled
