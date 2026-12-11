@@ -117,24 +117,45 @@ class Mp3QuranSource implements LocalFileDownloadSource {
     final server = await serverFor(reciterId);
     final url = urlFor(server, surahId);
 
+    final file = await fileFor(surahId, reciterId);
+    // استئناف حقيقي: لو فيه جزء نازل قبل كده، بنطلب الباقي بترويسة Range.
+    // mp3quran بيرد ٢٠٦ و`Content-Range: bytes X-Y/total` (متحقق بالطلب
+    // الفعلي)، فالتنزيل بيكمل من آخر بايت بدل ما يبدأ من الأول.
+    var offset = await file.exists() ? await file.length() : 0;
+
     final request = http.Request('GET', Uri.parse(url));
-    final response = await _client.send(request);
-    if (response.statusCode != 200) {
+    if (offset > 0) {
+      request.headers['Range'] = 'bytes=$offset-';
+    }
+    var response = await _client.send(request);
+    if (response.statusCode == 416) {
+      // الملف المحلي بحجم أكبر من الملف الأصلي: نبدأ من الأول.
+      offset = 0;
+      response = await _client.send(http.Request('GET', Uri.parse(url)));
+    }
+    if (response.statusCode != 200 && response.statusCode != 206) {
       throw DownloadUnavailable(
         'تعذّر تنزيل السورة من mp3quran (رمز ${response.statusCode}).',
       );
     }
-    final total = response.contentLength ?? 0;
-    final file = await fileFor(surahId, reciterId);
-    final sink = file.openWrite();
+    var resumed = response.statusCode == 206 && offset > 0;
+    if (!resumed) {
+      // الخادم رفض النطاق أو مفيش جزء سابق: نكتب من الأول.
+      offset = 0;
+    }
+    final totalFromRange = _totalFromContentRange(response.headers['content-range']);
+    final total = totalFromRange ?? (response.contentLength ?? 0) + offset;
+
+    final sink = offset > 0
+        ? file.openWrite(mode: FileMode.append)
+        : file.openWrite();
     _active[key] = _ActiveDownload(file: file, sink: sink);
-    var received = 0;
+    var received = offset;
     var completed = false;
-    // try/finally: إلغاء الاشتراك من برّة (إيقاف/إلغاء تنزيل) بيقفل الـsink
-    // ويمسح الملف الناقص. قبل كده كان الملف الجزئي بيفضل على الجهاز ومقبض
-    // الملف مفتوح، وأي إلغاء كان بيسيب زبالة في مخزن التطبيق.
+    // try/finally: إلغاء الاشتراك من برّة (إيقاف/إلغاء تنزيل) بيقفل الـsink.
+    // الإلغاء بيمسح الملف الناقص، لكن الإيقاف بيسيبه عشان الاستئناف.
     try {
-      yield DownloadProgress(receivedBytes: 0, totalBytes: total);
+      yield DownloadProgress(receivedBytes: received, totalBytes: total);
       await for (final chunk in response.stream) {
         if (_cancelled.contains(key)) break;
         sink.add(chunk);
@@ -156,10 +177,18 @@ class Mp3QuranSource implements LocalFileDownloadSource {
       } catch (_) {
         // المقبض ممكن يكون اتقفل من الإلغاء.
       }
-      if (!completed && await file.exists()) {
+      if (_cancelled.contains(key) && await file.exists()) {
         await file.delete();
       }
     }
+  }
+
+  /// الحجم الكلي من ترويسة `Content-Range: bytes 100-199/5000`.
+  static int? _totalFromContentRange(String? header) {
+    if (header == null) return null;
+    final slash = header.lastIndexOf('/');
+    if (slash < 0) return null;
+    return int.tryParse(header.substring(slash + 1).trim());
   }
 
   @override

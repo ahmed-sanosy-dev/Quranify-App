@@ -574,6 +574,21 @@ class PageManager {
 
       // returns the index of the item in the playlist
       int indexOfSurah = _audioHandler.queue.value.indexOf(itemInPlaylist);
+
+      // المسار المحلي بيتقرأ وقت التشغيل مش وقت الإضافة: لو السورة اتنزّلت
+      // بعد ما دخلت القائمة، العنصر لسه شايل رابط الشبكة. بنحدّث رابطه قبل
+      // التشغيل عشان يقرأ من الملف المنزّل (وإلا التنزيل ملوش لازمة).
+      final freshUrl = await _urlFor(surah);
+      if (itemInPlaylist.extras?['url'] != freshUrl) {
+        final updated = itemInPlaylist.copyWith(
+          extras: <String, dynamic>{
+            ...?itemInPlaylist.extras,
+            'url': freshUrl,
+          },
+        );
+        await _audioHandler.removeQueueItemAt(indexOfSurah);
+        await _audioHandler.insertQueueItem(indexOfSurah, updated);
+      }
       _audioHandler.skipToQueueItem(indexOfSurah);
     } else {
       await add(surah, placeAtCurrentPosition: true);

@@ -40,6 +40,32 @@ class _FakeSource implements DownloadSource {
   }
 }
 
+class _LocalSource implements LocalFileDownloadSource {
+  _LocalSource();
+
+  String? path;
+  final List<int> started = <int>[];
+  final List<StreamController<DownloadProgress>> controllers =
+      <StreamController<DownloadProgress>>[];
+
+  @override
+  Stream<DownloadProgress> start(
+      {required int surahId, required int reciterId}) {
+    started.add(surahId);
+    final controller = StreamController<DownloadProgress>();
+    controllers.add(controller);
+    return controller.stream;
+  }
+
+  @override
+  Future<void> cancel({required int surahId, required int reciterId}) async {}
+
+  @override
+  Future<String?> localPathFor(
+          {required int surahId, required int reciterId}) async =>
+      path;
+}
+
 void main() {
   late _FakeSource source;
   late DownloadManager manager;
@@ -201,5 +227,115 @@ void main() {
     expect(await file.exists(), isFalse,
         reason: 'الملف الناقص لازم يتمسح بعد الإلغاء');
     expect(realManager.tasks, isEmpty);
+  });
+
+  // عيب ١٢: الاستئناف كان بيرجع من ٠٪. mp3quran بيرد ٢٠٦ على Range،
+  // فالتنزيل بيكمل من آخر بايت.
+  test('إيقاف التنزيل واستئنافه بيكمّل من آخر بايت مش من الأول', () async {
+    final temp = await Directory.systemTemp.createTemp('tarteel-resume-test');
+    addTearDown(() async {
+      if (await temp.exists()) await temp.delete(recursive: true);
+    });
+    final requests = <http.BaseRequest>[];
+    final controllers = <StreamController<List<int>>>[];
+    final resumeSource = Mp3QuranSource(
+      client: MockClient.streaming((request, bodyStream) async {
+        if (request.url.toString().contains('/api/v3/reciters')) {
+          return http.StreamedResponse(
+            Stream<List<int>>.value(utf8.encode('{"reciters":[]}')),
+            200,
+          );
+        }
+        requests.add(request);
+        final controller = StreamController<List<int>>();
+        controllers.add(controller);
+        final range = request.headers['Range'];
+        if (range == null) {
+          return http.StreamedResponse(controller.stream, 200,
+              contentLength: 100);
+        }
+        final start =
+            int.parse(RegExp(r'bytes=(\d+)-').firstMatch(range)!.group(1)!);
+        return http.StreamedResponse(controller.stream, 206,
+            contentLength: 100 - start,
+            headers: <String, String>{'content-range': 'bytes $start-99/100'});
+      }),
+      directory: () async => temp,
+    );
+    final resumeManager =
+        DownloadManager(source: resumeSource, isSupported: true);
+    addTearDown(resumeManager.dispose);
+
+    await resumeManager.enqueue(surahId: 9, reciterId: 163);
+    for (var i = 0; i < 40 && controllers.isEmpty; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    expect(controllers, isNotEmpty, reason: 'الطلب الأول لازم يبدأ');
+    controllers[0].add(List<int>.filled(40, 7));
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+
+    await resumeManager.pause(resumeManager.tasks.single);
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+    final file = await resumeSource.fileFor(9, 163);
+    expect(await file.length(), 40, reason: 'الجزء النازل لازم يتحفظ');
+
+    await resumeManager.resume(resumeManager.tasks.single);
+    for (var i = 0; i < 40 && controllers.length < 2; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+
+    expect(requests.length, 2);
+    expect(requests[1].headers['Range'], 'bytes=40-',
+        reason: 'الطلب التاني لازم يطلب الباقي بس');
+    expect(resumeManager.tasks.single.receivedBytes, 40,
+        reason: 'التقدم يبدأ من ٤٠ مش من صفر');
+
+    controllers[1].add(List<int>.filled(60, 7));
+    await controllers[1].close();
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+
+    expect(await file.length(), 100);
+    expect(resumeManager.tasks.single.status, DownloadStatus.done);
+  });
+
+  // عيب ١٣: السورة اللي اتنزّلت بعد ما دخلت قائمة التشغيل كانت بتفضل
+  // بتتسمع من الشبكة. المسار المحلي بقى بيتقرأ وقت التشغيل.
+  test('السورة المنزّلة بتتشغل من الملف المحلي حتى لو دخلت القائمة قبل التنزيل',
+      () async {
+    final localSource = _LocalSource();
+    final localManager =
+        DownloadManager(source: localSource, isSupported: true);
+    addTearDown(localManager.dispose);
+    if (getIt.isRegistered<DownloadManager>()) {
+      getIt.unregister<DownloadManager>();
+    }
+    getIt.registerSingleton<DownloadManager>(localManager);
+
+    final handler = FakeAudioHandler();
+    if (getIt.isRegistered<AudioHandler>()) getIt.unregister<AudioHandler>();
+    getIt.registerSingleton<AudioHandler>(handler);
+    if (getIt.isRegistered<PageManager>()) getIt.unregister<PageManager>();
+    final pageManager = PageManager();
+    getIt.registerSingleton<PageManager>(pageManager);
+    pageManager.currentRecitator.value = Recitator(id: 92, name: 'ياسر الدوسري');
+
+    final surah = Surah(id: 1, title: 'Al-Fatihah', arabicTitle: 'الفاتحة');
+    await pageManager.playSurah(surah);
+    expect(handler.queue.value.single.extras?['url'], startsWith('http'));
+
+    // التنزيل خلص بعد ما السورة كانت في القائمة.
+    await localManager.enqueue(surahId: 1, reciterId: 92);
+    localSource.controllers.single.add(
+        const DownloadProgress(receivedBytes: 10, totalBytes: 10, done: true));
+    await settle();
+    localSource.path = '/tmp/tarteel/audio/92/001.mp3';
+
+    await pageManager.playSurah(surah);
+    expect(
+      handler.queue.value.single.extras?['url'],
+      Uri.file('/tmp/tarteel/audio/92/001.mp3').toString(),
+      reason: 'التشغيل لازم يقرأ الملف المنزّل وقت التشغيل',
+    );
+    expect(handler.commands, contains('skipToQueueItem:0'));
   });
 }
