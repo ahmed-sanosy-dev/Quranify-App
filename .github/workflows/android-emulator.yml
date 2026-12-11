@@ -180,8 +180,45 @@ jobs:
           say "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') kvm=$(ls -l /dev/kvm 2>&1)"
           adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 2; adb wait-for-device
           say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log")"
-          adb install -r -g "$APK_PATH" > "$OUT/logs/install.log" 2>&1
-          if adb shell pm path $APP | grep -q package:; then say "install OK"; else say "install FAILED"; FAILED=$((FAILED+1)); fi
+          # --- التثبيت أولًا (قبل adb root: adb root بيعيد تشغيل adbd وبيقطع التثبيت) ---
+          APK_FILE="$APK_PATH"
+          [ -f "$APK_FILE" ] || APK_FILE="$(ls apk/*x86_64*.apk apk/*.apk 2>/dev/null | head -1)"
+          say "  apk_file=$APK_FILE apk_size=$(stat -c%s "$APK_FILE" 2>/dev/null)"
+          say "  apk_files=$(ls -l apk/*.apk 2>/dev/null | tr '\n' ' ')"
+          say "  device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') device_abilist=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+          INSTALLED=no
+          for attempt in 1 2 3; do
+            adb wait-for-device
+            if adb install -r -g -d "$APK_FILE" > "$OUT/logs/install.log" 2>&1; then INSTALLED=yes; break; fi
+            say "  install_attempt_${attempt}=FAILED"
+            tail -20 "$OUT/logs/install.log" | sed 's/^/    /'
+            sleep 5
+          done
+          if [ "$INSTALLED" != "yes" ]; then
+            say "install FAILED — مش هكمّل للسيناريوهات"
+            say "  adb_devices=$(adb devices -l 2>&1 | tr '\n' ' ')"
+            say "  install_log_tail=$(tail -40 "$OUT/logs/install.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500)"
+            say "  apk_unzip=$(unzip -l "$APK_FILE" 2>/dev/null | head -20 | tr '\n' ' ' | cut -c1-800)"
+            exit 1
+          fi
+          say "  install=OK"
+          say "  packages=$(adb shell pm list packages 2>/dev/null | grep tarteel | tr -d '\r' | tr '\n' ' ')"
+          say "  pkg_meta=$(adb shell dumpsys package $APP 2>/dev/null | grep -i -E 'primaryCpuAbi|versionName' | tr -d '\r' | tr '\n' ' ')"
+          MAIN_ACT="$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
+          say "  main_activity=$MAIN_ACT"
+          adb shell am start -n "$MAIN_ACT" > /dev/null 2>&1
+          sleep 6
+          LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+          say "  launch_focus=$LAUNCH_FOCUS"
+          say "  launch_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+          if ! echo "$LAUNCH_FOCUS" | grep -q "$APP"; then
+            say "launch FAILED — التطبيق مش في المقدمة"
+            say "  crash=$(adb logcat -d -b crash 2>/dev/null | tail -20 | tr '\n' ' ' | cut -c1-1500)"
+            say "  logcat=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|SIGILL|FATAL|died' | tail -15 | tr '\n' ' ' | cut -c1-1500)"
+            exit 1
+          fi
+          adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 3; adb wait-for-device
+          say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log" 2>/dev/null)"
 
           reset_state() {
             adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1
@@ -359,8 +396,45 @@ jobs:
           say "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') kvm=$(ls -l /dev/kvm 2>&1)"
           adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 2; adb wait-for-device
           say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log")"
-          adb install -r -g "$APK_PATH" > "$OUT/logs/install.log" 2>&1
-          if adb shell pm path $APP | grep -q package:; then say "install OK"; else say "install FAILED"; FAILED=$((FAILED+1)); fi
+          # --- التثبيت أولًا (قبل adb root: adb root بيعيد تشغيل adbd وبيقطع التثبيت) ---
+          APK_FILE="$APK_PATH"
+          [ -f "$APK_FILE" ] || APK_FILE="$(ls apk/*x86_64*.apk apk/*.apk 2>/dev/null | head -1)"
+          say "  apk_file=$APK_FILE apk_size=$(stat -c%s "$APK_FILE" 2>/dev/null)"
+          say "  apk_files=$(ls -l apk/*.apk 2>/dev/null | tr '\n' ' ')"
+          say "  device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') device_abilist=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+          INSTALLED=no
+          for attempt in 1 2 3; do
+            adb wait-for-device
+            if adb install -r -g -d "$APK_FILE" > "$OUT/logs/install.log" 2>&1; then INSTALLED=yes; break; fi
+            say "  install_attempt_${attempt}=FAILED"
+            tail -20 "$OUT/logs/install.log" | sed 's/^/    /'
+            sleep 5
+          done
+          if [ "$INSTALLED" != "yes" ]; then
+            say "install FAILED — مش هكمّل للسيناريوهات"
+            say "  adb_devices=$(adb devices -l 2>&1 | tr '\n' ' ')"
+            say "  install_log_tail=$(tail -40 "$OUT/logs/install.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500)"
+            say "  apk_unzip=$(unzip -l "$APK_FILE" 2>/dev/null | head -20 | tr '\n' ' ' | cut -c1-800)"
+            exit 1
+          fi
+          say "  install=OK"
+          say "  packages=$(adb shell pm list packages 2>/dev/null | grep tarteel | tr -d '\r' | tr '\n' ' ')"
+          say "  pkg_meta=$(adb shell dumpsys package $APP 2>/dev/null | grep -i -E 'primaryCpuAbi|versionName' | tr -d '\r' | tr '\n' ' ')"
+          MAIN_ACT="$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
+          say "  main_activity=$MAIN_ACT"
+          adb shell am start -n "$MAIN_ACT" > /dev/null 2>&1
+          sleep 6
+          LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+          say "  launch_focus=$LAUNCH_FOCUS"
+          say "  launch_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+          if ! echo "$LAUNCH_FOCUS" | grep -q "$APP"; then
+            say "launch FAILED — التطبيق مش في المقدمة"
+            say "  crash=$(adb logcat -d -b crash 2>/dev/null | tail -20 | tr '\n' ' ' | cut -c1-1500)"
+            say "  logcat=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|SIGILL|FATAL|died' | tail -15 | tr '\n' ' ' | cut -c1-1500)"
+            exit 1
+          fi
+          adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 3; adb wait-for-device
+          say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log" 2>/dev/null)"
 
           reset_state() {
             adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1
@@ -538,8 +612,45 @@ jobs:
           say "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') kvm=$(ls -l /dev/kvm 2>&1)"
           adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 2; adb wait-for-device
           say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log")"
-          adb install -r -g "$APK_PATH" > "$OUT/logs/install.log" 2>&1
-          if adb shell pm path $APP | grep -q package:; then say "install OK"; else say "install FAILED"; FAILED=$((FAILED+1)); fi
+          # --- التثبيت أولًا (قبل adb root: adb root بيعيد تشغيل adbd وبيقطع التثبيت) ---
+          APK_FILE="$APK_PATH"
+          [ -f "$APK_FILE" ] || APK_FILE="$(ls apk/*x86_64*.apk apk/*.apk 2>/dev/null | head -1)"
+          say "  apk_file=$APK_FILE apk_size=$(stat -c%s "$APK_FILE" 2>/dev/null)"
+          say "  apk_files=$(ls -l apk/*.apk 2>/dev/null | tr '\n' ' ')"
+          say "  device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') device_abilist=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+          INSTALLED=no
+          for attempt in 1 2 3; do
+            adb wait-for-device
+            if adb install -r -g -d "$APK_FILE" > "$OUT/logs/install.log" 2>&1; then INSTALLED=yes; break; fi
+            say "  install_attempt_${attempt}=FAILED"
+            tail -20 "$OUT/logs/install.log" | sed 's/^/    /'
+            sleep 5
+          done
+          if [ "$INSTALLED" != "yes" ]; then
+            say "install FAILED — مش هكمّل للسيناريوهات"
+            say "  adb_devices=$(adb devices -l 2>&1 | tr '\n' ' ')"
+            say "  install_log_tail=$(tail -40 "$OUT/logs/install.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500)"
+            say "  apk_unzip=$(unzip -l "$APK_FILE" 2>/dev/null | head -20 | tr '\n' ' ' | cut -c1-800)"
+            exit 1
+          fi
+          say "  install=OK"
+          say "  packages=$(adb shell pm list packages 2>/dev/null | grep tarteel | tr -d '\r' | tr '\n' ' ')"
+          say "  pkg_meta=$(adb shell dumpsys package $APP 2>/dev/null | grep -i -E 'primaryCpuAbi|versionName' | tr -d '\r' | tr '\n' ' ')"
+          MAIN_ACT="$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
+          say "  main_activity=$MAIN_ACT"
+          adb shell am start -n "$MAIN_ACT" > /dev/null 2>&1
+          sleep 6
+          LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+          say "  launch_focus=$LAUNCH_FOCUS"
+          say "  launch_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+          if ! echo "$LAUNCH_FOCUS" | grep -q "$APP"; then
+            say "launch FAILED — التطبيق مش في المقدمة"
+            say "  crash=$(adb logcat -d -b crash 2>/dev/null | tail -20 | tr '\n' ' ' | cut -c1-1500)"
+            say "  logcat=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|SIGILL|FATAL|died' | tail -15 | tr '\n' ' ' | cut -c1-1500)"
+            exit 1
+          fi
+          adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 3; adb wait-for-device
+          say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log" 2>/dev/null)"
 
           reset_state() {
             adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1
@@ -717,8 +828,45 @@ jobs:
           say "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') kvm=$(ls -l /dev/kvm 2>&1)"
           adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 2; adb wait-for-device
           say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log")"
-          adb install -r -g "$APK_PATH" > "$OUT/logs/install.log" 2>&1
-          if adb shell pm path $APP | grep -q package:; then say "install OK"; else say "install FAILED"; FAILED=$((FAILED+1)); fi
+          # --- التثبيت أولًا (قبل adb root: adb root بيعيد تشغيل adbd وبيقطع التثبيت) ---
+          APK_FILE="$APK_PATH"
+          [ -f "$APK_FILE" ] || APK_FILE="$(ls apk/*x86_64*.apk apk/*.apk 2>/dev/null | head -1)"
+          say "  apk_file=$APK_FILE apk_size=$(stat -c%s "$APK_FILE" 2>/dev/null)"
+          say "  apk_files=$(ls -l apk/*.apk 2>/dev/null | tr '\n' ' ')"
+          say "  device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') device_abilist=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+          INSTALLED=no
+          for attempt in 1 2 3; do
+            adb wait-for-device
+            if adb install -r -g -d "$APK_FILE" > "$OUT/logs/install.log" 2>&1; then INSTALLED=yes; break; fi
+            say "  install_attempt_${attempt}=FAILED"
+            tail -20 "$OUT/logs/install.log" | sed 's/^/    /'
+            sleep 5
+          done
+          if [ "$INSTALLED" != "yes" ]; then
+            say "install FAILED — مش هكمّل للسيناريوهات"
+            say "  adb_devices=$(adb devices -l 2>&1 | tr '\n' ' ')"
+            say "  install_log_tail=$(tail -40 "$OUT/logs/install.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500)"
+            say "  apk_unzip=$(unzip -l "$APK_FILE" 2>/dev/null | head -20 | tr '\n' ' ' | cut -c1-800)"
+            exit 1
+          fi
+          say "  install=OK"
+          say "  packages=$(adb shell pm list packages 2>/dev/null | grep tarteel | tr -d '\r' | tr '\n' ' ')"
+          say "  pkg_meta=$(adb shell dumpsys package $APP 2>/dev/null | grep -i -E 'primaryCpuAbi|versionName' | tr -d '\r' | tr '\n' ' ')"
+          MAIN_ACT="$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
+          say "  main_activity=$MAIN_ACT"
+          adb shell am start -n "$MAIN_ACT" > /dev/null 2>&1
+          sleep 6
+          LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+          say "  launch_focus=$LAUNCH_FOCUS"
+          say "  launch_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+          if ! echo "$LAUNCH_FOCUS" | grep -q "$APP"; then
+            say "launch FAILED — التطبيق مش في المقدمة"
+            say "  crash=$(adb logcat -d -b crash 2>/dev/null | tail -20 | tr '\n' ' ' | cut -c1-1500)"
+            say "  logcat=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|SIGILL|FATAL|died' | tail -15 | tr '\n' ' ' | cut -c1-1500)"
+            exit 1
+          fi
+          adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 3; adb wait-for-device
+          say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log" 2>/dev/null)"
 
           reset_state() {
             adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1
@@ -896,8 +1044,45 @@ jobs:
           say "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') kvm=$(ls -l /dev/kvm 2>&1)"
           adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 2; adb wait-for-device
           say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log")"
-          adb install -r -g "$APK_PATH" > "$OUT/logs/install.log" 2>&1
-          if adb shell pm path $APP | grep -q package:; then say "install OK"; else say "install FAILED"; FAILED=$((FAILED+1)); fi
+          # --- التثبيت أولًا (قبل adb root: adb root بيعيد تشغيل adbd وبيقطع التثبيت) ---
+          APK_FILE="$APK_PATH"
+          [ -f "$APK_FILE" ] || APK_FILE="$(ls apk/*x86_64*.apk apk/*.apk 2>/dev/null | head -1)"
+          say "  apk_file=$APK_FILE apk_size=$(stat -c%s "$APK_FILE" 2>/dev/null)"
+          say "  apk_files=$(ls -l apk/*.apk 2>/dev/null | tr '\n' ' ')"
+          say "  device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') device_abilist=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+          INSTALLED=no
+          for attempt in 1 2 3; do
+            adb wait-for-device
+            if adb install -r -g -d "$APK_FILE" > "$OUT/logs/install.log" 2>&1; then INSTALLED=yes; break; fi
+            say "  install_attempt_${attempt}=FAILED"
+            tail -20 "$OUT/logs/install.log" | sed 's/^/    /'
+            sleep 5
+          done
+          if [ "$INSTALLED" != "yes" ]; then
+            say "install FAILED — مش هكمّل للسيناريوهات"
+            say "  adb_devices=$(adb devices -l 2>&1 | tr '\n' ' ')"
+            say "  install_log_tail=$(tail -40 "$OUT/logs/install.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500)"
+            say "  apk_unzip=$(unzip -l "$APK_FILE" 2>/dev/null | head -20 | tr '\n' ' ' | cut -c1-800)"
+            exit 1
+          fi
+          say "  install=OK"
+          say "  packages=$(adb shell pm list packages 2>/dev/null | grep tarteel | tr -d '\r' | tr '\n' ' ')"
+          say "  pkg_meta=$(adb shell dumpsys package $APP 2>/dev/null | grep -i -E 'primaryCpuAbi|versionName' | tr -d '\r' | tr '\n' ' ')"
+          MAIN_ACT="$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
+          say "  main_activity=$MAIN_ACT"
+          adb shell am start -n "$MAIN_ACT" > /dev/null 2>&1
+          sleep 6
+          LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+          say "  launch_focus=$LAUNCH_FOCUS"
+          say "  launch_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+          if ! echo "$LAUNCH_FOCUS" | grep -q "$APP"; then
+            say "launch FAILED — التطبيق مش في المقدمة"
+            say "  crash=$(adb logcat -d -b crash 2>/dev/null | tail -20 | tr '\n' ' ' | cut -c1-1500)"
+            say "  logcat=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|SIGILL|FATAL|died' | tail -15 | tr '\n' ' ' | cut -c1-1500)"
+            exit 1
+          fi
+          adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 3; adb wait-for-device
+          say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log" 2>/dev/null)"
 
           reset_state() {
             adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1
@@ -1071,8 +1256,45 @@ jobs:
           say "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') kvm=$(ls -l /dev/kvm 2>&1)"
           adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 2; adb wait-for-device
           say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log")"
-          adb install -r -g "$APK_PATH" > "$OUT/logs/install.log" 2>&1
-          if adb shell pm path $APP | grep -q package:; then say "install OK"; else say "install FAILED"; FAILED=$((FAILED+1)); fi
+          # --- التثبيت أولًا (قبل adb root: adb root بيعيد تشغيل adbd وبيقطع التثبيت) ---
+          APK_FILE="$APK_PATH"
+          [ -f "$APK_FILE" ] || APK_FILE="$(ls apk/*x86_64*.apk apk/*.apk 2>/dev/null | head -1)"
+          say "  apk_file=$APK_FILE apk_size=$(stat -c%s "$APK_FILE" 2>/dev/null)"
+          say "  apk_files=$(ls -l apk/*.apk 2>/dev/null | tr '\n' ' ')"
+          say "  device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') device_abilist=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+          INSTALLED=no
+          for attempt in 1 2 3; do
+            adb wait-for-device
+            if adb install -r -g -d "$APK_FILE" > "$OUT/logs/install.log" 2>&1; then INSTALLED=yes; break; fi
+            say "  install_attempt_${attempt}=FAILED"
+            tail -20 "$OUT/logs/install.log" | sed 's/^/    /'
+            sleep 5
+          done
+          if [ "$INSTALLED" != "yes" ]; then
+            say "install FAILED — مش هكمّل للسيناريوهات"
+            say "  adb_devices=$(adb devices -l 2>&1 | tr '\n' ' ')"
+            say "  install_log_tail=$(tail -40 "$OUT/logs/install.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500)"
+            say "  apk_unzip=$(unzip -l "$APK_FILE" 2>/dev/null | head -20 | tr '\n' ' ' | cut -c1-800)"
+            exit 1
+          fi
+          say "  install=OK"
+          say "  packages=$(adb shell pm list packages 2>/dev/null | grep tarteel | tr -d '\r' | tr '\n' ' ')"
+          say "  pkg_meta=$(adb shell dumpsys package $APP 2>/dev/null | grep -i -E 'primaryCpuAbi|versionName' | tr -d '\r' | tr '\n' ' ')"
+          MAIN_ACT="$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
+          say "  main_activity=$MAIN_ACT"
+          adb shell am start -n "$MAIN_ACT" > /dev/null 2>&1
+          sleep 6
+          LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+          say "  launch_focus=$LAUNCH_FOCUS"
+          say "  launch_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+          if ! echo "$LAUNCH_FOCUS" | grep -q "$APP"; then
+            say "launch FAILED — التطبيق مش في المقدمة"
+            say "  crash=$(adb logcat -d -b crash 2>/dev/null | tail -20 | tr '\n' ' ' | cut -c1-1500)"
+            say "  logcat=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|SIGILL|FATAL|died' | tail -15 | tr '\n' ' ' | cut -c1-1500)"
+            exit 1
+          fi
+          adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 3; adb wait-for-device
+          say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log" 2>/dev/null)"
 
           reset_state() {
             adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1
@@ -1254,8 +1476,45 @@ jobs:
           say "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') kvm=$(ls -l /dev/kvm 2>&1)"
           adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 2; adb wait-for-device
           say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log")"
-          adb install -r -g "$APK_PATH" > "$OUT/logs/install.log" 2>&1
-          if adb shell pm path $APP | grep -q package:; then say "install OK"; else say "install FAILED"; FAILED=$((FAILED+1)); fi
+          # --- التثبيت أولًا (قبل adb root: adb root بيعيد تشغيل adbd وبيقطع التثبيت) ---
+          APK_FILE="$APK_PATH"
+          [ -f "$APK_FILE" ] || APK_FILE="$(ls apk/*x86_64*.apk apk/*.apk 2>/dev/null | head -1)"
+          say "  apk_file=$APK_FILE apk_size=$(stat -c%s "$APK_FILE" 2>/dev/null)"
+          say "  apk_files=$(ls -l apk/*.apk 2>/dev/null | tr '\n' ' ')"
+          say "  device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') device_abilist=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+          INSTALLED=no
+          for attempt in 1 2 3; do
+            adb wait-for-device
+            if adb install -r -g -d "$APK_FILE" > "$OUT/logs/install.log" 2>&1; then INSTALLED=yes; break; fi
+            say "  install_attempt_${attempt}=FAILED"
+            tail -20 "$OUT/logs/install.log" | sed 's/^/    /'
+            sleep 5
+          done
+          if [ "$INSTALLED" != "yes" ]; then
+            say "install FAILED — مش هكمّل للسيناريوهات"
+            say "  adb_devices=$(adb devices -l 2>&1 | tr '\n' ' ')"
+            say "  install_log_tail=$(tail -40 "$OUT/logs/install.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500)"
+            say "  apk_unzip=$(unzip -l "$APK_FILE" 2>/dev/null | head -20 | tr '\n' ' ' | cut -c1-800)"
+            exit 1
+          fi
+          say "  install=OK"
+          say "  packages=$(adb shell pm list packages 2>/dev/null | grep tarteel | tr -d '\r' | tr '\n' ' ')"
+          say "  pkg_meta=$(adb shell dumpsys package $APP 2>/dev/null | grep -i -E 'primaryCpuAbi|versionName' | tr -d '\r' | tr '\n' ' ')"
+          MAIN_ACT="$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
+          say "  main_activity=$MAIN_ACT"
+          adb shell am start -n "$MAIN_ACT" > /dev/null 2>&1
+          sleep 6
+          LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+          say "  launch_focus=$LAUNCH_FOCUS"
+          say "  launch_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+          if ! echo "$LAUNCH_FOCUS" | grep -q "$APP"; then
+            say "launch FAILED — التطبيق مش في المقدمة"
+            say "  crash=$(adb logcat -d -b crash 2>/dev/null | tail -20 | tr '\n' ' ' | cut -c1-1500)"
+            say "  logcat=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|SIGILL|FATAL|died' | tail -15 | tr '\n' ' ' | cut -c1-1500)"
+            exit 1
+          fi
+          adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 3; adb wait-for-device
+          say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log" 2>/dev/null)"
 
           reset_state() {
             adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1
@@ -1416,8 +1675,45 @@ jobs:
           say "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') kvm=$(ls -l /dev/kvm 2>&1)"
           adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 2; adb wait-for-device
           say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log")"
-          adb install -r -g "$APK_PATH" > "$OUT/logs/install.log" 2>&1
-          if adb shell pm path $APP | grep -q package:; then say "install OK"; else say "install FAILED"; FAILED=$((FAILED+1)); fi
+          # --- التثبيت أولًا (قبل adb root: adb root بيعيد تشغيل adbd وبيقطع التثبيت) ---
+          APK_FILE="$APK_PATH"
+          [ -f "$APK_FILE" ] || APK_FILE="$(ls apk/*x86_64*.apk apk/*.apk 2>/dev/null | head -1)"
+          say "  apk_file=$APK_FILE apk_size=$(stat -c%s "$APK_FILE" 2>/dev/null)"
+          say "  apk_files=$(ls -l apk/*.apk 2>/dev/null | tr '\n' ' ')"
+          say "  device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') device_abilist=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+          INSTALLED=no
+          for attempt in 1 2 3; do
+            adb wait-for-device
+            if adb install -r -g -d "$APK_FILE" > "$OUT/logs/install.log" 2>&1; then INSTALLED=yes; break; fi
+            say "  install_attempt_${attempt}=FAILED"
+            tail -20 "$OUT/logs/install.log" | sed 's/^/    /'
+            sleep 5
+          done
+          if [ "$INSTALLED" != "yes" ]; then
+            say "install FAILED — مش هكمّل للسيناريوهات"
+            say "  adb_devices=$(adb devices -l 2>&1 | tr '\n' ' ')"
+            say "  install_log_tail=$(tail -40 "$OUT/logs/install.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500)"
+            say "  apk_unzip=$(unzip -l "$APK_FILE" 2>/dev/null | head -20 | tr '\n' ' ' | cut -c1-800)"
+            exit 1
+          fi
+          say "  install=OK"
+          say "  packages=$(adb shell pm list packages 2>/dev/null | grep tarteel | tr -d '\r' | tr '\n' ' ')"
+          say "  pkg_meta=$(adb shell dumpsys package $APP 2>/dev/null | grep -i -E 'primaryCpuAbi|versionName' | tr -d '\r' | tr '\n' ' ')"
+          MAIN_ACT="$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
+          say "  main_activity=$MAIN_ACT"
+          adb shell am start -n "$MAIN_ACT" > /dev/null 2>&1
+          sleep 6
+          LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+          say "  launch_focus=$LAUNCH_FOCUS"
+          say "  launch_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+          if ! echo "$LAUNCH_FOCUS" | grep -q "$APP"; then
+            say "launch FAILED — التطبيق مش في المقدمة"
+            say "  crash=$(adb logcat -d -b crash 2>/dev/null | tail -20 | tr '\n' ' ' | cut -c1-1500)"
+            say "  logcat=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|SIGILL|FATAL|died' | tail -15 | tr '\n' ' ' | cut -c1-1500)"
+            exit 1
+          fi
+          adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 3; adb wait-for-device
+          say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log" 2>/dev/null)"
 
           reset_state() {
             adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1
@@ -1552,8 +1848,45 @@ jobs:
           say "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') kvm=$(ls -l /dev/kvm 2>&1)"
           adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 2; adb wait-for-device
           say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log")"
-          adb install -r -g "$APK_PATH" > "$OUT/logs/install.log" 2>&1
-          if adb shell pm path $APP | grep -q package:; then say "install OK"; else say "install FAILED"; FAILED=$((FAILED+1)); fi
+          # --- التثبيت أولًا (قبل adb root: adb root بيعيد تشغيل adbd وبيقطع التثبيت) ---
+          APK_FILE="$APK_PATH"
+          [ -f "$APK_FILE" ] || APK_FILE="$(ls apk/*x86_64*.apk apk/*.apk 2>/dev/null | head -1)"
+          say "  apk_file=$APK_FILE apk_size=$(stat -c%s "$APK_FILE" 2>/dev/null)"
+          say "  apk_files=$(ls -l apk/*.apk 2>/dev/null | tr '\n' ' ')"
+          say "  device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') device_abilist=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+          INSTALLED=no
+          for attempt in 1 2 3; do
+            adb wait-for-device
+            if adb install -r -g -d "$APK_FILE" > "$OUT/logs/install.log" 2>&1; then INSTALLED=yes; break; fi
+            say "  install_attempt_${attempt}=FAILED"
+            tail -20 "$OUT/logs/install.log" | sed 's/^/    /'
+            sleep 5
+          done
+          if [ "$INSTALLED" != "yes" ]; then
+            say "install FAILED — مش هكمّل للسيناريوهات"
+            say "  adb_devices=$(adb devices -l 2>&1 | tr '\n' ' ')"
+            say "  install_log_tail=$(tail -40 "$OUT/logs/install.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500)"
+            say "  apk_unzip=$(unzip -l "$APK_FILE" 2>/dev/null | head -20 | tr '\n' ' ' | cut -c1-800)"
+            exit 1
+          fi
+          say "  install=OK"
+          say "  packages=$(adb shell pm list packages 2>/dev/null | grep tarteel | tr -d '\r' | tr '\n' ' ')"
+          say "  pkg_meta=$(adb shell dumpsys package $APP 2>/dev/null | grep -i -E 'primaryCpuAbi|versionName' | tr -d '\r' | tr '\n' ' ')"
+          MAIN_ACT="$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
+          say "  main_activity=$MAIN_ACT"
+          adb shell am start -n "$MAIN_ACT" > /dev/null 2>&1
+          sleep 6
+          LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+          say "  launch_focus=$LAUNCH_FOCUS"
+          say "  launch_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+          if ! echo "$LAUNCH_FOCUS" | grep -q "$APP"; then
+            say "launch FAILED — التطبيق مش في المقدمة"
+            say "  crash=$(adb logcat -d -b crash 2>/dev/null | tail -20 | tr '\n' ' ' | cut -c1-1500)"
+            say "  logcat=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|SIGILL|FATAL|died' | tail -15 | tr '\n' ' ' | cut -c1-1500)"
+            exit 1
+          fi
+          adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 3; adb wait-for-device
+          say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log" 2>/dev/null)"
 
           reset_state() {
             adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1
@@ -1679,8 +2012,45 @@ jobs:
           say "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') kvm=$(ls -l /dev/kvm 2>&1)"
           adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 2; adb wait-for-device
           say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log")"
-          adb install -r -g "$APK_PATH" > "$OUT/logs/install.log" 2>&1
-          if adb shell pm path $APP | grep -q package:; then say "install OK"; else say "install FAILED"; FAILED=$((FAILED+1)); fi
+          # --- التثبيت أولًا (قبل adb root: adb root بيعيد تشغيل adbd وبيقطع التثبيت) ---
+          APK_FILE="$APK_PATH"
+          [ -f "$APK_FILE" ] || APK_FILE="$(ls apk/*x86_64*.apk apk/*.apk 2>/dev/null | head -1)"
+          say "  apk_file=$APK_FILE apk_size=$(stat -c%s "$APK_FILE" 2>/dev/null)"
+          say "  apk_files=$(ls -l apk/*.apk 2>/dev/null | tr '\n' ' ')"
+          say "  device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') device_abilist=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+          INSTALLED=no
+          for attempt in 1 2 3; do
+            adb wait-for-device
+            if adb install -r -g -d "$APK_FILE" > "$OUT/logs/install.log" 2>&1; then INSTALLED=yes; break; fi
+            say "  install_attempt_${attempt}=FAILED"
+            tail -20 "$OUT/logs/install.log" | sed 's/^/    /'
+            sleep 5
+          done
+          if [ "$INSTALLED" != "yes" ]; then
+            say "install FAILED — مش هكمّل للسيناريوهات"
+            say "  adb_devices=$(adb devices -l 2>&1 | tr '\n' ' ')"
+            say "  install_log_tail=$(tail -40 "$OUT/logs/install.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500)"
+            say "  apk_unzip=$(unzip -l "$APK_FILE" 2>/dev/null | head -20 | tr '\n' ' ' | cut -c1-800)"
+            exit 1
+          fi
+          say "  install=OK"
+          say "  packages=$(adb shell pm list packages 2>/dev/null | grep tarteel | tr -d '\r' | tr '\n' ' ')"
+          say "  pkg_meta=$(adb shell dumpsys package $APP 2>/dev/null | grep -i -E 'primaryCpuAbi|versionName' | tr -d '\r' | tr '\n' ' ')"
+          MAIN_ACT="$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
+          say "  main_activity=$MAIN_ACT"
+          adb shell am start -n "$MAIN_ACT" > /dev/null 2>&1
+          sleep 6
+          LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+          say "  launch_focus=$LAUNCH_FOCUS"
+          say "  launch_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+          if ! echo "$LAUNCH_FOCUS" | grep -q "$APP"; then
+            say "launch FAILED — التطبيق مش في المقدمة"
+            say "  crash=$(adb logcat -d -b crash 2>/dev/null | tail -20 | tr '\n' ' ' | cut -c1-1500)"
+            say "  logcat=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|SIGILL|FATAL|died' | tail -15 | tr '\n' ' ' | cut -c1-1500)"
+            exit 1
+          fi
+          adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 3; adb wait-for-device
+          say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log" 2>/dev/null)"
 
           reset_state() {
             adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1
@@ -1784,8 +2154,45 @@ jobs:
           say "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') kvm=$(ls -l /dev/kvm 2>&1)"
           adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 2; adb wait-for-device
           say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log")"
-          adb install -r -g "$APK_PATH" > "$OUT/logs/install.log" 2>&1
-          if adb shell pm path $APP | grep -q package:; then say "install OK"; else say "install FAILED"; FAILED=$((FAILED+1)); fi
+          # --- التثبيت أولًا (قبل adb root: adb root بيعيد تشغيل adbd وبيقطع التثبيت) ---
+          APK_FILE="$APK_PATH"
+          [ -f "$APK_FILE" ] || APK_FILE="$(ls apk/*x86_64*.apk apk/*.apk 2>/dev/null | head -1)"
+          say "  apk_file=$APK_FILE apk_size=$(stat -c%s "$APK_FILE" 2>/dev/null)"
+          say "  apk_files=$(ls -l apk/*.apk 2>/dev/null | tr '\n' ' ')"
+          say "  device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') device_abilist=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+          INSTALLED=no
+          for attempt in 1 2 3; do
+            adb wait-for-device
+            if adb install -r -g -d "$APK_FILE" > "$OUT/logs/install.log" 2>&1; then INSTALLED=yes; break; fi
+            say "  install_attempt_${attempt}=FAILED"
+            tail -20 "$OUT/logs/install.log" | sed 's/^/    /'
+            sleep 5
+          done
+          if [ "$INSTALLED" != "yes" ]; then
+            say "install FAILED — مش هكمّل للسيناريوهات"
+            say "  adb_devices=$(adb devices -l 2>&1 | tr '\n' ' ')"
+            say "  install_log_tail=$(tail -40 "$OUT/logs/install.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500)"
+            say "  apk_unzip=$(unzip -l "$APK_FILE" 2>/dev/null | head -20 | tr '\n' ' ' | cut -c1-800)"
+            exit 1
+          fi
+          say "  install=OK"
+          say "  packages=$(adb shell pm list packages 2>/dev/null | grep tarteel | tr -d '\r' | tr '\n' ' ')"
+          say "  pkg_meta=$(adb shell dumpsys package $APP 2>/dev/null | grep -i -E 'primaryCpuAbi|versionName' | tr -d '\r' | tr '\n' ' ')"
+          MAIN_ACT="$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
+          say "  main_activity=$MAIN_ACT"
+          adb shell am start -n "$MAIN_ACT" > /dev/null 2>&1
+          sleep 6
+          LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+          say "  launch_focus=$LAUNCH_FOCUS"
+          say "  launch_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+          if ! echo "$LAUNCH_FOCUS" | grep -q "$APP"; then
+            say "launch FAILED — التطبيق مش في المقدمة"
+            say "  crash=$(adb logcat -d -b crash 2>/dev/null | tail -20 | tr '\n' ' ' | cut -c1-1500)"
+            say "  logcat=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|SIGILL|FATAL|died' | tail -15 | tr '\n' ' ' | cut -c1-1500)"
+            exit 1
+          fi
+          adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 3; adb wait-for-device
+          say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log" 2>/dev/null)"
 
           reset_state() {
             adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1
@@ -1940,8 +2347,45 @@ jobs:
           say "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') kvm=$(ls -l /dev/kvm 2>&1)"
           adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 2; adb wait-for-device
           say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log")"
-          adb install -r -g "$APK_PATH" > "$OUT/logs/install.log" 2>&1
-          if adb shell pm path $APP | grep -q package:; then say "install OK"; else say "install FAILED"; FAILED=$((FAILED+1)); fi
+          # --- التثبيت أولًا (قبل adb root: adb root بيعيد تشغيل adbd وبيقطع التثبيت) ---
+          APK_FILE="$APK_PATH"
+          [ -f "$APK_FILE" ] || APK_FILE="$(ls apk/*x86_64*.apk apk/*.apk 2>/dev/null | head -1)"
+          say "  apk_file=$APK_FILE apk_size=$(stat -c%s "$APK_FILE" 2>/dev/null)"
+          say "  apk_files=$(ls -l apk/*.apk 2>/dev/null | tr '\n' ' ')"
+          say "  device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') device_abilist=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+          INSTALLED=no
+          for attempt in 1 2 3; do
+            adb wait-for-device
+            if adb install -r -g -d "$APK_FILE" > "$OUT/logs/install.log" 2>&1; then INSTALLED=yes; break; fi
+            say "  install_attempt_${attempt}=FAILED"
+            tail -20 "$OUT/logs/install.log" | sed 's/^/    /'
+            sleep 5
+          done
+          if [ "$INSTALLED" != "yes" ]; then
+            say "install FAILED — مش هكمّل للسيناريوهات"
+            say "  adb_devices=$(adb devices -l 2>&1 | tr '\n' ' ')"
+            say "  install_log_tail=$(tail -40 "$OUT/logs/install.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500)"
+            say "  apk_unzip=$(unzip -l "$APK_FILE" 2>/dev/null | head -20 | tr '\n' ' ' | cut -c1-800)"
+            exit 1
+          fi
+          say "  install=OK"
+          say "  packages=$(adb shell pm list packages 2>/dev/null | grep tarteel | tr -d '\r' | tr '\n' ' ')"
+          say "  pkg_meta=$(adb shell dumpsys package $APP 2>/dev/null | grep -i -E 'primaryCpuAbi|versionName' | tr -d '\r' | tr '\n' ' ')"
+          MAIN_ACT="$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
+          say "  main_activity=$MAIN_ACT"
+          adb shell am start -n "$MAIN_ACT" > /dev/null 2>&1
+          sleep 6
+          LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+          say "  launch_focus=$LAUNCH_FOCUS"
+          say "  launch_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+          if ! echo "$LAUNCH_FOCUS" | grep -q "$APP"; then
+            say "launch FAILED — التطبيق مش في المقدمة"
+            say "  crash=$(adb logcat -d -b crash 2>/dev/null | tail -20 | tr '\n' ' ' | cut -c1-1500)"
+            say "  logcat=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|SIGILL|FATAL|died' | tail -15 | tr '\n' ' ' | cut -c1-1500)"
+            exit 1
+          fi
+          adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 3; adb wait-for-device
+          say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log" 2>/dev/null)"
 
           reset_state() {
             adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1
@@ -2119,8 +2563,45 @@ jobs:
           say "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') kvm=$(ls -l /dev/kvm 2>&1)"
           adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 2; adb wait-for-device
           say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log")"
-          adb install -r -g "$APK_PATH" > "$OUT/logs/install.log" 2>&1
-          if adb shell pm path $APP | grep -q package:; then say "install OK"; else say "install FAILED"; FAILED=$((FAILED+1)); fi
+          # --- التثبيت أولًا (قبل adb root: adb root بيعيد تشغيل adbd وبيقطع التثبيت) ---
+          APK_FILE="$APK_PATH"
+          [ -f "$APK_FILE" ] || APK_FILE="$(ls apk/*x86_64*.apk apk/*.apk 2>/dev/null | head -1)"
+          say "  apk_file=$APK_FILE apk_size=$(stat -c%s "$APK_FILE" 2>/dev/null)"
+          say "  apk_files=$(ls -l apk/*.apk 2>/dev/null | tr '\n' ' ')"
+          say "  device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') device_abilist=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+          INSTALLED=no
+          for attempt in 1 2 3; do
+            adb wait-for-device
+            if adb install -r -g -d "$APK_FILE" > "$OUT/logs/install.log" 2>&1; then INSTALLED=yes; break; fi
+            say "  install_attempt_${attempt}=FAILED"
+            tail -20 "$OUT/logs/install.log" | sed 's/^/    /'
+            sleep 5
+          done
+          if [ "$INSTALLED" != "yes" ]; then
+            say "install FAILED — مش هكمّل للسيناريوهات"
+            say "  adb_devices=$(adb devices -l 2>&1 | tr '\n' ' ')"
+            say "  install_log_tail=$(tail -40 "$OUT/logs/install.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500)"
+            say "  apk_unzip=$(unzip -l "$APK_FILE" 2>/dev/null | head -20 | tr '\n' ' ' | cut -c1-800)"
+            exit 1
+          fi
+          say "  install=OK"
+          say "  packages=$(adb shell pm list packages 2>/dev/null | grep tarteel | tr -d '\r' | tr '\n' ' ')"
+          say "  pkg_meta=$(adb shell dumpsys package $APP 2>/dev/null | grep -i -E 'primaryCpuAbi|versionName' | tr -d '\r' | tr '\n' ' ')"
+          MAIN_ACT="$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
+          say "  main_activity=$MAIN_ACT"
+          adb shell am start -n "$MAIN_ACT" > /dev/null 2>&1
+          sleep 6
+          LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+          say "  launch_focus=$LAUNCH_FOCUS"
+          say "  launch_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+          if ! echo "$LAUNCH_FOCUS" | grep -q "$APP"; then
+            say "launch FAILED — التطبيق مش في المقدمة"
+            say "  crash=$(adb logcat -d -b crash 2>/dev/null | tail -20 | tr '\n' ' ' | cut -c1-1500)"
+            say "  logcat=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|SIGILL|FATAL|died' | tail -15 | tr '\n' ' ' | cut -c1-1500)"
+            exit 1
+          fi
+          adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 3; adb wait-for-device
+          say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log" 2>/dev/null)"
 
           reset_state() {
             adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1
@@ -2298,8 +2779,45 @@ jobs:
           say "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') kvm=$(ls -l /dev/kvm 2>&1)"
           adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 2; adb wait-for-device
           say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log")"
-          adb install -r -g "$APK_PATH" > "$OUT/logs/install.log" 2>&1
-          if adb shell pm path $APP | grep -q package:; then say "install OK"; else say "install FAILED"; FAILED=$((FAILED+1)); fi
+          # --- التثبيت أولًا (قبل adb root: adb root بيعيد تشغيل adbd وبيقطع التثبيت) ---
+          APK_FILE="$APK_PATH"
+          [ -f "$APK_FILE" ] || APK_FILE="$(ls apk/*x86_64*.apk apk/*.apk 2>/dev/null | head -1)"
+          say "  apk_file=$APK_FILE apk_size=$(stat -c%s "$APK_FILE" 2>/dev/null)"
+          say "  apk_files=$(ls -l apk/*.apk 2>/dev/null | tr '\n' ' ')"
+          say "  device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') device_abilist=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+          INSTALLED=no
+          for attempt in 1 2 3; do
+            adb wait-for-device
+            if adb install -r -g -d "$APK_FILE" > "$OUT/logs/install.log" 2>&1; then INSTALLED=yes; break; fi
+            say "  install_attempt_${attempt}=FAILED"
+            tail -20 "$OUT/logs/install.log" | sed 's/^/    /'
+            sleep 5
+          done
+          if [ "$INSTALLED" != "yes" ]; then
+            say "install FAILED — مش هكمّل للسيناريوهات"
+            say "  adb_devices=$(adb devices -l 2>&1 | tr '\n' ' ')"
+            say "  install_log_tail=$(tail -40 "$OUT/logs/install.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500)"
+            say "  apk_unzip=$(unzip -l "$APK_FILE" 2>/dev/null | head -20 | tr '\n' ' ' | cut -c1-800)"
+            exit 1
+          fi
+          say "  install=OK"
+          say "  packages=$(adb shell pm list packages 2>/dev/null | grep tarteel | tr -d '\r' | tr '\n' ' ')"
+          say "  pkg_meta=$(adb shell dumpsys package $APP 2>/dev/null | grep -i -E 'primaryCpuAbi|versionName' | tr -d '\r' | tr '\n' ' ')"
+          MAIN_ACT="$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
+          say "  main_activity=$MAIN_ACT"
+          adb shell am start -n "$MAIN_ACT" > /dev/null 2>&1
+          sleep 6
+          LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+          say "  launch_focus=$LAUNCH_FOCUS"
+          say "  launch_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+          if ! echo "$LAUNCH_FOCUS" | grep -q "$APP"; then
+            say "launch FAILED — التطبيق مش في المقدمة"
+            say "  crash=$(adb logcat -d -b crash 2>/dev/null | tail -20 | tr '\n' ' ' | cut -c1-1500)"
+            say "  logcat=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|SIGILL|FATAL|died' | tail -15 | tr '\n' ' ' | cut -c1-1500)"
+            exit 1
+          fi
+          adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 3; adb wait-for-device
+          say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log" 2>/dev/null)"
 
           reset_state() {
             adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1
@@ -2477,8 +2995,45 @@ jobs:
           say "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') kvm=$(ls -l /dev/kvm 2>&1)"
           adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 2; adb wait-for-device
           say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log")"
-          adb install -r -g "$APK_PATH" > "$OUT/logs/install.log" 2>&1
-          if adb shell pm path $APP | grep -q package:; then say "install OK"; else say "install FAILED"; FAILED=$((FAILED+1)); fi
+          # --- التثبيت أولًا (قبل adb root: adb root بيعيد تشغيل adbd وبيقطع التثبيت) ---
+          APK_FILE="$APK_PATH"
+          [ -f "$APK_FILE" ] || APK_FILE="$(ls apk/*x86_64*.apk apk/*.apk 2>/dev/null | head -1)"
+          say "  apk_file=$APK_FILE apk_size=$(stat -c%s "$APK_FILE" 2>/dev/null)"
+          say "  apk_files=$(ls -l apk/*.apk 2>/dev/null | tr '\n' ' ')"
+          say "  device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') device_abilist=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+          INSTALLED=no
+          for attempt in 1 2 3; do
+            adb wait-for-device
+            if adb install -r -g -d "$APK_FILE" > "$OUT/logs/install.log" 2>&1; then INSTALLED=yes; break; fi
+            say "  install_attempt_${attempt}=FAILED"
+            tail -20 "$OUT/logs/install.log" | sed 's/^/    /'
+            sleep 5
+          done
+          if [ "$INSTALLED" != "yes" ]; then
+            say "install FAILED — مش هكمّل للسيناريوهات"
+            say "  adb_devices=$(adb devices -l 2>&1 | tr '\n' ' ')"
+            say "  install_log_tail=$(tail -40 "$OUT/logs/install.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500)"
+            say "  apk_unzip=$(unzip -l "$APK_FILE" 2>/dev/null | head -20 | tr '\n' ' ' | cut -c1-800)"
+            exit 1
+          fi
+          say "  install=OK"
+          say "  packages=$(adb shell pm list packages 2>/dev/null | grep tarteel | tr -d '\r' | tr '\n' ' ')"
+          say "  pkg_meta=$(adb shell dumpsys package $APP 2>/dev/null | grep -i -E 'primaryCpuAbi|versionName' | tr -d '\r' | tr '\n' ' ')"
+          MAIN_ACT="$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
+          say "  main_activity=$MAIN_ACT"
+          adb shell am start -n "$MAIN_ACT" > /dev/null 2>&1
+          sleep 6
+          LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+          say "  launch_focus=$LAUNCH_FOCUS"
+          say "  launch_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+          if ! echo "$LAUNCH_FOCUS" | grep -q "$APP"; then
+            say "launch FAILED — التطبيق مش في المقدمة"
+            say "  crash=$(adb logcat -d -b crash 2>/dev/null | tail -20 | tr '\n' ' ' | cut -c1-1500)"
+            say "  logcat=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|SIGILL|FATAL|died' | tail -15 | tr '\n' ' ' | cut -c1-1500)"
+            exit 1
+          fi
+          adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 3; adb wait-for-device
+          say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log" 2>/dev/null)"
 
           reset_state() {
             adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1
@@ -2656,8 +3211,45 @@ jobs:
           say "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') kvm=$(ls -l /dev/kvm 2>&1)"
           adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 2; adb wait-for-device
           say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log")"
-          adb install -r -g "$APK_PATH" > "$OUT/logs/install.log" 2>&1
-          if adb shell pm path $APP | grep -q package:; then say "install OK"; else say "install FAILED"; FAILED=$((FAILED+1)); fi
+          # --- التثبيت أولًا (قبل adb root: adb root بيعيد تشغيل adbd وبيقطع التثبيت) ---
+          APK_FILE="$APK_PATH"
+          [ -f "$APK_FILE" ] || APK_FILE="$(ls apk/*x86_64*.apk apk/*.apk 2>/dev/null | head -1)"
+          say "  apk_file=$APK_FILE apk_size=$(stat -c%s "$APK_FILE" 2>/dev/null)"
+          say "  apk_files=$(ls -l apk/*.apk 2>/dev/null | tr '\n' ' ')"
+          say "  device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') device_abilist=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+          INSTALLED=no
+          for attempt in 1 2 3; do
+            adb wait-for-device
+            if adb install -r -g -d "$APK_FILE" > "$OUT/logs/install.log" 2>&1; then INSTALLED=yes; break; fi
+            say "  install_attempt_${attempt}=FAILED"
+            tail -20 "$OUT/logs/install.log" | sed 's/^/    /'
+            sleep 5
+          done
+          if [ "$INSTALLED" != "yes" ]; then
+            say "install FAILED — مش هكمّل للسيناريوهات"
+            say "  adb_devices=$(adb devices -l 2>&1 | tr '\n' ' ')"
+            say "  install_log_tail=$(tail -40 "$OUT/logs/install.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500)"
+            say "  apk_unzip=$(unzip -l "$APK_FILE" 2>/dev/null | head -20 | tr '\n' ' ' | cut -c1-800)"
+            exit 1
+          fi
+          say "  install=OK"
+          say "  packages=$(adb shell pm list packages 2>/dev/null | grep tarteel | tr -d '\r' | tr '\n' ' ')"
+          say "  pkg_meta=$(adb shell dumpsys package $APP 2>/dev/null | grep -i -E 'primaryCpuAbi|versionName' | tr -d '\r' | tr '\n' ' ')"
+          MAIN_ACT="$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
+          say "  main_activity=$MAIN_ACT"
+          adb shell am start -n "$MAIN_ACT" > /dev/null 2>&1
+          sleep 6
+          LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+          say "  launch_focus=$LAUNCH_FOCUS"
+          say "  launch_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+          if ! echo "$LAUNCH_FOCUS" | grep -q "$APP"; then
+            say "launch FAILED — التطبيق مش في المقدمة"
+            say "  crash=$(adb logcat -d -b crash 2>/dev/null | tail -20 | tr '\n' ' ' | cut -c1-1500)"
+            say "  logcat=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|SIGILL|FATAL|died' | tail -15 | tr '\n' ' ' | cut -c1-1500)"
+            exit 1
+          fi
+          adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 3; adb wait-for-device
+          say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log" 2>/dev/null)"
 
           reset_state() {
             adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1
@@ -2831,8 +3423,45 @@ jobs:
           say "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') kvm=$(ls -l /dev/kvm 2>&1)"
           adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 2; adb wait-for-device
           say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log")"
-          adb install -r -g "$APK_PATH" > "$OUT/logs/install.log" 2>&1
-          if adb shell pm path $APP | grep -q package:; then say "install OK"; else say "install FAILED"; FAILED=$((FAILED+1)); fi
+          # --- التثبيت أولًا (قبل adb root: adb root بيعيد تشغيل adbd وبيقطع التثبيت) ---
+          APK_FILE="$APK_PATH"
+          [ -f "$APK_FILE" ] || APK_FILE="$(ls apk/*x86_64*.apk apk/*.apk 2>/dev/null | head -1)"
+          say "  apk_file=$APK_FILE apk_size=$(stat -c%s "$APK_FILE" 2>/dev/null)"
+          say "  apk_files=$(ls -l apk/*.apk 2>/dev/null | tr '\n' ' ')"
+          say "  device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') device_abilist=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+          INSTALLED=no
+          for attempt in 1 2 3; do
+            adb wait-for-device
+            if adb install -r -g -d "$APK_FILE" > "$OUT/logs/install.log" 2>&1; then INSTALLED=yes; break; fi
+            say "  install_attempt_${attempt}=FAILED"
+            tail -20 "$OUT/logs/install.log" | sed 's/^/    /'
+            sleep 5
+          done
+          if [ "$INSTALLED" != "yes" ]; then
+            say "install FAILED — مش هكمّل للسيناريوهات"
+            say "  adb_devices=$(adb devices -l 2>&1 | tr '\n' ' ')"
+            say "  install_log_tail=$(tail -40 "$OUT/logs/install.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500)"
+            say "  apk_unzip=$(unzip -l "$APK_FILE" 2>/dev/null | head -20 | tr '\n' ' ' | cut -c1-800)"
+            exit 1
+          fi
+          say "  install=OK"
+          say "  packages=$(adb shell pm list packages 2>/dev/null | grep tarteel | tr -d '\r' | tr '\n' ' ')"
+          say "  pkg_meta=$(adb shell dumpsys package $APP 2>/dev/null | grep -i -E 'primaryCpuAbi|versionName' | tr -d '\r' | tr '\n' ' ')"
+          MAIN_ACT="$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
+          say "  main_activity=$MAIN_ACT"
+          adb shell am start -n "$MAIN_ACT" > /dev/null 2>&1
+          sleep 6
+          LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+          say "  launch_focus=$LAUNCH_FOCUS"
+          say "  launch_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+          if ! echo "$LAUNCH_FOCUS" | grep -q "$APP"; then
+            say "launch FAILED — التطبيق مش في المقدمة"
+            say "  crash=$(adb logcat -d -b crash 2>/dev/null | tail -20 | tr '\n' ' ' | cut -c1-1500)"
+            say "  logcat=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|SIGILL|FATAL|died' | tail -15 | tr '\n' ' ' | cut -c1-1500)"
+            exit 1
+          fi
+          adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 3; adb wait-for-device
+          say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log" 2>/dev/null)"
 
           reset_state() {
             adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1
@@ -3014,8 +3643,45 @@ jobs:
           say "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') kvm=$(ls -l /dev/kvm 2>&1)"
           adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 2; adb wait-for-device
           say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log")"
-          adb install -r -g "$APK_PATH" > "$OUT/logs/install.log" 2>&1
-          if adb shell pm path $APP | grep -q package:; then say "install OK"; else say "install FAILED"; FAILED=$((FAILED+1)); fi
+          # --- التثبيت أولًا (قبل adb root: adb root بيعيد تشغيل adbd وبيقطع التثبيت) ---
+          APK_FILE="$APK_PATH"
+          [ -f "$APK_FILE" ] || APK_FILE="$(ls apk/*x86_64*.apk apk/*.apk 2>/dev/null | head -1)"
+          say "  apk_file=$APK_FILE apk_size=$(stat -c%s "$APK_FILE" 2>/dev/null)"
+          say "  apk_files=$(ls -l apk/*.apk 2>/dev/null | tr '\n' ' ')"
+          say "  device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') device_abilist=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+          INSTALLED=no
+          for attempt in 1 2 3; do
+            adb wait-for-device
+            if adb install -r -g -d "$APK_FILE" > "$OUT/logs/install.log" 2>&1; then INSTALLED=yes; break; fi
+            say "  install_attempt_${attempt}=FAILED"
+            tail -20 "$OUT/logs/install.log" | sed 's/^/    /'
+            sleep 5
+          done
+          if [ "$INSTALLED" != "yes" ]; then
+            say "install FAILED — مش هكمّل للسيناريوهات"
+            say "  adb_devices=$(adb devices -l 2>&1 | tr '\n' ' ')"
+            say "  install_log_tail=$(tail -40 "$OUT/logs/install.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500)"
+            say "  apk_unzip=$(unzip -l "$APK_FILE" 2>/dev/null | head -20 | tr '\n' ' ' | cut -c1-800)"
+            exit 1
+          fi
+          say "  install=OK"
+          say "  packages=$(adb shell pm list packages 2>/dev/null | grep tarteel | tr -d '\r' | tr '\n' ' ')"
+          say "  pkg_meta=$(adb shell dumpsys package $APP 2>/dev/null | grep -i -E 'primaryCpuAbi|versionName' | tr -d '\r' | tr '\n' ' ')"
+          MAIN_ACT="$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
+          say "  main_activity=$MAIN_ACT"
+          adb shell am start -n "$MAIN_ACT" > /dev/null 2>&1
+          sleep 6
+          LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+          say "  launch_focus=$LAUNCH_FOCUS"
+          say "  launch_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+          if ! echo "$LAUNCH_FOCUS" | grep -q "$APP"; then
+            say "launch FAILED — التطبيق مش في المقدمة"
+            say "  crash=$(adb logcat -d -b crash 2>/dev/null | tail -20 | tr '\n' ' ' | cut -c1-1500)"
+            say "  logcat=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|SIGILL|FATAL|died' | tail -15 | tr '\n' ' ' | cut -c1-1500)"
+            exit 1
+          fi
+          adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 3; adb wait-for-device
+          say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log" 2>/dev/null)"
 
           reset_state() {
             adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1
@@ -3176,8 +3842,45 @@ jobs:
           say "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') kvm=$(ls -l /dev/kvm 2>&1)"
           adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 2; adb wait-for-device
           say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log")"
-          adb install -r -g "$APK_PATH" > "$OUT/logs/install.log" 2>&1
-          if adb shell pm path $APP | grep -q package:; then say "install OK"; else say "install FAILED"; FAILED=$((FAILED+1)); fi
+          # --- التثبيت أولًا (قبل adb root: adb root بيعيد تشغيل adbd وبيقطع التثبيت) ---
+          APK_FILE="$APK_PATH"
+          [ -f "$APK_FILE" ] || APK_FILE="$(ls apk/*x86_64*.apk apk/*.apk 2>/dev/null | head -1)"
+          say "  apk_file=$APK_FILE apk_size=$(stat -c%s "$APK_FILE" 2>/dev/null)"
+          say "  apk_files=$(ls -l apk/*.apk 2>/dev/null | tr '\n' ' ')"
+          say "  device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') device_abilist=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+          INSTALLED=no
+          for attempt in 1 2 3; do
+            adb wait-for-device
+            if adb install -r -g -d "$APK_FILE" > "$OUT/logs/install.log" 2>&1; then INSTALLED=yes; break; fi
+            say "  install_attempt_${attempt}=FAILED"
+            tail -20 "$OUT/logs/install.log" | sed 's/^/    /'
+            sleep 5
+          done
+          if [ "$INSTALLED" != "yes" ]; then
+            say "install FAILED — مش هكمّل للسيناريوهات"
+            say "  adb_devices=$(adb devices -l 2>&1 | tr '\n' ' ')"
+            say "  install_log_tail=$(tail -40 "$OUT/logs/install.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500)"
+            say "  apk_unzip=$(unzip -l "$APK_FILE" 2>/dev/null | head -20 | tr '\n' ' ' | cut -c1-800)"
+            exit 1
+          fi
+          say "  install=OK"
+          say "  packages=$(adb shell pm list packages 2>/dev/null | grep tarteel | tr -d '\r' | tr '\n' ' ')"
+          say "  pkg_meta=$(adb shell dumpsys package $APP 2>/dev/null | grep -i -E 'primaryCpuAbi|versionName' | tr -d '\r' | tr '\n' ' ')"
+          MAIN_ACT="$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
+          say "  main_activity=$MAIN_ACT"
+          adb shell am start -n "$MAIN_ACT" > /dev/null 2>&1
+          sleep 6
+          LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+          say "  launch_focus=$LAUNCH_FOCUS"
+          say "  launch_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+          if ! echo "$LAUNCH_FOCUS" | grep -q "$APP"; then
+            say "launch FAILED — التطبيق مش في المقدمة"
+            say "  crash=$(adb logcat -d -b crash 2>/dev/null | tail -20 | tr '\n' ' ' | cut -c1-1500)"
+            say "  logcat=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|SIGILL|FATAL|died' | tail -15 | tr '\n' ' ' | cut -c1-1500)"
+            exit 1
+          fi
+          adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 3; adb wait-for-device
+          say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log" 2>/dev/null)"
 
           reset_state() {
             adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1
@@ -3312,8 +4015,45 @@ jobs:
           say "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') kvm=$(ls -l /dev/kvm 2>&1)"
           adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 2; adb wait-for-device
           say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log")"
-          adb install -r -g "$APK_PATH" > "$OUT/logs/install.log" 2>&1
-          if adb shell pm path $APP | grep -q package:; then say "install OK"; else say "install FAILED"; FAILED=$((FAILED+1)); fi
+          # --- التثبيت أولًا (قبل adb root: adb root بيعيد تشغيل adbd وبيقطع التثبيت) ---
+          APK_FILE="$APK_PATH"
+          [ -f "$APK_FILE" ] || APK_FILE="$(ls apk/*x86_64*.apk apk/*.apk 2>/dev/null | head -1)"
+          say "  apk_file=$APK_FILE apk_size=$(stat -c%s "$APK_FILE" 2>/dev/null)"
+          say "  apk_files=$(ls -l apk/*.apk 2>/dev/null | tr '\n' ' ')"
+          say "  device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') device_abilist=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+          INSTALLED=no
+          for attempt in 1 2 3; do
+            adb wait-for-device
+            if adb install -r -g -d "$APK_FILE" > "$OUT/logs/install.log" 2>&1; then INSTALLED=yes; break; fi
+            say "  install_attempt_${attempt}=FAILED"
+            tail -20 "$OUT/logs/install.log" | sed 's/^/    /'
+            sleep 5
+          done
+          if [ "$INSTALLED" != "yes" ]; then
+            say "install FAILED — مش هكمّل للسيناريوهات"
+            say "  adb_devices=$(adb devices -l 2>&1 | tr '\n' ' ')"
+            say "  install_log_tail=$(tail -40 "$OUT/logs/install.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500)"
+            say "  apk_unzip=$(unzip -l "$APK_FILE" 2>/dev/null | head -20 | tr '\n' ' ' | cut -c1-800)"
+            exit 1
+          fi
+          say "  install=OK"
+          say "  packages=$(adb shell pm list packages 2>/dev/null | grep tarteel | tr -d '\r' | tr '\n' ' ')"
+          say "  pkg_meta=$(adb shell dumpsys package $APP 2>/dev/null | grep -i -E 'primaryCpuAbi|versionName' | tr -d '\r' | tr '\n' ' ')"
+          MAIN_ACT="$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
+          say "  main_activity=$MAIN_ACT"
+          adb shell am start -n "$MAIN_ACT" > /dev/null 2>&1
+          sleep 6
+          LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+          say "  launch_focus=$LAUNCH_FOCUS"
+          say "  launch_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+          if ! echo "$LAUNCH_FOCUS" | grep -q "$APP"; then
+            say "launch FAILED — التطبيق مش في المقدمة"
+            say "  crash=$(adb logcat -d -b crash 2>/dev/null | tail -20 | tr '\n' ' ' | cut -c1-1500)"
+            say "  logcat=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|SIGILL|FATAL|died' | tail -15 | tr '\n' ' ' | cut -c1-1500)"
+            exit 1
+          fi
+          adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 3; adb wait-for-device
+          say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log" 2>/dev/null)"
 
           reset_state() {
             adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1
@@ -3439,8 +4179,45 @@ jobs:
           say "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') kvm=$(ls -l /dev/kvm 2>&1)"
           adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 2; adb wait-for-device
           say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log")"
-          adb install -r -g "$APK_PATH" > "$OUT/logs/install.log" 2>&1
-          if adb shell pm path $APP | grep -q package:; then say "install OK"; else say "install FAILED"; FAILED=$((FAILED+1)); fi
+          # --- التثبيت أولًا (قبل adb root: adb root بيعيد تشغيل adbd وبيقطع التثبيت) ---
+          APK_FILE="$APK_PATH"
+          [ -f "$APK_FILE" ] || APK_FILE="$(ls apk/*x86_64*.apk apk/*.apk 2>/dev/null | head -1)"
+          say "  apk_file=$APK_FILE apk_size=$(stat -c%s "$APK_FILE" 2>/dev/null)"
+          say "  apk_files=$(ls -l apk/*.apk 2>/dev/null | tr '\n' ' ')"
+          say "  device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') device_abilist=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+          INSTALLED=no
+          for attempt in 1 2 3; do
+            adb wait-for-device
+            if adb install -r -g -d "$APK_FILE" > "$OUT/logs/install.log" 2>&1; then INSTALLED=yes; break; fi
+            say "  install_attempt_${attempt}=FAILED"
+            tail -20 "$OUT/logs/install.log" | sed 's/^/    /'
+            sleep 5
+          done
+          if [ "$INSTALLED" != "yes" ]; then
+            say "install FAILED — مش هكمّل للسيناريوهات"
+            say "  adb_devices=$(adb devices -l 2>&1 | tr '\n' ' ')"
+            say "  install_log_tail=$(tail -40 "$OUT/logs/install.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500)"
+            say "  apk_unzip=$(unzip -l "$APK_FILE" 2>/dev/null | head -20 | tr '\n' ' ' | cut -c1-800)"
+            exit 1
+          fi
+          say "  install=OK"
+          say "  packages=$(adb shell pm list packages 2>/dev/null | grep tarteel | tr -d '\r' | tr '\n' ' ')"
+          say "  pkg_meta=$(adb shell dumpsys package $APP 2>/dev/null | grep -i -E 'primaryCpuAbi|versionName' | tr -d '\r' | tr '\n' ' ')"
+          MAIN_ACT="$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
+          say "  main_activity=$MAIN_ACT"
+          adb shell am start -n "$MAIN_ACT" > /dev/null 2>&1
+          sleep 6
+          LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+          say "  launch_focus=$LAUNCH_FOCUS"
+          say "  launch_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+          if ! echo "$LAUNCH_FOCUS" | grep -q "$APP"; then
+            say "launch FAILED — التطبيق مش في المقدمة"
+            say "  crash=$(adb logcat -d -b crash 2>/dev/null | tail -20 | tr '\n' ' ' | cut -c1-1500)"
+            say "  logcat=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|SIGILL|FATAL|died' | tail -15 | tr '\n' ' ' | cut -c1-1500)"
+            exit 1
+          fi
+          adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 3; adb wait-for-device
+          say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log" 2>/dev/null)"
 
           reset_state() {
             adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1
@@ -3544,8 +4321,45 @@ jobs:
           say "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') kvm=$(ls -l /dev/kvm 2>&1)"
           adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 2; adb wait-for-device
           say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log")"
-          adb install -r -g "$APK_PATH" > "$OUT/logs/install.log" 2>&1
-          if adb shell pm path $APP | grep -q package:; then say "install OK"; else say "install FAILED"; FAILED=$((FAILED+1)); fi
+          # --- التثبيت أولًا (قبل adb root: adb root بيعيد تشغيل adbd وبيقطع التثبيت) ---
+          APK_FILE="$APK_PATH"
+          [ -f "$APK_FILE" ] || APK_FILE="$(ls apk/*x86_64*.apk apk/*.apk 2>/dev/null | head -1)"
+          say "  apk_file=$APK_FILE apk_size=$(stat -c%s "$APK_FILE" 2>/dev/null)"
+          say "  apk_files=$(ls -l apk/*.apk 2>/dev/null | tr '\n' ' ')"
+          say "  device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') device_abilist=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+          INSTALLED=no
+          for attempt in 1 2 3; do
+            adb wait-for-device
+            if adb install -r -g -d "$APK_FILE" > "$OUT/logs/install.log" 2>&1; then INSTALLED=yes; break; fi
+            say "  install_attempt_${attempt}=FAILED"
+            tail -20 "$OUT/logs/install.log" | sed 's/^/    /'
+            sleep 5
+          done
+          if [ "$INSTALLED" != "yes" ]; then
+            say "install FAILED — مش هكمّل للسيناريوهات"
+            say "  adb_devices=$(adb devices -l 2>&1 | tr '\n' ' ')"
+            say "  install_log_tail=$(tail -40 "$OUT/logs/install.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500)"
+            say "  apk_unzip=$(unzip -l "$APK_FILE" 2>/dev/null | head -20 | tr '\n' ' ' | cut -c1-800)"
+            exit 1
+          fi
+          say "  install=OK"
+          say "  packages=$(adb shell pm list packages 2>/dev/null | grep tarteel | tr -d '\r' | tr '\n' ' ')"
+          say "  pkg_meta=$(adb shell dumpsys package $APP 2>/dev/null | grep -i -E 'primaryCpuAbi|versionName' | tr -d '\r' | tr '\n' ' ')"
+          MAIN_ACT="$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
+          say "  main_activity=$MAIN_ACT"
+          adb shell am start -n "$MAIN_ACT" > /dev/null 2>&1
+          sleep 6
+          LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+          say "  launch_focus=$LAUNCH_FOCUS"
+          say "  launch_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+          if ! echo "$LAUNCH_FOCUS" | grep -q "$APP"; then
+            say "launch FAILED — التطبيق مش في المقدمة"
+            say "  crash=$(adb logcat -d -b crash 2>/dev/null | tail -20 | tr '\n' ' ' | cut -c1-1500)"
+            say "  logcat=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|SIGILL|FATAL|died' | tail -15 | tr '\n' ' ' | cut -c1-1500)"
+            exit 1
+          fi
+          adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 3; adb wait-for-device
+          say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log" 2>/dev/null)"
 
           reset_state() {
             adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1
