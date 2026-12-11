@@ -15,6 +15,10 @@ name: Android emulator harness
 on:
   workflow_dispatch:
     inputs:
+      tour:
+        description: "true = يشغّل جوب الجولة التعريفية ببيلد من غير تخطّي الجولة"
+        required: false
+        default: "false"
       ref:
         description: "الفرع أو الكوميت اللي هيتحاكم ويتشغّل عليه التطبيق"
         required: false
@@ -38,6 +42,69 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  tour:
+    if: ${{ github.event.inputs.tour == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.ref || 'dff82dd95016adf98cf4c12f179dea15898ceb62' }}
+          path: app
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: بناء APK بدون تخطّي الجولة
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter build apk --release --target-platform android-x64 --dart-define=TARTEEL_SKIP_ONBOARDING=false
+          ls -l build/app/outputs/flutter-apk/
+      - name: تفعيل KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: تشغيل الجولة التعريفية
+        uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: |
+            set +e
+            adb wait-for-device
+            APK=$(find app -name '*-release.apk' | head -1)
+            echo "apk=$APK"
+            adb install -r -g -d "$APK"
+            adb shell pm clear com.tarteel.app
+            adb logcat -c
+            adb shell am start -W -n com.tarteel.app/com.ryanheise.audioservice.AudioServiceActivity
+            sleep 25
+            echo "=== tour_lines ==="
+            adb logcat -d | grep -i "tour" | tail -30
+            echo "=== tour_count ==="
+            adb logcat -d | grep -ic "tour"
+            adb exec-out screencap -p > tour.png
+            adb shell uiautomator dump /sdcard/t.xml
+            adb shell cat /sdcard/t.xml | grep -o 'content-desc="[^"]*"' | head -40
+      - name: رفع دليل الجولة
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tour-evidence
+          path: tour.png
+          if-no-files-found: warn
+
   plan:
     runs-on: ubuntu-latest
     outputs:
