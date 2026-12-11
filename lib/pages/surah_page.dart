@@ -441,7 +441,7 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                   // skip previous
                   Semantics(
                     button: true,
-                    label: 'السابق',
+                    label: 'السورة السابقة',
                     child: GestureDetector(
                         onTap: /*(isFirst) ? null :*/
                             pageManager.previous,
@@ -482,7 +482,7 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                   // skip forward
                   Semantics(
                     button: true,
-                    label: 'التالي',
+                    label: 'السورة التالية',
                     child: GestureDetector(
                         onTap: /*isLast ? null :*/ pageManager.next,
                         child: const Icon(Icons.skip_next)),

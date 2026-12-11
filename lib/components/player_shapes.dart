@@ -34,7 +34,11 @@ class PlayerFavoriteButton extends StatelessWidget {
         valueListenable: pageManager.favoritesNotifier,
         builder: (_, favorites, ___) {
           final isFavorite = favorites.any((f) => f.title == title);
-          return IconButton(
+          return Semantics(
+            button: true,
+            toggled: isFavorite,
+            label: isFavorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة',
+            child: IconButton(
             onPressed: () async {
               final surah = pageManager.surahs
                   .firstWhere((element) => element.title == title);
@@ -51,6 +55,7 @@ class PlayerFavoriteButton extends StatelessWidget {
               size: size,
               color: isFavorite ? palette.accent : palette.secondaryText,
             ),
+          ),
           );
         },
       ),
@@ -139,7 +144,12 @@ class PlayerProgress extends StatelessWidget {
       builder: (_, value, __) {
         if (value.total <= Duration.zero) {
           // مدة غير معروفة: موضع معروف + شرطة، ومفيش سحب بلا مدة.
-          return Padding(
+          // مدة غير معروفة: عقدة واحدة عربية بقيمة الموضع المعروف.
+          return Semantics(
+            label: 'شريط التقدّم',
+            value: clockLabel(value.current),
+            child: ExcludeSemantics(
+              child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Row(
               children: [
@@ -155,6 +165,8 @@ class PlayerProgress extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text('—', style: labelStyle),
               ],
+            ),
+              ),
             ),
           );
         }
@@ -177,7 +189,10 @@ class PlayerProgress extends StatelessWidget {
               '${clockLabel(clampTo(value.current - step))} من ${clockLabel(value.total)}',
           onIncrease: () => pageManager.seek(clampTo(value.current + step)),
           onDecrease: () => pageManager.seek(clampTo(value.current - step)),
-          child: ProgressBar(
+          // ExcludeSemantics: ProgressBar جواه عقدة «Progress bar» إنجليزي على
+          // نفس المستطيل، فكانت بتطلع عقدتين. عايزين عقدة slider واحدة عربي.
+          child: ExcludeSemantics(
+            child: ProgressBar(
           progress: value.current,
           buffered: value.buffered,
           total: value.total,
@@ -189,6 +204,7 @@ class PlayerProgress extends StatelessWidget {
           timeLabelTextStyle: labelStyle,
           barHeight: 4,
           thumbRadius: 6,
+          ),
           ),
         );
       },

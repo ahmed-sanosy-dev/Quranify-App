@@ -61,7 +61,17 @@ void main() {
 
       expect(nodes.length, greaterThanOrEqualTo(8),
           reason: '$shape: عقد قليلة جدًا (مدمجة): $nodes');
-      for (final expected in ['تشغيل', 'السورة التالية', 'السورة السابقة']) {
+      // R5: ممنوع عقدتين على نفس الشريط (عربي + «Progress bar» إنجليزي).
+      final bars = nodes.where((n) => n.contains('شريط التقدّم')).toList();
+      expect(bars.length, 1, reason: '$shape: عقد شريط مكرّرة: $bars');
+      expect(nodes.any((n) => n.toLowerCase().contains('progress bar')), isFalse,
+          reason: '$shape: لسه فيه «Progress bar» إنجليزي: $nodes');
+      for (final expected in [
+        'تشغيل',
+        'السورة التالية',
+        'السورة السابقة',
+        'إضافة إلى المفضلة'
+      ]) {
         expect(nodes.any((n) => n.contains(expected)), isTrue,
             reason: '$shape: مفيش عقدة «$expected» — $nodes');
       }
