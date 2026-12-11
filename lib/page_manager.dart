@@ -426,6 +426,20 @@ class PageManager {
     await _lastSessionStore.savePlaylist(ids);
   }
 
+  /// استرجاع القائمة + تحديد الفهرس من **الـsession المحفوظة** (مش من أول
+  /// عنصر في القائمة). R6: الترتيب كان بيخلي إضافة عناصر الطابور تكتب
+  /// session جديدة (السورة الأولى) قبل ما نقرا الـsession القديمة، فالفهرس
+  /// كان بيطلع صفر دايمًا.
+  Future<void> _restoreQueueAndSession() async {
+    final saved = await _lastSessionStore.load();
+    await _restorePlaylist();
+    if (saved == null) return;
+    // إضافة عناصر الطابور بتحرّك mediaItem فبيكتب session جديدة (السورة
+    // الأولى). بنرجّع المحفوظة الأول، وبعدين نحدد فهرسها.
+    await _lastSessionStore.save(saved);
+    await _selectQueueItemForSurah(saved.surahId);
+  }
+
   /// يرجّع القائمة المحفوظة في الطابور من غير تشغيل.
   Future<void> _restorePlaylist() async {
     final ids = await _lastSessionStore.loadPlaylist();
@@ -486,6 +500,11 @@ class PageManager {
       } else if (!isPlaying) {
         playButtonNotifier.value = ButtonState.paused;
       } else {
+        // R6: لو الشاشة عرضت «شغّال» والمشغّل موقوف، السطر ده بيقول مين
+        // بلّغ الحالة — المشغّل نفسه مش واجهة تانية.
+        if (playButtonNotifier.value != ButtonState.playing) {
+          debugPrint('[state] المشغّل بلّغ playing=true → الزرار «شغّال»');
+        }
         playButtonNotifier.value = ButtonState.playing;
       }
     });
@@ -777,7 +796,8 @@ class PageManager {
     _initRecentlyPlayed();
     // R6: لازم نستنى استرجاع الطابور قبل ما نحدد فهرس السورة المحفوظة،
     // وإلا الطابور لسه فاضي والفهرس يفضل صفر (والتظليل على الصف الأول).
-    _restorePlaylist().then((_) => _initLastSession());
+    _initLastSession();
+    _restoreQueueAndSession();
     _initAutoNext();
     _listenToChangesInPlaylist();
     _listenToPlaybackState();
