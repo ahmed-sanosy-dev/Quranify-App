@@ -1,20 +1,12 @@
 appId: com.tarteel.app
-name: downloads/01 open downloads page
+name: downloads/01 open downloads
 ---
 - launchApp:
     permissions:
       all: allow
 - waitForAnimationToEnd:
     timeout: 25000
-- tapOn:
-    text: "اضغط للاستماع إلى السورة"
-    optional: true
-- tapOn:
-    text: "ابحث عن سورة"
-    optional: true
-- tapOn:
-    text: "غيّر طريقة العرض"
-    optional: true
+- assertVisible: "الإنصات"
 - tapOn: "الإعدادات"
 - waitForAnimationToEnd:
     timeout: 15000
