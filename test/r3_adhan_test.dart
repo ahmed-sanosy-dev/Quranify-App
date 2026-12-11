@@ -82,6 +82,17 @@ void main() {
     expect(countdownLabel(const Duration(seconds: 20)), 'أقل من دقيقة');
   });
 
+  test('R3-١: أقرب مدينة من إحداثيات الموقع', () {
+    // رشيد نفسها.
+    expect(nearestCity(31.4044, 30.4164).nameAr, 'رشيد');
+    // الإسكندرية (٣١.٢٠، ٢٩.٩٢) أقرب لرشيد من القاهرة.
+    expect(nearestCity(31.20, 29.92).nameAr, 'الإسكندرية');
+    // أسوان.
+    expect(nearestCity(24.09, 32.90).nameAr, 'أسوان');
+    // نقطة في البحر المتوسط قريبة من الساحل: لازم ترجّع مدينة مش ترمي.
+    expect(nearestCity(31.6, 30.5).nameAr, isNotEmpty);
+  });
+
   test('R3-٥: قايمة المدن اتوسّعت', () {
     expect(PrayerCity.presets.length, greaterThanOrEqualTo(20));
     expect(

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:adhan_dart/adhan_dart.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:flutter/foundation.dart';
@@ -77,6 +79,42 @@ String countdownLabel(Duration remaining) {
   if (minutes == 0) return '${arabicDigits(hours)} ساعة';
   return '${arabicDigits(hours)} ساعة و${arabicDigits(minutes)} دقيقة';
 }
+
+/// أقرب مدينة من القايمة لإحداثيات معيّنة (R3-١: GPS).
+///
+/// المسافة بمعادلة haversine بالميل، والقايمة مصرية كلها فالدقة كافية
+/// لاختيار أقرب مدينة، والتوقيت بعدها بيتحسب على إحداثيات المدينة نفسها.
+PrayerCity nearestCity(double latitude, double longitude) {
+  PrayerCity? best;
+  var bestDistance = double.infinity;
+  for (final city in PrayerCity.presets) {
+    final distance = _distanceKm(
+      latitude,
+      longitude,
+      city.latitude,
+      city.longitude,
+    );
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = city;
+    }
+  }
+  return best ?? PrayerCity.presets.first;
+}
+
+double _distanceKm(double lat1, double lon1, double lat2, double lon2) {
+  const earthRadius = 6371.0;
+  final dLat = _radians(lat2 - lat1);
+  final dLon = _radians(lon2 - lon1);
+  final a = math.sin(dLat / 2) * math.sin(dLat / 2) +
+      math.cos(_radians(lat1)) *
+          math.cos(_radians(lat2)) *
+          math.sin(dLon / 2) *
+          math.sin(dLon / 2);
+  return earthRadius * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
+}
+
+double _radians(double degrees) => degrees * math.pi / 180;
 
 /// طريقة الحساب المعروضة في الشاشة، مربوطة بطريقة adhan_dart.
 enum PrayerMethod {
