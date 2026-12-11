@@ -12,7 +12,7 @@ name: prayer/01 open prayer times
     point: "83%,93%"
 - waitForAnimationToEnd:
     timeout: 15000
-- assertVisible: "الأذكار"
+- assertVisible: "الوضع الليلي"
 - scrollUntilVisible:
     element:
       text: "مواقيت الصلاة"
