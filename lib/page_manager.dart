@@ -789,6 +789,10 @@ class PageManager {
   }
 
   void _watchPlaybackStart(int surahId) {
+    // المراقب بيشتغل بس لما يكون فيه واجهة بتسمع الفشل (main بيسجل مستمع).
+    // من غير كده بيسيب مؤقّت شغال بلا فايدة — واختبارات الويدجت كانت بتفشل
+    // بسبب مؤقّت سايب بعد ما الشجرة تتقفل.
+    if (!playbackErrorNotifier.hasListeners) return;
     _startWatchdog?.cancel();
     _lastProgressAt = DateTime.now();
     _startWatchdog = Timer.periodic(const Duration(seconds: 2), (timer) {

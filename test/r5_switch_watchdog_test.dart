@@ -33,6 +33,10 @@ Future<PageManager> _boot(FakeAudioHandler handler) async {
   if (getIt.isRegistered<PageManager>()) getIt.unregister<PageManager>();
   getIt.registerSingleton<PageManager>(pageManager);
   pageManager.init();
+  // المراقب بيشتغل لما يكون فيه واجهة بتسمع الفشل (زي main).
+  void noop() {}
+  pageManager.playbackErrorNotifier.addListener(noop);
+  addTearDown(() => pageManager.playbackErrorNotifier.removeListener(noop));
   return pageManager;
 }
 
