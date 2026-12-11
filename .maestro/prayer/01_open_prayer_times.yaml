@@ -6,6 +6,17 @@ name: prayer/01 open prayer times
       all: allow
 - waitForAnimationToEnd:
     timeout: 25000
+# الحلقة التعريفية بتظهر أول تشغيل وبتعتّم الشاشة. أي لمسة على غلافها بتقدّمها،
+# وبعد ٣ خطوات بتخلص وبتسجّل إنها اتشافت. بنلمس أسفل الشاشة (شريط التنقل) ٤ مرات
+# عشان ما نفتحش شاشة تانية لو الحلقة مش ظاهرة.
+- tapOn:
+    point: "50%,93%"
+- tapOn:
+    point: "50%,93%"
+- tapOn:
+    point: "50%,93%"
+- tapOn:
+    point: "50%,93%"
 - assertVisible: "الإنصات"
 - tapOn: "الإعدادات"
 - waitForAnimationToEnd:
