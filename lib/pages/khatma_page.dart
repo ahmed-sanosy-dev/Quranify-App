@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/pages/mushaf_pages_page.dart';
 import 'package:quran_fi/services/khatma_run.dart';
+import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/mushaf_pages.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
@@ -21,7 +22,12 @@ class KhatmaPage extends StatefulWidget {
 }
 
 class _KhatmaPageState extends State<KhatmaPage> {
-  late final KhatmaRunsStore _store = widget.store ?? KhatmaRunsStore();
+  // R2/C-K1: كانت بتعمل نسخة جديدة من المتجر بدل نسخة التطبيق المفردة،
+  // فالصفحة ما كانتش بتشوف اللي بيتكتب من صفحة المصحف.
+  late final KhatmaRunsStore _store = widget.store ??
+      (getIt.isRegistered<KhatmaRunsStore>()
+          ? getIt<KhatmaRunsStore>()
+          : KhatmaRunsStore());
   final TextEditingController _customController = TextEditingController();
   bool _ready = false;
   bool _custom = false;
@@ -75,6 +81,8 @@ class _KhatmaPageState extends State<KhatmaPage> {
         ),
       ),
     );
+    // R2/C-K1: بعد الرجوع من المصحف بنعيد تحميل المتجر قبل إعادة الرسم.
+    await _store.load();
     if (mounted) setState(() {});
   }
 
