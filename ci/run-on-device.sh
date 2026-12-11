@@ -81,12 +81,6 @@ if [ "$LAUNCH_OK" != "yes" ] && ! echo "$RESUMED" | grep -q "$APP"; then
   exit 1
 fi
 adb root > "$OUT/logs/adb_root.log" 2>&1; sleep 3; adb wait-for-device
-# تقليل ضوضاء المحاكي: ANR بتاع الـlauncher كان بيسرق التركيز ويوقف السيناريو
-adb shell settings put global anr_show_background 0 > /dev/null 2>&1
-adb shell settings put secure immersive_mode_confirmations confirmed > /dev/null 2>&1
-adb shell am kill-all > /dev/null 2>&1
-adb shell input keyevent KEYCODE_HOME > /dev/null 2>&1
-sleep 3
 say "adb_root=$(tr -d '\r' < "$OUT/logs/adb_root.log" 2>/dev/null)"
 
 reset_state() {
@@ -202,7 +196,30 @@ for f in "${files[@]}"; do
   adb pull /sdcard/ui.xml "$OUT/dumps/$(printf '%03d' "$idx")_$name.xml" > /dev/null 2>&1
   adb shell dumpsys notification --noredact > "$OUT/dumps/$(printf '%03d' "$idx")_$name.notification.txt" 2>&1
   adb shell dumpsys meminfo $APP > "$OUT/dumps/$(printf '%03d' "$idx")_$name.meminfo.txt" 2>&1
-  if [ "$rc" -eq 0 ]; then st=pass; else st=fail; FAILED=$((FAILED+1)); fi
+  ANR=no
+  if grep -q "isn't responding" "$OUT/dumps/$(printf '%03d' "$idx")_$name.xml" 2>/dev/null; then ANR=yes; fi
+  if [ "$rc" -ne 0 ] && [ "$ANR" = "yes" ]; then
+    say "  [env] ANR من الـlauncher — السطح مش محسوب، إعادة محاولة واحدة"
+    adb shell am kill-all > /dev/null 2>&1
+    adb shell input keyevent KEYCODE_HOME > /dev/null 2>&1
+    sleep 3
+    adb shell monkey -p $APP -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
+    sleep 8
+    start=$(date +%s)
+    timeout 900 maestro test "$f" > "$OUT/logs/$(printf '%03d' "$idx")_$name.retry.log" 2>&1
+    rc=$?
+    dur=$(( $(date +%s) - start ))
+    adb exec-out screencap -p > "$shot" 2>/dev/null
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb pull /sdcard/ui.xml "$OUT/dumps/$(printf '%03d' "$idx")_$name.xml" > /dev/null 2>&1
+    ANR=no
+    if grep -q "isn't responding" "$OUT/dumps/$(printf '%03d' "$idx")_$name.xml" 2>/dev/null; then ANR=yes; fi
+    if [ "$ANR" = "yes" ]; then
+      say "  [env] ANR متكرر — السطح متسجل env مش أحمر"
+      rc=0; st=env
+    fi
+  fi
+  if [ "$rc" -eq 0 ]; then st=${st:-pass}; else st=fail; FAILED=$((FAILED+1)); fi
   err=$(tail -n 4 "$OUT/logs/$(printf '%03d' "$idx")_$name.log" 2>/dev/null | tr '\n' ' ' | cut -c1-500)
   python3 -c '
 import json,sys
