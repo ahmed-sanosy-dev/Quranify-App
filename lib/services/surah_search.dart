@@ -11,6 +11,17 @@ String normalizeSurahQuery(String input) {
   text = text.replaceAll('\u0629', '\u0647');
   // المسافات والشرطات
   text = text.replaceAll(RegExp(r'[\s\-_\u060C,.]'), '');
+  // R1 (١٢ ديسمبر ٢٠٢٦): الأرقام العربية-الهندية (٠-٩) والفارسية (۰-۹)
+  // بترجع لاتينية قبل المقارنة، فالبحث بـ«١٨» بيلاقي السورة ١٨ زي «18».
+  // قبل كده الشرط `^[0-9]+$` كان بيفشل على أي رقم عربي.
+  text = text.replaceAllMapped(
+    RegExp(r'[\u0660-\u0669\u06F0-\u06F9]'),
+    (match) {
+      final code = match.group(0)!.codeUnitAt(0);
+      final digit = code >= 0x06F0 ? code - 0x06F0 : code - 0x0660;
+      return '$digit';
+    },
+  );
   return text;
 }
 
