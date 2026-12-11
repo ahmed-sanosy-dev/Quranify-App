@@ -277,6 +277,21 @@ class PrayerCalculator {
     final mm = at.minute.toString().padLeft(2, '0');
     return '$h12:$mm ${isPm ? 'م' : 'ص'}';
   }
+
+  /// منطقة توقيت العرض: المواقيت محسوبة لمصر، فبتتعرض بتوقيت مصر حتى لو
+  /// جهاز المستخدم في توقيت تاني (R3-١).
+  static const String egyptZone = 'Africa/Cairo';
+
+  /// نفس [label] لكن في منطقة زمنية محددة. [at] لحظة مطلقة، فبتحويلها للمنطقة
+  /// بنعرض الساعة الصح في المكان ده.
+  static String labelIn(DateTime at, {String? zone}) {
+    if (zone == null) return label(at);
+    try {
+      return label(tz.TZDateTime.from(at, tz.getLocation(zone)));
+    } catch (_) {
+      return label(at);
+    }
+  }
 }
 
 /// أصوات تنبيه الصلاة: نغمات مولّدة داخل التطبيق (بلا أي ترخيص خارجي).

@@ -23,6 +23,7 @@ class PrayerTimesPage extends StatefulWidget {
     this.now,
     this.location,
     this.gateway,
+    this.deviceZone,
   });
 
   final PrayerSettings? settings;
@@ -34,6 +35,9 @@ class PrayerTimesPage extends StatefulWidget {
 
   /// بوابة الإشعارات؛ الاختبارات بتحقن بديلًا بلا حزمة إشعارات.
   final NotificationGateway? gateway;
+
+  /// منطقة توقيت الجهاز؛ الاختبارات بتحقنها بدل حزمة flutter_timezone.
+  final String? deviceZone;
 
   @override
   State<PrayerTimesPage> createState() => _PrayerTimesPageState();
@@ -84,6 +88,10 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
   /// R3-٥: المواقيت محسوبة لمصر. لو توقيت الجهاز مختلف، بنقولها صريحة بدل
   /// ما نعرض وقت مش بتوقيت المستخدم.
   Future<void> _readDeviceZone() async {
+    if (widget.deviceZone != null) {
+      setState(() => _deviceZone = widget.deviceZone);
+      return;
+    }
     try {
       final zone = await FlutterTimezone.getLocalTimezone();
       if (mounted) setState(() => _deviceZone = zone.identifier);
@@ -91,6 +99,20 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
       // مفيش معلومات توقيت: مفيش تحذير.
     }
   }
+
+  /// هل جهاز المستخدم في توقيت غير مصر؟ ساعتها المواقيت بتتعرض بتوقيت مصر
+  /// (R3-١): الأرقام كانت بتتعرض بتوقيت الجهاز والجملة بتقول «بتوقيت مصر»،
+  /// فالنص كان بيتناقض مع الأرقام.
+  bool get _deviceOutsideEgypt {
+    final zone = _deviceZone;
+    if (zone == null) return false;
+    return !zone.contains('Cairo');
+  }
+
+  /// نص وقت الصلاة بالشكل اللي بيتعرض للمستخدم.
+  String _label(DateTime at) => _deviceOutsideEgypt
+      ? PrayerCalculator.labelIn(at, zone: PrayerCalculator.egyptZone)
+      : PrayerCalculator.label(at);
 
   Future<void> _init() async {
     await _settings.load();
@@ -398,7 +420,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${PrayerCalculator.label(next.at)} · ${_settings.effectiveCity.nameAr}',
+                          '${_label(next.at)} · ${_settings.effectiveCity.nameAr}',
                           style: TextStyle(
                             fontFamily: TarteelTokens.bodyFontFamily,
                             fontSize: 13,
@@ -423,8 +445,9 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                   Padding(
                     padding: const EdgeInsets.only(top: TarteelTokens.spaceSm),
                     child: Text(
-                      'توقيت جهازك ($_deviceZone) مش توقيت مصر. المواقيت محسوبة '
-                      'لمدينة ${_settings.effectiveCity.nameAr} بتوقيت مصر.',
+                      'توقيت جهازك ($_deviceZone) مش توقيت مصر، فالمواقيت تحت '
+                      'معروضة بتوقيت مصر (القاهرة) لمدينة '
+                      '${_settings.effectiveCity.nameAr} — زي ما مكتوب فوق.',
                       style: TextStyle(
                         fontFamily: TarteelTokens.bodyFontFamily,
                         fontSize: 12,
@@ -481,7 +504,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                       ),
                     ),
                     subtitle: Text(
-                      PrayerCalculator.label(times[name]!),
+                      _label(times[name]!),
                       style: TextStyle(
                         fontFamily: TarteelTokens.bodyFontFamily,
                         fontSize: 13,
