@@ -194,14 +194,21 @@ class _KhatmaPageState extends State<KhatmaPage> {
 }
 
 /// صيغة العدد مع «صفحة»: ١ صفحة، ٢ صفحتان، ٣-١٠ صفحات، ١١+ صفحة.
+/// نسخة للاختبار من صيغة عدد الصفحات.
+String pagesLabelForTest(int count) => _pagesLabel(count);
+
 String _pagesLabel(int count) {
-  final word = switch (count) {
-    1 => 'صفحة',
-    2 => 'صفحتان',
-    >= 3 && <= 10 => 'صفحات',
-    _ => 'صفحة',
-  };
+  // R2: «٢ صفحتان» غلط — واحد واتنين ليهم صيغة بدون رقم.
+  if (count == 1) return 'صفحة واحدة';
+  if (count == 2) return 'صفحتان';
+  final word = count >= 3 && count <= 10 ? 'صفحات' : 'صفحة';
   return '${arabicDigits(count)} $word';
+}
+
+/// هل المستخدم كتب رقم أكبر من أقصى مدة مسموحة؟
+bool _customDaysClamped(String raw) {
+  final parsed = int.tryParse(raw.trim());
+  return parsed != null && parsed > KhatmaRun.totalPages;
 }
 
 class _CreateSection extends StatelessWidget {
@@ -286,7 +293,10 @@ class _CreateSection extends StatelessWidget {
           child: Text(
             perDay < 1
                 ? 'اكتب عدد الأيام الأول'
-                : 'وردك: ${_pagesLabel(perDay)} في اليوم',
+                : custom && _customDaysClamped(customController.text)
+                    // R2/D4: ٩٩٩ كان بيتقص لـ٦٠٤ في السكات.
+                    ? 'أقصى مدة ٦٠٤ يوم. وردك: ${_pagesLabel(perDay)} في اليوم'
+                    : 'وردك: ${_pagesLabel(perDay)} في اليوم',
             style: TextStyle(
               fontFamily: TarteelTokens.bodyFontFamily,
               fontSize: 14,

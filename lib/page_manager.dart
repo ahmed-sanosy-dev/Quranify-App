@@ -365,10 +365,19 @@ class PageManager {
         title: surah.title,
         extras: {"url": url, "arabicTitle": surah.arabicTitle},
       ));
-      final index = _audioHandler.queue.value
-          .indexWhere((item) => _surahNumberOf(item) == surahId);
-      debugPrint('[reciter] أضفنا السورة $surahId للطابور، فهرسها $index');
-      return index;
+      // R2: الإضافة والقراءة لازم يكونوا على نفس القائمة. المشغّل بيحدّث
+      // `queue` بعد الإضافة بميكرو-لحظة، فقراءة واحدة كانت بترجّع -1.
+      for (var i = 0; i < 20; i++) {
+        final index = _audioHandler.queue.value
+            .indexWhere((item) => _surahNumberOf(item) == surahId);
+        if (index >= 0) {
+          debugPrint('[reciter] أضفنا السورة $surahId، فهرسها $index');
+          return index;
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+      debugPrint('[reciter] السورة $surahId اتضافت بس مش ظاهرة في الطابور');
+      return -1;
     } catch (error) {
       debugPrint('[reciter] تعذّرت إضافة السورة $surahId: $error');
       return -1;
