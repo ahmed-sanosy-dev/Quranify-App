@@ -32,7 +32,9 @@ void main() {
 
     // زاوية الكعبة من رشيد ١٣٧٫٦٣ → ١٣٨°، والانحراف ٤٨° يمين.
     expect(find.textContaining('138°'), findsOneWidget);
-    expect(find.text('48° يمين'), findsOneWidget);
+    // R3-٤: بعد تصحيح الانحراف المغناطيسي (~+٤٫٩° في رشيد):
+    // ١٣٧٫٦٣ − (٩٠ + ٤٫٨٩) = ٤٢٫٧٤ → ٤٣° يمين.
+    expect(find.text('43° يمين'), findsOneWidget);
     expect(find.text('لف الجهاز في اتجاه السهم'), findsOneWidget);
 
     controller.add(
@@ -41,17 +43,45 @@ void main() {
     await tester.pump();
     expect(find.text('على القبلة'), findsOneWidget);
     expect(find.text('أنت في اتجاه القبلة'), findsOneWidget);
+    // مرجع الشمال وكلمة الكعبة موجودين على القرص (R3-٤).
+    expect(find.text('ش'), findsOneWidget);
+    expect(find.text('الكعبة'), findsOneWidget);
 
     controller.add(const CompassReading(heading: 100, needsCalibration: false));
     await tester.pump();
     await tester.pump();
-    expect(find.text('38° يمين'), findsOneWidget);
+    expect(find.text('33° يمين'), findsOneWidget);
 
     // R3-١: الانحراف السالب «يسار» مش «شمال» (قراءة ٢٠٠° في رشيد = −٦٢٫٣٧).
     controller.add(const CompassReading(heading: 200, needsCalibration: false));
     await tester.pump();
     await tester.pump();
-    expect(find.text('62° يسار'), findsOneWidget);
+    expect(find.text('67° يسار'), findsOneWidget);
+
+    await controller.close();
+  });
+
+  testWidgets('R3-٤: قبل أول قراءة مفيش قرص كاذب ولا سهم عند ٠°',
+      (tester) async {
+    final controller = StreamController<CompassReading>();
+    await tester.pumpWidget(host(QiblaPage(
+      readings: controller.stream,
+      city: rosetta,
+    )));
+    await tester.pump();
+
+    // الشاشة بتقول إنها بتستنى الحسّاس، مش بتدّي قراءة وهمية.
+    expect(find.text('بنستنى قراءة حسّاس الاتجاه…'), findsOneWidget);
+    expect(find.text('لف الجهاز في اتجاه السهم'), findsNothing);
+    expect(find.text('أنت في اتجاه القبلة'), findsNothing);
+    expect(find.text('الكعبة'), findsNothing);
+
+    // أول قراءة بتشغّل القرص بمرجع الشمال.
+    controller.add(const CompassReading(heading: 90, needsCalibration: false));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('بنستنى قراءة حسّاس الاتجاه…'), findsNothing);
+    expect(find.text('ش'), findsOneWidget);
 
     await controller.close();
   });
