@@ -22,7 +22,7 @@ on:
       ref:
         description: "الفرع أو الكوميت اللي هيتحاكم ويتشغّل عليه التطبيق"
         required: false
-        default: "9c34d35702a510bbb0e6cdd7173df2827a9c7932"
+        default: "dff82dd95016adf98cf4c12f179dea15898ceb62"
       surface:
         description: "سطح واحد أو all"
         required: false
@@ -49,7 +49,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.ref || '9c34d35702a510bbb0e6cdd7173df2827a9c7932' }}
+          ref: ${{ github.event.inputs.ref || 'dff82dd95016adf98cf4c12f179dea15898ceb62' }}
           path: app
       - uses: actions/setup-java@v4
         with:
@@ -136,7 +136,7 @@ jobs:
       - name: جلب كود التطبيق من ref
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.ref || '9c34d35702a510bbb0e6cdd7173df2827a9c7932' }}
+          ref: ${{ github.event.inputs.ref || 'dff82dd95016adf98cf4c12f179dea15898ceb62' }}
           path: app
       - uses: actions/setup-java@v4
         with:
