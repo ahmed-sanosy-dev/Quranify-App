@@ -15,6 +15,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:provider/provider.dart';
+import 'package:quran_fi/components/player_shapes.dart';
 import 'package:quran_fi/components/reciter_picker.dart';
 import 'package:quran_fi/components/sound_icon.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
@@ -692,7 +693,7 @@ void main() {
       video: TilawaVideo(1, 'الفاتحة', 'https://example.invalid/1.mp4', 39),
     )));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 900));
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('video-error.png'));
   });
@@ -721,6 +722,103 @@ void main() {
     manager.playButtonNotifier.value = ButtonState.paused;
   });
 
+  // ===== صور مراجعة C (١١ ديسمبر ٢٠٢٦) — بتتكتب كملفات في /downloads/shots =====
+
+  // C1: بحث الأسماء الحسنى بـ«الروف» بلا همزة لازم يرجّع «الرؤوف».
+  testWidgets('C1 asma search alraoof', (tester) async {
+    size(tester);
+    final boundaryKey = GlobalKey();
+    await tester.pumpWidget(RepaintBoundary(
+      key: boundaryKey,
+      child: host(const AsmaAllahPage()),
+    ));
+    await settle(tester, frames: 6);
+    await tester.enterText(find.byType(TextField).first, 'الروف');
+    await settle(tester, frames: 8);
+
+    expect(find.text('الرؤوف'), findsWidgets,
+        reason: 'بحث «الروف» لازم يلاقي «الرؤوف»');
+    await writeShot(tester, boundaryKey, 'c1-asma-search-alraoof.png');
+  });
+
+  // C2: ذكر فيه مرجع آية «[الإخلاص: ١-٤]» — اتجاه النص والأقواس والأرقام.
+  testWidgets('C2 adhkar ayah reference bidi', (tester) async {
+    size(tester);
+    final section = sections.firstWhere(
+        (s) => s.items.any((i) => i.arabic.contains('[الإخلاص: ١-٤]')));
+    final index =
+        section.items.indexWhere((i) => i.arabic.contains('[الإخلاص: ١-٤]'));
+    final boundaryKey = GlobalKey();
+    await tester.pumpWidget(RepaintBoundary(
+      key: boundaryKey,
+      child: host(AzkarSectionPage(section: section)),
+    ));
+    await settle(tester, frames: 12);
+    await tester.scrollUntilVisible(
+      find.textContaining('[الإخلاص: ١-٤]', findRichText: true).first,
+      260,
+      maxScrolls: 60,
+    );
+    await settle(tester, frames: 6);
+    expect(find.textContaining('[الإخلاص: ١-٤]', findRichText: true),
+        findsWidgets);
+    await writeShot(tester, boundaryKey, 'c2-adhkar-ayah-ref-$index.png');
+  });
+
+  // C4: المشغل أثناء تبديل المسار — أزرار السابق/التالي بقت مؤشرات تحميل.
+  // صورة قريبة لأزرار النقل بحجم أكبر عشان المؤشر يبان واضح.
+  testWidgets('C4 player switching indicator', (tester) async {
+    size(tester);
+    final pageManager = GetIt.instance<PageManager>();
+    final handler = GetIt.instance<AudioHandler>() as FakeAudioHandler;
+    pageManager.init();
+    handler.mediaItem.add(const MediaItem(
+      id: '001',
+      title: 'Al-Fatihah',
+      duration: Duration(minutes: 5),
+      extras: {'arabicTitle': 'الفاتحة', 'url': 'https://x/001.mp3'},
+    ));
+    handler.playbackState.add(PlaybackState(
+      playing: true,
+      processingState: AudioProcessingState.ready,
+      updatePosition: const Duration(minutes: 1, seconds: 23),
+      updateTime: DateTime.now(),
+      speed: 1.0,
+    ));
+    final provider = ViewShapeProvider();
+    await provider.load();
+    final boundaryKey = GlobalKey();
+    await tester.pumpWidget(RepaintBoundary(
+      key: boundaryKey,
+      child: ChangeNotifierProvider<ViewShapeProvider>.value(
+        value: provider,
+        child: host(const Scaffold(
+          body: Center(
+            child: PlayerTransport(playSize: 110, sideSize: 64),
+          ),
+        )),
+      ),
+    ));
+    await settle(tester, frames: 6);
+    pageManager.isSwitchingTrack.value = true;
+    // المؤشر الدائري بيدور: نمسكه بعد شوية عشان قوسه يبان مش نقطة.
+    await tester.pump(const Duration(milliseconds: 900));
+
+    expect(find.byType(CircularProgressIndicator), findsWidgets,
+        reason: 'أثناء التبديل لازم يبان مؤشر تحميل مكان زر السابق/التالي');
+    for (final element in find.byType(CircularProgressIndicator).evaluate()) {
+      final size = (element.renderObject! as RenderBox).size;
+      debugPrint('SWITCH_INDICATOR_SIZE ${size.width}x${size.height}');
+    }
+    await writeShot(tester, boundaryKey, 'c4-player-switching.png');
+
+    pageManager.isSwitchingTrack.value = false;
+    await tester.pump(const Duration(milliseconds: 900));
+    await writeShot(tester, boundaryKey, 'c4-player-normal.png');
+    handler.playbackState
+        .add(handler.playbackState.value.copyWith(playing: false));
+    await tester.pump();
+  });
 }
 
 class _FakeVideoPlatform extends VideoPlayerPlatform {
