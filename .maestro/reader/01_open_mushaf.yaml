@@ -1,20 +1,11 @@
 appId: com.tarteel.app
-name: reader/01 open the mushaf
+name: reader/01 open mushaf
 ---
 - launchApp:
     permissions:
       all: allow
 - waitForAnimationToEnd:
     timeout: 25000
-- tapOn:
-    text: "اضغط للاستماع إلى السورة"
-    optional: true
-- tapOn:
-    text: "ابحث عن سورة"
-    optional: true
-- tapOn:
-    text: "غيّر طريقة العرض"
-    optional: true
 - assertVisible: "الإنصات"
 - tapOn: "المصحف"
 - waitForAnimationToEnd:
