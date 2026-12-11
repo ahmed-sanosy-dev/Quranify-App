@@ -20,51 +20,73 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/fake_audio_handler.dart';
 
+Future<void> boot(WidgetTester tester, Size size) async {
+  debugTourReadyCount = -1;
+  debugTourSteps = -1;
+  SharedPreferences.setMockInitialValues(<String, Object>{'isFirstTime': true});
+  if (getIt.isRegistered<AudioHandler>()) getIt.unregister<AudioHandler>();
+  getIt.registerSingleton<AudioHandler>(FakeAudioHandler());
+  if (getIt.isRegistered<PageManager>()) getIt.unregister<PageManager>();
+  getIt.registerLazySingleton<PageManager>(() => PageManager());
+  if (getIt.isRegistered<ReminderSettings>()) {
+    getIt.unregister<ReminderSettings>();
+  }
+  getIt.registerSingleton<ReminderSettings>(ReminderSettings());
+  if (getIt.isRegistered<ReminderScheduler>()) {
+    getIt.unregister<ReminderScheduler>();
+  }
+  getIt.registerSingleton<ReminderScheduler>(ReminderScheduler(
+    settings: getIt<ReminderSettings>(),
+    gateway: NoopNotificationGateway(),
+  ));
+
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+
+  await tester.pumpWidget(MultiProvider(
+    providers: [
+      ChangeNotifierProvider(create: (_) => ThemeProvider()),
+      ChangeNotifierProvider(create: (_) => ViewShapeProvider()),
+    ],
+    child: const MyApp(),
+  ));
+  // وقت حقيقي للتحميل + وقت الجولة (السقف ٥ ثواني).
+  for (var i = 0; i < 14; i++) {
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 void main() {
-  testWidgets('أول تشغيل: مفاتيح الجولة ٣/٣ والجولة بتبدأ بتلات خطوات',
-      (tester) async {
-    debugTourReadyCount = -1;
-    debugTourSteps = -1;
-    SharedPreferences.setMockInitialValues(
-        <String, Object>{'isFirstTime': true});
-    if (getIt.isRegistered<AudioHandler>()) getIt.unregister<AudioHandler>();
-    getIt.registerSingleton<AudioHandler>(FakeAudioHandler());
-    if (getIt.isRegistered<PageManager>()) getIt.unregister<PageManager>();
-    getIt.registerLazySingleton<PageManager>(() => PageManager());
-    if (getIt.isRegistered<ReminderSettings>()) {
-      getIt.unregister<ReminderSettings>();
-    }
-    getIt.registerSingleton<ReminderSettings>(ReminderSettings());
-    if (getIt.isRegistered<ReminderScheduler>()) {
-      getIt.unregister<ReminderScheduler>();
-    }
-    getIt.registerSingleton<ReminderScheduler>(ReminderScheduler(
-      settings: getIt<ReminderSettings>(),
-      gateway: NoopNotificationGateway(),
-    ));
-
-    tester.view.physicalSize = const Size(420, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => ThemeProvider()),
-        ChangeNotifierProvider(create: (_) => ViewShapeProvider()),
-      ],
-      child: const MyApp(),
-    ));
-    // وقت حقيقي للتحميل + وقت الجولة (السقف ٥ ثواني).
-    for (var i = 0; i < 14; i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-
+  testWidgets('أول تشغيل 420×900: مفاتيح ٣/٣ والجولة ٣ خطوات', (tester) async {
+    await boot(tester, const Size(420, 900));
     expect(debugTourReadyCount, 3,
         reason: 'مفاتيح الجولة التلاتة لازم يترسموا على أول تشغيل');
     expect(debugTourSteps, 3,
         reason: 'الجولة لازم تبدأ بتلات خطوات، مش بخطوتين');
+  });
+
+  testWidgets('أول تشغيل 390×844: «تخطي» جوه الشاشة وبيضغط', (tester) async {
+    await boot(tester, const Size(390, 844));
+    expect(debugTourSteps, 3);
+
+    final skip = find.text('تخطي');
+    expect(skip, findsOneWidget);
+    final rect = tester.getRect(skip);
+    expect(rect.top, greaterThanOrEqualTo(0));
+    expect(rect.bottom, lessThanOrEqualTo(844),
+        reason: 'زر «تخطي» لازم يبقى جوه الشاشة (كان بيروح على y=1006)');
+    expect(rect.left, greaterThanOrEqualTo(0));
+    expect(rect.right, lessThanOrEqualTo(390));
+
+    await tester.tap(skip);
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.text('تخطي'), findsNothing,
+        reason: 'الضغط على «تخطي» لازم يقفل الجولة');
   });
 }
