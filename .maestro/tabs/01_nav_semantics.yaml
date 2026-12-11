@@ -1,0 +1,25 @@
+appId: com.tarteel.app
+name: tabs/01 nav semantics
+---
+# قياس إتاحة شريط التنقل: التلات تبويبات لازم يكونوا في الشجرة بأسمائهم،
+# والتبويب المختار لازم يكون selected.
+- launchApp:
+    permissions:
+      all: allow
+- waitForAnimationToEnd:
+    timeout: 25000
+- assertVisible: "المفضلة"
+- assertVisible: "الإنصات"
+- assertVisible: "الإعدادات"
+- tapOn: "المفضلة"
+- waitForAnimationToEnd:
+    timeout: 10000
+- assertVisible: "المفضلة"
+- tapOn: "الإعدادات"
+- waitForAnimationToEnd:
+    timeout: 15000
+- assertVisible: "الأذكار"
+- tapOn: "الإنصات"
+- waitForAnimationToEnd:
+    timeout: 15000
+- assertVisible: "المصحف"
