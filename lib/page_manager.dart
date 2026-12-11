@@ -283,10 +283,20 @@ class PageManager {
         _lastRestoredId = current.id;
         _skipRestoreForSurah = surahId;
         await _audioHandler.skipToQueueItem(index);
-        if (wasPlaying) play();
+        // R2: لازم نستنى المشغّل يعلن العنصر الجديد فعلًا قبل أي تشغيل أو
+        // seek — وإلا الـseek بيروح للعنصر القديم والانتقال بيتم في نصه.
+        await _waitForCurrentItem(current.id);
+        if (wasPlaying) {
+          play();
+        } else {
+          // المشغّل ممكن يبدأ من نفسه بعد إعادة البناء: نوقفه صريحًا.
+          await _audioHandler.pause();
+          playButtonNotifier.value = ButtonState.paused;
+        }
         if (position > Duration.zero) {
           if (total > Duration.zero) {
             _pendingSeekRatio = position.inMilliseconds / total.inMilliseconds;
+            _pendingSeekItemId = current.id;
             debugPrint('[reciter] نسبة الموضع المحفوظة: '
                 '${(_pendingSeekRatio! * 100).toStringAsFixed(1)}%');
           } else {
@@ -317,14 +327,30 @@ class PageManager {
     debugPrint('[playlist] الفهرس بقى $index للسورة $surahId');
   }
 
+  /// يستنى لحد ما المشغّل يعلن العنصر المطلوب (أو مهلة قصيرة).
+  Future<void> _waitForCurrentItem(String itemId) async {
+    for (var i = 0; i < 30; i++) {
+      if (_audioHandler.mediaItem.value?.id == itemId) return;
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    debugPrint('[reciter] المشغّل ما أعلنش العنصر $itemId في الوقت المتوقع');
+  }
+
   /// نسبة الموضع المطلوب استرجاعها بعد تبديل القارئ (٠..١)، بتتطبق أول ما
-  /// تبقى مدة المقطع الجديد معروفة.
+  /// تبقى مدة المقطع الجديد معروفة — وبس لو المقطع الحالي هو المتوقع.
   double? _pendingSeekRatio;
+  String? _pendingSeekItemId;
 
   void _applyPendingSeekRatio(Duration total) {
     final ratio = _pendingSeekRatio;
     if (ratio == null || total <= Duration.zero) return;
+    final expected = _pendingSeekItemId;
+    if (expected != null && _audioHandler.mediaItem.value?.id != expected) {
+      debugPrint('[reciter] المقطع الحالي مش $expected — مش بنطبّق النسبة');
+      return;
+    }
     _pendingSeekRatio = null;
+    _pendingSeekItemId = null;
     final target = Duration(
         milliseconds: (total.inMilliseconds * ratio).round().clamp(
             0, total.inMilliseconds));
