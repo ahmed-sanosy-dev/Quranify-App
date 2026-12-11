@@ -12,7 +12,7 @@ name: downloads/01 open downloads
     point: "83%,93%"
 - waitForAnimationToEnd:
     timeout: 15000
-- assertVisible: "الأذكار"
+- assertVisible: "الوضع الليلي"
 - scrollUntilVisible:
     element:
       text: "التنزيلات"
