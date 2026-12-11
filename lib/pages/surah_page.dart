@@ -397,9 +397,28 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                       builder: (_, value, __) {
                         //print("total: ${value.total}");
                         //print("Position: ${value.current}");
+                        // R5: عقدة slider واحدة بقيمة، زي باقي الأشكال.
+                        final step = value.total * 0.1 >
+                                const Duration(seconds: 5)
+                            ? value.total * 0.1
+                            : const Duration(seconds: 5);
+                        Duration clampTo(Duration d) => d < Duration.zero
+                            ? Duration.zero
+                            : (d > value.total ? value.total : d);
+                        String clock(Duration d) =>
+                            '${d.inMinutes}:${d.inSeconds.remainder(60).toString().padLeft(2, '0')}';
                         return Semantics(
-                          container: true,
-                          label: 'شريط التقدم',
+                          slider: true,
+                          label: 'شريط التقدّم',
+                          value: value.total > Duration.zero
+                              ? '${clock(value.current)} من ${clock(value.total)}'
+                              : clock(value.current),
+                          increasedValue: clock(clampTo(value.current + step)),
+                          decreasedValue: clock(clampTo(value.current - step)),
+                          onIncrease: () =>
+                              pageManager.seek(clampTo(value.current + step)),
+                          onDecrease: () =>
+                              pageManager.seek(clampTo(value.current - step)),
                           child: ExcludeSemantics(
                               child: ProgressBar(
                           thumbColor: Theme.of(context).colorScheme.onPrimary,
