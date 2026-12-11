@@ -1,20 +1,12 @@
 appId: com.tarteel.app
-name: player/01 play then pause
+name: player/01 play pause
 ---
 - launchApp:
     permissions:
       all: allow
 - waitForAnimationToEnd:
     timeout: 25000
-- tapOn:
-    text: "اضغط للاستماع إلى السورة"
-    optional: true
-- tapOn:
-    text: "ابحث عن سورة"
-    optional: true
-- tapOn:
-    text: "غيّر طريقة العرض"
-    optional: true
+- assertVisible: "الإنصات"
 - tapOn: "البقرة"
 - waitForAnimationToEnd:
     timeout: 20000
