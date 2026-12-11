@@ -34,7 +34,14 @@ class _AzkarPageState extends State<AzkarPage> {
     try {
       final sections = await widget.repository.load();
       if (!mounted) return;
-      setState(() => _sections = sections);
+      // عيب R4-٥ (١١ ديسمبر ٢٠٢٦): ٢٢ قسم من ١٣٤ في المصدر كل أحذيتهم بلا
+      // نص عربي (٤٩ ذكرًا، الحقل `arabic` فاضي في المصدر نفسه، ومفيش نسخة
+      // عربية للمشروع). الأقسام دي كانت بتفتح شاشة فاضية وبتتعرض «٠ ذكرًا»،
+      // فبتتشال من القائمة. الأقسام اللي فيها نص جزئي بتفضل ظاهرة.
+      setState(() => _sections = sections
+          .where((section) =>
+              section.items.any((item) => item.arabic.trim().isNotEmpty))
+          .toList());
     } catch (error) {
       if (!mounted) return;
       setState(() => _error = error);

@@ -101,6 +101,10 @@ class HijriDate {
     (year: 1447, month: 8, start: '2026-01-20'),
     (year: 1447, month: 9, start: '2026-02-19'),
     (year: 1447, month: 10, start: '2026-03-20'),
+    // شهور أعلنتها الدار ووافقت فيها أم القرى: بتتسجّل هنا كمان عشان تتعلّم
+    // «متأكدة» في الواجهة بدل «تقديري».
+    (year: 1448, month: 1, start: '2026-06-16'),
+    (year: 1448, month: 7, start: '2026-12-10'),
   ];
 
   static List<({int year, int month, DateTime start})>? _parsedOverrides;

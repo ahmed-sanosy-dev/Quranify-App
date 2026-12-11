@@ -79,6 +79,19 @@ class AboutPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: TarteelTokens.spaceXs),
+            Text(
+              '٢٢ قسمًا من أقسام الأذكار (٤٩ ذكرًا) النص العربي لهم غير موجود في '
+              'المصدر نفسه، فمش ظاهرين في القائمة. النصوص المنشورة تُعرض كما '
+              'وردت بلا تعديل.',
+              textDirection: TextDirection.rtl,
+              style: TextStyle(
+                fontFamily: TarteelTokens.bodyFontFamily,
+                fontSize: 12,
+                height: 1.7,
+                color: colorScheme.outline,
+              ),
+            ),
+            const SizedBox(height: TarteelTokens.spaceXs),
             _AboutLinkTile(
               label:
                   'Duas & Azkar with Translation and Transliteration, SAKINA DevGroup',

@@ -164,13 +164,15 @@ void main() {
           ? DateTime.parse(entries[i + 1].start)
           : null;
       if (nextStart == null) continue;
+      final expectedMonth =
+          entries[i].month == 12 ? 1 : entries[i].month + 1;
+      final nextIsConsecutiveMonth = entries[i + 1].month == expectedMonth;
+      // الفجوات مسموحة: الشهور اللي مصر وافقت فيها أم القرى مش مسجّلة،
+      // والتحويل بيرجع لأم القرى فيها. بنتحقق من الطول للسطور المتجاورة بس.
+      if (!nextIsConsecutiveMonth) continue;
       final length = nextStart.difference(start).inDays;
       expect(length, inInclusiveRange(29, 30),
           reason: '${entries[i].year}-${entries[i].month} طوله $length يوم');
-      // الشهر اللي بعد كده لازم يكون الشهر التالي في التقويم.
-      final expectedMonth =
-          entries[i].month == 12 ? 1 : entries[i].month + 1;
-      expect(entries[i + 1].month, expectedMonth);
     }
   });
 
@@ -198,8 +200,9 @@ void main() {
     expect(HijriDate.fromGregorian(DateTime(2027, 2, 8)).confirmed, isFalse,
         reason: 'رمضان ١٤٤٨ لسه ما اتعلنش');
     expect(HijriDate.fromGregorian(DateTime(2027, 3, 9)).confirmed, isFalse);
-    expect(HijriDate.fromGregorian(DateTime(2026, 12, 11)).confirmed, isFalse,
-        reason: 'رجب ١٤٤٨ مطابق لأم القرى لكن مش مسجّل كإعلان في الجدول');
+    expect(HijriDate.fromGregorian(DateTime(2026, 12, 11)).confirmed, isTrue,
+        reason: 'رجب ١٤٤٨ معلن من دار الإفتاء (١٠ ديسمبر) ومطابق لأم القرى');
+    expect(HijriDate.fromGregorian(DateTime(2026, 12, 11)).day, 2);
     final unconfirmed = HijriDate.fromGregorian(DateTime(2027, 2, 8));
     expect(unconfirmed.sourceLabel, contains('تقديري'));
     expect(unconfirmed.sourceLabel, contains('دار الإفتاء'));
