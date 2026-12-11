@@ -6,10 +6,18 @@ import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 /// ورقة التفسير: آيات الصفحة، ولكل آية تفسيرها عند الطلب (مصحف بالتفسير).
 class TafsirSheet extends StatelessWidget {
-  const TafsirSheet({super.key, required this.verses, this.repository});
+  const TafsirSheet({
+    super.key,
+    required this.verses,
+    this.repository,
+    this.mushaf,
+  });
 
   final List<QuranVerse> verses;
   final TafsirRepository? repository;
+
+  /// المصحف لاستخراج اسم السورة لكل آية (عيب R1-٦: الورقة كانت بلا اسم سورة).
+  final QuranMushaf? mushaf;
 
   @override
   Widget build(BuildContext context) {
@@ -34,14 +42,24 @@ class TafsirSheet extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'التفسير',
-                  style: TextStyle(
-                    fontFamily: TarteelTokens.headingFontFamily,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: colors.onSurface,
-                  ),
+                Row(
+                  children: [
+                    Text(
+                      'التفسير',
+                      style: TextStyle(
+                        fontFamily: TarteelTokens.headingFontFamily,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: colors.onSurface,
+                      ),
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      tooltip: 'إغلاق',
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.of(context).maybePop(),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -57,7 +75,11 @@ class TafsirSheet extends StatelessWidget {
             );
           }
           final verse = verses[index - 1];
-          return _VerseTafsir(verse: verse, repository: repo);
+          return _VerseTafsir(
+            verse: verse,
+            repository: repo,
+            surahName: mushaf?.surah(verse.surah)?.name,
+          );
         },
       ),
     );
@@ -65,10 +87,15 @@ class TafsirSheet extends StatelessWidget {
 }
 
 class _VerseTafsir extends StatefulWidget {
-  const _VerseTafsir({required this.verse, required this.repository});
+  const _VerseTafsir({
+    required this.verse,
+    required this.repository,
+    this.surahName,
+  });
 
   final QuranVerse verse;
   final TafsirRepository repository;
+  final String? surahName;
 
   @override
   State<_VerseTafsir> createState() => _VerseTafsirState();
@@ -87,7 +114,9 @@ class _VerseTafsirState extends State<_VerseTafsir> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '﴿${arabicDigits(widget.verse.ayah)}﴾',
+            widget.surahName == null
+                ? '﴿${arabicDigits(widget.verse.ayah)}﴾'
+                : 'سورة ${widget.surahName} · آية ${arabicDigits(widget.verse.ayah)}',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: TarteelTokens.bodyFontFamily,

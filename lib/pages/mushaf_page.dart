@@ -69,15 +69,52 @@ class _MushafPageState extends State<MushafPage> {
     });
   }
 
+  /// يحوّل الأرقام العربية الهندية والفارسية لاتينية، عشان «١٨» تلاقي الكهف
+  /// زي «18» (عيب R1-ب٢).
+  static String latinDigits(String input) => input.replaceAllMapped(
+        RegExp(r'[٠-٩۰-۹]'),
+        (m) {
+          final code = m[0]!.codeUnitAt(0);
+          return code >= 0x06F0 ? '${code - 0x06F0}' : '${code - 0x0660}';
+        },
+      );
+
   List<QuranSurah> _filteredSurahs(QuranMushaf mushaf) {
-    final q = _query.trim();
-    if (q.isEmpty) return mushaf.surahs;
-    return mushaf.surahs
-        .where((s) =>
-            s.name.contains(q) ||
-            s.transliteration.toLowerCase().contains(q.toLowerCase()) ||
-            s.index.toString() == q)
-        .toList();
+    final raw = _query.trim();
+    if (raw.isEmpty) return mushaf.surahs;
+    final digits = latinDigits(raw);
+    final normalized = QuranSearch.normalize(raw);
+    return mushaf.surahs.where((s) {
+      if (s.index.toString() == digits) return true;
+      if (s.name.contains(raw)) return true;
+      if (normalized.isNotEmpty &&
+          QuranSearch.normalize(s.name).contains(normalized)) {
+        return true;
+      }
+      return s.transliteration.toLowerCase().contains(digits.toLowerCase());
+    }).toList();
+  }
+
+  Widget _emptyState(String message) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.all(TarteelTokens.spaceLg),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.search_off, size: 40, color: colors.outline),
+          const SizedBox(height: TarteelTokens.spaceSm),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: TarteelTokens.bodyFontFamily,
+              color: colors.outline,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   void _open(QuranMushaf mushaf, QuranSurah surah, {int? focusAyah}) {
@@ -162,6 +199,17 @@ class _MushafPageState extends State<MushafPage> {
                             fontFamily: TarteelTokens.bodyFontFamily,
                           ),
                           prefixIcon: Icon(Icons.search, color: colors.outline),
+                          // عيب R1-ب٣: حقل البحث كان بلا زر مسح.
+                          suffixIcon: _query.isEmpty
+                              ? null
+                              : IconButton(
+                                  tooltip: 'مسح البحث',
+                                  icon: Icon(Icons.close, color: colors.outline),
+                                  onPressed: () {
+                                    _controller.clear();
+                                    _onQueryChanged('');
+                                  },
+                                ),
                           filled: true,
                           fillColor: Color.alphaBlend(
                             colors.primary.withValues(alpha: 0.08),
@@ -208,6 +256,10 @@ class _MushafPageState extends State<MushafPage> {
 
   Widget _surahList(QuranMushaf mushaf) {
     final surahs = _filteredSurahs(mushaf);
+    // عيب R1-ب١: بحث بلا نتيجة كان بيطلع شاشة فاضية بلا أي رسالة.
+    if (surahs.isEmpty) {
+      return _emptyState('مفيش سورة بالاسم أو الرقم ده');
+    }
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(
         TarteelTokens.spaceLg,
@@ -256,27 +308,54 @@ class _MushafPageState extends State<MushafPage> {
         ),
       );
     }
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(
-        TarteelTokens.spaceLg,
-        0,
-        TarteelTokens.spaceLg,
-        TarteelTokens.spaceXl,
-      ),
-      itemCount: _hits.length,
-      separatorBuilder: (_, __) =>
-          const SizedBox(height: TarteelTokens.spaceXs),
-      itemBuilder: (context, index) {
-        final hit = _hits[index];
-        return _HitRow(
-          hit: hit,
-          onTap: () => _open(
-            mushaf,
-            hit.surah,
-            focusAyah: hit.verse.ayah,
+    // عيب R1-ب٣: السقف كان ٦٠ نتيجة من غير عدّاد ولا تنبيه.
+    final capped = _hits.length >= QuranSearch.defaultLimit;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            TarteelTokens.spaceLg,
+            0,
+            TarteelTokens.spaceLg,
+            TarteelTokens.spaceXs,
           ),
-        );
-      },
+          child: Text(
+            capped
+                ? 'أول ${arabicDigits(_hits.length)} نتيجة — زوّد كلمة في البحث لتضييق النتايج'
+                : '${arabicDigits(_hits.length)} نتيجة',
+            style: TextStyle(
+              fontFamily: TarteelTokens.bodyFontFamily,
+              fontSize: 12,
+              color: colors.outline,
+            ),
+          ),
+        ),
+        Expanded(
+          child: ListView.separated(
+            padding: const EdgeInsets.fromLTRB(
+              TarteelTokens.spaceLg,
+              0,
+              TarteelTokens.spaceLg,
+              TarteelTokens.spaceXl,
+            ),
+            itemCount: _hits.length,
+            separatorBuilder: (_, __) =>
+                const SizedBox(height: TarteelTokens.spaceXs),
+            itemBuilder: (context, index) {
+              final hit = _hits[index];
+              return _HitRow(
+                hit: hit,
+                onTap: () => _open(
+                  mushaf,
+                  hit.surah,
+                  focusAyah: hit.verse.ayah,
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

@@ -1,13 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/pages/tafsir_sheet.dart';
 import 'package:quran_fi/services/khatma_run.dart';
 import 'package:quran_fi/services/mushaf_pages.dart';
-import 'package:quran_fi/services/service_locator.dart';
+import 'package:quran_fi/services/mushaf_position.dart';
 import 'package:quran_fi/services/quran_repository.dart';
+import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
+import 'package:share_plus/share_plus.dart';
 
 /// المصحف بالصفحات: ٦٠٤ صفحة، قلب بالصفحة، وقفز بالصفحة أو بالجزء.
 ///
@@ -18,7 +21,7 @@ class MushafPagesPage extends StatefulWidget {
     super.key,
     required this.mushaf,
     this.pages,
-    this.initialPage = 1,
+    this.initialPage,
   });
 
   final QuranMushaf mushaf;
@@ -26,19 +29,22 @@ class MushafPagesPage extends StatefulWidget {
   /// تقسيم جاهز (للاختبارات)، وإلا يُحمَّل من الأصل.
   final MushafPages? pages;
 
-  final int initialPage;
+  /// صفحة مبدئية صريحة (الختمة مثلًا). لو null نفتح آخر صفحة وقف عليها
+  /// المستخدم — عيب R1-١ كان إن الشاشة تفتح صفحة ١ دايمًا.
+  final int? initialPage;
 
   @override
   State<MushafPagesPage> createState() => _MushafPagesPageState();
 }
 
 class _MushafPagesPageState extends State<MushafPagesPage> {
-  late final PageController _controller =
-      PageController(initialPage: widget.initialPage - 1);
+  late PageController _controller;
 
   MushafPages? _pages;
   Object? _error;
   int _current = 1;
+  double _scale = 1;
+  bool _bookmarked = false;
 
   /// الختمة بتتقدم من الصفحة اللي المستخدم وقف عليها فعلًا (٥ ثوانٍ).
   Timer? _dwellTimer;
@@ -48,13 +54,15 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
   @override
   void initState() {
     super.initState();
-    _current = widget.initialPage;
+    _current = widget.initialPage ?? 1;
+    _controller = PageController(initialPage: _current - 1);
     _startDwell(_current);
     if (widget.pages != null) {
       _pages = widget.pages;
     } else {
       _load();
     }
+    _restore();
   }
 
   Future<void> _load() async {
@@ -66,6 +74,28 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
       if (!mounted) return;
       setState(() => _error = error);
     }
+  }
+
+  /// الموضع المحفوظ وحجم الخط (عيب R1-١). لو الصفحة المحفوظة مختلفة عن اللي
+  /// فتحنا عليها، بنعمل متحكم جديد عليها بدل `jumpToPage` قبل ما الصفحات تترسم.
+  Future<void> _restore() async {
+    final scale = await MushafPosition.fontScale();
+    if (!mounted) return;
+    setState(() => _scale = scale);
+    _refreshBookmark(_current);
+    if (widget.initialPage != null) return;
+    final saved = await MushafPosition.lastPage();
+    if (!mounted || saved == _current) return;
+    final pages = _pages;
+    final target = pages == null ? saved : saved.clamp(1, pages.pages.length);
+    final old = _controller;
+    setState(() {
+      _controller = PageController(initialPage: target - 1);
+      _current = target;
+    });
+    old.dispose();
+    _startDwell(target);
+    _refreshBookmark(target);
   }
 
   @override
@@ -91,6 +121,139 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     final target = page.clamp(1, pages.pages.length);
     _controller.jumpToPage(target - 1);
     setState(() => _current = target);
+    _startDwell(target);
+    _onPageSettled(target);
+  }
+
+  /// كل صفحة بتتفتح بتتحفظ كموضع قراءة، وعلامتها بتتقرأ من التخزين.
+  void _onPageSettled(int page) {
+    MushafPosition.savePage(page);
+    _refreshBookmark(page);
+  }
+
+  void _refreshBookmark(int page) {
+    MushafPosition.isBookmarked(page).then((value) {
+      if (mounted && page == _current) setState(() => _bookmarked = value);
+    });
+  }
+
+  Future<void> _toggleBookmark(int page) async {
+    final added = await MushafPosition.toggleBookmark(page);
+    if (!mounted) return;
+    setState(() => _bookmarked = added);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(added
+          ? 'الصفحة ${arabicDigits(page)} بقت في العلامات'
+          : 'شيلنا الصفحة ${arabicDigits(page)} من العلامات'),
+      duration: const Duration(seconds: 2),
+    ));
+  }
+
+  void _changeScale(double delta) {
+    final next = (_scale + delta).clamp(MushafPosition.minScale, MushafPosition.maxScale);
+    setState(() => _scale = next);
+    MushafPosition.saveFontScale(next);
+  }
+
+  Future<void> _openBookmarks() async {
+    final pages = _pages;
+    if (pages == null) return;
+    final saved = await MushafPosition.bookmarks();
+    if (!mounted) return;
+    if (saved.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('مفيش صفحات معلّمة لسه — اضغط أيقونة العلامة في أي صفحة'),
+        duration: Duration(seconds: 3),
+      ));
+      return;
+    }
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            const Padding(
+              padding: EdgeInsets.all(TarteelTokens.spaceMd),
+              child: Text('العلامات المرجعية'),
+            ),
+            for (final page in saved)
+              ListTile(
+                leading: const Icon(Icons.bookmark),
+                title: Text('صفحة ${arabicDigits(page)}'),
+                subtitle: Text(
+                  pages.surahNameOfPage(page) ?? '',
+                ),
+                onTap: () => Navigator.of(context).pop(page),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked != null) _goTo(picked);
+  }
+
+  String _pageText() {
+    final pages = _pages;
+    if (pages == null) return '';
+    final page = pages.page(_current);
+    final buffer = StringBuffer();
+    for (final verse in page.verses) {
+      buffer.write('${verse.uthmani} ﴿${arabicDigits(verse.ayah)}﴾ ');
+    }
+    return buffer.toString().trim();
+  }
+
+  Future<void> _copyPage() async {
+    final text = _pageText();
+    if (text.isEmpty) return;
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text('اتنسخ نص صفحة ${arabicDigits(_current)}'),
+      duration: const Duration(seconds: 2),
+    ));
+  }
+
+  Future<void> _sharePage() async {
+    final text = _pageText();
+    if (text.isEmpty) return;
+    final pages = _pages;
+    final name = pages?.surahNameOfPage(_current);
+    await SharePlus.instance.share(ShareParams(
+      text: '${name == null ? '' : 'سورة $name — '}'
+          'صفحة ${arabicDigits(_current)}\n\n$text',
+    ));
+  }
+
+  void _openTafsir() {
+    final pages = _pages;
+    if (pages == null) return;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      builder: (_) => TafsirSheet(
+        verses: pages.page(_current).verses,
+        mushaf: pages.mushaf,
+      ),
+    );
+  }
+
+  void _onMenu(String value) {
+    switch (value) {
+      case 'bookmarks':
+        _openBookmarks();
+      case 'zoomIn':
+        _changeScale(0.1);
+      case 'zoomOut':
+        _changeScale(-0.1);
+      case 'copy':
+        _copyPage();
+      case 'share':
+        _sharePage();
+    }
   }
 
   Future<void> _pickPage() async {
@@ -98,7 +261,10 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     if (pages == null) return;
     final value = await showDialog<int>(
       context: context,
-      builder: (context) => _PageNumberDialog(current: _current),
+      builder: (context) => _PageNumberDialog(
+        current: _current,
+        total: pages.pages.length,
+      ),
     );
     if (value != null) _goTo(value);
   }
@@ -128,18 +294,32 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
           pages == null ? 'المصحف' : 'المصحف · صفحة ${arabicDigits(_current)}',
         ),
         actions: [
-          if (pages != null)
+          if (pages != null) ...[
             IconButton(
               tooltip: 'التفسير',
               icon: const Icon(Icons.menu_book_outlined),
-              onPressed: () => showModalBottomSheet<void>(
-                context: context,
-                isScrollControlled: true,
-                backgroundColor: colors.surface,
-                builder: (_) =>
-                    TafsirSheet(verses: pages.page(_current).verses),
-              ),
+              onPressed: _openTafsir,
             ),
+            IconButton(
+              tooltip: _bookmarked ? 'شيل العلامة' : 'علامة مرجعية',
+              icon: Icon(_bookmarked ? Icons.bookmark : Icons.bookmark_border),
+              onPressed: () => _toggleBookmark(_current),
+            ),
+            PopupMenuButton<String>(
+              tooltip: 'خيارات الصفحة',
+              onSelected: _onMenu,
+              itemBuilder: (context) => const [
+                PopupMenuItem(
+                  value: 'bookmarks',
+                  child: Text('العلامات المرجعية'),
+                ),
+                PopupMenuItem(value: 'zoomIn', child: Text('تكبير الخط')),
+                PopupMenuItem(value: 'zoomOut', child: Text('تصغير الخط')),
+                PopupMenuItem(value: 'copy', child: Text('نسخ نص الصفحة')),
+                PopupMenuItem(value: 'share', child: Text('مشاركة الصفحة')),
+              ],
+            ),
+          ],
         ],
       ),
       body: _error != null
@@ -163,10 +343,13 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
                         onPageChanged: (index) {
                           setState(() => _current = index + 1);
                           _startDwell(index + 1);
+                          _onPageSettled(index + 1);
                         },
                         itemBuilder: (context, index) => _PageView(
                           page: pages.pages[index],
                           surahName: pages.surahNameOfPage(index + 1),
+                          mushaf: pages.mushaf,
+                          fontScale: _scale,
                         ),
                       ),
                     ),
@@ -208,6 +391,21 @@ double fitMushafFontSize({
     return painter.height;
   }
 
+  return fitFontSize(
+    heightAt: heightAt,
+    maxHeight: maxHeight,
+    minFontSize: minFontSize,
+    maxFontSize: maxFontSize,
+  );
+}
+
+/// نفس بحث `fitMushafFontSize` بس بأي دالة ارتفاع (صفحة فيها أكتر من سورة).
+double fitFontSize({
+  required double Function(double fontSize) heightAt,
+  required double maxHeight,
+  double minFontSize = 11,
+  double maxFontSize = 26,
+}) {
   if (heightAt(maxFontSize) <= maxHeight) return maxFontSize;
   if (heightAt(minFontSize) > maxHeight) return minFontSize;
 
@@ -224,11 +422,27 @@ double fitMushafFontSize({
   return low;
 }
 
+/// جزء من الصفحة: آيات متصلة، وله اسم سورة وبسملة لو السورة بدأت هنا.
+class _Segment {
+  const _Segment({required this.verses, this.surah, this.basmala});
+
+  final List<QuranVerse> verses;
+  final QuranSurah? surah;
+  final String? basmala;
+}
+
 class _PageView extends StatelessWidget {
-  const _PageView({required this.page, this.surahName});
+  const _PageView({
+    required this.page,
+    this.surahName,
+    this.mushaf,
+    this.fontScale = 1,
+  });
 
   final MushafPageData page;
   final String? surahName;
+  final QuranMushaf? mushaf;
+  final double fontScale;
 
   static const double _minFontSize = 11;
   static const double _maxFontSize = 26;
@@ -242,6 +456,14 @@ class _PageView extends StatelessWidget {
       height: 1.75,
       color: colors.onSurface,
     );
+
+    // الصفحات القصيرة (سور قصيرة) تتوسّط بدل ما تتوزّع بفراغات كبيرة، لأن
+    // التسطير الكامل بيسيب فراغات واسعة لما الأسطر قليلة (عيب R1-٧).
+    final align =
+        page.verses.length <= 8 ? TextAlign.center : TextAlign.justify;
+
+    final minSize = _minFontSize * fontScale;
+    final maxSize = _maxFontSize * fontScale;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -263,132 +485,265 @@ class _PageView extends StatelessWidget {
           borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
         ),
         child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // ترويسة الصفحة: الجزء واسم السورة الحالية (تحسين تخطيط المصحف).
-          Row(
-            children: [
-              Text(
-                'جزء ${arabicDigits(page.juz)}',
-                style: TextStyle(
-                  fontFamily: TarteelTokens.bodyFontFamily,
-                  fontSize: 11,
-                  color: colors.outline,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // ترويسة الصفحة: الجزء واسم السورة الحالية (تحسين تخطيط المصحف).
+            Row(
+              children: [
+                Text(
+                  'جزء ${arabicDigits(page.juz)}',
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.bodyFontFamily,
+                    fontSize: 11,
+                    color: colors.outline,
+                  ),
                 ),
-              ),
-              const Spacer(),
-              Text(
-                surahName ?? page.startsSurah?.name ?? 'المصحف',
-                style: TextStyle(
-                  fontFamily: TarteelTokens.bodyFontFamily,
-                  fontSize: 11,
-                  color: colors.outline,
+                const Spacer(),
+                Text(
+                  surahName ?? page.startsSurah?.name ?? 'المصحف',
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.bodyFontFamily,
+                    fontSize: 11,
+                    color: colors.outline,
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          if (page.startsSurah != null) ...[
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              decoration: BoxDecoration(
-                color: Color.alphaBlend(
-                  colors.primary.withValues(alpha: 0.12),
-                  colors.surface,
-                ),
-                borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
-              ),
-              child: Text(
-                'سورة ${page.startsSurah!.name}',
-                textAlign: TextAlign.center,
-                textDirection: TextDirection.rtl,
-                style: TextStyle(
-                  fontFamily: TarteelTokens.headingFontFamily,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: colors.onSurface,
-                ),
-              ),
+              ],
             ),
-            if (page.basmala != null)
-              Padding(
-                padding: const EdgeInsets.only(top: TarteelTokens.spaceXs),
+            const SizedBox(height: 2),
+            if (page.startsSurah != null) ...[
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                decoration: BoxDecoration(
+                  color: Color.alphaBlend(
+                    colors.primary.withValues(alpha: 0.12),
+                    colors.surface,
+                  ),
+                  borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
+                ),
                 child: Text(
-                  page.basmala!,
+                  'سورة ${page.startsSurah!.name}',
                   textAlign: TextAlign.center,
                   textDirection: TextDirection.rtl,
                   style: TextStyle(
-                    fontFamily: TarteelTokens.bodyFontFamily,
+                    fontFamily: TarteelTokens.headingFontFamily,
                     fontSize: 18,
-                    height: 1.9,
+                    fontWeight: FontWeight.w600,
                     color: colors.onSurface,
                   ),
                 ),
               ),
-            const SizedBox(height: TarteelTokens.spaceXs),
-          ],
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final fitted = fitMushafFontSize(
-                  maxWidth: constraints.maxWidth,
-                  maxHeight: constraints.maxHeight,
-                  baseStyle: baseStyle,
-                  minFontSize: _minFontSize,
-                  maxFontSize: _maxFontSize,
-                  buildSpans: (size) => _spans(colors, size),
-                );
-                final text = Text.rich(
-                  TextSpan(
-                    children: _spans(colors, fitted),
-                    style: baseStyle.copyWith(fontSize: fitted),
+              if (page.basmala != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: TarteelTokens.spaceXs),
+                  child: Text(
+                    page.basmala!,
+                    textAlign: TextAlign.center,
+                    textDirection: TextDirection.rtl,
+                    style: TextStyle(
+                      fontFamily: TarteelTokens.bodyFontFamily,
+                      fontSize: 18,
+                      height: 1.9,
+                      color: colors.onSurface,
+                    ),
                   ),
-                  textAlign: TextAlign.justify,
-                  textDirection: TextDirection.rtl,
-                );
-                // احتياط أخير: لو أطول صفحة ما دخلتش حتى بأصغر حجم، نسمح
-                // بالتمرير بدل ما يتقص نص.
-                final needsScroll = fitted <= _minFontSize &&
-                    _textHeight(_spans(colors, fitted), baseStyle, fitted,
-                            constraints.maxWidth) >
-                        constraints.maxHeight;
-                return needsScroll
-                    ? SingleChildScrollView(child: text)
-                    : Align(alignment: Alignment.topCenter, child: text);
-              },
+                ),
+              const SizedBox(height: TarteelTokens.spaceXs),
+            ],
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  double heightAt(double size) => _heightAt(
+                        colors,
+                        baseStyle,
+                        size,
+                        constraints.maxWidth,
+                        align,
+                      );
+                  // هامش أمان: قياس `TextPainter` بيطلع أقصر من التخطيط
+                  // الفعلي بشوية (تباعد الأسطر بيتقرّب لأعلى)، والفرق ده كان
+                  // بيعمل فيض ٢٢ بكسل في صفحة بداية الجزء ٣٠، وأكتر في الصفحات
+                  // اللي فيها أكتر من سورة (كل عنوان سورة بياخد سطر كامل).
+                  final margin = 16.0 + 8.0 * _segments().where((s) => s.surah != null).length;
+                  final fitted = fitFontSize(
+                    heightAt: heightAt,
+                    maxHeight: constraints.maxHeight - margin,
+                    minFontSize: minSize,
+                    maxFontSize: maxSize,
+                  );
+                  final content = _content(colors, baseStyle, fitted, align);
+                  // احتياط أخير: لو أطول صفحة ما دخلتش حتى بأصغر حجم، نسمح
+                  // بالتمرير بدل ما يتقص نص (وبيحصل كمان لما المستخدم يكبّر).
+                  final needsScroll = fitted <= minSize + 0.01 &&
+                      heightAt(fitted) > constraints.maxHeight - margin;
+                  return needsScroll
+                      ? SingleChildScrollView(child: content)
+                      : Align(alignment: Alignment.topCenter, child: content);
+                },
+              ),
             ),
-          ),
-          // رقم الصفحة في التذييل، زي المصحف.
-          Text(
-            arabicDigits(page.index),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontFamily: TarteelTokens.bodyFontFamily,
-              fontSize: 11,
-              color: colors.outline,
+            // رقم الصفحة في التذييل، زي المصحف.
+            Text(
+              arabicDigits(page.index),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: TarteelTokens.bodyFontFamily,
+                fontSize: 11,
+                color: colors.outline,
+              ),
             ),
-          ),
-        ],
+          ],
         ),
       ),
     );
   }
 
+  /// الصفحة مقسومة على السور: كل سورة تبدأ في الصفحة ليها عنوان وبسملة.
+  /// عيب R1-٣: صفحة ٦٠٤ كان فيها الإخلاص والفلق والناس وعنوان الإخلاص بس.
+  List<_Segment> _segments() {
+    final segments = <_Segment>[];
+    var verses = <QuranVerse>[];
+    QuranSurah? headerSurah;
+    String? headerBasmala;
+    var isFirstSegment = true;
 
-  double _textHeight(List<InlineSpan> spans, TextStyle baseStyle, double fontSize,
-      double maxWidth) {
-    final painter = TextPainter(
-      text: TextSpan(children: spans, style: baseStyle.copyWith(fontSize: fontSize)),
-      textDirection: TextDirection.rtl,
-      textAlign: TextAlign.justify,
-    )..layout(maxWidth: maxWidth);
-    return painter.height;
+    void flush() {
+      if (verses.isEmpty) return;
+      segments.add(_Segment(
+        verses: verses,
+        surah: headerSurah,
+        basmala: headerBasmala,
+      ));
+      verses = <QuranVerse>[];
+      headerSurah = null;
+      headerBasmala = null;
+    }
+
+    for (final verse in page.verses) {
+      if (verse.ayah == 1) {
+        flush();
+        // أول سورة في الصفحة ليها بانر فوق أصلًا، فمش بنكرر اسمها.
+        if (!(isFirstSegment && page.startsSurah != null)) {
+          final surah = mushaf?.surah(verse.surah);
+          headerSurah = surah;
+          if (surah != null &&
+              !QuranRepository.surahsWithoutBasmala.contains(verse.surah)) {
+            headerBasmala = surah.basmala;
+          }
+        }
+        isFirstSegment = false;
+      }
+      verses.add(verse);
+    }
+    flush();
+    return segments;
+  }
+
+  Widget _content(
+    ColorScheme colors,
+    TextStyle baseStyle,
+    double fontSize,
+    TextAlign align,
+  ) {
+    final segments = _segments();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final segment in segments) ...[
+          if (segment.surah != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Text(
+                'سورة ${segment.surah!.name}',
+                textAlign: TextAlign.center,
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  fontFamily: TarteelTokens.headingFontFamily,
+                  fontSize: fontSize * 0.78,
+                  height: 1.4,
+                  fontWeight: FontWeight.w600,
+                  color: colors.primary,
+                ),
+              ),
+            ),
+          if (segment.basmala != null)
+            Text(
+              segment.basmala!,
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.rtl,
+              style: TextStyle(
+                fontFamily: TarteelTokens.bodyFontFamily,
+                fontSize: fontSize * 0.9,
+                height: 1.6,
+                color: colors.onSurface,
+              ),
+            ),
+          Text.rich(
+            TextSpan(
+              children: _spans(segment, colors, fontSize),
+              style: baseStyle.copyWith(fontSize: fontSize),
+            ),
+            textAlign: align,
+            textDirection: TextDirection.rtl,
+          ),
+        ],
+      ],
+    );
+  }
+
+  double _heightAt(
+    ColorScheme colors,
+    TextStyle baseStyle,
+    double fontSize,
+    double maxWidth,
+    TextAlign align,
+  ) {
+    var total = 0.0;
+    double measure(InlineSpan span, TextStyle style, TextAlign textAlign) {
+      final painter = TextPainter(
+        text: TextSpan(children: [span], style: style),
+        textDirection: TextDirection.rtl,
+        textAlign: textAlign,
+      )..layout(maxWidth: maxWidth);
+      return painter.height;
+    }
+
+    for (final segment in _segments()) {
+      if (segment.surah != null) {
+        total += measure(
+          TextSpan(text: 'سورة ${segment.surah!.name}'),
+          TextStyle(
+            fontFamily: TarteelTokens.headingFontFamily,
+            fontSize: fontSize * 0.78,
+            height: 1.4,
+            fontWeight: FontWeight.w600,
+          ),
+          TextAlign.center,
+        );
+      }
+      if (segment.basmala != null) {
+        total += measure(
+          TextSpan(text: segment.basmala),
+          TextStyle(
+            fontFamily: TarteelTokens.bodyFontFamily,
+            fontSize: fontSize * 0.9,
+            height: 1.6,
+          ),
+          TextAlign.center,
+        );
+      }
+      total += measure(
+        TextSpan(children: _spans(segment, colors, fontSize)),
+        baseStyle.copyWith(fontSize: fontSize),
+        align,
+      );
+    }
+    return total;
   }
 
   /// الآيات متصلة كما في المصحف، وبين كل آية والتالية رقمها بالأرقام العربية.
-  List<InlineSpan> _spans(ColorScheme colors, double fontSize) {
+  List<InlineSpan> _spans(_Segment segment, ColorScheme colors, double fontSize) {
     final spans = <InlineSpan>[];
-    for (final verse in page.verses) {
+    for (final verse in segment.verses) {
       // بلا مسافة قبل الرقم: رقم الآية يلزم آخر كلمة بدل ما ينزل سطر لوحده
       // (كان بيحصل في أطول صفحة، ٥٥٢).
       spans.add(TextSpan(text: verse.uthmani));
@@ -478,22 +833,46 @@ class _BottomBar extends StatelessWidget {
 }
 
 class _PageNumberDialog extends StatefulWidget {
-  const _PageNumberDialog({required this.current});
+  const _PageNumberDialog({required this.current, required this.total});
 
   final int current;
+  final int total;
 
   @override
   State<_PageNumberDialog> createState() => _PageNumberDialogState();
 }
 
 class _PageNumberDialogState extends State<_PageNumberDialog> {
-  late final TextEditingController _controller =
-      TextEditingController(text: '${widget.current}');
+  // عيب R1-٢: الحقل كان بيفتح على الرقم الحالي من غير تحديد، فكتابة ٥ على
+  // «1» كانت بتطلع «15». الحقل بقى محدد بالكامل، وكتابة أي رقم تستبدله.
+  late final String _initial = '${widget.current}';
+  late final TextEditingController _controller = TextEditingController(
+    text: _initial,
+  )..selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _initial.length,
+    );
+
+  String? _error;
 
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  void _submit() {
+    final value = int.tryParse(
+      _controller.text.replaceAllMapped(
+        RegExp(r'[٠-٩]'),
+        (m) => '${m[0]!.codeUnitAt(0) - 0x0660}',
+      ).trim(),
+    );
+    if (value == null || value < 1 || value > widget.total) {
+      setState(() => _error = 'اكتب رقم صفحة من ١ إلى ${arabicDigits(widget.total)}');
+      return;
+    }
+    Navigator.of(context).pop(value);
   }
 
   @override
@@ -504,7 +883,11 @@ class _PageNumberDialogState extends State<_PageNumberDialog> {
         controller: _controller,
         keyboardType: TextInputType.number,
         autofocus: true,
-        decoration: const InputDecoration(hintText: 'رقم الصفحة ١ - ٦٠٤'),
+        onSubmitted: (_) => _submit(),
+        decoration: InputDecoration(
+          hintText: 'رقم الصفحة ١ - ${arabicDigits(widget.total)}',
+          errorText: _error,
+        ),
       ),
       actions: [
         TextButton(
@@ -512,16 +895,7 @@ class _PageNumberDialogState extends State<_PageNumberDialog> {
           child: const Text('إلغاء'),
         ),
         FilledButton(
-          onPressed: () {
-            final value = int.tryParse(
-              _controller.text.replaceAllMapped(
-                RegExp(r'[٠-٩]'),
-                (m) => '${m[0]!.codeUnitAt(0) - 0x0660}',
-              ),
-            );
-            if (value == null) return;
-            Navigator.of(context).pop(value);
-          },
+          onPressed: _submit,
           child: const Text('اذهب'),
         ),
       ],
