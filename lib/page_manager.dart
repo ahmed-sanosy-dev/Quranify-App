@@ -363,6 +363,45 @@ class PageManager {
     _audioHandler.customAction("setSoundVolume", {"volume": volume});
   }
 
+  /// R6: نحفظ ترتيب قائمة التشغيل كل ما تتغيّر، ونرجّعها عند الفتح.
+  Future<void> _persistPlaylist() async {
+    final ids = _audioHandler.queue.value
+        .map(_surahNumberOf)
+        .whereType<int>()
+        .toList();
+    if (ids.isEmpty) return;
+    await _lastSessionStore.savePlaylist(ids);
+  }
+
+  /// يرجّع القائمة المحفوظة في الطابور من غير تشغيل.
+  Future<void> _restorePlaylist() async {
+    final ids = await _lastSessionStore.loadPlaylist();
+    if (ids.isEmpty) return;
+    if (_audioHandler.queue.value.isNotEmpty) return;
+    for (final id in ids) {
+      Surah? surah;
+      for (final candidate in _surahs) {
+        if (candidate.id == id) {
+          surah = candidate;
+          break;
+        }
+      }
+      if (surah == null) continue;
+      try {
+        final url = await _urlFor(surah);
+        await _audioHandler.addQueueItem(MediaItem(
+          id: surah.id.toString().padLeft(3, "0"),
+          album: currentRecitator.value.name,
+          title: surah.title,
+          extras: {"url": url, "arabicTitle": surah.arabicTitle},
+        ));
+      } catch (error) {
+        debugPrint('[playlist] تعذّر استرجاع السورة $id: $error');
+      }
+    }
+    debugPrint('[playlist] استرجعنا ${_audioHandler.queue.value.length} عنصر');
+  }
+
   void _listenToChangesInPlaylist() {
     _audioHandler.queue.listen((playlist) {
       if (playlist.isEmpty) {
@@ -372,6 +411,7 @@ class PageManager {
       } else {
         final newList = playlist.map((item) => item.title).toList();
         playlistNotifier.value = newList;
+        unawaited(_persistPlaylist());
       }
       _updateSkipButtons();
     });
@@ -678,6 +718,7 @@ class PageManager {
     _initDefaultRecitator();
     _initFavorites();
     _initRecentlyPlayed();
+    _restorePlaylist();
     _initLastSession();
     _initAutoNext();
     _listenToChangesInPlaylist();

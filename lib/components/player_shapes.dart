@@ -158,7 +158,26 @@ class PlayerProgress extends StatelessWidget {
             ),
           );
         }
-        return ProgressBar(
+        // R5: الشريط كان CustomPaint مش عقدة سيمانتكس، فمستخدم قارئ الشاشة
+        // مش قادر يتقدّم ولا يتراجع. بقى Slider سيمانتيكي بقفزة ٥ ثواني أو
+        // ١٠٪ أيهما أكبر.
+        final step = value.total * 0.1 > const Duration(seconds: 5)
+            ? value.total * 0.1
+            : const Duration(seconds: 5);
+        Duration clampTo(Duration d) => d < Duration.zero
+            ? Duration.zero
+            : (d > value.total ? value.total : d);
+        return Semantics(
+          slider: true,
+          label: 'شريط التقدّم',
+          value: '${clockLabel(value.current)} من ${clockLabel(value.total)}',
+          increasedValue:
+              '${clockLabel(clampTo(value.current + step))} من ${clockLabel(value.total)}',
+          decreasedValue:
+              '${clockLabel(clampTo(value.current - step))} من ${clockLabel(value.total)}',
+          onIncrease: () => pageManager.seek(clampTo(value.current + step)),
+          onDecrease: () => pageManager.seek(clampTo(value.current - step)),
+          child: ProgressBar(
           progress: value.current,
           buffered: value.buffered,
           total: value.total,
@@ -170,6 +189,7 @@ class PlayerProgress extends StatelessWidget {
           timeLabelTextStyle: labelStyle,
           barHeight: 4,
           thumbRadius: 6,
+          ),
         );
       },
     );

@@ -88,4 +88,26 @@ class LastSessionStore {
     final prefs = await _prefs();
     await prefs.remove(prefsKey);
   }
+
+  /// R6: قائمة التشغيل كانت بتضيع بعد إعادة فتح التطبيق (السورة والقارئ
+  /// والموضع بيتحفظوا والقائمة لأ)، فالمستخدم بيبني قائمة ويرجع يلاقي عنصر
+  /// واحد. بنحفظ الأرقام بالترتيب جنب الـsession.
+  static const String playlistKey = 'playlistOrder';
+
+  Future<List<int>> loadPlaylist() async {
+    final prefs = await _prefs();
+    final raw = prefs.getStringList(playlistKey) ?? const <String>[];
+    final ids = <int>[];
+    for (final item in raw) {
+      final id = int.tryParse(item);
+      if (id != null) ids.add(id);
+    }
+    return ids;
+  }
+
+  Future<void> savePlaylist(List<int> surahIds) async {
+    final prefs = await _prefs();
+    await prefs.setStringList(
+        playlistKey, surahIds.map((id) => id.toString()).toList());
+  }
 }
