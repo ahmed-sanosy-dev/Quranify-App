@@ -14,7 +14,10 @@ class SleepTimerDialog extends StatefulWidget {
 
 class _SleepTimerDialogState extends State<SleepTimerDialog> {
   final List<int> times = [5, 10, 15, 30, 45, 60];
-  int sleepTime = 0;
+
+  /// R2-٥: كان المؤقّت بيبدأ على «٠» ويعرضها كخيار، وده مش مؤقّت. أقل قيمة
+  /// معروضة بقت ٥ دقايق.
+  int sleepTime = 5;
 
   void _setSleepTimer() {
     final pageManager = getIt<PageManager>();
@@ -55,7 +58,8 @@ class _SleepTimerDialogState extends State<SleepTimerDialog> {
                   mainLabelStyle: TextStyle(
                       fontFamily: TarteelTokens.headingFontFamily,
                       fontSize: 50),
-                  modifier: (percentage) => percentage.toInt().toString(),
+                  modifier: (percentage) =>
+                      percentage.toInt().clamp(5, 60).toString(),
                 ),
                 angleRange: 360,
                 size: 200,
@@ -67,8 +71,8 @@ class _SleepTimerDialogState extends State<SleepTimerDialog> {
                     shadowColor: null,
                     shadowMaxOpacity: 0)),
             onChange: (double value) =>
-                setState(() => sleepTime = value.toInt()),
-            min: 0,
+                setState(() => sleepTime = value.toInt().clamp(5, 60)),
+            min: 5,
             max: 60,
             initialValue: sleepTime.toDouble(),
           ),

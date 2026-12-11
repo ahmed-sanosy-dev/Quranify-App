@@ -323,46 +323,53 @@ class _ProgressSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: SizedBox(
-            width: 160,
-            height: 160,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                SizedBox(
-                  width: 160,
-                  height: 160,
-                  child: CircularProgressIndicator(
-                    value: run.fraction,
-                    strokeWidth: 10,
-                    backgroundColor: colors.outline.withValues(alpha: 0.2),
-                    valueColor: AlwaysStoppedAnimation<Color>(colors.primary),
+        // R2-٤: النسبة و«من ٦٠٤» كانوا مش موجودين في شجرة الوصول، فقارئ
+        // الشاشة كان بيعدّي على دايرة التقدم كأنها صورة.
+        Semantics(
+          label: 'نسبة الإنجاز ${arabicDigits((run.fraction * 100).round())}٪، '
+              '${arabicDigits(run.pagesRead)} من '
+              '${arabicDigits(KhatmaRun.totalPages)} صفحة',
+          child: ExcludeSemantics(
+            child: SizedBox(
+              width: 160,
+              height: 160,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  SizedBox(
+                    width: 160,
+                    height: 160,
+                    child: CircularProgressIndicator(
+                      value: run.fraction,
+                      strokeWidth: 10,
+                      backgroundColor: colors.outline.withValues(alpha: 0.2),
+                      valueColor: AlwaysStoppedAnimation<Color>(colors.primary),
+                    ),
                   ),
-                ),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '${arabicDigits((run.fraction * 100).round())}٪',
-                      style: TextStyle(
-                        fontFamily: TarteelTokens.headingFontFamily,
-                        fontSize: 28,
-                        fontWeight: FontWeight.w700,
-                        color: colors.onSurface,
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${arabicDigits((run.fraction * 100).round())}٪',
+                        style: TextStyle(
+                          fontFamily: TarteelTokens.headingFontFamily,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w700,
+                          color: colors.onSurface,
+                        ),
                       ),
-                    ),
-                    Text(
-                      '${arabicDigits(run.pagesRead)} من ${arabicDigits(KhatmaRun.totalPages)}',
-                      style: TextStyle(
-                        fontFamily: TarteelTokens.bodyFontFamily,
-                        fontSize: 12,
-                        color: colors.outline,
+                      Text(
+                        '${arabicDigits(run.pagesRead)} من ${arabicDigits(KhatmaRun.totalPages)}',
+                        style: TextStyle(
+                          fontFamily: TarteelTokens.bodyFontFamily,
+                          fontSize: 12,
+                          color: colors.outline,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -376,39 +383,46 @@ class _ProgressSection extends StatelessWidget {
             ),
             borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'ورد النهاردة: ${_pagesLabel(target)}',
-                style: TextStyle(
-                  fontFamily: TarteelTokens.headingFontFamily,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: colors.onSurface,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'قرأت النهاردة ${_pagesLabel(done)} · باقي ${arabicDigits(run.daysLeft(now))} يومًا',
-                style: TextStyle(
-                  fontFamily: TarteelTokens.bodyFontFamily,
-                  fontSize: 13,
-                  color: colors.outline,
-                ),
-              ),
-              if (run.streak(now) > 1) ...[
-                const SizedBox(height: 4),
-                Text(
-                  'سلسلة ${arabicDigits(run.streak(now))} أيام متتالية',
-                  style: TextStyle(
-                    fontFamily: TarteelTokens.bodyFontFamily,
-                    fontSize: 13,
-                    color: colors.primary,
+          child: Semantics(
+            label: 'ورد النهاردة ${_pagesLabel(target)}، '
+                'قرأت النهاردة ${_pagesLabel(done)}، '
+                'باقي ${arabicDigits(run.daysLeft(now))} يومًا',
+            child: ExcludeSemantics(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'ورد النهاردة: ${_pagesLabel(target)}',
+                    style: TextStyle(
+                      fontFamily: TarteelTokens.headingFontFamily,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: colors.onSurface,
+                    ),
                   ),
-                ),
-              ],
-            ],
+                  const SizedBox(height: 4),
+                  Text(
+                    'قرأت النهاردة ${_pagesLabel(done)} · باقي ${arabicDigits(run.daysLeft(now))} يومًا',
+                    style: TextStyle(
+                      fontFamily: TarteelTokens.bodyFontFamily,
+                      fontSize: 13,
+                      color: colors.outline,
+                    ),
+                  ),
+                  if (run.streak(now) > 1) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      'سلسلة ${arabicDigits(run.streak(now))} أيام متتالية',
+                      style: TextStyle(
+                        fontFamily: TarteelTokens.bodyFontFamily,
+                        fontSize: 13,
+                        color: colors.primary,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
         ),
         const SizedBox(height: TarteelTokens.spaceMd),

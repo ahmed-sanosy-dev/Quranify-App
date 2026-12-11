@@ -194,11 +194,23 @@ class PlayerTransport extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                IconButton(
-                  onPressed: pageManager.previous,
-                  iconSize: sideSize,
-                  color: palette.text,
-                  icon: const Icon(Icons.skip_previous_rounded),
+                ValueListenableBuilder<bool>(
+                  valueListenable: pageManager.isSwitchingTrack,
+                  builder: (_, switching, __) => IconButton(
+                    tooltip: 'السورة السابقة',
+                    onPressed: switching ? null : pageManager.previous,
+                    iconSize: sideSize,
+                    color: palette.text,
+                    icon: switching
+                        ? SizedBox(
+                            width: sideSize * 0.8,
+                            height: sideSize * 0.8,
+                            child: const CircularProgressIndicator(
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : const Icon(Icons.skip_previous_rounded),
+                  ),
                 ),
                 const SizedBox(width: TarteelTokens.spaceMd),
                 Semantics(
@@ -220,11 +232,23 @@ class PlayerTransport extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: TarteelTokens.spaceMd),
-                IconButton(
-                  onPressed: pageManager.next,
-                  iconSize: sideSize,
-                  color: palette.text,
-                  icon: const Icon(Icons.skip_next_rounded),
+                ValueListenableBuilder<bool>(
+                  valueListenable: pageManager.isSwitchingTrack,
+                  builder: (_, switching, __) => IconButton(
+                    tooltip: 'السورة التالية',
+                    onPressed: switching ? null : pageManager.next,
+                    iconSize: sideSize,
+                    color: palette.text,
+                    icon: switching
+                        ? SizedBox(
+                            width: sideSize * 0.8,
+                            height: sideSize * 0.8,
+                            child: const CircularProgressIndicator(
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : const Icon(Icons.skip_next_rounded),
+                  ),
                 ),
               ],
             ),

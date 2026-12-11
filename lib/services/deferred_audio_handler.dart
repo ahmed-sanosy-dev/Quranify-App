@@ -87,17 +87,51 @@ class DeferredAudioHandler extends BaseAudioHandler {
   Future<void> stop() async => _run((h) => h.stop());
 
   @override
-  Future<void> seek(Duration position) async => _run((h) => h.seek(position));
+  Future<void> seek(Duration position) async {
+    final inner = _inner;
+    if (inner != null) {
+      await inner.seek(position);
+      return;
+    }
+    _pending.add((h) => h.seek(position));
+    unawaited(_resolve());
+  }
+
+  // R2-١/٢: التالي والسابق لازم ينتظروا التنفيذ الفعلي. قبل كده كانوا
+  // بيرجعوا فورًا والنداء بيتبعت في الخلفية، فالواجهة ما كانتش عارفة إن فيه
+  // تبديل شغّال ولا إمتى خلص.
+  @override
+  Future<void> skipToNext() async {
+    final inner = _inner;
+    if (inner != null) {
+      await inner.skipToNext();
+      return;
+    }
+    _pending.add((h) => h.skipToNext());
+    unawaited(_resolve());
+  }
 
   @override
-  Future<void> skipToNext() async => _run((h) => h.skipToNext());
+  Future<void> skipToPrevious() async {
+    final inner = _inner;
+    if (inner != null) {
+      await inner.skipToPrevious();
+      return;
+    }
+    _pending.add((h) => h.skipToPrevious());
+    unawaited(_resolve());
+  }
 
   @override
-  Future<void> skipToPrevious() async => _run((h) => h.skipToPrevious());
-
-  @override
-  Future<void> skipToQueueItem(int index) async =>
-      _run((h) => h.skipToQueueItem(index));
+  Future<void> skipToQueueItem(int index) async {
+    final inner = _inner;
+    if (inner != null) {
+      await inner.skipToQueueItem(index);
+      return;
+    }
+    _pending.add((h) => h.skipToQueueItem(index));
+    unawaited(_resolve());
+  }
 
   @override
   Future<void> setRepeatMode(AudioServiceRepeatMode repeatMode) async =>

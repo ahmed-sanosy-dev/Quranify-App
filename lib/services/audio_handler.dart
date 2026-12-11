@@ -274,11 +274,51 @@ class MyAudioHandler extends BaseAudioHandler {
     }
   }
 
-  @override
-  Future<void> skipToNext() => _player.seekToNext();
+  /// العنصر الحالي في القائمة (بيراعي الخلط لو مفعّل).
+  int _currentQueueIndex(List<MediaItem> items) {
+    final current = mediaItem.value;
+    if (current == null) return -1;
+    final direct = items.indexWhere((item) => item.id == current.id);
+    if (direct >= 0) return direct;
+    final playerIndex = _player.currentIndex;
+    if (playerIndex == null || playerIndex < 0 || playerIndex >= items.length) {
+      return -1;
+    }
+    return playerIndex;
+  }
 
+  /// «التالي» بيتنقل بمؤشر القائمة نفسه (R2-١). `seekToNext` بتاعة just_audio
+  /// كانت بترجع من غير ما تعمل حاجة في بعض الحالات (مصدر واحد أو قائمة
+  /// مبنية بالتدريج)، فالتلاوة القديمة كانت تفضل شغالة ثواني.
   @override
-  Future<void> skipToPrevious() => _player.seekToPrevious();
+  Future<void> skipToNext() async {
+    final items = queue.value;
+    if (items.isEmpty) return;
+    final index = _currentQueueIndex(items);
+    if (index < 0 || index + 1 >= items.length) return;
+    await _player.seek(Duration.zero, index: index + 1);
+    await _player.play();
+  }
+
+  /// «السابق» (R2-٢): جوّه السورة يرجّع لأولها، وفي أولها يروح للسورة اللي
+  /// قبلها — زي أي مشغّل.
+  @override
+  Future<void> skipToPrevious() async {
+    final items = queue.value;
+    if (items.isEmpty) return;
+    final index = _currentQueueIndex(items);
+    if (index < 0) return;
+    if (_player.position > const Duration(seconds: 3)) {
+      await _player.seek(Duration.zero);
+      return;
+    }
+    if (index == 0) {
+      await _player.seek(Duration.zero);
+      return;
+    }
+    await _player.seek(Duration.zero, index: index - 1);
+    await _player.play();
+  }
 
   @override
   Future<void> pause() async {

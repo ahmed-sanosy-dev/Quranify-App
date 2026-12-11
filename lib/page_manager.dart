@@ -202,9 +202,24 @@ class PageManager {
     );
 
     if (!init) {
+      // R2-٦: تغيير القارئ كان بيرجّع السورة للبداية. بنمسك السورة والثانية
+      // الحالية، نبني القائمة على القارئ الجديد، ونكمّل من نفس الموضع.
+      final current = _audioHandler.mediaItem.value;
+      final position = progressNotifier.value.current;
+      final wasPlaying = _audioHandler.playbackState.value.playing;
       stop();
       await _loadNewPlaylist();
-      play();
+      if (current != null && _surahNumberOf(current) != null) {
+        final index = _audioHandler.queue.value
+            .indexWhere((item) => item.id == current.id);
+        if (index >= 0) {
+          await _audioHandler.skipToQueueItem(index);
+          if (position > Duration.zero) {
+            await _audioHandler.seek(position);
+          }
+        }
+      }
+      if (wasPlaying) play();
     }
   }
 
@@ -568,6 +583,14 @@ class PageManager {
   }
 
   Future playSurah(Surah surah) async {
+    // R2-٣: الضغط على «آخر ما شغّلت» لسورة شغّالة دلوقتي كان بيعمل stop()
+    // فالتلاوة توقف وترجع ٠:٠٠ والمشغّل المصغّر يفضل معلّق على سورة تانية.
+    // لو هي هي، نكمّل تشغيل بس.
+    final currentItem = _audioHandler.mediaItem.value;
+    if (currentItem != null && _surahNumberOf(currentItem) == surah.id) {
+      if (!_audioHandler.playbackState.value.playing) play();
+      return;
+    }
     stop();
     // عنصر الإذاعة في القائمة مش سورة ومعرّفه مش رقم، فأي `int.parse` عليه
     // بيرمي استثناء ويوقف التشغيل. بنفضّي القائمة من العناصر اللي مش سور
@@ -668,8 +691,26 @@ class PageManager {
   }
 
   void seek(Duration position) => _audioHandler.seek(position);
-  void previous() => _audioHandler.skipToPrevious();
-  void next() => _audioHandler.skipToNext();
+  /// R2-١/٢: حالة «بين سورتين». الواجهة بتوري مؤشر تحميل عليها، والضغط
+  /// المتكرر أثناء التبديل بيتجاهل بدل ما يبعت طلبات متراكمة.
+  final ValueNotifier<bool> isSwitchingTrack = ValueNotifier<bool>(false);
+
+  Future<void> previous() => _switchTrack(forward: false);
+  Future<void> next() => _switchTrack(forward: true);
+
+  Future<void> _switchTrack({required bool forward}) async {
+    if (isSwitchingTrack.value) return;
+    isSwitchingTrack.value = true;
+    try {
+      if (forward) {
+        await _audioHandler.skipToNext();
+      } else {
+        await _audioHandler.skipToPrevious();
+      }
+    } finally {
+      isSwitchingTrack.value = false;
+    }
+  }
 
   void repeat() {
     final currentRepeatMode = repeatModeNotifier.value;
