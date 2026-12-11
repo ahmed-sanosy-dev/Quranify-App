@@ -123,6 +123,11 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
         _ready = true;
       });
     }
+    // R3-٢ (١١ ديسمبر ٢٠٢٦): الجدولة كانت بتتحدّث بس من _toggle و_pickFromList
+    // وأزرار الصوت، فلو الأذان مضبوط من قبل وفتح المستخدم التطبيق بعد يومين
+    // مفيش حاجة بتعيد جدولة الأيام الجديدة — التنبيهات بتخلص وتموت. بنعيد
+    // الجدولة عند كل فتح، وبنسجّل سطر في الكونسول يثبت إن ده بيحصل.
+    await _sync(reason: 'فتح الشاشة');
   }
 
   /// R3-٢: طلب إذن المنبّهات الدقيقة ثم إعادة الجدولة على المسار الدقيق.
@@ -139,8 +144,12 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
     ));
   }
 
-  Future<void> _sync() async {
-    await _scheduler?.sync(now: _now);
+  Future<void> _sync({String reason = 'تغيير إعداد'}) async {
+    final scheduler = _scheduler;
+    if (scheduler == null) return;
+    final scheduled = await scheduler.sync(now: _now);
+    debugPrint('[adhan] resync ($reason): $scheduled تنبيه على '
+        '${AdhanScheduler.daysAhead} أيام من ${_settings.effectiveCity.nameAr}');
     if (mounted) setState(() {});
   }
 
