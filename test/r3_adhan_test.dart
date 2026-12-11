@@ -74,6 +74,14 @@ void main() {
     expect(gateway.cancelledIds, isNotEmpty);
   });
 
+  test('R3-٤: نص العدّاد التنازلي بالعربي', () {
+    expect(countdownLabel(const Duration(minutes: 12)), '١٢ دقيقة');
+    expect(countdownLabel(const Duration(hours: 2, minutes: 5)),
+        '٢ ساعة و٥ دقيقة');
+    expect(countdownLabel(const Duration(hours: 1)), '١ ساعة');
+    expect(countdownLabel(const Duration(seconds: 20)), 'أقل من دقيقة');
+  });
+
   test('R3-٥: قايمة المدن اتوسّعت', () {
     expect(PrayerCity.presets.length, greaterThanOrEqualTo(20));
     expect(

@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:quran_fi/components/hijri_banner.dart';
 import 'package:quran_fi/services/adhan_scheduler.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/system_settings.dart';
@@ -28,12 +31,39 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
       widget.scheduler ?? (getIt.isRegistered<AdhanScheduler>() ? getIt<AdhanScheduler>() : null);
   bool _ready = false;
 
+  /// R3-٤: مؤقّت بيحرّك العدّاد التنازلي كل ثانية.
+  Timer? _ticker;
+  String? _deviceZone;
+
   DateTime get _now => widget.now ?? DateTime.now();
 
   @override
   void initState() {
     super.initState();
     _init();
+    if (widget.now == null) {
+      _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) setState(() {});
+      });
+    }
+    _readDeviceZone();
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  /// R3-٥: المواقيت محسوبة لمصر. لو توقيت الجهاز مختلف، بنقولها صريحة بدل
+  /// ما نعرض وقت مش بتوقيت المستخدم.
+  Future<void> _readDeviceZone() async {
+    try {
+      final zone = await FlutterTimezone.getLocalTimezone();
+      if (mounted) setState(() => _deviceZone = zone.identifier);
+    } catch (_) {
+      // مفيش معلومات توقيت: مفيش تحذير.
+    }
   }
 
   Future<void> _init() async {
@@ -159,7 +189,32 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                             color: colors.outline,
                           ),
                         ),
+                        const SizedBox(height: 2),
+                        // R3-٤: العدّاد التنازلي للصلاة الجاية.
+                        Text(
+                          'باقي ${countdownLabel(next.at.difference(_now))}',
+                          style: TextStyle(
+                            fontFamily: TarteelTokens.bodyFontFamily,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: colors.primary,
+                          ),
+                        ),
                       ],
+                    ),
+                  ),
+                if (_deviceZone != null && !_deviceZone!.contains('Cairo'))
+                  Padding(
+                    padding: const EdgeInsets.only(top: TarteelTokens.spaceSm),
+                    child: Text(
+                      'توقيت جهازك ($_deviceZone) مش توقيت مصر. المواقيت محسوبة '
+                      'لمدينة ${_settings.city.nameAr} بتوقيت مصر.',
+                      style: TextStyle(
+                        fontFamily: TarteelTokens.bodyFontFamily,
+                        fontSize: 12,
+                        height: 1.5,
+                        color: colors.outline,
+                      ),
                     ),
                   ),
                 const SizedBox(height: TarteelTokens.spaceMd),

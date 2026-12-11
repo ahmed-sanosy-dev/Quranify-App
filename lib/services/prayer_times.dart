@@ -1,4 +1,5 @@
 import 'package:adhan_dart/adhan_dart.dart';
+import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -63,6 +64,18 @@ class PrayerCity {
     PrayerCity('السلوم', 31.5546, 25.1560),
     PrayerCity('حلايب', 22.2222, 36.6480),
   ];
+}
+
+/// نص العدّاد التنازلي: «٢ ساعة و٥ دقايق»، «١٢ دقيقة»، «أقل من دقيقة».
+/// عيب R3-٤: الشاشة كانت بتعرض الوقت بس من غير عدّاد.
+String countdownLabel(Duration remaining) {
+  if (remaining.isNegative) return 'دقيقة';
+  final hours = remaining.inHours;
+  final minutes = remaining.inMinutes % 60;
+  if (hours == 0 && minutes == 0) return 'أقل من دقيقة';
+  if (hours == 0) return '${arabicDigits(minutes)} دقيقة';
+  if (minutes == 0) return '${arabicDigits(hours)} ساعة';
+  return '${arabicDigits(hours)} ساعة و${arabicDigits(minutes)} دقيقة';
 }
 
 /// طريقة الحساب المعروضة في الشاشة، مربوطة بطريقة adhan_dart.
