@@ -6,15 +6,7 @@ name: prayer/01 open prayer times
       all: allow
 - waitForAnimationToEnd:
     timeout: 25000
-- tapOn:
-    text: "اضغط للاستماع إلى السورة"
-    optional: true
-- tapOn:
-    text: "ابحث عن سورة"
-    optional: true
-- tapOn:
-    text: "غيّر طريقة العرض"
-    optional: true
+- assertVisible: "الإنصات"
 - tapOn: "الإعدادات"
 - waitForAnimationToEnd:
     timeout: 15000
