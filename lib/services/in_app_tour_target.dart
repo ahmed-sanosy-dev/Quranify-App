@@ -56,3 +56,13 @@ List<TargetFocus> surahsTargetsPage(
 
   return targets;
 }
+
+/// الأهداف اللي ليها موضع فعلي في الشجرة.
+///
+/// R1-٣ (١١ ديسمبر ٢٠٢٦): أي هدف مفتاحه مش مرسوم (`currentContext == null`)
+/// بيخلي `tutorial_coach_mark` يرمي
+/// `FormatException: It was not possible to obtain target position (null)`
+/// ويطبعها في الكونسول كل تشغيل. بنمرر المرسوم بس.
+List<TargetFocus> attachedTourTargets(List<TargetFocus> targets) => targets
+    .where((target) => target.keyTarget?.currentContext != null)
+    .toList(growable: false);

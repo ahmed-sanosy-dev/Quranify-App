@@ -145,26 +145,36 @@ class _MyHomePageState extends State<MyHomePage> {
   final searchIconKey = GlobalKey();
   final changeViewKey = GlobalKey();
 
-  late TutorialCoachMark tutorialCoachMark;
-  void _initAddSiteInAppTour() {
-    tutorialCoachMark = TutorialCoachMark(
-      targets: surahsTargetsPage(
-          context: context,
-          surahIconKey: surahPageKey,
-          changeViewKey: changeViewKey,
-          searchIconKey: searchIconKey),
-      colorShadow: TarteelTokens.dark.background,
-      paddingFocus: 10,
-      hideSkip: true,
-      opacityShadow: 0.8,
-      onFinish: () => SharedPrefs.setIsFirstTime(false),
-    );
-  }
-
+  /// R1-٣ (١١ ديسمبر ٢٠٢٦): الحلقة التعريفية كانت بتفتح بأهداف بعضها لسه
+  /// ما اترسمش (مفتاح من غير `currentContext`)، فكل تشغيل كان بيطبع في
+  /// الكونسول: `FormatException: It was not possible to obtain target
+  /// position (null)` — المصدر `tutorial_coach_mark` نفسه، مش حفظ موضع
+  /// القراءة. دلوقتي بنمرر الأهداف المرسومة بس، ولو مفيش ولا هدف بنقفل
+  /// الحلقة نهائي بدل ما نعيد المحاولة كل تشغيل.
   void _showInAppTour() {
     Future.delayed(const Duration(seconds: 1), () {
       if (!mounted) return;
-      tutorialCoachMark.show(context: context);
+      final targets = attachedTourTargets(surahsTargetsPage(
+          context: context,
+          surahIconKey: surahPageKey,
+          changeViewKey: changeViewKey,
+          searchIconKey: searchIconKey));
+      if (targets.isEmpty) {
+        SharedPrefs.setIsFirstTime(false);
+        return;
+      }
+      TutorialCoachMark(
+        targets: targets,
+        colorShadow: TarteelTokens.dark.background,
+        paddingFocus: 10,
+        hideSkip: true,
+        opacityShadow: 0.8,
+        onFinish: () => SharedPrefs.setIsFirstTime(false),
+        onSkip: () {
+          SharedPrefs.setIsFirstTime(false);
+          return true;
+        },
+      ).show(context: context);
     });
   }
 
@@ -176,7 +186,6 @@ class _MyHomePageState extends State<MyHomePage> {
     SharedPrefs.getIsFirstTime().then(
       (isFirstTime) {
         if (isFirstTime) {
-          _initAddSiteInAppTour();
           _showInAppTour();
         }
       },
