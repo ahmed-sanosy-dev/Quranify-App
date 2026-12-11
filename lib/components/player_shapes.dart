@@ -36,6 +36,8 @@ class PlayerFavoriteButton extends StatelessWidget {
           final isFavorite = favorites.any((f) => f.title == title);
           return Semantics(
             button: true,
+            container: true,
+            excludeSemantics: true,
             toggled: isFavorite,
             label: isFavorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة',
             child: IconButton(
@@ -273,6 +275,8 @@ class PlayerTransport extends StatelessWidget {
                   valueListenable: pageManager.isSwitchingTrack,
                   builder: (_, switching, __) => Semantics(
                     button: true,
+                    container: true,
+                    excludeSemantics: true,
                     label: 'السورة السابقة',
                     enabled: !switching,
                     child: IconButton(
@@ -295,6 +299,8 @@ class PlayerTransport extends StatelessWidget {
                 const SizedBox(width: TarteelTokens.spaceMd),
                 Semantics(
                   button: true,
+                  container: true,
+                  excludeSemantics: true,
                   // R5: التسمية لازم تقول الفعل («إيقاف مؤقت»/«تشغيل») مش
                   // كلمة الحالة («شغّال»)، وإلا قارئ الشاشة بيقول جملة بلا فعل.
                   label: state == ButtonState.playing ? 'إيقاف مؤقت' : 'تشغيل',
@@ -319,6 +325,8 @@ class PlayerTransport extends StatelessWidget {
                   valueListenable: pageManager.isSwitchingTrack,
                   builder: (_, switching, __) => Semantics(
                     button: true,
+                    container: true,
+                    excludeSemantics: true,
                     label: 'السورة التالية',
                     enabled: !switching,
                     child: IconButton(
@@ -364,6 +372,8 @@ class PlayerSecondaryRow extends StatelessWidget {
           valueListenable: pageManager.isShuffleModeEnabledNotifier,
           builder: (_, enabled, __) => Semantics(
             button: true,
+            container: true,
+            excludeSemantics: true,
             label: 'خلط عشوائي',
             toggled: enabled,
             child: IconButton(
@@ -379,6 +389,8 @@ class PlayerSecondaryRow extends StatelessWidget {
           valueListenable: pageManager.repeatModeNotifier,
           builder: (_, mode, __) => Semantics(
             button: true,
+            container: true,
+            excludeSemantics: true,
             label: 'تكرار',
             value: switch (mode) {
               RepeatModeState.none => 'مقفول',

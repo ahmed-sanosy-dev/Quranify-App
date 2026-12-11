@@ -49,8 +49,16 @@ void main() {
       ));
       await tester.pump(const Duration(milliseconds: 400));
       final nodes = <String>[];
+      final unnamedButtons = <String>[];
       void walk(SemanticsNode n) {
         if (n.label.isNotEmpty) nodes.add('${n.rect.size.width.round()}x${n.rect.size.height.round()} ${n.label}');
+        final data = n.getSemanticsData();
+        if (n.label.isEmpty &&
+            (data.hasFlag(SemanticsFlag.isButton) ||
+                data.hasAction(SemanticsAction.tap))) {
+          unnamedButtons.add(
+              '${n.rect.size.width.round()}x${n.rect.size.height.round()}');
+        }
         n.visitChildren((c) {
           walk(c);
           return true;
@@ -59,6 +67,8 @@ void main() {
 
       walk(tester.binding.pipelineOwner.semanticsOwner!.rootSemanticsNode!);
 
+      expect(unnamedButtons, isEmpty,
+          reason: '$shape: أزرار بدون تسمية: $unnamedButtons');
       expect(nodes.length, greaterThanOrEqualTo(8),
           reason: '$shape: عقد قليلة جدًا (مدمجة): $nodes');
       // R5: ممنوع عقدتين على نفس الشريط (عربي + «Progress bar» إنجليزي).
