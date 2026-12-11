@@ -770,8 +770,9 @@ class PageManager {
     _initDefaultRecitator();
     _initFavorites();
     _initRecentlyPlayed();
-    _restorePlaylist();
-    _initLastSession();
+    // R6: لازم نستنى استرجاع الطابور قبل ما نحدد فهرس السورة المحفوظة،
+    // وإلا الطابور لسه فاضي والفهرس يفضل صفر (والتظليل على الصف الأول).
+    _restorePlaylist().then((_) => _initLastSession());
     _initAutoNext();
     _listenToChangesInPlaylist();
     _listenToPlaybackState();
