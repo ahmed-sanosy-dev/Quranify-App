@@ -53,7 +53,14 @@ List<MediaControl> notificationControls(bool playing) => <MediaControl>[
 
 const List<int> kCompactActionIndices = <int>[0, 1, 2];
 
-class MyAudioHandler extends BaseAudioHandler implements TrackDurationSource {
+/// R2: أي معالج صوت بيبلّغ عن فشل البثّ من خلال الواجهة دي، والصفحة
+/// الرئيسية بتحوّله لرسالة عربية + «جرّب تاني» (قاعدة واحدة لكل مسار فشل).
+abstract class PlaybackFailureSource {
+  Stream<Object> get playbackErrors;
+}
+
+class MyAudioHandler extends BaseAudioHandler
+    implements TrackDurationSource, PlaybackFailureSource {
   final _player = AudioPlayer();
   final _soundPlayer = AudioPlayer();
 
@@ -71,9 +78,28 @@ class MyAudioHandler extends BaseAudioHandler implements TrackDurationSource {
   StreamSubscription<void>? _noisySub;
   bool _resumeAfterInterruption = false;
 
+  /// R2: أخطاء just_audio (شبكة، ملف تالف، timeout) كانت بتتبلع.
+  final StreamController<Object> _playbackErrorController =
+      StreamController<Object>.broadcast();
+
+  @override
+  Stream<Object> get playbackErrors => _playbackErrorController.stream;
+
+  void _listenForPlaybackErrors() {
+    _player.playbackEventStream.listen((_) {},
+        onError: (Object error, StackTrace stack) =>
+            _playbackErrorController.add(error));
+    _player.playerStateStream.listen((_) {},
+        onError: (Object error, StackTrace stack) =>
+            _playbackErrorController.add(error));
+    _player.errorStream.listen((PlayerException error) =>
+        _playbackErrorController.add(error));
+  }
+
   MyAudioHandler() {
     unawaited(_configureAudioSession());
     _loadEmptyPlaylist();
+    _listenForPlaybackErrors();
     _listenForSequenceStateChanges();
     _notifyAudioHandlerAboutPlaybackEvents();
     _listenForDurationChanges();

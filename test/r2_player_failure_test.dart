@@ -81,4 +81,34 @@ void main() {
     expect(pageManager.isSwitchingTrack.value, isFalse,
         reason: 'الزر ما يفضلش مقفول بعد الفشل');
   });
+
+  test('«التالي»: لو المشغّل ما غيّرش المقطع، بنكمّل من ترتيب المصحف', () async {
+    // المشغّل هنا بيردّ على skipToNext من غير ما يغيّر المقطع — نفس اللي
+    // بيحصل على الويب. الزر كان يبان ميت وهو «نجح».
+    handler.queue.add(<MediaItem>[
+      MediaItem(id: '001', title: 'سورة ١', extras: <String, dynamic>{'url': 'a'}),
+      MediaItem(id: '002', title: 'سورة ٢', extras: <String, dynamic>{'url': 'b'}),
+    ]);
+    handler.mediaItem.add(handler.queue.value.first);
+    source.calls = 99; // المصدر شغال: إحنا بنختبر مسار التبديل مش الشبكة.
+
+    await pageManager.next();
+
+    expect(handler.commands, contains('skipToNext'));
+    expect(handler.commands, contains('skipToQueueItem:1'),
+        reason: 'البديل: نكمّل من ترتيب المصحف بدل ما نسكت');
+  });
+
+  test('فشل الشبكة بيتعاد لوحده من غير ما المستخدم يدوس', () async {
+    await pageManager.playSurah(surah);
+    expect(pageManager.playbackErrorNotifier.value, ApiErrorKind.network);
+    expect(handler.queue.value, isEmpty);
+
+    // أول فاصل إعادة المحاولة ٣ ثواني.
+    await Future<void>.delayed(const Duration(seconds: 4));
+
+    expect(handler.queue.value.map((i) => i.id), contains('001'),
+        reason: 'الصوت بيرجع لوحده لما الشبكة ترجع');
+    expect(source.calls, greaterThanOrEqualTo(2));
+  });
 }

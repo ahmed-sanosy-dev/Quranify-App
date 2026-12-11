@@ -15,7 +15,7 @@ import 'services/download_manager.dart';
 import 'services/last_session.dart';
 import 'services/position_stream.dart';
 import 'services/track_duration.dart';
-import 'services/audio_handler.dart' show clampSeekPosition;
+import 'services/audio_handler.dart' show PlaybackFailureSource, clampSeekPosition;
 import 'package:audio_service/audio_service.dart';
 import 'services/service_locator.dart';
 
@@ -80,6 +80,42 @@ class PageManager {
     debugPrint('[player] فشل: $error (kind=$kind)');
     playbackErrorNotifier.value = null;
     playbackErrorNotifier.value = kind;
+    if (kind == ApiErrorKind.network && retry != null) {
+      _scheduleAutoRetry();
+    }
+  }
+
+  /// R2: فواصل إعادة المحاولة التلقائية بعد فشل شبكة. R2 قاس إن الشبكة لما
+  /// ترجع الصوت ما بيرجعش لوحده؛ بنعيد المحاولة بنفسه بفواصل متزايدة بدل ما
+  /// المستخدم يفضل قاعد على شاشة ساكتة.
+  static const List<Duration> _autoRetryDelays = <Duration>[
+    Duration(seconds: 3),
+    Duration(seconds: 8),
+    Duration(seconds: 15),
+  ];
+  Timer? _autoRetryTimer;
+  int _autoRetryAttempt = 0;
+
+  void _scheduleAutoRetry() {
+    if (_autoRetryAttempt >= _autoRetryDelays.length) return;
+    _autoRetryTimer?.cancel();
+    final delay = _autoRetryDelays[_autoRetryAttempt];
+    _autoRetryAttempt++;
+    debugPrint(
+        '[player] إعادة محاولة تلقائية بعد ${delay.inSeconds} ثانية '
+        '(محاولة $_autoRetryAttempt/${_autoRetryDelays.length})');
+    _autoRetryTimer = Timer(delay, () async {
+      final action = _retryAction;
+      if (action == null) return;
+      await action();
+    });
+  }
+
+  /// إعادة المحاولة نجحت: بنصفّر العدّاد عشان فشل جديد يبدأ من الأول.
+  void _clearAutoRetry() {
+    _autoRetryTimer?.cancel();
+    _autoRetryTimer = null;
+    _autoRetryAttempt = 0;
   }
 
   /// R2: إعادة آخر عملية فشلت (زرار «جرّب تاني»).
@@ -619,6 +655,32 @@ class PageManager {
     _listenToBufferedPosition();
     _listenToTotalDuration();
     _listenToChangesInSurah();
+    _listenToPlaybackErrors();
+  }
+
+  /// R2: فشل البثّ (شبكة/ملف تالف/timeout) من معالج الصوت بيوصل هنا، وبيتحوّل
+  /// لرسالة عربية + «جرّب تاني» + إعادة محاولة تلقائية. قبل كده كان بيتبلع.
+  void _listenToPlaybackErrors() {
+    final handler = _audioHandler;
+    if (handler is! PlaybackFailureSource) return;
+    (handler as PlaybackFailureSource).playbackErrors.listen((error) {
+      reportPlaybackFailure(error, retry: _retryCurrentSurah);
+    });
+  }
+
+  /// إعادة تشغيل السورة اللي كانت شغالة (لزرار «جرّب تاني» ولإعادة المحاولة).
+  Future<void> _retryCurrentSurah() async {
+    final id = currentSurahId;
+    if (id == null) return;
+    Surah? surah;
+    for (final candidate in _surahs) {
+      if (candidate.id == id) {
+        surah = candidate;
+        break;
+      }
+    }
+    if (surah == null) return;
+    await playSurah(surah);
   }
 
   Future _initAutoNext() async {
@@ -634,6 +696,7 @@ class PageManager {
   Future playSurah(Surah surah) async {
     try {
       await _playSurahInner(surah);
+      _clearAutoRetry();
     } catch (error) {
       // R2: بدل ما الضغطة تبلع بصمت، رسالة عربية + «جرّب تاني».
       reportPlaybackFailure(error, retry: () => playSurah(surah));
@@ -810,10 +873,24 @@ class PageManager {
         'queue=${_audioHandler.queue.value.length} '
         'currentId=${_audioHandler.mediaItem.value?.id}');
     if (hasNeighbour) {
+      final before = currentSurahId;
       await _switchTrack(forward: true);
-      return;
+      if (await _trackChanged(from: before)) return;
+      // R2: `skipToNext` رجع من غير ما يغيّر المقطع (بيحصل على الويب ولو
+      // القائمة مش متزامنة). الزر كان يبان ميت وهو «نجح»، فبنكمّل من ترتيب
+      // المصحف بدل ما نسكت.
+      debugPrint('[next] المشغّل ما غيّرش المقطع، بنكمّل من ترتيب المصحف');
     }
     await _playAdjacentSurah(forward: true);
+  }
+
+  /// بيتأكد إن المشغّل غيّر المقطع فعلًا بعد `skipToNext`.
+  Future<bool> _trackChanged({required int? from}) async {
+    for (var i = 0; i < 9; i++) {
+      if (currentSurahId != from) return true;
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    return currentSurahId != from;
   }
 
   bool _hasQueueNeighbour({required bool forward}) {
