@@ -18,7 +18,7 @@ name: tabs/01 nav semantics
 - tapOn: "الإعدادات"
 - waitForAnimationToEnd:
     timeout: 15000
-- assertVisible: "الأذكار"
+- assertVisible: "الوضع الليلي"
 - tapOn: "الإنصات"
 - waitForAnimationToEnd:
     timeout: 15000
