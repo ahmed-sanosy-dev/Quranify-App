@@ -94,6 +94,34 @@ Future<void> auditTraversal(WidgetTester tester, String screen) async {
   }
 }
 
+/// R5 (١٢ ديسمبر ٢٠٢٦): تسمية مكررة مرتين في نفس العقدة («مواقيت الصلاة،
+/// مواقيت الصلاة») مش بيمسكها `labeledTapTargetGuideline`.
+void auditNoDuplicateLabels(WidgetTester tester, String screen) {
+  final root = tester.binding.pipelineOwner.semanticsOwner?.rootSemanticsNode;
+  if (root == null) {
+    print('AUDIT $screen duplicates NO-SEMANTICS');
+    return;
+  }
+  var dup = 0;
+  void walk(SemanticsNode n) {
+    final label = n.getSemanticsData().label;
+    if (label.isNotEmpty) {
+      final parts = label.split('\n');
+      if (parts.length > 1 && parts.toSet().length < parts.length) {
+        dup++;
+        print('AUDIT $screen duplicate "$label"');
+      }
+    }
+    for (final c
+        in n.debugListChildrenInOrder(DebugSemanticsDumpOrder.traversalOrder)) {
+      walk(c);
+    }
+  }
+
+  walk(root);
+  print('AUDIT $screen duplicates ${dup == 0 ? 'PASS' : 'FAIL items=$dup'}');
+}
+
 void main() {
   testWidgets('تدقيق الوصولية على الشاشات الأساسية', (tester) async {
     SharedPreferences.setMockInitialValues(
@@ -131,6 +159,7 @@ void main() {
 
     final l10n = AppLocalizationsAr();
     await audit(tester, 'surahs');
+    auditNoDuplicateLabels(tester, 'surahs');
     await auditTraversal(tester, 'surahs');
 
     // شاشة الإعدادات: النقر على نص التبويب لم ينقل الشاشة، فنجرّب أيقونة التبويب.
@@ -141,6 +170,7 @@ void main() {
       print('AUDIT settings NOT-MEASURED');
     } else {
       await audit(tester, 'settings');
+      auditNoDuplicateLabels(tester, 'settings');
       await auditTraversal(tester, 'settings');
     }
   });

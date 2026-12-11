@@ -3,6 +3,7 @@
 // بيطبع جدول PASS/FAIL ولا بيفشل البناء، عشان يبقى قياس قبل/بعد.
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:quran_fi/components/reciter_picker.dart';
@@ -67,6 +68,35 @@ Future<void> audit(WidgetTester tester, String screen) async {
   }
 }
 
+/// R5 (١٢ ديسمبر ٢٠٢٦): `labeledTapTargetGuideline` بيمسك العقدة اللي بلا
+/// اسم، بس مش بيمسك الاسم المكرر («مواقيت الصلاة، مواقيت الصلاة»). الفحص ده
+/// بيدوّر على أي عقدة تسميتها سطرين متساويين.
+void auditNoDuplicateLabels(WidgetTester tester, String screen) {
+  final root = tester.binding.pipelineOwner.semanticsOwner?.rootSemanticsNode;
+  if (root == null) {
+    print('AUDIT $screen duplicates NO-SEMANTICS');
+    return;
+  }
+  var dup = 0;
+  void walk(SemanticsNode n) {
+    final label = n.getSemanticsData().label;
+    if (label.isNotEmpty) {
+      final parts = label.split('\n');
+      if (parts.length > 1 && parts.toSet().length < parts.length) {
+        dup++;
+        print('AUDIT $screen duplicate "$label"');
+      }
+    }
+    for (final c
+        in n.debugListChildrenInOrder(DebugSemanticsDumpOrder.traversalOrder)) {
+      walk(c);
+    }
+  }
+
+  walk(root);
+  print('AUDIT $screen duplicates ${dup == 0 ? 'PASS' : 'FAIL items=$dup'}');
+}
+
 Widget host(Widget child) => MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -110,6 +140,7 @@ void main() {
     await tester.pumpWidget(host(const AzkarPage()));
     await settle(tester);
     await audit(tester, 'azkar');
+    auditNoDuplicateLabels(tester, 'azkar');
   });
 
   testWidgets('مواقيت', (tester) async {
@@ -122,11 +153,13 @@ void main() {
     )));
     await settle(tester);
     await audit(tester, 'prayer');
+    auditNoDuplicateLabels(tester, 'prayer');
   });
 
   testWidgets('تنزيلات', (tester) async {
     await phone(tester);
-    final manager = DownloadManager(source: _SilentSource(), isSupported: false);
+    final manager =
+        DownloadManager(source: _SilentSource(), isSupported: false);
     addTearDown(manager.dispose);
     if (getIt.isRegistered<DownloadManager>()) {
       await getIt.unregister<DownloadManager>();
@@ -137,14 +170,16 @@ void main() {
     manager.seedDemoTasksForTest();
     await tester.pump();
     await audit(tester, 'downloads');
+    auditNoDuplicateLabels(tester, 'downloads');
   });
 
   testWidgets('ختمة', (tester) async {
     await phone(tester);
-    await tester.pumpWidget(
-        host(KhatmaPage(store: KhatmaRunsStore(), now: DateTime(2026, 12, 10, 9))));
+    await tester.pumpWidget(host(
+        KhatmaPage(store: KhatmaRunsStore(), now: DateTime(2026, 12, 10, 9))));
     await settle(tester);
     await audit(tester, 'khatma');
+    auditNoDuplicateLabels(tester, 'khatma');
   });
 
   testWidgets('قرّاء', (tester) async {
@@ -162,6 +197,7 @@ void main() {
     )));
     await settle(tester);
     await audit(tester, 'reciters');
+    auditNoDuplicateLabels(tester, 'reciters');
   });
 
   testWidgets('بحث', (tester) async {
@@ -197,5 +233,6 @@ void main() {
     await tester.tap(search.first);
     await settle(tester);
     await audit(tester, 'search');
+    auditNoDuplicateLabels(tester, 'search');
   });
 }

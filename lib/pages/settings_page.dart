@@ -199,30 +199,40 @@ class _SettingsPageState extends State<SettingsPage> {
       child: Column(
         children: [
           // dark and light mode
-          settingsTile(context,
-              title: l10n.darkMode,
-              child:
+          // عقدة واحدة للتسمية والحالة والفعل: قبل كده كان فيه عقدة للصف
+          // وعقدة للسويتش بنفس الاسم، فقارئ الشاشة يقولها مرتين.
+          Semantics(
+              container: true,
+              excludeSemantics: true,
+              button: true,
+              label: l10n.darkMode,
+              toggled: themeProvider.isDarkMode,
+              onTap: () => themeProvider.toggleTheme(),
+              child: settingsTile(context,
+                  title: l10n.darkMode,
+                  child:
 
-                  // switch: تسمية لقارئ الشاشة ومساحة لمس 48×48 (FR-24)
-                  MergeSemantics(
-                child: SizedBox(
-                  height: 48,
-                  child: FittedBox(
-                    fit: BoxFit.contain,
-                    // التسمية على السويتش نفسه: لما كانت على غلاف فوقه،
-                    // عقدة السويتش كانت بتفضل بدون اسم في شجرة الإتاحة.
-                    child: Semantics(
-                      label: l10n.darkMode,
-                      toggled: themeProvider.isDarkMode,
-                      child: CupertinoSwitch(
-                        value: themeProvider.isDarkMode,
-                        activeTrackColor: Theme.of(context).colorScheme.primary,
-                        onChanged: (_) => themeProvider.toggleTheme(),
+                      // switch: تسمية لقارئ الشاشة ومساحة لمس 48×48 (FR-24)
+                      MergeSemantics(
+                    child: SizedBox(
+                      height: 48,
+                      child: FittedBox(
+                        fit: BoxFit.contain,
+                        // التسمية على السويتش نفسه: لما كانت على غلاف فوقه،
+                        // عقدة السويتش كانت بتفضل بدون اسم في شجرة الإتاحة.
+                        child: Semantics(
+                          label: l10n.darkMode,
+                          toggled: themeProvider.isDarkMode,
+                          child: CupertinoSwitch(
+                            value: themeProvider.isDarkMode,
+                            activeTrackColor:
+                                Theme.of(context).colorScheme.primary,
+                            onChanged: (_) => themeProvider.toggleTheme(),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              )),
+                  ))),
 
           // R5-١: كان هنا صف «تذكير الورد» بيفتح نفس شاشة «تذكيرات المواعيد»
           // اللي تحت، فبقى فيه مدخلين لنفس الشاشة. المدخل الوحيد بقى
@@ -279,18 +289,23 @@ class _SettingsPageState extends State<SettingsPage> {
 
           // متابعة السورة اللي بعدها (أحمد، ١٠ ديسمبر ٢٠٢٦): كانت مش موجودة
           // أصلًا، فآخر السورة كان بيقف. المفتاح ظاهر هنا والافتراضي مفعّل.
-          settingsTile(
-            context,
-            title: 'المتابعة للسورة اللي بعدها',
-            child: MergeSemantics(
-              child: SizedBox(
-                height: 48,
-                child: FittedBox(
-                  fit: BoxFit.contain,
-                  // التسمية على السويتش نفسه (زي سويتش الوضع الليلي).
-                  child: Semantics(
-                    label: 'المتابعة للسورة اللي بعدها',
-                    toggled: pageManager.autoNextNotifier.value,
+          // عقدة واحدة للتسمية والحالة والفعل (زي سويتش الوضع الليلي).
+          Semantics(
+            container: true,
+            excludeSemantics: true,
+            button: true,
+            label: 'المتابعة للسورة اللي بعدها',
+            toggled: pageManager.autoNextNotifier.value,
+            onTap: () => setState(() =>
+                pageManager.setAutoNext(!pageManager.autoNextNotifier.value)),
+            child: settingsTile(
+              context,
+              title: 'المتابعة للسورة اللي بعدها',
+              child: MergeSemantics(
+                child: SizedBox(
+                  height: 48,
+                  child: FittedBox(
+                    fit: BoxFit.contain,
                     child: CupertinoSwitch(
                       value: pageManager.autoNextNotifier.value,
                       activeTrackColor: Theme.of(context).colorScheme.primary,
@@ -501,17 +516,24 @@ Widget settingsTile(BuildContext context,
       padding: const EdgeInsets.all(TarteelTokens.spaceMd),
       margin: const EdgeInsets.symmetric(
           horizontal: TarteelTokens.spaceLg, vertical: TarteelTokens.spaceXs),
-      child: Row(
+      // R5 (١٢ ديسمبر ٢٠٢٦): العنوان كان بيتقرا مرتين («مواقيت الصلاة، مواقيت
+      // الصلاة») لأن Semantics(label:) برة وText(title) جوّه. النص المرئي
+      // زي ما هو، لكنه خارج شجرة الإتاحة؛ الاسم يجي من Semantics المسمّاة
+      // مرة واحدة، والقيمة (الابن) بتتدمج معاها بـMergeSemantics.
+      child: MergeSemantics(
+          child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           // dark mode
           Expanded(
-            child: Text(
-              title,
-              style: TextStyle(
-                fontFamily: TarteelTokens.bodyFontFamily,
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).colorScheme.onSurface,
+            child: ExcludeSemantics(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  fontWeight: FontWeight.w600,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
               ),
             ),
           ),
@@ -519,7 +541,7 @@ Widget settingsTile(BuildContext context,
 
           if (child != null) child
         ],
-      ),
+      )),
     );
 
 /// إرشاد إضافة ودجت آية اليوم وزر تحديث فوري (FR-34).
