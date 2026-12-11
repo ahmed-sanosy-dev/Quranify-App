@@ -19,6 +19,22 @@ String normalizeArabicForSearch(String input) {
         (rune >= 0x0612 && rune <= 0x061A)) {
       continue;
     }
+    // علامات لاتينية فوق الحروف، والهمزات المطبوعة (ʾ ʿ ʼ ’)، بتتشال عشان
+    // البحث اللاتيني في الأذكار يلاقي: «asbahna» مقابل «Aṣbaḥnā».
+    if ((rune >= 0x0300 && rune <= 0x036F) ||
+        rune == 0x02BE ||
+        rune == 0x02BF ||
+        rune == 0x02BC ||
+        rune == 0x2018 ||
+        rune == 0x2019) {
+      continue;
+    }
+    // الحروف اللاتينية المزوّدة بنقطة أو ماكرون (نقل الأذكار) بترجع لأصلها.
+    final foldedLatin = _foldLatin(rune);
+    if (foldedLatin != null) {
+      buffer.write(foldedLatin);
+      continue;
+    }
     switch (rune) {
       case 0x0623: // أ
       case 0x0625: // إ
@@ -40,7 +56,31 @@ String normalizeArabicForSearch(String input) {
         buffer.writeCharCode(rune);
     }
   }
-  return buffer.toString();
+  // حروف لاتينية كبيرة وصغيرة بتتساوى في البحث.
+  return buffer.toString().toLowerCase();
+}
+
+/// بيرجّع الحرف اللاتيني الأصلي للرموز المزوّدة، أو null لو الرمز مش منهم.
+String? _foldLatin(int rune) {
+  return switch (rune) {
+    0x1E63 || 0x1E62 => 's', // ṣ Ṣ
+    0x1E25 || 0x1E24 => 'h', // ḥ Ḥ
+    0x1E6D || 0x1E6C => 't', // ṭ Ṭ
+    0x1E93 || 0x1E92 => 'z', // ẓ Ẓ
+    0x1E0D || 0x1E0C => 'd', // ḍ Ḍ
+    0x1E6F || 0x1E6E => 't', // ṯ Ṯ
+    0x1E0F || 0x1E0E => 'd', // ḏ Ḏ
+    0x1E2B || 0x1E2A => 'h', // ḫ Ḫ
+    0x0121 || 0x0120 => 'g', // ġ Ġ
+    0x0161 || 0x0160 => 's', // š Š
+    0x0101 || 0x0100 => 'a', // ā Ā
+    0x0113 || 0x0112 => 'e', // ē Ē
+    0x012B || 0x012A => 'i', // ī Ī
+    0x016B || 0x016A => 'u', // ū Ū
+    0x1E96 => 'h', // ẖ
+    0x1E97 => 't', // ẗ
+    _ => null,
+  };
 }
 
 /// هل النص [haystack] فيه البحث [needle] بعد التطبيع؟

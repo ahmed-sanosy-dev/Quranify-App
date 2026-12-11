@@ -28,6 +28,17 @@ Future<AudioHandler> initAudioService() {
   );
 }
 
+/// D2 (١١ ديسمبر ٢٠٢٦): السحب على شريط التقدّم كان بيغيّر السورة. لما
+/// `total` يبقى مدة سورة تانية (عيب D1)، السحب لـ٦٠٪ بيطلب موضع أكبر من مدة
+/// السورة الحالية، فالمشغّل يخلّصها وينتقل للي بعدها. هنا بنقيّد الموضع بمدة
+/// السورة الحالية، وبنثبّت الطلب على عنصرها هي.
+Duration clampSeekPosition(Duration position, Duration? duration) {
+  if (duration == null || duration <= Duration.zero) return position;
+  if (position < duration) return position;
+  final last = duration - const Duration(milliseconds: 500);
+  return last.isNegative ? Duration.zero : last;
+}
+
 /// أزرار الإشعار: سابق، تشغيل/إيقاف، تالي، وإغلاق.
 ///
 /// `androidCompactActionIndices` لازم يشاور على ٣ أزرار موجودة فعلًا، وإلا
