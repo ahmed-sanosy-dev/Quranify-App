@@ -280,6 +280,19 @@ class _MyHomePageState extends State<MyHomePage> {
     });
   }
 
+  /// اختيار تبويب من الشريط (لمس) أو من قارئ الشاشة (نفس المسار).
+  void _selectTabIndex(int value) {
+    setState(() {
+      pageIndex = value;
+      if (value == 0) {
+        filteredSurahs = List<Surah>.from(pageManager.favoritesNotifier.value)
+          ..sort((a, b) => a.id.compareTo(b.id));
+      } else if (value == 1) {
+        filteredSurahs = surahs;
+      }
+    });
+  }
+
   bool handlePop(bool isChooseMode) {
     if (isChooseMode) {
       pageManager.switchChooseMode();
@@ -303,26 +316,19 @@ class _MyHomePageState extends State<MyHomePage> {
                   backgroundColor: Theme.of(context).colorScheme.surface,
                   bottomNavigationBar: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 5, 20, 15),
-                    child: GNav(
+                    child: Stack(
+                      children: [
+                        // R6/المحاكي: GNav بيرسم التبويبات بنفسه والنص بيبقى
+                        // عرض صفر للتبويب غير المحدد، فمفيش أي تبويب بيوصل
+                        // لشجرة الإتاحة — قارئ الشاشة مش قادر يفتح غير الرئيسية.
+                        // الحل: طبقة Semantics شفافة فوق كل تبويب.
+                        ExcludeSemantics(
+                          child: GNav(
                         selectedIndex: pageIndex,
                         padding: const EdgeInsets.all(16),
                         tabBackgroundColor:
                             Theme.of(context).colorScheme.secondary,
-                        onTabChange: (value) {
-                          setState(() {
-                            pageIndex = value;
-
-                            if (value == 0) {
-                              filteredSurahs =
-                                  pageManager.favoritesNotifier.value;
-                              filteredSurahs.sort(
-                                (a, b) => a.id.compareTo(b.id),
-                              );
-                            } else if (value == 1) {
-                              filteredSurahs = surahs;
-                            }
-                          });
-                        },
+                        onTabChange: _selectTabIndex,
                         gap: 8,
                         tabs: [
                           GButton(
@@ -331,6 +337,29 @@ class _MyHomePageState extends State<MyHomePage> {
                           GButton(icon: Icons.home, text: l10n.tabListen),
                           GButton(icon: Icons.settings, text: l10n.tabSettings),
                         ]),
+                        ),
+                        Positioned.fill(
+                          child: Row(
+                            children: [
+                              for (final entry in <(String, IconData)>[
+                                (l10n.tabFavorites, Icons.favorite_border),
+                                (l10n.tabListen, Icons.home),
+                                (l10n.tabSettings, Icons.settings),
+                              ].indexed)
+                                Expanded(
+                                  child: Semantics(
+                                    button: true,
+                                    selected: pageIndex == entry.$1,
+                                    label: entry.$2.$1,
+                                    onTap: () => _selectTabIndex(entry.$1),
+                                    child: const SizedBox.expand(),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   appBar: pageIndex == 2
                       ? AppBar(
