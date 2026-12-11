@@ -28,12 +28,17 @@ class SurahsPage extends StatefulWidget {
     required this.surahs,
     required this.isFavoritesPage,
     required this.isListView,
+    this.isSearching = false,
   });
 
   final GlobalKey surahIconKey;
   final List<Surah> surahs;
   final bool isFavoritesPage;
   final bool isListView;
+
+  /// R1 (١٢ ديسمبر ٢٠٢٦): البحث بنتيجة صفر كان بيعرض رسالة «لا مفضلة بعد»
+  /// حتى على الرئيسية، فالمستخدم ما كانش يعرف إذا التطبيق بيدوّر ولا لأ.
+  final bool isSearching;
 
   @override
   State<SurahsPage> createState() => _SurahsPageState();
@@ -65,100 +70,132 @@ class _SurahsPageState extends State<SurahsPage> {
     );
   }
 
+  /// R1 (١٢ ديسمبر ٢٠٢٦): البحث بنتيجة صفر كان بيعرض رسالة «لا مفضلة بعد»
+  /// على المفضلة، و**ما كانش بيعرض أي حاجة** على الرئيسية. الرسالة دي موحّدة
+  /// للاتنين.
+  Widget noResults(BuildContext context) => Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.search_off,
+                size: 40, color: Theme.of(context).colorScheme.outline),
+            const SizedBox(height: TarteelTokens.spaceSm),
+            const Text(
+              'مفيش نتايج',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 18),
+            ),
+            const SizedBox(height: TarteelTokens.spaceXs),
+            Text(
+              'جرّب كلمة تانية أو امسح البحث',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                color: Theme.of(context).colorScheme.outline,
+              ),
+            ),
+          ],
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     return Stack(
       children: [
         if (!widget.isFavoritesPage)
-          CustomScrollView(
-            slivers: [
-              // التاريخ الهجري في الرئيسية (طلب أحمد، ١٠ ديسمبر ٢٠٢٦)، والضغط
-              // عليه يفتح مواقيت الصلاة.
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    TarteelTokens.spaceMd,
-                    TarteelTokens.spaceSm,
-                    TarteelTokens.spaceMd,
-                    0,
-                  ),
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: HijriBanner(
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                            builder: (_) => const PrayerTimesPage()),
+          widget.isSearching && widget.surahs.isEmpty
+              ? noResults(context)
+              : CustomScrollView(
+                  slivers: [
+                    // التاريخ الهجري في الرئيسية (طلب أحمد، ١٠ ديسمبر ٢٠٢٦)، والضغط
+                    // عليه يفتح مواقيت الصلاة.
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          TarteelTokens.spaceMd,
+                          TarteelTokens.spaceSm,
+                          TarteelTokens.spaceMd,
+                          0,
+                        ),
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: HijriBanner(
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                  builder: (_) => const PrayerTimesPage()),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              ),
 
-              // عيب ع٢: «كمّل من حيث وقفت» أول ما يفتح التطبيق.
-              resumeBlock(),
+                    // عيب ع٢: «كمّل من حيث وقفت» أول ما يفتح التطبيق.
+                    resumeBlock(),
 
-              // Recently Played
-              recentlyPlayedBlock(),
+                    // Recently Played
+                    recentlyPlayedBlock(),
 
-              // مدخل الختمة في الرئيسية (طلب أحمد، ١٠ ديسمبر ٢٠٢٦): كان
-              // مدخلها الوحيد صفًا داخل الإعدادات فما كانش ظاهرًا.
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    TarteelTokens.spaceMd,
-                    TarteelTokens.spaceMd,
-                    TarteelTokens.spaceMd,
-                    0,
-                  ),
-                  child: _KhatmaEntryCard(
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const KhatmaPage()),
+                    // مدخل الختمة في الرئيسية (طلب أحمد، ١٠ ديسمبر ٢٠٢٦): كان
+                    // مدخلها الوحيد صفًا داخل الإعدادات فما كانش ظاهرًا.
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          TarteelTokens.spaceMd,
+                          TarteelTokens.spaceMd,
+                          TarteelTokens.spaceMd,
+                          0,
+                        ),
+                        child: _KhatmaEntryCard(
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                                builder: (_) => const KhatmaPage()),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              ),
 
-              const SliverToBoxAdapter(
-                child: SizedBox(
-                  height: 25,
-                ),
-              ),
-
-              SliverToBoxAdapter(
-                // هامش أفقي مثل هامش الكروت تحته: العنوان كان ملزوقًا في حرف
-                // الشاشة في RTL بلا أي هامش (ملاحظة المراجعة 10 ديسمبر).
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: TarteelTokens.spaceMd),
-                  child: Text(
-                    AppLocalizations.of(context).allSurahs,
-                    style: TextStyle(
-                      fontFamily: TarteelTokens.headingFontFamily,
-                      fontSize: 25,
-                      fontWeight: FontWeight.w700,
-                      color: Theme.of(context).colorScheme.onSurface,
+                    const SliverToBoxAdapter(
+                      child: SizedBox(
+                        height: 25,
+                      ),
                     ),
-                  ),
-                ),
-              ),
-              const SliverToBoxAdapter(child: SizedBox(height: 10)),
-              // All Surahs
-              surahsBody(),
-              const SliverToBoxAdapter(
-                child: SizedBox(
-                  height: 100,
-                ),
-              )
-            ],
-          )
+
+                    SliverToBoxAdapter(
+                      // هامش أفقي مثل هامش الكروت تحته: العنوان كان ملزوقًا في حرف
+                      // الشاشة في RTL بلا أي هامش (ملاحظة المراجعة 10 ديسمبر).
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: TarteelTokens.spaceMd),
+                        child: Text(
+                          AppLocalizations.of(context).allSurahs,
+                          style: TextStyle(
+                            fontFamily: TarteelTokens.headingFontFamily,
+                            fontSize: 25,
+                            fontWeight: FontWeight.w700,
+                            color: Theme.of(context).colorScheme.onSurface,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 10)),
+                    // All Surahs
+                    surahsBody(),
+                    const SliverToBoxAdapter(
+                      child: SizedBox(
+                        height: 100,
+                      ),
+                    )
+                  ],
+                )
         else
           widget.surahs.isEmpty
-              ? Center(
-                  child: Text(
-                  "${AppLocalizations.of(context).noFavoritesYet}\n\n${AppLocalizations.of(context).noFavoritesHint}",
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 20),
-                ))
+              ? widget.isSearching
+                  ? noResults(context)
+                  : Text(
+                      "${AppLocalizations.of(context).noFavoritesYet}\n\n${AppLocalizations.of(context).noFavoritesHint}",
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 20),
+                    )
               : CustomScrollView(slivers: [
                   surahsBody(),
                   const SliverToBoxAdapter(
@@ -247,7 +284,8 @@ class _SurahsPageState extends State<SurahsPage> {
                             ? pageManager.chooseSurah(surah)
                             : goToSurah(surah),
                         child: SurahIcon(
-                          key: index == 4 ? widget.surahIconKey : null,
+                          // R5: index == 0 عشان المفتاح يترسم مع أول عنصر.
+                          key: index == 0 ? widget.surahIconKey : null,
                           surah: surah,
                           isChooseMode: isChooseMode,
                           isChosen: isChosen,

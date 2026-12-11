@@ -62,6 +62,11 @@ Future<void> main() async {
       [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
 }
 
+/// قياس الجولة في الاختبارات: آخر عدد مفاتيح جاهزة، وعدد خطوات الجولة اللي
+/// بدأت فعلًا. القيمة -1 يعني «ما اتقاسش».
+int debugTourReadyCount = -1;
+int debugTourSteps = -1;
+
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
@@ -208,9 +213,17 @@ class _MyHomePageState extends State<MyHomePage> {
 
   int _readyTargetCount() {
     var ready = 0;
-    for (final key in <GlobalKey>[surahPageKey, changeViewKey, searchIconKey]) {
-      if (_targetReady(key)) ready++;
+    for (final entry in <String, GlobalKey>{
+      'أيقونة السور': surahPageKey,
+      'شكل العرض': changeViewKey,
+      'البحث': searchIconKey,
+    }.entries) {
+      final isReady = _targetReady(entry.value);
+      if (isReady) ready++;
+      debugPrint(
+          '[tour] مفتاح «${entry.key}»: ${isReady ? 'جاهز' : 'مش جاهز'}');
     }
+    debugTourReadyCount = ready;
     return ready;
   }
 
@@ -266,6 +279,7 @@ class _MyHomePageState extends State<MyHomePage> {
       SharedPrefs.setIsFirstTime(false);
       return;
     }
+    debugTourSteps = targets.length;
     debugPrint('[tour] بدء الجولة بـ${targets.length} خطوة من ${all.length}');
     TutorialCoachMark(
       targets: targets,
@@ -437,6 +451,7 @@ class _MyHomePageState extends State<MyHomePage> {
                           surahs: filteredSurahs,
                           isFavoritesPage: (pageIndex == 0),
                           isListView: isListView,
+                          isSearching: _isSearching,
                         )),
             ));
   }

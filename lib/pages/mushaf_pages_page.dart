@@ -292,8 +292,17 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     return Scaffold(
       backgroundColor: colors.surface,
       appBar: AppBar(
-        title: Text(
-          pages == null ? 'المصحف' : 'المصحف · صفحة ${arabicDigits(_current)}',
+        // R1 (١٢ ديسمبر ٢٠٢٦): العنوان كان بيتقصّ على ٣٩٠ عرض («المصحف ·
+        // صفحة …») لأن الشريط فيه رجوع + ٣ أزرار. FittedBox بيصغّر النص بدل
+        // ما يقصّه، فالنص الكامل يفضل مقروء.
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            pages == null
+                ? 'المصحف'
+                : 'المصحف · صفحة ${arabicDigits(_current)}',
+          ),
         ),
         actions: [
           if (pages != null) ...[

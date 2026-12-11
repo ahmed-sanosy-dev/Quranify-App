@@ -61,7 +61,10 @@ class SurahShapesSliver extends StatelessWidget {
   Widget _item(BuildContext context, int index, Widget child) {
     final surah = surahs[index];
     return GestureDetector(
-      key: index == 4 ? surahIconKey : null,
+      // R5 (١٢ ديسمبر ٢٠٢٦): المفتاح كان على العنصر الخامس (index == 4)،
+      // والقائمة lazy فالعنصر الخامس ما بيتبنيش على شاشة موبايل → مفتاح
+      // الجولة ما كانش بيترسم أبدًا والجولة بتبدأ بخطوتين من ٣.
+      key: index == 0 ? surahIconKey : null,
       onLongPress: () => onLongPress(surah),
       onTap: () => onTap(surah),
       behavior: HitTestBehavior.opaque,
@@ -161,7 +164,8 @@ class SurahShapesSliver extends StatelessWidget {
                       const SizedBox(width: TarteelTokens.spaceSm),
                       Flexible(
                         flex: 2,
-                        child: SurahInfoLine(text: surahInfoLine(surah), size: 11),
+                        child:
+                            SurahInfoLine(text: surahInfoLine(surah), size: 11),
                       ),
                     ],
                   ),
