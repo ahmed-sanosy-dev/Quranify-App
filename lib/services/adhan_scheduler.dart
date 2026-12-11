@@ -15,7 +15,10 @@ class AdhanScheduler {
   static const int idBase = 5100;
 
   /// عدد الأيام اللي بنجدولها مقدمًا.
-  static const int daysAhead = 3;
+  ///
+  /// R3-٢ (١١ ديسمبر ٢٠٢٦): كانت ٣ أيام، فلو المستخدم ما فتحش التطبيق ٣ أيام
+  /// الأذان يقف. بقت ٧ أيام، ومعه إعادة جدولة عند كل فتح للتطبيق.
+  static const int daysAhead = 7;
 
   int idFor(DateTime day, PrayerName name) =>
       idBase + day.day * 10 + name.index;

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:quran_fi/components/hijri_banner.dart';
 import 'package:quran_fi/services/adhan_scheduler.dart';
+import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:quran_fi/services/prayer_times.dart';
+import 'package:quran_fi/services/system_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
@@ -45,6 +47,23 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
   }
 
   Future<void> _toggle(PrayerName name, bool value) async {
+    // R3-٣: أول ما المستخدم يفعّل أذان، لازم نطلب إذن الإشعارات. قبل كده
+    // كان بيتفعّل والإشعارات مرفوضة، فما بيوصلهوش حاجة وهو فاكر إنه مفعّل.
+    if (value) {
+      final gateway =
+          getIt.isRegistered<NotificationGateway>() ? getIt<NotificationGateway>() : null;
+      final granted = await gateway?.requestPermission() ?? true;
+      if (!granted && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: const Text('من غير إذن الإشعارات الأذان مش هيوصلك'),
+          duration: const Duration(seconds: 8),
+          action: SnackBarAction(
+            label: 'افتح الإعدادات',
+            onPressed: () => const SystemSettings().openNotificationSettings(),
+          ),
+        ));
+      }
+    }
     await _settings.setEnabled(name, value);
     await _sync();
   }

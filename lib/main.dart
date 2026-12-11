@@ -51,6 +51,8 @@ Future<void> main() async {
     // عيب R4-٣: تذكيرات المناسبات الهجرية بتُجدول مرة واحدة وتختفي. بنعيد
     // جدولتها عند كل فتح (من غير ما نمسح إشعارات تانية زي الأذان).
     unawaited(resyncHijriRemindersOnStartup());
+    // R3-٢: الأذان بيتجدول ٧ أيام، وبنعيده عند كل فتح.
+    unawaited(resyncAdhanOnStartup());
     // عيب ٥: الودجت يتحدّث تلقائيًا، والتحميل على isolate منفصل.
     unawaited(syncHomeWidgetOnStartup());
   });

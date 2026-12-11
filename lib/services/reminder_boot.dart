@@ -1,3 +1,4 @@
+import 'package:quran_fi/services/adhan_scheduler.dart';
 import 'package:quran_fi/services/reminder_plan.dart';
 import 'package:quran_fi/services/reminder_planner.dart';
 import 'package:quran_fi/services/service_locator.dart';
@@ -12,6 +13,23 @@ import 'package:quran_fi/services/service_locator.dart';
 /// بـ`gateway.cancelAll()` اللي بيمسح كل الإشعارات المجدولة ومنها الأذان —
 /// كانت هتبقى إصلاح عيب بخلق عيب أكبر. بنعيد جدولة العناصر الهجرية المفعّلة
 /// بس، وكل واحدة بتستبدل معرّفاتها هي.
+/// R3-٢: إعادة جدولة الأذان عند كل فتح، زي تذكيرات المناسبات.
+///
+/// النافذة ٧ أيام؛ لو التطبيق اتفتح خلالهم الأيام الجاية بتتجدد، فالأذان ما
+/// بيقفش لو المستخدم ما فتحش التطبيق أيام.
+Future<void> resyncAdhanOnStartup({
+  AdhanScheduler? scheduler,
+  DateTime? now,
+}) async {
+  try {
+    final adhan = scheduler ??
+        (getIt.isRegistered<AdhanScheduler>() ? getIt<AdhanScheduler>() : null);
+    await adhan?.sync(now: now);
+  } catch (_) {
+    // فشل الجدولة ما يمنعش فتح التطبيق.
+  }
+}
+
 Future<void> resyncHijriRemindersOnStartup({
   ReminderPlanner? planner,
   ReminderPlan? plan,
