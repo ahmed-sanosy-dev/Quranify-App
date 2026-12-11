@@ -44,9 +44,10 @@ class PrayerTimesPage extends StatefulWidget {
 }
 
 class _PrayerTimesPageState extends State<PrayerTimesPage> {
-  late final PrayerSettings _settings = widget.settings ?? getIt<PrayerSettings>();
-  late final AdhanScheduler? _scheduler =
-      widget.scheduler ?? (getIt.isRegistered<AdhanScheduler>() ? getIt<AdhanScheduler>() : null);
+  late final PrayerSettings _settings =
+      widget.settings ?? getIt<PrayerSettings>();
+  late final AdhanScheduler? _scheduler = widget.scheduler ??
+      (getIt.isRegistered<AdhanScheduler>() ? getIt<AdhanScheduler>() : null);
   late final PrayerLocation _location = widget.location ?? PrayerLocation();
   late final NotificationGateway? _gateway = widget.gateway ??
       (getIt.isRegistered<NotificationGateway>()
@@ -276,10 +277,10 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
       ),
     );
 
-    final latitude = double.tryParse(
-        latitudeController.text.replaceAll(',', '.').trim());
-    final longitude = double.tryParse(
-        longitudeController.text.replaceAll(',', '.').trim());
+    final latitude =
+        double.tryParse(latitudeController.text.replaceAll(',', '.').trim());
+    final longitude =
+        double.tryParse(longitudeController.text.replaceAll(',', '.').trim());
     if (confirmed != true || latitude == null || longitude == null) return;
     await _settings.setLocation(latitude, longitude);
     await _sync();
@@ -520,9 +521,17 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                         color: colors.outline,
                       ),
                     ),
-                    trailing: Switch(
-                      value: _settings.enabled.contains(name),
-                      onChanged: (value) => _toggle(name, value),
+                    // FR-24: مفتاح الأذان لكل صلاة كان عقدة بدون اسم في
+                    // شجرة الإتاحة (قياس labeledTapTargetGuideline: ٥ عقد).
+                    trailing: MergeSemantics(
+                      child: Semantics(
+                        label: 'أذان ${name.arabic}',
+                        toggled: _settings.enabled.contains(name),
+                        child: Switch(
+                          value: _settings.enabled.contains(name),
+                          onChanged: (value) => _toggle(name, value),
+                        ),
+                      ),
                     ),
                   ),
                 const Divider(height: TarteelTokens.spaceLg),
