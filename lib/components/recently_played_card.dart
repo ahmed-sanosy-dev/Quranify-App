@@ -25,7 +25,9 @@ class RecentlyPlayedCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // الاسم العربي هو الأساس، واللاتيني تحته أصغر (قرار أحمد 9 ديسمبر 2026).
+              // R5-٢ (١١ ديسمبر ٢٠٢٦): البطاقة كانت بتعرض «الفاتحة / Al-Fatihah»
+              // فوق بعض، عكس باقي بطاقات الرئيسية اللي عربية بالكامل. بقت عربي
+              // زي الباقي، والاسم اللاتيني اتشال من التسمية كمان.
               Text(
                 surah.arabicTitle,
                 maxLines: 1,
@@ -37,22 +39,6 @@ class RecentlyPlayedCard extends StatelessWidget {
                   color: colorScheme.onSurface,
                 ),
               ),
-
-              const SizedBox(
-                height: 10,
-              ),
-
-              Text(
-                surah.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textDirection: TextDirection.ltr,
-                style: TextStyle(
-                  fontFamily: TarteelTokens.bodyFontFamily,
-                  fontSize: 12,
-                  color: colorScheme.inversePrimary,
-                ),
-              )
             ],
           ),
         ),
