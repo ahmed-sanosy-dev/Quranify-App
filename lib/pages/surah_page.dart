@@ -205,13 +205,11 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
             itemCount: pageManager.playlist.length,
             itemBuilder: (context, index) {
               final MediaItem surah = pageManager.playlist[index];
-              // variable to ask if surah is the surah that is currently playing
-              final bool isPlaying;
-              if (pageManager.currentSongTitleNotifier.value == surah.title) {
-                isPlaying = true;
-              } else {
-                isPlaying = false;
-              }
+              // R6: التظليل كان بيقرأ من عنوان الأغنية، والعنوان بيتغيّر قبل
+              // الفهرس أحيانًا فيفضل الصف الأول هو المتظلّل دايمًا. بقى
+              // بيقرأ من نفس مصدر الحالة اللي المشغّل بيستخدمه: معرّف المقطع.
+              final bool isPlaying =
+                  pageManager.currentMediaIdNotifier.value == surah.id;
 
               return ListTile(
                 key: Key(surah.id),
