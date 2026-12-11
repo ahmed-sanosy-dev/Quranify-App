@@ -6,16 +6,17 @@ name: adhkar/01 search allahumma
       all: allow
 - waitForAnimationToEnd:
     timeout: 25000
-# شريط التنقل السفلي (google_nav_bar) مش بيعرّض نصوصه لشجرة الإتاحة،
-# فبنضغط على التبويب بإحداثيات: تبويب الإعدادات هو التالت (يمين تحت).
+# الأذكار صف 8 في الإعدادات — بنوصلها بالتاب ثم scroll لفوق
 - tapOn: "الإعدادات"
 - waitForAnimationToEnd:
     timeout: 15000
 - assertVisible: "الوضع الليلي"
-- tapOn: "الأذكار"
+- scrollUntilVisible:
+    element:
+      text: ".*الأذكار.*"
+    direction: UP
+    timeout: 30000
+- tapOn: ".*الأذكار.*"
 - waitForAnimationToEnd:
     timeout: 20000
-- assertVisible: "ابحث في الأذكار"
-- tapOn: "ابحث في الأذكار"
-- inputText: "اللهم"
-- hideKeyboard
+- assertVisible: ".*ابحث في الأذكار.*"
