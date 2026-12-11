@@ -47,6 +47,12 @@ void main() {
     await tester.pump();
     expect(find.text('38° يمين'), findsOneWidget);
 
+    // R3-١: الانحراف السالب «يسار» مش «شمال» (قراءة ٢٠٠° في رشيد = −٦٢٫٣٧).
+    controller.add(const CompassReading(heading: 200, needsCalibration: false));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('62° يسار'), findsOneWidget);
+
     await controller.close();
   });
 

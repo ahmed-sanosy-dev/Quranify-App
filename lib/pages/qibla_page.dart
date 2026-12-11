@@ -73,7 +73,8 @@ class _QiblaPageState extends State<QiblaPage> {
     super.dispose();
   }
 
-  /// «١٢° يمين» / «٣° شمال» — لاتيني لأنه قياس جهاز زي مواقيت الصلاة.
+  /// «١٢° يمين» / «٦٢° يسار» — اتجاه الانحراف زي أي بوصلة: موجب يمين،
+  /// سالب يسار. قبل كده كانت السالبة بتتكتب «شمال» وده غلط (R3-١).
   String get _deviationLabel {
     final reading = _reading;
     if (reading == null) return '—';
@@ -83,7 +84,7 @@ class _QiblaPageState extends State<QiblaPage> {
     );
     final rounded = deviation.round();
     if (rounded == 0) return 'على القبلة';
-    final side = rounded > 0 ? 'يمين' : 'شمال';
+    final side = rounded > 0 ? 'يمين' : 'يسار';
     return '${rounded.abs()}° $side';
   }
 
