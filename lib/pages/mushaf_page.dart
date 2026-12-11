@@ -519,7 +519,9 @@ class _SurahRow extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '${surah.transliteration} · ${surah.revelationType == 'Meccan' ? 'مكية' : 'مدنية'}',
+                      // R2: كان الاسم اللاتيني («Al-Faatiha») ظاهر هنا بعد ما
+                      // اتشال من كل الأسطح التانية.
+                      surah.revelationType == 'Meccan' ? 'مكية' : 'مدنية',
                       style: TextStyle(
                         fontFamily: TarteelTokens.bodyFontFamily,
                         fontSize: 12,

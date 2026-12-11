@@ -276,9 +276,13 @@ class PageManager {
     // وهو شغال). بنحدّد عنصر نفس السورة، ونرجّع الموضع **بالنسبة** لأن مدة
     // السورة بتختلف من قارئ لقارئ (البقرة ٧٢٦٤ ث للعفاسي و١١٩٧٢ للحصري):
     // الموضع المطلق كان بيودّي لمكان تاني خالص في السورة.
+    debugPrint('[reciter] بعد إعادة البناء: queue='
+        '${_audioHandler.queue.value.map((e) => e.id).toList()} '
+        'current=${_audioHandler.mediaItem.value?.id} surah=$surahId');
     if (surahId != null && current != null) {
       final index = _audioHandler.queue.value
           .indexWhere((item) => _surahNumberOf(item) == surahId);
+      debugPrint('[reciter] فهرس السورة $surahId = $index');
       if (index >= 0) {
         _lastRestoredId = current.id;
         _skipRestoreForSurah = surahId;
@@ -308,11 +312,15 @@ class PageManager {
       }
     }
 
-    if (wasPlaying) {
-      play();
-    } else {
-      playButtonNotifier.value = ButtonState.paused;
-    }
+    // R2: لو السورة مش في الطابور الجديد، ممنوع نشغّل من الفهرس صفر —
+    // ده اللي بيخلي المستخدم يسمع سورة تانية. بنوقف ونبلّغ.
+    debugPrint('[reciter] السورة $surahId مش في الطابور الجديد — مش بنشغّل');
+    await _audioHandler.pause();
+    playButtonNotifier.value = ButtonState.paused;
+    reportPlaybackFailure(
+      const ApiException(ApiErrorKind.network, 'تعذّر تبديل القارئ'),
+      retry: _retryCurrentSurah,
+    );
   }
 
   /// يحدّد عنصر السورة في الطابور من غير تشغيل (بعد استرجاع القائمة).
