@@ -252,9 +252,10 @@ class PageManager {
     // R6: تغيير القارئ والمشغّل **موقوف** كان بيبدأ تشغيل لوحده: الدالة
     // كانت بتنادي `play()` في الآخر مهما كانت الحالة. القاعدة: بدّل
     // المصدر واحفظ السورة والموضع، وسيب حالة التشغيل زي ما هي.
-    final wasPlaying =
-        _audioHandler.playbackState.value.playing &&
-            playButtonNotifier.value == ButtonState.playing;
+    // R6: `playbackState.playing` على الويب بيفضل true بعد الإيقاف، فالحارس
+    // كان بيقراها «شغّال» ويشغّل من جديد. المصدر الوحيد للحالة الظاهرة هو
+    // playButtonNotifier (نفس اللي الزرار بيعرضه).
+    final wasPlaying = playButtonNotifier.value == ButtonState.playing;
     final current = _audioHandler.mediaItem.value;
     final surahId = currentSurahId;
     final position = progressNotifier.value.current;
@@ -603,7 +604,6 @@ class PageManager {
         if (duration == null || duration <= Duration.zero) return;
         _confirmedDurations[id] = duration;
         _setTotal(duration);
-        _applyPendingSeekRatio(duration);
       });
     }
     _audioHandler.mediaItem.listen((mediaItem) {
@@ -636,6 +636,10 @@ class PageManager {
     final oldState = progressNotifier.value;
     progressNotifier.value = ProgressBarState(
         current: oldState.current, buffered: oldState.buffered, total: total);
+    // R6: أي مسار بيعلن مدة لازم يطبّق استرجاع الموضع النسبي بعد تبديل
+    // القارئ — قبل كده كان مربوط بمسار واحد بس فالمدة توصل من مسار تاني
+    // والموضع يفضل صفر.
+    if (total > Duration.zero) _applyPendingSeekRatio(total);
   }
 
   /// يحفظ موضع السورة الحالية كل خمس ثوانٍ على الأكثر (FR-18).

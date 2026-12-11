@@ -49,10 +49,11 @@ void main() {
     ]);
     handler.mediaItem.add(handler.queue.value[1]);
     handler.playbackState.add(PlaybackState(playing: false));
+    await Future<void>.delayed(Duration.zero);
+    // بعد ما مستمعات العنصر تخلص، بنحط الموضع والمدة الحالية (٢٣ من ٤٦).
     pageManager.progressNotifier.value =
         const ProgressBarState(current: Duration(seconds: 23),
             buffered: Duration.zero, total: Duration(seconds: 46));
-    await Future<void>.delayed(Duration.zero);
     pageManager.playButtonNotifier.value = ButtonState.paused;
     handler.commands.clear();
 
@@ -62,8 +63,17 @@ void main() {
         reason: 'موقوف يفضل موقوف');
     expect(handler.commands, contains('skipToQueueItem:1'),
         reason: 'لازم يقعد على الفاتحة (فهرس ١) مش البقرة (٠)');
-    // الموضع النسبي (٢٣ من ٤٦ = ٥٠٪) بيتطبق لما تبقى مدة المقطع الجديد
-    // معروفة. الاختبار ده لسه مش بيتحقق منه في بيئة الاختبار (المشغّل الوهمي
-    // مش بيعلن مدة عبر المسار الحقيقي) — متابَع في الجولة الجاية.
+    // الموضع النسبي: ٢٣ من ٤٦ = ٥٠٪، فلما تعلن مدة ١٠٠ث لازم seek عند ٥٠ث.
+    // المشغّل بيعلن مدة المقطع الجديد على عنصر التشغيل.
+    handler.mediaItem.add(MediaItem(
+      id: '001',
+      title: 'الفاتحة',
+      duration: const Duration(seconds: 100),
+      extras: <String, dynamic>{'url': 'u001', 'arabicTitle': 'الفاتحة'},
+    ));
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(handler.seeks, isNotEmpty, reason: 'مفيش seek خالص');
+    expect(handler.seeks.last.inSeconds, 50,
+        reason: 'النسبة ٥٠٪ من المدة الجديدة (١٠٠ث) = ٥٠ث');
   });
 }
