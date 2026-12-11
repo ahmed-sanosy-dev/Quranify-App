@@ -5,6 +5,7 @@ import 'package:quran_fi/components/hijri_banner.dart';
 import 'package:quran_fi/services/adhan_scheduler.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
+import 'package:quran_fi/services/prayer_location.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/system_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
@@ -15,11 +16,20 @@ import 'package:quran_fi/themes/tarteel_tokens.dart';
 /// المواقيت تُحسب على الجهاز بلا إنترنت من إحداثيات المدينة وطريقة الحساب
 /// والمذهب، وكل صلاة لها مفتاح تنبيه بصوت من نغمات التطبيق المولّدة.
 class PrayerTimesPage extends StatefulWidget {
-  const PrayerTimesPage({super.key, this.settings, this.scheduler, this.now});
+  const PrayerTimesPage({
+    super.key,
+    this.settings,
+    this.scheduler,
+    this.now,
+    this.location,
+  });
 
   final PrayerSettings? settings;
   final AdhanScheduler? scheduler;
   final DateTime? now;
+
+  /// مصدر الموقع؛ الاختبارات بتحقن بديلًا بلا حزمة geolocator.
+  final PrayerLocation? location;
 
   @override
   State<PrayerTimesPage> createState() => _PrayerTimesPageState();
@@ -29,7 +39,11 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
   late final PrayerSettings _settings = widget.settings ?? getIt<PrayerSettings>();
   late final AdhanScheduler? _scheduler =
       widget.scheduler ?? (getIt.isRegistered<AdhanScheduler>() ? getIt<AdhanScheduler>() : null);
+  late final PrayerLocation _location = widget.location ?? PrayerLocation();
   bool _ready = false;
+
+  /// R3-١: «موقعي» بيتكلم مع الجهاز، فبنقفل الصف وهو شغال.
+  bool _locating = false;
 
   /// R3-٤: مؤقّت بيحرّك العدّاد التنازلي كل ثانية.
   Timer? _ticker;
@@ -98,6 +112,183 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
     await _sync();
   }
 
+  /// R3-١: «موقعي» — إذن الموقع، الإحداثيات، وأقرب مدينة من القايمة.
+  Future<void> _useMyLocation() async {
+    if (_locating) return;
+    setState(() => _locating = true);
+    PrayerLocationResult result;
+    try {
+      result = await _location.locate();
+    } finally {
+      if (mounted) setState(() => _locating = false);
+    }
+    if (!mounted) return;
+    if (result.hasFix) {
+      await _settings.setLocation(result.latitude!, result.longitude!);
+      await _sync();
+      if (!mounted) return;
+      setState(() {});
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(result.messageAr)));
+      return;
+    }
+    // مسار الرفض: رسالة واضحة، والقايمة اليدوية تحت زي ما هي.
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(result.messageAr),
+      duration: const Duration(seconds: 8),
+      action: result.status == PrayerLocationStatus.deniedForever
+          ? SnackBarAction(
+              label: 'افتح الإعدادات',
+              onPressed: () => _location.openAppSettings(),
+            )
+          : null,
+    ));
+  }
+
+  /// إدخال الإحداثيات يدويًا لمن مش عايز يدي إذن الموقع.
+  Future<void> _enterCoordinates() async {
+    final latitudeController = TextEditingController(
+        text: _settings.latitude?.toStringAsFixed(4) ?? '');
+    final longitudeController = TextEditingController(
+        text: _settings.longitude?.toStringAsFixed(4) ?? '');
+    final formKey = GlobalKey<FormState>();
+
+    String? validateLatitude(String? value) {
+      final parsed = double.tryParse((value ?? '').replaceAll(',', '.').trim());
+      if (parsed == null) return 'اكتب رقم لخط العرض';
+      if (parsed < -90 || parsed > 90) return 'خط العرض من -٩٠ إلى ٩٠';
+      return null;
+    }
+
+    String? validateLongitude(String? value) {
+      final parsed = double.tryParse((value ?? '').replaceAll(',', '.').trim());
+      if (parsed == null) return 'اكتب رقم لخط الطول';
+      if (parsed < -180 || parsed > 180) return 'خط الطول من -١٨٠ إلى ١٨٠';
+      return null;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('إدخال إحداثيات'),
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: latitudeController,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(
+                  labelText: 'خط العرض (مثال: 31.4044)',
+                ),
+                validator: validateLatitude,
+              ),
+              const SizedBox(height: TarteelTokens.spaceSm),
+              TextFormField(
+                controller: longitudeController,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(
+                  labelText: 'خط الطول (مثال: 30.4164)',
+                ),
+                validator: validateLongitude,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (formKey.currentState?.validate() ?? false) {
+                Navigator.of(dialogContext).pop(true);
+              }
+            },
+            child: const Text('حفظ'),
+          ),
+        ],
+      ),
+    );
+
+    final latitude = double.tryParse(
+        latitudeController.text.replaceAll(',', '.').trim());
+    final longitude = double.tryParse(
+        longitudeController.text.replaceAll(',', '.').trim());
+    if (confirmed != true || latitude == null || longitude == null) return;
+    await _settings.setLocation(latitude, longitude);
+    await _sync();
+    if (!mounted) return;
+    setState(() {});
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(
+          'المواقيت بقت على إحداثياتك · أقرب مدينة: ${_settings.effectiveCity.nameAr}'),
+    ));
+  }
+
+  /// قايمة المدن، وأولها «موقعي» وبعدها الإدخال اليدوي.
+  Future<void> _pickCity() async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: const Text('المدينة'),
+        children: [
+          SimpleDialogOption(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              _useMyLocation();
+            },
+            child: Row(
+              children: [
+                Icon(Icons.my_location,
+                    color: Theme.of(dialogContext).colorScheme.primary),
+                const SizedBox(width: TarteelTokens.spaceSm),
+                const Expanded(child: Text('موقعي')),
+              ],
+            ),
+          ),
+          SimpleDialogOption(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              _enterCoordinates();
+            },
+            child: Row(
+              children: [
+                Icon(Icons.edit_location_alt_outlined,
+                    color: Theme.of(dialogContext).colorScheme.outline),
+                const SizedBox(width: TarteelTokens.spaceSm),
+                const Expanded(child: Text('إدخال إحداثيات يدويًا')),
+              ],
+            ),
+          ),
+          const Divider(height: TarteelTokens.spaceMd),
+          for (final city in PrayerCity.presets)
+            SimpleDialogOption(
+              onPressed: () async {
+                await _settings.clearLocation();
+                await _settings.setCity(city);
+                if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+              },
+              child: Row(
+                children: [
+                  Expanded(child: Text(city.nameAr)),
+                  if (!_settings.usesLocation && city == _settings.city)
+                    Icon(Icons.check,
+                        color: Theme.of(dialogContext).colorScheme.primary),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+    await _sync();
+    if (mounted) setState(() {});
+  }
+
   Future<void> _pickFromList<T>({
     required String title,
     required List<T> values,
@@ -135,12 +326,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final times = _settings.today(_now);
-    final next = PrayerCalculator.nextPrayer(
-      city: _settings.city,
-      now: _now,
-      method: _settings.method,
-      madhab: _settings.madhab,
-    );
+    final next = _settings.nextPrayer(_now);
     return Scaffold(
       backgroundColor: colors.surface,
       appBar: AppBar(title: const Text('مواقيت الصلاة')),
@@ -182,7 +368,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${PrayerCalculator.label(next.at)} · ${_settings.city.nameAr}',
+                          '${PrayerCalculator.label(next.at)} · ${_settings.effectiveCity.nameAr}',
                           style: TextStyle(
                             fontFamily: TarteelTokens.bodyFontFamily,
                             fontSize: 13,
@@ -208,7 +394,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                     padding: const EdgeInsets.only(top: TarteelTokens.spaceSm),
                     child: Text(
                       'توقيت جهازك ($_deviceZone) مش توقيت مصر. المواقيت محسوبة '
-                      'لمدينة ${_settings.city.nameAr} بتوقيت مصر.',
+                      'لمدينة ${_settings.effectiveCity.nameAr} بتوقيت مصر.',
                       style: TextStyle(
                         fontFamily: TarteelTokens.bodyFontFamily,
                         fontSize: 12,
@@ -244,15 +430,16 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                   ),
                 const Divider(height: TarteelTokens.spaceLg),
                 _SettingRow(
+                  label: 'موقعي',
+                  value: _locating ? 'بيتحدد…' : _settings.locationLabel,
+                  onTap: () {
+                    if (!_locating) _useMyLocation();
+                  },
+                ),
+                _SettingRow(
                   label: 'المدينة',
-                  value: _settings.city.nameAr,
-                  onTap: () => _pickFromList<PrayerCity>(
-                    title: 'المدينة',
-                    values: PrayerCity.presets,
-                    label: (city) => city.nameAr,
-                    selected: _settings.city,
-                    onPick: _settings.setCity,
-                  ),
+                  value: _settings.effectiveCity.nameAr,
+                  onTap: _pickCity,
                 ),
                 _SettingRow(
                   label: 'طريقة الحساب',

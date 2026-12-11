@@ -67,6 +67,8 @@ dependencies:
   adhan_dart: ^2.0.2
   video_player: ^2.9.2
   hijri: ^3.0.1
+  # R3-١: تحديد موقع الجهاز لاختيار أقرب مدينة للمواقيت.
+  geolocator: ^14.0.2
 
 dev_dependencies:
   flutter_test:

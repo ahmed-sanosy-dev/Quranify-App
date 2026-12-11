@@ -29,12 +29,8 @@ class AdhanScheduler {
     var scheduled = 0;
     for (var offset = 0; offset < daysAhead; offset++) {
       final day = current.add(Duration(days: offset));
-      final times = PrayerCalculator.timesFor(
-        city: settings.city,
-        date: day,
-        method: settings.method,
-        madhab: settings.madhab,
-      );
+      // R3-١: المواقيت على إحداثيات «موقعي» لو المستخدم حددها.
+      final times = settings.timesFor(day);
       for (final name in PrayerName.values) {
         final id = idFor(day, name);
         final at = times[name]!;

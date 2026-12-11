@@ -191,10 +191,26 @@ class PrayerCalculator {
     required DateTime date,
     required PrayerMethod method,
     required AsrMadhab madhab,
+  }) =>
+      timesAt(
+        latitude: city.latitude,
+        longitude: city.longitude,
+        date: date,
+        method: method,
+        madhab: madhab,
+      );
+
+  /// نفس الحساب لكن بإحداثيات جهاز المستخدم مباشرة (R3-١: «موقعي»).
+  static Map<PrayerName, DateTime> timesAt({
+    required double latitude,
+    required double longitude,
+    required DateTime date,
+    required PrayerMethod method,
+    required AsrMadhab madhab,
   }) {
     final parameters = method.parameters..madhab = madhab.madhab;
     final times = PrayerTimes(
-      coordinates: Coordinates(city.latitude, city.longitude),
+      coordinates: Coordinates(latitude, longitude),
       date: DateTime(date.year, date.month, date.day, 12),
       calculationParameters: parameters,
       precision: true,
@@ -215,16 +231,38 @@ class PrayerCalculator {
     required DateTime now,
     required PrayerMethod method,
     required AsrMadhab madhab,
+  }) =>
+      nextPrayerAt(
+        latitude: city.latitude,
+        longitude: city.longitude,
+        now: now,
+        method: method,
+        madhab: madhab,
+      );
+
+  /// نفس السؤال بإحداثيات جهاز المستخدم (R3-١).
+  static ({PrayerName name, DateTime at})? nextPrayerAt({
+    required double latitude,
+    required double longitude,
+    required DateTime now,
+    required PrayerMethod method,
+    required AsrMadhab madhab,
   }) {
-    final today = timesFor(
-        city: city, date: now, method: method, madhab: madhab);
+    final today = timesAt(
+      latitude: latitude,
+      longitude: longitude,
+      date: now,
+      method: method,
+      madhab: madhab,
+    );
     final ordered = PrayerName.values;
     for (final name in ordered) {
       final at = today[name]!;
       if (at.isAfter(now)) return (name: name, at: at);
     }
-    final tomorrow = timesFor(
-      city: city,
+    final tomorrow = timesAt(
+      latitude: latitude,
+      longitude: longitude,
       date: now.add(const Duration(days: 1)),
       method: method,
       madhab: madhab,
@@ -265,6 +303,11 @@ class PrayerSettings extends ChangeNotifier {
   static const String soundKey = 'prayerSound';
   static const String enabledKey = 'prayerEnabled';
 
+  /// R3-١: إحداثيات «موقعي» المحفوظة. وجودها معناه إن المواقيت تُحسب على
+  /// موقع المستخدم مش على مدينة مختارة من القايمة.
+  static const String latitudeKey = 'prayerLatitude';
+  static const String longitudeKey = 'prayerLongitude';
+
   final Future<SharedPreferences> Function() _prefs;
 
   PrayerCity city = PrayerCity.presets.first;
@@ -272,6 +315,28 @@ class PrayerSettings extends ChangeNotifier {
   AsrMadhab madhab = AsrMadhab.standard;
   PrayerSound sound = PrayerSound.soft;
   final Set<PrayerName> enabled = <PrayerName>{};
+
+  /// إحداثيات «موقعي»؛ null معناه إن المستخدم مختار مدينة من القايمة.
+  double? latitude;
+  double? longitude;
+
+  /// هل المواقيت محسوبة على موقع الجهاز؟
+  bool get usesLocation => latitude != null && longitude != null;
+
+  /// المدينة المعروضة في الشاشة: أقرب مدينة للموقع لو «موقعي» متحدد، وإلا
+  /// المدينة المختارة.
+  PrayerCity get effectiveCity =>
+      usesLocation ? nearestCity(latitude!, longitude!) : city;
+
+  /// إحداثيات الحساب الفعلية.
+  double get calculationLatitude => latitude ?? city.latitude;
+  double get calculationLongitude => longitude ?? city.longitude;
+
+  /// وصف مختصر للإحداثيات المحفوظة (يُعرض في صف «موقعي»).
+  String get locationLabel => usesLocation
+      ? '${latitude!.toStringAsFixed(4)}، ${longitude!.toStringAsFixed(4)}'
+          ' · ${nearestCity(latitude!, longitude!).nameAr}'
+      : 'مش متحدد';
 
   Future<void> load() async {
     final prefs = await _prefs();
@@ -297,7 +362,34 @@ class PrayerSettings extends ChangeNotifier {
       ..clear()
       ..addAll(PrayerName.values.where((name) =>
           prefs.getStringList(enabledKey)?.contains(name.name) ?? false));
+    final savedLatitude = prefs.getDouble(latitudeKey);
+    final savedLongitude = prefs.getDouble(longitudeKey);
+    if (savedLatitude != null && savedLongitude != null) {
+      latitude = savedLatitude;
+      longitude = savedLongitude;
+    } else {
+      latitude = null;
+      longitude = null;
+    }
     notifyListeners();
+  }
+
+  /// يحفظ إحداثيات «موقعي» فتشتغل بعد إعادة تشغيل التطبيق.
+  Future<void> setLocation(double newLatitude, double newLongitude) async {
+    latitude = newLatitude;
+    longitude = newLongitude;
+    // المدينة تتحول لأقرب مدينة كمان حتى يبقى الاسم المعروض مفهومًا.
+    city = nearestCity(newLatitude, newLongitude);
+    notifyListeners();
+    await _save();
+  }
+
+  /// يرجع للحساب على المدينة المختارة من القايمة.
+  Future<void> clearLocation() async {
+    latitude = null;
+    longitude = null;
+    notifyListeners();
+    await _save();
   }
 
   Future<void> setCity(PrayerCity value) async {
@@ -334,9 +426,23 @@ class PrayerSettings extends ChangeNotifier {
     await _save();
   }
 
-  Map<PrayerName, DateTime> today(DateTime now) => PrayerCalculator.timesFor(
-        city: city,
-        date: now,
+  Map<PrayerName, DateTime> today(DateTime now) => timesFor(now);
+
+  /// مواقيت يوم معيّن على إحداثيات الحساب الحالية (موقع أو مدينة).
+  Map<PrayerName, DateTime> timesFor(DateTime day) => PrayerCalculator.timesAt(
+        latitude: calculationLatitude,
+        longitude: calculationLongitude,
+        date: day,
+        method: method,
+        madhab: madhab,
+      );
+
+  /// الصلاة الجاية على نفس إحداثيات الحساب.
+  ({PrayerName name, DateTime at})? nextPrayer(DateTime now) =>
+      PrayerCalculator.nextPrayerAt(
+        latitude: calculationLatitude,
+        longitude: calculationLongitude,
+        now: now,
         method: method,
         madhab: madhab,
       );
@@ -349,5 +455,12 @@ class PrayerSettings extends ChangeNotifier {
     await prefs.setString(soundKey, sound.name);
     await prefs.setStringList(
         enabledKey, enabled.map((name) => name.name).toList());
+    if (latitude != null && longitude != null) {
+      await prefs.setDouble(latitudeKey, latitude!);
+      await prefs.setDouble(longitudeKey, longitude!);
+    } else {
+      await prefs.remove(latitudeKey);
+      await prefs.remove(longitudeKey);
+    }
   }
 }

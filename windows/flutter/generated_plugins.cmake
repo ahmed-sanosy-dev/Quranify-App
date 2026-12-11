@@ -5,6 +5,7 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   audioplayers_windows
   flutter_timezone
+  geolocator_windows
   url_launcher_windows
   share_plus
 )
