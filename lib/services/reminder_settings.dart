@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/foundation.dart';
+import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
 
 /// إعدادات تذكير الورد (FR-31).
@@ -22,7 +23,7 @@ class ReminderSettings extends ChangeNotifier {
     final isPm = hour >= 12;
     final h12 = hour % 12 == 0 ? 12 : hour % 12;
     final mm = minute.toString().padLeft(2, '0');
-    return '$h12:$mm ${isPm ? 'م' : 'ص'}';
+    return '${arabicDigits(h12)}:${arabicDigits(mm)} ${isPm ? 'م' : 'ص'}';
   }
 
   Future<void> load() async {

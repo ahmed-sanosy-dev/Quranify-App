@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/services/reminder_plan.dart';
 import 'package:quran_fi/services/reminder_planner.dart';
 import 'package:quran_fi/services/service_locator.dart';
@@ -45,7 +46,7 @@ class _RemindersPageState extends State<RemindersPage> {
     final isPm = item.hour >= 12;
     final h12 = item.hour % 12 == 0 ? 12 : item.hour % 12;
     final mm = item.minute.toString().padLeft(2, '0');
-    return '$h12:$mm ${isPm ? 'م' : 'ص'}';
+    return '${arabicDigits(h12)}:${arabicDigits(mm)} ${isPm ? 'م' : 'ص'}';
   }
 
   String daysLabel(ReminderItem item) {
@@ -198,7 +199,7 @@ class _RemindersPageState extends State<RemindersPage> {
   String _label(int hour, int minute) {
     final isPm = hour >= 12;
     final h12 = hour % 12 == 0 ? 12 : hour % 12;
-    return '$h12:${minute.toString().padLeft(2, '0')} ${isPm ? 'م' : 'ص'}';
+    return '${arabicDigits(h12)}:${arabicDigits(minute.toString().padLeft(2, '0'))} ${isPm ? 'م' : 'ص'}';
   }
 
   @override

@@ -12,7 +12,7 @@ void main() {
     expect(settings.hour, 20);
     expect(settings.minute, 0);
     expect(settings.enabled, isFalse);
-    expect(settings.label, '8:00 م');
+    expect(settings.label, '٨:٠٠ م');
   });
 
   test('تغيير الوقت يُحفظ ويرجع بعد إعادة التشغيل', () async {
@@ -23,7 +23,7 @@ void main() {
     await reloaded.load();
     expect(reloaded.hour, 6);
     expect(reloaded.minute, 30);
-    expect(reloaded.label, '6:30 ص');
+    expect(reloaded.label, '٦:٣٠ ص');
   });
 
   test('التفعيل يُحفظ منفصلًا عن الوقت', () async {
@@ -34,11 +34,11 @@ void main() {
     final reloaded = ReminderSettings();
     await reloaded.load();
     expect(reloaded.enabled, isTrue);
-    expect(reloaded.label, '9:15 م');
+    expect(reloaded.label, '٩:١٥ م');
   });
 
   test('منتصف الليل والظهر يُعرضان ١٢ لا ٠', () {
-    expect(ReminderSettings(hour: 0, minute: 5).label, '12:05 ص');
-    expect(ReminderSettings(hour: 12, minute: 0).label, '12:00 م');
+    expect(ReminderSettings(hour: 0, minute: 5).label, '١٢:٠٥ ص');
+    expect(ReminderSettings(hour: 12, minute: 0).label, '١٢:٠٠ م');
   });
 }
