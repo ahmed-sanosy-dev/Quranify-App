@@ -46,12 +46,22 @@ say "  packages=$(adb shell pm list packages 2>/dev/null | grep tarteel | tr -d 
 say "  pkg_meta=$(adb shell dumpsys package $APP 2>/dev/null | grep -i -E 'primaryCpuAbi|versionName' | tr -d '\r' | tr '\n' ' ')"
 MAIN_ACT="$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
 say "  main_activity=$MAIN_ACT"
-adb shell am start -n "$MAIN_ACT" > /dev/null 2>&1
-sleep 6
-LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
-say "  launch_focus=$LAUNCH_FOCUS"
-say "  launch_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
-if ! echo "$LAUNCH_FOCUS" | grep -q "$APP"; then
+LAUNCH_OK=no
+for attempt in 1 2 3; do
+  adb shell am start -W -n "$MAIN_ACT" > "$OUT/logs/launch_$attempt.log" 2>&1
+  sleep 5
+  LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+  say "  launch_attempt_$attempt focus=$LAUNCH_FOCUS pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+  if echo "$LAUNCH_FOCUS" | grep -q "$APP"; then LAUNCH_OK=yes; break; fi
+  adb shell monkey -p $APP -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
+  sleep 5
+  LAUNCH_FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+  say "  launch_attempt_${attempt}_after_monkey focus=$LAUNCH_FOCUS"
+  if echo "$LAUNCH_FOCUS" | grep -q "$APP"; then LAUNCH_OK=yes; break; fi
+  adb shell input keyevent KEYCODE_WAKEUP > /dev/null 2>&1
+  adb shell wm dismiss-keyguard > /dev/null 2>&1
+done
+if [ "$LAUNCH_OK" != "yes" ]; then
   say "launch FAILED — التطبيق مش في المقدمة"
   say "  crash=$(adb logcat -d -b crash 2>/dev/null | tail -20 | tr '\n' ' ' | cut -c1-1500)"
   say "  logcat=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|SIGILL|FATAL|died' | tail -15 | tr '\n' ' ' | cut -c1-1500)"
