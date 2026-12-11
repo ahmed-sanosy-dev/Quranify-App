@@ -8,7 +8,8 @@ List<TargetFocus> surahsTargetsPage(
     required GlobalKey surahIconKey,
     required GlobalKey searchIconKey,
     required GlobalKey changeViewKey,
-    void Function(TutorialCoachMarkController controller)? onController}) {
+    void Function(TutorialCoachMarkController controller)? onController,
+    ContentAlign Function(GlobalKey key)? alignFor}) {
   final l10n = AppLocalizations.of(context);
   List<TargetFocus> targets = [];
 
@@ -19,24 +20,36 @@ List<TargetFocus> surahsTargetsPage(
           shape: ShapeLightFocus.Circle,
           contents: [
             TargetContent(
-              align: ContentAlign.bottom,
+              // R5 (١٢ ديسمبر ٢٠٢٦): المحتوى كان دايمًا تحت الهدف. لو الهدف
+              // في النص السفلي من الشاشة، المحتوى بيطلع برة الحد و«تخطي»
+              // ما بيتضغطش. alignFor بيقول فوق ولا تحت حسب موضع الهدف.
+              align: alignFor?.call(keyTarget) ?? ContentAlign.bottom,
               builder: (context, controller) {
                 // بنمسك المتحكم عشان ضغطة على التعتيم تقدّم الخطوة.
                 onController?.call(controller);
                 return Container(
                   alignment: Alignment.center,
+                  // R5 (١٢ ديسمبر ٢٠٢٦): محتوى الخطوة بقى ٣ أسطر + «تخطي»،
+                  // وعلى هدف قريب من آخر الشاشة «تخطي» كان بيطلع برة الحد
+                  // فما بيتضغطش (warnIfMissed في الاختبار). بنحدد أقصى
+                  // ارتفاع ونخلي النص يتمرّر، و«تخطي» يفضل ظاهر دايمًا.
+                  constraints: const BoxConstraints(maxHeight: 260),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      child,
+                      Flexible(
+                        child: SingleChildScrollView(
+                          child: child,
+                        ),
+                      ),
                       const SizedBox(height: 12),
                       // R5: زر «تخطي» بتاع الحزمة بيقع في (٠,٠) فوق أيقونات
                       // الـAppBar (Align جوه Stack بلا مساحة + alignSkip هنا
                       // كان topLeft). بقى زر حقيقي جوه كارت الخطوة: مساحة
                       // لمس ٤٨×٤٨ على الأقل، وأقل وزن بصري من «التالي».
                       ConstrainedBox(
-                        constraints: const BoxConstraints(
-                            minWidth: 96, minHeight: 48),
+                        constraints:
+                            const BoxConstraints(minWidth: 96, minHeight: 48),
                         child: TextButton(
                           onPressed: controller.skip,
                           style: TextButton.styleFrom(

@@ -67,6 +67,11 @@ Future<void> main() async {
 int debugTourReadyCount = -1;
 int debugTourSteps = -1;
 
+/// الجولة بتظهر مرة واحدة في عمر التطبيق. من غير الحاجز ده، إعادة بناء
+/// MyApp (تحميل الثيم/الإعدادات) بتعمل State جديد لـMyHomePage، فيبدأ
+/// initState جولة تانية فوق الأولى — و«تخطي» بتقفل واحدة وتسيب التانية.
+bool _tourStartedThisRun = false;
+
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
@@ -80,6 +85,8 @@ class _MyAppState extends State<MyApp> {
   @override
   void initState() {
     super.initState();
+    // جولة جديدة لكل تشغيل جديد للتطبيق (وفي الاختبارات: لكل pumpWidget).
+    _tourStartedThisRun = false;
     getIt<PageManager>().init();
     getIt<PageManager>().playbackErrorNotifier.addListener(_showPlaybackError);
     getIt<PageManager>().userNoticeNotifier.addListener(_showUserNotice);
@@ -235,6 +242,7 @@ class _MyHomePageState extends State<MyHomePage> {
   /// بخطواتها التلاتة. السقف (٥ ثواني) مش عشان «نستنى أكتر» — عشان ما
   /// نمنعش الجولة خالص لو هدف مش بيترسم أبدًا في البيئة دي.
   void _showInAppTour() {
+    if (_tourStartedThisRun) return;
     _tourTimer?.cancel();
     _tourTicks = 0;
     var lastReady = -1;
@@ -273,13 +281,22 @@ class _MyHomePageState extends State<MyHomePage> {
         surahIconKey: surahPageKey,
         changeViewKey: changeViewKey,
         searchIconKey: searchIconKey,
-        onController: (controller) => _tourController = controller);
+        onController: (controller) => _tourController = controller,
+        // الهدف في النص السفلي → المحتوى فوقه، وإلا تحت.
+        alignFor: (key) {
+          final box = key.currentContext?.findRenderObject();
+          if (box is! RenderBox || !box.hasSize) return ContentAlign.bottom;
+          final top = box.localToGlobal(Offset.zero).dy;
+          final height = MediaQuery.of(context).size.height;
+          return top > height * 0.45 ? ContentAlign.top : ContentAlign.bottom;
+        });
     final targets = positionedTourTargets(attachedTourTargets(all));
     if (targets.isEmpty) {
       SharedPrefs.setIsFirstTime(false);
       return;
     }
     debugTourSteps = targets.length;
+    _tourStartedThisRun = true;
     debugPrint('[tour] بدء الجولة بـ${targets.length} خطوة من ${all.length}');
     TutorialCoachMark(
       targets: targets,
