@@ -265,7 +265,12 @@ class PageManager {
       (element) => element.id == id,
     );
 
+    debugPrint('[reciter] wasPlaying=$wasPlaying '
+        'playbackState.playing=${_audioHandler.playbackState.value.playing} '
+        'notifier=${playButtonNotifier.value} surah=$surahId pos=$position');
     await _loadNewPlaylist();
+    debugPrint('[reciter] بعد إعادة البناء: notifier=${playButtonNotifier.value} '
+        'playing=${_audioHandler.playbackState.value.playing}');
 
     // R6: بعد إعادة البناء كان المشغّل بيرجع لأول عنصر في الطابور (خصوصًا
     // وهو شغال). بنحدّد عنصر نفس السورة، ونرجّع الموضع **بالنسبة** لأن مدة
