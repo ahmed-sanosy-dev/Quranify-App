@@ -12,7 +12,7 @@ name: adhkar/01 search allahumma
     point: "83%,93%"
 - waitForAnimationToEnd:
     timeout: 15000
-- assertVisible: "الأذكار"
+- assertVisible: "الوضع الليلي"
 - tapOn: "الأذكار"
 - waitForAnimationToEnd:
     timeout: 20000
