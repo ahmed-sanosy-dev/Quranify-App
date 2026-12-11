@@ -227,6 +227,28 @@ idx,name,f,st,dur,shot,err=sys.argv[1:8]
 print(json.dumps({"index":int(idx),"scenario":name,"file":f,"status":st,"duration_s":int(dur),"screenshot":shot,"error":err},ensure_ascii=False))
 ' "$idx" "$name" "$f" "$st" "$dur" "$shot" "$err" >> "$RESULT"
   say "  [$st] $name (${dur}s)"
+# tree-always
+  say "  --- الشجرة الكاملة (كل العقد) ---"
+  python3 - "$OUT/dumps/$(printf '%03d' "$idx")_$name.xml" <<'PYEOF'
+import re,sys
+try:
+    x=open(sys.argv[1],encoding="utf-8",errors="replace").read()
+except Exception as e:
+    print("  tree_error:",e); sys.exit(0)
+nodes=re.findall(r'<node\b[^>]*>',x)
+print("  node_count=%d"%len(nodes))
+for n in nodes:
+    cd=re.search(r'content-desc="([^"]*)"',n)
+    tx=re.search(r' text="([^"]*)"',n)
+    bd=re.search(r'bounds="([^"]*)"',n)
+    cl=re.search(r'clickable="([^"]*)"',n)
+    cds=(cd.group(1) if cd else "").replace("\n"," | ")
+    txs=(tx.group(1) if tx else "").replace("\n"," | ")
+    if not (cds or txs): continue
+    print("  N cd=%r text=%r bounds=%s clickable=%s"%(cds,txs,bd.group(1) if bd else "",cl.group(1) if cl else ""))
+PYEOF
+  say ""
+
   if [ "$st" = "fail" ]; then
     say "  --- آخر 30 سطر من لوج Maestro لـ$name ---"
     tail -n 30 "$OUT/logs/$(printf '%03d' "$idx")_$name.log" 2>/dev/null | sed 's/^/    /'
