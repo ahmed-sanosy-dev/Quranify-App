@@ -8,8 +8,7 @@ name: settings/01 open settings
     timeout: 25000
 # شريط التنقل السفلي (google_nav_bar) مش بيعرّض نصوصه لشجرة الإتاحة،
 # فبنضغط على التبويب بإحداثيات: تبويب الإعدادات هو التالت (يمين تحت).
-- tapOn:
-    point: "83%,93%"
+- tapOn: "الإعدادات"
 - waitForAnimationToEnd:
     timeout: 15000
 - assertVisible: "الوضع الليلي"
