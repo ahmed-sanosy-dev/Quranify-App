@@ -85,9 +85,7 @@ class _MyAppState extends State<MyApp> {
     getIt<PageManager>()
         .playbackErrorNotifier
         .removeListener(_showPlaybackError);
-    getIt<PageManager>()
-        .userNoticeNotifier
-        .removeListener(_showUserNotice);
+    getIt<PageManager>().userNoticeNotifier.removeListener(_showUserNotice);
     super.dispose();
   }
 
@@ -202,7 +200,10 @@ class _MyHomePageState extends State<MyHomePage> {
     final ctx = key.currentContext;
     if (ctx == null) return false;
     final box = ctx.findRenderObject();
-    return box is RenderBox && box.hasSize && box.size.width > 0 && box.size.height > 0;
+    return box is RenderBox &&
+        box.hasSize &&
+        box.size.width > 0 &&
+        box.size.height > 0;
   }
 
   int _readyTargetCount() {
@@ -235,7 +236,17 @@ class _MyHomePageState extends State<MyHomePage> {
         lastReady = ready;
         debugPrint('[tour] مفاتيح جاهزة: $ready/3');
       }
-      if (ready == 3 || _tourTicks >= 25) {
+      if (ready == 3) {
+        timer.cancel();
+        _startTour();
+        return;
+      }
+      if (_tourTicks >= 25) {
+        // السقف شبكة أمان للاختبار فقط. في التطبيق الحقيقي المفاتيح التلاتة
+        // بتترسم في أقل من ثانية، فظهور السطر ده في قياس أندرويد/ويب معناه
+        // إن خطوة من التلاتة مش بترسم أبدًا — عيب حقيقي مش انتظار.
+        debugPrint(
+            '[tour] ⚠ وصلنا السقف بـ$ready/3 — في التطبيق الحقيقي ده عيب');
         timer.cancel();
         _startTour();
       }
@@ -359,19 +370,21 @@ class _MyHomePageState extends State<MyHomePage> {
                         // الحل: طبقة Semantics شفافة فوق كل تبويب.
                         ExcludeSemantics(
                           child: GNav(
-                        selectedIndex: pageIndex,
-                        padding: const EdgeInsets.all(16),
-                        tabBackgroundColor:
-                            Theme.of(context).colorScheme.secondary,
-                        onTabChange: _selectTabIndex,
-                        gap: 8,
-                        tabs: [
-                          GButton(
-                              icon: Icons.favorite_border,
-                              text: l10n.tabFavorites),
-                          GButton(icon: Icons.home, text: l10n.tabListen),
-                          GButton(icon: Icons.settings, text: l10n.tabSettings),
-                        ]),
+                              selectedIndex: pageIndex,
+                              padding: const EdgeInsets.all(16),
+                              tabBackgroundColor:
+                                  Theme.of(context).colorScheme.secondary,
+                              onTabChange: _selectTabIndex,
+                              gap: 8,
+                              tabs: [
+                                GButton(
+                                    icon: Icons.favorite_border,
+                                    text: l10n.tabFavorites),
+                                GButton(icon: Icons.home, text: l10n.tabListen),
+                                GButton(
+                                    icon: Icons.settings,
+                                    text: l10n.tabSettings),
+                              ]),
                         ),
                         Positioned.fill(
                           child: Row(
@@ -387,13 +400,18 @@ class _MyHomePageState extends State<MyHomePage> {
                                   // كانت Semantics بس، والضغطة كانت بتتبلع
                                   // (المحاكي: التاب بيتقري و«يتضغط» والشاشة
                                   // ما بتتغيّرش).
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
+                                  // الترتيب مهم: Semantics برة وGestureDetector
+                                  // جوّه بـexcludeFromSemantics. العكس بيسيب
+                                  // عقدة لمس بدون اسم فوق العقدة المسمّاة.
+                                  child: Semantics(
+                                    container: true,
+                                    button: true,
+                                    selected: pageIndex == entry.$1,
+                                    label: entry.$2.$1,
                                     onTap: () => _selectTabIndex(entry.$1),
-                                    child: Semantics(
-                                      button: true,
-                                      selected: pageIndex == entry.$1,
-                                      label: entry.$2.$1,
+                                    child: GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
+                                      excludeFromSemantics: true,
                                       onTap: () => _selectTabIndex(entry.$1),
                                       child: const SizedBox.expand(),
                                     ),

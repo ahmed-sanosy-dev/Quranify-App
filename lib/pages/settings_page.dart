@@ -205,13 +205,15 @@ class _SettingsPageState extends State<SettingsPage> {
 
                   // switch: تسمية لقارئ الشاشة ومساحة لمس 48×48 (FR-24)
                   MergeSemantics(
-                child: Semantics(
-                  label: l10n.darkMode,
-                  toggled: themeProvider.isDarkMode,
-                  child: SizedBox(
-                    height: 48,
-                    child: FittedBox(
-                      fit: BoxFit.contain,
+                child: SizedBox(
+                  height: 48,
+                  child: FittedBox(
+                    fit: BoxFit.contain,
+                    // التسمية على السويتش نفسه: لما كانت على غلاف فوقه،
+                    // عقدة السويتش كانت بتفضل بدون اسم في شجرة الإتاحة.
+                    child: Semantics(
+                      label: l10n.darkMode,
+                      toggled: themeProvider.isDarkMode,
                       child: CupertinoSwitch(
                         value: themeProvider.isDarkMode,
                         activeTrackColor: Theme.of(context).colorScheme.primary,
@@ -277,17 +279,18 @@ class _SettingsPageState extends State<SettingsPage> {
 
           // متابعة السورة اللي بعدها (أحمد، ١٠ ديسمبر ٢٠٢٦): كانت مش موجودة
           // أصلًا، فآخر السورة كان بيقف. المفتاح ظاهر هنا والافتراضي مفعّل.
-          Semantics(
-            toggled: pageManager.autoNextNotifier.value,
-            label: 'المتابعة للسورة اللي بعدها',
-            child: settingsTile(
-              context,
-              title: 'المتابعة للسورة اللي بعدها',
-              child: MergeSemantics(
-                child: SizedBox(
-                  height: 48,
-                  child: FittedBox(
-                    fit: BoxFit.contain,
+          settingsTile(
+            context,
+            title: 'المتابعة للسورة اللي بعدها',
+            child: MergeSemantics(
+              child: SizedBox(
+                height: 48,
+                child: FittedBox(
+                  fit: BoxFit.contain,
+                  // التسمية على السويتش نفسه (زي سويتش الوضع الليلي).
+                  child: Semantics(
+                    label: 'المتابعة للسورة اللي بعدها',
+                    toggled: pageManager.autoNextNotifier.value,
                     child: CupertinoSwitch(
                       value: pageManager.autoNextNotifier.value,
                       activeTrackColor: Theme.of(context).colorScheme.primary,
@@ -411,7 +414,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 MaterialPageRoute(builder: (_) => const HadithPage()),
               ),
               child: settingsTile(context,
-                  title: 'الأحاديث', child: const Icon(Icons.menu_book_outlined)),
+                  title: 'الأحاديث',
+                  child: const Icon(Icons.menu_book_outlined)),
             ),
           ),
 
