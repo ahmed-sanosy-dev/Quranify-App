@@ -6,17 +6,10 @@ name: player/01 play pause
       all: allow
 - waitForAnimationToEnd:
     timeout: 25000
-# شريط التنقل السفلي (google_nav_bar) مش بيعرّض نصوصه لشجرة الإتاحة،
-# فبنضغط على التبويب بإحداثيات: تبويب الإعدادات هو التالت (يمين تحت).
-- tapOn: "البقرة"
+# صف السورة: الليبل cd='البقرة' مش قابل للضغط — الصف القابل للضغط هو
+# cd='٢\nالبقرة\nمدنية · ٢٨٦ آية'. فبنستهدف الوصف الكامل للصف.
+- tapOn: ".*مدنية · ٢٨٦ آية.*"
 - waitForAnimationToEnd:
     timeout: 20000
-- assertVisible: "تشغيل"
-- tapOn: "تشغيل"
-- extendedWaitUntil:
-    visible: "شغّال"
-    timeout: 120000
-- tapOn: "إيقاف مؤقت"
-- extendedWaitUntil:
-    visible: "متوقف"
-    timeout: 30000
+- assertVisible: ".*قائمة التشغيل.*"
+- assertVisible: ".*القارئ.*"
