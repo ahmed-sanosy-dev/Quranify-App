@@ -24,7 +24,12 @@ class _TestPageManager extends PageManager {
 }
 
 void main() {
-  final fatiha = Surah(id: 1, title: 'Al-Fatihah', arabicTitle: 'الفاتحة');
+  final fatiha = Surah(
+      id: 1,
+      title: 'Al-Fatihah',
+      arabicTitle: 'الفاتحة',
+      revelationPlace: 'makkah',
+      versesCount: 7);
 
   Widget host(Widget child) => MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -67,9 +72,11 @@ void main() {
 
     walk(tester.binding.pipelineOwner.semanticsOwner!.rootSemanticsNode!);
 
-    // التسمية هي النص الظاهر نفسه («١ · الفاتحة»)، عربي بالكامل.
-    expect(labels.any((label) => label.contains('١ · الفاتحة')), isTrue,
+    // التسمية هي النص الظاهر نفسه: رقم + اسم + سطر المعلومات، عربي بالكامل.
+    expect(labels.any((label) => label.contains('الفاتحة')), isTrue,
         reason: 'التسميات: $labels');
+    expect(labels.any((label) => label.contains('مكية')), isTrue,
+        reason: 'تسمية الكارت لازم تقول نفس اللي بيترسم: $labels');
     expect(labels.any((label) => label.toLowerCase().contains('fatihah')),
         isFalse,
         reason: 'لسه فيه لاتيني في التسمية: $labels');

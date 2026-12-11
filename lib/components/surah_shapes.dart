@@ -17,6 +17,11 @@ import 'package:quran_fi/themes/tarteel_tokens.dart';
 String surahCardCaption(Surah surah) =>
     '${arabicDigits(surah.id)} · ${surah.arabicTitle}';
 
+/// R5: تسمية كارت الشبكة. لازم تكون نفس اللي بيترسم (رقم + اسم + سطر
+/// المعلومات)، وإلا قارئ الشاشة بيقول حاجة والشايف بيشوف حاجة تانية.
+String surahCardSemanticLabel(Surah surah) =>
+    '${arabicDigits(surah.id)}\n${surah.arabicTitle}\n${surahInfoLine(surah)}';
+
 /// R5: السطر التاني في الكارت/الصف. قبل كده كان الاسم اللاتيني («Al-Fatihah»)
 /// وهو عنصر بصري مش في السيمانتكس — يعني المستخدم بيشوف لاتيني وقارئ الشاشة
 /// بيقرا عربي. بقى سطر عربي واحد («مكية · ٧ آيات») وهو نفسه المقروء.
@@ -203,7 +208,7 @@ class SurahShapesSliver extends StatelessWidget {
                   // R5-١: التسمية زي النص الظاهر بالحرف («١ · الفاتحة»)، عربي
                   // بالكامل — بدل «الفاتحة Al-Fatihah» اللي كانت بتتجمّع.
                   Semantics(
-                    label: surahCardCaption(surah),
+                    label: surahCardSemanticLabel(surah),
                     excludeSemantics: true,
                     child: Center(
                       child: Padding(

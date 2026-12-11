@@ -167,6 +167,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
   @override
   void dispose() {
+    pageManager.favoritesNotifier.removeListener(_syncFavoritesList);
     _tourTimer?.cancel();
 
     super.dispose();
@@ -251,6 +252,7 @@ class _MyHomePageState extends State<MyHomePage> {
     super.initState();
     surahs = pageManager.surahs;
     filteredSurahs = surahs;
+    pageManager.favoritesNotifier.addListener(_syncFavoritesList);
     // مفتاح بناء للمحاكي/اللقطات فقط: بيقفل الحلقة التعريفية نهائيًا عشان
     // أدوات القياس تقدر توصل للشجرة. الافتراضي false، والتطبيق العادي ما
     // بيتأثرش (الحلقة بتظهر زي ما هي من غير المفتاح).
@@ -266,6 +268,16 @@ class _MyHomePageState extends State<MyHomePage> {
         }
       },
     );
+  }
+
+  /// R3: «أزل من المفضلة» جوه شاشة المفضلة كان بيحفظ الحالة ويسب الصف مكانه
+  /// لحد reload، لأن `filteredSurahs` كانت لقطة مش بتتحدّث مع التغيير.
+  void _syncFavoritesList() {
+    if (!mounted || pageIndex != 0) return;
+    setState(() {
+      filteredSurahs = List<Surah>.from(pageManager.favoritesNotifier.value)
+        ..sort((a, b) => a.id.compareTo(b.id));
+    });
   }
 
   bool handlePop(bool isChooseMode) {
