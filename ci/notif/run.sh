@@ -248,6 +248,12 @@ ensure_app() {
   return 1
 }
 
+# حالة مشغّل صوت الإشعارات في dumpsys audio (state:started يعني بيرنّ دلوقتي).
+player_state() {
+  grep -oE "AudioPlaybackConfiguration piid:[0-9]+[^\n]*usage=USAGE_NOTIFICATION[^\n]*" "$1" 2>/dev/null |
+    head -1 | grep -oE "piid:[0-9]+|state:[a-z]+|sampleRate=[0-9]+" | tr '\n' ' '
+}
+
 alarms_when() { # alarms_when <name> -> "ms ms ms"
   adb shell dumpsys alarm > "$DIR/$1.txt" 2>/dev/null
   grep -oE "Alarm\{[^}]*com\.tarteel\.app\}" "$DIR/$1.txt" 2>/dev/null |
@@ -554,6 +560,7 @@ run_sound() { # run_sound <key> <arabic-label>
   fi
   shot heads_up_$key
   adb shell dumpsys audio > "$DIR/audio_$key.txt" 2>/dev/null
+  say "  player_at_fire=$(player_state "$DIR/audio_$key.txt")"
   adb shell dumpsys media.audio_flinger > "$DIR/flinger_$key.txt" 2>/dev/null
   adb shell dumpsys notification --noredact > "$DIR/notif_$key.txt" 2>/dev/null
   adb logcat -d > "$DIR/logcat_$key.txt" 2>/dev/null
@@ -567,11 +574,19 @@ run_sound() { # run_sound <key> <arabic-label>
   grep -E "state:started|USAGE_NOTIFICATION|com\.tarteel" "$DIR/audio_$key.txt" 2>/dev/null | tr -d '\r' | cut -c1-200 | head -8 | while IFS= read -r l; do say "    $l"; done
   say "  flinger_tracks:"
   grep -iE "active|Frames written|sample rate|usage" "$DIR/flinger_$key.txt" 2>/dev/null | tr -d '\r' | cut -c1-160 | head -10 | while IFS= read -r l; do say "    $l"; done
+  # الأذان طوله ١٥٣–٢٣٣ ثانية (ffprobe). لو المشغّل لسه شغّال عند +٢٠ و+٤٠ ثانية
+  # يبقى ده أذان حقيقي مش نغمة. بنقيس قبل فتح الدرج عشان فتحه بيوقف الصوت.
+  sleep 20
+  adb shell dumpsys audio > "$DIR/audio20_$key.txt" 2>/dev/null
+  say "  player_at_20s=$(player_state "$DIR/audio20_$key.txt")"
+  sleep 20
+  adb shell dumpsys audio > "$DIR/audio40_$key.txt" 2>/dev/null
+  say "  player_at_40s=$(player_state "$DIR/audio40_$key.txt")"
   adb shell cmd statusbar expand-notifications >/dev/null 2>&1
   sleep 3
   shot shade_$key
   adb shell cmd statusbar collapse >/dev/null 2>&1
-  sum "6/$key) قناة=${got_id:-none} صوت=${got_name:-none} (متوقع $want_name) match=$match | طلع بعد ${found}s | سطور USAGE_NOTIFICATION=$ap"
+  sum "6/$key) قناة=${got_id:-none} صوت=${got_name:-none} (متوقع $want_name) match=$match | طلع بعد ${found}s | مشغّل عند الإطلاق=$(player_state "$DIR/audio_$key.txt") | +٢٠ث=$(player_state "$DIR/audio20_$key.txt") | +٤٠ث=$(player_state "$DIR/audio40_$key.txt")"
   return 0
 }
 
