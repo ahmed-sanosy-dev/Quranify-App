@@ -260,6 +260,12 @@ sendevent \$D 0 0 0" > "$DIR/drag_sendevent.log" 2>&1
   return 0
 }
 
+# حدود من نوع [x1,y1][x2,y2] أو (x1, y1, x2, y2) → «cx cy».
+# ممنوع $(( $1 + $3 )) على نص فيه أقواس: bash بيطلع syntax error ويقفل السكربت.
+center_of() { # center_of <bounds-string> -> "cx cy" أو NONE
+  echo "$1" | grep -oE '[0-9]+' | head -4 | tr '\n' ' ' | awk '{if (NF==4) printf "%d %d", ($1+$3)/2, ($2+$4)/2; else print "NONE"}'
+}
+
 # آخر خطوة قبل الملخص: بنسجل آخر ٤٠ سطر من say.log جوه الدليل نفسه
 final_dump() {
   tail -60 "$DIR/say.log" 2>/dev/null > "$DIR/say_tail.txt"
@@ -527,9 +533,11 @@ if [ "$PREV" = "NONE" ] || [ -z "$PREV" ]; then
   PREV="[57,1556][1023,2142]"
   say "  preview_bounds=FALLBACK $PREV"
 fi
-if [ "$PREV" != "NONE" ] && [ -n "$PREV" ]; then
-  set -- $PREV
-  X=$(( ($1 + $3) / 2 )); Y=$(( ($2 + $4) / 2 ))
+CENTER="$(center_of "${PREV:-NONE}")"
+say "  preview_center=$CENTER"
+if [ "$CENTER" != "NONE" ] && [ -n "$CENTER" ]; then
+  set -- $CENTER
+  X=$1; Y=$2
   say "  drag_from=$X $Y"
   say "  input_usage=$(tr '\n' ' ' < "$DIR/input_usage.txt" | tr -d '\r' | cut -c1-240)"
   timeout 40 adb shell input draganddrop $X $Y 540 900 2000 > "$DIR/drag_draganddrop.log" 2>&1
@@ -567,9 +575,11 @@ WT="$(ui text "$DIR/w4.xml" "آية" | head -1)"
 say "  widget_text_found=$WT"
 WTB="$(ui bounds "$DIR/w4.xml" "آية" contains 2>/dev/null)"
 say "  widget_bounds=$WTB"
-if [ "$WTB" != "NONE" ] && [ -n "$WTB" ]; then
-  set -- $WTB
-  adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )) >/dev/null 2>&1
+WTC="$(center_of "${WTB:-NONE}")"
+say "  widget_center=$WTC"
+if [ "$WTC" != "NONE" ] && [ -n "$WTC" ]; then
+  set -- $WTC
+  adb shell input tap $1 $2 >/dev/null 2>&1
   sleep 6
   shot after_widget_tap
   dump w5 >/dev/null 2>&1
