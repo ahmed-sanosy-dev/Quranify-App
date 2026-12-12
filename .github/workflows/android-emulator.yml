@@ -201,7 +201,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        surface: [tabs, reader, player, prayer, adhkar, settings, downloads]
+        surface: [tabs, reader, player, prayer, adhkar, settings, downloads, mushaf_player]
     steps:
       - uses: actions/checkout@v4
       - name: تنزيل الـAPK
