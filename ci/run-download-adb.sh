@@ -17,6 +17,13 @@ say "== تحضير =="
 adb wait-for-device
 adb install -r -g -d "$APK" > "$DIR/install.log" 2>&1 || { tail -10 "$DIR/install.log"; exit 1; }
 adb shell pm clear $APP >/dev/null 2>&1
+# الشاشة لازم تبقى صاحية ومفتوحة: من غير كده Flutter بياخد عرض صفر (Width is zero. 0,0)
+adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
+adb shell wm dismiss-keyguard >/dev/null 2>&1
+adb shell input keyevent KEYCODE_MENU >/dev/null 2>&1
+sleep 2
+say "  wakefulness=$(adb shell dumpsys power 2>/dev/null | grep -m1 -o 'mWakefulness=[A-Za-z]*' | tr -d '\r')"
+say "  keyguard=$(adb shell dumpsys window 2>/dev/null | grep -m1 -o 'mDreamingLockscreen=[a-z]*' | tr -d '\r')"
 adb logcat -c >/dev/null 2>&1
 adb shell am start -W -n $APP/com.ryanheise.audioservice.AudioServiceActivity > "$DIR/start.log" 2>&1
 say "  start=$(grep -E 'Status|TotalTime' "$DIR/start.log" | tr '\n' ' ')"
@@ -40,6 +47,7 @@ say "  crash_log=$(adb logcat -d -b crash 2>/dev/null | tail -8 | tr '\n' ' ' | 
 say "  fatal_log=$(adb logcat -d 2>/dev/null | grep -E 'FATAL|AndroidRuntime' | tail -5 | tr '\n' ' ' | cut -c1-500)"
 say "  dumpsys_activity=$(adb shell dumpsys activity activities 2>/dev/null | grep -iE 'tarteel|mResumedActivity' | head -20 | tr '\n' ' ' | cut -c1-900)"
 say "  ps_tarteel=$(adb shell ps -A 2>/dev/null | grep tarteel | tr '\n' ' ' | cut -c1-300)"
+say "  zero_width=$(adb logcat -d 2>/dev/null | grep -c 'Width is zero')"
 say "  app_log=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|flutter|libflutter' | tail -40 | tr '\n' ' ' | cut -c1-1500)"
 
 say "== قبل =="
