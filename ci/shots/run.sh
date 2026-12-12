@@ -99,6 +99,39 @@ tab_settings() {
   [ "$xy" = "NONE" ] && { adb shell input tap 900 2280 >/dev/null 2>&1; say "  nav=coord"; } || say "  nav=ui $xy"
   sleep 5
 }
+# حوار «التطبيق مش بيستجيب» بيحجب شجرة الإتاحة كلها — لازم يتقفل الأول.
+dismiss_anr() {
+  local a=0
+  while [ $a -lt 3 ]; do
+    dump anr >/dev/null 2>&1
+    if [ "$(ui has "$DIR/anr.xml" "isn't responding" contains 2>/dev/null)" = "YES" ] ||
+       [ "$(ui has "$DIR/anr.xml" "لا يستجيب" contains 2>/dev/null)" = "YES" ]; then
+      local xy
+      xy="$(tap_ui anr "Wait" exact top)"
+      [ "$xy" = "NONE" ] && xy="$(tap_ui anr "Wait" contains top)"
+      [ "$xy" = "NONE" ] && xy="$(tap_ui anr "انتظار" contains top)"
+      say "  anr_dialog=yes tap=$xy"
+      sleep 3; a=$((a+1))
+    else
+      return 0
+    fi
+  done
+}
+
+ensure_app() {
+  local i=0 f
+  while [ $i -lt 4 ]; do
+    dismiss_anr
+    f="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+    echo "$f" | grep -q "$APP" && { say "  focus_app=ok"; return 0; }
+    say "  focus_app=retry$i ($(echo $f | cut -c1-80))"
+    adb shell am start -W -n "$ACT" >/dev/null 2>&1
+    sleep 14; i=$((i+1))
+  done
+  say "  focus_app=FAIL"
+  return 1
+}
+
 notif_keys() { adb shell dumpsys notification --noredact 2>/dev/null | grep -oE "key=[^ ,]+" | grep -F "$APP" | sort -u | tr '\n' ' '; }
 alarms_when() {
   adb shell dumpsys alarm > "$DIR/$1.txt" 2>/dev/null
@@ -165,7 +198,8 @@ say "  notif=$(adb shell appops get $APP POST_NOTIFICATION 2>&1 | tr -d '\r' | t
 adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
 adb shell wm dismiss-keyguard >/dev/null 2>&1
 adb shell am start -W -n "$ACT" >/dev/null 2>&1
-sleep 22
+sleep 20
+ensure_app
 dump home >/dev/null 2>&1
 say "  home_ok=$(ui has "$DIR/home.xml" "الفاتحة" contains 2>/dev/null)"
 
@@ -225,7 +259,7 @@ fi
 
 # ---------------------------------------------------------- ٢ · تذكير الورد
 say "== ٢ · تذكير الورد =="
-adb shell am start -W -n "$ACT" >/dev/null 2>&1; sleep 6
+ensure_app
 tab_settings
 if scroll_find "تذكير الورد اليومي" 12 exact; then
   say "  wird_toggle=$(tap_ui sc "تذكير الورد اليومي" exact top)"
@@ -250,7 +284,7 @@ fi
 
 # ------------------------------------------------------------- ٣ · إشعار أذان
 say "== ٣ · إشعار الأذان =="
-adb shell am start -W -n "$ACT" >/dev/null 2>&1; sleep 6
+ensure_app
 tab_settings
 if scroll_find "مواقيت الصلاة" 12 contains; then
   say "  prayer=$(tap_ui sc "مواقيت الصلاة" contains top)"
@@ -283,7 +317,7 @@ fi
 
 # ------------------------------------- ٤ · إشعار المشغّل (أزرار التحكم)
 say "== ٤ · إشعار المشغّل =="
-adb shell am start -W -n "$ACT" >/dev/null 2>&1; sleep 8
+ensure_app
 dump h2 >/dev/null 2>&1
 say "  surah_row=$(tap_ui h2 "الفاتحة" contains top)"
 sleep 8
@@ -321,7 +355,15 @@ dump w2 >/dev/null 2>&1
 shot widget_picker
 say "  picker_nodes:"
 ui all "$DIR/w2.xml" 2>/dev/null | head -25 | while IFS= read -r l; do say "    $l"; done
-APP_TAP="$(tap_ui w2 "ترتيل" contains top)"
+APP_TAP=NONE
+for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+  dump wp >/dev/null 2>&1
+  if [ "$(ui has "$DIR/wp.xml" "ترتيل" contains 2>/dev/null)" = "YES" ]; then
+    APP_TAP="$(tap_ui wp "ترتيل" contains top)"; say "  picker_found_at_scroll=$i"; break
+  fi
+  adb shell input swipe 540 1800 540 700 300 >/dev/null 2>&1
+  sleep 1
+done
 say "  app_in_picker=$APP_TAP"
 sleep 4
 dump w3 >/dev/null 2>&1
@@ -330,6 +372,13 @@ say "  preview_nodes:"
 ui all "$DIR/w3.xml" 2>/dev/null | head -25 | while IFS= read -r l; do say "    $l"; done
 PREV="$(ui bounds "$DIR/w3.xml" "ترتيل" contains 2>/dev/null)"
 say "  preview_bounds=$PREV"
+ADD_BTN="$(tap_ui w3 "Add" contains top)"
+say "  add_button=$ADD_BTN"
+if [ "$ADD_BTN" != "NONE" ]; then
+  sleep 4
+  dump w3b >/dev/null 2>&1
+  shot widget_after_add
+fi
 if [ "$PREV" != "NONE" ] && [ -n "$PREV" ]; then
   set -- $PREV
   X=$(( ($1 + $3) / 2 )); Y=$(( ($2 + $4) / 2 ))
