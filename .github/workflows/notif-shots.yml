@@ -1,0 +1,125 @@
+# صور الإشعارات والويدجت من جهاز أندرويد حقيقي (API 34) — ورك فلو منفصل
+# عن قياس الإشعارات، عشان الاتنين يشتغلوا بالتوازي من غير ما يلغوا بعض.
+#
+# بيبني APK x86_64 من c51360a (test10)، ويثبته بدون -g، ويشغّل ci/shots/run.sh
+# اللي بيصوّر: تذكير مناسبة هجرية · تذكير الورد · إشعار الأذان (مطوي ومفتوح) ·
+# إشعار المشغّل بأزراره · الويدجت على الشاشة الرئيسية وبعد الضغط عليه.
+#
+# الدليل (PNG + dumps) بيتحفظ على فرع evidence/shots.
+name: Notif + widget screenshots
+
+on:
+  push:
+    branches: [ci/android-emulator]
+    paths:
+      - "ci/shots/**"
+      - ".github/workflows/notif-shots.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: notif-shots
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: جلب كود التطبيق من الكوميت المثبّت
+        uses: actions/checkout@v4
+        with:
+          ref: c51360abbe6ea103be2b02dcf3a2bf7378e3d22d
+          path: app
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: تثبيت منصة أندرويد 37 وNDK
+        run: |
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-37.0" "build-tools;36.0.0" "ndk;30.0.14904198" > /dev/null
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.pub-cache
+          key: gradle-shots-${{ runner.os }}-${{ hashFiles('**/pubspec.lock', '**/*.gradle*') }}
+          restore-keys: gradle-shots-${{ runner.os }}-
+      - run: flutter pub get
+        working-directory: app
+      - name: بناء APK x86_64
+        working-directory: app
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.parallel=false"
+        run: |
+          echo "app_ref=$(git rev-parse HEAD)" | tee app_sha.txt
+          echo "## app_ref: $(cat app_sha.txt)" >> "$GITHUB_STEP_SUMMARY"
+          flutter build apk --release --split-per-abi --dart-define=TARTEEL_SKIP_ONBOARDING=true
+          ls -l build/app/outputs/flutter-apk/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-shots
+          path: |
+            app/build/app/outputs/flutter-apk/app-x86_64-release.apk
+            app/app_sha.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  shots:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - name: تنزيل الـAPK
+        uses: actions/download-artifact@v4
+        with:
+          name: apk-shots
+          path: apk
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: تفعيل KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: تصوير الإشعارات والويدجت
+        uses: ReactiveCircus/android-emulator-runner@v2
+        env:
+          APK_PATH: apk/app-x86_64-release.apk
+          EVIDENCE: artifacts
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 900
+          cores: 4
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none -camera-front none
+          script: bash ci/shots/run.sh
+      - name: حفظ الصور على فرع evidence/shots
+        if: always()
+        run: |
+          git config user.name "emulator-harness"
+          git config user.email "emulator-harness@users.noreply.github.com"
+          git checkout -B evidence/shots
+          git add -f artifacts
+          git commit -m "evidence: notif/widget shots run ${GITHUB_RUN_ID} (ref c51360a test10)" || echo "لا تغييرات"
+          git push -f origin evidence/shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-shots
+          path: artifacts
+          if-no-files-found: warn

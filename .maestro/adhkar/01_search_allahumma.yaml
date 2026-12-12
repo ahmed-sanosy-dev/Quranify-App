@@ -1,0 +1,22 @@
+appId: com.tarteel.app
+name: adhkar/01 search allahumma
+---
+- launchApp:
+    permissions:
+      all: allow
+- waitForAnimationToEnd:
+    timeout: 25000
+# الأذكار صف 8 في الإعدادات — بنوصلها بالتاب ثم scroll لفوق
+- tapOn: "الإعدادات"
+- waitForAnimationToEnd:
+    timeout: 15000
+- assertVisible: "الوضع الليلي"
+- scrollUntilVisible:
+    element:
+      text: ".*الأذكار.*"
+    direction: UP
+    timeout: 30000
+- tapOn: ".*الأذكار.*"
+- waitForAnimationToEnd:
+    timeout: 20000
+- assertVisible: ".*ابحث في الأذكار.*"

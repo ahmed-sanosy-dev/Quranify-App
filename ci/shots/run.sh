@@ -1,0 +1,481 @@
+#!/usr/bin/env bash
+# ============================================================================
+# صور الإشعارات والويدجت من جهاز أندرويد حقيقي (API 34) على test10.
+# كل خطوة بتعمل dump للشجرة + صورة، والفشل ما بيوقفش الباقي.
+# ============================================================================
+set +e
+APP=com.tarteel.app
+ACT=$APP/com.ryanheise.audioservice.AudioServiceActivity
+# مسار الـAPK: download-artifact بيحافظ على البنية تحت أقل أب مشترك،
+# فالملف بيطلع في apk/build/... مش apk/... — بندوّر عليه بدل ما نفترض.
+APK="${APK_PATH:-}"
+[ -n "$APK" ] && [ -f "$APK" ] || APK="$(find . -name 'app-x86_64-release.apk' 2>/dev/null | head -1)"
+[ -n "$APK" ] && [ -f "$APK" ] || APK="$(find . -name '*-release.apk' 2>/dev/null | head -1)"
+DIR="${EVIDENCE:-artifacts}/shots"
+mkdir -p "$DIR"
+SUM="$DIR/summary.txt"; : > "$SUM"
+say() { echo "$*"; echo "$*" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
+sum() { echo "$*" >> "$SUM"; echo "$*"; echo "$*" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
+
+UX="$DIR/uix.py"
+cat > "$UX" <<'PYEOF'
+import re, sys
+def nodes(path):
+    t = open(path, encoding="utf-8", errors="replace").read()
+    out = []
+    for tag in re.findall(r"<node\b[^>]*>", t, re.S):
+        a = dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tag))
+        desc = a.get("content-desc") or ""
+        for k, v in (("&#10;", "\n"), ("&amp;", "&"), ("&quot;", '"'), ("&lt;", "<"),
+                     ("&gt;", ">"), ("&#39;", "'"), ("&apos;", "'")):
+            desc = desc.replace(k, v)
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", a.get("bounds") or "")
+        out.append(dict(desc=desc, text=a.get("text") or "",
+                        box=tuple(int(x) for x in m.groups()) if m else None,
+                        clickable=a.get("clickable") == "true",
+                        checkable=a.get("checkable") == "true"))
+    return out
+cmd, path = sys.argv[1], sys.argv[2]
+ns = nodes(path)
+def hits(needle, match):
+    r = [n for n in ns if n["box"] and (any(v == needle for v in (n["desc"], n["text"])) if match == "exact"
+                                        else any(needle in v for v in (n["desc"], n["text"])))]
+    r.sort(key=lambda n: n["box"][1]); return r
+if cmd == "has":
+    print("YES" if hits(sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else "contains") else "NO")
+elif cmd == "tap":
+    h = hits(sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else "contains")
+    if not h: print("NONE")
+    else:
+        b = (h[-1] if (len(sys.argv) > 5 and sys.argv[5] == "bottom") else h[0])["box"]
+        print("%d %d" % ((b[0] + b[2]) // 2, (b[1] + b[3]) // 2))
+elif cmd == "text":
+    got = False
+    for n in ns:
+        for v in (n["desc"], n["text"]):
+            if v and sys.argv[3] in v:
+                print("%r box=%s" % (v[:200], n["box"])); got = True
+    if not got: print("NONE")
+elif cmd == "all":
+    for n in ns:
+        v = (n["desc"] or n["text"] or "").strip()
+        if v: print("%s | %s" % (n["box"], v[:160]))
+elif cmd == "tapcheck":
+    needle = sys.argv[3]
+    tiles = hits(needle, "contains")
+    if not tiles:
+        print("NONE")
+        sys.exit(1)
+    t = tiles[0]["box"]
+    for n in ns:
+        if n["box"] and n.get("checkable"):
+            b = n["box"]
+            if b[1] >= t[1] and b[3] <= t[3]:
+                print("%d %d" % ((b[0] + b[2]) // 2, (b[1] + b[3]) // 2))
+                sys.exit(0)
+    print("NONE")
+    sys.exit(1)
+elif cmd == "bounds":
+    h = hits(sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else "contains")
+    print(h[0]["box"] if h else "NONE")
+PYEOF
+ui() { python3 "$UX" "$@"; }
+
+dump() {
+  local n="$1" a=0 sz
+  while [ $a -lt 4 ]; do
+    adb shell rm -f /sdcard/w.xml >/dev/null 2>&1
+    adb shell uiautomator dump /sdcard/w.xml >/dev/null 2>&1
+    sz="$(adb shell stat -c '%s' /sdcard/w.xml 2>/dev/null | tr -d '\r')"
+    if [ -n "${sz:-}" ] && [ "${sz:-0}" -gt 300 ]; then
+      adb shell cat /sdcard/w.xml > "$DIR/$n.xml" 2>/dev/null
+      say "  dump_$n=ok bytes=$sz"; return 0
+    fi
+    adb shell am force-stop com.android.uiautomator >/dev/null 2>&1
+    sleep 2; a=$((a + 1))
+  done
+  printf '<hierarchy></hierarchy>' > "$DIR/$n.xml"; say "  dump_$n=FAIL"; return 1
+}
+shot() { adb exec-out screencap -p > "$DIR/$1.png" 2>/dev/null; say "  shot=$1.png bytes=$(stat -c%s "$DIR/$1.png" 2>/dev/null)"; }
+tap_ui() {
+  local xy; xy="$(ui tap "$DIR/$1.xml" "$2" "${3:-contains}" "${4:-top}" 2>/dev/null)"
+  if [ -n "$xy" ] && [ "$xy" != "NONE" ]; then set -- $xy; adb shell input tap "$1" "$2" >/dev/null 2>&1; echo "$1 $2"; else echo NONE; fi
+}
+scroll_find() {
+  local i=0
+  while [ $i -lt "${2:-10}" ]; do
+    dump sc >/dev/null 2>&1
+    [ "$(ui has "$DIR/sc.xml" "$1" "${3:-contains}" 2>/dev/null)" = "YES" ] && return 0
+    adb shell input swipe 540 1750 540 700 260 >/dev/null 2>&1; sleep 1; i=$((i + 1))
+  done
+  return 1
+}
+go_home() {
+  local i=0 xy
+  while [ $i -lt 5 ]; do
+    ensure_app >/dev/null 2>&1
+    dump gh >/dev/null 2>&1
+    if [ "$(ui has "$DIR/gh.xml" "المفضلة" contains 2>/dev/null)" = "YES" ]; then
+      xy="$(tap_ui gh "المفضلة" contains top)"
+      say "  go_home=$xy"
+      sleep 3
+      return 0
+    fi
+    say "  go_home_back=$i"
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+    sleep 2
+    i=$((i+1))
+  done
+  say "  go_home=FAIL"
+  return 1
+}
+
+tab_settings() {
+  go_home
+  dump nav >/dev/null 2>&1
+  local xy; xy="$(tap_ui nav "الإعدادات" exact top)"
+  [ "$xy" = "NONE" ] && { adb shell input tap 900 2280 >/dev/null 2>&1; say "  nav=coord"; } || say "  nav=ui $xy"
+  sleep 5
+}
+# كل الحوارات اللي بتحجب الشجرة: «التطبيق مش بيستجيب» + حوار إذن الإشعارات.
+# $1 = allow|deny (الافتراضي allow) — بيحدد نعمل إيه في حوار إذن الإشعارات.
+dismiss_dialogs() {
+  local mode="${1:-allow}" a=0 xy
+  while [ $a -lt 5 ]; do
+    dump dlg >/dev/null 2>&1
+    if [ "$(ui has "$DIR/dlg.xml" "Close app" contains 2>/dev/null)" = "YES" ] ||
+       [ "$(ui has "$DIR/dlg.xml" "isn't responding" contains 2>/dev/null)" = "YES" ] ||
+       [ "$(ui has "$DIR/dlg.xml" "لا يستجيب" contains 2>/dev/null)" = "YES" ] ||
+       [ "$(ui has "$DIR/dlg.xml" "Wait" exact 2>/dev/null)" = "YES" ]; then
+      xy="$(tap_ui dlg "Wait" exact top)"
+      [ "$xy" = "NONE" ] && xy="$(tap_ui dlg "Wait" contains top)"
+      [ "$xy" = "NONE" ] && xy="$(tap_ui dlg "انتظار" contains top)"
+      say "  dialog=anr tap=$xy"
+      sleep 3; a=$((a+1)); continue
+    fi
+    if [ "$(ui has "$DIR/dlg.xml" "send you notifications" contains 2>/dev/null)" = "YES" ] ||
+       [ "$(ui has "$DIR/dlg.xml" "إشعارات" contains 2>/dev/null)" = "YES" ]; then
+      if [ "$mode" = "deny" ]; then
+        xy="$(tap_ui dlg "Don" contains top)"
+        [ "$xy" = "NONE" ] && xy="$(tap_ui dlg "لا تسمح" contains top)"
+        say "  dialog=perm DENY tap=$xy"
+      else
+        xy="$(tap_ui dlg "Allow" exact top)"
+        [ "$xy" = "NONE" ] && xy="$(tap_ui dlg "Allow" contains top)"
+        [ "$xy" = "NONE" ] && xy="$(tap_ui dlg "السماح" contains top)"
+        say "  dialog=perm ALLOW tap=$xy"
+      fi
+      sleep 3; a=$((a+1)); continue
+    fi
+    return 0
+  done
+  say "  dialog=still_open"
+}
+
+ensure_app() {
+  local i=0 f
+  while [ $i -lt 4 ]; do
+    dismiss_dialogs allow
+    f="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+    echo "$f" | grep -q "$APP" && { say "  focus_app=ok"; return 0; }
+    say "  focus_app=retry$i ($(echo $f | cut -c1-80))"
+    adb shell am start -W -n "$ACT" >/dev/null 2>&1
+    sleep 14; i=$((i+1))
+  done
+  say "  focus_app=FAIL"
+  return 1
+}
+
+notif_keys() { adb shell dumpsys notification --noredact 2>/dev/null | grep -oE "key=[^ ,]+" | grep -F "$APP" | sort -u | tr '\n' ' '; }
+alarms_when() {
+  adb shell dumpsys alarm > "$DIR/$1.txt" 2>/dev/null
+  grep -oE "Alarm\{[^}]*com\.tarteel\.app\}" "$DIR/$1.txt" 2>/dev/null | grep -oE "(origWhen|when) [0-9]{10,}" | awk '{print $2}' | sort -n | uniq | tr '\n' ' '
+}
+set_clock() {
+  local tgt="$1" now delta
+  adb root >/dev/null 2>&1; sleep 1; adb wait-for-device >/dev/null 2>&1
+  adb shell "date -d @$tgt" > /dev/null 2>&1
+  now="$(adb shell date +%s 2>/dev/null | tr -d '\r')"; delta=$(( ${now:-0} - tgt ))
+  if [ "${delta#-}" -gt 5 ]; then
+    adb shell "date -u $(date -u -d "@$tgt" +%m%d%H%M%Y.%S)" > /dev/null 2>&1
+    now="$(adb shell date +%s 2>/dev/null | tr -d '\r')"; delta=$(( ${now:-0} - tgt ))
+  fi
+  echo "$delta"
+}
+# ينطر مفتاح إشعار جديد ويطبع الثواني، أو NONE
+wait_new_notif() {
+  local limit="${1:-240}" keys_before t=0 now_keys k new
+  keys_before="$(notif_keys)"
+  echo "$keys_before" > "$DIR/keys_before_$2.txt"
+  while [ $t -lt "$limit" ]; do
+    sleep 6; t=$((t + 6))
+    now_keys="$(notif_keys)"; new=""
+    for k in $now_keys; do echo "$keys_before" | grep -qF "$k" || new="$new $k"; done
+    if [ -n "$new" ]; then echo "$t|$(echo $new | awk '{print $1}')"; return 0; fi
+  done
+  echo "NONE|"
+}
+capture_shade() { # capture_shade <tag>
+  local tag="$1"
+  adb shell cmd statusbar expand-notifications >/dev/null 2>&1
+  sleep 3
+  shot shade_${tag}_collapsed
+  # جرّب تفتح الإشعار: اسحب لتحت على أول صف إشعار
+  adb shell input swipe 540 500 540 1100 400 >/dev/null 2>&1
+  sleep 2
+  shot shade_${tag}_expanded
+  adb shell dumpsys notification --noredact > "$DIR/notif_$tag.txt" 2>/dev/null
+  say "  notif_$tag keys=$(notif_keys | cut -c1-120)"
+  sed -n '1,200p' "$DIR/notif_$tag.txt" | grep -E "android.title|android.text|android.bigText|channel=|actions=" | tr -d '\r' | cut -c1-160 | head -10 | while IFS= read -r l; do say "    $l"; done
+  adb shell cmd statusbar collapse >/dev/null 2>&1
+  sleep 1
+}
+
+say "== ٠ · تجهيز =="
+adb wait-for-device
+adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done' >/dev/null 2>&1
+adb root >/dev/null 2>&1; sleep 2; adb wait-for-device >/dev/null 2>&1
+adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1
+adb shell settings put secure anr_show_background 0 >/dev/null 2>&1
+adb shell settings put global auto_time 0 >/dev/null 2>&1
+adb shell settings put global auto_time_zone 0 >/dev/null 2>&1
+say "  api=$(adb shell getprop ro.build.version.sdk | tr -d '\r') tz=$(adb shell getprop persist.sys.timezone | tr -d '\r')"
+adb uninstall $APP >/dev/null 2>&1
+adb install -r -d "$APK" > "$DIR/install.log" 2>&1
+say "  install=$(tail -1 "$DIR/install.log" | tr -d '\r')"
+if ! adb shell pm list packages 2>/dev/null | grep -q tarteel; then
+  say "  FATAL: التطبيق مش مثبّت — apk=$APK"
+  sum "FATAL: التطبيق مش مثبّت (apk=$APK) — كل الصور تحت باطلة"
+  exit 1
+fi
+adb shell cmd appops set $APP POST_NOTIFICATION allow >/dev/null 2>&1
+adb shell cmd appops set $APP SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1
+say "  notif=$(adb shell appops get $APP POST_NOTIFICATION 2>&1 | tr -d '\r' | tr '\n' ' ')"
+adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
+adb shell wm dismiss-keyguard >/dev/null 2>&1
+adb shell am start -W -n "$ACT" >/dev/null 2>&1
+sleep 20
+ensure_app
+dump home >/dev/null 2>&1
+say "  home_ok=$(ui has "$DIR/home.xml" "الفاتحة" contains 2>/dev/null)"
+
+# ------------------------------------------------ ١ · تذكير مناسبة هجرية
+say "== ١ · تذكير مناسبة هجرية =="
+tab_settings
+if scroll_find "التذكيرات" 12 contains; then
+  say "  reminders_row=$(tap_ui sc "التذكيرات" contains top)"
+  sleep 7
+  dump rem
+  say "  reminders_page_nodes:"
+  ui all "$DIR/rem.xml" 2>/dev/null | head -30 | while IFS= read -r l; do say "    $l"; done
+  shot reminders_page
+  # شغّل أول مفتاح تذكير في الصفحة
+  XY="$(ui tapcheck "$DIR/rem.xml" "عاشوراء" 2>/dev/null)"
+  say "  hijri_switch_ashura=$XY"
+  if [ "$XY" != "NONE" ]; then
+    set -- $XY; adb shell input tap "$1" "$2" >/dev/null 2>&1
+    sleep 6
+    dump rem2 >/dev/null 2>&1
+    shot reminders_after_toggle
+    H_ALARMS="$(alarms_when a_hijri)"
+    say "  alarms_after_hijri_toggle=$(echo $H_ALARMS | wc -w) whens=$(echo $H_ALARMS | cut -c1-120)"
+    FIRST_H="$(echo $H_ALARMS | awk '{print $1}')"
+    if [ -n "$FIRST_H" ]; then
+      say "  clock_delta=$(set_clock $(( FIRST_H / 1000 - 45 )))"
+      R="$(wait_new_notif 240 hijri)"
+      say "  fired=$(echo $R | cut -d'|' -f1)s key=$(echo $R | cut -d'|' -f2)"
+      [ "$(echo $R | cut -d'|' -f1)" != "NONE" ] && capture_shade hijri
+      sum "1) تذكير هجري: alarms=$(echo $H_ALARMS | wc -w) fired_after=$(echo $R | cut -d'|' -f1)s"
+    else
+      sum "1) تذكير هجري: FAIL — مفيش ألارم اتسجل"
+    fi
+  else
+    sum "1) تذكير هجري: FAIL — مفيش مفتاح في صفحة التذكيرات"
+  fi
+else
+  say "  reminders_row=NOT_FOUND"
+  sum "1) تذكير هجري: FAIL — صف التذكيرات مش ظاهر"
+fi
+
+# ---------------------------------------------------------- ٢ · تذكير الورد
+say "== ٢ · تذكير الورد =="
+ensure_app
+tab_settings
+dump st0 >/dev/null 2>&1
+say "  settings_nodes:"
+ui all "$DIR/st0.xml" 2>/dev/null | head -20 | while IFS= read -r l; do say "    $l"; done
+if scroll_find "تذكير الورد اليومي" 12 contains; then
+  say "  wird_toggle=$(tap_ui sc "تذكير الورد اليومي" contains top)"
+  sleep 4
+  dismiss_dialogs allow
+  sleep 4
+  dump wird >/dev/null 2>&1
+  ui text "$DIR/wird.xml" "كل يوم الساعة" | while IFS= read -r l; do say "    $l"; done
+  W_ALL="$(alarms_when a_wird)"
+  say "  alarms=$(echo $W_ALL | wc -w) whens=$(echo $W_ALL | cut -c1-160)"
+  W_FIRST="$(echo $W_ALL | awk '{print $1}')"
+  if [ -n "$W_FIRST" ]; then
+    say "  clock_delta=$(set_clock $(( W_FIRST / 1000 - 45 )))"
+    R="$(wait_new_notif 240 wird)"
+    say "  fired=$(echo $R | cut -d'|' -f1)s key=$(echo $R | cut -d'|' -f2)"
+    [ "$(echo $R | cut -d'|' -f1)" != "NONE" ] && capture_shade wird
+    sum "2) تذكير الورد: alarms=$(echo $W_ALL | wc -w) fired_after=$(echo $R | cut -d'|' -f1)s"
+  else
+    sum "2) تذكير الورد: FAIL — مفيش ألارم"
+  fi
+else
+  say "  wird_row=NOT_FOUND"; sum "2) تذكير الورد: FAIL — الصف مش ظاهر"
+fi
+
+# ------------------------------------------------------------- ٣ · إشعار أذان
+say "== ٣ · إشعار الأذان =="
+ensure_app
+tab_settings
+if scroll_find "مواقيت الصلاة" 12 contains; then
+  say "  prayer=$(tap_ui sc "مواقيت الصلاة" contains top)"
+  sleep 8
+  dump p0 >/dev/null 2>&1
+  say "  fajr_toggle=$(tap_ui p0 "أذان الفجر" exact top)"
+  sleep 4
+  dismiss_dialogs allow
+  sleep 5
+  A_ALL="$(alarms_when a_adhan)"
+  say "  alarms=$(echo $A_ALL | wc -w) whens=$(echo $A_ALL | cut -c1-160)"
+  A_FIRST="$(echo $A_ALL | awk '{print $1}')"
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+  sleep 2
+  if [ -n "$A_FIRST" ]; then
+    say "  clock_delta=$(set_clock $(( A_FIRST / 1000 - 45 )))"
+    R="$(wait_new_notif 240 adhan)"
+    say "  fired=$(echo $R | cut -d'|' -f1)s key=$(echo $R | cut -d'|' -f2)"
+    if [ "$(echo $R | cut -d'|' -f1)" != "NONE" ]; then
+      shot adhan_heads_up
+      capture_shade adhan
+      sum "3) إشعار الأذان: fired_after=$(echo $R | cut -d'|' -f1)s"
+    else
+      sum "3) إشعار الأذان: FAIL — مفيش إشعار خلال ٢٤٠ ثانية"
+    fi
+  else
+    sum "3) إشعار الأذان: FAIL — مفيش ألارم"
+  fi
+else
+  sum "3) إشعار الأذان: FAIL — صفحة المواقيت مش ظاهرة"
+fi
+
+# ------------------------------------- ٤ · إشعار المشغّل (أزرار التحكم)
+say "== ٤ · إشعار المشغّل =="
+go_home
+dump h2 >/dev/null 2>&1
+say "  home_nodes_for_player:"
+ui all "$DIR/h2.xml" 2>/dev/null | head -10 | while IFS= read -r l; do say "    $l"; done
+say "  surah_row=$(tap_ui h2 "الفاتحة" contains top)"
+sleep 8
+dump s1 >/dev/null 2>&1
+PLAY="$(tap_ui s1 "تشغيل" contains top)"
+say "  play_button=$PLAY"
+sleep 10
+dump s2 >/dev/null 2>&1
+say "  play_state=$(ui text "$DIR/s2.xml" "إيقاف مؤقت" | head -1)"
+capture_shade player
+shot player_screen
+sum "4) إشعار المشغّل: keys=$(notif_keys | cut -c1-100)"
+
+# --------------------------------------------------------------- ٥ · الويدجت
+say "== ٥ · الويدجت على الشاشة الرئيسية =="
+adb shell cmd statusbar collapse >/dev/null 2>&1
+adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+sleep 3
+dump w0 >/dev/null 2>&1
+shot home_before_widget
+say "  home_nodes_before:"
+ui all "$DIR/w0.xml" 2>/dev/null | head -12 | while IFS= read -r l; do say "    $l"; done
+# ضغطة طويلة على مساحة فاضية
+dismiss_dialogs allow
+adb shell input swipe 540 1100 540 1100 1200 >/dev/null 2>&1
+sleep 3
+dump w1 >/dev/null 2>&1
+shot home_longpress
+say "  longpress_nodes:"
+ui all "$DIR/w1.xml" 2>/dev/null | head -20 | while IFS= read -r l; do say "    $l"; done
+W_TAP="$(tap_ui w1 "Widgets" contains top)"
+say "  widgets_menu=$W_TAP"
+if [ "$W_TAP" = "NONE" ]; then W_TAP="$(tap_ui w1 "الويدجت" contains top)"; say "  widgets_menu_ar=$W_TAP"; fi
+sleep 4
+dump w2 >/dev/null 2>&1
+shot widget_picker
+say "  picker_nodes:"
+ui all "$DIR/w2.xml" 2>/dev/null | head -25 | while IFS= read -r l; do say "    $l"; done
+APP_TAP=NONE
+for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+  dump wp >/dev/null 2>&1
+  if [ "$(ui has "$DIR/wp.xml" "ترتيل" contains 2>/dev/null)" = "YES" ]; then
+    APP_TAP="$(tap_ui wp "ترتيل" contains top)"; say "  picker_found_at_scroll=$i"; break
+  fi
+  adb shell input swipe 540 1800 540 700 300 >/dev/null 2>&1
+  sleep 1
+done
+say "  app_in_picker=$APP_TAP"
+sleep 4
+dump w3 >/dev/null 2>&1
+shot widget_preview
+say "  preview_nodes:"
+ui all "$DIR/w3.xml" 2>/dev/null | head -25 | while IFS= read -r l; do say "    $l"; done
+PREV="$(python3 - "$DIR/w3.xml" <<'PY'
+import re,sys
+t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+best=None
+for tag in re.findall(r'<node\b[^>]*>', t, re.S):
+    a=dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tag))
+    d=(a.get('content-desc') or '')+(a.get('text') or '')
+    if 'ترتيل' in d:
+        m=re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", a.get('bounds') or "")
+        if m:
+            b=[int(v) for v in m.groups()]
+            if best is None or b[1] > best[1]:
+                best=b
+print("[%d,%d][%d,%d]" % tuple(best) if best else "NONE")
+PY
+)"
+say "  preview_bounds=$PREV"
+ADD_BTN="$(tap_ui w3 "Add" contains top)"
+say "  add_button=$ADD_BTN"
+if [ "$ADD_BTN" != "NONE" ]; then
+  sleep 4
+  dump w3b >/dev/null 2>&1
+  shot widget_after_add
+fi
+if [ "$PREV" != "NONE" ] && [ -n "$PREV" ]; then
+  set -- $PREV
+  X=$(( ($1 + $3) / 2 )); Y=$(( ($2 + $4) / 2 ))
+  say "  drag_from=$X $Y"
+  adb shell input swipe $X $Y 540 1100 2000 >/dev/null 2>&1
+  sleep 5
+fi
+dump w4 >/dev/null 2>&1
+shot widget_placed
+say "  home_after_place:"
+ui all "$DIR/w4.xml" 2>/dev/null | head -30 | while IFS= read -r l; do say "    $l"; done
+say "  widget_text_lines:"
+ui text "$DIR/w4.xml" "آية" | while IFS= read -r l; do say "    $l"; done
+ui text "$DIR/w4.xml" "أندرويد" | while IFS= read -r l; do say "    ANDROID_ONLY $l"; done
+# دوس على الويدجت
+WT="$(ui text "$DIR/w4.xml" "آية" | head -1)"
+say "  widget_text_found=$WT"
+WTB="$(ui bounds "$DIR/w4.xml" "آية" contains 2>/dev/null)"
+say "  widget_bounds=$WTB"
+if [ "$WTB" != "NONE" ] && [ -n "$WTB" ]; then
+  set -- $WTB
+  adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )) >/dev/null 2>&1
+  sleep 6
+  shot after_widget_tap
+  dump w5 >/dev/null 2>&1
+  say "  focus_after_widget_tap=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-110)"
+  sum "5) الويدجت: placed=$(ui has "$DIR/w4.xml" "آية" contains 2>/dev/null) tapped_focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-80)"
+else
+  sum "5) الويدجت: FAIL — مفيش نص آية على الشاشة الرئيسية"
+fi
+
+say "== الملخص =="
+cat "$SUM" | while IFS= read -r l; do say "$l"; done
+say "== نهاية الصور =="
+exit 0
