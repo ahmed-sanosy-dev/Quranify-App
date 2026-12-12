@@ -477,6 +477,9 @@ class PrayerSettings extends ChangeNotifier {
   static const String methodKey = 'prayerMethod';
   static const String madhabKey = 'prayerMadhab';
   static const String soundKey = 'prayerSound';
+
+  /// علامة ترقية صوت التنبيه من النسخ اللي كان افتراضيها نغمة `soft`.
+  static const String soundMigrationKey = 'prayerSoundMigratedV3';
   static const String enabledKey = 'prayerEnabled';
 
   /// R3-١: إحداثيات «موقعي» المحفوظة. وجودها معناه إن المواقيت تُحسب على
@@ -552,6 +555,7 @@ class PrayerSettings extends ChangeNotifier {
       (value) => value.name == prefs.getString(soundKey),
       orElse: () => PrayerSound.fallback,
     );
+    await _migrateLegacySoftSound(prefs);
     enabled
       ..clear()
       ..addAll(PrayerName.values.where((name) =>
@@ -618,6 +622,24 @@ class PrayerSettings extends ChangeNotifier {
     madhab = value;
     notifyListeners();
     await _save();
+  }
+
+  /// ترقية صوت التنبيه من النسخ اللي كان افتراضيها نغمة `soft`.
+  ///
+  /// عيب (١٢ ديسمبر ٢٠٢٦): لحد test10 كان `PrayerSound.soft` هو الافتراضي،
+  /// فأي حد فعّل الأذان عنده `prayerSound=soft` **محفوظ** — ده الافتراضي مش
+  /// اختيار. لو سيبناها، الترقية بتعمل قناة `adhan_tone_soft` والنغمة تفضل
+  /// هي اللي بترن بدل الأذان.
+  ///
+  /// بنحوّلها مرة واحدة لأذان مكة، والعلامة بتمنع التحويل بعد كده، فاختيار
+  /// المستخدم لنغمة **بعد** الترقية بيتمسك زي ما هو.
+  Future<void> _migrateLegacySoftSound(SharedPreferences prefs) async {
+    if (prefs.getBool(soundMigrationKey) ?? false) return;
+    if (prefs.getString(soundKey) == PrayerSound.soft.name) {
+      sound = PrayerSound.makkah;
+      await prefs.setString(soundKey, sound.name);
+    }
+    await prefs.setBool(soundMigrationKey, true);
   }
 
   Future<void> setSound(PrayerSound value) async {

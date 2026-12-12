@@ -203,6 +203,44 @@ void main() {
     );
   });
 
+  test('ترقية من test10: صوت محفوظ `soft` + قناة `adhan` ⇒ أذان مكة وقناة واحدة',
+      () async {
+    // دي حالة جهاز أحمد: test10 حفظت `prayerSound=soft` (الافتراضي وقتها)
+    // والقناة القديمة `adhan` اتعملت بالنغمة.
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      PrayerSettings.soundKey: PrayerSound.soft.name,
+    });
+    final settings = PrayerSettings();
+    await settings.load();
+    expect(settings.sound, PrayerSound.makkah,
+        reason: 'soft المحفوظ كان الافتراضي مش اختيار، لازم يتحول لأذان مكة');
+
+    await settings.setEnabled(PrayerName.fajr, true);
+    final legacy = _AndroidChannels()..channels['adhan'] = 'tone_soft';
+    await AdhanScheduler(settings: settings, gateway: legacy)
+        .sync(now: beforeFajr);
+
+    expect(legacy.channels, <String, String?>{'adhan_makkah': 'adhan_makkah'},
+        reason: 'قناة واحدة اسمها adhan_makkah وبصوت أذان مكة');
+    expect(legacy.deleted, contains('adhan'));
+  });
+
+  test('التحويل بيحصل مرة واحدة: اختيار النغمة بعد الترقية بيتمسك', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      PrayerSettings.soundKey: PrayerSound.soft.name,
+    });
+    final first = PrayerSettings();
+    await first.load();
+    expect(first.sound, PrayerSound.makkah);
+
+    // المستخدم يختار النغمة بنفسه بعد الترقية.
+    await first.setSound(PrayerSound.soft);
+    final second = PrayerSettings();
+    await second.load();
+    expect(second.sound, PrayerSound.soft,
+        reason: 'اختيار صريح بعد الترقية ما يتمسحش');
+  });
+
   test('مفيش صوت أذان بيستخدم نغمة tone_soft', () {
     for (final sound in PrayerSound.values.where((s) => s.adhan)) {
       expect(sound.resource, startsWith('adhan_'));
