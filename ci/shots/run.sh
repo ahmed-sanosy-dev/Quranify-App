@@ -448,10 +448,24 @@ if [ "$PREV" != "NONE" ] && [ -n "$PREV" ]; then
   set -- $PREV
   X=$(( ($1 + $3) / 2 )); Y=$(( ($2 + $4) / 2 ))
   say "  drag_from=$X $Y"
-  adb shell input swipe $X $Y 540 1100 2000 >/dev/null 2>&1
+  # سحب حقيقي: ضغط مطوّل ثم تحريك ثم إفلات (swipe عادي بيتفسّر تمرير للقائمة)
+  adb shell input motionevent DOWN $X $Y >/dev/null 2>&1
+  sleep 2
+  adb shell input motionevent MOVE $X $(( Y - 200 )) >/dev/null 2>&1
+  sleep 1
+  adb shell input motionevent MOVE 540 1600 >/dev/null 2>&1
+  sleep 1
+  adb shell input motionevent MOVE 540 1200 >/dev/null 2>&1
+  sleep 1
+  adb shell input motionevent UP 540 1200 >/dev/null 2>&1
   sleep 5
 fi
 dump w4 >/dev/null 2>&1
+if [ "$(ui has "$DIR/w4.xml" "آية اليوم من ترتيل" contains 2>/dev/null)" = "YES" ]; then
+  say "  widget_still_in_picker=YES — بنجرّب ضغط مطوّل على المعاينة نفسه"
+  PB="$(ui bounds "$DIR/w4.xml" "آية اليوم من ترتيل" contains 2>/dev/null)"
+  say "  preview_tile_bounds=$PB"
+fi
 shot widget_placed
 say "  home_after_place:"
 ui all "$DIR/w4.xml" 2>/dev/null | head -30 | while IFS= read -r l; do say "    $l"; done
