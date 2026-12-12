@@ -9,6 +9,7 @@ import 'package:quran_fi/services/mp3quran_source.dart';
 import 'package:quran_fi/services/listening_progress.dart';
 import 'package:quran_fi/services/playlist_repository.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
+import 'package:quran_fi/services/playback_speed.dart';
 import 'package:quran_fi/services/adhan_scheduler.dart';
 import 'package:quran_fi/services/khatma_run.dart';
 import 'package:quran_fi/services/prayer_times.dart';
@@ -69,6 +70,9 @@ Future<void> setupServiceLocator({AudioHandler? audioHandler}) async {
       gateway: getIt<NotificationGateway>(),
     ),
   );
+
+  getIt.registerLazySingleton<PlaybackSpeedSettings>(
+      () => PlaybackSpeedSettings());
 
   // page state
   getIt.registerLazySingleton<PageManager>(() => PageManager());

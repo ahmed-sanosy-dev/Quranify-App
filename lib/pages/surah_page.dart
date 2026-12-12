@@ -11,6 +11,7 @@ import 'package:quran_fi/components/neu_box.dart';
 import 'package:quran_fi/components/player_shapes.dart';
 import 'package:quran_fi/consts/view_shapes.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
+import 'package:quran_fi/components/playback_speed_sheet.dart';
 import 'package:quran_fi/components/sleep_timer_dialog.dart';
 import 'package:quran_fi/components/sound_icon.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
@@ -51,6 +52,13 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
   void playSurah(Surah surah) {
     final pageManager = getIt<PageManager>();
     pageManager.playSurah(surah);
+  }
+
+  void _handlePlaybackSpeed(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => const PlaybackSpeedSheet(),
+    );
   }
 
   void _handleSleepTimer(context) {
@@ -147,6 +155,10 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                 tooltip: 'القارئ',
                 onPressed: () => showMenu(context),
                 icon: const Icon(Icons.person)),
+            IconButton(
+                tooltip: 'سرعة التلاوة',
+                onPressed: () => _handlePlaybackSpeed(context),
+                icon: const Icon(Icons.speed)),
             IconButton(
                 tooltip: 'مؤقت النوم',
                 onPressed: () => _handleSleepTimer(context),
