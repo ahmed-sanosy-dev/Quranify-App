@@ -159,6 +159,14 @@ jobs:
         run: |
           yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
             "platforms;android-37.0" "build-tools;36.0.0" "ndk;30.0.14904198" > /dev/null
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.pub-cache
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/pubspec.lock', '**/*.gradle*') }}
+          restore-keys: gradle-${{ runner.os }}-
       - run: flutter pub get
         working-directory: app
       - name: تجهيز مفتاح التوقيع إن وُجد
@@ -177,17 +185,13 @@ jobs:
           TARTEEL_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           TARTEEL_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           TARTEEL_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.parallel=false"
         working-directory: app
         run: |
           flutter --version
           echo "app_ref=$(git rev-parse HEAD)" | tee app_sha.txt
           echo "## app_ref: $(cat app_sha.txt)" >> "$GITHUB_STEP_SUMMARY"
-          ok=no
-          for i in 1 2 3; do
-            if flutter build apk --release --split-per-abi --dart-define=TARTEEL_SKIP_ONBOARDING=true; then ok=yes; break; fi
-            echo "محاولة $i فشلت (شبكة Gradle) — استنى 30 ثانية"; sleep 30
-          done
-          [ "$ok" = yes ] || { echo "البناء فشل بعد 3 محاولات"; exit 1; }
+          flutter build apk --release --split-per-abi --dart-define=TARTEEL_SKIP_ONBOARDING=true
           ls -l build/app/outputs/flutter-apk/
       - uses: actions/upload-artifact@v4
         with:
@@ -276,6 +280,14 @@ jobs:
           yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
             "platforms;android-37.0" "build-tools;36.0.0" \
             "ndk;30.0.14904198" > /dev/null
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.pub-cache
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/pubspec.lock', '**/*.gradle*') }}
+          restore-keys: gradle-${{ runner.os }}-
       - name: بناء debug APK (run-as + تخطّي الجولة)
         working-directory: app
         run: |
