@@ -9,8 +9,8 @@ DIR="$OUT/dl"
 mkdir -p "$DIR"
 say() { echo "$@"; }
 shot() { adb exec-out screencap -p > "$DIR/$1.png" 2>/dev/null; say "  shot=$1.png ($(stat -c%s "$DIR/$1.png" 2>/dev/null) بايت)"; }
-lsdir() { adb shell run-as $APP ls -l app_flutter/audio/7/ 2>&1 | tr -d '\r'; }
-sizes() { adb shell run-as $APP stat -c '%s %n' app_flutter/audio/7/*.mp3 2>&1 | tr -d '\r'; }
+lsdir() { adb shell run-as $APP ls -l app_flutter/audio_v2/7/ 2>&1 | tr -d '\r'; }
+sizes() { adb shell run-as $APP stat -c '%s %n' app_flutter/audio_v2/7/*.mp3 2>&1 | tr -d '\r'; }
 dl_log() { adb logcat -d 2>/dev/null | grep -iE 'download|http|403|404|timeout|mp3quran' | tail -25 | tr -d '\r'; }
 
 say "== تحضير =="
@@ -22,18 +22,20 @@ adb shell am start -W -n $APP/com.ryanheise.audioservice.AudioServiceActivity > 
 say "  start=$(grep -E 'Status|TotalTime' "$DIR/start.log" | tr '\n' ' ')"
 sleep 12
 shot 01_home
-FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -i mCurrentFocus | head -1 | tr -d '\r')"
-say "  focus=$FOCUS"
-# التطبيق لازم يكون في المقدمة، وإلا كل الضغطات بتروح للـlauncher
+say "  focus=$(adb shell dumpsys window 2>/dev/null | grep -i mCurrentFocus | head -1 | tr -d '\r')"
+# على المحاكي ده mCurrentFocus بيفضل على الـlauncher والتطبيق فعليًا في المقدمة.
+# الحكم الصح: topResumedActivity.
+resumed() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 -o 'topResumedActivity=[^ ]*' | tr -d '\r'; }
+R="$(resumed)"; say "  resumed=$R"
 i=0
-while [ $i -lt 60 ]; do
-  case "$FOCUS" in *com.tarteel.app*) break;; esac
-  say "  [env] التطبيق مش في المقدمة — إعادة تشغيل ($i)"
-  adb shell am start -W -n $APP/com.ryanheise.audioservice.AudioServiceActivity >/dev/null 2>&1
-  sleep 6; i=$((i+10))
-  FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -i mCurrentFocus | head -1 | tr -d '\r')"
+while [ $i -lt 40 ]; do
+  case "$R" in *$APP*) break;; esac
+  say "  [env] topResumedActivity مش التطبيق ($R) — إعادة تشغيل ($i)"
+  adb shell am start -n $APP/com.ryanheise.audioservice.AudioServiceActivity >/dev/null 2>&1
+  sleep 5; i=$((i+10))
+  R="$(resumed)"
 done
-say "  focus_final=$FOCUS"
+say "  resumed_final=$R"
 say "  crash_log=$(adb logcat -d -b crash 2>/dev/null | tail -8 | tr '\n' ' ' | cut -c1-500)"
 say "  fatal_log=$(adb logcat -d 2>/dev/null | grep -E 'FATAL|AndroidRuntime' | tail -5 | tr '\n' ' ' | cut -c1-500)"
 say "  dumpsys_activity=$(adb shell dumpsys activity activities 2>/dev/null | grep -iE 'tarteel|mResumedActivity' | head -20 | tr '\n' ' ' | cut -c1-900)"
@@ -102,9 +104,9 @@ while [ $t -lt 150 ]; do
   sleep 15; t=$((t+15))
   CUR="$(lsdir)"
   if [ "$CUR" != "$BEFORE" ]; then say "  t=${t}s ls=$(echo "$CUR" | tr '\n' ' ')"; fi
-  if adb shell run-as $APP stat -c '%s' app_flutter/audio/7/001.mp3 2>/dev/null | grep -q '^[0-9]'; then
-    SZ="$(adb shell run-as $APP stat -c '%s' app_flutter/audio/7/001.mp3 2>/dev/null | tr -d '\r')"
-    if [ "${SZ:-0}" -ge 837734 ]; then say "  complete_at=${t}s size=$SZ"; break; fi
+  if adb shell run-as $APP stat -c '%s' app_flutter/audio_v2/7/001.mp3 2>/dev/null | grep -q '^[0-9]'; then
+    SZ="$(adb shell run-as $APP stat -c '%s' app_flutter/audio_v2/7/001.mp3 2>/dev/null | tr -d '\r')"
+    if [ "${SZ:-0}" -ge 793327 ]; then say "  complete_at=${t}s size=$SZ"; break; fi
   fi
 done
 shot 03_after
@@ -115,9 +117,9 @@ say "  stat=$(sizes | tr '\n' ' ')"
 say "== logcat (download/http) =="
 dl_log | sed 's/^/    /'
 
-SZ="$(adb shell run-as $APP stat -c '%s' app_flutter/audio/7/001.mp3 2>/dev/null | tr -d '\r')"
+SZ="$(adb shell run-as $APP stat -c '%s' app_flutter/audio_v2/7/001.mp3 2>/dev/null | tr -d '\r')"
 if [ -n "${SZ:-}" ] && [ "${SZ:-0}" -gt 0 ]; then
-  say "== النتيجة: download — 001.mp3 موجود بحجم $SZ بايت (المتوقع 837734) =="
+  say "== النتيجة: download — 001.mp3 موجود بحجم $SZ بايت (المتوقع 793327) =="
   exit 0
 fi
 say "== النتيجة: download — مفيش 001.mp3 على القرص =="
