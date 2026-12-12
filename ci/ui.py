@@ -45,6 +45,13 @@ def main():
         needle = sys.argv[3]
         print(sum(1 for v in labels(ns) if needle in v))
         return 0
+    if cmd == "list":
+        needle = sys.argv[3]
+        for n in ns:
+            v = n["desc"] or n["text"]
+            if needle in v and n["bounds"]:
+                print("%s | %s | clickable=%s" % (v.replace("\n", " "), n["bounds"], n["clickable"]))
+        return 0
     if cmd == "centerx":
         needle = sys.argv[3]
         hits = [n for n in ns if (n["desc"] == needle or n["text"] == needle) and n["bounds"]]
