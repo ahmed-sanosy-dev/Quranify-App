@@ -72,6 +72,8 @@ if [ -n "$PLAY" ]; then
 else
   cp "$DIR/t1.xml" "$DIR/t2.xml" 2>/dev/null
 fi
+say "== عقد «الفاتحة» بالـbounds (من الشاشة ولا من الـnotifier؟) =="
+python3 ci/ui.py list "$DIR/t1.xml" "الفاتحة" 2>/dev/null | sed 's/^/    /'
 say "== لوج التطبيق عن زر التنزيل =="
 adb logcat -d 2>/dev/null | grep -F '[download]' | tail -10 | sed 's/^/    /'
 say "== الضغط على زر التنزيل من الشجرة =="
@@ -97,6 +99,22 @@ for XY in "441 202" "348 202" "252 202" "156 202" "60 202"; do
   if [ "$NOW" != "$BEFORE" ]; then FOUND=yes; say "  download_dir_changed_after=$1,$2"; fi
 done
 say "  tap_found=$FOUND"
+say "== مدخل بديل؟ نفتح «قائمة التشغيل» ونشوف الشجرة =="
+PLAYLIST="$(python3 ci/ui.py centerx "$DIR/t2.xml" "قائمة التشغيل" 2>/dev/null)"
+if [ -n "$PLAYLIST" ]; then
+  set -- $PLAYLIST
+  adb shell input tap "$1" "$2" >/dev/null 2>&1
+  sleep 4
+  adb shell uiautomator dump /sdcard/win.xml >/dev/null 2>&1
+  adb shell cat /sdcard/win.xml > "$DIR/playlist.xml" 2>/dev/null
+  say "  playlist_tree_bytes=$(stat -c%s "$DIR/playlist.xml" 2>/dev/null)"
+  python3 ci/ui.py descs "$DIR/playlist.xml" 2>/dev/null | head -25 | sed 's/^/    /'
+  say "  playlist_has_download=$(python3 ci/ui.py has "$DIR/playlist.xml" "تنزيل" >/dev/null 2>&1 && echo yes || echo no)"
+else
+  say "  playlist_coord=none"
+fi
+say "== سطور التشخيص من التطبيق =="
+adb logcat -d 2>/dev/null | grep -E 'dl-diag|\[download\]' | tail -25 | sed 's/^/    /' 
 
 say "== متابعة الملف لحد 150 ثانية =="
 t=0
