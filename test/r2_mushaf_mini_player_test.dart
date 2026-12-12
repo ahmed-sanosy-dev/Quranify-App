@@ -2,6 +2,7 @@
 // شغالة في الخلفية والمستخدم بيقرأ وما يقدرش يوقفها.
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/components/modal_sheet_player.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
@@ -65,5 +66,51 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(LittleAudioPlayer), findsOneWidget,
         reason: 'المستخدم لازم يقدر يوقف التلاوة وهو بيقرأ');
+  });
+
+  testWidgets('القائمة بتاخد حشوة سفلية بقيمة الشريط عشان ما يتغطّاش صف',
+      (tester) async {
+    getIt<PageManager>().currentSongTitleNotifier.value = 'الفاتحة';
+    await tester.pumpWidget(host(const MushafPage()));
+    for (var i = 0; i < 30; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump();
+      if (find.byType(ListView).evaluate().isNotEmpty) break;
+    }
+
+    final list = tester.widget<ListView>(find.byType(ListView).first);
+    final padding = list.padding as EdgeInsets;
+    expect(padding.bottom, greaterThanOrEqualTo(96),
+        reason: 'آخر صف كان بيتغطّى بالشريط العائم (١٧٧ بكسل على أندرويد)');
+  });
+
+  testWidgets('الشريط عقدتين مسمّيتين: فتح المشغّل + تشغيل/إيقاف',
+      (tester) async {
+    getIt<PageManager>().currentSongTitleNotifier.value = 'الفاتحة';
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(host(const MushafPage()));
+    for (var i = 0; i < 30; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump();
+      if (find.bySemanticsLabel(RegExp('فتح المشغّل')).evaluate().isNotEmpty) {
+        break;
+      }
+    }
+
+    expect(find.bySemanticsLabel(RegExp('فتح المشغّل')), findsOneWidget,
+        reason: 'النص عقدة مسمّاة تفتح المشغّل');
+    final playPause = find.bySemanticsLabel(RegExp('^(تشغيل|إيقاف مؤقت)\$'));
+    expect(playPause, findsOneWidget,
+        reason: 'زر التشغيل/الإيقاف لازم يبقى عقدة منفصلة مسمّاة');
+    expect(
+        tester
+            .getSemantics(playPause)
+            .getSemanticsData()
+            .hasAction(SemanticsAction.tap),
+        isTrue);
+
+    semantics.dispose();
   });
 }

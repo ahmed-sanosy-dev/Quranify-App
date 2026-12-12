@@ -49,6 +49,10 @@ class _MyWidgetState extends State<LittleAudioPlayer> {
     final pageManager = getIt<PageManager>();
 
     return GestureDetector(
+      // R2 (١٢ ديسمبر ٢٠٢٦): الغلاف ده كان بيعمل عقدة واحدة قابلة للضغط
+      // بتمتص زر التشغيل/الإيقاف جواها — قارئ الشاشة كان يسمع اسم السورة
+      // ويدوس من غير ما يعرف إذا هيفتح المشغّل ولا هيوقف التلاوة.
+      excludeFromSemantics: true,
       onPanStart: (details) => _hasSwiped = false,
       onPanUpdate: (details) {
         if (!_hasSwiped) {
@@ -109,37 +113,61 @@ class _MyWidgetState extends State<LittleAudioPlayer> {
 
                         const SizedBox(width: 10),
 
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Surah title
-                            ValueListenableBuilder(
-                              valueListenable:
-                                  pageManager.currentSurahArabicTitleNotifier,
-                              builder: (_, surah, __) => Text(
-                                surah,
-                                style: TextStyle(
-                                    fontFamily: TarteelTokens.headingFontFamily,
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w600,
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurface),
-                              ),
+                        Semantics(
+                          container: true,
+                          button: true,
+                          label: 'فتح المشغّل',
+                          onTap: () => Navigator.push(
+                            context,
+                            PageRouteBuilder(
+                              transitionDuration: TarteelTokens.motion,
+                              reverseTransitionDuration: TarteelTokens.motion,
+                              pageBuilder:
+                                  (context, animation, secondaryAnimation) =>
+                                      const SurahPage(),
+                              transitionsBuilder: (context, animation,
+                                      secondaryAnimation, child) =>
+                                  FadeTransition(
+                                      opacity: CurvedAnimation(
+                                          parent: animation,
+                                          curve: TarteelTokens.motionCurve),
+                                      child: child),
                             ),
-
-                            // Recitator
-                            ValueListenableBuilder(
-                              valueListenable: pageManager.currentRecitator,
-                              builder: (_, recitator, __) => Text(
-                                  reciterNameAr(recitator.name),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Surah title
+                              ValueListenableBuilder(
+                                valueListenable:
+                                    pageManager.currentSurahArabicTitleNotifier,
+                                builder: (_, surah, __) => Text(
+                                  surah,
                                   style: TextStyle(
-                                      fontFamily: TarteelTokens.bodyFontFamily,
+                                      fontFamily:
+                                          TarteelTokens.headingFontFamily,
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w600,
                                       color: Theme.of(context)
                                           .colorScheme
-                                          .inversePrimary)),
-                            ),
-                          ],
+                                          .onSurface),
+                                ),
+                              ),
+
+                              // Recitator
+                              ValueListenableBuilder(
+                                valueListenable: pageManager.currentRecitator,
+                                builder: (_, recitator, __) => Text(
+                                    reciterNameAr(recitator.name),
+                                    style: TextStyle(
+                                        fontFamily:
+                                            TarteelTokens.bodyFontFamily,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .inversePrimary)),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -153,14 +181,32 @@ class _MyWidgetState extends State<LittleAudioPlayer> {
                               return const Center(
                                   child: CircularProgressIndicator());
                             case ButtonState.paused:
-                              return IconButton(
-                                icon: const Icon(Icons.play_arrow),
-                                onPressed: pageManager.play,
+                              // عقدة منفصلة مسمّاة للزرار (مش مدموجة في
+                              // اسم السورة) — قارئ الشاشة يعرف إن دي تشغيل.
+                              return Semantics(
+                                container: true,
+                                button: true,
+                                excludeSemantics: true,
+                                label: 'تشغيل',
+                                onTap: pageManager.play,
+                                child: IconButton(
+                                  tooltip: 'تشغيل',
+                                  icon: const Icon(Icons.play_arrow),
+                                  onPressed: pageManager.play,
+                                ),
                               );
                             case ButtonState.playing:
-                              return IconButton(
-                                  onPressed: pageManager.pause,
-                                  icon: const Icon(Icons.pause));
+                              return Semantics(
+                                container: true,
+                                button: true,
+                                excludeSemantics: true,
+                                label: 'إيقاف مؤقت',
+                                onTap: pageManager.pause,
+                                child: IconButton(
+                                    tooltip: 'إيقاف مؤقت',
+                                    onPressed: pageManager.pause,
+                                    icon: const Icon(Icons.pause)),
+                              );
                           }
                         }),
                   ],

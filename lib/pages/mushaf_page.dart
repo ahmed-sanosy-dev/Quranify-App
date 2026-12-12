@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
+import 'package:quran_fi/page_manager.dart';
+import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/pages/mushaf_pages_page.dart';
 import 'package:quran_fi/pages/mushaf_surah_page.dart';
 import 'package:quran_fi/services/quran_repository.dart';
@@ -252,8 +254,10 @@ class _MushafPageState extends State<MushafPage> {
                             ),
                             Expanded(
                               child: _mode == _MushafMode.surahs
-                                  ? _surahList(mushaf)
-                                  : _verseResults(mushaf),
+                                  ? _surahList(mushaf,
+                                      bottomInset: _playerInset(context))
+                                  : _verseResults(mushaf,
+                                      bottomInset: _playerInset(context)),
                             ),
                           ],
                         ),
@@ -271,18 +275,26 @@ class _MushafPageState extends State<MushafPage> {
         ));
   }
 
-  Widget _surahList(QuranMushaf mushaf) {
+  /// ارتفاع الشريط العائم لما يكون ظاهر، عشان آخر صف في القائمة ما يتغطّاش.
+  double _playerInset(BuildContext context) {
+    if (!getIt.isRegistered<PageManager>()) return 0;
+    final playing = getIt<PageManager>().currentSongTitleNotifier.value;
+    return playing.isEmpty ? 0 : 96;
+  }
+
+  Widget _surahList(QuranMushaf mushaf, {double bottomInset = 0}) {
     final surahs = _filteredSurahs(mushaf);
     // عيب R1-ب١: بحث بلا نتيجة كان بيطلع شاشة فاضية بلا أي رسالة.
     if (surahs.isEmpty) {
       return _emptyState('مفيش سورة بالاسم أو الرقم ده');
     }
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(
+      // آخر صف ما يتغطّاش بالشريط العائم لما يكون ظاهر.
+      padding: EdgeInsets.fromLTRB(
         TarteelTokens.spaceLg,
         0,
         TarteelTokens.spaceLg,
-        TarteelTokens.spaceXl,
+        TarteelTokens.spaceXl + bottomInset,
       ),
       itemCount: surahs.length,
       separatorBuilder: (_, __) =>
@@ -297,7 +309,7 @@ class _MushafPageState extends State<MushafPage> {
     );
   }
 
-  Widget _verseResults(QuranMushaf mushaf) {
+  Widget _verseResults(QuranMushaf mushaf, {double bottomInset = 0}) {
     final colors = Theme.of(context).colorScheme;
     if (QuranSearch.normalize(_query).length < 2) {
       return Padding(
@@ -350,11 +362,11 @@ class _MushafPageState extends State<MushafPage> {
         ),
         Expanded(
           child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(
+            padding: EdgeInsets.fromLTRB(
               TarteelTokens.spaceLg,
               0,
               TarteelTokens.spaceLg,
-              TarteelTokens.spaceXl,
+              TarteelTokens.spaceXl + bottomInset,
             ),
             itemCount: _hits.length,
             separatorBuilder: (_, __) =>
