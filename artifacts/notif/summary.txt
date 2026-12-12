@@ -1,0 +1,10 @@
+1) تثبيت بدون -g: POST_NOTIFICATION=Uid mode: POST_NOTIFICATION: ignore  | SCHEDULE_EXACT_ALARM=No operations. Default mode: default  | alarms=0
+2) البانر والإذن مقفول: banner_visible=YES | appops=Uid mode: POST_NOTIFICATION: ignore 
+3) بعد منح الإذن وخلفية/أمامية: banner=NO | home=YES
+4) تذكير الورد: alarms before=0 on=1 off=0 | ألارمات الأذان زي ما هي=YES
+5) أذان الفجر مفعّل: alarms=6 | exact_alarm=SCHEDULE_EXACT_ALARM: allow 
+٥ب) الأذان الافتراضي (من غير لمس الصوت): قناة=mId='adhan_makkah' صوت=adhan_makkah | طلع بعد 48s | piid=piid:119 | مدة_التشغيل=189.5s
+6/makkah) قناة=mId='adhan_makkah' صوت=adhan_makkah (متوقع adhan_makkah) match=YES | طلع بعد 48s | مشغّل عند الإطلاق=piid:127 state:started sampleRate=44100  | +٦٠ث=piid:127 state:started sampleRate=44100  | استنى لحد 190ث | مدة_التشغيل=189.5s
+6/madinah) قناة=mId='adhan_madinah' صوت=adhan_madinah (متوقع adhan_madinah) match=YES | طلع بعد 48s | مشغّل عند الإطلاق=piid:143 state:started sampleRate=44100  | +٦٠ث=piid:143 state:started sampleRate=44100  | استنى لحد 190ث | مدة_التشغيل=185.8s
+6/classic) قناة=mId='adhan_classic' صوت=adhan_classic (متوقع adhan_classic) match=YES | طلع بعد 48s | مشغّل عند الإطلاق=piid:151 state:started sampleRate=44100  | +٦٠ث=piid:151 state:started sampleRate=44100  | استنى لحد 160ث | مدة_التشغيل=153.6s
+6/fajr) قناة=mId='adhan_fajr' صوت=adhan_fajr (متوقع adhan_fajr) match=YES | طلع بعد 48s | مشغّل عند الإطلاق=piid:159 state:started sampleRate=44100  | +٦٠ث=piid:159 state:started sampleRate=44100  | استنى لحد 240ث | مدة_التشغيل=232.9s
