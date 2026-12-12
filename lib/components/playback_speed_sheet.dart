@@ -54,8 +54,8 @@ class PlaybackSpeedSheet extends StatelessWidget {
             const SizedBox(height: TarteelTokens.spaceMd),
             Text(
               _settings.enabled
-                  ? 'السرعة شغالة على التلاوة بس، مش على الأذان ولا أصوات الطبيعة.'
-                  : 'اختيار أي سرعة بيفعّلها. إيقافها من الإعدادات يرجّعها ١×.',
+                  ? 'السرعة على التلاوة بس، مش على الأذان ولا أصوات الطبيعة، وبتفضل محفوظة لما تقفل التطبيق وتفتحه.'
+                  : 'اختيار أي سرعة بيفعّلها على التلاوة، وبتفضل محفوظة بعد كده.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: TarteelTokens.bodyFontFamily,

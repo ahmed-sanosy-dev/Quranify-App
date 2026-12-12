@@ -171,6 +171,25 @@ void main() {
     expect(platform.speeds[recitationId]!.sublist(1), <double>[0.75, 1, 1.25, 1.5]);
   });
 
+  test('السرعة بتفضل على السورة اللي بعدها', () async {
+    final (platform, handler, recitationId, _) = await _runningHandler();
+
+    await handler.setSpeed(1.5);
+    // سورة جديدة: قائمة جديدة، تحميل جديد على نفس المشغّل.
+    handler.queue.add(<MediaItem>[
+      MediaItem(
+        id: '2',
+        title: 'البقرة',
+        extras: {'url': 'https://example.com/2.mp3'},
+      ),
+    ]);
+    await handler.play();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    expect(platform.speeds[recitationId]!.last, 1.5,
+        reason: 'السرعة إعداد للمشغّل مش للسورة، فالسورة الجديدة بتكمل عليها');
+  });
+
   test('سرعة غير صالحة بتتجاهل من غير ما توصل للمشغّل', () async {
     final (platform, handler, recitationId, _) = await _runningHandler();
 
