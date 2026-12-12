@@ -20,7 +20,7 @@ import 'package:quran_fi/services/download_source.dart';
 ///
 /// هذا الملف لا يعتمد على Flutter: يمكن تشغيله بسكربت Dart للتحقق الحقيقي
 /// (`tool/verify_mp3quran.dart`).
-class Mp3QuranSource implements LocalFileDownloadSource {
+class Mp3QuranSource implements LocalFileDownloadSource, LegacyDownloadPurger {
   Mp3QuranSource({
     http.Client? client,
     Future<Directory> Function()? directory,
@@ -32,6 +32,11 @@ class Mp3QuranSource implements LocalFileDownloadSource {
 
   static const String recitersEndpoint =
       'https://www.mp3quran.net/api/v3/reciters?language=ar';
+
+  /// مجلد التنزيلات الحالي. اتغيّر في ١٢ ديسمبر ٢٠٢٦ من `audio` لـ`audio_v2`
+  /// لأن تنزيلات النسخة القديمة كانت لـ١١ قارئ بصوت قارئ تاني.
+  static const String audioDirName = 'audio_v2';
+  static const String legacyAudioDirName = 'audio';
 
   /// خادم احتياطي لو تعذّر جلب فهرس القراء.
   static const String fallbackServer =
@@ -111,12 +116,25 @@ class Mp3QuranSource implements LocalFileDownloadSource {
     return await file.exists() ? file.path : null;
   }
 
-  /// ملف السورة على الجهاز: `<جذر التخزين>/audio/<قارئ>/<سورة>.mp3`.
+  /// ملف السورة على الجهاز: `<جذر التخزين>/audio_v2/<قارئ>/<سورة>.mp3`.
   Future<File> fileFor(int surahId, int reciterId) async {
     final root = _root ??= await _directory();
-    final dir = Directory('${root.path}/audio/$reciterId');
+    final dir = Directory('${root.path}/$audioDirName/$reciterId');
     if (!await dir.exists()) await dir.create(recursive: true);
     return File('${dir.path}/${surahId.toString().padLeft(3, '0')}.mp3');
+  }
+
+  /// مسح `<جذر>/audio/` القديم بس — مش أي مجلد تاني.
+  @override
+  Future<bool> purgeLegacyDownloads() async {
+    try {
+      final root = _root ??= await _directory();
+      final legacy = Directory('${root.path}/$legacyAudioDirName');
+      if (await legacy.exists()) await legacy.delete(recursive: true);
+      return true;
+    } on FileSystemException {
+      return false;
+    }
   }
 
   @override

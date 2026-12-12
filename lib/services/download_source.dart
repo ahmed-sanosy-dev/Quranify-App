@@ -49,6 +49,16 @@ abstract class LocalFileDownloadSource implements DownloadSource {
   Future<String?> localPathFor({required int surahId, required int reciterId});
 }
 
+/// مصدر يعرف يمسح تنزيلات النسخة القديمة من القرص.
+///
+/// لازمة عشان ملفات النسخة القديمة كانت بتتنزّل من قارئ غلط لـ١١ قارئ، ولو
+/// سيبتها التطبيق هيشغّل الصوت الغلط من غير ما يعيد التنزيل.
+abstract class LegacyDownloadPurger {
+  /// بيمسح مجلد التنزيلات القديم بس. بيرجّع true لو المسح خلص (أو مفيش
+  /// حاجة تتمدح)، وfalse لو فشل — وساعتها العلامة ما تتكتبش.
+  Future<bool> purgeLegacyDownloads();
+}
+
 /// خطأ يُعرض للمستخدم بالعربية بدل استثناء خام.
 class DownloadUnavailable implements Exception {
   const DownloadUnavailable(this.message);
@@ -57,4 +67,3 @@ class DownloadUnavailable implements Exception {
   @override
   String toString() => message;
 }
-

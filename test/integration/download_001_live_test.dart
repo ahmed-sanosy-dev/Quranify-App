@@ -46,8 +46,8 @@ void main() {
     addTearDown(manager.dispose);
 
     final file = await source.fileFor(surahId, reciterId);
-    // المسار المحلي: <جذر>/audio/<القارئ>/001.mp3
-    expect(file.path, endsWith('/audio/7/001.mp3'));
+    // المسار المحلي: <جذر>/audio_v2/<القارئ>/001.mp3
+    expect(file.path, endsWith('/audio_v2/7/001.mp3'));
 
     final listening =
         await tilawa.urlFor(reciterId: reciterId, surahNumber: surahId);

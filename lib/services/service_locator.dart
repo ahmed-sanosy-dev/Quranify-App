@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:get_it/get_it.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:quran_fi/page_manager.dart';
@@ -37,6 +39,9 @@ Future<void> setupServiceLocator({AudioHandler? audioHandler}) async {
               .urlFor(reciterId: reciterId, surahNumber: surahId),
         ),
       ));
+
+  // هجرة تنزيلات النسخة القديمة: مرة واحدة، بلا حجب لأول frame.
+  unawaited(getIt<DownloadManager>().migrateLegacyDownloads());
 
   getIt.registerLazySingleton<TasbihState>(() => TasbihState());
   getIt.registerLazySingleton<ListeningProgressStore>(

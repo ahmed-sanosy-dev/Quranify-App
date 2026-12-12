@@ -113,8 +113,9 @@ void main() {
   test('الاستئناف شغال على رابط الاستماع الجديد (Range + 206)', () async {
     final tilawa = _FakeTilawa();
     final bytes = List<int>.generate(5000, (i) => i % 251);
-    final file =
-        await File('${temp.path}/audio/7/001.mp3').create(recursive: true);
+    // جزء نازل قبل كده في مسار التنزيل الحالي (audio_v2).
+    final probe = Mp3QuranSource(directory: () async => temp);
+    final file = await probe.fileFor(1, 7);
     await file.writeAsBytes(bytes.sublist(0, 2000));
 
     String? rangeHeader;

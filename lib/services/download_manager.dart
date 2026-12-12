@@ -74,6 +74,9 @@ class DownloadManager extends ChangeNotifier {
 
   static const String prefsKey = 'downloads';
 
+  /// علامة إن تنزيلات النسخة القديمة اتمسحت. بتتكتب بعد نجاح المسح بس.
+  static const String migrationFlagKey = 'downloads_migrated_v2';
+
   final DownloadSource _source;
   final Future<SharedPreferences> Function() _prefs;
   final bool? _isSupportedOverride;
@@ -94,6 +97,23 @@ class DownloadManager extends ChangeNotifier {
       if (task.status == DownloadStatus.running) return task;
     }
     return null;
+  }
+
+  /// مسح تنزيلات النسخة القديمة مرة واحدة بعد التحديث.
+  ///
+  /// قبل ١٢ ديسمبر ٢٠٢٦ كان التنزيل بياخد رابطه من فهرس mp3quran، و١١ قارئ
+  /// كانوا بينزّلوا صوت قارئ تاني. الملفات دي لسه على القرص بنفس مسار
+  /// التشغيل، فبنمسحها كلها (الأولوية للضمان، مش لتوفير المساحة). العلامة
+  /// ما تتكتبش لو المسح فشل، فبيتعاود في التشغيل اللي بعده.
+  Future<void> migrateLegacyDownloads() async {
+    final source = _source;
+    if (source is! LegacyDownloadPurger) return;
+    final purger = source as LegacyDownloadPurger;
+    final prefs = await _prefs();
+    if (prefs.getBool(migrationFlagKey) ?? false) return;
+    final purged = await purger.purgeLegacyDownloads();
+    if (!purged) return;
+    await prefs.setBool(migrationFlagKey, true);
   }
 
   /// يقرأ المهام المحفوظة. أي مهمة كانت تعمل وقت الإغلاق تعود للطابور.
