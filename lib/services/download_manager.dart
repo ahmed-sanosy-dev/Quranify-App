@@ -137,6 +137,30 @@ class DownloadManager extends ChangeNotifier {
     unawaited(_pump());
   }
 
+  /// الملف موجود على القرص فعلًا؟ — من غير أي اعتماد على قائمة المهام.
+  ///
+  /// R2 (١٢ ديسمبر ٢٠٢٦): زر التنزيل كان بيستنتج «منزّلة» من وجود مهمة
+  /// بحالة `done` في `tasks`. لكن المهام بتتبني من التخزين عند التشغيل وقد
+  /// تكون اتمسحت، والفلتر بيراعي `reciterId` الحالي — فسورة منزّلة كان الزر
+  /// بيعرضها «تنزيل السورة». الحقيقة هي الملف على القرص.
+  Future<bool> isDownloadedOnDisk({
+    required int surahId,
+    required int reciterId,
+  }) async {
+    final source = _source;
+    if (source is! LocalFileDownloadSource) return false;
+    final local = source as LocalFileDownloadSource;
+    try {
+      final path = await local.localPathFor(
+        surahId: surahId,
+        reciterId: reciterId,
+      );
+      return path != null && path.isNotEmpty;
+    } on Exception {
+      return false;
+    }
+  }
+
   /// مسار النسخة المنزَّلة من السورة لو خلص تنزيلها، أو null.
   ///
   /// ده اللي بيخلّي التنزيل مفيد فعلًا: التشغيل بيقرأ الملف المحلي بدل

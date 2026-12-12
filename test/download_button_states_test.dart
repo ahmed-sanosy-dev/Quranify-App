@@ -28,7 +28,19 @@ import 'helpers/fake_audio_handler.dart';
 import 'helpers/just_audio_ordering_handler.dart';
 
 /// مصدر تنزيل بنتحكم في تدفّقه: بنبدأ المهمة، وبعدين إحنا اللي بنعلن الخلاص.
-class _ControlledSource implements DownloadSource {
+class _ControlledSource implements DownloadSource, LocalFileDownloadSource {
+  /// الأزواج (قارئ:سورة) اللي ملفها موجود على «القرص».
+  final Set<String> onDisk = <String>{};
+
+  @override
+  Future<String?> localPathFor({
+    required int surahId,
+    required int reciterId,
+  }) async =>
+      onDisk.contains('$reciterId:$surahId')
+          ? '/tmp/audio_v2/$reciterId/${surahId.toString().padLeft(3, '0')}.mp3'
+          : null;
+
   final Map<String, StreamController<DownloadProgress>> _controllers =
       <String, StreamController<DownloadProgress>>{};
   final List<String> started = <String>[];
@@ -50,6 +62,8 @@ class _ControlledSource implements DownloadSource {
   }
 
   void complete(int surahId, int reciterId) {
+    // زي المسار الحقيقي: الملف بيتكتب على القرص، وبعدها التقدّم بيعلن الخلاص.
+    onDisk.add('$reciterId:$surahId');
     _controllers['$reciterId:$surahId']?.add(
       const DownloadProgress(receivedBytes: 10, totalBytes: 10, done: true),
     );
@@ -179,25 +193,62 @@ void main() {
         reason: 'مهمة قارئ تاني مش المفروض تظهر كأنها تنزيل القارئ الحالي');
   });
 
-  testWidgets('بعد إعادة تشغيل التطبيق: سورة منزّلة والزر «التنزيلات»',
+  testWidgets('بعد إعادة تشغيل التطبيق: ملف على القرص ومفيش مهام → «التنزيلات»',
       (tester) async {
-    // الحالة الواقعية اللي أحمد هيشوفها: مفيش مهمة نشطة، ومهمة منزّلة محفوظة.
-    SharedPreferences.setMockInitialValues(<String, Object>{
-      DownloadManager.prefsKey: <String>[
-        '{"surahId":1,"reciterId":7,"status":"done","receivedBytes":10,'
-            '"totalBytes":10}',
-      ],
-    });
-    manager = DownloadManager(source: source, isSupported: true);
-    getIt.unregister<DownloadManager>();
-    getIt.registerSingleton<DownloadManager>(manager);
-    await manager.load();
-
-    expect(manager.tasks.single.isFinished, isTrue);
+    // الحالة الواقعية: مفيش أي مهمة نشطة ولا محفوظة، والملف موجود على القرص.
+    source.onDisk.add('7:1');
+    expect(manager.tasks, isEmpty);
 
     await pumpPage(tester);
     await startPlaying(tester);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 20));
+
     expect(find.byTooltip('التنزيلات'), findsOneWidget,
-        reason: 'المهمة المنزّلة بتفضل في tasks بعد إعادة التشغيل');
+        reason: 'الحقيقة على القرص، مش قائمة المهام');
+  });
+
+  testWidgets('ملف موجود + مهمة جارية لقارئ تاني → «التنزيلات»',
+      (tester) async {
+    source.onDisk.add('7:1');
+    await manager.enqueue(surahId: 1, reciterId: 3);
+    await tester.pump();
+
+    await pumpPage(tester);
+    await startPlaying(tester);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 20));
+
+    expect(find.byTooltip('التنزيلات'), findsOneWidget);
+  });
+
+  testWidgets('مفيش ملف + مهمة جارية → سبينر', (tester) async {
+    await manager.enqueue(surahId: 1, reciterId: 7);
+    await tester.pump();
+
+    await pumpPage(tester);
+    await startPlaying(tester);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 20));
+
+    expect(find.byTooltip('تنزيل السورة'), findsNothing);
+    expect(find.byTooltip('التنزيلات'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byType(CircularProgressIndicator),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('مفيش ملف ولا مهام → «تنزيل السورة»', (tester) async {
+    await pumpPage(tester);
+    await startPlaying(tester);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 20));
+
+    expect(find.byTooltip('تنزيل السورة'), findsOneWidget);
+    expect(find.byTooltip('التنزيلات'), findsNothing);
   });
 }
