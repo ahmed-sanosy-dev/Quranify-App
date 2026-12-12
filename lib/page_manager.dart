@@ -788,6 +788,11 @@ class PageManager {
 
   void _listenToChangesInSurah() {
     _audioHandler.mediaItem.listen((mediaItem) async {
+      // R2 (١٢ ديسمبر ٢٠٢٦): «حذف الكل» كان بيرجّع اسم السورة للشريط بعد ما
+      // يتمسح: removeAll بتفضي الطابور وتصفّر العنوان، بس mediaItem بيفضل
+      // شايل العنصر القديم، والمستمع ده كان بيعيد كتابة العنوان منه. لما
+      // الطابور فاضي مفيش سورة شغالة، مهما قال mediaItem.
+      if (_audioHandler.queue.value.isEmpty) return;
       final surahId = mediaItem == null ? null : _surahNumberOf(mediaItem);
       if (mediaItem != null &&
           surahId != null &&

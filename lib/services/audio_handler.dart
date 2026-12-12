@@ -437,6 +437,7 @@ class MyAudioHandler extends BaseAudioHandler
       // manage Just Audio
       _player.clearAudioSources();
       queue.value = [];
+      mediaItem.add(null);
     } else if (name == "setVolume") {
       await _player.setVolume(extras!["volume"]);
     } else if (name == "setSoundIndex") {
@@ -458,6 +459,9 @@ class MyAudioHandler extends BaseAudioHandler
     } else if (name == "clear") {
       _player.clearAudioSources();
       queue.value.clear();
+      // R2: مفيش عنصر حالي بعد المسح. من غير السطر ده mediaItem بيفضل شايل
+      // السورة القديمة، وأي مستمع بيقرا منها بيرجّع الشريط بعد «حذف الكل».
+      mediaItem.add(null);
     } else if (name == "move") {
       if (extras != null &&
           extras.containsKey("oldIndex") &&
