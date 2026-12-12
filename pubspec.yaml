@@ -84,6 +84,9 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^5.0.0
   rxdart: ^0.28.0
+  # لاختبار الإعداد اللي بيتبعت لمنصة أندرويد في `initAudioService`
+  # (إشعار المشغّل). الإصدار مثبّت أصلًا كاعتماد غير مباشر لـaudio_service.
+  audio_service_platform_interface: ^0.1.3
 
 dependency_overrides:
   # flutter_donation_buttons 0.4.10 pins simple_icons ^10.1.3, which extends

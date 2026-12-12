@@ -17,15 +17,41 @@ import 'package:quran_fi/services/track_duration.dart';
 /// والنتيجة محفوظة.
 Future<AudioHandler>? _serviceHandler;
 
-Future<AudioHandler> initAudioService() {
+/// إعداد خدمة الصوت، وهو المصدر الوحيد لخصائص إشعار المشغّل.
+///
+/// عيب (أحمد، ١٢ ديسمبر ٢٠٢٦): «مقدرش أتحكم في المشغل من الإشعارات تشغيل
+/// إيقاف تبديل». الأزرار نفسها كانت مسجّلة فعلًا (`notificationControls`
+/// و`kCompactActionIndices`)، فالعيب في الإعداد مش في الأزرار. توثيق
+/// `audio_service` بيقول بالحرف عن `androidStopForegroundOnPause`:
+/// «Whether the Android service should switch to a lower priority state when
+/// playback is paused ... while in this lower priority state, the operating
+/// system will also be able to kill your service at any time to reclaim
+/// resources».
+///
+/// يعني مع `true`: أول ما التلاوة تقف، الخدمة تنزل لأولوية واطية،
+/// `AudioService.java:715-722` بينفّذ `stopForeground(STOP_FOREGROUND_DETACH)`
+/// ويحرّر الـwakelock، وأندرويد حرّ يقتل الخدمة، فالإشعار يختفي بأزراره.
+/// وده بالظبط اللي أحمد شافه: إشعار موجود وهو شغّال، ومفيش تحكم وهو واقف.
+///
+/// - `androidStopForegroundOnPause: false`: الخدمة تفضل في المقدمة وقت
+///   الإيقاف، فالإشعار يفضل بأزراره.
+/// - `androidNotificationOngoing: false`: مع الخدمة الأمامية العاملة،
+///   `ongoing` بيتفرض من النظام أصلًا، فالقيمة دي مش بتضيف حماية، بس
+///   بتخلّي النية واضحة: إشعار وسائط عادي مش إشعار مثبّت.
+const AudioServiceConfig kAudioServiceConfig = AudioServiceConfig(
+  androidNotificationChannelId: 'com.mycompany.myapp.audio',
+  androidNotificationChannelName: 'Quran',
+  androidNotificationOngoing: false,
+  androidStopForegroundOnPause: false,
+  androidNotificationIcon: 'drawable/ic_launcher_monochrome',
+);
+
+/// [builder] للتشخيص والاختبار فقط: بيسمح بتثبيت الإعداد على منصة صوت
+/// وهمية من غير بناء مشغّل حقيقي.
+Future<AudioHandler> initAudioService({AudioHandler Function()? builder}) {
   return _serviceHandler ??= AudioService.init(
-    builder: () => MyAudioHandler(),
-    config: const AudioServiceConfig(
-        androidNotificationChannelId: 'com.mycompany.myapp.audio',
-        androidNotificationChannelName: 'Quran',
-        androidNotificationOngoing: true,
-        androidStopForegroundOnPause: true,
-        androidNotificationIcon: "drawable/ic_launcher_monochrome"),
+    builder: builder ?? () => MyAudioHandler(),
+    config: kAudioServiceConfig,
   );
 }
 
