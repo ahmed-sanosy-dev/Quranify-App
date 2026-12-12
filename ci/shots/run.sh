@@ -457,7 +457,9 @@ ensure_app
 sleep 3
 dump s1 >/dev/null 2>&1
 say "  focus_before_play=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-100)"
-PLAY="$(tap_ui s1 "تشغيل" contains top)"
+# exact مش contains: «تشغيل» كجزء من نص بيلقط «قائمة التشغيل» في الشريط العلوي
+# (y=202) والضغطة هناك بتفتح درج الإشعارات بدل ما تشغّل.
+PLAY="$(tap_ui s1 "تشغيل" exact top)"
 say "  play_button=$PLAY"
 sleep 12
 dump s2 >/dev/null 2>&1
@@ -470,7 +472,7 @@ if [ "$(ui has "$DIR/s2.xml" "إيقاف مؤقت" contains 2>/dev/null)" != "YE
   ensure_app
   sleep 3
   dump s2 >/dev/null 2>&1
-  PLAY2="$(tap_ui s2 "تشغيل" contains top)"
+  PLAY2="$(tap_ui s2 "تشغيل" exact top)"
   say "  play_button_retry=$PLAY2"
   sleep 15
   dump s2b >/dev/null 2>&1
@@ -597,8 +599,12 @@ say "  widget_home_texts:"
 ui all "$DIR/w4.xml" 2>/dev/null | head -20 | while IFS= read -r l; do say "    $l"; done
 say "  widget_home_ayat=$(ui has "$DIR/w4.xml" "يُسْرًا" contains 2>/dev/null)"
 say "  widget_home_android_only=$(ui text "$DIR/w4.xml" "أندرويد" | head -1)"
+# نقفل التطبيق الأول عشان نعرف الودجت بيفتح على فين بالظبط، مش على آخر شاشة
+adb shell am force-stop $APP >/dev/null 2>&1
+sleep 3
+say "  focus_before_widget_tap=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-100)"
 adb shell input tap 540 800 >/dev/null 2>&1
-sleep 9
+sleep 10
 shot after_widget_tap
 dump w5 >/dev/null 2>&1
 say "  focus_after_widget_tap=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-110)"
