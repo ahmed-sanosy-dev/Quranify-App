@@ -70,14 +70,30 @@ Duration clampSeekPosition(Duration position, Duration? duration) {
 ///
 /// `androidCompactActionIndices` لازم يشاور على ٣ أزرار موجودة فعلًا، وإلا
 /// أندرويد بيرمي استثناء عند تحديث الإشعار ويفضل الشكل القديم بلا أزرار شغالة.
-List<MediaControl> notificationControls(bool playing) => <MediaControl>[
-      MediaControl.skipToPrevious,
+///
+/// «التالي» و«السابق» بيظهروا بس لما يبقى فيه حاجة فعلًا في الاتجاه ده
+/// (عيب ١٢ ديسمبر ٢٠٢٦: الجلسة كانت بتعلن `SKIP_TO_NEXT` والطابور فيه سورة
+/// واحدة، فالزر كان بيبان ومش بيعمل حاجة).
+List<MediaControl> notificationControls(
+  bool playing, {
+  bool hasNext = true,
+  bool hasPrevious = true,
+}) =>
+    <MediaControl>[
+      if (hasPrevious) MediaControl.skipToPrevious,
       playing ? MediaControl.pause : MediaControl.play,
-      MediaControl.skipToNext,
+      if (hasNext) MediaControl.skipToNext,
       MediaControl.stop,
     ];
 
 const List<int> kCompactActionIndices = <int>[0, 1, 2];
+
+/// الأزرار المضغوطة في الإشعار: أول ٣ أزرار موجودة، مش أكتر من طول القائمة.
+///
+/// `androidCompactActionIndices` بفهرس خارج المدى بيرمي استثناء عند تحديث
+/// الإشعار ويفضل الشكل القديم بلا أزرار شغالة.
+List<int> compactActionIndicesFor(int controlCount) =>
+    <int>[for (var i = 0; i < (controlCount < 3 ? controlCount : 3); i++) i];
 
 /// R2: أي معالج صوت بيبلّغ عن فشل البثّ من خلال الواجهة دي، والصفحة
 /// الرئيسية بتحوّله لرسالة عربية + «جرّب تاني» (قاعدة واحدة لكل مسار فشل).
@@ -116,6 +132,22 @@ MediaItem? mediaItemAt(List<MediaItem> items, int? index) {
 /// والصوت شغال (عيب أحمد، ١٢ ديسمبر ٢٠٢٦).
 ///
 /// بترجّع null بدل فهرس خارج المدى، عشان مستمع just_audio ما يرميش استثناء.
+/// يحوّل مكان العنصر في **ترتيب التشغيل** إلى فهرسه في **الترتيب الأصلي**.
+///
+/// `_player.seek(index:)` بياخد فهرس في الترتيب الأصلي (`currentIndex` نفسه)،
+/// و`queue` عندنا في ترتيب التشغيل. فتمرير مكان التشغيل زي ما هو بيودّي
+/// لسورة تانية لما الخلط شغّال (عيب «التالي بيروح لسورة غلط»، ١٢ ديسمبر ٢٠٢٦).
+int? originalIndexFor({
+  required int? playIndex,
+  required bool shuffleModeEnabled,
+  required List<int> shuffleIndices,
+}) {
+  if (playIndex == null || playIndex < 0) return null;
+  if (!shuffleModeEnabled) return playIndex;
+  if (playIndex >= shuffleIndices.length) return null;
+  return shuffleIndices[playIndex];
+}
+
 int? playIndexFor({
   required int? currentIndex,
   required int queueLength,
@@ -227,8 +259,15 @@ class MyAudioHandler extends BaseAudioHandler
   void _notifyAudioHandlerAboutPlaybackEvents() {
     _player.playbackEventStream.listen((PlaybackEvent event) {
       final playing = _player.playing;
+      final items = queue.value;
+      final playIndex = _currentQueueIndex(items);
+      final controls = notificationControls(
+        playing,
+        hasNext: playIndex >= 0 && playIndex + 1 < items.length,
+        hasPrevious: playIndex >= 0 && playIndex > 0,
+      );
       playbackState.add(playbackState.value.copyWith(
-        controls: notificationControls(playing),
+        controls: controls,
         shuffleMode: (_player.shuffleModeEnabled)
             ? AudioServiceShuffleMode.all
             : AudioServiceShuffleMode.none,
@@ -237,7 +276,7 @@ class MyAudioHandler extends BaseAudioHandler
         },
         // ٣ أزرار مضغوطة (سابق/تشغيل/تالي) — الفهرس ٤ (إغلاق) بيظهر في
         // القائمة الموسّعة بس، فما بيكسرش التحديث.
-        androidCompactActionIndices: kCompactActionIndices,
+        androidCompactActionIndices: compactActionIndicesFor(controls.length),
         processingState: const {
           ProcessingState.idle: AudioProcessingState.idle,
           ProcessingState.loading: AudioProcessingState.loading,
@@ -383,14 +422,16 @@ class MyAudioHandler extends BaseAudioHandler
 
   @override
   Future<void> skipToQueueItem(int index) async {
-    final playIndex = playIndexFor(
-      currentIndex: index,
-      queueLength: queue.value.length,
+    if (index < 0 || index >= queue.value.length) return;
+    // [index] مكان في ترتيب التشغيل (بيجي من `queue.indexOf`)، و`seek` بياخد
+    // فهرس أصلي.
+    final target = originalIndexFor(
+      playIndex: index,
       shuffleModeEnabled: _player.shuffleModeEnabled,
       shuffleIndices: _player.shuffleIndices,
     );
-    if (playIndex == null) return;
-    _player.seek(Duration.zero, index: playIndex);
+    if (target == null) return;
+    _player.seek(Duration.zero, index: target);
   }
 
   @override
@@ -451,7 +492,13 @@ class MyAudioHandler extends BaseAudioHandler
     if (items.isEmpty) return;
     final index = _currentQueueIndex(items);
     if (index < 0 || index + 1 >= items.length) return;
-    await _player.seek(Duration.zero, index: index + 1);
+    final target = originalIndexFor(
+      playIndex: index + 1,
+      shuffleModeEnabled: _player.shuffleModeEnabled,
+      shuffleIndices: _player.shuffleIndices,
+    );
+    if (target == null) return;
+    await _player.seek(Duration.zero, index: target);
     await _player.play();
   }
 
@@ -471,7 +518,13 @@ class MyAudioHandler extends BaseAudioHandler
       await _player.seek(Duration.zero);
       return;
     }
-    await _player.seek(Duration.zero, index: index - 1);
+    final target = originalIndexFor(
+      playIndex: index - 1,
+      shuffleModeEnabled: _player.shuffleModeEnabled,
+      shuffleIndices: _player.shuffleIndices,
+    );
+    if (target == null) return;
+    await _player.seek(Duration.zero, index: target);
     await _player.play();
   }
 
