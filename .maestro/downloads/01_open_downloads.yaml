@@ -2,6 +2,7 @@ appId: com.tarteel.app
 name: downloads/01 open downloads
 ---
 - launchApp:
+    clearState: true
     permissions:
       all: allow
 - waitForAnimationToEnd:
@@ -20,4 +21,4 @@ name: downloads/01 open downloads
 - tapOn: ".*التنزيلات.*"
 - waitForAnimationToEnd:
     timeout: 20000
-- assertVisible: "لا تنزيلات بعد"
+- assertVisible: ".*لا تنزيلات بعد.*"
