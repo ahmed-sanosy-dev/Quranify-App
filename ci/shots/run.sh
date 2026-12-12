@@ -14,7 +14,7 @@ APK="${APK_PATH:-}"
 DIR="${EVIDENCE:-artifacts}/shots"
 mkdir -p "$DIR"
 SUM="$DIR/summary.txt"; : > "$SUM"
-say() { echo "$*"; echo "$*" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
+say() { echo "$*"; echo "$*" >> "$DIR/say.log"; echo "$*" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 sum() { echo "$*" >> "$SUM"; echo "$*"; echo "$*" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 
 UX="$DIR/uix.py"
@@ -259,6 +259,12 @@ sendevent \$D 0 0 0" > "$DIR/drag_sendevent.log" 2>&1
   say "  drag_sendevent_exit=$?"
   return 0
 }
+
+# آخر خطوة قبل الملخص: بنسجل آخر ٤٠ سطر من say.log جوه الدليل نفسه
+final_dump() {
+  tail -60 "$DIR/say.log" 2>/dev/null > "$DIR/say_tail.txt"
+}
+trap final_dump EXIT
 
 capture_shade() { # capture_shade <tag>
   local tag="$1" eb h1 h2
@@ -512,13 +518,21 @@ if [ "$ADD_BTN" != "NONE" ]; then
   dump w3b >/dev/null 2>&1
   shot widget_after_add
 fi
+# الأوامر المتاحة على input (بنكتبها قبل أي محاولة سحب، عشان تتحفظ مهما حصل)
+timeout 30 adb shell input > "$DIR/input_usage.txt" 2>&1
+say "  input_usage_probe_exit=$?"
+# لو ما قدرناش نقرا حدود المعاينة، بنستخدم إحداثيات الصندوق المعروف على pixel_6:
+# [57,1556][1023,2142] → النص (540,1849)
+if [ "$PREV" = "NONE" ] || [ -z "$PREV" ]; then
+  PREV="[57,1556][1023,2142]"
+  say "  preview_bounds=FALLBACK $PREV"
+fi
 if [ "$PREV" != "NONE" ] && [ -n "$PREV" ]; then
   set -- $PREV
   X=$(( ($1 + $3) / 2 )); Y=$(( ($2 + $4) / 2 ))
   say "  drag_from=$X $Y"
-  adb shell input > "$DIR/input_usage.txt" 2>&1
   say "  input_usage=$(tr '\n' ' ' < "$DIR/input_usage.txt" | tr -d '\r' | cut -c1-240)"
-  adb shell input draganddrop $X $Y 540 900 2000 > "$DIR/drag_draganddrop.log" 2>&1
+  timeout 40 adb shell input draganddrop $X $Y 540 900 2000 > "$DIR/drag_draganddrop.log" 2>&1
   sleep 6
   dump w4 >/dev/null 2>&1
   if [ "$(ui has "$DIR/w4.xml" "آية اليوم من ترتيل" contains 2>/dev/null)" = "YES" ]; then
@@ -542,6 +556,7 @@ if [ "$(ui has "$DIR/w4.xml" "آية اليوم من ترتيل" contains 2>/dev
 fi
 sleep 6
 shot widget_placed
+sum "5) الويدجت: محاولة من ${PREV:-none} | placed_text=$(ui has "$DIR/w4.xml" "آية" contains 2>/dev/null) | focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-70)"
 say "  home_after_place:"
 ui all "$DIR/w4.xml" 2>/dev/null | head -30 | while IFS= read -r l; do say "    $l"; done
 say "  widget_text_lines:"
@@ -564,6 +579,7 @@ else
   sum "5) الويدجت: FAIL — مفيش نص آية على الشاشة الرئيسية"
 fi
 
+final_dump
 say "== الملخص =="
 cat "$SUM" | while IFS= read -r l; do say "$l"; done
 say "== نهاية الصور =="
