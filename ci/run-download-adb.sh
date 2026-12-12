@@ -68,6 +68,24 @@ dump1() {
   say "  tree_$1_bytes=$(stat -c%s "$DIR/$1.xml" 2>/dev/null)"
   python3 ci/ui.py descs "$DIR/$1.xml" 2>/dev/null | head -30 | sed 's/^/    /'
 }
+ensure_app_tree() {
+  local a=0
+  while [ $a -lt 3 ]; do
+    adb shell uiautomator dump /sdcard/win.xml >/dev/null 2>&1
+    adb shell cat /sdcard/win.xml > "$DIR/probe.xml" 2>/dev/null
+    if python3 ci/ui.py has "$DIR/probe.xml" "الفاتحة" >/dev/null 2>&1; then
+      say "  app_tree_ok_attempt=$a"; return 0
+    fi
+    say "  [env] شجرة التطبيق مش ظاهرة (attempt $a, bytes=$(stat -c%s "$DIR/probe.xml" 2>/dev/null)) — HOME + إعادة إطلاق"
+    adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+    sleep 2
+    adb shell am start -n $APP/com.ryanheise.audioservice.AudioServiceActivity >/dev/null 2>&1
+    sleep 8
+    a=$((a+1))
+  done
+  return 1
+}
+ensure_app_tree || say "  [env] التطبيق مش بيرسم بعد 3 محاولات"
 dump1 t1
 # لو المشغّل موقوف: نشغّله الأول — الزر مش بيترسم قبل ما تبقى فيه سورة حالية
 PLAY="$(python3 ci/ui.py centerx "$DIR/t1.xml" "تشغيل" 2>/dev/null)"
