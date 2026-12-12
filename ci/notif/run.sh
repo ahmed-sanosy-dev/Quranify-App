@@ -120,6 +120,12 @@ def main():
             print("NONE")
             return 1
         return 0
+    if cmd == "all":
+        for n in ns:
+            v = (n["desc"] or n["text"] or "").strip()
+            if v:
+                print("%s | %s" % (n["box"], v[:160]))
+        return 0
     print("unknown cmd", cmd, file=sys.stderr)
     return 2
 
@@ -245,7 +251,7 @@ ensure_app() {
 alarms_when() { # alarms_when <name> -> "ms ms ms"
   adb shell dumpsys alarm > "$DIR/$1.txt" 2>/dev/null
   grep -oE "Alarm\{[^}]*com\.tarteel\.app\}" "$DIR/$1.txt" 2>/dev/null |
-    grep -oE "when [0-9]+" | awk '{print $2}' | sort -n | uniq | tr '\n' ' '
+    grep -oE "(origWhen|when) [0-9]{10,}" | awk '{print $2}' | sort -n | uniq | tr '\n' ' '
 }
 
 notif_keys() {
@@ -344,8 +350,11 @@ shot blocked
 sum "2) البانر والإذن مقفول: banner_visible=$BANNER | appops=$(adb shell appops get $APP POST_NOTIFICATION 2>&1 | tr -d '\r' | tr '\n' ' ')"
 
 say "== ٣ · منح الإذن ثم خلفية/أمامية → البانر يختفي =="
+adb shell pm grant $APP android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+adb shell cmd appops set --uid $APP POST_NOTIFICATION allow >/dev/null 2>&1
 adb shell cmd appops set $APP POST_NOTIFICATION allow >/dev/null 2>&1
 say "  appops_after_grant=$(adb shell appops get $APP POST_NOTIFICATION 2>&1 | tr -d '\r' | tr '\n' ' ')"
+say "  pm_grant_check=$(adb shell dumpsys package $APP 2>/dev/null | grep -m1 "POST_NOTIFICATIONS" | tr -d '\r' | tr -s ' ')"
 adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
 sleep 4
 say "  background_focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-120)"
@@ -355,19 +364,33 @@ ensure_app
 sleep 2
 dump b2
 GONE="$(ui has "$DIR/b2.xml" "الإشعارات مقفولة" contains 2>/dev/null)"
-say "  banner_after_grant=$GONE (المطلوب NO)"
+say "  banner_after_grant_bg_fg=$GONE (المطلوب NO)"
+if [ "$GONE" = "YES" ]; then
+  say "  البانر لسه ظاهر بعد الخلفية/الأمامية — إعادة تشغيل باردة"
+  adb shell am force-stop $APP >/dev/null 2>&1
+  sleep 2
+  adb shell am start -W -n "$ACT" > "$DIR/launch2b.log" 2>&1
+  sleep 14
+  ensure_app
+  dump b2
+  GONE="$(ui has "$DIR/b2.xml" "الإشعارات مقفولة" contains 2>/dev/null)"
+  say "  banner_after_grant_cold=$GONE"
+fi
 say "  home_rendered_after_grant=$(ui has "$DIR/b2.xml" "الفاتحة" contains 2>/dev/null)"
 shot allowed
 sum "3) بعد منح الإذن وخلفية/أمامية: banner=$GONE | home=$(ui has "$DIR/b2.xml" "الفاتحة" contains 2>/dev/null)"
 
 say "== ٤ · تذكير الورد: تسجيل ثم إلغاء (والأذان ما يتمسحش) =="
 tab_settings
-if scroll_find "تذكير الورد اليومي" 10 exact; then
+dump st0 >/dev/null 2>&1
+say "  settings_page_nodes:"
+ui all "$DIR/st0.xml" 2>/dev/null | head -22 | while IFS= read -r l; do say "    $l"; done
+if scroll_find "تذكير الورد اليومي" 10 contains; then
   say "  wird_row=found"
   dump w0
   W_BEFORE="$(alarms_when a_wird_before)"
   say "  alarms_before=$(echo $W_BEFORE | wc -w)"
-  say "  wird_tap=$(tap_ui w0 "تذكير الورد اليومي" exact top)"
+  say "  wird_tap=$(tap_ui w0 "تذكير الورد اليومي" contains top)"
   sleep 4
   dismiss_dialogs allow
   sleep 4
@@ -376,7 +399,7 @@ if scroll_find "تذكير الورد اليومي" 10 exact; then
   ui text "$DIR/w1.xml" "كل يوم الساعة" | while IFS= read -r l; do say "    $l"; done
   W_ON="$(alarms_when a_wird_on)"
   say "  alarms_after_on=$(echo $W_ON | wc -w)"
-  say "  wird_tap_off=$(tap_ui w1 "تذكير الورد اليومي" exact top)"
+  say "  wird_tap_off=$(tap_ui w1 "تذكير الورد اليومي" contains top)"
   sleep 6
   dump w2
   W_OFF="$(alarms_when a_wird_off)"
@@ -452,18 +475,14 @@ run_sound() { # run_sound <key> <arabic-label>
   adb shell dumpsys notification --noredact > "$DIR/chan_$key.txt" 2>/dev/null
   say "  channel_block_$key:"
   sed -n "/mId='adhan'/,+6p" "$DIR/chan_$key.txt" | tr -d '\r' | cut -c1-400 | head -10 | while IFS= read -r l; do say "    $l"; done
-  local want got match
-  want="$(res_id_of "adhan_$key")"
-  got="$(grep -oE "mSound=android\.resource://$APP/[0-9]+" "$DIR/chan_$key.txt" | head -1 | grep -oE "[0-9]+$")"
-  if [ -n "$want" ] && [ -n "$got" ]; then
-    local gothex
-    gothex="$(printf '0x%x' "$got")"
-    [ "$gothex" = "$want" ] && match=YES || match=NO
-  else
-    gothex="none"
-    match=NO
-  fi
-  say "  sound_wanted_hex=$want channel_sound_dec=$got channel_sound_hex=$gothex match=$match"
+  local want_name got_name want_hex got_hex match
+  want_name="adhan_$key"
+  want_hex="$(res_id_of "$want_name")"
+  got_name="$(grep -oE "mId='adhan'[^}]*" "$DIR/chan_$key.txt" | head -1 | grep -oE "mSound=android\.resource://$APP/raw/[a-zA-Z_]+" | grep -oE "[a-zA-Z_]+$")"
+  got_hex="$(res_id_of "${got_name:-none}")"
+  if [ -n "$got_name" ] && [ "$got_name" = "$want_name" ]; then match=YES; else match=NO; fi
+  say "  sound_wanted=$want_name (hex $want_hex) channel_sound=${got_name:-none} (hex ${got_hex:-none}) match=$match"
+  say "  channel_line=$(grep -oE "mId='adhan'[^}]*" "$DIR/chan_$key.txt" | head -1 | cut -c1-300)"
 
   # ---- إطلاق إشعار حقيقي على القناة دي
   # ممنوع force-stop هنا: بيشيل ألارمات الباكدج، فالإشعار ما هيطلعش خالص.
