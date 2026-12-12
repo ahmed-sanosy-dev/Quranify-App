@@ -1,6 +1,6 @@
 # قياس مسار الإشعارات والأذان على محاكي API 34 (KVM) — ورك فلو منفصل.
 #
-# بيبني APK x86_64 من الكوميت المثبّت (a7070b7 — فيه إصلاح قناة الأذان)، يثبته **بدون -g**،
+# بيبني APK x86_64 من الكوميت المثبّت (c9e51a9 = v1.0.9-test15)، يثبته **بدون -g**،
 # ويشغّل ci/notif/run.sh اللي بيقيس: حالة إذن الإشعارات قبل أول فتح · البانر
 # العربي · اختفاءه بعد المنح · تذكير الورد · إشعار أذان حقيقي بيطلع في وقته ·
 # صوت القناة لكل صوت من الأربعة + دليل تشغيل صوتي.
@@ -32,7 +32,7 @@ jobs:
       - name: جلب كود التطبيق من الكوميت المثبّت
         uses: actions/checkout@v4
         with:
-          ref: a7070b778065ac3b0aa5a8848821d28ccd72e038
+          ref: c9e51a904eae27d03937a0dd80d053df82469db1
           path: app
       - uses: actions/setup-java@v4
         with:
@@ -126,7 +126,7 @@ jobs:
           git config user.email "emulator-harness@users.noreply.github.com"
           git checkout -B evidence/notif
           git add -f artifacts
-          git commit -m "evidence: notif/adhan run ${GITHUB_RUN_ID} (ref a7070b7 adhan-channel-fix)" || echo "لا تغييرات"
+          git commit -m "evidence: notif/adhan run ${GITHUB_RUN_ID} (ref c9e51a9 test15)" || echo "لا تغييرات"
           git push -f origin evidence/notif
       - name: فحص res/raw في الـAPK (سكربت الباني، بعد القياسات)
         if: always()
