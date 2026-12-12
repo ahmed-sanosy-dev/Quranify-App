@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# «التالي» والإشعار والتشغيل موقوف: هل التشغيل يبدأ فعلًا؟
+# test5: كل زر في الإشعار وهو واقف — حالة media_session قبل/بعد بأرقام.
 set -u
 APP=com.tarteel.app
-OUT="${EVIDENCE:-artifacts}"; APK="${APK_PATH:-}"; DIR="$OUT/next"; mkdir -p "$DIR"
+OUT="${EVIDENCE:-artifacts}"; APK="${APK_PATH:-}"; DIR="$OUT/next5"; mkdir -p "$DIR"
 say() { echo "$@"; echo "$@" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 ui() { local c="$1"; local f="$2"; shift 2; python3 ci/ui.py "$c" "$f" "$@"; }
-has() { ui has "$1" "$2" >/dev/null 2>&1 && echo yes || echo no; }
 tapx() { local f="$1" n="$2" c; c="$(ui centerx "$f" "$n" 2>/dev/null)"; if [ -n "$c" ]; then set -- $c; adb shell input tap "$1" "$2" >/dev/null 2>&1; echo "$1 $2"; else echo none; fi; }
 dump() {
   local n="$1" a=0 sz
@@ -20,8 +19,10 @@ dump() {
   done
   printf '<hierarchy></hierarchy>' > "$DIR/$n.xml"; say "  dump_$n=FAIL"; return 1
 }
-ms() { adb shell dumpsys media_session 2>/dev/null | grep -m2 -E "state=PlaybackState|metadata:" | tr -d '\r' | cut -c1-260; }
-title() { adb shell dumpsys notification --noredact 2>/dev/null | grep -m1 -A12 "pkg=com.tarteel.app" | grep -E "android.title|android.text" | tr -d '\r' | cut -c1-160; }
+st() { adb shell dumpsys media_session 2>/dev/null | grep -m1 "state=PlaybackState" | tr -d '\r' | sed 's/.*state=PlaybackState/PlaybackState/' | cut -c1-120; }
+ti() { adb shell dumpsys notification --noredact 2>/dev/null | grep -m1 -A40 "pkg=com.tarteel.app" | grep -E "android.title|android.text" | tr -d '\r' | cut -c1-120 | tr '\n' ' '; }
+rec() { adb shell dumpsys notification --noredact 2>/dev/null | grep -c "pkg=com.tarteel.app"; }
+show() { say "    $1 | $(st) | $(ti) | rec=$(rec)"; }
 
 say "== تحضير =="
 adb wait-for-device
@@ -42,65 +43,62 @@ while [ $a -lt 4 ]; do
   adb shell am start -n $APP/com.ryanheise.audioservice.AudioServiceActivity >/dev/null 2>&1
   sleep 10; a=$((a+1))
 done
-
-say "== تشغيل الفاتحة =="
 ROW="$(ui center "$DIR/h0.xml" "الفاتحة" 2>/dev/null)"; [ -z "$ROW" ] && ROW="585 1450"
 say "  row_coord=$ROW"
 set -- $ROW; adb shell input tap "$1" "$2" >/dev/null 2>&1
 sleep 10
 dump s1 || true
-P="$(ui centerx "$DIR/s1.xml" "إيقاف مؤقت" 2>/dev/null)"
-if [ -z "$P" ]; then say "  start_play=$(tapx "$DIR/s1.xml" "تشغيل")"; sleep 8; fi
-say "  STATE_PLAYING:"
-ms | while IFS= read -r l; do say "    $l"; done
-say "  TITLE_PLAYING: $(title)"
+[ -z "$(ui centerx "$DIR/s1.xml" "إيقاف مؤقت" 2>/dev/null)" ] && { say "  start=$(tapx "$DIR/s1.xml" "تشغيل")"; sleep 8; }
+show "PLAYING"
 
-say "== إيقاف من داخل التطبيق =="
+say "== إيقاف من جوه التطبيق =="
 dump s2 || true
 P2="$(ui centerx "$DIR/s2.xml" "إيقاف مؤقت" 2>/dev/null)"
 say "  pause_coord=${P2:-none}"
 [ -n "$P2" ] && { set -- $P2; adb shell input tap "$1" "$2" >/dev/null 2>&1; }
 sleep 4
-say "  STATE_PAUSED:"
-ms | while IFS= read -r l; do say "    $l"; done
-say "  TITLE_PAUSED: $(title)"
-dump s3 || true
-say "  play_btn_after_pause=$(ui centerx "$DIR/s3.xml" "تشغيل" 2>/dev/null)"
+show "PAUSED"
+say "  notif_records_after_pause=$(rec)   (0 = الإشعار اختفى)"
 
-say "== «التالي» بأمر media_session (مش بلمسة) =="
+say "== dispatch next =="
 adb shell cmd media_session dispatch next >/dev/null 2>&1
-say "  dispatched=next"
-sleep 2
-say "  STATE_AFTER_DISPATCH_t+2:"
-ms | while IFS= read -r l; do say "    $l"; done
-sleep 6
-say "  STATE_AFTER_DISPATCH_t+8:"
-ms | while IFS= read -r l; do say "    $l"; done
+sleep 2; show "NEXT_t+2"
+sleep 6; show "NEXT_t+8"
 
-say "== «التالي» من الإشعار (لمسة) =="
+say "== dispatch previous =="
+adb shell cmd media_session dispatch previous >/dev/null 2>&1
+sleep 2; show "PREV_t+2"
+sleep 6; show "PREV_t+8"
+
+say "== dispatch play =="
+adb shell cmd media_session dispatch play >/dev/null 2>&1
+sleep 3; show "PLAY_t+3"
+sleep 5; show "PLAY_t+8"
+
+say "== أزرار الإشعار (لمس) =="
 adb shell cmd statusbar expand-notifications >/dev/null 2>&1
 sleep 3
 adb shell input swipe 540 420 540 1100 400 >/dev/null 2>&1
 sleep 3
-dump sh2 || true
-N="$(ui centerx "$DIR/sh2.xml" "Next track" 2>/dev/null)"
-say "  next_coord=${N:-none}"
-if [ -n "$N" ]; then
-  set -- $N
-  say "  notif_block_before:"
-  adb shell dumpsys notification --noredact 2>/dev/null | grep -m1 -A30 "pkg=com.tarteel.app" | grep -E "android.title|android.text" | tr -d '\r' | cut -c1-140 | while IFS= read -r l; do say "    $l"; done
-  adb shell input tap "$1" "$2" >/dev/null 2>&1
-  sleep 3
-  say "  STATE_AFTER_TAP_t+3:"
-  ms | while IFS= read -r l; do say "    $l"; done
-  say "  notif_block_after:"
-  adb shell dumpsys notification --noredact 2>/dev/null | grep -m1 -A30 "pkg=com.tarteel.app" | grep -E "android.title|android.text" | tr -d '\r' | cut -c1-140 | while IFS= read -r l; do say "    $l"; done
-  sleep 6
-  say "  STATE_AFTER_TAP_t+9:"
-  ms | while IFS= read -r l; do say "    $l"; done
-fi
-adb shell cmd statusbar collapse >/dev/null 2>&1
-
-say "== الخلاصة =="
-echo "## after_next: $(ms | head -1)" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+dump sh || true
+say "  shade_bytes=$(stat -c%s "$DIR/sh.xml" 2>/dev/null)"
+say "  buttons_in_shade=$(grep -oE 'content-desc="(Previous track|Next track|Pause|Play|Stop)"' "$DIR/sh.xml" 2>/dev/null | sort -u | tr '\n' ' ')"
+# لو شغّال دلوقتي: نوقف الأول عشان نختبر الأزرار وهو واقف
+PB="$(ui centerx "$DIR/sh.xml" "Pause" 2>/dev/null)"
+if [ -n "$PB" ]; then set -- $PB; adb shell input tap "$1" "$2" >/dev/null 2>&1; sleep 3; show "PAUSED_again_by_shade"; fi
+for B in "Previous track" "Next track"; do
+  adb shell cmd statusbar expand-notifications >/dev/null 2>&1
+  sleep 2
+  dump "b_$(echo $B | tr ' ' '_')" || true
+  C="$(ui centerx "$DIR/b_$(echo $B | tr ' ' '_').xml" "$B" 2>/dev/null)"
+  say "  coord_$B=${C:-none}"
+  if [ -n "$C" ]; then
+    set -- $C; adb shell input tap "$1" "$2" >/dev/null 2>&1
+    sleep 3; show "TAP_$B"
+    adb shell cmd statusbar collapse >/dev/null 2>&1
+    sleep 1
+  fi
+done
+say "== النتيجة =="
+echo "## final: $(st)" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
 exit 0
