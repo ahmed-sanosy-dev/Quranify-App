@@ -36,14 +36,18 @@ say "  focus=$(adb shell dumpsys window 2>/dev/null | grep -i mCurrentFocus | he
 
 say "== البحث عن زر التنزيل (إحداثيات مرشّحة في شريط المشغّل) =="
 FOUND=no
-for XY in "60 202" "156 202" "252 202" "348 202" "84 196" "180 196"; do
+BASE_MD5="$(md5sum "$DIR/02_surah.png" 2>/dev/null | cut -d" " -f1)"
+say "  baseline_md5=$BASE_MD5"
+# مفيش فحص على logcat: كلمة download بتطلع من خدمات جوجل نفسها (module download) وده false positive.
+for XY in "60 202" "156 202" "252 202" "348 202" "444 202" "84 196" "180 196" "276 196"; do
   set -- $XY
-  say "  try tap $1,$2"
   adb shell input tap "$1" "$2" >/dev/null 2>&1
-  sleep 6
+  sleep 8
   NOW="$(lsdir)"
+  M="$(adb exec-out screencap -p 2>/dev/null | md5sum | cut -d" " -f1)"
+  FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -i mCurrentFocus | head -1 | tr -d '\r')"
+  say "  tap $1,$2 → md5_changed=$([ "$M" != "$BASE_MD5" ] && echo yes || echo no) · focus=$(echo "$FOCUS" | sed "s/.*u0 //")"
   if [ "$NOW" != "$BEFORE" ]; then FOUND=yes; say "  download_dir_changed_after=$1,$2"; break; fi
-  if adb logcat -d 2>/dev/null | grep -qiE 'download.*(start|enqueue)|بدء التنزيل'; then FOUND=yes; say "  logcat_download_after=$1,$2"; break; fi
 done
 say "  tap_found=$FOUND"
 
