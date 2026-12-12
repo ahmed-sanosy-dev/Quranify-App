@@ -22,7 +22,7 @@ dump_to() {
 }
 CUR=""
 snap() { CUR="$(dump_to "$1")"; }
-ui() { python3 ci/ui.py "$@" "$CUR"; }
+ui() { local cmd="$1"; shift; python3 ci/ui.py "$cmd" "$CUR" "$@"; }
 has() { ui has "$1"; }
 tapdesc() {
   local c
