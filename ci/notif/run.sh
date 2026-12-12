@@ -250,8 +250,10 @@ ensure_app() {
 
 # حالة مشغّل صوت الإشعارات في dumpsys audio (state:started يعني بيرنّ دلوقتي).
 player_state() {
-  grep -oE "AudioPlaybackConfiguration piid:[0-9]+[^\n]*usage=USAGE_NOTIFICATION[^\n]*" "$1" 2>/dev/null |
-    head -1 | grep -oE "piid:[0-9]+|state:[a-z]+|sampleRate=[0-9]+" | tr '\n' ' '
+  # [^\n] في ERE معناها «أي حرف غير backslash وغير n» مش «أي حرف غير سطر جديد»،
+  # فكانت بترجّع فاضي. بنقرا السطر اللي فيه USAGE_NOTIFICATION ونستخرج منه.
+  grep -F "usage=USAGE_NOTIFICATION" "$1" 2>/dev/null | head -1 | tr -d '\r' |
+    grep -oE "piid:[0-9]+|state:[a-z]+|sampleRate=[0-9]+" | tr '\n' ' '
 }
 
 alarms_when() { # alarms_when <name> -> "ms ms ms"
@@ -590,10 +592,21 @@ run_sound() { # run_sound <key> <arabic-label>
   sleep 20
   adb shell dumpsys audio > "$DIR/audio60_$key.txt" 2>/dev/null
   say "  player_at_60s=$(player_state "$DIR/audio60_$key.txt")"
+  # بنسيب الجهاز في حاله لحد ما الصوت يقف لوحده (بحد أقصى ٢٦٠ ثانية) عشان نقيس
+  # الطول الحقيقي بدل ما نفتح الدرج فيقطعه. الدرج بيتفتح بعد كده خالص.
+  local wait_s=60 last=""
+  cp -f "$DIR/audio60_$key.txt" "$DIR/audio_last_$key.txt" 2>/dev/null
+  while [ $wait_s -lt 260 ]; do
+    sleep 10; wait_s=$((wait_s + 10))
+    adb shell dumpsys audio > "$DIR/audio_last_$key.txt" 2>/dev/null
+    last="$(player_state "$DIR/audio_last_$key.txt")"
+    echo "$last" | grep -q "state:started" || break
+  done
+  say "  player_poll_end_s=$wait_s state_then=$(echo ${last:-EMPTY} | tr ' ' '_')"
   local ev dur piid
   piid="$(player_state "$DIR/audio_$key.txt" | grep -oE "piid:[0-9]+" | head -1)"
   say "  player_piid=${piid:-none}"
-  ev="$(grep -E "player ${piid:-piid:0} event:(started|stopped)" "$DIR/audio60_$key.txt" 2>/dev/null | tail -2)"
+  ev="$(grep -E "player ${piid:-piid:0} event:(started|stopped)" "$DIR/audio_last_$key.txt" 2>/dev/null | tail -2)"
   say "  player_events=$(echo "$ev" | tr '\n' ';')"
   dur="$(echo "$ev" | awk '{n=split($2,t,":"); s=t[1]*3600+t[2]*60+t[3]+t[4]/1000; if($5 ~ /started/){st=s; has=1} else if(has){printf "%.1f", s-st; f=1}} END{if(!f) printf "NOT_MEASURED"}')"
   say "  player_played_s=$dur"
@@ -603,7 +616,7 @@ run_sound() { # run_sound <key> <arabic-label>
   sleep 3
   shot shade_$key
   adb shell cmd statusbar collapse >/dev/null 2>&1
-  sum "6/$key) قناة=${got_id:-none} صوت=${got_name:-none} (متوقع $want_name) match=$match | طلع بعد ${found}s | مشغّل عند الإطلاق=$(player_state "$DIR/audio_$key.txt") | +١٠ث=$(player_state "$DIR/audio10_$key.txt") | +٢٠ث=$(player_state "$DIR/audio20_$key.txt") | +٤٠ث=$(player_state "$DIR/audio40_$key.txt") | +٦٠ث=$(player_state "$DIR/audio60_$key.txt") | مدة_التشغيل=${dur}s"
+  sum "6/$key) قناة=${got_id:-none} صوت=${got_name:-none} (متوقع $want_name) match=$match | طلع بعد ${found}s | مشغّل عند الإطلاق=$(player_state "$DIR/audio_$key.txt") | +٦٠ث=$(player_state "$DIR/audio60_$key.txt") | استنى لحد ${wait_s}ث | مدة_التشغيل=${dur}s"
   return 0
 }
 
