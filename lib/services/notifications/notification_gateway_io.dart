@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -315,34 +316,54 @@ class LocalNotificationGateway
   /// بإعدادات القناة، فالصوت فضل `tone_soft` بعد اختيار «أذان مكة»: الإشعار
   /// بيطلع والنغمة هي اللي بترن (١٫٢٥ ثانية مقابل دقيقة+ للأذان).
   ///
-  /// دلوقتي: أي قناة أذان تانية بتتشال (بما فيها القناة القديمة `adhan`)،
-  /// وقناة الصوت المختار بتتنشئ أول مرة بس بصوتها الصح. مفيش أي «تحديث صوت
-  /// لقناة موجودة»، فمفيش اعتماد على سلوك أندرويد في الحالة دي.
+  /// عيب تاني (١٢ ديسمبر ٢٠٢٦، قياس على `a7070b7`): المسح كان معتمد على
+  /// `getNotificationChannels()`، وهي رجّعت فاضي على أندرويد ١٤، فالقنوات
+  /// فضلت بتتراكم (٤ قنوات بعد ٤ اختيارات). دلوقتي المسح بقايمة معروفة
+  /// (`kKnownAdhanChannelIds`) مش بقايمة النظام، وكل مسح/إنشاء بيتسجل في
+  /// اللوج عشان يتقاس من الجهاز.
   @override
   Future<void> ensureAdhanChannel(String? soundResource) async {
     await initialize();
     final android = _plugin.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
     if (android == null) return;
-    final channels = await android.getNotificationChannels() ??
-        <AndroidNotificationChannel>[];
+    List<String> listed = const <String>[];
+    try {
+      final channels = await android.getNotificationChannels();
+      listed = (channels ?? const <AndroidNotificationChannel>[])
+          .map((channel) => channel.id)
+          .toList();
+    } catch (error) {
+      developer.log('getNotificationChannels failed: $error',
+          name: 'tarteel.notifications');
+    }
     final plan = adhanChannelPlanFor(
       soundResource: soundResource,
-      existingChannelIds: channels.map((channel) => channel.id).toList(),
+      existingChannelIds: listed,
+      knownChannelIds: kKnownAdhanChannelIds,
     );
-    for (final channelId in plan.toDelete) {
-      await android.deleteNotificationChannel(channelId: channelId);
-    }
-    if (!plan.create) return;
-    await android.createNotificationChannel(AndroidNotificationChannel(
-      plan.channelId,
-      channelName,
-      description: 'تذكيرات ترتيل ومواقيت الصلاة',
-      importance: Importance.high,
-      sound: soundResource == null
-          ? null
-          : RawResourceAndroidNotificationSound(soundResource),
-    ));
+    await applyAdhanChannelPlan(
+      plan: plan,
+      soundResource: soundResource,
+      deleteChannel: (channelId) async {
+        developer.log('delete adhan channel: $channelId',
+            name: 'tarteel.notifications');
+        await android.deleteNotificationChannel(channelId: channelId);
+      },
+      createChannel: (channelId, resource) async {
+        developer.log('create adhan channel: $channelId -> $resource',
+            name: 'tarteel.notifications');
+        await android.createNotificationChannel(AndroidNotificationChannel(
+          channelId,
+          channelName,
+          description: 'تذكيرات ترتيل ومواقيت الصلاة',
+          importance: Importance.high,
+          sound: resource == null
+              ? null
+              : RawResourceAndroidNotificationSound(resource),
+        ));
+      },
+    );
   }
 
   /// إشعار فوري على قناة التذكيرات (`reminder`).

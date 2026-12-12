@@ -85,7 +85,9 @@ void main() {
         existingChannelIds: const <String>[],
       );
       expect(plan.create, isTrue);
-      expect(plan.toDelete, isEmpty);
+      // قايمة النظام فاضية ⇒ بنمسح المعرّف القديم `adhan` احتياطيًا (مسح
+      // قناة مش موجودة مالوش أثر)، ومفيش أي قناة أذان تانية معروفة بتتشال.
+      expect(plan.toDelete, <String>[kLegacyAdhanChannelId]);
       expect(plan.channelId, contains(sound.resource.replaceFirst('adhan_', '')),
           reason: '${sound.name}: معرّف القناة لازم يقول الصوت');
       expect(ids.add(plan.channelId), isTrue,

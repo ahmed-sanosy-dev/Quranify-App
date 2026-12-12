@@ -163,27 +163,76 @@ class AdhanChannelPlan {
   final bool create;
 }
 
-/// خطة ضمان قناة الأذان للصوت المختار، من قايمة القنوات الموجودة على الجهاز.
+/// معرّفات كل قنوات الأذان اللي ممكن تكون موجودة على الجهاز (قناة لكل صوت).
 ///
-/// بتشيل أي قناة أذان تانية (بما فيها القناة القديمة `adhan` اللي كانت واحدة
-/// لكل الأصوات)، وبتنشئ قناة الصوت المختار لو مش موجودة. النتيجة: قناة أذان
-/// واحدة ظاهرة في إعدادات أندرويد، وصوتها دايمًا هو اللي المستخدم اختاره.
+/// لازمة لأن `getNotificationChannels()` **رجّعت فاضي** على أندرويد ١٤
+/// (قياس ١٢ ديسمبر ٢٠٢٦ على `a7070b7`: ٤ قنوات أذان فضلوا موجودين بعد ٤
+/// اختيارات). الاعتماد على قايمة النظام وحدها خلّى المسح ما يحصلش خالص.
+///
+/// `adhan_channel_per_sound_test` بيتأكد إن القايمة دي مطابقة لـ`PrayerSound`
+/// كلها، فأي صوت جديد يضاف لازم يضاف هنا كمان وإلا الاختبار بيسقط.
+const List<String> kKnownAdhanChannelIds = <String>[
+  'adhan_makkah',
+  'adhan_madinah',
+  'adhan_classic',
+  'adhan_fajr',
+  'adhan_tone_soft',
+  'adhan_tone_chime',
+  'adhan_tone_alert',
+];
+
+/// خطة ضمان قناة الأذان للصوت المختار.
+///
+/// - [existingChannelIds]: اللي النظام رجّعه فعلًا (ممكن يبقى فاضي — عيب
+///   أندرويد اللي فوق).
+/// - [knownChannelIds]: المعرّفات اللي إحنا عارفين إن ممكن تكون موجودة.
+///
+/// أي معرّف أذان تاني (من الاتنين، ومن القناة القديمة `adhan`) بيتشال،
+/// وقناة الصوت المختار بتتنشئ لو النظام ما قالش إنها موجودة. الهدف: قناة أذان
+/// واحدة في إعدادات أندرويد — ومقيس باختبار `adhan_channel_per_sound_test`
+/// (عدد القنوات بعد اختيار صوتين)، مش مفترض.
 AdhanChannelPlan adhanChannelPlanFor({
   required String? soundResource,
   required List<String> existingChannelIds,
+  List<String> knownChannelIds = const <String>[],
 }) {
   final channelId = adhanChannelIdFor(soundResource);
-  final toDelete = existingChannelIds
-      .where((existing) =>
-          existing != channelId &&
-          (existing == kLegacyAdhanChannelId ||
-              existing.startsWith(kAdhanChannelIdPrefix)))
+  // لو النظام ما رجّعش أي قناة خالص، بنمشي على القايمة المعروفة (عيب
+  // أندرويد ١٤). لو رجّع قايمة، بنحترمها وما بنمسحش قنوات مش موجودة.
+  final effective = existingChannelIds.isEmpty
+      ? <String>[...knownChannelIds, kLegacyAdhanChannelId]
+      : existingChannelIds;
+  final toDelete = effective
+      .where((candidate) =>
+          candidate != channelId &&
+          (candidate == kLegacyAdhanChannelId ||
+              candidate.startsWith(kAdhanChannelIdPrefix)))
       .toList();
   return AdhanChannelPlan(
     channelId: channelId,
+    // الإنشاء بيعتمد على كلام النظام بس: لو ما قالش إن القناة موجودة بنطلب
+    // إنشاءها (طلب إنشاء لقناة موجودة في أندرويد مش بيغيّر صوتها).
     toDelete: toDelete,
     create: !existingChannelIds.contains(channelId),
   );
+}
+
+/// ينفّذ الخطة على مخزن القنوات: يشيل القنوات التانية، وبعدين ينشئ المطلوبة.
+///
+/// التنفيذ هنا مش في الخطة، عشان الاختبار يقدر يشوف إن المسح بيتنادى فعلًا
+/// (مش بس موجود في خطة) — وده اللي كان ناقص: الخطة كانت بتقول «امسح» والمسح
+/// ما كانش بيوصل.
+Future<void> applyAdhanChannelPlan({
+  required AdhanChannelPlan plan,
+  required String? soundResource,
+  required Future<void> Function(String channelId) deleteChannel,
+  required Future<void> Function(String channelId, String? soundResource)
+      createChannel,
+}) async {
+  for (final channelId in plan.toDelete) {
+    await deleteChannel(channelId);
+  }
+  if (plan.create) await createChannel(plan.channelId, soundResource);
 }
 
 /// ينشئ البوابة المناسبة للمنصة: تنفيذ حقيقي على أندرويد/iOS، ولا شيء على الويب.

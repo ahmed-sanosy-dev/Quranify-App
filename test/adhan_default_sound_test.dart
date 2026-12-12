@@ -35,15 +35,20 @@ class _ChannelGateway
     final plan = adhanChannelPlanFor(
       soundResource: soundResource,
       existingChannelIds: channels.keys.toList(),
+      knownChannelIds: kKnownAdhanChannelIds,
     );
-    for (final channelId in plan.toDelete) {
-      channels.remove(channelId);
-      calls.add('delete:$channelId');
-    }
-    if (plan.create) {
-      channels[plan.channelId] = soundResource;
-      calls.add('create:$soundResource');
-    }
+    await applyAdhanChannelPlan(
+      plan: plan,
+      soundResource: soundResource,
+      deleteChannel: (channelId) async {
+        channels.remove(channelId);
+        calls.add('delete:$channelId');
+      },
+      createChannel: (channelId, resource) async {
+        channels.putIfAbsent(channelId, () => resource);
+        calls.add('create:$resource');
+      },
+    );
   }
 
   @override

@@ -80,15 +80,20 @@ class _ChannelGateway extends _FakeGateway
     final plan = adhanChannelPlanFor(
       soundResource: soundResource,
       existingChannelIds: channels.keys.toList(),
+      knownChannelIds: kKnownAdhanChannelIds,
     );
-    for (final channelId in plan.toDelete) {
-      channels.remove(channelId);
-      calls.add('delete:$channelId');
-    }
-    if (plan.create) {
-      channels[plan.channelId] = soundResource;
-      calls.add('create:$soundResource');
-    }
+    await applyAdhanChannelPlan(
+      plan: plan,
+      soundResource: soundResource,
+      deleteChannel: (channelId) async {
+        channels.remove(channelId);
+        calls.add('delete:$channelId');
+      },
+      createChannel: (channelId, resource) async {
+        channels.putIfAbsent(channelId, () => resource);
+        calls.add('create:$resource');
+      },
+    );
   }
 }
 
@@ -152,7 +157,9 @@ void main() {
 
     expect(gateway.channels, <String, String?>{'adhan_tone_chime': 'tone_chime'},
         reason: 'قناة واحدة، معرّفها بيحمل الصوت المختار');
-    expect(gateway.calls, <String>['create:tone_chime']);
+    // أول فتح على تثبيت نضيف: قايمة النظام فاضية، فبيمسح المعرّفات المعروفة
+    // (مسح قناة مش موجودة مالوش أثر) وبعدها ينشئ قناة الصوت.
+    expect(gateway.calls.last, 'create:tone_chime');
   });
 
   test('قناة واحدة للأذان: تغيير الصوت مرتين بيسيب قناة واحدة بصوت آخر صوت',

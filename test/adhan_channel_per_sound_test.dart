@@ -21,19 +21,30 @@ class _AndroidChannels implements NotificationGateway, NotificationChannelCreato
   final List<String> deleted = <String>[];
   final List<(String, String?)> scheduled = <(String, String?)>[];
 
+  /// أندرويد ١٤ رجّع قايمة فاضية من `getNotificationChannels` (القياس اللي
+  /// كشف العيب)، فبنقدر نحاكي الحالتين.
+  bool listingWorks = true;
+
   @override
   Future<void> ensureAdhanChannel(String? soundResource) async {
     final plan = adhanChannelPlanFor(
       soundResource: soundResource,
-      existingChannelIds: channels.keys.toList(),
+      existingChannelIds: listingWorks ? channels.keys.toList() : const <String>[],
+      knownChannelIds: kKnownAdhanChannelIds,
     );
-    for (final channelId in plan.toDelete) {
-      channels.remove(channelId);
-      deleted.add(channelId);
-    }
-    if (!plan.create) return;
-    channels[plan.channelId] = soundResource;
-    created.add(plan.channelId);
+    await applyAdhanChannelPlan(
+      plan: plan,
+      soundResource: soundResource,
+      deleteChannel: (channelId) async {
+        channels.remove(channelId);
+        deleted.add(channelId);
+      },
+      createChannel: (channelId, resource) async {
+        // زي أندرويد: الإنشاء لقناة موجودة مش بيغيّر صوتها.
+        channels.putIfAbsent(channelId, () => resource);
+        created.add(channelId);
+      },
+    );
   }
 
   @override
@@ -130,15 +141,13 @@ void main() {
     });
   });
 
-  test('تغيير الصوت: القناة القديمة تتشال والجديدة تتنشئ، وواحدة بس تفضل',
-      () async {
+  test('اختيار صوتين ورا بعض ⇒ قناة أذان واحدة بس على الجهاز', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       PrayerSettings.soundKey: PrayerSound.makkah.name,
     });
     final gateway = await openApp();
     expect(gateway.channels.keys, <String>['adhan_makkah']);
 
-    // المستخدم يختار أذان الفجر ويقفل التطبيق ويفتحه.
     SharedPreferences.setMockInitialValues(<String, Object>{
       PrayerSettings.soundKey: PrayerSound.fajr.name,
     });
@@ -146,8 +155,31 @@ void main() {
 
     expect(after.channels, <String, String?>{'adhan_fajr': 'adhan_fajr'},
         reason: 'قناة أذان واحدة بس ظاهرة في إعدادات أندرويد');
-    expect(after.deleted, <String>['adhan_makkah']);
-    expect(after.created, <String>['adhan_makkah', 'adhan_fajr']);
+    expect(after.deleted, contains('adhan_makkah'));
+  });
+
+  test('قايمة النظام فاضية (عيب أندرويد ١٤) ⇒ المسح لسه بيحصل', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      PrayerSettings.soundKey: PrayerSound.makkah.name,
+    });
+    // المستخدم جرّب تلات أصوات قبل كده، والقنوات لسه موجودة.
+    final store = _AndroidChannels()
+      ..listingWorks = false
+      ..channels['adhan_makkah'] = 'adhan_makkah'
+      ..channels['adhan_madinah'] = 'adhan_madinah'
+      ..channels['adhan_classic'] = 'adhan_classic';
+
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      PrayerSettings.soundKey: PrayerSound.fajr.name,
+    });
+    final after = await openApp(existing: store);
+
+    expect(after.channels, <String, String?>{'adhan_fajr': 'adhan_fajr'},
+        reason: 'المسح بقايمة معروفة مش بقايمة النظام');
+    expect(
+      after.deleted,
+      containsAll(<String>['adhan_makkah', 'adhan_madinah', 'adhan_classic']),
+    );
   });
 
   test('الترقية: القناة القديمة `adhan` بالنغمة بتتشال وتتنشئ قناة الصوت',
@@ -161,6 +193,14 @@ void main() {
 
     expect(gateway.channels, <String, String?>{'adhan_makkah': 'adhan_makkah'});
     expect(gateway.deleted, <String>['adhan']);
+  });
+
+  test('قايمة المعرّفات المعروفة مطابقة لكل أصوات PrayerSound', () {
+    expect(
+      kKnownAdhanChannelIds.toSet(),
+      PrayerSound.values.map((sound) => adhanChannelIdFor(sound.resource)).toSet(),
+      reason: 'أي صوت جديد لازم يتضاف للقايمة وإلا المسح ما هيوصلهوش',
+    );
   });
 
   test('مفيش صوت أذان بيستخدم نغمة tone_soft', () {
