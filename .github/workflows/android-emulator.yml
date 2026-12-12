@@ -182,7 +182,12 @@ jobs:
           flutter --version
           echo "app_ref=$(git rev-parse HEAD)" | tee app_sha.txt
           echo "## app_ref: $(cat app_sha.txt)" >> "$GITHUB_STEP_SUMMARY"
-          flutter build apk --release --split-per-abi --dart-define=TARTEEL_SKIP_ONBOARDING=true
+          ok=no
+          for i in 1 2 3; do
+            if flutter build apk --release --split-per-abi --dart-define=TARTEEL_SKIP_ONBOARDING=true; then ok=yes; break; fi
+            echo "محاولة $i فشلت (شبكة Gradle) — استنى 30 ثانية"; sleep 30
+          done
+          [ "$ok" = yes ] || { echo "البناء فشل بعد 3 محاولات"; exit 1; }
           ls -l build/app/outputs/flutter-apk/
       - uses: actions/upload-artifact@v4
         with:
