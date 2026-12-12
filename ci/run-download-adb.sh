@@ -22,7 +22,20 @@ adb shell am start -W -n $APP/com.ryanheise.audioservice.AudioServiceActivity > 
 say "  start=$(grep -E 'Status|TotalTime' "$DIR/start.log" | tr '\n' ' ')"
 sleep 12
 shot 01_home
-say "  focus=$(adb shell dumpsys window 2>/dev/null | grep -i mCurrentFocus | head -1 | tr -d '\r')"
+FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -i mCurrentFocus | head -1 | tr -d '\r')"
+say "  focus=$FOCUS"
+# التطبيق لازم يكون في المقدمة، وإلا كل الضغطات بتروح للـlauncher
+i=0
+while [ $i -lt 60 ]; do
+  case "$FOCUS" in *com.tarteel.app*) break;; esac
+  say "  [env] التطبيق مش في المقدمة — إعادة تشغيل ($i)"
+  adb shell am start -W -n $APP/com.ryanheise.audioservice.AudioServiceActivity >/dev/null 2>&1
+  sleep 6; i=$((i+10))
+  FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -i mCurrentFocus | head -1 | tr -d '\r')"
+done
+say "  focus_final=$FOCUS"
+say "  crash_log=$(adb logcat -d -b crash 2>/dev/null | tail -8 | tr '\n' ' ' | cut -c1-500)"
+say "  fatal_log=$(adb logcat -d 2>/dev/null | grep -E 'FATAL|AndroidRuntime' | tail -5 | tr '\n' ' ' | cut -c1-500)"
 
 say "== قبل =="
 BEFORE="$(lsdir)"
@@ -34,6 +47,7 @@ sleep 6
 shot 02_surah
 say "  focus=$(adb shell dumpsys window 2>/dev/null | grep -i mCurrentFocus | head -1 | tr -d '\r')"
 
+FOUND=no
 say "== شجرة بعد ما الشاشة تهدّت (لتحديد الأزرار بس) =="
 dump1() {
   adb shell uiautomator dump /sdcard/win.xml >/dev/null 2>&1
