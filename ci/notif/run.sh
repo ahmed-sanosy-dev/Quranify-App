@@ -195,29 +195,43 @@ tab_settings() {
   sleep 5
 }
 
-# حوار «التطبيق مش بيستجيب» بيحجب شجرة الإتاحة كلها — لازم يتقفل الأول.
-dismiss_anr() {
-  local a=0
-  while [ $a -lt 3 ]; do
-    dump anr >/dev/null 2>&1
-    if [ "$(ui has "$DIR/anr.xml" "isn't responding" contains 2>/dev/null)" = "YES" ] ||
-       [ "$(ui has "$DIR/anr.xml" "لا يستجيب" contains 2>/dev/null)" = "YES" ]; then
-      local xy
-      xy="$(tap_ui anr "Wait" exact top)"
-      [ "$xy" = "NONE" ] && xy="$(tap_ui anr "Wait" contains top)"
-      [ "$xy" = "NONE" ] && xy="$(tap_ui anr "انتظار" contains top)"
-      say "  anr_dialog=yes tap=$xy"
-      sleep 3; a=$((a+1))
-    else
-      return 0
+# كل الحوارات اللي بتحجب الشجرة: «التطبيق مش بيستجيب» + حوار إذن الإشعارات.
+# $1 = allow|deny (الافتراضي allow) — بيحدد نعمل إيه في حوار إذن الإشعارات.
+dismiss_dialogs() {
+  local mode="${1:-allow}" a=0 xy
+  while [ $a -lt 5 ]; do
+    dump dlg >/dev/null 2>&1
+    if [ "$(ui has "$DIR/dlg.xml" "isn't responding" contains 2>/dev/null)" = "YES" ] ||
+       [ "$(ui has "$DIR/dlg.xml" "لا يستجيب" contains 2>/dev/null)" = "YES" ]; then
+      xy="$(tap_ui dlg "Wait" exact top)"
+      [ "$xy" = "NONE" ] && xy="$(tap_ui dlg "Wait" contains top)"
+      [ "$xy" = "NONE" ] && xy="$(tap_ui dlg "انتظار" contains top)"
+      say "  dialog=anr tap=$xy"
+      sleep 3; a=$((a+1)); continue
     fi
+    if [ "$(ui has "$DIR/dlg.xml" "send you notifications" contains 2>/dev/null)" = "YES" ] ||
+       [ "$(ui has "$DIR/dlg.xml" "إشعارات" contains 2>/dev/null)" = "YES" ]; then
+      if [ "$mode" = "deny" ]; then
+        xy="$(tap_ui dlg "Don" contains top)"
+        [ "$xy" = "NONE" ] && xy="$(tap_ui dlg "لا تسمح" contains top)"
+        say "  dialog=perm DENY tap=$xy"
+      else
+        xy="$(tap_ui dlg "Allow" exact top)"
+        [ "$xy" = "NONE" ] && xy="$(tap_ui dlg "Allow" contains top)"
+        [ "$xy" = "NONE" ] && xy="$(tap_ui dlg "السماح" contains top)"
+        say "  dialog=perm ALLOW tap=$xy"
+      fi
+      sleep 3; a=$((a+1)); continue
+    fi
+    return 0
   done
+  say "  dialog=still_open"
 }
 
 ensure_app() {
   local i=0 f
   while [ $i -lt 4 ]; do
-    dismiss_anr
+    dismiss_dialogs allow
     f="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
     echo "$f" | grep -q "$APP" && { say "  focus_app=ok"; return 0; }
     say "  focus_app=retry$i ($(echo $f | cut -c1-80))"
@@ -302,28 +316,23 @@ sum "1) تثبيت بدون -g: POST_NOTIFICATION=$(adb shell appops get $APP PO
 say "== ٢ · أول فتح: حوار الإذن + البانر =="
 adb logcat -c >/dev/null 2>&1
 adb shell am start -W -n "$ACT" > "$DIR/launch1.log" 2>&1
-sleep 20
-dismiss_anr
+sleep 18
+say "  == حوارات أول فتح (بنرفض إذن الإشعارات عشان البانر يبان) =="
+dismiss_dialogs deny
 sleep 3
+i=0
+while [ $i -lt 3 ] && ! adb shell dumpsys window 2>/dev/null | grep -q "$APP"; do
+  say "  first_launch_not_foreground_retry=$i"
+  adb shell am start -W -n "$ACT" >/dev/null 2>&1
+  sleep 12
+  dismiss_dialogs deny
+  i=$((i+1))
+done
+sleep 2
 dump b0
+cp -f "$DIR/b0.xml" "$DIR/b1.xml"
+say "  focus_after_first_launch=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-100)"
 say "  home_rendered=$(ui has "$DIR/b0.xml" "الفاتحة" contains 2>/dev/null)"
-if [ "$(ui has "$DIR/b0.xml" "Don't allow" contains 2>/dev/null)" = "YES" ] ||
-   [ "$(ui has "$DIR/b0.xml" "لا تسمح" contains 2>/dev/null)" = "YES" ] ||
-   [ "$(ui has "$DIR/b0.xml" "Allow" contains 2>/dev/null)" = "YES" ]; then
-  say "  perm_dialog=visible"
-  ui text "$DIR/b0.xml" "notifications" >/dev/null 2>&1
-  shot perm_dialog
-  if [ "$(tap_ui b0 "Don't allow" contains top)" = "NONE" ]; then
-    say "  deny_tap=$(tap_ui b0 "لا تسمح" contains top)"
-  else
-    say "  deny_tap=Don't allow"
-  fi
-  sleep 4
-  dump b1
-else
-  say "  perm_dialog=absent"
-  cp -f "$DIR/b0.xml" "$DIR/b1.xml"
-fi
 say "  appops_after_first_launch=$(adb shell appops get $APP POST_NOTIFICATION 2>&1 | tr -d '\r' | tr '\n' ' ')"
 BANNER="$(ui has "$DIR/b1.xml" "الإشعارات مقفولة" contains 2>/dev/null)"
 say "  banner_visible=$BANNER"
@@ -342,7 +351,7 @@ sleep 4
 say "  background_focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-120)"
 adb shell am start -W -n "$ACT" > "$DIR/launch2.log" 2>&1
 sleep 12
-dismiss_anr
+ensure_app
 sleep 2
 dump b2
 GONE="$(ui has "$DIR/b2.xml" "الإشعارات مقفولة" contains 2>/dev/null)"
@@ -359,7 +368,9 @@ if scroll_find "تذكير الورد اليومي" 10 exact; then
   W_BEFORE="$(alarms_when a_wird_before)"
   say "  alarms_before=$(echo $W_BEFORE | wc -w)"
   say "  wird_tap=$(tap_ui w0 "تذكير الورد اليومي" exact top)"
-  sleep 8
+  sleep 4
+  dismiss_dialogs allow
+  sleep 4
   dump w1
   say "  wird_subtitle_on:"
   ui text "$DIR/w1.xml" "كل يوم الساعة" | while IFS= read -r l; do say "    $l"; done
@@ -402,7 +413,9 @@ if scroll_find "مواقيت الصلاة" 12 contains; then
   say "  fajr_switch_matches_before_toggle:"
   ui list "$DIR/p0.xml" "أذان الفجر" exact | while IFS= read -r l; do say "    $l"; done
   say "  fajr_toggle=$(tap_ui p0 "أذان الفجر" exact top)"
-  sleep 8
+  sleep 4
+  dismiss_dialogs allow
+  sleep 6
   dump p1
   say "  fajr_switch_state_after_toggle:"
   ui state "$DIR/p1.xml" "أذان الفجر" exact | while IFS= read -r l; do say "    $l"; done
