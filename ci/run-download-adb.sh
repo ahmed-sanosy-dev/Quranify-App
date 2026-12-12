@@ -154,6 +154,24 @@ while [ $t -lt 150 ]; do
   fi
 done
 shot 03_after
+say "== الوركفلو الكامل: الزر بيتحول لـ«التنزيلات»؟ وصفحة التنزيلات فيها السورة؟ =="
+adb shell uiautomator dump /sdcard/win.xml >/dev/null 2>&1
+adb shell cat /sdcard/win.xml > "$DIR/t3.xml" 2>/dev/null
+say "  tree_t3_bytes=$(stat -c%s "$DIR/t3.xml" 2>/dev/null)"
+python3 ci/ui.py descs "$DIR/t3.xml" 2>/dev/null | head -25 | sed 's/^/    /'
+DLBTN="$(python3 ci/ui.py centerx "$DIR/t3.xml" "التنزيلات" 2>/dev/null)"
+say "  downloads_button_coord=${DLBTN:-none}"
+if [ -n "$DLBTN" ]; then
+  set -- $DLBTN
+  adb shell input tap "$1" "$2" >/dev/null 2>&1
+  sleep 5
+  adb shell uiautomator dump /sdcard/win.xml >/dev/null 2>&1
+  adb shell cat /sdcard/win.xml > "$DIR/t4.xml" 2>/dev/null
+  say "  tree_t4_bytes=$(stat -c%s "$DIR/t4.xml" 2>/dev/null)"
+  python3 ci/ui.py descs "$DIR/t4.xml" 2>/dev/null | head -25 | sed 's/^/    /'
+  say "  page_has_surah=$(python3 ci/ui.py has "$DIR/t4.xml" "الفاتحة" >/dev/null 2>&1 && echo yes || echo no)"
+  say "  page_has_done=$(python3 ci/ui.py has "$DIR/t4.xml" "تم التنزيل" >/dev/null 2>&1 && echo yes || echo no)"
+fi
 say "== بعد =="
 AFTER="$(lsdir)"
 say "  ls_after=$(echo "$AFTER" | tr '\n' ' ')"
