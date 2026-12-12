@@ -6,7 +6,11 @@
 set +e
 APP=com.tarteel.app
 ACT=$APP/com.ryanheise.audioservice.AudioServiceActivity
-APK="${APK_PATH:-apk/app-x86_64-release.apk}"
+# مسار الـAPK: download-artifact بيحافظ على البنية تحت أقل أب مشترك،
+# فالملف بيطلع في apk/build/... مش apk/... — بندوّر عليه بدل ما نفترض.
+APK="${APK_PATH:-}"
+[ -n "$APK" ] && [ -f "$APK" ] || APK="$(find . -name 'app-x86_64-release.apk' 2>/dev/null | head -1)"
+[ -n "$APK" ] && [ -f "$APK" ] || APK="$(find . -name '*-release.apk' 2>/dev/null | head -1)"
 DIR="${EVIDENCE:-artifacts}/shots"
 mkdir -p "$DIR"
 SUM="$DIR/summary.txt"; : > "$SUM"
@@ -150,6 +154,11 @@ say "  api=$(adb shell getprop ro.build.version.sdk | tr -d '\r') tz=$(adb shell
 adb uninstall $APP >/dev/null 2>&1
 adb install -r -d "$APK" > "$DIR/install.log" 2>&1
 say "  install=$(tail -1 "$DIR/install.log" | tr -d '\r')"
+if ! adb shell pm list packages 2>/dev/null | grep -q tarteel; then
+  say "  FATAL: التطبيق مش مثبّت — apk=$APK"
+  sum "FATAL: التطبيق مش مثبّت (apk=$APK) — كل الصور تحت باطلة"
+  exit 1
+fi
 adb shell cmd appops set $APP POST_NOTIFICATION allow >/dev/null 2>&1
 adb shell cmd appops set $APP SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1
 say "  notif=$(adb shell appops get $APP POST_NOTIFICATION 2>&1 | tr -d '\r' | tr '\n' ' ')"
