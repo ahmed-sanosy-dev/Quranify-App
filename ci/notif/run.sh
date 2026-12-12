@@ -195,6 +195,39 @@ tab_settings() {
   sleep 5
 }
 
+# حوار «التطبيق مش بيستجيب» بيحجب شجرة الإتاحة كلها — لازم يتقفل الأول.
+dismiss_anr() {
+  local a=0
+  while [ $a -lt 3 ]; do
+    dump anr >/dev/null 2>&1
+    if [ "$(ui has "$DIR/anr.xml" "isn't responding" contains 2>/dev/null)" = "YES" ] ||
+       [ "$(ui has "$DIR/anr.xml" "لا يستجيب" contains 2>/dev/null)" = "YES" ]; then
+      local xy
+      xy="$(tap_ui anr "Wait" exact top)"
+      [ "$xy" = "NONE" ] && xy="$(tap_ui anr "Wait" contains top)"
+      [ "$xy" = "NONE" ] && xy="$(tap_ui anr "انتظار" contains top)"
+      say "  anr_dialog=yes tap=$xy"
+      sleep 3; a=$((a+1))
+    else
+      return 0
+    fi
+  done
+}
+
+ensure_app() {
+  local i=0 f
+  while [ $i -lt 4 ]; do
+    dismiss_anr
+    f="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+    echo "$f" | grep -q "$APP" && { say "  focus_app=ok"; return 0; }
+    say "  focus_app=retry$i ($(echo $f | cut -c1-80))"
+    adb shell am start -W -n "$ACT" >/dev/null 2>&1
+    sleep 14; i=$((i+1))
+  done
+  say "  focus_app=FAIL"
+  return 1
+}
+
 alarms_when() { # alarms_when <name> -> "ms ms ms"
   adb shell dumpsys alarm > "$DIR/$1.txt" 2>/dev/null
   grep -oE "Alarm\{[^}]*com\.tarteel\.app\}" "$DIR/$1.txt" 2>/dev/null |
@@ -269,7 +302,9 @@ sum "1) تثبيت بدون -g: POST_NOTIFICATION=$(adb shell appops get $APP PO
 say "== ٢ · أول فتح: حوار الإذن + البانر =="
 adb logcat -c >/dev/null 2>&1
 adb shell am start -W -n "$ACT" > "$DIR/launch1.log" 2>&1
-sleep 25
+sleep 20
+dismiss_anr
+sleep 3
 dump b0
 say "  home_rendered=$(ui has "$DIR/b0.xml" "الفاتحة" contains 2>/dev/null)"
 if [ "$(ui has "$DIR/b0.xml" "Don't allow" contains 2>/dev/null)" = "YES" ] ||
@@ -306,7 +341,9 @@ adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
 sleep 4
 say "  background_focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-120)"
 adb shell am start -W -n "$ACT" > "$DIR/launch2.log" 2>&1
-sleep 14
+sleep 12
+dismiss_anr
+sleep 2
 dump b2
 GONE="$(ui has "$DIR/b2.xml" "الإشعارات مقفولة" contains 2>/dev/null)"
 say "  banner_after_grant=$GONE (المطلوب NO)"
@@ -382,8 +419,8 @@ fi
 run_sound() { # run_sound <key> <arabic-label>
   local key="$1" label="$2"
   say "== ٦ · صوت: $key ($label) =="
-  adb shell am start -W -n "$ACT" > /dev/null 2>&1
-  sleep 8
+  ensure_app
+  sleep 6
   if ! scroll_find "صوت التنبيه" 12 contains; then
     say "  sound_section=NOT_FOUND"
     sum "6/$key) FAIL — قسم «صوت التنبيه» مش ظاهر"
