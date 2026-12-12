@@ -3,7 +3,7 @@
 import re
 import sys
 
-NODE_RE = re.compile(r"<node[^>]*>", re.S)
+NODE_RE = re.compile(r"<node\b[^>]*>", re.S)
 ATTR_RE = re.compile(r'([a-zA-Z:_-]+)="([^"]*)"')
 
 
@@ -16,7 +16,7 @@ def nodes(path):
         desc = (attrs.get("content-desc") or "").replace("&#10;", " | ").replace("&amp;", "&")
         text = attrs.get("text") or ""
         b = attrs.get("bounds") or ""
-        m = re.match(r"[(d+),(d+)][(d+),(d+)]", b)
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", b)
         box = tuple(int(x) for x in m.groups()) if m else None
         out.append({"desc": desc, "text": text, "bounds": box,
                     "clickable": attrs.get("clickable") == "true"})
@@ -45,6 +45,15 @@ def main():
         needle = sys.argv[3]
         print(sum(1 for v in labels(ns) if needle in v))
         return 0
+    if cmd == "centerx":
+        needle = sys.argv[3]
+        hits = [n for n in ns if (n["desc"] == needle or n["text"] == needle) and n["bounds"]]
+        hits.sort(key=lambda n: 0 if n["clickable"] else 1)
+        for n in hits:
+            x1, y1, x2, y2 = n["bounds"]
+            print((x1 + x2) // 2, (y1 + y2) // 2)
+            return 0
+        return 1
     if cmd == "center":
         needle = sys.argv[3]
         hits = [n for n in ns if (needle in n["desc"] or needle in n["text"]) and n["bounds"]]
@@ -58,14 +67,14 @@ def main():
     if cmd == "timepos":
         # موضع التشغيل في المشغّل: «0:39 من 121:04»
         for v in labels(ns):
-            m = re.search(r"(d+):(dd)s*منs*(d+):(dd)", v)
+            m = re.search(r"(\d+):(\d\d)\s*من\s*(\d+):(\d\d)", v)
             if m:
                 print(int(m.group(1)) * 60 + int(m.group(2)))
                 return 0
         return 1
     if cmd == "progress":
         for v in labels(ns):
-            m = re.search(r"(d[d,]*)s*منs*(d[d,]*)", v)
+            m = re.search(r"(\d[\d,]*)\s*من\s*(\d[\d,]*)", v)
             if m:
                 print(m.group(1).replace(",", ""), m.group(2).replace(",", ""))
                 return 0
