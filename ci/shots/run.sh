@@ -26,7 +26,8 @@ def nodes(path):
     for tag in re.findall(r"<node\b[^>]*>", t, re.S):
         a = dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tag))
         desc = a.get("content-desc") or ""
-        for k, v in (("&#10;", "\n"), ("&amp;", "&"), ("&quot;", '"'), ("&lt;", "<"), ("&gt;", ">")):
+        for k, v in (("&#10;", "\n"), ("&amp;", "&"), ("&quot;", '"'), ("&lt;", "<"),
+                     ("&gt;", ">"), ("&#39;", "'"), ("&apos;", "'")):
             desc = desc.replace(k, v)
         m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", a.get("bounds") or "")
         out.append(dict(desc=desc, text=a.get("text") or "",
@@ -105,8 +106,10 @@ dismiss_dialogs() {
   local mode="${1:-allow}" a=0 xy
   while [ $a -lt 5 ]; do
     dump dlg >/dev/null 2>&1
-    if [ "$(ui has "$DIR/dlg.xml" "isn't responding" contains 2>/dev/null)" = "YES" ] ||
-       [ "$(ui has "$DIR/dlg.xml" "لا يستجيب" contains 2>/dev/null)" = "YES" ]; then
+    if [ "$(ui has "$DIR/dlg.xml" "Close app" contains 2>/dev/null)" = "YES" ] ||
+       [ "$(ui has "$DIR/dlg.xml" "isn't responding" contains 2>/dev/null)" = "YES" ] ||
+       [ "$(ui has "$DIR/dlg.xml" "لا يستجيب" contains 2>/dev/null)" = "YES" ] ||
+       [ "$(ui has "$DIR/dlg.xml" "Wait" exact 2>/dev/null)" = "YES" ]; then
       xy="$(tap_ui dlg "Wait" exact top)"
       [ "$xy" = "NONE" ] && xy="$(tap_ui dlg "Wait" contains top)"
       [ "$xy" = "NONE" ] && xy="$(tap_ui dlg "انتظار" contains top)"
@@ -195,6 +198,8 @@ say "== ٠ · تجهيز =="
 adb wait-for-device
 adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done' >/dev/null 2>&1
 adb root >/dev/null 2>&1; sleep 2; adb wait-for-device >/dev/null 2>&1
+adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1
+adb shell settings put secure anr_show_background 0 >/dev/null 2>&1
 adb shell settings put global auto_time 0 >/dev/null 2>&1
 adb shell settings put global auto_time_zone 0 >/dev/null 2>&1
 say "  api=$(adb shell getprop ro.build.version.sdk | tr -d '\r') tz=$(adb shell getprop persist.sys.timezone | tr -d '\r')"
@@ -275,8 +280,11 @@ fi
 say "== ٢ · تذكير الورد =="
 ensure_app
 tab_settings
-if scroll_find "تذكير الورد اليومي" 12 exact; then
-  say "  wird_toggle=$(tap_ui sc "تذكير الورد اليومي" exact top)"
+dump st0 >/dev/null 2>&1
+say "  settings_nodes:"
+ui all "$DIR/st0.xml" 2>/dev/null | head -20 | while IFS= read -r l; do say "    $l"; done
+if scroll_find "تذكير الورد اليومي" 12 contains; then
+  say "  wird_toggle=$(tap_ui sc "تذكير الورد اليومي" contains top)"
   sleep 4
   dismiss_dialogs allow
   sleep 4
