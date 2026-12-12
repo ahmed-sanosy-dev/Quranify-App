@@ -25,8 +25,9 @@ dump() {
   while [ $a -lt 4 ]; do
     adb shell rm -f /sdcard/w.xml >/dev/null 2>&1
     adb shell uiautomator dump /sdcard/w.xml >/dev/null 2>&1
-    st="$(adb shell stat -c '%s %Y' /sdcard/w.xml 2>/dev/null | tr -d '\r')"
-    sz="${st%% *}"; mt="${st##* }"
+    st="$(adb shell stat -c '%s' /sdcard/w.xml 2>/dev/null | tr -d '\r')"
+    sz="$st"
+    mt="$(adb shell ls -l /sdcard/w.xml 2>/dev/null | awk '{print $6" "$7" "$8}' | tr -d '\r')"
     if [ -n "${sz:-}" ] && [ "${sz:-0}" -gt 300 ]; then
       adb shell cat /sdcard/w.xml > "$DIR/$n.xml" 2>/dev/null
       say "  dump_$n=ok bytes=$sz mtime=$mt try=$a"
@@ -74,12 +75,6 @@ say "== قبل =="
 BEFORE="$(lsdir)"
 say "  ls_before=$(echo "$BEFORE" | tr '\n' ' ')"
 
-say "== فتح سورة الفاتحة (إحداثي مقيس: 585,1450) =="
-adb shell input tap 585 1450 >/dev/null 2>&1
-sleep 6
-shot 02_surah
-
-# بوابة: الشجرة لازم تحتوي «الفاتحة» (وإلا التطبيق مش بيرسم)
 ensure_app_tree() {
   local a=0
   while [ $a -lt 3 ]; do
@@ -95,23 +90,31 @@ ensure_app_tree() {
   done
   return 1
 }
+say "== بوابة: التطبيق بيرسم قايمة السور؟ =="
 ensure_app_tree || say "  [env] التطبيق مش بيرسم بعد 3 محاولات"
-
 dump t1
-ui descs "$DIR/t1.xml" 2>/dev/null | head -30 | sed 's/^/    /'
-# لو المشغّل موقوف: نشغّله الأول — الزر مش بيترسم قبل ما تبقى فيه سورة حالية
-if [ "$(has "$DIR/t1.xml" "تشغيل")" = yes ]; then
-  say "  play_coord=$(tapx "$DIR/t1.xml" "تشغيل")"
+say "  list_has_fatiha=$(has "$DIR/t1.xml" "الفاتحة")"
+say "== فتح سورة الفاتحة =="
+ROW="$(ui center "$DIR/t1.xml" "الفاتحة" 2>/dev/null)"
+[ -z "$ROW" ] && ROW="585 1450"
+say "  row_coord=$ROW"
+set -- $ROW; adb shell input tap "$1" "$2" >/dev/null 2>&1
+sleep 9
+shot 02_surah
+dump t2
+say "  surah_has_download=$(has "$DIR/t2.xml" "تنزيل السورة")"
+say "  surah_has_play=$(has "$DIR/t2.xml" "تشغيل")"
+CURF="$DIR/t2.xml"
+if [ "$(has "$CURF" "تشغيل")" = yes ]; then
+  say "  play_coord=$(tapx "$CURF" "تشغيل")"
   sleep 6
-  dump t2
-else
-  cp "$DIR/t1.xml" "$DIR/t2.xml" 2>/dev/null
-  say "  play_coord=already_running"
+  dump t3
+  CURF="$DIR/t3.xml"
+  say "  after_play_has_download=$(has "$CURF" "تنزيل السورة")"
 fi
-
 say "== الضغط على زر التنزيل =="
-COORD="$(ui centerx "$DIR/t2.xml" "تنزيل السورة" 2>/dev/null)"
-[ -z "$COORD" ] && COORD="$(ui center "$DIR/t2.xml" "تنزيل" 2>/dev/null)"
+COORD="$(ui centerx "$CURF" "تنزيل السورة" 2>/dev/null)"
+[ -z "$COORD" ] && COORD="$(ui center "$CURF" "تنزيل" 2>/dev/null)"
 say "  download_coord=${COORD:-none}"
 if [ -n "$COORD" ]; then
   set -- $COORD
@@ -234,40 +237,38 @@ say "  at_end=$([ "$RB1" = "$RB2" ] && [ -n "$RB1" ] && echo yes || echo no)"
 say "  geometry=$(ui above "$DIR/end2.xml" "العفاسي" "الناس" 2>/dev/null)"
 shot 06_last_row
 
-say "  == «حذف الكل» =="
-say "  tab_insat_coord=$(tapx "$DIR/end2.xml" "الإنصات")"
-sleep 7
+say "  == «حذف الكل» من المشغّل =="
+say "  open_player_coord=$(tapn "$DIR/end2.xml" "فتح المشغّل")"
+sleep 8
 dump c1 || true
-say "  has_delete_all_on_insat=$(has "$DIR/c1.xml" "حذف الكل")"
+say "  player_has_playlist=$(has "$DIR/c1.xml" "قائمة التشغيل")"
 if [ "$(has "$DIR/c1.xml" "حذف الكل")" = no ]; then
-  say "  open_player_row=$(tapn "$DIR/c1.xml" "آية")"
-  sleep 7
+  say "  playlist_coord=$(tapx "$DIR/c1.xml" "قائمة التشغيل")"
+  sleep 6
   dump c2 || true
-  if [ "$(has "$DIR/c2.xml" "حذف الكل")" = no ]; then
-    say "  playlist_coord=$(tapx "$DIR/c2.xml" "قائمة التشغيل")"
-    sleep 6
-    dump c3 || true
-    CPL="$DIR/c3.xml"
-  else
-    CPL="$DIR/c2.xml"
-  fi
+  CPL="$DIR/c2.xml"
 else
   CPL="$DIR/c1.xml"
 fi
 say "  delete_all_coord=$(tapx "$CPL" "حذف الكل")"
 sleep 5
-dump c4 || true
-ui descs "$DIR/c4.xml" 2>/dev/null | head -20 | sed 's/^/    /'
-# لو فيه تأكيد
-if [ "$(has "$DIR/c4.xml" "حذف")" = yes ] && [ "$(has "$DIR/c4.xml" "حذف الكل")" = no ]; then
-  say "  confirm_coord=$(tapx "$DIR/c4.xml" "حذف")"
+dump c3 || true
+if [ "$(has "$DIR/c3.xml" "حذف")" = yes ] && [ "$(has "$DIR/c3.xml" "حذف الكل")" = no ]; then
+  say "  confirm_coord=$(tapx "$DIR/c3.xml" "حذف")"
   sleep 4
 fi
-say "  tab_mushaf_back_coord=$(tapx "$DIR/c4.xml" "المصحف")"
-sleep 7
-dump c5 || true
-say "  bar_after_clear_visible=$(has "$DIR/c5.xml" "العفاسي")"
-say "  clear_hid_bar=$([ "$(has "$DIR/c5.xml" "العفاسي")" = no ] && echo yes || echo no)"
+n=0; FINAL="$DIR/c9.xml"; MP2=none
+while [ $n -lt 4 ]; do
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+  sleep 3
+  k=$((n+4))
+  dump "c$k" || true
+  if [ "$(has "$DIR/c$k.xml" "السور")" = yes ]; then FINAL="$DIR/c$k.xml"; MP2=$k; break; fi
+  n=$((n+1))
+done
+say "  back_to_mushaf_dump=${MP2}"
+say "  bar_after_clear_visible=$(has "$FINAL" "العفاسي")"
+say "  clear_hid_bar=$([ "$(has "$FINAL" "العفاسي")" = no ] && echo yes || echo no)"
 shot 07_after_clear
 
 say "== بعد =="
@@ -281,7 +282,7 @@ if [ -n "${SZ:-}" ] && [ "${SZ:-0}" -gt 0 ]; then
   echo "## download: 001.mp3 = $SZ bytes (expected 793327)" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
   echo "## button_flipped_to_downloads: ${FLIP}" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
   echo "## bar_geometry: $(ui above "$DIR/end2.xml" "العفاسي" "الناس" 2>/dev/null)" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
-  echo "## clear_hid_bar: $([ "$(has "$DIR/c5.xml" "العفاسي")" = no ] && echo yes || echo no)" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+  echo "## clear_hid_bar: $([ "$(has "$FINAL" "العفاسي")" = no ] && echo yes || echo no)" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
   exit 0
 fi
 say "== النتيجة: download — مفيش 001.mp3 على القرص =="
