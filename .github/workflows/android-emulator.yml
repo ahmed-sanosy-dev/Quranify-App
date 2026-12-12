@@ -88,7 +88,10 @@ jobs:
           script: |
             set +e
             adb wait-for-device
-            APK=$(find app -name '*-release.apk' | head -1)
+            echo "pwd=$(pwd)"
+            echo "app_dir=$(ls -d app 2>/dev/null)"
+            find "$GITHUB_WORKSPACE" -name '*-release.apk' | head -5
+            APK=$(find "$GITHUB_WORKSPACE" -name '*-release.apk' | head -1)
             echo "apk=$APK"
             adb install -r -g -d "$APK"
             adb shell pm clear com.tarteel.app
