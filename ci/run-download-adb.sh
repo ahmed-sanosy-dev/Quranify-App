@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
-# إشعار المشغّل: أزراره مطوي/مفتوح + قنوات + ألارمات + لقطة مفتوحة (base64).
+# تفعيل أذان الفجر من مواقيت الصلاة، ثم: قناة الإشعار + الألارمات المجدولة.
 set -u
 APP=com.tarteel.app
-OUT="${EVIDENCE:-artifacts}"; APK="${APK_PATH:-}"; DIR="$OUT/notify"; mkdir -p "$DIR"
+OUT="${EVIDENCE:-artifacts}"; APK="${APK_PATH:-}"; DIR="$OUT/adhan"; mkdir -p "$DIR"
 say() { echo "$@"; echo "$@" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 ui() { local c="$1"; local f="$2"; shift 2; python3 ci/ui.py "$c" "$f" "$@"; }
+has() { ui has "$1" "$2" >/dev/null 2>&1 && echo yes || echo no; }
+tapx() { local f="$1" n="$2" c; c="$(ui centerx "$f" "$n" 2>/dev/null)"; if [ -n "$c" ]; then set -- $c; adb shell input tap "$1" "$2" >/dev/null 2>&1; echo "$1 $2"; else echo none; fi; }
+tapn() { local f="$1" n="$2" c; c="$(ui center "$f" "$n" 2>/dev/null)"; if [ -n "$c" ]; then set -- $c; adb shell input tap "$1" "$2" >/dev/null 2>&1; echo "$1 $2"; else echo none; fi; }
 dump() {
   local n="$1" a=0 sz
   while [ $a -lt 4 ]; do
@@ -18,12 +21,13 @@ dump() {
   done
   printf '<hierarchy></hierarchy>' > "$DIR/$n.xml"; say "  dump_$n=FAIL"; return 1
 }
-btns() { grep -oE 'text="(Previous|Pause|Play|Next)"|content-desc="(Previous|Pause|Play|Next)"' "$1" 2>/dev/null | sort -u | tr '\n' ' '; }
+descs() { ui descs "$DIR/$1.xml" 2>/dev/null | head -35 | while IFS= read -r l; do say "    $l"; done; }
 
 say "== تحضير =="
 adb wait-for-device
 adb install -r -g -d "$APK" > "$DIR/install.log" 2>&1 || { tail -10 "$DIR/install.log"; exit 1; }
 adb shell pm clear $APP >/dev/null 2>&1
+adb shell pm grant $APP android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
 adb shell wm dismiss-keyguard >/dev/null 2>&1
 adb shell input keyevent KEYCODE_MENU >/dev/null 2>&1
@@ -38,75 +42,52 @@ while [ $a -lt 4 ]; do
   adb shell am start -n $APP/com.ryanheise.audioservice.AudioServiceActivity >/dev/null 2>&1
   sleep 10; a=$((a+1))
 done
-ROW="$(ui center "$DIR/h0.xml" "الفاتحة" 2>/dev/null)"; [ -z "$ROW" ] && ROW="585 1450"
-say "  row_coord=$ROW"
-set -- $ROW; adb shell input tap "$1" "$2" >/dev/null 2>&1
-sleep 12
-dump s1 || true
-say "  pause_btn=$(ui centerx "$DIR/s1.xml" "إيقاف مؤقت" 2>/dev/null)"
 
-say "== قنوات الإشعارات =="
-adb shell dumpsys notification --noredact 2>/dev/null > "$DIR/n1.txt"
-say "  notif_bytes=$(stat -c%s "$DIR/n1.txt")"
-say "  channels_in_dump:"
-grep -oE "channel=\{[^}]*\}" "$DIR/n1.txt" | sort -u | head -12 | while IFS= read -r l; do say "    $l"; done
-say "  notification_channels_tarteel:"
-grep -E "NotificationChannel|mChannelId|mId=" "$DIR/n1.txt" | grep -i "tarteel\|myapp" | sort -u | head -15 | cut -c1-200 | while IFS= read -r l; do say "    $l"; done
-say "  cmd_list_channels:"
-adb shell cmd notification list_channels $APP 2>&1 | head -15 | cut -c1-200 | while IFS= read -r l; do say "    $l"; done
+say "== تبويب الإعدادات =="
+say "  settings_tab=$(tapx "$DIR/h0.xml" "الإعدادات")"
+sleep 8
+dump st || true
+say "  settings_ok=$(has "$DIR/st.xml" "الوضع الليلي")"
+n=0
+while [ $n -lt 8 ]; do
+  if [ "$(has "$DIR/st.xml" "مواقيت الصلاة")" = yes ]; then break; fi
+  adb shell input swipe 540 1700 540 600 300 >/dev/null 2>&1
+  sleep 1; n=$((n+1))
+  dump st || true
+done
+say "  prayer_entry_visible=$(has "$DIR/st.xml" "مواقيت الصلاة") scrolls=$n"
+say "  open_prayer=$(tapn "$DIR/st.xml" "مواقيت الصلاة")"
+sleep 8
+dump pt || true
+say "  prayer_screen=$(has "$DIR/pt.xml" "مواقيت الصلاة")"
+say "  --- شاشة المواقيت ---"
+descs pt
 
-say "== ألارمات مجدولة =="
-adb shell dumpsys alarm 2>/dev/null | grep -i -A3 "tarteel" | head -25 | cut -c1-200 | while IFS= read -r l; do say "    $l"; done
-
-say "== الإشعار مطوي =="
-adb shell cmd statusbar expand-notifications >/dev/null 2>&1
-sleep 3
-dump shc || true
-say "  --- descs (مطوي) ---"
-ui descs "$DIR/shc.xml" 2>/dev/null | head -30 | while IFS= read -r l; do say "    $l"; done
-say "  compact_buttons=$(btns "$DIR/shc.xml")"
-adb exec-out screencap -p > "$DIR/compact.png" 2>/dev/null
-say "  compact.png=$(stat -c%s "$DIR/compact.png" 2>/dev/null)"
-
-say "== الإشعار مفتوح =="
-adb shell input swipe 540 420 540 1100 400 >/dev/null 2>&1
-sleep 3
-dump she || true
-say "  --- descs (مفتوح) ---"
-ui descs "$DIR/she.xml" 2>/dev/null | head -30 | while IFS= read -r l; do say "    $l"; done
-say "  expanded_buttons=$(btns "$DIR/she.xml")"
-adb exec-out screencap -p > "$DIR/expanded.png" 2>/dev/null
-SZE="$(stat -c%s "$DIR/expanded.png" 2>/dev/null)"
-say "  expanded.png=$SZE"
-adb shell cmd statusbar collapse >/dev/null 2>&1
-sleep 2
-if [ "${SZE:-0}" -gt 0 ] && [ "${SZE:-0}" -lt 600000 ]; then
-  say "  base64_expanded_begin"
-  base64 -w0 "$DIR/expanded.png" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
-  echo >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
-  say "  base64_expanded_end"
-else
-  say "  base64_expanded=skip size=${SZE:-0}"
+say "== تفعيل أذان الفجر =="
+A="$(ui center "$DIR/pt.xml" "أذان الفجر" 2>/dev/null)"
+[ -z "$A" ] && A="$(ui center "$DIR/pt.xml" "أذان" 2>/dev/null)"
+say "  adhan_toggle_coord=${A:-none}"
+if [ -n "$A" ]; then
+  set -- $A; adb shell input tap "$1" "$2" >/dev/null 2>&1
+  sleep 5
+  dump pt2 || true
+  say "  --- بعد التفعيل ---"
+  descs pt2
+  P="$(ui centerx "$DIR/pt2.xml" "السماح" 2>/dev/null)"
+  [ -z "$P" ] && P="$(ui centerx "$DIR/pt2.xml" "Allow" 2>/dev/null)"
+  say "  permission_dialog_coord=${P:-none}"
+  if [ -n "$P" ]; then set -- $P; adb shell input tap "$1" "$2" >/dev/null 2>&1; sleep 3; fi
 fi
+sleep 4
 
-say "== الويدجت =="
-adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
-sleep 3
-adb shell input swipe 540 1900 540 600 300 >/dev/null 2>&1
-sleep 3
-dump dr || true
-ui descs "$DIR/dr.xml" 2>/dev/null | head -12 | while IFS= read -r l; do say "    $l"; done
-ICON="$(ui center "$DIR/dr.xml" "Quran" 2>/dev/null)"
-[ -z "$ICON" ] && ICON="$(ui center "$DIR/dr.xml" "tarteel" 2>/dev/null)"
-say "  app_icon_coord=${ICON:-none}"
-if [ -n "$ICON" ]; then
-  set -- $ICON
-  adb shell input swipe "$1" "$2" "$1" "$2" 900 >/dev/null 2>&1
-  sleep 3
-  dump wp || true
-  ui descs "$DIR/wp.xml" 2>/dev/null | head -15 | while IFS= read -r l; do say "    $l"; done
-  say "  widgets_entry=$(ui centerx "$DIR/wp.xml" "Widgets" 2>/dev/null)"
-fi
+say "== قناة الإشعار (tarteel) =="
+adb shell dumpsys notification --noredact 2>/dev/null | grep -i "tarteel" | sort -u | head -15 | cut -c1-220 | while IFS= read -r l; do say "    $l"; done
+say "  channels_count=$(adb shell dumpsys notification --noredact 2>/dev/null | grep -c 'NotificationChannel')"
+
+say "== ألارمات مجدولة (tarteel) =="
+adb shell dumpsys alarm 2>/dev/null | grep -i "tarteel" | head -20 | cut -c1-220 | while IFS= read -r l; do say "    $l"; done
+say "  alarm_count=$(adb shell dumpsys alarm 2>/dev/null | grep -ci 'tarteel')"
+
 say "== النتيجة =="
-echo "## done" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+echo "## alarms: $(adb shell dumpsys alarm 2>/dev/null | grep -ci 'tarteel')" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
 exit 0
