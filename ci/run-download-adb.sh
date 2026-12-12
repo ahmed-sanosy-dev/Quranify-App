@@ -34,6 +34,20 @@ sleep 6
 shot 02_surah
 say "  focus=$(adb shell dumpsys window 2>/dev/null | grep -i mCurrentFocus | head -1 | tr -d '\r')"
 
+say "== شجرة واحدة بعد ما الشاشة تهدّت (للتحديد بس، مش للفحص) =="
+adb shell uiautomator dump /sdcard/win.xml >/dev/null 2>&1
+adb shell cat /sdcard/win.xml > "$DIR/player-tree.xml" 2>/dev/null
+say "  tree_bytes=$(stat -c%s "$DIR/player-tree.xml" 2>/dev/null)"
+python3 ci/ui.py descs "$DIR/player-tree.xml" 2>/dev/null | head -40 | sed 's/^/    /'
+COORD="$(python3 ci/ui.py center "$DIR/player-tree.xml" "تنزيل" 2>/dev/null)"
+say "  download_coord=${COORD:-none}"
+if [ -n "$COORD" ]; then
+  set -- $COORD
+  say "  tap_tree_coord $1,$2"
+  adb shell input tap "$1" "$2" >/dev/null 2>&1
+  sleep 10
+  if [ "$(lsdir)" != "$BEFORE" ]; then FOUND=yes; say "  download_dir_changed_after_tree_coord"; fi
+fi
 say "== البحث عن زر التنزيل (إحداثيات مرشّحة في شريط المشغّل) =="
 FOUND=no
 BASE_MD5="$(md5sum "$DIR/02_surah.png" 2>/dev/null | cut -d" " -f1)"
