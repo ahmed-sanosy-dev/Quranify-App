@@ -1,7 +1,7 @@
 # صور الإشعارات والويدجت من جهاز أندرويد حقيقي (API 34) — ورك فلو منفصل
 # عن قياس الإشعارات، عشان الاتنين يشتغلوا بالتوازي من غير ما يلغوا بعض.
 #
-# بيبني APK x86_64 من c51360a (test10)، ويثبته بدون -g، ويشغّل ci/shots/run.sh
+# بيبني APK x86_64 من a7070b7 (نفس بناء قياس الإشعارات)، ويثبته بدون -g، ويشغّل ci/shots/run.sh
 # اللي بيصوّر: تذكير مناسبة هجرية · تذكير الورد · إشعار الأذان (مطوي ومفتوح) ·
 # إشعار المشغّل بأزراره · الويدجت على الشاشة الرئيسية وبعد الضغط عليه.
 #
@@ -31,7 +31,7 @@ jobs:
       - name: جلب كود التطبيق من الكوميت المثبّت
         uses: actions/checkout@v4
         with:
-          ref: c51360abbe6ea103be2b02dcf3a2bf7378e3d22d
+          ref: a7070b778065ac3b0aa5a8848821d28ccd72e038
           path: app
       - uses: actions/setup-java@v4
         with:
@@ -115,7 +115,7 @@ jobs:
           git config user.email "emulator-harness@users.noreply.github.com"
           git checkout -B evidence/shots
           git add -f artifacts
-          git commit -m "evidence: notif/widget shots run ${GITHUB_RUN_ID} (ref c51360a test10)" || echo "لا تغييرات"
+          git commit -m "evidence: notif/widget shots run ${GITHUB_RUN_ID} (ref a7070b7 adhan-channel-fix)" || echo "لا تغييرات"
           git push -f origin evidence/shots
       - uses: actions/upload-artifact@v4
         if: always()
