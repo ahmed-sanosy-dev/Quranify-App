@@ -31,6 +31,9 @@ class _FakeLocalSource implements LocalFileDownloadSource {
   Future<String?> localPathFor(
           {required int surahId, required int reciterId}) async =>
       path;
+
+  @override
+  String? cachedPathFor({required int surahId, required int reciterId}) => path;
 }
 
 void main() {
@@ -81,8 +84,8 @@ void main() {
   });
 
   test('المدير ما بيقولش مسار من مصدر ما بيعرفش الملفات المحلية', () async {
-    final manager = DownloadManager(
-        source: _NoLocalSource(), isSupported: true);
+    final manager =
+        DownloadManager(source: _NoLocalSource(), isSupported: true);
     await manager.load();
     await manager.enqueue(surahId: 1, reciterId: 7);
     expect(await manager.localPathFor(1, 7), isNull);

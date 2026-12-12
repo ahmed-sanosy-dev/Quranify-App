@@ -64,6 +64,9 @@ class _LocalSource implements LocalFileDownloadSource {
   Future<String?> localPathFor(
           {required int surahId, required int reciterId}) async =>
       path;
+
+  @override
+  String? cachedPathFor({required int surahId, required int reciterId}) => path;
 }
 
 void main() {
@@ -156,11 +159,12 @@ void main() {
     if (getIt.isRegistered<PageManager>()) getIt.unregister<PageManager>();
     final pageManager = PageManager();
     getIt.registerSingleton<PageManager>(pageManager);
-    pageManager.currentRecitator.value = Recitator(id: 92, name: 'ياسر الدوسري');
+    pageManager.currentRecitator.value =
+        Recitator(id: 92, name: 'ياسر الدوسري');
 
     await manager.enqueue(surahId: 6, reciterId: 92);
-    await pageManager.playSurah(
-        Surah(id: 1, title: 'Al-Fatihah', arabicTitle: 'الفاتحة'));
+    await pageManager
+        .playSurah(Surah(id: 1, title: 'Al-Fatihah', arabicTitle: 'الفاتحة'));
 
     source.controllers.single
         .add(const DownloadProgress(receivedBytes: 50, totalBytes: 100));
@@ -179,10 +183,11 @@ void main() {
     if (getIt.isRegistered<PageManager>()) getIt.unregister<PageManager>();
     final pageManager = PageManager();
     getIt.registerSingleton<PageManager>(pageManager);
-    pageManager.currentRecitator.value = Recitator(id: 92, name: 'ياسر الدوسري');
+    pageManager.currentRecitator.value =
+        Recitator(id: 92, name: 'ياسر الدوسري');
 
-    await pageManager.playSurah(
-        Surah(id: 1, title: 'Al-Fatihah', arabicTitle: 'الفاتحة'));
+    await pageManager
+        .playSurah(Surah(id: 1, title: 'Al-Fatihah', arabicTitle: 'الفاتحة'));
     await pageManager.playRadio(
         title: 'ماهر المعيقلي', url: 'https://example.invalid/r', id: 63);
 
@@ -317,7 +322,8 @@ void main() {
     if (getIt.isRegistered<PageManager>()) getIt.unregister<PageManager>();
     final pageManager = PageManager();
     getIt.registerSingleton<PageManager>(pageManager);
-    pageManager.currentRecitator.value = Recitator(id: 92, name: 'ياسر الدوسري');
+    pageManager.currentRecitator.value =
+        Recitator(id: 92, name: 'ياسر الدوسري');
 
     final surah = Surah(id: 1, title: 'Al-Fatihah', arabicTitle: 'الفاتحة');
     await pageManager.playSurah(surah);

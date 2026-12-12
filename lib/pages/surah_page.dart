@@ -643,7 +643,6 @@ class _DownloadActionState extends State<_DownloadAction> {
   }
 
   void _onDownloadsChanged() {
-    _diskKey = null;
     if (mounted) setState(() {});
   }
 
@@ -734,64 +733,49 @@ class _DownloadActionState extends State<_DownloadAction> {
                 .where((t) => t.surahId == surahId && t.reciterId == reciterId)
                 .firstOrNull;
 
-            // R2: «منزّلة» حقيقة على القرص، مش وجود مهمة في القائمة النشطة.
-            final diskKey = '$surahId:$reciterId';
-            if (_diskKey != diskKey) {
-              _diskKey = diskKey;
-              _diskFuture = manager.isDownloadedOnDisk(
-                surahId: surahId,
-                reciterId: reciterId,
+            // R2: «منزّلة» حقيقة على القرص — من حالة المدير المتزامنة.
+            // الترتيب: ملف موجود → «التنزيلات» · مهمة جارية → سبينر ·
+            // مفيش → «تنزيل السورة».
+            if (manager.isDownloadedSync(surahId, reciterId)) {
+              return IconButton(
+                tooltip: l10n.downloads,
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const DownloadsPage()),
+                ),
+                icon: Icon(Icons.download_done,
+                    color: Theme.of(context).colorScheme.primary),
               );
             }
-            final onDisk = _diskFuture!;
-            // الترتيب المطلوب: ملف موجود → «التنزيلات» · مهمة جارية → سبينر ·
-            // مفيش → «تنزيل السورة».
-            return FutureBuilder<bool>(
-              future: onDisk,
-              builder: (context, snapshot) {
-                if (snapshot.data ?? false) {
-                  return IconButton(
-                    tooltip: l10n.downloads,
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const DownloadsPage()),
+            if (task != null &&
+                (task.status == DownloadStatus.running ||
+                    task.status == DownloadStatus.queued)) {
+              final fraction = task.fraction;
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Center(
+                  child: SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      value: fraction,
+                      strokeWidth: 2.5,
                     ),
-                    icon: Icon(Icons.download_done,
-                        color: Theme.of(context).colorScheme.primary),
-                  );
-                }
-                if (task != null &&
-                    (task.status == DownloadStatus.running ||
-                        task.status == DownloadStatus.queued)) {
-                  final fraction = task.fraction;
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Center(
-                      child: SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          value: fraction,
-                          strokeWidth: 2.5,
-                        ),
-                      ),
-                    ),
-                  );
-                }
-                return IconButton(
-                  tooltip: l10n.downloadSurah,
-                  onPressed: () async {
-                    await manager.enqueue(
-                        surahId: surahId, reciterId: reciterId);
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text(l10n.downloadStarted(
-                          pageManager.currentSurahArabicTitle)),
-                    ));
-                  },
-                  icon: const Icon(Icons.download_for_offline_outlined),
-                );
+                  ),
+                ),
+              );
+            }
+            return IconButton(
+              tooltip: l10n.downloadSurah,
+              onPressed: () async {
+                await manager.enqueue(surahId: surahId, reciterId: reciterId);
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text(l10n
+                      .downloadStarted(pageManager.currentSurahArabicTitle)),
+                ));
               },
+              icon: const Icon(Icons.download_for_offline_outlined),
             );
           },
         ),

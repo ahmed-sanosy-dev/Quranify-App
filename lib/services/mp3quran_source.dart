@@ -116,6 +116,14 @@ class Mp3QuranSource implements LocalFileDownloadSource, LegacyDownloadPurger {
     return await file.exists() ? file.path : null;
   }
 
+  @override
+  String? cachedPathFor({required int surahId, required int reciterId}) {
+    final root = _root;
+    if (root == null) return null;
+    final name = surahId.toString().padLeft(3, '0');
+    return '${root.path}/$audioDirName/$reciterId/$name.mp3';
+  }
+
   /// ملف السورة على الجهاز: `<جذر التخزين>/audio_v2/<قارئ>/<سورة>.mp3`.
   Future<File> fileFor(int surahId, int reciterId) async {
     final root = _root ??= await _directory();

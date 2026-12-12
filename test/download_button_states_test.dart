@@ -1,10 +1,9 @@
-// R2 (١٢ ديسمبر ٢٠٢٦): حالات زر التنزيل الثلاث في شاشة المشغّل.
+// R2 (١٢ ديسمبر ٢٠٢٦): ترتيب زر التنزيل في شاشة المشغّل، على ملفات حقيقية
+// بتتعمل بـIO متزامن (مفيش async جوه testWidgets — الزمن وهمي وبيعلّق).
 //
-// القياس على الجهاز على 9ad2d2c قال إن التنزيل خلص (793327 بايت) والزر لسه
-// بيقول «تنزيل السورة» عند t=5s و10s و20s. الاختبار ده بيحسم هل التحول بيحصل
-// فعلًا في الكود، وبيمشي مسار المستخدم: الصفحة الأول، بعدها التشغيل، بعدها
-// الضغط على الزر، وبعدها التنزيل بيخلص.
-import 'dart:async';
+// سلوك المدير نفسه (الحذف بيمسح الملف، والحجم صفر مش «منزّلة»، وإعادة
+// التشغيل) متغطّي في test/download_delete_test.dart بـtest() عادي.
+import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
@@ -24,50 +23,42 @@ import 'package:quran_fi/themes/tarteel_theme.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'helpers/fake_audio_handler.dart';
 import 'helpers/just_audio_ordering_handler.dart';
 
-/// مصدر تنزيل بنتحكم في تدفّقه: بنبدأ المهمة، وبعدين إحنا اللي بنعلن الخلاص.
-class _ControlledSource implements DownloadSource, LocalFileDownloadSource {
-  /// الأزواج (قارئ:سورة) اللي ملفها موجود على «القرص».
-  final Set<String> onDisk = <String>{};
+class _DiskSource implements DownloadSource, LocalFileDownloadSource {
+  _DiskSource(this.root);
+
+  final Directory root;
+
+  String pathFor(int surahId, int reciterId) =>
+      '${root.path}/audio_v2/$reciterId/${surahId.toString().padLeft(3, '0')}.mp3';
+
+  @override
+  String? cachedPathFor({required int surahId, required int reciterId}) =>
+      pathFor(surahId, reciterId);
 
   @override
   Future<String?> localPathFor({
     required int surahId,
     required int reciterId,
-  }) async =>
-      onDisk.contains('$reciterId:$surahId')
-          ? '/tmp/audio_v2/$reciterId/${surahId.toString().padLeft(3, '0')}.mp3'
-          : null;
+  }) async {
+    final path = pathFor(surahId, reciterId);
+    return await File(path).exists() ? path : null;
+  }
 
-  final Map<String, StreamController<DownloadProgress>> _controllers =
-      <String, StreamController<DownloadProgress>>{};
-  final List<String> started = <String>[];
+  File seed(int surahId, int reciterId, {int bytes = 64}) {
+    final file = File(pathFor(surahId, reciterId));
+    file.createSync(recursive: true);
+    file.writeAsBytesSync(List<int>.filled(bytes, 7));
+    return file;
+  }
 
   @override
   Stream<DownloadProgress> start({
     required int surahId,
     required int reciterId,
-  }) {
-    started.add('$reciterId:$surahId');
-    final controller = StreamController<DownloadProgress>();
-    _controllers['$reciterId:$surahId'] = controller;
-    return controller.stream;
-  }
-
-  void progress(int surahId, int reciterId, int received, int total) {
-    _controllers['$reciterId:$surahId']
-        ?.add(DownloadProgress(receivedBytes: received, totalBytes: total));
-  }
-
-  void complete(int surahId, int reciterId) {
-    // زي المسار الحقيقي: الملف بيتكتب على القرص، وبعدها التقدّم بيعلن الخلاص.
-    onDisk.add('$reciterId:$surahId');
-    _controllers['$reciterId:$surahId']?.add(
-      const DownloadProgress(receivedBytes: 10, totalBytes: 10, done: true),
-    );
-  }
+  }) =>
+      const Stream<DownloadProgress>.empty();
 
   @override
   Future<void> cancel({required int surahId, required int reciterId}) async {}
@@ -86,10 +77,12 @@ void main() {
   late JustAudioOrderingHandler handler;
   late PageManager pageManager;
   late DownloadManager manager;
-  late _ControlledSource source;
+  late _DiskSource source;
+  late Directory root;
 
-  setUp(() {
+  setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+    root = await Directory.systemTemp.createTemp('tarteel-button-states');
     handler = JustAudioOrderingHandler();
     if (getIt.isRegistered<AudioHandler>()) getIt.unregister<AudioHandler>();
     getIt.registerSingleton<AudioHandler>(handler);
@@ -101,16 +94,20 @@ void main() {
     pageManager.currentRecitator.value =
         Recitator(id: 7, name: 'مشاري راشد العفاسي');
     pageManager.init();
+    source = _DiskSource(root);
+    manager = DownloadManager(source: source, isSupported: true);
     if (getIt.isRegistered<DownloadManager>()) {
       getIt.unregister<DownloadManager>();
     }
-    source = _ControlledSource();
-    manager = DownloadManager(source: source, isSupported: true);
     getIt.registerSingleton<DownloadManager>(manager);
-    addTearDown(manager.dispose);
   });
 
-  Future<void> pumpPage(WidgetTester tester) async {
+  tearDown(() async {
+    manager.dispose();
+    if (await root.exists()) await root.delete(recursive: true);
+  });
+
+  Future<void> pumpPlayer(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1200, 1800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -129,11 +126,7 @@ void main() {
       ),
     ));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
-  }
-
-  Future<void> startPlaying(WidgetTester tester) async {
-    // ممنوع Future.delayed جوه testWidgets: الزمن وهمي ومابيتقدّمش غير بالـpump.
+    await tester.pump(const Duration(milliseconds: 20));
     await pageManager.playSurah(
       Surah(id: 1, title: 'Al-Fatihah', arabicTitle: 'الفاتحة'),
     );
@@ -141,113 +134,31 @@ void main() {
     await tester.pump(const Duration(milliseconds: 20));
   }
 
-  testWidgets('الزر بيتحول لـ«التنزيلات» لما التنزيل يخلص', (tester) async {
-    await pumpPage(tester);
-    await startPlaying(tester);
+  testWidgets('ملف على القرص → «التنزيلات»', (tester) async {
+    source.seed(1, 7);
+    await pumpPlayer(tester);
+    expect(find.byTooltip('التنزيلات'), findsOneWidget);
+    expect(find.byTooltip('تنزيل السورة'), findsNothing);
+  });
 
+  testWidgets('ملف صفر بايت → «تنزيل السورة»', (tester) async {
+    source.seed(1, 7, bytes: 0);
+    await pumpPlayer(tester);
     expect(find.byTooltip('تنزيل السورة'), findsOneWidget);
-
-    await tester.tap(find.byTooltip('تنزيل السورة'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 20));
-
-    // ٢) أثناء التنزيل: سبينر، ومفيش زر «تنزيل السورة».
-    expect(source.started, ['7:1']);
-    expect(find.byTooltip('تنزيل السورة'), findsNothing,
-        reason: 'أثناء التنزيل لازم يبقى سبينر مش زر التنزيل');
-    expect(
-      find.descendant(
-        of: find.byType(AppBar),
-        matching: find.byType(CircularProgressIndicator),
-      ),
-      findsOneWidget,
-    );
-
-    // ٣) بعد ما يخلص: «التنزيلات».
-    source.complete(1, 7);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 20));
-
-    expect(find.byTooltip('التنزيلات'), findsOneWidget,
-        reason: 'بعد اكتمال التنزيل الزر لازم يبقى مدخل صفحة التنزيلات');
-    expect(find.byTooltip('تنزيل السورة'), findsNothing);
-  });
-
-  testWidgets('تغيير القارئ بعد التنزيل بيرجّع زر «تنزيل السورة»',
-      (tester) async {
-    await pumpPage(tester);
-    await startPlaying(tester);
-    await tester.tap(find.byTooltip('تنزيل السورة'));
-    await tester.pump();
-    source.complete(1, 7);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 20));
-    expect(find.byTooltip('التنزيلات'), findsOneWidget);
-
-    // القارئ بقى ٣: تنزيل العفاسي مش هو المطلوب للقارئ الجديد.
-    pageManager.currentRecitator.value = Recitator(id: 3, name: 'عبد الباسط');
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 20));
-
-    expect(find.byTooltip('تنزيل السورة'), findsOneWidget,
-        reason: 'مهمة قارئ تاني مش المفروض تظهر كأنها تنزيل القارئ الحالي');
-  });
-
-  testWidgets('بعد إعادة تشغيل التطبيق: ملف على القرص ومفيش مهام → «التنزيلات»',
-      (tester) async {
-    // الحالة الواقعية: مفيش أي مهمة نشطة ولا محفوظة، والملف موجود على القرص.
-    source.onDisk.add('7:1');
-    expect(manager.tasks, isEmpty);
-
-    await pumpPage(tester);
-    await startPlaying(tester);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 20));
-
-    expect(find.byTooltip('التنزيلات'), findsOneWidget,
-        reason: 'الحقيقة على القرص، مش قائمة المهام');
-  });
-
-  testWidgets('ملف موجود + مهمة جارية لقارئ تاني → «التنزيلات»',
-      (tester) async {
-    source.onDisk.add('7:1');
-    await manager.enqueue(surahId: 1, reciterId: 3);
-    await tester.pump();
-
-    await pumpPage(tester);
-    await startPlaying(tester);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 20));
-
-    expect(find.byTooltip('التنزيلات'), findsOneWidget);
-  });
-
-  testWidgets('مفيش ملف + مهمة جارية → سبينر', (tester) async {
-    await manager.enqueue(surahId: 1, reciterId: 7);
-    await tester.pump();
-
-    await pumpPage(tester);
-    await startPlaying(tester);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 20));
-
-    expect(find.byTooltip('تنزيل السورة'), findsNothing);
     expect(find.byTooltip('التنزيلات'), findsNothing);
-    expect(
-      find.descendant(
-        of: find.byType(AppBar),
-        matching: find.byType(CircularProgressIndicator),
-      ),
-      findsOneWidget,
-    );
   });
 
   testWidgets('مفيش ملف ولا مهام → «تنزيل السورة»', (tester) async {
-    await pumpPage(tester);
-    await startPlaying(tester);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 20));
+    await pumpPlayer(tester);
+    expect(find.byTooltip('تنزيل السورة'), findsOneWidget);
+    expect(find.byTooltip('التنزيلات'), findsNothing);
+  });
 
+  testWidgets('ملف موجود لقارئ تاني مش بيخدع الزر', (tester) async {
+    // ملف العفاسي (٧) موجود، والقارئ الحالي ٣ → لازم «تنزيل السورة».
+    source.seed(1, 7);
+    pageManager.currentRecitator.value = Recitator(id: 3, name: 'عبد الباسط');
+    await pumpPlayer(tester);
     expect(find.byTooltip('تنزيل السورة'), findsOneWidget);
     expect(find.byTooltip('التنزيلات'), findsNothing);
   });

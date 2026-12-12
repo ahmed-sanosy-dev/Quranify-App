@@ -47,6 +47,11 @@ abstract class DownloadSource {
 abstract class LocalFileDownloadSource implements DownloadSource {
   /// مسار الملف المنزَّل، أو null لو مش موجود.
   Future<String?> localPathFor({required int surahId, required int reciterId});
+
+  /// نفس المسار بس متزامن (بلا IO): الواجهة بتسأل عنه في كل رسم، وملف
+  /// بحجم > ٠ على القرص هو الحقيقة اللي زر التنزيل بيعتمد عليها.
+  /// بيرجّع null لو الجذر لسه ما اتحددش.
+  String? cachedPathFor({required int surahId, required int reciterId});
 }
 
 /// مصدر يعرف يمسح تنزيلات النسخة القديمة من القرص.

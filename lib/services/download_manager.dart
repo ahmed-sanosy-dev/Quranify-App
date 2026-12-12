@@ -137,6 +137,72 @@ class DownloadManager extends ChangeNotifier {
     unawaited(_pump());
   }
 
+  @override
+  void dispose() {
+    // R2: من غير كده اشتراك تنزيل شغّال بيكمل بعد dispose ويحاول
+    // notifyListeners على مدير متمسوح.
+    final subscription = _subscription;
+    _subscription = null;
+    if (subscription != null) unawaited(subscription.cancel());
+    super.dispose();
+  }
+
+  /// الأزواج (قارئ:سورة) اللي ملفها موجود على القرص بحجم > ٠.
+  final Set<String> _onDisk = <String>{};
+
+  static String _diskKey(int surahId, int reciterId) => '$reciterId:$surahId';
+
+  /// «منزّلة» بحكم الملف على القرص — قراءة متزامنة عشان الواجهة ما تحتاجش
+  /// FutureBuilder ولا setState مع كل رسم.
+  bool isDownloadedSync(int surahId, int reciterId) {
+    final source = _source;
+    if (source is LocalFileDownloadSource) {
+      final path = (source as LocalFileDownloadSource)
+          .cachedPathFor(surahId: surahId, reciterId: reciterId);
+      if (path != null && path.isNotEmpty) {
+        final file = File(path);
+        try {
+          // ملف صفر بايت (أو متمسوح من مدير ملفات أندرويد) مش «منزّل».
+          return file.existsSync() && file.lengthSync() > 0;
+        } on FileSystemException {
+          return false;
+        }
+      }
+    }
+    return _onDisk.contains(_diskKey(surahId, reciterId));
+  }
+
+  /// بيقرا حقيقة القرص لكل مهمة منزّلة، ويحدّث الحالة المتزامنة.
+  ///
+  /// بيتنادى بعد load() (بداية التشغيل) وبعد أي تغيير في المهام — يعني لو
+  /// المستخدم مسح الملف من مدير ملفات أندرويد، الحالة بتتصحّح عند الفتح.
+  Future<void> refreshDiskState() async {
+    final source = _source;
+    if (source is! LocalFileDownloadSource) return;
+    final local = source as LocalFileDownloadSource;
+    final next = <String>{};
+    for (final task in _tasks) {
+      if (task.status != DownloadStatus.done) continue;
+      try {
+        final path = await local.localPathFor(
+          surahId: task.surahId,
+          reciterId: task.reciterId,
+        );
+        if (path == null || path.isEmpty) continue;
+        final file = File(path);
+        if (!await file.exists()) continue;
+        if (await file.length() <= 0) continue;
+        next.add(_diskKey(task.surahId, task.reciterId));
+      } on Exception {
+        continue;
+      }
+    }
+    _onDisk
+      ..clear()
+      ..addAll(next);
+    notifyListeners();
+  }
+
   /// الملف موجود على القرص فعلًا؟ — من غير أي اعتماد على قائمة المهام.
   ///
   /// R2 (١٢ ديسمبر ٢٠٢٦): زر التنزيل كان بيستنتج «منزّلة» من وجود مهمة
@@ -155,8 +221,31 @@ class DownloadManager extends ChangeNotifier {
         surahId: surahId,
         reciterId: reciterId,
       );
-      return path != null && path.isNotEmpty;
+      if (path == null || path.isEmpty) return false;
+      // ملف صفر بايت (أو اتمسح من مدير ملفات أندرويد) مش «منزّل».
+      final file = File(path);
+      if (!await file.exists()) return false;
+      return await file.length() > 0;
     } on Exception {
+      return false;
+    }
+  }
+
+  /// بيمسح ملف السورة من القرص. بيرجّع false لو المسح فشل.
+  ///
+  /// متزامن عن قصد: ملف واحد صغير، والنداء جاي أصلًا من دالة async — والنسخة
+  /// المتزامنة بتخلّي الحذف قابل للاختبار جوه اختبارات الويدجت كمان.
+  bool _deleteLocalFile(int surahId, int reciterId) {
+    final source = _source;
+    if (source is! LocalFileDownloadSource) return true;
+    final path = (source as LocalFileDownloadSource)
+        .cachedPathFor(surahId: surahId, reciterId: reciterId);
+    if (path == null || path.isEmpty) return true;
+    try {
+      final file = File(path);
+      if (file.existsSync()) file.deleteSync();
+      return true;
+    } on FileSystemException {
       return false;
     }
   }
@@ -282,7 +371,20 @@ class DownloadManager extends ChangeNotifier {
       _runningSurahId = null;
       if (subscription != null) unawaited(subscription.cancel());
     }
+    // R2 (١٢ ديسمبر ٢٠٢٦): الحذف لازم يمسح الملف كمان، مش السجل بس. قبل كده
+    // الملف كان يفضل على القرص، والزر يفضل «التنزيلات» بعلامة صح للأبد،
+    // والمستخدم ما يقدرش ينزّل تاني (شكوى أحمد على test3).
+    final deleted = _deleteLocalFile(task.surahId, task.reciterId);
+    if (!deleted) {
+      task
+        ..status = DownloadStatus.failed
+        ..error = 'تعذّر مسح الملف من الجهاز';
+      notifyListeners();
+      await _save();
+      return;
+    }
     _tasks.remove(task);
+    _onDisk.remove(_diskKey(task.surahId, task.reciterId));
     notifyListeners();
     await _save();
     await _pump();
@@ -295,14 +397,17 @@ class DownloadManager extends ChangeNotifier {
     _runningSurahId = null;
     final snapshot = List<DownloadTask>.of(_tasks);
     _tasks.clear();
+    _onDisk.clear();
     notifyListeners();
     await _save();
     for (final task in snapshot) {
       try {
         await _source.cancel(surahId: task.surahId, reciterId: task.reciterId);
       } on DownloadUnavailable {
-        continue;
+        // لا أثر جزئي لمسحه.
       }
+      // R2: ومسح الملف نفسه، مش السجل بس.
+      _deleteLocalFile(task.surahId, task.reciterId);
     }
   }
 
@@ -413,6 +518,7 @@ class DownloadManager extends ChangeNotifier {
     _runningSurahId = null;
     notifyListeners();
     unawaited(_save());
+    unawaited(refreshDiskState());
     unawaited(_pump());
   }
 
