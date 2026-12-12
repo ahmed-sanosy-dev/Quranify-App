@@ -406,8 +406,12 @@ run_sound() { # run_sound <key> <arabic-label>
   say "  sound_wanted_hex=$want channel_sound_dec=$got channel_sound_hex=$gothex match=$match"
 
   # ---- إطلاق إشعار حقيقي على القناة دي
-  adb shell am force-stop $APP >/dev/null 2>&1
-  sleep 2
+  # ممنوع force-stop هنا: بيشيل ألارمات الباكدج، فالإشعار ما هيطلعش خالص.
+  # بنبعت التطبيق للخلفية بس، والألارم يفضل مجديول زي ما هو.
+  adb shell cmd statusbar collapse >/dev/null 2>&1
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+  sleep 3
+  say "  focus_after_home=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-100)"
   local keys_before first delta
   keys_before="$(notif_keys)"
   say "  notif_keys_before=$(echo $keys_before | cut -c1-160)"
