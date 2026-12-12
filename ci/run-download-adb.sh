@@ -21,7 +21,7 @@ dump() {
   printf '<hierarchy></hierarchy>' > "$DIR/$n.xml"; say "  dump_$n=FAIL"; return 1
 }
 notif() { adb shell dumpsys notification --noredact 2>/dev/null; }
-block() { notif | grep -m1 -A40 "pkg=com.tarteel.app" | cut -c1-220; }
+block() { notif | grep -m1 -A40 "pkg=com.tarteel.app" | cut -c1-220 | while IFS= read -r l; do say "    $l"; done; }
 
 say "== تحضير =="
 adb wait-for-device
@@ -67,7 +67,7 @@ say "  records_tarteel=$(grep -c 'pkg=com.tarteel.app' "$DIR/n1.txt")"
 say "  actions_lines=$(grep -c 'actions=' "$DIR/n1.txt")"
 block | sed 's/^/    /'
 say "  --- actions (شغّال) ---"
-block | grep -oE 'actions=\[[^]]*\]' | cut -c1-600 | sed 's/^/    /'
+say "    $(notif | grep -m1 -A40 "pkg=com.tarteel.app" | grep -oE 'actions=\[[^]]*\]' | tr '\n' ' ' | cut -c1-900)"
 
 say "== (٢) إيقاف مؤقت من داخل التطبيق =="
 PAUSE="$(ui centerx "$S" "إيقاف مؤقت" 2>/dev/null)"
@@ -79,13 +79,32 @@ say "  after_pause_play_btn=$(ui centerx "$DIR/p1.xml" "تشغيل" 2>/dev/null)
 notif > "$DIR/n2.txt"
 say "  records_tarteel=$(grep -c 'pkg=com.tarteel.app' "$DIR/n2.txt")"
 say "  actions_lines=$(grep -c 'actions=' "$DIR/n2.txt")"
-adb shell dumpsys notification --noredact 2>/dev/null | grep -m1 -A40 "pkg=com.tarteel.app" | cut -c1-220 | sed 's/^/    /'
+notif | grep -m1 -A40 "pkg=com.tarteel.app" | cut -c1-220 | while IFS= read -r l; do say "    $l"; done
 say "  --- actions (موقوف) ---"
-adb shell dumpsys notification --noredact 2>/dev/null | grep -m1 -A40 "pkg=com.tarteel.app" | grep -oE 'actions=\[[^]]*\]' | cut -c1-600 | sed 's/^/    /'
+say "    $(adb shell dumpsys notification --noredact 2>/dev/null | grep -m1 -A40 "pkg=com.tarteel.app" | grep -oE 'actions=\[[^]]*\]' | tr '\n' ' ' | cut -c1-900)"
 say "  media_session_paused=$(adb shell dumpsys media_session 2>/dev/null | grep -m3 -iE 'tarteel|state=PlaybackState' | tr -d '\r' | cut -c1-200 | tr '\n' ' ')"
 
 say "== (٣) كل سطور tarteel في الـdump (أول ٦٠) =="
 notif | grep -n "tarteel" | head -60 | cut -c1-200 | sed 's/^/    /'
+
+say "== لقطة الشريط المنسدل (مصغّرة) =="
+adb shell cmd statusbar expand-notifications >/dev/null 2>&1
+sleep 2
+adb shell wm size 540x1200 >/dev/null 2>&1
+sleep 2
+adb exec-out screencap -p > "$DIR/shade.png" 2>/dev/null
+SZS="$(stat -c%s "$DIR/shade.png" 2>/dev/null)"
+say "  shade.png=$SZS"
+adb shell wm size reset >/dev/null 2>&1
+adb shell cmd statusbar collapse >/dev/null 2>&1
+if [ "${SZS:-0}" -gt 0 ] && [ "${SZS:-0}" -lt 300000 ]; then
+  say "  base64_shade_begin"
+  base64 -w0 "$DIR/shade.png" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+  echo >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+  say "  base64_shade_end"
+else
+  say "  base64_shade=skip size=${SZS:-0}"
+fi
 
 say "== النتيجة =="
 say "  playing_records=$(grep -c 'pkg=com.tarteel.app' "$DIR/n1.txt") paused_records=$(grep -c 'pkg=com.tarteel.app' "$DIR/n2.txt")"
