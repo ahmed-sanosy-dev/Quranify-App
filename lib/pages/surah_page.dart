@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:animated_background/animated_background.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_video_progress_bar/audio_video_progress_bar.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:quran_fi/components/neu_box.dart';
@@ -608,15 +609,27 @@ class _DownloadAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!getIt.isRegistered<DownloadManager>()) return const SizedBox.shrink();
+    if (!getIt.isRegistered<DownloadManager>()) {
+      debugPrint('[download] الزر مخفي: DownloadManager مش مسجّل');
+      return const SizedBox.shrink();
+    }
     final manager = getIt<DownloadManager>();
     final l10n = AppLocalizations.of(context);
     return AnimatedBuilder(
       animation: manager,
       builder: (context, _) {
-        if (!manager.isSupported) return const SizedBox.shrink();
+        if (!manager.isSupported) {
+          // سبب مقيس لاختفاء الزر على الجهاز.
+          debugPrint('[download] الزر مخفي: isSupported=false '
+              '(platform=${defaultTargetPlatform.name})');
+          return const SizedBox.shrink();
+        }
         final surahId = pageManager.currentSurahId;
-        if (surahId == null) return const SizedBox.shrink();
+        if (surahId == null) {
+          debugPrint('[download] الزر مخفي: مفيش سورة حالية '
+              '(mediaItem.id=${getIt<AudioHandler>().mediaItem.value?.id})');
+          return const SizedBox.shrink();
+        }
         final reciterId = pageManager.currentRecitator.value.id;
         final task = manager.tasks
             .where((t) => t.surahId == surahId && t.reciterId == reciterId)
