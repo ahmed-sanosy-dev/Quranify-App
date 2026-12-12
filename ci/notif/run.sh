@@ -503,15 +503,18 @@ run_sound() { # run_sound <key> <arabic-label>
   grep -oE "mId='adhan[^']*'[^}]*" "$DIR/chan_$key.txt" | head -3 | while IFS= read -r l; do
     say "    $(echo "$l" | grep -oE "mId='[^']*'|mSound=[^,]*|mImportance=[0-9]+" | tr '\n' ' ')"
   done
-  local want_name got_name want_hex got_hex match
+  local want_name got_name want_hex got_hex match cur
   want_name="adhan_$key"
   want_hex="$(res_id_of "$want_name")"
-  got_name="$(grep -oE "mId='adhan[^']*'[^}]*" "$DIR/chan_$key.txt" | head -1 | grep -oE "mSound=android\.resource://$APP/raw/[a-zA-Z_]+" | grep -oE "[a-zA-Z_]+$")"
-  got_id="$(grep -oE "mId='adhan[^']*'" "$DIR/chan_$key.txt" | head -1)"
+  # القناة الحالية = أول قناة adhan لسه شغالة (mDeleted=false). القديمة بتفضل في
+  # الـdump كـtombstone بـmDeleted=true، وكانت بتتقري كإنها القناة الحالية.
+  cur="$(grep -oE "NotificationChannel\{mId='adhan[^']*'[^}]*mDeleted=false[^}]*\}" "$DIR/chan_$key.txt" | head -1)"
+  got_name="$(echo "$cur" | grep -oE "mSound=android\.resource://$APP/raw/[a-zA-Z_]+" | grep -oE "[a-zA-Z_]+$")"
+  got_id="$(echo "$cur" | grep -oE "mId='adhan[^']*'")"
   got_hex="$(res_id_of "${got_name:-none}")"
   if [ -n "$got_name" ] && [ "$got_name" = "$want_name" ]; then match=YES; else match=NO; fi
   say "  sound_wanted=$want_name (hex $want_hex) channel=${got_id:-none} channel_sound=${got_name:-none} (hex ${got_hex:-none}) match=$match"
-  say "  channel_line=$(grep -oE "mId='adhan[^']*'[^}]*" "$DIR/chan_$key.txt" | head -1 | cut -c1-300)"
+  say "  channel_line=$(echo "$cur" | cut -c1-300)"
 
   # ---- إطلاق إشعار حقيقي على القناة دي
   # ممنوع force-stop هنا: بيشيل ألارمات الباكدج، فالإشعار ما هيطلعش خالص.
@@ -558,7 +561,6 @@ run_sound() { # run_sound <key> <arabic-label>
     sum "6/$key) channel=$want got=$gothex match=$match | fire=FAIL"
     return 1
   fi
-  shot heads_up_$key
   adb shell dumpsys audio > "$DIR/audio_$key.txt" 2>/dev/null
   say "  player_at_fire=$(player_state "$DIR/audio_$key.txt")"
   adb shell dumpsys media.audio_flinger > "$DIR/flinger_$key.txt" 2>/dev/null
@@ -574,19 +576,34 @@ run_sound() { # run_sound <key> <arabic-label>
   grep -E "state:started|USAGE_NOTIFICATION|com\.tarteel" "$DIR/audio_$key.txt" 2>/dev/null | tr -d '\r' | cut -c1-200 | head -8 | while IFS= read -r l; do say "    $l"; done
   say "  flinger_tracks:"
   grep -iE "active|Frames written|sample rate|usage" "$DIR/flinger_$key.txt" 2>/dev/null | tr -d '\r' | cut -c1-160 | head -10 | while IFS= read -r l; do say "    $l"; done
-  # الأذان طوله ١٥٣–٢٣٣ ثانية (ffprobe). لو المشغّل لسه شغّال عند +٢٠ و+٤٠ ثانية
-  # يبقى ده أذان حقيقي مش نغمة. بنقيس قبل فتح الدرج عشان فتحه بيوقف الصوت.
-  sleep 20
+  # الأذان طوله ١٥٣–٢٣٣ ثانية (ffprobe). بنقيس حالة المشغّل على +١٠/+٢٠/+٤٠/+٦٠
+  # ثانية من غير أي لمس للشاشة ولا فتح للدرج، عشان لو الصوت وقف يبقى وقف لوحده.
+  sleep 10
+  adb shell dumpsys audio > "$DIR/audio10_$key.txt" 2>/dev/null
+  say "  player_at_10s=$(player_state "$DIR/audio10_$key.txt")"
+  sleep 10
   adb shell dumpsys audio > "$DIR/audio20_$key.txt" 2>/dev/null
   say "  player_at_20s=$(player_state "$DIR/audio20_$key.txt")"
   sleep 20
   adb shell dumpsys audio > "$DIR/audio40_$key.txt" 2>/dev/null
   say "  player_at_40s=$(player_state "$DIR/audio40_$key.txt")"
+  sleep 20
+  adb shell dumpsys audio > "$DIR/audio60_$key.txt" 2>/dev/null
+  say "  player_at_60s=$(player_state "$DIR/audio60_$key.txt")"
+  local ev dur piid
+  piid="$(player_state "$DIR/audio_$key.txt" | grep -oE "piid:[0-9]+" | head -1)"
+  say "  player_piid=${piid:-none}"
+  ev="$(grep -E "player ${piid:-piid:0} event:(started|stopped)" "$DIR/audio60_$key.txt" 2>/dev/null | tail -2)"
+  say "  player_events=$(echo "$ev" | tr '\n' ';')"
+  dur="$(echo "$ev" | awk '{n=split($2,t,":"); s=t[1]*3600+t[2]*60+t[3]+t[4]/1000; if($5 ~ /started/){st=s; has=1} else if(has){printf "%.1f", s-st; f=1}} END{if(!f) printf "NOT_MEASURED"}')"
+  say "  player_played_s=$dur"
+  shot heads_up_$key
+  adb shell dumpsys media.audio_flinger > "$DIR/flinger60_$key.txt" 2>/dev/null
   adb shell cmd statusbar expand-notifications >/dev/null 2>&1
   sleep 3
   shot shade_$key
   adb shell cmd statusbar collapse >/dev/null 2>&1
-  sum "6/$key) قناة=${got_id:-none} صوت=${got_name:-none} (متوقع $want_name) match=$match | طلع بعد ${found}s | مشغّل عند الإطلاق=$(player_state "$DIR/audio_$key.txt") | +٢٠ث=$(player_state "$DIR/audio20_$key.txt") | +٤٠ث=$(player_state "$DIR/audio40_$key.txt")"
+  sum "6/$key) قناة=${got_id:-none} صوت=${got_name:-none} (متوقع $want_name) match=$match | طلع بعد ${found}s | مشغّل عند الإطلاق=$(player_state "$DIR/audio_$key.txt") | +١٠ث=$(player_state "$DIR/audio10_$key.txt") | +٢٠ث=$(player_state "$DIR/audio20_$key.txt") | +٤٠ث=$(player_state "$DIR/audio40_$key.txt") | +٦٠ث=$(player_state "$DIR/audio60_$key.txt") | مدة_التشغيل=${dur}s"
   return 0
 }
 
