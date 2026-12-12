@@ -169,6 +169,27 @@ void main() {
         reason: 'الانتقال لسورة تانية يبدأ من الأول مش من نقطة قديمة');
   });
 
+  // «التالي» في الإشعار لما السورة مش في الطابور (أحمد، ١٢ ديسمبر ٢٠٢٦):
+  // الطابور بيبقى فيه سورة واحدة، فالمشغّل بياخد السورة اللي بعدها من الكتالوج
+  // وبيشغّلها من نفس مسار اختيار السورة.
+  test('«التالي» من الكتالوج بيشغّل السورة اللي بعدها', () async {
+    await boot();
+
+    expect(await pageManager.playSurahById(2), isTrue);
+    await pumpEventQueue();
+
+    expect(handler.queue.value.length, 1);
+    expect(handler.queue.value.first.id, '002');
+    expect(handler.calls, contains('play'));
+  });
+
+  test('سورة مش في الكتالوج ما بتشتغلش', () async {
+    await boot();
+
+    expect(await pageManager.playSurahById(999), isFalse);
+    expect(handler.queue.value, isEmpty);
+  });
+
   test('الموضع المحفوظ يتطبّق مرة واحدة للسورة اللي كانت شغالة', () async {
     await boot(prefs: <String, Object>{
       'position_1': 60000,

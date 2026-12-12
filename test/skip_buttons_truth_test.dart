@@ -65,6 +65,58 @@ void main() {
     });
   });
 
+  group('هدف «التالي»/«السابق»: مصدر حقيقة واحد', () {
+    MediaItem item(int id) =>
+        MediaItem(id: id.toString().padLeft(3, '0'), title: 'سورة $id');
+
+    test('طابور فيه سورة واحدة ومش آخر سورة: الهدف السورة اللي بعدها', () {
+      final target = skipTargetFor(
+          queue: <MediaItem>[item(1)], playIndex: 0, forward: true);
+      expect(target, isNotNull, reason: 'الزر لازم يظهر ووراه حاجة فعلًا');
+      expect(target!.surahId, 2);
+      expect(target.playIndex, isNull);
+    });
+
+    test('آخر سورة (١١٤): مفيش تالي', () {
+      expect(
+        skipTargetFor(
+            queue: <MediaItem>[item(114)], playIndex: 0, forward: true),
+        isNull,
+      );
+    });
+
+    test('أول سورة: مفيش سابق', () {
+      expect(
+        skipTargetFor(
+            queue: <MediaItem>[item(1)], playIndex: 0, forward: false),
+        isNull,
+      );
+    });
+
+    test('فيه عنصر بعده في الطابور: الهدف من الطابور', () {
+      final target = skipTargetFor(
+        queue: <MediaItem>[item(1), item(5)],
+        playIndex: 0,
+        forward: true,
+      );
+      expect(target!.playIndex, 1);
+      expect(target.surahId, isNull);
+    });
+
+    test('الزر بيظهر من نفس الدالة اللي بتنفّذ', () {
+      final hasNext = skipTargetFor(
+              queue: <MediaItem>[item(1)], playIndex: 0, forward: true) !=
+          null;
+      final controls = notificationControls(
+        false,
+        hasNext: hasNext,
+        hasPrevious: false,
+      );
+      expect(controls.contains(MediaControl.skipToNext), isTrue);
+      expect(controls.contains(MediaControl.skipToPrevious), isFalse);
+    });
+  });
+
   group('أزرار الإشعار ما تكذبش', () {
     test('طابور فيه سورة واحدة: مفيش «تالي» ولا «سابق»', () {
       final controls = notificationControls(

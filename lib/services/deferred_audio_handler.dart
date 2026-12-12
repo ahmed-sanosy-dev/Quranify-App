@@ -44,9 +44,19 @@ class DeferredAudioHandler extends BaseAudioHandler {
   /// عدد النداءات المنتظرة للتهيئة (للتشخيص والاختبارات).
   int get pendingCount => _pending.length;
 
+  /// يشغّل سورة برقمها من الكتالوج (بيستخدمه «التالي»/«السابق» في المشغّل).
+  Future<bool> Function(int surahId)? _playSurahById;
+
+  void installPlaySurahById(Future<bool> Function(int surahId)? play) {
+    _playSurahById = play;
+    final inner = _inner;
+    if (inner is MyAudioHandler) inner.playSurahById = play;
+  }
+
   void attach(AudioHandler inner) {
     if (identical(_inner, inner)) return;
     _inner = inner;
+    if (inner is MyAudioHandler) inner.playSurahById = _playSurahById;
     inner.playbackState.listen(playbackState.add, onError: _ignoreError);
     inner.mediaItem.listen(mediaItem.add, onError: _ignoreError);
     inner.queue.listen(queue.add, onError: _ignoreError);

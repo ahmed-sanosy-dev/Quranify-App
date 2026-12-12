@@ -132,6 +132,47 @@ MediaItem? mediaItemAt(List<MediaItem> items, int? index) {
 /// والصوت شغال (عيب أحمد، ١٢ ديسمبر ٢٠٢٦).
 ///
 /// بترجّع null بدل فهرس خارج المدى، عشان مستمع just_audio ما يرميش استثناء.
+/// عدد سور المصحف. معرّف عنصر السورة في المشغّل هو رقمها (`001`..`114`).
+const int kSurahCount = 114;
+
+/// هدف «التالي»/«السابق»: إما عنصر في الطابور، أو سورة من الكتالوج.
+class SkipTarget {
+  const SkipTarget.inQueue(this.playIndex) : surahId = null;
+  const SkipTarget.inCatalog(this.surahId) : playIndex = null;
+
+  /// مكانه في ترتيب التشغيل، لو موجود في الطابور.
+  final int? playIndex;
+
+  /// رقم السورة، لو الهدف من الكتالوج.
+  final int? surahId;
+}
+
+/// مصدر الحقيقة الوحيد لسؤال «فيه تالي/سابق؟» — بيستخدمه **الاتنين**: تنفيذ
+/// الأمر وإعلان الأزرار في الإشعار. لو اتحسبوا من مكانين مختلفين، الزر بيكذب
+/// (عيب ١٢ ديسمبر ٢٠٢٦: الطابور عنصر واحد والجلسة بتعلن SKIP_TO_NEXT).
+///
+/// الهدف: العنصر اللي بعده في الطابور؛ ولو مفيش، السورة اللي بعدها في الكتالوج
+/// (ما دام العنصر الحالي سورة ومعرّفه رقمها). آخر سورة = مفيش تالي، وأول
+/// سورة = مفيش سابق.
+SkipTarget? skipTargetFor({
+  required List<MediaItem> queue,
+  required int? playIndex,
+  required bool forward,
+}) {
+  if (playIndex == null || playIndex < 0 || playIndex >= queue.length) {
+    return null;
+  }
+  final nextPlay = forward ? playIndex + 1 : playIndex - 1;
+  if (nextPlay >= 0 && nextPlay < queue.length) {
+    return SkipTarget.inQueue(nextPlay);
+  }
+  final surah = int.tryParse(queue[playIndex].id);
+  if (surah == null) return null;
+  final target = forward ? surah + 1 : surah - 1;
+  if (target < 1 || target > kSurahCount) return null;
+  return SkipTarget.inCatalog(target);
+}
+
 /// يحوّل مكان العنصر في **ترتيب التشغيل** إلى فهرسه في **الترتيب الأصلي**.
 ///
 /// `_player.seek(index:)` بياخد فهرس في الترتيب الأصلي (`currentIndex` نفسه)،
@@ -259,12 +300,10 @@ class MyAudioHandler extends BaseAudioHandler
   void _notifyAudioHandlerAboutPlaybackEvents() {
     _player.playbackEventStream.listen((PlaybackEvent event) {
       final playing = _player.playing;
-      final items = queue.value;
-      final playIndex = _currentQueueIndex(items);
       final controls = notificationControls(
         playing,
-        hasNext: playIndex >= 0 && playIndex + 1 < items.length,
-        hasPrevious: playIndex >= 0 && playIndex > 0,
+        hasNext: _canSkip(forward: true),
+        hasPrevious: _canSkip(forward: false),
       );
       playbackState.add(playbackState.value.copyWith(
         controls: controls,
@@ -350,6 +389,10 @@ class MyAudioHandler extends BaseAudioHandler
 
   /// فهرس المشغّل الحالي (تشخيص فقط، ١٢ ديسمبر ٢٠٢٦).
   int? get debugCurrentIndex => _player.currentIndex;
+
+  /// يشغّل سورة برقمها من الكتالوج. بيركّبه `PageManager` (اللي عنده الكتالوج)،
+  /// والمعالج بيستخدمه لما «التالي»/«السابق» يطلعوا بره الطابور.
+  Future<bool> Function(int surahId)? playSurahById;
 
   UriAudioSource _createAudioSource(MediaItem mediaItem) {
     return AudioSource.uri(Uri.parse(mediaItem.extras!["url"] as String),
@@ -479,6 +522,15 @@ class MyAudioHandler extends BaseAudioHandler
         -1;
   }
 
+  /// فيه تالي/سابق؟ نفس الدالة اللي بتنفّذ (`skipTargetFor`) — مصدر واحد.
+  bool _canSkip({required bool forward}) =>
+      skipTargetFor(
+        queue: queue.value,
+        playIndex: _currentQueueIndex(queue.value),
+        forward: forward,
+      ) !=
+      null;
+
   /// «التالي» بيتنقل بمؤشر القائمة نفسه (R2-١). `seekToNext` بتاعة just_audio
   /// كانت بترجع من غير ما تعمل حاجة في بعض الحالات (مصدر واحد أو قائمة
   /// مبنية بالتدريج)، فالتلاوة القديمة كانت تفضل شغالة ثواني.
@@ -490,10 +542,20 @@ class MyAudioHandler extends BaseAudioHandler
   Future<void> skipToNext() async {
     final items = queue.value;
     if (items.isEmpty) return;
-    final index = _currentQueueIndex(items);
-    if (index < 0 || index + 1 >= items.length) return;
+    final skip = skipTargetFor(
+      queue: items,
+      playIndex: _currentQueueIndex(items),
+      forward: true,
+    );
+    if (skip == null) return;
+    final catalogId = skip.surahId;
+    if (catalogId != null) {
+      // مش في الطابور: نفس المسار اللي بيختار بيه المستخدم سورة من القايمة.
+      await playSurahById?.call(catalogId);
+      return;
+    }
     final target = originalIndexFor(
-      playIndex: index + 1,
+      playIndex: skip.playIndex,
       shuffleModeEnabled: _player.shuffleModeEnabled,
       shuffleIndices: _player.shuffleIndices,
     );
@@ -515,6 +577,16 @@ class MyAudioHandler extends BaseAudioHandler
       return;
     }
     if (index == 0) {
+      final skip = skipTargetFor(
+        queue: items,
+        playIndex: index,
+        forward: false,
+      );
+      final catalogId = skip?.surahId;
+      if (catalogId != null) {
+        await playSurahById?.call(catalogId);
+        return;
+      }
       await _player.seek(Duration.zero);
       return;
     }

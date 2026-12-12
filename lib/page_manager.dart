@@ -16,12 +16,35 @@ import 'services/last_session.dart';
 import 'services/position_stream.dart';
 import 'services/track_duration.dart';
 import 'services/audio_handler.dart'
-    show PlaybackFailureSource, clampSeekPosition;
+    show PlaybackFailureSource, MyAudioHandler, clampSeekPosition;
+import 'services/deferred_audio_handler.dart';
 import 'package:audio_service/audio_service.dart';
 import 'services/service_locator.dart';
 
 class PageManager {
   final _audioHandler = getIt<AudioHandler>();
+
+  PageManager() {
+    // «التالي»/«السابق» في المشغّل لما السورة مش في الطابور: المعالج ما بيعرفش
+    // الكتالوج، فبيدوس على نفس المسار اللي بيختار بيه المستخدم سورة.
+    final handler = _audioHandler;
+    if (handler is DeferredAudioHandler) {
+      handler.installPlaySurahById(playSurahById);
+    } else if (handler is MyAudioHandler) {
+      handler.playSurahById = playSurahById;
+    }
+  }
+
+  /// يشغّل سورة برقمها من الكتالوج (مسار اختيار السورة نفسه).
+  Future<bool> playSurahById(int id) async {
+    for (final surah in _surahs) {
+      if (surah.id != id) continue;
+      await playSurah(surah);
+      return true;
+    }
+    return false;
+  }
+
   // Listeners: Updates going to the UI
   final currentSongTitleNotifier = ValueNotifier<String>('');
 
