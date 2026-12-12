@@ -15,7 +15,8 @@ import 'services/download_manager.dart';
 import 'services/last_session.dart';
 import 'services/position_stream.dart';
 import 'services/track_duration.dart';
-import 'services/audio_handler.dart' show PlaybackFailureSource, clampSeekPosition;
+import 'services/audio_handler.dart'
+    show PlaybackFailureSource, clampSeekPosition;
 import 'package:audio_service/audio_service.dart';
 import 'services/service_locator.dart';
 
@@ -104,8 +105,7 @@ class PageManager {
     _autoRetryTimer?.cancel();
     final delay = _autoRetryDelays[_autoRetryAttempt];
     _autoRetryAttempt++;
-    debugPrint(
-        '[player] إعادة محاولة تلقائية بعد ${delay.inSeconds} ثانية '
+    debugPrint('[player] إعادة محاولة تلقائية بعد ${delay.inSeconds} ثانية '
         '(محاولة $_autoRetryAttempt/${_autoRetryDelays.length})');
     _autoRetryTimer = Timer(delay, () async {
       final action = _retryAction;
@@ -128,9 +128,13 @@ class PageManager {
     if (action == null) return;
     await action();
   }
+
   Timer? _timer;
 
   List<MediaItem> get playlist => _audioHandler.queue.value;
+
+  /// هوية معالج الصوت اللي `PageManager` شايفه (تشخيص فقط).
+  int get debugHandlerIdentity => identityHashCode(_audioHandler);
 
   /// رقم السورة اللي بتتسمع دلوقتي، أو null لو مفيش حاجة.
   int? get currentSurahId {
@@ -269,7 +273,8 @@ class PageManager {
         'playbackState.playing=${_audioHandler.playbackState.value.playing} '
         'notifier=${playButtonNotifier.value} surah=$surahId pos=$position');
     await _loadNewPlaylist();
-    debugPrint('[reciter] بعد إعادة البناء: notifier=${playButtonNotifier.value} '
+    debugPrint(
+        '[reciter] بعد إعادة البناء: notifier=${playButtonNotifier.value} '
         'playing=${_audioHandler.playbackState.value.playing}');
 
     // R6: بعد إعادة البناء كان المشغّل بيرجع لأول عنصر في الطابور (خصوصًا
@@ -409,8 +414,9 @@ class PageManager {
     _pendingSeekRatio = null;
     _pendingSeekItemId = null;
     final target = Duration(
-        milliseconds: (total.inMilliseconds * ratio).round().clamp(
-            0, total.inMilliseconds));
+        milliseconds: (total.inMilliseconds * ratio)
+            .round()
+            .clamp(0, total.inMilliseconds));
     debugPrint('[reciter] بنرجّع الموضع النسبي عند $target');
     unawaited(_audioHandler.seek(target));
   }
@@ -501,10 +507,8 @@ class PageManager {
 
   /// R6: نحفظ ترتيب قائمة التشغيل كل ما تتغيّر، ونرجّعها عند الفتح.
   Future<void> _persistPlaylist() async {
-    final ids = _audioHandler.queue.value
-        .map(_surahNumberOf)
-        .whereType<int>()
-        .toList();
+    final ids =
+        _audioHandler.queue.value.map(_surahNumberOf).whereType<int>().toList();
     if (ids.isEmpty) return;
     await _lastSessionStore.savePlaylist(ids);
   }
@@ -730,8 +734,8 @@ class PageManager {
       if (claimed != null && claimed > Duration.zero) {
         // حارس الهوية: لو المدة دي متأكدة لمقطع تاني، فالعنصر ده شايل مدة
         // المقطع اللي قبله (اللي بيحصل فعليًا مع just_audio) — تترمي.
-        final belongsToAnotherItem = _confirmedDurations.entries.any(
-            (entry) => entry.key != key && entry.value == claimed);
+        final belongsToAnotherItem = _confirmedDurations.entries
+            .any((entry) => entry.key != key && entry.value == claimed);
         if (!belongsToAnotherItem) {
           _setTotal(claimed);
         }
@@ -988,7 +992,8 @@ class PageManager {
     } else {
       debugPrint('[next] بنبني الرابط ونضيف السورة ${surah.id} للطابور');
       await add(surah, placeAtCurrentPosition: true);
-      debugPrint('[next] السورة اتضافت، الطابور=${_audioHandler.queue.value.length}');
+      debugPrint(
+          '[next] السورة اتضافت، الطابور=${_audioHandler.queue.value.length}');
 
       // R2: `playlist` هنا كانت لقطة قديمة (قبل `add`)، فطولها ١ دايمًا
       // والانتقال ما كانش بيتنفّذ: السورة تتضاف والطابور يبقى ٢ والمشغّل
@@ -1084,8 +1089,8 @@ class PageManager {
   Future<void> playRadio(
       {required String title, required String url, int? id}) async {
     await _audioHandler.customAction("removeAll");
-    await _audioHandler.customAction(
-        "playRadio", {"title": title, "url": url, "id": id});
+    await _audioHandler
+        .customAction("playRadio", {"title": title, "url": url, "id": id});
   }
 
   /// رقم السورة من عنصر التشغيل، أو null لو العنصر مش سورة (زي الإذاعة).
@@ -1117,6 +1122,7 @@ class PageManager {
         current: target, buffered: oldState.buffered, total: oldState.total);
     await _audioHandler.seek(target);
   }
+
   /// R2-١/٢: حالة «بين سورتين». الواجهة بتوري مؤشر تحميل عليها، والضغط
   /// المتكرر أثناء التبديل بيتجاهل بدل ما يبعت طلبات متراكمة.
   final ValueNotifier<bool> isSwitchingTrack = ValueNotifier<bool>(false);

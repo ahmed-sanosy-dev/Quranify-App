@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
+import 'package:quran_fi/services/audio_handler.dart';
 
 /// معالج صوت مؤقت يسمح للواجهة بالظهور قبل أن تجهز خدمة الصوت.
 ///
@@ -27,6 +28,19 @@ class DeferredAudioHandler extends BaseAudioHandler {
 
   bool get isReady => _inner != null;
 
+  /// فهرس المشغّل الداخلي (تشخيص فقط).
+  int? get debugCurrentIndex {
+    final inner = _inner;
+    if (inner is MyAudioHandler) return inner.debugCurrentIndex;
+    return null;
+  }
+
+  /// هوية المعالج الداخلي (تشخيص فقط: هل فيه أكتر من نسخة؟).
+  int? get debugInnerIdentity {
+    final inner = _inner;
+    return inner == null ? null : identityHashCode(inner);
+  }
+
   /// عدد النداءات المنتظرة للتهيئة (للتشخيص والاختبارات).
   int get pendingCount => _pending.length;
 
@@ -44,7 +58,8 @@ class DeferredAudioHandler extends BaseAudioHandler {
 
   static void _ignoreError(Object error) {
     if (kDebugMode) {
-      developer.log('deferred audio: stream error $error', name: 'tarteel.audio');
+      developer.log('deferred audio: stream error $error',
+          name: 'tarteel.audio');
     }
   }
 
@@ -162,7 +177,8 @@ class DeferredAudioHandler extends BaseAudioHandler {
       _run((h) => h.removeQueueItemAt(index));
 
   @override
-  Future<dynamic> customAction(String name, [Map<String, dynamic>? extras]) async {
+  Future<dynamic> customAction(String name,
+      [Map<String, dynamic>? extras]) async {
     final inner = _inner;
     if (inner != null) return inner.customAction(name, extras);
     final completer = Completer<dynamic>();

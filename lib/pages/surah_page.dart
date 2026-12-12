@@ -20,6 +20,7 @@ import 'package:quran_fi/notifiers/play_button_notifier.dart';
 import 'package:quran_fi/notifiers/repeat_mode_notifer.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/downloads_page.dart';
+import 'package:quran_fi/services/deferred_audio_handler.dart';
 import 'package:quran_fi/services/download_manager.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
@@ -616,6 +617,9 @@ class _DownloadActionState extends State<_DownloadAction> {
   /// آخر سبب اتطبع. اللوج بيتنادى من initState / didChangeDependencies /
   /// مستمع mediaItem — مش من build()، ومرة واحدة لكل سبب.
   String? _loggedReason;
+
+  /// بصمة آخر حقن تشخيص اتعرض (عشان ما يتكررش مع كل rebuild).
+  String? _diagSignature;
   StreamSubscription<MediaItem?>? _mediaSub;
 
   @override
@@ -649,17 +653,53 @@ class _DownloadActionState extends State<_DownloadAction> {
       reason = '[download] الزر مخفي: isSupported=false '
           '(platform=${defaultTargetPlatform.name})';
     } else if (widget.pageManager.currentSurahId == null) {
-      final mediaItem = getIt.isRegistered<AudioHandler>()
-          ? getIt<AudioHandler>().mediaItem.value
-          : null;
-      reason = '[download] الزر مخفي: مفيش سورة حالية '
-          '(mediaItem.id=${mediaItem?.id})';
+      reason = '[download] الزر مخفي: مفيش سورة حالية';
     } else {
       reason = null;
     }
-    if (reason == null || reason == _loggedReason) return;
-    _loggedReason = reason;
-    debugPrint(reason);
+    if (reason != null && reason != _loggedReason) {
+      _loggedReason = reason;
+      debugPrint(reason);
+    }
+    // تشخيص (١٢ ديسمبر ٢٠٢٦): mediaItem نفسه null، ولا موجود و`id` مش رقم؟
+    if (reason != null) _logDiagnostics();
+  }
+
+  /// حقن `[dl-diag]` — بيتنادى مع سبب الاختفاء بس، ومرة لكل تغيّر في الحالة.
+  void _logDiagnostics() {
+    final handler =
+        getIt.isRegistered<AudioHandler>() ? getIt<AudioHandler>() : null;
+    final mediaItem = handler?.mediaItem.value;
+    final queue = handler?.queue.value ?? const <MediaItem>[];
+    final pageManager = widget.pageManager;
+    final deferred = handler is DeferredAudioHandler ? handler : null;
+    final signature = [
+      mediaItem?.id,
+      mediaItem?.title,
+      queue.length,
+      pageManager.currentSurahId,
+      pageManager.currentSongTitleNotifier.value,
+      deferred?.debugCurrentIndex,
+    ].join('|');
+    if (signature == _diagSignature) return;
+    _diagSignature = signature;
+    debugPrint('[dl-diag] mediaItem_null=${mediaItem == null}');
+    debugPrint('[dl-diag] mediaItem_id=${mediaItem?.id} '
+        'title=${mediaItem?.title} artist=${mediaItem?.artist}');
+    debugPrint('[dl-diag] mediaItem_url=${mediaItem?.extras?['url']} '
+        'arabicTitle=${mediaItem?.extras?['arabicTitle']}');
+    debugPrint('[dl-diag] currentSurahId=${pageManager.currentSurahId} '
+        'handler=${handler.runtimeType}');
+    debugPrint('[dl-diag] titleNotifier='
+        '"${pageManager.currentSongTitleNotifier.value}" '
+        'arabicNotifier="${pageManager.currentSurahArabicTitleNotifier.value}"');
+    debugPrint('[dl-diag] queue_len=${queue.length} '
+        'queue_ids=${queue.map((item) => item.id).toList()} '
+        'currentIndex=${deferred?.debugCurrentIndex}');
+    debugPrint('[dl-diag] handler_identity=${identityHashCode(handler)} '
+        'pageManager_handler=${pageManager.debugHandlerIdentity} '
+        'inner_identity=${deferred?.debugInnerIdentity} '
+        'inner_ready=${deferred?.isReady}');
   }
 
   @override

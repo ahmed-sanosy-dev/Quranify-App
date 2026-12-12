@@ -248,6 +248,9 @@ class MyAudioHandler extends BaseAudioHandler
     mediaItem.add(item);
   }
 
+  /// فهرس المشغّل الحالي (تشخيص فقط، ١٢ ديسمبر ٢٠٢٦).
+  int? get debugCurrentIndex => _player.currentIndex;
+
   UriAudioSource _createAudioSource(MediaItem mediaItem) {
     return AudioSource.uri(Uri.parse(mediaItem.extras!["url"] as String),
         tag: mediaItem);
