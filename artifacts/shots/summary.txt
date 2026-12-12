@@ -1,0 +1,4 @@
+1) تذكير هجري: alarms=1 fired_after=42s
+2) تذكير الورد: FAIL — الصف مش ظاهر
+3) إشعار الأذان: FAIL — صفحة المواقيت مش ظاهرة
+4) إشعار المشغّل: keys=key='com.tarteel.app' key=0|com.tarteel.app|4270|null|10192 key=0|com.tarteel.app|4270|null|10192: 
