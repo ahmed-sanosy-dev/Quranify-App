@@ -12,8 +12,13 @@
 set +e
 APP=com.tarteel.app
 ACT=$APP/com.ryanheise.audioservice.AudioServiceActivity
-APK="${APK_PATH:-apk/app-x86_64-release.apk}"
-RES_IDS="${RES_IDS:-apk/res_ids.txt}"
+# مسار الـAPK: download-artifact بيحافظ على البنية تحت أقل أب مشترك (app/),
+# فالملف بيطلع في apk/build/... مش apk/... — بندوّر عليه بدل ما نفترض.
+APK="${APK_PATH:-}"
+[ -n "$APK" ] && [ -f "$APK" ] || APK="$(find . -name 'app-x86_64-release.apk' 2>/dev/null | head -1)"
+[ -n "$APK" ] && [ -f "$APK" ] || APK="$(find . -name '*-release.apk' 2>/dev/null | head -1)"
+RES_IDS="${RES_IDS:-}"
+[ -n "$RES_IDS" ] && [ -f "$RES_IDS" ] || RES_IDS="$(find . -name 'res_ids.txt' 2>/dev/null | head -1)"
 DIR="${EVIDENCE:-artifacts}/notif"
 mkdir -p "$DIR"
 SUM="$DIR/summary.txt"
@@ -22,7 +27,6 @@ say() { echo "$*"; echo "$*" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 sum() { echo "$*" >> "$SUM"; echo "$*"; echo "$*" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 
 cp -f "$RES_IDS" "$DIR/res_ids.txt" 2>/dev/null
-cp -f "$APK" "$DIR/" 2>/dev/null
 
 # ---------------------------------------------------------------- مساعد الشجرة
 UX="$DIR/uix.py"
@@ -246,6 +250,12 @@ adb uninstall $APP >/dev/null 2>&1
 adb install -r -d "$APK" > "$DIR/install.log" 2>&1
 say "  install_exit=$? tail=$(tail -2 "$DIR/install.log" | tr '\n' ' ' | tr -d '\r')"
 adb shell pm clear $APP >/dev/null 2>&1
+if ! adb shell pm list packages 2>/dev/null | grep -q tarteel; then
+  say "  FATAL: التطبيق مش مثبّت — apk=$APK"
+  say "  install_log=$(tail -3 "$DIR/install.log" 2>/dev/null | tr '\n' ' ')"
+  sum "FATAL: التطبيق مش مثبّت (apk=$APK) — كل القياسات تحت باطلة"
+  exit 1
+fi
 adb shell dumpsys package $APP > "$DIR/pkg_install.txt" 2>/dev/null
 say "  targetSdk=$(grep -m1 targetSdkVersion "$DIR/pkg_install.txt" | tr -d '\r' | tr -s ' ')"
 say "  appops_POST_NOTIFICATION_before_launch=$(adb shell appops get $APP POST_NOTIFICATION 2>&1 | tr -d '\r' | tr '\n' ' ')"
