@@ -32,7 +32,7 @@ shot 01_home
 say "  focus=$(adb shell dumpsys window 2>/dev/null | grep -i mCurrentFocus | head -1 | tr -d '\r')"
 # على المحاكي ده mCurrentFocus بيفضل على الـlauncher والتطبيق فعليًا في المقدمة.
 # الحكم الصح: topResumedActivity.
-resumed() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 -o 'topResumedActivity=[^ ]*' | tr -d '\r'; }
+resumed() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 'topResumedActivity' | tr -d '\r'; }
 R="$(resumed)"; say "  resumed=$R"
 i=0
 while [ $i -lt 40 ]; do
