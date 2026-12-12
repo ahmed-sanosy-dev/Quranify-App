@@ -36,6 +36,9 @@ done
 say "  focus_final=$FOCUS"
 say "  crash_log=$(adb logcat -d -b crash 2>/dev/null | tail -8 | tr '\n' ' ' | cut -c1-500)"
 say "  fatal_log=$(adb logcat -d 2>/dev/null | grep -E 'FATAL|AndroidRuntime' | tail -5 | tr '\n' ' ' | cut -c1-500)"
+say "  dumpsys_activity=$(adb shell dumpsys activity activities 2>/dev/null | grep -iE 'tarteel|mResumedActivity' | head -20 | tr '\n' ' ' | cut -c1-900)"
+say "  ps_tarteel=$(adb shell ps -A 2>/dev/null | grep tarteel | tr '\n' ' ' | cut -c1-300)"
+say "  app_log=$(adb logcat -d 2>/dev/null | grep -iE 'tarteel|flutter|libflutter' | tail -40 | tr '\n' ' ' | cut -c1-1500)"
 
 say "== قبل =="
 BEFORE="$(lsdir)"
