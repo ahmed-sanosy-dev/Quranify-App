@@ -449,7 +449,14 @@ ui all "$DIR/h2.xml" 2>/dev/null | head -10 | while IFS= read -r l; do say "    
 say "  net=$(adb shell ping -c1 -W2 8.8.8.8 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-100)"
 say "  surah_row=$(tap_ui h2 "الفاتحة" contains top)"
 sleep 8
+# قبل الضغط على تشغيل: الدرج مقفول والتركيز على التطبيق. من غير كده الضغطة
+# بتفتح درج الإشعارات وs2 بيطلع شاشة الدرج مش المشغّل.
+adb shell cmd statusbar collapse >/dev/null 2>&1
+sleep 2
+ensure_app
+sleep 3
 dump s1 >/dev/null 2>&1
+say "  focus_before_play=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-100)"
 PLAY="$(tap_ui s1 "تشغيل" contains top)"
 say "  play_button=$PLAY"
 sleep 12
@@ -457,7 +464,12 @@ dump s2 >/dev/null 2>&1
 say "  play_state=$(ui text "$DIR/s2.xml" "إيقاف مؤقت" | head -1)"
 say "  player_error=$(ui text "$DIR/s2.xml" "جرّب تاني" | head -1)"
 if [ "$(ui has "$DIR/s2.xml" "إيقاف مؤقت" contains 2>/dev/null)" != "YES" ]; then
-  say "  play_retry=1"
+  say "  play_retry=1 (focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-80))"
+  adb shell cmd statusbar collapse >/dev/null 2>&1
+  sleep 2
+  ensure_app
+  sleep 3
+  dump s2 >/dev/null 2>&1
   PLAY2="$(tap_ui s2 "تشغيل" contains top)"
   say "  play_button_retry=$PLAY2"
   sleep 15
@@ -575,6 +587,22 @@ if [ "$(ui has "$DIR/w4.xml" "آية اليوم من ترتيل" contains 2>/dev
 fi
 sleep 6
 shot widget_placed
+# الودجت بعد الإفلات بيفضل في وضع تحجيم (مقابض زرقاء) وشجرة accessibility فاضية،
+# فبنلمس مساحة فاضية تحت عشان نخرج، وبعدها نصوّر الشاشة الرئيسية ونضغط على الودجت.
+adb shell input tap 540 1450 >/dev/null 2>&1
+sleep 4
+dump w4 >/dev/null 2>&1
+shot widget_home
+say "  widget_home_texts:"
+ui all "$DIR/w4.xml" 2>/dev/null | head -20 | while IFS= read -r l; do say "    $l"; done
+say "  widget_home_ayat=$(ui has "$DIR/w4.xml" "يُسْرًا" contains 2>/dev/null)"
+say "  widget_home_android_only=$(ui text "$DIR/w4.xml" "أندرويد" | head -1)"
+adb shell input tap 540 800 >/dev/null 2>&1
+sleep 9
+shot after_widget_tap
+dump w5 >/dev/null 2>&1
+say "  focus_after_widget_tap=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-110)"
+sum "5ب) الودجت بعد التركيب: ayat_in_tree=$(ui has "$DIR/w4.xml" "يُسْرًا" contains 2>/dev/null) | focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-70)"
 sum "5) الويدجت: محاولة من ${PREV:-none} | placed_text=$(ui has "$DIR/w4.xml" "آية" contains 2>/dev/null) | focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-70)"
 say "  home_after_place:"
 ui all "$DIR/w4.xml" 2>/dev/null | head -30 | while IFS= read -r l; do say "    $l"; done
