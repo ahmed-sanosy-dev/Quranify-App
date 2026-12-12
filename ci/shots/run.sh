@@ -446,17 +446,28 @@ go_home
 dump h2 >/dev/null 2>&1
 say "  home_nodes_for_player:"
 ui all "$DIR/h2.xml" 2>/dev/null | head -10 | while IFS= read -r l; do say "    $l"; done
+say "  net=$(adb shell ping -c1 -W2 8.8.8.8 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-100)"
 say "  surah_row=$(tap_ui h2 "الفاتحة" contains top)"
 sleep 8
 dump s1 >/dev/null 2>&1
 PLAY="$(tap_ui s1 "تشغيل" contains top)"
 say "  play_button=$PLAY"
-sleep 10
+sleep 12
 dump s2 >/dev/null 2>&1
 say "  play_state=$(ui text "$DIR/s2.xml" "إيقاف مؤقت" | head -1)"
+say "  player_error=$(ui text "$DIR/s2.xml" "جرّب تاني" | head -1)"
+if [ "$(ui has "$DIR/s2.xml" "إيقاف مؤقت" contains 2>/dev/null)" != "YES" ]; then
+  say "  play_retry=1"
+  PLAY2="$(tap_ui s2 "تشغيل" contains top)"
+  say "  play_button_retry=$PLAY2"
+  sleep 15
+  dump s2b >/dev/null 2>&1
+  say "  play_state_after_retry=$(ui text "$DIR/s2b.xml" "إيقاف مؤقت" | head -1)"
+fi
 capture_shade player
 shot player_screen
-sum "4) إشعار المشغّل: keys=$(notif_keys | cut -c1-100)"
+say "  media_actions=$(grep -oE 'systemui:id/action[0-9]+' "$DIR/shx_player.xml" 2>/dev/null | sort -u | wc -l)"
+sum "4) إشعار المشغّل: playing=$(ui has "$DIR/s2.xml" "إيقاف مؤقت" contains 2>/dev/null) | action_buttons=$(grep -oE 'systemui:id/action[0-9]+' "$DIR/shx_player.xml" 2>/dev/null | sort -u | wc -l) | keys=$(notif_keys | cut -c1-90)"
 
 # --------------------------------------------------------------- ٥ · الويدجت
 say "== ٥ · الويدجت على الشاشة الرئيسية =="
