@@ -196,17 +196,24 @@ class PageManager {
   Future _initLastSession() async {
     final saved = await _lastSessionStore.load();
     if (saved == null) return;
-    // R6: المشغّل كان بيرجع على العنصر الأول بعد إعادة الفتح حتى لو الـsession
-    // فيها سورة تانية. بنحدّد فهرس السورة المحفوظة في الطابور المسترجع.
-    await _selectQueueItemForSurah(saved.surahId);
-    if (saved.positionMs < 3000) return;
+    if (saved.positionMs < 3000) {
+      await _selectQueueItemForSurah(saved.surahId);
+      return;
+    }
     final total = saved.totalMs;
     if (total != null && total > 0 && saved.positionMs >= total - 5000) {
       // السورة كانت خلصت: مفيش حاجة نكمّل منها.
       await _lastSessionStore.clear();
+      await _selectQueueItemForSurah(saved.surahId);
       return;
     }
+    // لازم `resumeNotifier` يتظبط **قبل** اختيار عنصر الطابور: اختيار العنصر
+    // بيغيّر `mediaItem` وبيشغّل استرجاع الموضع، والاسترجاع بيستشير
+    // `resumeNotifier` عشان يعرف السورة دي هي اللي كانت شغالة ولا لأ.
     resumeNotifier.value = saved;
+    // R6: المشغّل كان بيرجع على العنصر الأول بعد إعادة الفتح حتى لو الـsession
+    // فيها سورة تانية. بنحدّد فهرس السورة المحفوظة في الطابور المسترجع.
+    await _selectQueueItemForSurah(saved.surahId);
   }
 
   /// يشغّل آخر سورة من الموضع المحفوظ. بيرجع false لو مفيش حاجة محفوظة.
@@ -822,6 +829,11 @@ class PageManager {
     }
     final surahId = _surahNumberOf(mediaItem);
     if (surahId == null) return;
+    // التنقل بين السور يبدأ من ٠٠:٠٠ (أحمد، ١٢ ديسمبر ٢٠٢٦). الاستئناف من
+    // موضع محفوظ للسورة اللي كانت شغالة بس؛ أي سورة تانية تتفتح من الأول،
+    // وإلا الانتقال للسورة اللي بعدها كان بيروح لنقطة قديمة فيها.
+    final lastSession = resumeNotifier.value;
+    if (lastSession == null || lastSession.surahId != surahId) return;
     final saved = await SharedPrefs.getSurahPosition(surahId);
     if (saved < 3000) return;
 

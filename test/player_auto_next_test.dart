@@ -2,6 +2,8 @@
 // سبب الفحص (١٠ ديسمبر ٢٠٢٦، أحمد): «المتابعة للسورة اللي بعدها مش بيشتغل»،
 // و«المشغل بيتجمد». الاتنين كانوا في منطق `PageManager`: عند نهاية السورة كان
 // بيعمل seek(0) + pause، وموضع الوقوف المحفوظ كان بيتطبّق مع كل بثّ للعنصر.
+import 'dart:convert';
+
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/models/recitator.dart';
@@ -36,13 +38,23 @@ class _RecordingHandler extends FakeAudioHandler {
       calls.add('repeat:${repeatMode.name}');
 }
 
+String _lastSessionJson(int surahId) => jsonEncode(<String, Object>{
+      'surahId': surahId,
+      'surahTitle': 'Al-Fatihah',
+      'arabicTitle': 'الفاتحة',
+      'positionMs': 60000,
+      'updatedAtMs': 0,
+    });
+
 void main() {
-  final Surah fatihah = Surah(id: 1, title: 'Al-Fatihah', arabicTitle: 'الفاتحة');
+  final Surah fatihah =
+      Surah(id: 1, title: 'Al-Fatihah', arabicTitle: 'الفاتحة');
 
   late _RecordingHandler handler;
   late PageManager pageManager;
 
-  Future<void> boot({Map<String, Object> prefs = const <String, Object>{}}) async {
+  Future<void> boot(
+      {Map<String, Object> prefs = const <String, Object>{}}) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'recitator': 92,
       ...prefs,
@@ -57,7 +69,8 @@ void main() {
       getIt.unregister<PageManager>();
     }
     getIt.registerSingleton<PageManager>(pageManager);
-    pageManager.currentRecitator.value = Recitator(id: 92, name: 'ياسر الدوسري');
+    pageManager.currentRecitator.value =
+        Recitator(id: 92, name: 'ياسر الدوسري');
     pageManager.init();
     await pumpEventQueue();
   }
@@ -96,7 +109,8 @@ void main() {
     finishCurrentSurah();
     await pumpEventQueue();
 
-    expect(handler.queue.value.map((item) => item.id).toList(), <String>['001']);
+    expect(
+        handler.queue.value.map((item) => item.id).toList(), <String>['001']);
     expect(handler.calls, contains('pause'));
     expect(handler.calls, isNot(contains('next')));
   });
@@ -114,7 +128,8 @@ void main() {
     finishCurrentSurah();
     await pumpEventQueue();
 
-    expect(handler.queue.value.map((item) => item.id).toList(), <String>['001']);
+    expect(
+        handler.queue.value.map((item) => item.id).toList(), <String>['001']);
     expect(handler.seeks, contains(Duration.zero));
     expect(handler.calls, contains('play'));
   });
@@ -130,13 +145,35 @@ void main() {
     finishCurrentSurah();
     await pumpEventQueue();
 
-    expect(handler.queue.value.map((item) => item.id).toList(), <String>['114']);
+    expect(
+        handler.queue.value.map((item) => item.id).toList(), <String>['114']);
     expect(handler.calls, contains('pause'));
     expect(handler.calls, isNot(contains('next')));
   });
 
-  test('الموضع المحفوظ يتطبّق مرة واحدة لكل سورة', () async {
-    await boot(prefs: <String, Object>{'position_1': 60000});
+  // التنقل بين السور يبدأ من ٠٠:٠٠ (أحمد، ١٢ ديسمبر ٢٠٢٦): «المفروض لما
+  // ينتقل بين السور ميجيبش من آخر نقطة كانت شغالة». الاستئناف للسورة اللي
+  // كانت شغالة بس.
+  test('سورة تانية ليها موضع محفوظ بتفتح من ٠٠:٠٠', () async {
+    await boot(prefs: <String, Object>{
+      'position_2': 90000,
+      'lastSession': _lastSessionJson(1),
+    });
+    await pageManager
+        .add(Surah(id: 2, title: 'Al-Baqarah', arabicTitle: 'البقرة'));
+    final item = handler.queue.value.first;
+    handler.mediaItem.add(item);
+    await pumpEventQueue();
+
+    expect(handler.seeks, isEmpty,
+        reason: 'الانتقال لسورة تانية يبدأ من الأول مش من نقطة قديمة');
+  });
+
+  test('الموضع المحفوظ يتطبّق مرة واحدة للسورة اللي كانت شغالة', () async {
+    await boot(prefs: <String, Object>{
+      'position_1': 60000,
+      'lastSession': _lastSessionJson(1),
+    });
     await pageManager.add(fatihah);
     final item = handler.queue.value.first;
     handler.mediaItem.add(item);
