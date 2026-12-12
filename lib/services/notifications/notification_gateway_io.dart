@@ -292,7 +292,9 @@ class LocalNotificationGateway
       mode: await _scheduleMode(),
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
-          kAdhanChannelId,
+          // نفس القناة اللي `ensureAdhanChannel` بيضمنها لنفس الصوت: المعرّف
+          // بيحمل اسم الصوت، فالإشعار ما ينفعش يقع على قناة صوت تاني.
+          adhanChannelIdFor(soundResource),
           channelName,
           channelDescription: 'تذكيرات ترتيل ومواقيت الصلاة',
           importance: Importance.high,
@@ -306,10 +308,16 @@ class LocalNotificationGateway
     );
   }
 
-  /// قناة الأذان الوحيدة (`kAdhanChannelId`)، بصوت الأذان المختار.
+  /// قناة الأذان للصوت المختار — **قناة لكل صوت** (`adhan_makkah`…).
   ///
-  /// لو الصوت اتغيّر بنمسح القناة ونعيد إنشاءها بنفس المعرّف: أندرويد ما
-  /// بيسمحش بتغيير صوت قناة موجودة، والمستخدم لازم يشوف قناة واحدة بس.
+  /// عيب (١٢ ديسمبر ٢٠٢٦، قياس المحاكي): كان فيه قناة واحدة بمعرّف `adhan`،
+  /// والصوت بيتغيّر بمسحها وإعادة إنشائها بنفس المعرّف. أندرويد بيحتفظ
+  /// بإعدادات القناة، فالصوت فضل `tone_soft` بعد اختيار «أذان مكة»: الإشعار
+  /// بيطلع والنغمة هي اللي بترن (١٫٢٥ ثانية مقابل دقيقة+ للأذان).
+  ///
+  /// دلوقتي: أي قناة أذان تانية بتتشال (بما فيها القناة القديمة `adhan`)،
+  /// وقناة الصوت المختار بتتنشئ أول مرة بس بصوتها الصح. مفيش أي «تحديث صوت
+  /// لقناة موجودة»، فمفيش اعتماد على سلوك أندرويد في الحالة دي.
   @override
   Future<void> ensureAdhanChannel(String? soundResource) async {
     await initialize();
@@ -318,33 +326,23 @@ class LocalNotificationGateway
     if (android == null) return;
     final channels = await android.getNotificationChannels() ??
         <AndroidNotificationChannel>[];
-    String? existingSound;
-    for (final channel in channels) {
-      if (channel.id != kAdhanChannelId) continue;
-      final sound = channel.sound;
-      existingSound =
-          sound is RawResourceAndroidNotificationSound ? sound.sound : null;
-    }
-    final plan = adhanChannelPlan(
-      existingSound: existingSound,
-      desiredSound: soundResource,
+    final plan = adhanChannelPlanFor(
+      soundResource: soundResource,
+      existingChannelIds: channels.map((channel) => channel.id).toList(),
     );
-    for (final step in plan) {
-      switch (step) {
-        case AdhanChannelStep.delete:
-          await android.deleteNotificationChannel(channelId: kAdhanChannelId);
-        case AdhanChannelStep.create:
-          await android.createNotificationChannel(AndroidNotificationChannel(
-            kAdhanChannelId,
-            channelName,
-            description: 'تذكيرات ترتيل ومواقيت الصلاة',
-            importance: Importance.high,
-            sound: soundResource == null
-                ? null
-                : RawResourceAndroidNotificationSound(soundResource),
-          ));
-      }
+    for (final channelId in plan.toDelete) {
+      await android.deleteNotificationChannel(channelId: channelId);
     }
+    if (!plan.create) return;
+    await android.createNotificationChannel(AndroidNotificationChannel(
+      plan.channelId,
+      channelName,
+      description: 'تذكيرات ترتيل ومواقيت الصلاة',
+      importance: Importance.high,
+      sound: soundResource == null
+          ? null
+          : RawResourceAndroidNotificationSound(soundResource),
+    ));
   }
 
   /// إشعار فوري على قناة التذكيرات (`reminder`).

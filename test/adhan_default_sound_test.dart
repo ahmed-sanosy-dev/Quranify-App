@@ -15,24 +15,34 @@ import 'package:timezone/timezone.dart' as tz;
 /// بوابة بتحاكي مخزن قنوات أندرويد وبتنفّذ نفس خطة الإنتاج.
 class _ChannelGateway
     implements NotificationGateway, NotificationChannelCreator {
-  _ChannelGateway({this.channelSound});
+  _ChannelGateway({String? legacyChannelSound}) {
+    if (legacyChannelSound != null) {
+      channels[kLegacyAdhanChannelId] = legacyChannelSound;
+    }
+  }
 
-  String? channelSound;
+  /// القنوات الموجودة على الجهاز: معرّف ⇒ اسم الصوت.
+  final Map<String, String?> channels = <String, String?>{};
   final List<String> calls = <String>[];
   final List<String?> scheduledSounds = <String?>[];
 
+  /// صوت القناة الوحيدة الظاهرة (أو null لو مفيش).
+  String? get channelSound =>
+      channels.isEmpty ? null : channels.values.first;
+
   @override
   Future<void> ensureAdhanChannel(String? soundResource) async {
-    for (final step in adhanChannelPlan(
-        existingSound: channelSound, desiredSound: soundResource)) {
-      switch (step) {
-        case AdhanChannelStep.delete:
-          channelSound = null;
-          calls.add('delete');
-        case AdhanChannelStep.create:
-          channelSound = soundResource;
-          calls.add('create:$soundResource');
-      }
+    final plan = adhanChannelPlanFor(
+      soundResource: soundResource,
+      existingChannelIds: channels.keys.toList(),
+    );
+    for (final channelId in plan.toDelete) {
+      channels.remove(channelId);
+      calls.add('delete:$channelId');
+    }
+    if (plan.create) {
+      channels[plan.channelId] = soundResource;
+      calls.add('create:$soundResource');
     }
   }
 
@@ -109,14 +119,15 @@ void main() {
     await settings.load();
     await settings.setEnabled(PrayerName.fajr, true);
     // دي حالة كل اللي ثبّت test10: القناة اتعملت بـtone_soft.
-    final gateway = _ChannelGateway(channelSound: PrayerSound.soft.resource);
+    final gateway =
+        _ChannelGateway(legacyChannelSound: PrayerSound.soft.resource);
 
     await AdhanScheduler(settings: settings, gateway: gateway)
         .sync(now: beforeFajr);
 
     expect(gateway.channelSound, PrayerSound.makkah.resource);
     expect(gateway.calls, <String>[
-      'delete',
+      'delete:adhan',
       'create:${PrayerSound.makkah.resource}',
     ], reason: 'الترقية لازم تصلّح القناة القديمة لوحدها');
   });
@@ -128,7 +139,9 @@ void main() {
     final settings = PrayerSettings();
     await settings.load();
     await settings.setEnabled(PrayerName.fajr, true);
-    final gateway = _ChannelGateway(channelSound: PrayerSound.chime.resource);
+    final gateway = _ChannelGateway()
+      ..channels[adhanChannelIdFor(PrayerSound.chime.resource)] =
+          PrayerSound.chime.resource;
 
     await AdhanScheduler(settings: settings, gateway: gateway)
         .sync(now: beforeFajr);

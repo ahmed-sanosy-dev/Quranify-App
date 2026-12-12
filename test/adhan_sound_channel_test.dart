@@ -77,40 +77,43 @@ void main() {
     }
   });
 
-  test('تغيير الصوت بيعمل خطة مسح وإعادة إنشاء، ونفس الصوت ما بيعملش حاجة', () {
+  test('كل صوت ليه معرّف قناة خاص بيه، والصوت مشتركش', () {
+    final ids = <String>{};
     for (final sound in PrayerSound.values) {
-      expect(
-        adhanChannelPlan(
-          existingSound: PrayerSound.soft.resource,
-          desiredSound: sound.resource,
-        ),
-        sound == PrayerSound.soft
-            ? isEmpty
-            : <AdhanChannelStep>[
-                AdhanChannelStep.delete,
-                AdhanChannelStep.create,
-              ],
-        reason: '${sound.name}: أندرويد بيتجاهل تغيير صوت قناة موجودة',
+      final plan = adhanChannelPlanFor(
+        soundResource: sound.resource,
+        existingChannelIds: const <String>[],
       );
-      expect(
-        adhanChannelPlan(
-          existingSound: sound.resource,
-          desiredSound: sound.resource,
-        ),
-        isEmpty,
-      );
+      expect(plan.create, isTrue);
+      expect(plan.toDelete, isEmpty);
+      expect(plan.channelId, contains(sound.resource.replaceFirst('adhan_', '')),
+          reason: '${sound.name}: معرّف القناة لازم يقول الصوت');
+      expect(ids.add(plan.channelId), isTrue,
+          reason: '${sound.name}: معرّفين قنوات لنفس الصوت');
     }
   });
 
-  test('صوتين أذان مختلفين ⇒ معرّف القناة نفسه والخطة بتعيد الإنشاء', () {
-    final plan = adhanChannelPlan(
-      existingSound: PrayerSound.makkah.resource,
-      desiredSound: PrayerSound.fajr.resource,
+  test('القناة اللي صوتها صح موجودة ⇒ مفيش أي خطوة', () {
+    for (final sound in PrayerSound.values) {
+      final id = adhanChannelIdFor(sound.resource);
+      final plan = adhanChannelPlanFor(
+        soundResource: sound.resource,
+        existingChannelIds: <String>[id],
+      );
+      expect(plan.create, isFalse);
+      expect(plan.toDelete, isEmpty);
+    }
+  });
+
+  test('تغيير الصوت: قناة الصوت الجديد تتنشئ والقديمة تتشال', () {
+    final plan = adhanChannelPlanFor(
+      soundResource: PrayerSound.fajr.resource,
+      existingChannelIds: <String>[adhanChannelIdFor(PrayerSound.makkah.resource)],
     );
-    expect(plan, <AdhanChannelStep>[
-      AdhanChannelStep.delete,
-      AdhanChannelStep.create,
-    ]);
+    expect(plan.channelId, 'adhan_fajr');
+    expect(plan.toDelete, <String>['adhan_makkah'],
+        reason: 'قناة أذان واحدة بس تفضل ظاهرة للمستخدم');
+    expect(plan.create, isTrue);
     expect(PrayerSound.makkah.resource, isNot(PrayerSound.fajr.resource));
   });
 }

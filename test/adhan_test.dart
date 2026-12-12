@@ -69,7 +69,7 @@ class _FakeGateway implements NotificationGateway {
 }
 
 /// بوابة بتحاكي مخزن قنوات أندرويد، وبتنفّذ نفس خطة الإنتاج
-/// (`adhanChannelPlan`) عشان القناة الواحدة تتقاس فعلًا.
+/// (`adhanChannelPlanFor`) عشان القناة الواحدة تتقاس فعلًا.
 class _ChannelGateway extends _FakeGateway
     implements NotificationChannelCreator {
   final Map<String, String?> channels = <String, String?>{};
@@ -77,17 +77,17 @@ class _ChannelGateway extends _FakeGateway
 
   @override
   Future<void> ensureAdhanChannel(String? soundResource) async {
-    final existing = channels[kAdhanChannelId];
-    for (final step in adhanChannelPlan(
-        existingSound: existing, desiredSound: soundResource)) {
-      switch (step) {
-        case AdhanChannelStep.delete:
-          channels.remove(kAdhanChannelId);
-          calls.add('delete');
-        case AdhanChannelStep.create:
-          channels[kAdhanChannelId] = soundResource;
-          calls.add('create:$soundResource');
-      }
+    final plan = adhanChannelPlanFor(
+      soundResource: soundResource,
+      existingChannelIds: channels.keys.toList(),
+    );
+    for (final channelId in plan.toDelete) {
+      channels.remove(channelId);
+      calls.add('delete:$channelId');
+    }
+    if (plan.create) {
+      channels[plan.channelId] = soundResource;
+      calls.add('create:$soundResource');
     }
   }
 }
@@ -150,9 +150,9 @@ void main() {
 
     await scheduler.sync(now: now);
 
-    expect(gateway.channels, <String, String?>{kAdhanChannelId: 'tone_chime'},
-        reason: 'قناة واحدة، بنفس صوت الأذان المختار');
-    expect(gateway.calls, <String>['delete', 'create:tone_chime']);
+    expect(gateway.channels, <String, String?>{'adhan_tone_chime': 'tone_chime'},
+        reason: 'قناة واحدة، معرّفها بيحمل الصوت المختار');
+    expect(gateway.calls, <String>['create:tone_chime']);
   });
 
   test('قناة واحدة للأذان: تغيير الصوت مرتين بيسيب قناة واحدة بصوت آخر صوت',
@@ -173,7 +173,7 @@ void main() {
 
     expect(gateway.channels.length, 1,
         reason: 'قناة واحدة بس في إعدادات أندرويد');
-    expect(gateway.channels[kAdhanChannelId], 'tone_alert');
+    expect(gateway.channels, <String, String?>{'adhan_tone_alert': 'tone_alert'});
   });
 
   test('نفس الصوت ما بيعملش أي حاجة للقناة', () async {
