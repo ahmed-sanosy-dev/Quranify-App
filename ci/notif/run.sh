@@ -457,6 +457,11 @@ if scroll_find "مواقيت الصلاة" 12 contains; then
   dump p1
   say "  fajr_switch_state_after_toggle:"
   ui state "$DIR/p1.xml" "أذان الفجر" exact | while IFS= read -r l; do say "    $l"; done
+  adb shell dumpsys notification --noredact > "$DIR/chan_default.txt" 2>/dev/null
+  say "  channel_after_enable_default:"
+  grep -oE "mId='adhan[^']*'[^}]*" "$DIR/chan_default.txt" | head -3 | while IFS= read -r l; do
+    say "    $(echo "$l" | grep -oE "mId='[^']*'|mSound=[^,]*|mImportance=[0-9]+" | tr '\n' ' ')"
+  done
   A_ADHAN="$(alarms_when a_adhan_on)"
   say "  alarms_after_adhan=$(echo $A_ADHAN | wc -w)"
   say "  alarm_whens=$(echo $A_ADHAN | cut -c1-200)"
@@ -489,15 +494,18 @@ run_sound() { # run_sound <key> <arabic-label>
 
   adb shell dumpsys notification --noredact > "$DIR/chan_$key.txt" 2>/dev/null
   say "  channel_block_$key:"
-  sed -n "/mId='adhan'/,+6p" "$DIR/chan_$key.txt" | tr -d '\r' | cut -c1-400 | head -10 | while IFS= read -r l; do say "    $l"; done
+  grep -oE "mId='adhan[^']*'[^}]*" "$DIR/chan_$key.txt" | head -3 | while IFS= read -r l; do
+    say "    $(echo "$l" | grep -oE "mId='[^']*'|mSound=[^,]*|mImportance=[0-9]+" | tr '\n' ' ')"
+  done
   local want_name got_name want_hex got_hex match
   want_name="adhan_$key"
   want_hex="$(res_id_of "$want_name")"
-  got_name="$(grep -oE "mId='adhan'[^}]*" "$DIR/chan_$key.txt" | head -1 | grep -oE "mSound=android\.resource://$APP/raw/[a-zA-Z_]+" | grep -oE "[a-zA-Z_]+$")"
+  got_name="$(grep -oE "mId='adhan[^']*'[^}]*" "$DIR/chan_$key.txt" | head -1 | grep -oE "mSound=android\.resource://$APP/raw/[a-zA-Z_]+" | grep -oE "[a-zA-Z_]+$")"
+  got_id="$(grep -oE "mId='adhan[^']*'" "$DIR/chan_$key.txt" | head -1)"
   got_hex="$(res_id_of "${got_name:-none}")"
   if [ -n "$got_name" ] && [ "$got_name" = "$want_name" ]; then match=YES; else match=NO; fi
-  say "  sound_wanted=$want_name (hex $want_hex) channel_sound=${got_name:-none} (hex ${got_hex:-none}) match=$match"
-  say "  channel_line=$(grep -oE "mId='adhan'[^}]*" "$DIR/chan_$key.txt" | head -1 | cut -c1-300)"
+  say "  sound_wanted=$want_name (hex $want_hex) channel=${got_id:-none} channel_sound=${got_name:-none} (hex ${got_hex:-none}) match=$match"
+  say "  channel_line=$(grep -oE "mId='adhan[^']*'[^}]*" "$DIR/chan_$key.txt" | head -1 | cut -c1-300)"
 
   # ---- إطلاق إشعار حقيقي على القناة دي
   # ممنوع force-stop هنا: بيشيل ألارمات الباكدج، فالإشعار ما هيطلعش خالص.
@@ -563,7 +571,7 @@ run_sound() { # run_sound <key> <arabic-label>
   sleep 3
   shot shade_$key
   adb shell cmd statusbar collapse >/dev/null 2>&1
-  sum "6/$key) channel_want=$want got=$gothex match=$match | fired_in=${found}s | audio_notification_lines=$ap"
+  sum "6/$key) قناة=${got_id:-none} صوت=${got_name:-none} (متوقع $want_name) match=$match | طلع بعد ${found}s | سطور USAGE_NOTIFICATION=$ap"
   return 0
 }
 
