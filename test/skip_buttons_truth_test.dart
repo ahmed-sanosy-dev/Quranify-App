@@ -9,6 +9,20 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/services/audio_handler.dart';
+import 'package:quran_fi/services/deferred_audio_handler.dart';
+
+import 'helpers/fake_audio_handler.dart';
+
+/// معالج بيسجّل أوامر الشريط.
+class _RecordingHandler extends FakeAudioHandler {
+  final List<String> calls = <String>[];
+
+  @override
+  Future<void> fastForward() async => calls.add('fastForward');
+
+  @override
+  Future<void> rewind() async => calls.add('rewind');
+}
 
 void main() {
   group('الخلط: مكان التشغيل → الفهرس الأصلي', () {
@@ -115,6 +129,19 @@ void main() {
       expect(controls.contains(MediaControl.skipToNext), isTrue);
       expect(controls.contains(MediaControl.skipToPrevious), isFalse);
     });
+  });
+
+  // الجلسة بتعلن REWIND/FAST_FORWARD دايمًا (AUTO_ENABLED_ACTIONS)، فلازم
+  // الأوامر توصل للمعالج فعلًا مش تروح لافتراضي ما بيعملش حاجة.
+  test('تقديم/إرجاع الشريط بيوصلوا للمعالج الحقيقي', () async {
+    final deferred = DeferredAudioHandler();
+    final real = _RecordingHandler();
+    deferred.attach(real);
+
+    await deferred.fastForward();
+    await deferred.rewind();
+
+    expect(real.calls, <String>['fastForward', 'rewind']);
   });
 
   group('أزرار الإشعار ما تكذبش', () {

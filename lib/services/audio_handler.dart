@@ -695,6 +695,24 @@ class MyAudioHandler extends BaseAudioHandler
     }
   }
 
+  /// خطوة التقديم/الإرجاع في الشريط: ١٠ ثوانٍ، نفس القيمة الافتراضية لـ
+  /// `AudioServiceConfig.fastForwardInterval`/`rewindInterval`.
+  ///
+  /// الجلسة بتعلن `REWIND` و`FAST_FORWARD` دايمًا (`AUTO_ENABLED_ACTIONS` في
+  /// `audio_service`)، وكانت الأوامر دي بتوصل للافتراضي اللي ما بيعملش حاجة:
+  /// أمر معلن ومش منفّذ، وده نفس عيلة عيب أزرار الإشعار.
+  static const Duration skipStep = Duration(seconds: 10);
+
+  @override
+  Future<void> fastForward() =>
+      seek(clampSeekPosition(_player.position + skipStep, _player.duration));
+
+  @override
+  Future<void> rewind() {
+    final target = _player.position - skipStep;
+    return seek(target.isNegative ? Duration.zero : target);
+  }
+
   @override
   Future<void> seek(Duration position) => _player.seek(position);
 

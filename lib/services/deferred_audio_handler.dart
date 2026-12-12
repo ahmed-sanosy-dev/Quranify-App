@@ -112,6 +112,12 @@ class DeferredAudioHandler extends BaseAudioHandler {
   Future<void> stop() async => _run((h) => h.stop());
 
   @override
+  Future<void> fastForward() async => _run((h) => h.fastForward());
+
+  @override
+  Future<void> rewind() async => _run((h) => h.rewind());
+
+  @override
   Future<void> seek(Duration position) async {
     final inner = _inner;
     if (inner != null) {
