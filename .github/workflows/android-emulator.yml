@@ -22,7 +22,7 @@ on:
       ref:
         description: "الفرع أو الكوميت اللي هيتحاكم ويتشغّل عليه التطبيق"
         required: false
-        default: "4a34a3b6867b7622f0b1aa0021bbe3215a8d7c87"
+        default: "8ba1c05488881eb2faf69e320dd60bc1b2c44a2d"
       surface:
         description: "سطح واحد أو all"
         required: false
@@ -48,7 +48,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.ref || '4a34a3b6867b7622f0b1aa0021bbe3215a8d7c87' }}
+          ref: ${{ github.event.inputs.ref || '8ba1c05488881eb2faf69e320dd60bc1b2c44a2d' }}
           path: app
       - uses: actions/setup-java@v4
         with:
@@ -145,7 +145,7 @@ jobs:
       - name: جلب كود التطبيق من ref
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.ref || '4a34a3b6867b7622f0b1aa0021bbe3215a8d7c87' }}
+          ref: ${{ github.event.inputs.ref || '8ba1c05488881eb2faf69e320dd60bc1b2c44a2d' }}
           path: app
       - uses: actions/setup-java@v4
         with:
@@ -265,7 +265,7 @@ jobs:
       - name: جلب كود التطبيق من ref
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.ref || '4a34a3b6867b7622f0b1aa0021bbe3215a8d7c87' }}
+          ref: ${{ github.event.inputs.ref || '8ba1c05488881eb2faf69e320dd60bc1b2c44a2d' }}
           path: app
       - uses: actions/setup-java@v4
         with:
