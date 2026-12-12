@@ -252,8 +252,10 @@ ensure_app() {
 player_state() {
   # [^\n] في ERE معناها «أي حرف غير backslash وغير n» مش «أي حرف غير سطر جديد»،
   # فكانت بترجّع فاضي. بنقرا السطر اللي فيه USAGE_NOTIFICATION ونستخرج منه.
-  grep -F "usage=USAGE_NOTIFICATION" "$1" 2>/dev/null | head -1 | tr -d '\r' |
-    grep -oE "piid:[0-9]+|state:[a-z]+|sampleRate=[0-9]+" | tr '\n' ' '
+  # لازم السطر يبقى AudioPlaybackConfiguration: أول سطر فيه usage=USAGE_NOTIFICATION
+  # في dumpsys audio بيبقى سطر ميكسّر من قسم الـvolume ومفيهوش piid ولا state.
+  grep -F "AudioPlaybackConfiguration" "$1" 2>/dev/null | grep -F "usage=USAGE_NOTIFICATION" |
+    head -1 | tr -d '\r' | grep -oE "piid:[0-9]+|state:[a-z]+|sampleRate=[0-9]+" | tr '\n' ' '
 }
 
 alarms_when() { # alarms_when <name> -> "ms ms ms"
