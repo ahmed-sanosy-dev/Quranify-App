@@ -26,9 +26,12 @@ void main() {
     }
   });
 
-  test('الافتراضي أذان مكة، والنغمة الداخلية هي الاحتياطي', () {
+  test('الافتراضي أذان مكة، والاحتياطي أذان مكة كمان', () {
     expect(PrayerSound.values.first, PrayerSound.makkah);
-    expect(PrayerSound.fallback, PrayerSound.soft);
-    expect(PrayerSound.fallback.adhan, isFalse);
+    // عيب ١٢ ديسمبر ٢٠٢٦: كان الاحتياطي نغمة (`soft`)، فأول تفعيل للأذان على
+    // تثبيت نضيف كان بيسمّع نغمة. الاحتياطي بقى أذان مسجّل وإسناده موجود.
+    expect(PrayerSound.fallback, PrayerSound.makkah);
+    expect(PrayerSound.fallback.adhan, isTrue,
+        reason: 'الاحتياطي لازم يكون أذان مسجّل، وإسناده متغطي في الاختبار الأول');
   });
 }

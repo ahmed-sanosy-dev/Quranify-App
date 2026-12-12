@@ -435,9 +435,11 @@ class PrayerCalculator {
 ///
 /// كل قيمة بتشيل اسم ملفها في `res/raw` واسمها العربي، وقائمة الاختيار في
 /// الإعدادات بتلف على [values]، فإضافة صوت أذان جديد (ملف مرخّص في `res/raw`)
-/// = قيمة جديدة هنا بس. الافتراضي [soft] نغمة داخلية موجودة دايمًا، عشان لو
-/// ملف ناقص مايبقاش فيه صمت. الصوت اللي جاي من بره محتاج سطر إسناد في شاشة
+/// = قيمة جديدة هنا بس. الصوت اللي جاي من بره محتاج سطر إسناد في شاشة
 /// «عن التطبيق» لما تتعمل.
+///
+/// **الافتراضي [makkah]** مش نغمة: اللي بيفعّل الأذان لازم يسمع أذان. أول
+/// أربع قيم أذان مسجّل، والتلاتة اللي بعدها نغمات قصيرة لللي عايز تنبيه بس.
 enum PrayerSound {
   makkah('adhan_makkah', 'أذان مكة', adhan: true),
   madinah('adhan_madinah', 'أذان المدينة', adhan: true),
@@ -449,9 +451,13 @@ enum PrayerSound {
 
   const PrayerSound(this.resource, this.arabic, {this.adhan = false});
 
-  /// الافتراضي: أذان مكة. لو الاسم المحفوظ مش معروف (نسخة قديمة أو ملف
-  /// اتشال) بترجع النغمة الداخلية [soft] اللي موجودة دايمًا — مش صمت.
-  static const PrayerSound fallback = soft;
+  /// الافتراضي أذان مكة، والاحتياطي برضه أذان مكة: لو الاسم المحفوظ مش
+  /// معروف (نسخة قديمة أو قيمة اتشالت) المستخدم يسمع أذان، مش نغمة تنبيه.
+  ///
+  /// عيب (١٢ ديسمبر ٢٠٢٦، قياس المحاكي على test10): كان `soft`، فأول تفعيل
+  /// للأذان على تثبيت نضيف كان بيعمل قناة `adhan` بـ`tone_soft` والإشعارات
+  /// كمان — يعني «فعّلت الأذان وسمعت نغمة».
+  static const PrayerSound fallback = makkah;
 
   /// اسم الملف في `android/app/src/main/res/raw` **بدون امتداد**: أندرويد
   /// بيحل الاسم للملف، فتغيير الصيغة (m4a ↔ ogg) استبدال ملف مش تغيير كود.
@@ -487,7 +493,7 @@ class PrayerSettings extends ChangeNotifier {
   PrayerCity city = PrayerCity.presets.first;
   PrayerMethod method = PrayerMethod.egyptian;
   AsrMadhab madhab = AsrMadhab.standard;
-  PrayerSound sound = PrayerSound.soft;
+  PrayerSound sound = PrayerSound.makkah;
   final Set<PrayerName> enabled = <PrayerName>{};
 
   /// إحداثيات «موقعي»؛ null معناه إن المستخدم مختار مدينة من القايمة.
