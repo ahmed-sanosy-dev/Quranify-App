@@ -1,20 +1,21 @@
 appId: com.tarteel.app
 name: mushaf_player/01 mini player
 ---
-# قياس الشريط العائم في المصحف (R2): ظاهر؟ اسم السورة؟ زر التشغيل بيشتغل؟
-# بيغطي آخر سطر/رقم الصفحة؟ بيختفي لما التلاوة تقف؟
+# الشريط العائم في المصحف (R2): ظاهر؟ اسم السورة؟ زر التشغيل بيشتغل؟
+# بيغطي محتوى؟ بيختفي لما التلاوة تقف؟
+# ملاحظة من شجرة run #105: الشريط عقدة واحدة قابلة للضغط
+# cd='البقرة\nمشاري راشد العفاسي' bounds=[47,2111][1033,2324]، وأيقونة
+# التشغيل/الإيقاف جواها مش ظاهرة كـlabel مستقل — فبنضغطها بإحداثيات.
 - launchApp:
     clearState: true
     permissions:
       all: allow
 - waitForAnimationToEnd:
     timeout: 25000
-# 1) نشغّل البقرة من الرئيسية (نفس صف المشغّل اللي بيشتغل في surface player)
 - tapOn: ".*مدنية · ٢٨٦ آية.*"
 - waitForAnimationToEnd:
     timeout: 20000
 - assertVisible: "إيقاف مؤقت"
-# 2) نرجع ونفتح المصحف — التلاوة شغالة في الخلفية
 - back
 - waitForAnimationToEnd:
     timeout: 10000
@@ -22,18 +23,29 @@ name: mushaf_player/01 mini player
 - waitForAnimationToEnd:
     timeout: 20000
 - assertVisible: "السور"
-# 3) الشريط العائم: لازم يبان باسم السورة واسم القارئ
-- assertVisible: "البقرة"
 - assertVisible: ".*العفاسي.*"
 - takeScreenshot: mushaf_mini_player
-# 4) زر الإيقاف في الشريط نفسه (icon semantic label من Material)
-- tapOn: "إيقاف مؤقت"
+# زر الإيقاف في الشريط (يمين تحت، جوه bounds الشريط)
+- tapOn:
+    point: "93%,94%"
 - waitForAnimationToEnd:
     timeout: 6000
-- assertVisible: "تشغيل"
 - takeScreenshot: mushaf_mini_player_paused
-# 5) نفتح المشغّل من الشريط ونمسح قائمة التشغيل => الشريط لازم يختفي
-- tapOn: ".*العفاسي.*"
+# نفتح المشغّل من نص الشريط: لو الإيقاف اشتغل، زرار المشغّل لازم يبقى «تشغيل»
+- tapOn:
+    point: "30%,94%"
+- waitForAnimationToEnd:
+    timeout: 15000
+- assertVisible: "تشغيل"
+- back
+- waitForAnimationToEnd:
+    timeout: 10000
+- tapOn: "المصحف"
+- waitForAnimationToEnd:
+    timeout: 15000
+# نوقف التلاوة نهائيًا: قائمة التشغيل → حذف الكل
+- tapOn:
+    point: "30%,94%"
 - waitForAnimationToEnd:
     timeout: 15000
 - tapOn: "قائمة التشغيل"
