@@ -1,9 +1,9 @@
 appId: com.tarteel.app
 name: mushaf_player/01 mini player
 ---
-# الشريط العائم في المصحف بعد إصلاح R2 (7a39dd6):
-# - القايمة بقت بتاخد حشوة سفلية ٩٦ فالشريط ما يغطّيش آخر صف.
-# - الشريط بقى عقدتين: «فتح المشغّل / القارئ» للنص، و«تشغيل»/«إيقاف مؤقت» للزر.
+# الشريط العائم في المصحف بعد إصلاح R2 (7a39dd6): عقدتين مسمّيتين + حشوة سفلية.
+# ملاحظة: الشريط عنده onPanUpdate بيفتح السورة اللي بعدها لو الإصبع اتحرك > 5px،
+# فبنفتح المشغّل من تبويب «الإنصات» بدل ما نضغط على الشريط نفسه.
 - launchApp:
     clearState: true
     permissions:
@@ -24,7 +24,7 @@ name: mushaf_player/01 mini player
 # ١) الشريط ظاهر باسم السورة والقارئ
 - assertVisible: ".*العفاسي.*"
 - takeScreenshot: mushaf_bar_visible
-# ٢) زر الإيقاف عقدة مستقلة: الضغط عليه لازم يقلب التسمية لـ«تشغيل»
+# ٢) زر الإيقاف عقدة مستقلة: الضغط عليه يقلب التسمية لـ«تشغيل»
 - assertVisible: "إيقاف مؤقت"
 - tapOn: "إيقاف مؤقت"
 - waitForAnimationToEnd:
@@ -36,16 +36,25 @@ name: mushaf_player/01 mini player
 - waitForAnimationToEnd:
     timeout: 15000
 - assertVisible: "قائمة التشغيل"
-# المشغّل كمان لازم يبقى موقوف (نفس حالة الصوت)
 - assertVisible: "تشغيل"
 - back
 - waitForAnimationToEnd:
     timeout: 10000
+# ٤) التغطية عند آخر القايمة: نمرّر لآخر سورة ونصوّر
 - tapOn: "المصحف"
 - waitForAnimationToEnd:
     timeout: 15000
-# ٤) إيقاف التلاوة نهائيًا: قائمة التشغيل → حذف الكل
-- tapOn: ".*فتح المشغّل.*"
+- scrollUntilVisible:
+    element:
+      text: ".*الناس.*"
+    direction: DOWN
+    timeout: 60000
+- takeScreenshot: mushaf_bar_last_row
+# ٥) إيقاف التلاوة نهائيًا من المشغّل (مش من الشريط)
+- tapOn: "الإنصات"
+- waitForAnimationToEnd:
+    timeout: 15000
+- tapOn: ".*مدنية · ٢٨٦ آية.*"
 - waitForAnimationToEnd:
     timeout: 15000
 - tapOn: "قائمة التشغيل"
