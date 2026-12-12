@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:quran_fi/components/notification_permission_banner.dart';
 import 'package:quran_fi/components/modal_sheet_player.dart';
 import 'package:quran_fi/components/recently_played_card.dart';
 import 'package:quran_fi/components/surah_icon.dart';
@@ -127,6 +128,11 @@ class _SurahsPageState extends State<SurahsPage> {
                           ),
                         ),
                       ),
+                    ),
+
+                    // إذن الإشعارات مقفول؟ سطر واحد وزرار، مش مودال.
+                    const SliverToBoxAdapter(
+                      child: NotificationPermissionBanner(),
                     ),
 
                     // عيب ع٢: «كمّل من حيث وقفت» أول ما يفتح التطبيق.

@@ -9,7 +9,10 @@ import 'package:timezone/timezone.dart' as tz;
 /// الموعد يُجدول بالتوقيت المحلي للجهاز (لا UTC) بتكرار يومي على نفس الساعة،
 /// والوضع inexactAllowWhileIdle حتى لا نطلب إذن المنبّهات الدقيق.
 class LocalNotificationGateway
-    implements NotificationGateway, NotificationChannelCreator {
+    implements
+        NotificationGateway,
+        NotificationChannelCreator,
+        NotificationPermissionProbe {
   LocalNotificationGateway({FlutterLocalNotificationsPlugin? plugin})
       : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
@@ -44,6 +47,20 @@ class LocalNotificationGateway
     );
     await _plugin.initialize(settings: settings);
     _ready = true;
+  }
+
+  @override
+  Future<bool> notificationsEnabled() async {
+    await initialize();
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    if (android == null) return true;
+    try {
+      return await android.areNotificationsEnabled() ?? true;
+    } catch (_) {
+      // ما نقدرش نعرف ⇒ ما بنقولش للمستخدم إن إذنه مقفول.
+      return true;
+    }
   }
 
   @override

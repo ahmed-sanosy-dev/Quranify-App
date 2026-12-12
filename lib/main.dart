@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:google_nav_bar/google_nav_bar.dart';
 
 import 'package:provider/provider.dart';
+import 'package:quran_fi/services/notifications/notification_gateway.dart';
+import 'package:quran_fi/services/notification_permission.dart';
 import 'package:quran_fi/helper_functions.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 
@@ -55,11 +57,25 @@ Future<void> main() async {
     unawaited(resyncAdhanOnStartup());
     // عيب ٥: الودجت يتحدّث تلقائيًا، والتحميل على isolate منفصل.
     unawaited(syncHomeWidgetOnStartup());
+    // إذن الإشعارات: يتطلب مرة واحدة عند أول فتح، قبل كده كان بيتطلب بس عند
+    // تفعيل أذان صلاة، فاللي ما لمسش المواقيت عمره ما شافه.
+    unawaited(_requestNotificationPermissionOnce());
   });
 
   // Set preferred orientations for the app
   SystemChrome.setPreferredOrientations(
       [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
+}
+
+/// يطلب إذن الإشعارات مرة واحدة في عمر التطبيق (أول فتح).
+Future<void> _requestNotificationPermissionOnce() async {
+  if (!getIt.isRegistered<NotificationGateway>()) return;
+  try {
+    await NotificationPermissionGate()
+        .maybeRequest(getIt<NotificationGateway>());
+  } catch (_) {
+    // فشل الطلب ما يمنعش فتح التطبيق؛ البانر في الرئيسية بيقول للمستخدم الحالة.
+  }
 }
 
 /// قياس الجولة في الاختبارات: آخر عدد مفاتيح جاهزة، وعدد خطوات الجولة اللي
