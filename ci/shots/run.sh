@@ -152,7 +152,7 @@ ensure_app() {
 notif_keys() { adb shell dumpsys notification --noredact 2>/dev/null | grep -oE "key=[^ ,]+" | grep -F "$APP" | sort -u | tr '\n' ' '; }
 alarms_when() {
   adb shell dumpsys alarm > "$DIR/$1.txt" 2>/dev/null
-  grep -oE "Alarm\{[^}]*com\.tarteel\.app\}" "$DIR/$1.txt" 2>/dev/null | grep -oE "when [0-9]+" | awk '{print $2}' | sort -n | uniq | tr '\n' ' '
+  grep -oE "Alarm\{[^}]*com\.tarteel\.app\}" "$DIR/$1.txt" 2>/dev/null | grep -oE "(origWhen|when) [0-9]{10,}" | awk '{print $2}' | sort -n | uniq | tr '\n' ' '
 }
 set_clock() {
   local tgt="$1" now delta
@@ -225,8 +225,8 @@ say "  home_ok=$(ui has "$DIR/home.xml" "الفاتحة" contains 2>/dev/null)"
 # ------------------------------------------------ ١ · تذكير مناسبة هجرية
 say "== ١ · تذكير مناسبة هجرية =="
 tab_settings
-if scroll_find "تذكيرات المواعيد" 12 contains; then
-  say "  reminders_row=$(tap_ui sc "تذكيرات المواعيد" contains top)"
+if scroll_find "التذكيرات" 12 contains; then
+  say "  reminders_row=$(tap_ui sc "التذكيرات" contains top)"
   sleep 7
   dump rem
   say "  reminders_page_nodes:"
