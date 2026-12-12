@@ -85,6 +85,27 @@ void main() {
         reason: 'آخر صف كان بيتغطّى بالشريط العائم (١٧٧ بكسل على أندرويد)');
   });
 
+  testWidgets('آخر صف في القائمة بيتحرّك فوق الشريط لما نمرّر لآخرها',
+      (tester) async {
+    getIt<PageManager>().currentSongTitleNotifier.value = 'الفاتحة';
+    await tester.pumpWidget(host(const MushafPage()));
+    for (var i = 0; i < 30; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump();
+      if (find.byType(ListView).evaluate().isNotEmpty) break;
+    }
+
+    await tester.drag(find.byType(ListView).first, const Offset(0, -20000));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final bar = tester.getRect(find.byType(LittleAudioPlayer));
+    final lastRow = tester.getRect(find.textContaining('الناس').last);
+    expect(lastRow.bottom, lessThanOrEqualTo(bar.top + 1),
+        reason: 'آخر صف لازم يبقى فوق الشريط العائم، مش تحته');
+  });
+
   testWidgets('الشريط عقدتين مسمّيتين: فتح المشغّل + تشغيل/إيقاف',
       (tester) async {
     getIt<PageManager>().currentSongTitleNotifier.value = 'الفاتحة';
