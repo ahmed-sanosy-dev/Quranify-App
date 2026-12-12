@@ -58,6 +58,20 @@ abstract class NotificationGateway {
   Future<void> cancelAll();
 }
 
+/// قدرة إضافية: إنشاء قناة إشعار الأذان قبل أول جدولة.
+///
+/// عيب (١٢ ديسمبر ٢٠٢٦): أندرويد بيعمل القناة وقت **عرض** أول إشعار مش وقت
+/// الجدولة (`FlutterLocalNotificationsPlugin.java:276-282` مقابل `:667-690`)،
+/// فالمستخدم اللي بيفعّل «أذان الفجر» ويدوّر على صوت الأذان في إعدادات
+/// أندرويد مش بيلاقي حاجة، ويحس إن الميزة مش شغالة.
+///
+/// واجهة منفصلة بدل ما نضيفها لـ`NotificationGateway` عشان البوابات القديمة
+/// والاختبارات ما تتكسرش، والنداء بيحصل بـ`is` زي `PlaybackFailureSource`.
+abstract class NotificationChannelCreator {
+  /// ينشئ قناة الأذان للصوت المختار (قناة لكل صوت).
+  Future<void> ensureAdhanChannel(String? soundResource);
+}
+
 /// ينشئ البوابة المناسبة للمنصة: تنفيذ حقيقي على أندرويد/iOS، ولا شيء على الويب.
 NotificationGateway createNotificationGateway() =>
     platform.createPlatformNotificationGateway();

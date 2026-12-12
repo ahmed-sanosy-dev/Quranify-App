@@ -8,7 +8,8 @@ import 'package:timezone/timezone.dart' as tz;
 ///
 /// الموعد يُجدول بالتوقيت المحلي للجهاز (لا UTC) بتكرار يومي على نفس الساعة،
 /// والوضع inexactAllowWhileIdle حتى لا نطلب إذن المنبّهات الدقيق.
-class LocalNotificationGateway implements NotificationGateway {
+class LocalNotificationGateway
+    implements NotificationGateway, NotificationChannelCreator {
   LocalNotificationGateway({FlutterLocalNotificationsPlugin? plugin})
       : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
@@ -19,6 +20,11 @@ class LocalNotificationGateway implements NotificationGateway {
   bool? _exactAllowed;
 
   static const String channelId = 'tarteel_reminder';
+
+  /// معرّف قناة الأذان: قناة منفصلة لكل صوت، لأن أندرويد ما بيغيّرش صوت قناة
+  /// موجودة.
+  static String adhanChannelId(String? soundResource) =>
+      soundResource == null ? channelId : '${channelId}_$soundResource';
   static const String channelName = 'تذكيرات ترتيل';
   static const int reminderId = 3101;
 
@@ -278,8 +284,7 @@ class LocalNotificationGateway implements NotificationGateway {
       mode: await _scheduleMode(),
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
-          // قناة منفصلة لكل صوت: أندرويد ما بيغيّرش صوت قناة موجودة.
-          soundResource == null ? channelId : '${channelId}_$soundResource',
+          adhanChannelId(soundResource),
           channelName,
           channelDescription: 'تذكيرات ترتيل ومواقيت الصلاة',
           importance: Importance.high,
@@ -291,6 +296,23 @@ class LocalNotificationGateway implements NotificationGateway {
         iOS: const DarwinNotificationDetails(),
       ),
     );
+  }
+
+  @override
+  Future<void> ensureAdhanChannel(String? soundResource) async {
+    await initialize();
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    if (android == null) return;
+    await android.createNotificationChannel(AndroidNotificationChannel(
+      adhanChannelId(soundResource),
+      channelName,
+      description: 'تذكيرات ترتيل ومواقيت الصلاة',
+      importance: Importance.high,
+      sound: soundResource == null
+          ? null
+          : RawResourceAndroidNotificationSound(soundResource),
+    ));
   }
 
   @override

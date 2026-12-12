@@ -26,6 +26,15 @@ class AdhanScheduler {
   /// يلغي تنبيهات الأيام القادمة ثم يجدول المفعّل فقط.
   Future<int> sync({DateTime? now}) async {
     final current = now ?? DateTime.now();
+    // القناة بتتعمل عند أول عرض إشعار مش عند الجدولة، فالمستخدم اللي بيفعّل
+    // الأذان ما بيلاقيش قناته في إعدادات أندرويد يظبط صوتها منها. بننشئها
+    // صريح أول ما يبقى فيه صلاة مفعّلة.
+    final creator = gateway is NotificationChannelCreator
+        ? gateway as NotificationChannelCreator
+        : null;
+    if (settings.enabled.isNotEmpty) {
+      await creator?.ensureAdhanChannel(settings.sound.resource);
+    }
     var scheduled = 0;
     for (var offset = 0; offset < daysAhead; offset++) {
       final day = current.add(Duration(days: offset));
