@@ -116,6 +116,144 @@ double _distanceKm(double lat1, double lon1, double lat2, double lon2) {
 
 double _radians(double degrees) => degrees * math.pi / 180;
 
+/// المسافة بالكيلومتر بين نقطتين (نفس معادلة `nearestCity`).
+double distanceKmBetween(double lat1, double lon1, double lat2, double lon2) =>
+    _distanceKm(lat1, lon1, lat2, lon2);
+
+/// عتبة «موقع دقيق» بالمتر، مقاسة على `Position.accuracy` اللي النظام بيبلّغ
+/// بيها. أوسع من كده معناه إن الجهاز (أو إذن الموقع التقريبي) مش عارف مكانك
+/// بدقة، وبنقول ده صريح بدل ما نوهم المستخدم.
+///
+/// ملاحظة: أندرويد بيسمح للمستخدم يمنح «موقع تقريبي» حتى لو طلبنا دقيق،
+/// ومفيش في `geolocator` علم مباشر للإذن التقريبي. القياس المتاح هو نصف قطر
+/// الدقة نفسه، وهو اللي بنعتمد عليه.
+const double kPreciseAccuracyMeters = 100;
+
+/// من أين جاءت الإحداثيات اللي المواقيت بتتحسب بيها.
+enum PrayerCoordinateSource { preciseFix, approximateFix, manual }
+
+/// نص الدقة بالعربي من `Position.accuracy` بالمتر.
+String accuracyTextAr(double? accuracyMeters) {
+  if (accuracyMeters == null) return 'الدقة مش معلومة';
+  if (accuracyMeters <= kPreciseAccuracyMeters) {
+    return 'دقيق ± ${arabicDigits(accuracyMeters.round())} متر';
+  }
+  if (accuracyMeters < 1000) {
+    return 'تقريبي ± ${arabicDigits(accuracyMeters.round())} متر';
+  }
+  return 'تقريبي ± ${arabicDigits((accuracyMeters / 1000).round())} كم';
+}
+
+/// الإحداثيات المستخدمة في الحساب، مع مصدرها.
+///
+/// عيب (أحمد، ١٢ ديسمبر ٢٠٢٦): الشاشة كانت بتقول «موقعك اتحدد · أقرب مدينة:
+/// طنطا» وتحت الإحداثيات. الاسم كان بياخد مكان الإحداثيات، والمستخدم ما كانش
+/// عارف هو بيتحسب على إيه ولا الدقة قد إيه. هنا المصدر والإحداثيات والدقة
+/// تلات حقول منفصلة، والإحداثيات المعروضة هي نفسها اللي الحساب بيستخدمها:
+/// الدقيق بست خانات، والتقريبي بتلات خانات (نحو ١١٠ متر، جوّه هامش الخطأ
+/// أصلًا)، والمكان المقرّب اسم منفصل مش بديل عن الإحداثيات.
+class PrayerCoordinates {
+  const PrayerCoordinates({
+    required this.source,
+    required this.latitude,
+    required this.longitude,
+    this.accuracyMeters,
+    this.placeName,
+    this.placeDistanceKm,
+  });
+
+  final PrayerCoordinateSource source;
+  final double latitude;
+  final double longitude;
+  final double? accuracyMeters;
+
+  /// اسم المكان المقرّب من نفس النقطة (من قايمة التطبيق)، أو المدينة المختارة.
+  final String? placeName;
+
+  /// بُعد الاسم المقرّب عن النقطة المستخدمة، عشان الرقم ما يبقاش ادعاء.
+  final double? placeDistanceKm;
+
+  /// هل الإحداثيات جاية من الجهاز؟
+  bool get fromDevice => source != PrayerCoordinateSource.manual;
+
+  int get _decimals => switch (source) {
+        PrayerCoordinateSource.preciseFix => 6,
+        PrayerCoordinateSource.approximateFix => 3,
+        PrayerCoordinateSource.manual => 6,
+      };
+
+  String get coordinatesLabel =>
+      '${latitude.toStringAsFixed(_decimals)}، '
+      '${longitude.toStringAsFixed(_decimals)}';
+
+  String get sourceLabel => switch (source) {
+        PrayerCoordinateSource.preciseFix => 'موقع الجهاز · دقيق',
+        PrayerCoordinateSource.approximateFix => 'موقع الجهاز · تقريبي',
+        PrayerCoordinateSource.manual => 'مدينة يدوية',
+      };
+
+  String get accuracyLabel => accuracyTextAr(accuracyMeters);
+
+  String get placeRowLabel =>
+      fromDevice ? 'أقرب اسم مدينة في قايمة التطبيق' : 'المدينة المختارة';
+
+  String get placeLabel {
+    final name = placeName;
+    if (name == null) return 'مش معروف';
+    final distance = placeDistanceKm;
+    if (!fromDevice || distance == null) return name;
+    return '$name · على ${arabicDigits(distance.round())} كم';
+  }
+
+  /// سطر واحد كامل، للرسالة اللي بتظهر بعد تحديد الموقع.
+  String get summaryLine => fromDevice
+      ? '$sourceLabel ($accuracyLabel) · $coordinatesLabel'
+      : '$sourceLabel: $placeLabel';
+}
+
+/// إحداثيات جاية من الجهاز. [accuracyMeters] هو `Position.accuracy`.
+PrayerCoordinates deviceCoordinates(
+  double latitude,
+  double longitude,
+  double? accuracyMeters,
+) {
+  final precise =
+      accuracyMeters != null && accuracyMeters <= kPreciseAccuracyMeters;
+  final decimals = precise ? 6 : 3;
+  final lat = double.parse(latitude.toStringAsFixed(decimals));
+  final lon = double.parse(longitude.toStringAsFixed(decimals));
+  final city = nearestCity(lat, lon);
+  return PrayerCoordinates(
+    source: precise
+        ? PrayerCoordinateSource.preciseFix
+        : PrayerCoordinateSource.approximateFix,
+    latitude: lat,
+    longitude: lon,
+    accuracyMeters: accuracyMeters,
+    placeName: city.nameAr,
+    placeDistanceKm: distanceKmBetween(lat, lon, city.latitude, city.longitude),
+  );
+}
+
+/// إحداثيات كتبها المستخدم بنفسه أو مدينة مختارة من القايمة.
+PrayerCoordinates manualCoordinates(
+  PrayerCity city, {
+  double? latitude,
+  double? longitude,
+}) {
+  final lat = latitude ?? city.latitude;
+  final lon = longitude ?? city.longitude;
+  final name = (latitude == null && longitude == null)
+      ? city.nameAr
+      : nearestCity(lat, lon).nameAr;
+  return PrayerCoordinates(
+    source: PrayerCoordinateSource.manual,
+    latitude: lat,
+    longitude: lon,
+    placeName: name,
+  );
+}
+
 /// طريقة الحساب المعروضة في الشاشة، مربوطة بطريقة adhan_dart.
 enum PrayerMethod {
   egyptian,
@@ -323,6 +461,10 @@ class PrayerSettings extends ChangeNotifier {
   static const String latitudeKey = 'prayerLatitude';
   static const String longitudeKey = 'prayerLongitude';
 
+  /// هل الإحداثيات المحفوظة جاية من الجهاز، ونصف قطر دقتها بالمتر.
+  static const String locationFromDeviceKey = 'prayerLocationFromDevice';
+  static const String accuracyKey = 'prayerLocationAccuracy';
+
   final Future<SharedPreferences> Function() _prefs;
 
   PrayerCity city = PrayerCity.presets.first;
@@ -335,6 +477,22 @@ class PrayerSettings extends ChangeNotifier {
   double? latitude;
   double? longitude;
 
+  /// هل الإحداثيات المحفوظة جاية من الجهاز؟ (الإدخال اليدوي مش منها.)
+  bool locationFromDevice = false;
+
+  /// `Position.accuracy` بالمتر وقت تحديد الموقع، لو معروفة.
+  double? accuracyMeters;
+
+  /// الإحداثيات اللي المواقيت بتتحسب بيها فعلًا، مع مصدرها ودقتها.
+  /// دي نفسها اللي بتتعرض في الشاشة، فمفيش فرق بين المعروض والمحسوب.
+  PrayerCoordinates get coordinates {
+    final lat = latitude;
+    final lon = longitude;
+    if (lat == null || lon == null) return manualCoordinates(city);
+    if (locationFromDevice) return deviceCoordinates(lat, lon, accuracyMeters);
+    return manualCoordinates(city, latitude: lat, longitude: lon);
+  }
+
   /// هل المواقيت محسوبة على موقع الجهاز؟
   bool get usesLocation => latitude != null && longitude != null;
 
@@ -343,15 +501,13 @@ class PrayerSettings extends ChangeNotifier {
   PrayerCity get effectiveCity =>
       usesLocation ? nearestCity(latitude!, longitude!) : city;
 
-  /// إحداثيات الحساب الفعلية.
-  double get calculationLatitude => latitude ?? city.latitude;
-  double get calculationLongitude => longitude ?? city.longitude;
+  /// إحداثيات الحساب الفعلية: هي المعروضة بالظبط في صف «الإحداثيات
+  /// المستخدمة».
+  double get calculationLatitude => coordinates.latitude;
+  double get calculationLongitude => coordinates.longitude;
 
   /// وصف مختصر للإحداثيات المحفوظة (يُعرض في صف «موقعي»).
-  String get locationLabel => usesLocation
-      ? '${latitude!.toStringAsFixed(4)}، ${longitude!.toStringAsFixed(4)}'
-          ' · ${nearestCity(latitude!, longitude!).nameAr}'
-      : 'مش متحدد';
+  String get locationLabel => coordinates.summaryLine;
 
   Future<void> load() async {
     final prefs = await _prefs();
@@ -382,17 +538,31 @@ class PrayerSettings extends ChangeNotifier {
     if (savedLatitude != null && savedLongitude != null) {
       latitude = savedLatitude;
       longitude = savedLongitude;
+      locationFromDevice = prefs.getBool(locationFromDeviceKey) ?? false;
+      accuracyMeters = prefs.getDouble(accuracyKey);
     } else {
       latitude = null;
       longitude = null;
+      locationFromDevice = false;
+      accuracyMeters = null;
     }
     notifyListeners();
   }
 
   /// يحفظ إحداثيات «موقعي» فتشتغل بعد إعادة تشغيل التطبيق.
-  Future<void> setLocation(double newLatitude, double newLongitude) async {
+  ///
+  /// [fromDevice] بتفرّق بين إحداثيات جاية من الجهاز وإحداثيات كتبها المستخدم،
+  /// لأن الاتنين بيتعرضوا بمصدر مختلف.
+  Future<void> setLocation(
+    double newLatitude,
+    double newLongitude, {
+    bool fromDevice = false,
+    double? accuracyMeters,
+  }) async {
     latitude = newLatitude;
     longitude = newLongitude;
+    locationFromDevice = fromDevice;
+    this.accuracyMeters = fromDevice ? accuracyMeters : null;
     // المدينة تتحول لأقرب مدينة كمان حتى يبقى الاسم المعروض مفهومًا.
     city = nearestCity(newLatitude, newLongitude);
     notifyListeners();
@@ -403,6 +573,8 @@ class PrayerSettings extends ChangeNotifier {
   Future<void> clearLocation() async {
     latitude = null;
     longitude = null;
+    locationFromDevice = false;
+    accuracyMeters = null;
     notifyListeners();
     await _save();
   }
@@ -473,9 +645,18 @@ class PrayerSettings extends ChangeNotifier {
     if (latitude != null && longitude != null) {
       await prefs.setDouble(latitudeKey, latitude!);
       await prefs.setDouble(longitudeKey, longitude!);
+      await prefs.setBool(locationFromDeviceKey, locationFromDevice);
+      final accuracy = accuracyMeters;
+      if (accuracy == null) {
+        await prefs.remove(accuracyKey);
+      } else {
+        await prefs.setDouble(accuracyKey, accuracy);
+      }
     } else {
       await prefs.remove(latitudeKey);
       await prefs.remove(longitudeKey);
+      await prefs.remove(locationFromDeviceKey);
+      await prefs.remove(accuracyKey);
     }
   }
 }

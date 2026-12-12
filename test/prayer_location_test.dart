@@ -91,13 +91,17 @@ void main() {
     final result = await PrayerLocation(
       source: _FakeSource(
         permission: PrayerLocationPermission.granted,
-        fix: const GeoFix(31.2001, 29.9187), // الإسكندرية
+        fix: const GeoFix(31.2001, 29.9187, accuracyMeters: 8),
       ),
     ).locate();
 
     expect(result.status, PrayerLocationStatus.granted);
     expect(result.hasFix, isTrue);
     expect(result.city?.nameAr, 'الإسكندرية');
+    // الاسم معلومة منفصلة: الرسالة بتقول مصدر الإحداثيات ودقتها، ومش بتدّعي
+    // إن مدينة من القايمة هي موقع المستخدم.
+    expect(result.messageAr, contains('دقيق'));
+    expect(result.messageAr, isNot(contains('أقرب مدينة')));
   });
 
   test('R3-١: خدمة الموقع مقفولة = مفيش طلب إذن ومفيش استثناء', () async {
@@ -159,7 +163,7 @@ void main() {
     await settings.load();
     final source = _FakeSource(
       permission: PrayerLocationPermission.granted,
-      fix: const GeoFix(31.2001, 29.9187),
+      fix: const GeoFix(31.2001, 29.9187, accuracyMeters: 8),
     );
 
     await tester.pumpWidget(host(PrayerTimesPage(
@@ -174,7 +178,11 @@ void main() {
 
     expect(settings.usesLocation, isTrue);
     expect(settings.effectiveCity.nameAr, 'الإسكندرية');
-    expect(find.textContaining('أقرب مدينة: الإسكندرية'), findsWidgets);
+    // الشاشة بتعرض مصدر الإحداثيات والإحداثيات نفسها، والاسم معلومة منفصلة.
+    expect(find.text('موقع الجهاز · دقيق'), findsOneWidget);
+    expect(find.text('31.200100، 29.918700'), findsOneWidget);
+    expect(find.text('أقرب اسم مدينة في قايمة التطبيق'), findsOneWidget);
+    expect(find.textContaining('أقرب مدينة:'), findsNothing);
   });
 
   testWidgets('R3-١: الإدخال اليدوي للإحداثيات بيحفظ ويكمل', (tester) async {

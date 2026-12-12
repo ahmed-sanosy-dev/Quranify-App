@@ -7,11 +7,16 @@ import 'package:quran_fi/services/prayer_times.dart';
 enum PrayerLocationPermission { granted, denied, deniedForever }
 
 /// إحداثيات الجهاز.
+///
+/// [accuracyMeters] هو نصف قطر الدقة اللي النظام بيبلّغ عنه (`Position.accuracy`
+/// في geolocator). من غيره ما نقدرش نقول إن الموقع دقيق: أندرويد بيسمح بإذن
+/// «موقع تقريبي»، والفرق بينه وبين الدقيق بيظهر هنا.
 class GeoFix {
-  const GeoFix(this.latitude, this.longitude);
+  const GeoFix(this.latitude, this.longitude, {this.accuracyMeters});
 
   final double latitude;
   final double longitude;
+  final double? accuracyMeters;
 }
 
 /// نتيجة محاولة تحديد الموقع.
@@ -29,20 +34,28 @@ class PrayerLocationResult {
     this.latitude,
     this.longitude,
     this.city,
+    this.accuracyMeters,
   });
 
   final PrayerLocationStatus status;
   final double? latitude;
   final double? longitude;
+
+  /// اسم مدينة من قايمة التطبيق قريبة من النقطة. معلومة منفصلة عن الإحداثيات،
+  /// ومش بديل عنها.
   final PrayerCity? city;
+
+  /// نصف قطر الدقة بالمتر كما بلّغ عنه الجهاز.
+  final double? accuracyMeters;
 
   bool get hasFix => latitude != null && longitude != null;
 
   /// رسالة عربية واضحة للمستخدم في كل مسار.
   String get messageAr => switch (status) {
-        PrayerLocationStatus.granted => city == null
-            ? 'موقعك اتحدد'
-            : 'موقعك اتحدد · أقرب مدينة: ${city!.nameAr}',
+        // ممنوع نقول «أقرب مدينة» هنا: الاسم معلومة منفصلة في الشاشة، والمهم
+        // في الرسالة هو مصدر الإحداثيات ودقتها.
+        PrayerLocationStatus.granted =>
+          'موقعك اتحدد · ${accuracyTextAr(accuracyMeters)}',
         PrayerLocationStatus.denied =>
           'من غير إذن الموقع مش هنعرف مدينتك. اختار مدينتك من القايمة، '
               'أو دوس «موقعي» تاني بعد ما تسمح بالموقع.',
@@ -113,7 +126,11 @@ class GeolocatorLocationSource implements LocationSource {
         timeLimit: Duration(seconds: 20),
       ),
     );
-    return GeoFix(position.latitude, position.longitude);
+    return GeoFix(
+      position.latitude,
+      position.longitude,
+      accuracyMeters: position.accuracy,
+    );
   }
 
   @override
@@ -161,6 +178,7 @@ class PrayerLocation {
         latitude: fix.latitude,
         longitude: fix.longitude,
         city: nearestCity(fix.latitude, fix.longitude),
+        accuracyMeters: fix.accuracyMeters,
       );
     } catch (_) {
       return const PrayerLocationResult(status: PrayerLocationStatus.failed);

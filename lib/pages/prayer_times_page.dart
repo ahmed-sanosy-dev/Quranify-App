@@ -184,7 +184,12 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
     }
     if (!mounted) return;
     if (result.hasFix) {
-      await _settings.setLocation(result.latitude!, result.longitude!);
+      await _settings.setLocation(
+        result.latitude!,
+        result.longitude!,
+        fromDevice: true,
+        accuracyMeters: result.accuracyMeters,
+      );
       await _sync();
       if (!mounted) return;
       setState(() {});
@@ -286,7 +291,8 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
     setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(
-          'المواقيت بقت على إحداثياتك · أقرب مدينة: ${_settings.effectiveCity.nameAr}'),
+          'المواقيت بقت على الإحداثيات اللي كتبتها · '
+          '${_settings.coordinates.coordinatesLabel}'),
     ));
   }
 
@@ -535,14 +541,32 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                 const Divider(height: TarteelTokens.spaceLg),
                 _SettingRow(
                   label: 'موقعي',
-                  value: _locating ? 'بيتحدد…' : _settings.locationLabel,
+                  value:
+                      _locating ? 'بيتحدد…' : _settings.coordinates.sourceLabel,
                   onTap: () {
                     if (!_locating) _useMyLocation();
                   },
                 ),
                 _SettingRow(
+                  label: 'الإحداثيات المستخدمة',
+                  value: _settings.coordinates.coordinatesLabel,
+                  onTap: () {
+                    if (!_locating) _enterCoordinates();
+                  },
+                ),
+                if (_settings.coordinates.fromDevice)
+                  _SettingRow(
+                    label: _settings.coordinates.placeRowLabel,
+                    value: _settings.coordinates.placeLabel,
+                    onTap: () {
+                      if (!_locating) _useMyLocation();
+                    },
+                  ),
+                _SettingRow(
                   label: 'المدينة',
-                  value: _settings.effectiveCity.nameAr,
+                  value: _settings.usesLocation
+                      ? 'موقع الجهاز شغّال'
+                      : _settings.city.nameAr,
                   onTap: _pickCity,
                 ),
                 _SettingRow(
