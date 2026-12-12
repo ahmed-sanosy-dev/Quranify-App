@@ -178,4 +178,26 @@ void main() {
     expect(find.byTooltip('تنزيل السورة'), findsOneWidget,
         reason: 'مهمة قارئ تاني مش المفروض تظهر كأنها تنزيل القارئ الحالي');
   });
+
+  testWidgets('بعد إعادة تشغيل التطبيق: سورة منزّلة والزر «التنزيلات»',
+      (tester) async {
+    // الحالة الواقعية اللي أحمد هيشوفها: مفيش مهمة نشطة، ومهمة منزّلة محفوظة.
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      DownloadManager.prefsKey: <String>[
+        '{"surahId":1,"reciterId":7,"status":"done","receivedBytes":10,'
+            '"totalBytes":10}',
+      ],
+    });
+    manager = DownloadManager(source: source, isSupported: true);
+    getIt.unregister<DownloadManager>();
+    getIt.registerSingleton<DownloadManager>(manager);
+    await manager.load();
+
+    expect(manager.tasks.single.isFinished, isTrue);
+
+    await pumpPage(tester);
+    await startPlaying(tester);
+    expect(find.byTooltip('التنزيلات'), findsOneWidget,
+        reason: 'المهمة المنزّلة بتفضل في tasks بعد إعادة التشغيل');
+  });
 }
