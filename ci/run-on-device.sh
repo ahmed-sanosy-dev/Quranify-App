@@ -200,6 +200,8 @@ for f in "${files[@]}"; do
   if grep -q "isn't responding" "$OUT/dumps/$(printf '%03d' "$idx")_$name.xml" 2>/dev/null; then ANR=yes; fi
   if [ "$rc" -ne 0 ] && [ "$ANR" = "yes" ]; then
     say "  [env] ANR من الـlauncher — السطح مش محسوب، إعادة محاولة واحدة"
+    adb shell pm clear $APP > /dev/null 2>&1
+    prepare_app
     adb shell am kill-all > /dev/null 2>&1
     adb shell input keyevent KEYCODE_HOME > /dev/null 2>&1
     sleep 3
