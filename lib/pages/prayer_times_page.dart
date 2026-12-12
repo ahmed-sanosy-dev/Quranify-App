@@ -503,8 +503,10 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'إذن المنبّهات الدقيقة مرفوض، فتنبيه الأذان ممكن '
-                          'يتأخر دقايق. المواقيت نفسها مظبوطة.',
+                          'إذن المنبّهات الدقيقة مش ممنوح، فالأذان ممكن '
+                          'يتأخر دقايق عن وقته.\n'
+                          'الأذان لسه مجدول والمواقيت مظبوطة. اسمح بيه عشان '
+                          'يجي في وقته بالظبط.',
                           style: TextStyle(
                             fontFamily: TarteelTokens.bodyFontFamily,
                             fontSize: 12,

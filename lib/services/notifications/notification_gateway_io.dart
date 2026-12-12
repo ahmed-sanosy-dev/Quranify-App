@@ -372,6 +372,9 @@ NotificationDetails reminderNotificationDetails({String? description}) =>
             description ?? LocalNotificationGateway.reminderChannelDescription,
         importance: Importance.high,
         priority: Priority.high,
+        // صوت التطبيق الهادي، مش صوت النظام: كل تطبيق بيطلع نفس النغمة
+        // الافتراضية، والتذكير لازم يبقى مميز وهادي.
+        sound: const RawResourceAndroidNotificationSound('tone_soft'),
       ),
       iOS: const DarwinNotificationDetails(),
     );

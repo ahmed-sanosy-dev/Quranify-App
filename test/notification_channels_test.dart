@@ -11,6 +11,10 @@ void main() {
     expect(android.importance, Importance.high,
         reason: 'default بتستقر في الدرج من غير بانر');
     expect(android.priority, Priority.high);
+    expect(android.sound, isA<RawResourceAndroidNotificationSound>());
+    expect((android.sound! as RawResourceAndroidNotificationSound).sound,
+        'tone_soft',
+        reason: 'صوت التطبيق الهادي، مش صوت النظام الافتراضي');
     expect(android.channelId, isNot(LocalNotificationGateway.channelId),
         reason:
             'أندرويد بيتجاهل تغيير أهمية قناة موجودة، فالمعرّف لازم يبقى جديد');
