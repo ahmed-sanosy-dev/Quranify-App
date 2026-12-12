@@ -1,0 +1,144 @@
+# قياس مسار الإشعارات والأذان على محاكي API 34 (KVM) — ورك فلو منفصل.
+#
+# بيبني APK x86_64 من الكوميت المثبّت (test10 = c51360a)، يثبته **بدون -g**،
+# ويشغّل ci/notif/run.sh اللي بيقيس: حالة إذن الإشعارات قبل أول فتح · البانر
+# العربي · اختفاءه بعد المنح · تذكير الورد · إشعار أذان حقيقي بيطلع في وقته ·
+# صوت القناة لكل صوت من الأربعة + دليل تشغيل صوتي.
+#
+# بيتشغّل تلقائيًا على أي دفع لملفات ci/notif/** (عشان الدورة تبقى سريعة)،
+# أو يدويًا من Actions. الدليل (صور + dumps) بيتحفظ في فرع evidence/notif.
+name: Notif + adhan evidence
+
+on:
+  push:
+    branches: [ci/android-emulator]
+    paths:
+      - "ci/notif/**"
+      - ".github/workflows/notif-evidence.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: notif-evidence
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: جلب كود التطبيق من الكوميت المثبّت
+        uses: actions/checkout@v4
+        with:
+          ref: c51360abbe6ea103be2b02dcf3a2bf7378e3d22d
+          path: app
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: تثبيت منصة أندرويد 37 وNDK
+        run: |
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-37.0" "build-tools;36.0.0" "ndk;30.0.14904198" > /dev/null
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.pub-cache
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/pubspec.lock', '**/*.gradle*') }}
+          restore-keys: gradle-${{ runner.os }}-
+      - run: flutter pub get
+        working-directory: app
+      - name: بناء APK x86_64
+        working-directory: app
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.parallel=false"
+        run: |
+          echo "app_ref=$(git rev-parse HEAD)" | tee app_sha.txt
+          echo "## app_ref: $(cat app_sha.txt)" >> "$GITHUB_STEP_SUMMARY"
+          flutter build apk --release --split-per-abi --dart-define=TARTEEL_SKIP_ONBOARDING=true
+          ls -l build/app/outputs/flutter-apk/
+      - name: خريطة معرّفات res/raw (عشان نطابق صوت القناة بالملف)
+        run: |
+          AAPT=$(ls "$ANDROID_SDK_ROOT"/build-tools/*/aapt2 2>/dev/null | tail -1)
+          echo "aapt2=$AAPT"
+          "$AAPT" dump resources app/build/app/outputs/flutter-apk/app-x86_64-release.apk > res_ids.txt 2>&1 || true
+          grep -E "raw/(adhan_|tone_)" res_ids.txt | sed 's/^/  /' | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "== ملفات res/raw جوه الـAPK ==" | tee -a "$GITHUB_STEP_SUMMARY"
+          unzip -l app/build/app/outputs/flutter-apk/app-x86_64-release.apk | grep -E "res/raw|res/[0-9a-zA-Z]+\.ogg" | tee -a "$GITHUB_STEP_SUMMARY" || echo "تحذير: مفيش res/raw في الـAPK" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: |
+            app/build/app/outputs/flutter-apk/app-x86_64-release.apk
+            app/app_sha.txt
+            res_ids.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  notif:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - name: تنزيل الـAPK
+        uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: apk
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: تفعيل KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: قياس الإشعارات والأذان
+        uses: ReactiveCircus/android-emulator-runner@v2
+        env:
+          APK_PATH: apk/app-x86_64-release.apk
+          RES_IDS: apk/res_ids.txt
+          EVIDENCE: artifacts
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 900
+          cores: 4
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none -camera-front none
+          script: bash ci/notif/run.sh
+      - name: حفظ الدليل على فرع evidence/notif
+        if: always()
+        run: |
+          git config user.name "emulator-harness"
+          git config user.email "emulator-harness@users.noreply.github.com"
+          git checkout -B evidence/notif
+          git add -f artifacts
+          git commit -m "evidence: notif/adhan run ${GITHUB_RUN_ID} (ref c51360a test10)" || echo "لا تغييرات"
+          git push -f origin evidence/notif
+      - name: فحص res/raw في الـAPK (سكربت الباني، بعد القياسات)
+        if: always()
+        run: |
+          if curl -fsSL "https://raw.githubusercontent.com/ahmed-sanosy-dev/Quranify-App/c51360a/tool/verify_apk_raw.sh" -o /tmp/verify_apk_raw.sh; then
+            bash /tmp/verify_apk_raw.sh apk/app-x86_64-release.apk 2>&1 | tee -a "$GITHUB_STEP_SUMMARY" || true
+          else
+            echo "مفيش tool/verify_apk_raw.sh على c51360a — مفيش فحص إضافي" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-notif
+          path: artifacts
+          if-no-files-found: warn
