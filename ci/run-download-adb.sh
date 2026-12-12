@@ -34,34 +34,48 @@ sleep 6
 shot 02_surah
 say "  focus=$(adb shell dumpsys window 2>/dev/null | grep -i mCurrentFocus | head -1 | tr -d '\r')"
 
-say "== شجرة واحدة بعد ما الشاشة تهدّت (للتحديد بس، مش للفحص) =="
-adb shell uiautomator dump /sdcard/win.xml >/dev/null 2>&1
-adb shell cat /sdcard/win.xml > "$DIR/player-tree.xml" 2>/dev/null
-say "  tree_bytes=$(stat -c%s "$DIR/player-tree.xml" 2>/dev/null)"
-python3 ci/ui.py descs "$DIR/player-tree.xml" 2>/dev/null | head -40 | sed 's/^/    /'
-COORD="$(python3 ci/ui.py center "$DIR/player-tree.xml" "تنزيل" 2>/dev/null)"
+say "== شجرة بعد ما الشاشة تهدّت (لتحديد الأزرار بس) =="
+dump1() {
+  adb shell uiautomator dump /sdcard/win.xml >/dev/null 2>&1
+  adb shell cat /sdcard/win.xml > "$DIR/$1.xml" 2>/dev/null
+  say "  tree_$1_bytes=$(stat -c%s "$DIR/$1.xml" 2>/dev/null)"
+  python3 ci/ui.py descs "$DIR/$1.xml" 2>/dev/null | head -30 | sed 's/^/    /'
+}
+dump1 t1
+# لو المشغّل موقوف: نشغّله الأول — الزر مش بيترسم قبل ما تبقى فيه سورة حالية
+PLAY="$(python3 ci/ui.py centerx "$DIR/t1.xml" "تشغيل" 2>/dev/null)"
+say "  play_coord=${PLAY:-none}"
+if [ -n "$PLAY" ]; then
+  set -- $PLAY
+  adb shell input tap "$1" "$2" >/dev/null 2>&1
+  sleep 6
+  dump1 t2
+else
+  cp "$DIR/t1.xml" "$DIR/t2.xml" 2>/dev/null
+fi
+say "== لوج التطبيق عن زر التنزيل =="
+adb logcat -d 2>/dev/null | grep -F '[download]' | tail -10 | sed 's/^/    /'
+say "== الضغط على زر التنزيل من الشجرة =="
+COORD="$(python3 ci/ui.py centerx "$DIR/t2.xml" "تنزيل السورة" 2>/dev/null)"
+[ -z "$COORD" ] && COORD="$(python3 ci/ui.py center "$DIR/t2.xml" "تنزيل" 2>/dev/null)"
 say "  download_coord=${COORD:-none}"
 if [ -n "$COORD" ]; then
   set -- $COORD
-  say "  tap_tree_coord $1,$2"
   adb shell input tap "$1" "$2" >/dev/null 2>&1
-  sleep 10
+  sleep 12
   if [ "$(lsdir)" != "$BEFORE" ]; then FOUND=yes; say "  download_dir_changed_after_tree_coord"; fi
 fi
-say "== البحث عن زر التنزيل (إحداثيات مرشّحة في شريط المشغّل) =="
-FOUND=no
+say "== إحداثيات مرشّحة لو الشجرة مالقيتش الزر =="
 BASE_MD5="$(md5sum "$DIR/02_surah.png" 2>/dev/null | cut -d" " -f1)"
-say "  baseline_md5=$BASE_MD5"
-# مفيش فحص على logcat: كلمة download بتطلع من خدمات جوجل نفسها (module download) وده false positive.
-for XY in "60 202" "156 202" "252 202" "348 202" "444 202" "84 196" "180 196" "276 196"; do
+for XY in "441 202" "348 202" "252 202" "156 202" "60 202"; do
+  [ "$FOUND" = yes ] && break
   set -- $XY
   adb shell input tap "$1" "$2" >/dev/null 2>&1
   sleep 8
   NOW="$(lsdir)"
   M="$(adb exec-out screencap -p 2>/dev/null | md5sum | cut -d" " -f1)"
-  FOCUS="$(adb shell dumpsys window 2>/dev/null | grep -i mCurrentFocus | head -1 | tr -d '\r')"
-  say "  tap $1,$2 → md5_changed=$([ "$M" != "$BASE_MD5" ] && echo yes || echo no) · focus=$(echo "$FOCUS" | sed "s/.*u0 //")"
-  if [ "$NOW" != "$BEFORE" ]; then FOUND=yes; say "  download_dir_changed_after=$1,$2"; break; fi
+  say "  tap $1,$2 → md5_changed=$([ "$M" != "$BASE_MD5" ] && echo yes || echo no)"
+  if [ "$NOW" != "$BEFORE" ]; then FOUND=yes; say "  download_dir_changed_after=$1,$2"; fi
 done
 say "  tap_found=$FOUND"
 
