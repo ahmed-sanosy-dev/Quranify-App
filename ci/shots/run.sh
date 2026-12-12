@@ -216,14 +216,35 @@ wait_new_notif() {
   echo "NONE|"
 }
 capture_shade() { # capture_shade <tag>
-  local tag="$1"
+  local tag="$1" eb h1 h2
   adb shell cmd statusbar expand-notifications >/dev/null 2>&1
   sleep 3
   shot shade_${tag}_collapsed
-  # جرّب تفتح الإشعار: اسحب لتحت على أول صف إشعار
-  adb shell input swipe 540 500 540 1100 400 >/dev/null 2>&1
-  sleep 2
+  # فتح الإشعار: دوس على سهم التوسيع. السحب لتحت جوه الدرج مبقاش بيفتح إشعار
+  # على API 34، وكان بيطلع صورة «مفتوحة» مطابقة للمطوية بالبايت.
+  dump sh_${tag} >/dev/null 2>&1
+  eb="$(python3 - "$DIR/sh_${tag}.xml" <<'PYX'
+import re,sys
+t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+for tag in re.findall(r'<node\b[^>]*>', t, re.S):
+    a=dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tag))
+    rid=a.get('resource-id') or ''
+    if 'expand_button' in rid:
+        m=re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", a.get('bounds') or "")
+        if m:
+            b=[int(v) for v in m.groups()]
+            print("%d %d" % ((b[0]+b[2])//2,(b[1]+b[3])//2)); break
+PYX
+)"
+  say "  expand_button=${eb:-NONE}"
+  if [ -n "$eb" ]; then adb shell input tap $eb >/dev/null 2>&1; sleep 2; fi
   shot shade_${tag}_expanded
+  dump shx_${tag} >/dev/null 2>&1
+  h1="$(md5sum "$DIR/shade_${tag}_collapsed.png" 2>/dev/null | cut -d' ' -f1)"
+  h2="$(md5sum "$DIR/shade_${tag}_expanded.png" 2>/dev/null | cut -d' ' -f1)"
+  say "  expanded_differs=$([ "$h1" != "$h2" ] && echo YES || echo NO)"
+  say "  action_buttons=$(grep -oE 'systemui:id/action[0-9]+' "$DIR/shx_${tag}.xml" 2>/dev/null | sort -u | tr '\n' ' ')"
+  sum "صور/$tag) expanded_differs=$([ "$h1" != "$h2" ] && echo YES || echo NO) action_buttons=$(grep -oE 'systemui:id/action[0-9]+' "$DIR/shx_${tag}.xml" 2>/dev/null | sort -u | wc -l)"
   adb shell dumpsys notification --noredact > "$DIR/notif_$tag.txt" 2>/dev/null
   say "  notif_$tag keys=$(notif_keys | cut -c1-120)"
   sed -n '1,200p' "$DIR/notif_$tag.txt" | grep -E "android.title|android.text|android.bigText|channel=|actions=" | tr -d '\r' | cut -c1-160 | head -10 | while IFS= read -r l; do say "    $l"; done
@@ -420,21 +441,23 @@ dump w3 >/dev/null 2>&1
 shot widget_preview
 say "  preview_nodes:"
 ui all "$DIR/w3.xml" 2>/dev/null | head -25 | while IFS= read -r l; do say "    $l"; done
-PREV="$(python3 - "$DIR/w3.xml" <<'PY'
+PREV="$(python3 - "$DIR/w3.xml" <<'PYX'
 import re,sys
 t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
-best=None
+def box(a):
+    m=re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", a.get('bounds') or "")
+    return [int(v) for v in m.groups()] if m else None
+found={}
 for tag in re.findall(r'<node\b[^>]*>', t, re.S):
     a=dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tag))
-    d=(a.get('content-desc') or '')+(a.get('text') or '')
-    if 'ترتيل' in d:
-        m=re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", a.get('bounds') or "")
-        if m:
-            b=[int(v) for v in m.groups()]
-            if best is None or b[1] > best[1]:
-                best=b
-print("[%d,%d][%d,%d]" % tuple(best) if best else "NONE")
-PY
+    rid=a.get('resource-id') or ''
+    for w in ('widget_preview_container','widget_preview'):
+        if rid.endswith(w) and w not in found:
+            b=box(a)
+            if b: found[w]=b
+b=found.get('widget_preview_container') or found.get('widget_preview')
+print("[%d,%d][%d,%d]" % tuple(b) if b else "NONE")
+PYX
 )"
 say "  preview_bounds=$PREV"
 ADD_BTN="$(tap_ui w3 "Add" contains top)"
@@ -448,24 +471,29 @@ if [ "$PREV" != "NONE" ] && [ -n "$PREV" ]; then
   set -- $PREV
   X=$(( ($1 + $3) / 2 )); Y=$(( ($2 + $4) / 2 ))
   say "  drag_from=$X $Y"
-  # سحب حقيقي: ضغط مطوّل ثم تحريك ثم إفلات (swipe عادي بيتفسّر تمرير للقائمة)
-  adb shell input motionevent DOWN $X $Y >/dev/null 2>&1
-  sleep 2
-  adb shell input motionevent MOVE $X $(( Y - 200 )) >/dev/null 2>&1
-  sleep 1
-  adb shell input motionevent MOVE 540 1600 >/dev/null 2>&1
-  sleep 1
-  adb shell input motionevent MOVE 540 1200 >/dev/null 2>&1
-  sleep 1
-  adb shell input motionevent UP 540 1200 >/dev/null 2>&1
-  sleep 5
+  # السحب: input draganddrop بيعمل ضغط مطوّل + تحريك + إفلات في جيستشر واحد.
+  # استدعاءات input motionevent المنفصلة كل واحد فيها downTime جديد، فالنظام
+  # بيشوفهم جيستشرات منفصلة والويدجت ما بيتسحبش.
+  adb shell input draganddrop $X $Y 540 900 2000 >/dev/null 2>&1
+  sleep 6
+  dump w4 >/dev/null 2>&1
+  if [ "$(ui has "$DIR/w4.xml" "آية اليوم من ترتيل" contains 2>/dev/null)" = "YES" ]; then
+    say "  drag_retry=YES — لسه في المشيكر، محاولة تانية أطول"
+    adb shell input draganddrop $X $Y 540 700 3000 >/dev/null 2>&1
+    sleep 6
+  fi
 fi
 dump w4 >/dev/null 2>&1
+adb shell dumpsys appwidget > "$DIR/appwidget.txt" 2>/dev/null
+say "  appwidget_tarteel_lines=$(grep -c "com.tarteel.app" "$DIR/appwidget.txt" 2>/dev/null)"
+say "  appwidget_bound:"
+grep -A4 "com.tarteel.app" "$DIR/appwidget.txt" 2>/dev/null | grep -E "provider|host|appWidgetId|bound|package" | head -8 | while IFS= read -r l; do say "    $l"; done
 if [ "$(ui has "$DIR/w4.xml" "آية اليوم من ترتيل" contains 2>/dev/null)" = "YES" ]; then
   say "  widget_still_in_picker=YES — بنجرّب ضغط مطوّل على المعاينة نفسه"
   PB="$(ui bounds "$DIR/w4.xml" "آية اليوم من ترتيل" contains 2>/dev/null)"
   say "  preview_tile_bounds=$PB"
 fi
+sleep 6
 shot widget_placed
 say "  home_after_place:"
 ui all "$DIR/w4.xml" 2>/dev/null | head -30 | while IFS= read -r l; do say "    $l"; done
