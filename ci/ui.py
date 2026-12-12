@@ -109,6 +109,13 @@ def main():
               % (bar_top, row_bottom, bar_top - row_bottom,
                  "yes" if row_bottom <= bar_top else "no", len(bn), len(rn)))
         return 0
+    if cmd == "top":
+        # كل الـcontent-desc اللي bounds بتاعها فوق حد معيّن (الشريط العلوي)
+        lim = int(sys.argv[3])
+        for n in ns:
+            if n["desc"] and n["bounds"] and n["bounds"][1] < lim:
+                print("y=%d %s | %s" % (n["bounds"][1], n["bounds"], n["desc"].replace("\n", " ")))
+        return 0
     if cmd == "rows":
         print(sum(1 for v in labels(ns) if "جارٍ التنزيل" in v))
         return 0
