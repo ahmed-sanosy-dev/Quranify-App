@@ -1,11 +1,9 @@
 appId: com.tarteel.app
 name: mushaf_player/01 mini player
 ---
-# الشريط العائم في المصحف (R2): ظاهر؟ اسم السورة؟ زر التشغيل بيشتغل؟
-# بيغطي محتوى؟ بيختفي لما التلاوة تقف؟
-# ملاحظة من شجرة run #105: الشريط عقدة واحدة قابلة للضغط
-# cd='البقرة\nمشاري راشد العفاسي' bounds=[47,2111][1033,2324]، وأيقونة
-# التشغيل/الإيقاف جواها مش ظاهرة كـlabel مستقل — فبنضغطها بإحداثيات.
+# الشريط العائم في المصحف بعد إصلاح R2 (7a39dd6):
+# - القايمة بقت بتاخد حشوة سفلية ٩٦ فالشريط ما يغطّيش آخر صف.
+# - الشريط بقى عقدتين: «فتح المشغّل / القارئ» للنص، و«تشغيل»/«إيقاف مؤقت» للزر.
 - launchApp:
     clearState: true
     permissions:
@@ -23,19 +21,22 @@ name: mushaf_player/01 mini player
 - waitForAnimationToEnd:
     timeout: 20000
 - assertVisible: "السور"
+# ١) الشريط ظاهر باسم السورة والقارئ
 - assertVisible: ".*العفاسي.*"
-- takeScreenshot: mushaf_mini_player
-# زر الإيقاف في الشريط (يمين تحت، جوه bounds الشريط)
-- tapOn:
-    point: "93%,94%"
+- takeScreenshot: mushaf_bar_visible
+# ٢) زر الإيقاف عقدة مستقلة: الضغط عليه لازم يقلب التسمية لـ«تشغيل»
+- assertVisible: "إيقاف مؤقت"
+- tapOn: "إيقاف مؤقت"
 - waitForAnimationToEnd:
-    timeout: 6000
-- takeScreenshot: mushaf_mini_player_paused
-# نفتح المشغّل من نص الشريط: لو الإيقاف اشتغل، زرار المشغّل لازم يبقى «تشغيل»
-- tapOn:
-    point: "30%,94%"
+    timeout: 8000
+- assertVisible: "تشغيل"
+- takeScreenshot: mushaf_bar_paused
+# ٣) النص عقدة مستقلة: الضغط عليه يفتح المشغّل الكامل
+- tapOn: ".*فتح المشغّل.*"
 - waitForAnimationToEnd:
     timeout: 15000
+- assertVisible: "قائمة التشغيل"
+# المشغّل كمان لازم يبقى موقوف (نفس حالة الصوت)
 - assertVisible: "تشغيل"
 - back
 - waitForAnimationToEnd:
@@ -43,9 +44,8 @@ name: mushaf_player/01 mini player
 - tapOn: "المصحف"
 - waitForAnimationToEnd:
     timeout: 15000
-# نوقف التلاوة نهائيًا: قائمة التشغيل → حذف الكل
-- tapOn:
-    point: "30%,94%"
+# ٤) إيقاف التلاوة نهائيًا: قائمة التشغيل → حذف الكل
+- tapOn: ".*فتح المشغّل.*"
 - waitForAnimationToEnd:
     timeout: 15000
 - tapOn: "قائمة التشغيل"
