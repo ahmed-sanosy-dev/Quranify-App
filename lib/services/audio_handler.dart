@@ -441,6 +441,10 @@ class MyAudioHandler extends BaseAudioHandler
   /// «التالي» بيتنقل بمؤشر القائمة نفسه (R2-١). `seekToNext` بتاعة just_audio
   /// كانت بترجع من غير ما تعمل حاجة في بعض الحالات (مصدر واحد أو قائمة
   /// مبنية بالتدريج)، فالتلاوة القديمة كانت تفضل شغالة ثواني.
+  ///
+  /// «التالي» وهو واقف بادئ التشغيل، وده مقصود زي كل مشغلات أندرويد. التحقق
+  /// منه على الجهاز (Maestro)، مش باختبار وحدة: السلوك جوّه just_audio الحقيقي
+  /// ومفيش seam ليه.
   @override
   Future<void> skipToNext() async {
     final items = queue.value;
