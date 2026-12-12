@@ -119,6 +119,9 @@ void main() {
     getIt.registerSingleton<PageManager>(pageManager);
     pageManager.currentRecitator.value =
         Recitator(id: 7, name: 'مشاري راشد العفاسي');
+    // زي main.dart:90 — التطبيق بينادي init() مرة واحدة عند الفتح، وهي اللي
+    // بتسجل مستمعي mediaItem (اللي بيغذّوا currentMediaIdNotifier والعنوان).
+    pageManager.init();
     if (getIt.isRegistered<DownloadManager>()) {
       getIt.unregister<DownloadManager>();
     }
@@ -160,6 +163,41 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
+    expect(find.byTooltip('تنزيل السورة'), findsOneWidget);
+  });
+
+  testWidgets('الزر بيظهر لو الصفحة اتبنت قبل ما التلاوة تبدأ (ترتيب المستخدم)',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    // ١) المستخدم بيفتح شاشة المشغّل الأول — مفيش تشغيل لسه.
+    await tester.pumpWidget(ChangeNotifierProvider<ViewShapeProvider>.value(
+      value: ViewShapeProvider(),
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('ar'),
+        theme: buildTarteelTheme(
+          palette: TarteelTokens.dark,
+          brightness: Brightness.dark,
+        ),
+        home: const SurahPage(),
+      ),
+    ));
+    await tester.pump();
+    expect(find.byTooltip('تنزيل السورة'), findsNothing);
+
+    // ٢) بعدين يدوس تشغيل.
+    await pageManager
+        .playSurah(Surah(id: 1, title: 'Al-Fatihah', arabicTitle: 'الفاتحة'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    // ٣) الزر لازم يظهر بتحديث واحد للواجهة.
+    expect(pageManager.currentSurahId, 1);
     expect(find.byTooltip('تنزيل السورة'), findsOneWidget);
   });
 
