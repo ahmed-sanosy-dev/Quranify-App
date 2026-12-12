@@ -291,6 +291,8 @@ adb wait-for-device >/dev/null 2>&1
 say "  api=$(adb shell getprop ro.build.version.sdk | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')"
 say "  tz=$(adb shell getprop persist.sys.timezone | tr -d '\r') date=$(adb shell date | tr -d '\r')"
 say "  apk=$APK bytes=$(stat -c%s "$APK" 2>/dev/null)"
+adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1
+adb shell settings put secure anr_show_background 0 >/dev/null 2>&1
 adb shell settings put global auto_time 0 >/dev/null 2>&1
 adb shell settings put global auto_time_zone 0 >/dev/null 2>&1
 say "  zen_mode=$(adb shell settings get global zen_mode | tr -d '\r')"
@@ -326,6 +328,19 @@ sleep 18
 say "  == حوارات أول فتح (بنرفض إذن الإشعارات عشان البانر يبان) =="
 dismiss_dialogs deny
 sleep 3
+j=0
+while [ $j -lt 3 ]; do
+  dump pre_b0 >/dev/null 2>&1
+  if [ "$(ui has "$DIR/pre_b0.xml" "isn't responding" contains 2>/dev/null)" = "YES" ] ||
+     [ "$(ui has "$DIR/pre_b0.xml" "Close app" contains 2>/dev/null)" = "YES" ]; then
+    say "  anr_again_retry=$j"
+    dismiss_dialogs deny
+    sleep 4
+    j=$((j+1))
+  else
+    break
+  fi
+done
 i=0
 while [ $i -lt 3 ] && ! adb shell dumpsys window 2>/dev/null | grep -q "$APP"; do
   say "  first_launch_not_foreground_retry=$i"
