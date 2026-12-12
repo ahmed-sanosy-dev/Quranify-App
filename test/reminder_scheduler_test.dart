@@ -8,7 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 class _FakeGateway implements NotificationGateway {
   bool permission = true;
   int initializeCalls = 0;
-  int cancelCalls = 0;
+  int cancelAllCalls = 0;
+  final List<int> cancelledIds = <int>[];
   List<List<int>> scheduled = <List<int>>[];
 
   @override
@@ -53,10 +54,10 @@ class _FakeGateway implements NotificationGateway {
     String? soundResource,
   }) async {}
   @override
-  Future<void> cancel(int id) async {}
+  Future<void> cancel(int id) async => cancelledIds.add(id);
 
   @override
-  Future<void> cancelAll() async => cancelCalls++;
+  Future<void> cancelAll() async => cancelAllCalls++;
 }
 
 void main() {
@@ -92,7 +93,10 @@ void main() {
 
     await scheduler.sync(isListening: true);
     expect(gateway.scheduled, isEmpty);
-    expect(gateway.cancelCalls, 1);
+    expect(gateway.cancelledIds, <int>[kReminderNotificationId],
+        reason: 'أثناء الإنصات بيلغي تذكيره هو، مش كل الإشعارات');
+    expect(gateway.cancelAllCalls, 0,
+        reason: 'cancelAll بيمسح الأذان وتذكيرات المناسبات');
 
     await scheduler.sync();
     expect(gateway.scheduled.length, 1);
@@ -116,6 +120,7 @@ void main() {
     await settings.setEnabled(true);
     await scheduler.disable();
     expect(settings.enabled, isFalse);
-    expect(gateway.cancelCalls, 1);
+    expect(gateway.cancelledIds, <int>[kReminderNotificationId]);
+    expect(gateway.cancelAllCalls, 0);
   });
 }
