@@ -99,29 +99,43 @@ tab_settings() {
   [ "$xy" = "NONE" ] && { adb shell input tap 900 2280 >/dev/null 2>&1; say "  nav=coord"; } || say "  nav=ui $xy"
   sleep 5
 }
-# حوار «التطبيق مش بيستجيب» بيحجب شجرة الإتاحة كلها — لازم يتقفل الأول.
-dismiss_anr() {
-  local a=0
-  while [ $a -lt 3 ]; do
-    dump anr >/dev/null 2>&1
-    if [ "$(ui has "$DIR/anr.xml" "isn't responding" contains 2>/dev/null)" = "YES" ] ||
-       [ "$(ui has "$DIR/anr.xml" "لا يستجيب" contains 2>/dev/null)" = "YES" ]; then
-      local xy
-      xy="$(tap_ui anr "Wait" exact top)"
-      [ "$xy" = "NONE" ] && xy="$(tap_ui anr "Wait" contains top)"
-      [ "$xy" = "NONE" ] && xy="$(tap_ui anr "انتظار" contains top)"
-      say "  anr_dialog=yes tap=$xy"
-      sleep 3; a=$((a+1))
-    else
-      return 0
+# كل الحوارات اللي بتحجب الشجرة: «التطبيق مش بيستجيب» + حوار إذن الإشعارات.
+# $1 = allow|deny (الافتراضي allow) — بيحدد نعمل إيه في حوار إذن الإشعارات.
+dismiss_dialogs() {
+  local mode="${1:-allow}" a=0 xy
+  while [ $a -lt 5 ]; do
+    dump dlg >/dev/null 2>&1
+    if [ "$(ui has "$DIR/dlg.xml" "isn't responding" contains 2>/dev/null)" = "YES" ] ||
+       [ "$(ui has "$DIR/dlg.xml" "لا يستجيب" contains 2>/dev/null)" = "YES" ]; then
+      xy="$(tap_ui dlg "Wait" exact top)"
+      [ "$xy" = "NONE" ] && xy="$(tap_ui dlg "Wait" contains top)"
+      [ "$xy" = "NONE" ] && xy="$(tap_ui dlg "انتظار" contains top)"
+      say "  dialog=anr tap=$xy"
+      sleep 3; a=$((a+1)); continue
     fi
+    if [ "$(ui has "$DIR/dlg.xml" "send you notifications" contains 2>/dev/null)" = "YES" ] ||
+       [ "$(ui has "$DIR/dlg.xml" "إشعارات" contains 2>/dev/null)" = "YES" ]; then
+      if [ "$mode" = "deny" ]; then
+        xy="$(tap_ui dlg "Don" contains top)"
+        [ "$xy" = "NONE" ] && xy="$(tap_ui dlg "لا تسمح" contains top)"
+        say "  dialog=perm DENY tap=$xy"
+      else
+        xy="$(tap_ui dlg "Allow" exact top)"
+        [ "$xy" = "NONE" ] && xy="$(tap_ui dlg "Allow" contains top)"
+        [ "$xy" = "NONE" ] && xy="$(tap_ui dlg "السماح" contains top)"
+        say "  dialog=perm ALLOW tap=$xy"
+      fi
+      sleep 3; a=$((a+1)); continue
+    fi
+    return 0
   done
+  say "  dialog=still_open"
 }
 
 ensure_app() {
   local i=0 f
   while [ $i -lt 4 ]; do
-    dismiss_anr
+    dismiss_dialogs allow
     f="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
     echo "$f" | grep -q "$APP" && { say "  focus_app=ok"; return 0; }
     say "  focus_app=retry$i ($(echo $f | cut -c1-80))"
@@ -263,7 +277,9 @@ ensure_app
 tab_settings
 if scroll_find "تذكير الورد اليومي" 12 exact; then
   say "  wird_toggle=$(tap_ui sc "تذكير الورد اليومي" exact top)"
-  sleep 7
+  sleep 4
+  dismiss_dialogs allow
+  sleep 4
   dump wird >/dev/null 2>&1
   ui text "$DIR/wird.xml" "كل يوم الساعة" | while IFS= read -r l; do say "    $l"; done
   W_ALL="$(alarms_when a_wird)"
@@ -291,7 +307,9 @@ if scroll_find "مواقيت الصلاة" 12 contains; then
   sleep 8
   dump p0 >/dev/null 2>&1
   say "  fajr_toggle=$(tap_ui p0 "أذان الفجر" exact top)"
-  sleep 8
+  sleep 4
+  dismiss_dialogs allow
+  sleep 5
   A_ALL="$(alarms_when a_adhan)"
   say "  alarms=$(echo $A_ALL | wc -w) whens=$(echo $A_ALL | cut -c1-160)"
   A_FIRST="$(echo $A_ALL | awk '{print $1}')"
@@ -341,6 +359,7 @@ shot home_before_widget
 say "  home_nodes_before:"
 ui all "$DIR/w0.xml" 2>/dev/null | head -12 | while IFS= read -r l; do say "    $l"; done
 # ضغطة طويلة على مساحة فاضية
+dismiss_dialogs allow
 adb shell input swipe 540 1100 540 1100 1200 >/dev/null 2>&1
 sleep 3
 dump w1 >/dev/null 2>&1
