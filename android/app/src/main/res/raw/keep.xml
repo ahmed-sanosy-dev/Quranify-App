@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- أصوات الإشعارات بتتقرأ بالاسم كنص (RawResourceAndroidNotificationSound)،
+     فالـbuild مابيشوفش إنها مستخدمة وبيشيلها من الـAPK في الـrelease.
+     القاعدة دي بتحفظها. اتأكدنا إن res/raw كانت فاضية من APK test9. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/adhan_makkah,@raw/adhan_madinah,@raw/adhan_classic,@raw/adhan_fajr,@raw/tone_soft,@raw/tone_chime,@raw/tone_alert" />
