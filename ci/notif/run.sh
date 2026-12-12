@@ -291,6 +291,68 @@ res_id_of() { # res_id_of <name> -> hex id or empty
     grep -oE "0x[0-9a-f]+" | head -1
 }
 
+# ---- ٥ب · الأذان الافتراضي: من غير ما نلمس إعداد الصوت خالص
+run_default_sound() {
+  say "== ٥ب · الأذان الافتراضي (من غير أي لمس للصوت) =="
+  ensure_app
+  sleep 4
+  adb shell dumpsys notification --noredact > "$DIR/chan_5b.txt" 2>/dev/null
+  local cur got_name got_id
+  cur="$(grep -oE "NotificationChannel\{mId='adhan[^']*'[^}]*mDeleted=false[^}]*\}" "$DIR/chan_5b.txt" | head -1)"
+  got_name="$(echo "$cur" | grep -oE "mSound=android\.resource://$APP/raw/[a-zA-Z_]+" | grep -oE "[a-zA-Z_]+$")"
+  got_id="$(echo "$cur" | grep -oE "mId='adhan[^']*'")"
+  say "  default_channel=${got_id:-none} default_sound=${got_name:-none}"
+  shot default_sound_page
+  adb shell cmd statusbar collapse >/dev/null 2>&1
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+  sleep 3
+  local keys_before first delta t found key_new new now_keys
+  keys_before="$(notif_keys)"
+  first="$(alarms_when a_default_fire | awk '{print $1}')"
+  say "  next_alarm_ms=$first"
+  if [ -z "$first" ]; then
+    say "  DEFAULT_FIRE=FAIL مفيش ألارم"
+    sum "٥ب) الأذان الافتراضي: FAIL — مفيش ألارم مجدول"
+    return 1
+  fi
+  delta="$(set_clock $(( first / 1000 - 45 )))"
+  say "  clock_delta_s=$delta device_date=$(adb shell date | tr -d '\r')"
+  t=0; found=NONE; key_new=""
+  while [ $t -lt 240 ]; do
+    sleep 6; t=$((t + 6))
+    now_keys="$(notif_keys)"; new=""
+    for k in $now_keys; do echo "$keys_before" | grep -qF "$k" || new="$new $k"; done
+    if [ -n "$new" ]; then found="$t"; key_new="$(echo $new | awk '{print $1}')"; break; fi
+  done
+  say "  fired_after_wait_s=$found"
+  if [ "$found" = "NONE" ]; then
+    say "  DEFAULT_FIRE=FAIL مفيش إشعار جديد"
+    sum "٥ب) الأذان الافتراضي: FAIL — مفيش إشعار"
+    return 1
+  fi
+  adb shell dumpsys audio > "$DIR/audio_default_fire.txt" 2>/dev/null
+  adb shell dumpsys notification --noredact > "$DIR/notif_default.txt" 2>/dev/null
+  say "  player_at_fire=$(player_state "$DIR/audio_default_fire.txt")"
+  say "  posted:"
+  sed -n "/$(echo "$key_new" | sed 's/[|]/\\|/g')/,+12p" "$DIR/notif_default.txt" | tr -d '\r' | grep -E "channel=|android.title|android.text" | cut -c1-160 | head -6 | while IFS= read -r l; do say "    $l"; done
+  local piid ev dur wait_s last
+  piid="$(player_state "$DIR/audio_default_fire.txt" | grep -oE "piid:[0-9]+" | head -1)"
+  wait_s=0; last=""
+  while [ $wait_s -lt 260 ]; do
+    sleep 10; wait_s=$((wait_s + 10))
+    adb shell dumpsys audio > "$DIR/audio_default_last.txt" 2>/dev/null
+    last="$(player_state "$DIR/audio_default_last.txt")"
+    echo "$last" | grep -q "state:started" || break
+  done
+  ev="$(grep -E "player ${piid:-piid:0} event:(started|stopped)" "$DIR/audio_default_last.txt" 2>/dev/null | tail -2)"
+  dur="$(echo "$ev" | awk '{n=split($2,t,":"); s=t[1]*3600+t[2]*60+t[3]+t[4]/1000; if($5 ~ /started/){st=s; has=1} else if(has){printf "%.1f", s-st; f=1}} END{if(!f) printf "NOT_MEASURED"}')"
+  say "  player_piid=${piid:-none} poll_end_s=$wait_s played_s=$dur"
+  say "  player_events=$(echo "$ev" | tr '\n' ';')"
+  shot default_heads_up
+  sum "٥ب) الأذان الافتراضي (من غير لمس الصوت): قناة=${got_id:-none} صوت=${got_name:-none} | طلع بعد ${found}s | piid=${piid:-none} | مدة_التشغيل=${dur}s"
+  return 0
+}
+
 # ============================================================================
 say "== ٠ · الجهاز =="
 adb wait-for-device
@@ -621,6 +683,8 @@ run_sound() { # run_sound <key> <arabic-label>
   sum "6/$key) قناة=${got_id:-none} صوت=${got_name:-none} (متوقع $want_name) match=$match | طلع بعد ${found}s | مشغّل عند الإطلاق=$(player_state "$DIR/audio_$key.txt") | +٦٠ث=$(player_state "$DIR/audio60_$key.txt") | استنى لحد ${wait_s}ث | مدة_التشغيل=${dur}s"
   return 0
 }
+
+run_default_sound
 
 for pair in "makkah:أذان مكة" "madinah:أذان المدينة" "classic:أذان كلاسيكي" "fajr:أذان الفجر"; do
   run_sound "${pair%%:*}" "${pair#*:}"
