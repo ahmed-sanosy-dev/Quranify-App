@@ -241,6 +241,16 @@ void main() {
         reason: 'اختيار صريح بعد الترقية ما يتمسحش');
   });
 
+  test('حارس: الافتراضي بيشاور على adhan_makkah مش على نغمة', () {
+    // لو رجع الافتراضي `soft` بأي طريقة (قيمة الحقل أو `fallback`)، الاختبار
+    // ده بيسقط قبل أي بناء أو قياس على جهاز.
+    expect(PrayerSound.fallback, PrayerSound.makkah);
+    expect(adhanChannelIdFor(PrayerSound.fallback.resource), 'adhan_makkah');
+    final settings = PrayerSettings();
+    expect(settings.sound, PrayerSound.makkah);
+    expect(adhanChannelIdFor(settings.sound.resource), 'adhan_makkah');
+  });
+
   test('مفيش صوت أذان بيستخدم نغمة tone_soft', () {
     for (final sound in PrayerSound.values.where((s) => s.adhan)) {
       expect(sound.resource, startsWith('adhan_'));
