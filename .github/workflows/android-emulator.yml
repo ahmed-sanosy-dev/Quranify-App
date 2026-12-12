@@ -313,7 +313,7 @@ jobs:
           emulator-boot-timeout: 900
           cores: 4
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
-          script: bash ci/run-download-surface.sh
+          script: bash ci/run-download-adb.sh
       - name: رفع دليل التنزيل
         if: always()
         uses: actions/upload-artifact@v4
