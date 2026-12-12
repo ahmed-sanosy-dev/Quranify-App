@@ -59,6 +59,24 @@ abstract class PlaybackFailureSource {
   Stream<Object> get playbackErrors;
 }
 
+/// العنصر الحالي من قائمة التشغيل وفهرس المشغّل.
+///
+/// العيب (١٢ ديسمبر ٢٠٢٦، «زر التنزيل مش موجود»): `mediaItem` كان بيتحط من
+/// `currentIndexStream` بس. أول تشغيل بعد فتح التطبيق: حدث الفهرس بيوصل
+/// قبل ما `sequenceStateStream` يملأ `queue`، فالشرط `playlist.isEmpty`
+/// بيرجع و`mediaItem` يفضل `null` للأبد — والتلاوة شغالة والواجهة بتعرض
+/// السورة. `PageManager.currentSurahId` بيقرا `mediaItem.id`، فكان `null`
+/// وزر «تنزيل السورة» ما بيترسمش خالص.
+///
+/// الفهرس هنا فهرس في `queue` نفسها (نفس ترتيب `sequenceStateStream`)،
+/// فالخلط مش محتاج تحويل: `shuffleIndices` بترتّب ترتيب التشغيل مش ترتيب
+/// القائمة.
+MediaItem? mediaItemAt(List<MediaItem> items, int? index) {
+  if (items.isEmpty || index == null) return null;
+  if (index < 0 || index >= items.length) return null;
+  return items[index];
+}
+
 class MyAudioHandler extends BaseAudioHandler
     implements TrackDurationSource, PlaybackFailureSource {
   final _player = AudioPlayer();
@@ -92,8 +110,8 @@ class MyAudioHandler extends BaseAudioHandler
     _player.playerStateStream.listen((_) {},
         onError: (Object error, StackTrace stack) =>
             _playbackErrorController.add(error));
-    _player.errorStream.listen((PlayerException error) =>
-        _playbackErrorController.add(error));
+    _player.errorStream
+        .listen((PlayerException error) => _playbackErrorController.add(error));
   }
 
   MyAudioHandler() {
@@ -190,6 +208,8 @@ class MyAudioHandler extends BaseAudioHandler
       if (sequence == null || sequence.isEmpty) return;
       final items = sequence.map((source) => source.tag as MediaItem);
       queue.add(items.toList());
+      // R2: ممكن يكون حدث الفهرس وصل قبل القائمة، فبنزامن هنا كمان.
+      _syncMediaItem();
     });
   }
 
@@ -214,6 +234,20 @@ class MyAudioHandler extends BaseAudioHandler
     });
   }
 
+  /// يزامن `mediaItem` مع القائمة والفهرس الحاليين. بيتنادى من مستمع
+  /// القائمة ومستمع الفهرس، فأي ترتيب وصول للأحداث بيسيب `mediaItem` صح.
+  void _syncMediaItem() {
+    final item = mediaItemAt(queue.value, _player.currentIndex);
+    if (item == null) return;
+    final current = mediaItem.value;
+    if (current != null &&
+        current.id == item.id &&
+        current.extras?['url'] == item.extras?['url']) {
+      return;
+    }
+    mediaItem.add(item);
+  }
+
   UriAudioSource _createAudioSource(MediaItem mediaItem) {
     return AudioSource.uri(Uri.parse(mediaItem.extras!["url"] as String),
         tag: mediaItem);
@@ -228,7 +262,7 @@ class MyAudioHandler extends BaseAudioHandler
       }
       // D1: مع تبديل العنصر المدة القديمة بتبقى غير صالحة فورًا.
       _trackDurationController.add(null);
-      mediaItem.add(playlist[index]);
+      _syncMediaItem();
     });
   }
 
