@@ -195,6 +195,7 @@ for f in "${files[@]}"; do
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
   adb pull /sdcard/ui.xml "$OUT/dumps/$(printf '%03d' "$idx")_$name.xml" > /dev/null 2>&1
   adb shell dumpsys notification --noredact > "$OUT/dumps/$(printf '%03d' "$idx")_$name.notification.txt" 2>&1
+  adb shell dumpsys media_session > "$OUT/dumps/$(printf '%03d' "$idx")_$name.media_session.txt" 2>&1
   adb shell dumpsys meminfo $APP > "$OUT/dumps/$(printf '%03d' "$idx")_$name.meminfo.txt" 2>&1
   ANR=no
   if grep -q "isn't responding" "$OUT/dumps/$(printf '%03d' "$idx")_$name.xml" 2>/dev/null; then ANR=yes; fi
