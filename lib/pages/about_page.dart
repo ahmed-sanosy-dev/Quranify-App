@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:quran_fi/consts/adhan_credits.dart';
 import 'package:quran_fi/consts/quran_text_source.dart';
 import 'package:quran_fi/consts/tasbih_adhkar.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
@@ -270,6 +271,32 @@ class AboutPage extends StatelessWidget {
               title: l10n.aboutLicenseTitle,
               body: l10n.aboutLicenseBody,
             ),
+            const SizedBox(height: TarteelTokens.spaceLg),
+            Text(
+              'مصادر الأصوات',
+              style: TextStyle(
+                fontFamily: TarteelTokens.headingFontFamily,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: TarteelTokens.spaceSm),
+            Text(
+              'أصوات الأذان في التطبيق تسجيلات حقيقية بترخيص مفتوح. الإسناد '
+              'تحت مكتوب زي ما بتطلب الرخصة.',
+              style: TextStyle(
+                fontFamily: TarteelTokens.bodyFontFamily,
+                fontSize: 14,
+                height: 1.7,
+                color: colorScheme.onSurface,
+              ),
+            ),
+            for (final credit in kAdhanCredits) ...[
+              const SizedBox(height: TarteelTokens.spaceSm),
+              _LicenseBlock(title: credit.title, body: credit.body),
+              _AboutLinkTile(label: credit.linkLabel, url: credit.url),
+            ],
             const SizedBox(height: TarteelTokens.spaceLg),
             Align(
               alignment: AlignmentDirectional.centerEnd,

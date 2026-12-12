@@ -637,8 +637,9 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                 ),
                 const SizedBox(height: TarteelTokens.spaceMd),
                 Text(
-                  'المواقيت تُحسب على الجهاز بلا إنترنت. نغمات التنبيه مولّدة '
-                  'داخل التطبيق، ومفيش أي صوت مسجّل من مصدر خارجي.',
+                  'المواقيت تُحسب على الجهاز بلا إنترنت. أصوات الأذان '
+                  'تسجيلات حقيقية بترخيص مفتوح، ومصادرها وتراخيصها مكتوبة '
+                  'في «عن التطبيق».',
                   style: TextStyle(
                     fontFamily: TarteelTokens.bodyFontFamily,
                     fontSize: 12,

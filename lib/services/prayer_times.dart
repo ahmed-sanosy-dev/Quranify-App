@@ -182,8 +182,7 @@ class PrayerCoordinates {
         PrayerCoordinateSource.manual => 6,
       };
 
-  String get coordinatesLabel =>
-      '${latitude.toStringAsFixed(_decimals)}، '
+  String get coordinatesLabel => '${latitude.toStringAsFixed(_decimals)}، '
       '${longitude.toStringAsFixed(_decimals)}';
 
   String get sourceLabel => switch (source) {
@@ -288,8 +287,7 @@ enum AsrMadhab {
   String get arabic =>
       this == AsrMadhab.hanafi ? 'الحنفي' : 'الجمهور (الشافعي ومالك وأحمد)';
 
-  Madhab get madhab =>
-      this == AsrMadhab.hanafi ? Madhab.hanafi : Madhab.shafi;
+  Madhab get madhab => this == AsrMadhab.hanafi ? Madhab.hanafi : Madhab.shafi;
 }
 
 /// حساب مواقيت الصلاة ليوم معيّن بلا إنترنت.
@@ -441,15 +439,27 @@ class PrayerCalculator {
 /// ملف ناقص مايبقاش فيه صمت. الصوت اللي جاي من بره محتاج سطر إسناد في شاشة
 /// «عن التطبيق» لما تتعمل.
 enum PrayerSound {
+  makkah('adhan_makkah', 'أذان مكة', adhan: true),
+  madinah('adhan_madinah', 'أذان المدينة', adhan: true),
+  classic('adhan_classic', 'أذان كلاسيكي', adhan: true),
+  fajr('adhan_fajr', 'أذان الفجر', adhan: true),
   soft('tone_soft', 'هادي'),
   chime('tone_chime', 'جرس'),
   alert('tone_alert', 'تنبيه');
 
-  const PrayerSound(this.resource, this.arabic);
+  const PrayerSound(this.resource, this.arabic, {this.adhan = false});
 
-  /// اسم الملف في `android/app/src/main/res/raw`.
+  /// الافتراضي: أذان مكة. لو الاسم المحفوظ مش معروف (نسخة قديمة أو ملف
+  /// اتشال) بترجع النغمة الداخلية [soft] اللي موجودة دايمًا — مش صمت.
+  static const PrayerSound fallback = soft;
+
+  /// اسم الملف في `android/app/src/main/res/raw` **بدون امتداد**: أندرويد
+  /// بيحل الاسم للملف، فتغيير الصيغة (m4a ↔ ogg) استبدال ملف مش تغيير كود.
   final String resource;
   final String arabic;
+
+  /// صوت أذان مسجّل من مصدر خارجي، وإسناده مكتوب في شاشة «عن التطبيق».
+  final bool adhan;
 }
 
 /// إعدادات مواقيت الصلاة: المدينة وطريقة الحساب والمذهب والصوت والتنبيهات.
@@ -534,7 +544,7 @@ class PrayerSettings extends ChangeNotifier {
     );
     sound = PrayerSound.values.firstWhere(
       (value) => value.name == prefs.getString(soundKey),
-      orElse: () => PrayerSound.soft,
+      orElse: () => PrayerSound.fallback,
     );
     enabled
       ..clear()
