@@ -50,6 +50,16 @@ sleep 10
 dump s1 || true
 [ -z "$(ui centerx "$DIR/s1.xml" "إيقاف مؤقت" 2>/dev/null)" ] && { say "  start=$(tapx "$DIR/s1.xml" "تشغيل")"; sleep 8; }
 show "PLAYING"
+say "== طابور الجلسة =="
+adb shell dumpsys media_session 2>/dev/null | sed -n '/com.tarteel.app\/media-session/,/^ *$/p' | head -45 | tr -d '\r' | cut -c1-200 | while IFS= read -r l; do say "    $l"; done
+say "  queue_items=$(adb shell dumpsys media_session 2>/dev/null | grep -c 'QueueItem')"
+
+say "== (٣) التالي وهو شغّال (dispatch next) =="
+adb shell cmd media_session dispatch next >/dev/null 2>&1
+sleep 3; show "NEXT_WHILE_PLAYING_t+3"
+sleep 5; show "NEXT_WHILE_PLAYING_t+8"
+say "  back_prev=$(adb shell cmd media_session dispatch previous >/dev/null 2>&1; sleep 3; st)"
+sleep 2; show "AFTER_PREV"
 
 say "== إيقاف من جوه التطبيق =="
 dump s2 || true
@@ -70,6 +80,10 @@ adb shell cmd media_session dispatch previous >/dev/null 2>&1
 sleep 2; show "PREV_t+2"
 sleep 6; show "PREV_t+8"
 
+say "== dispatch play_pause (وهو واقف) =="
+adb shell cmd media_session dispatch play_pause >/dev/null 2>&1
+sleep 3; show "PLAYPAUSE_t+3"
+sleep 5; show "PLAYPAUSE_t+8"
 say "== dispatch play =="
 adb shell cmd media_session dispatch play >/dev/null 2>&1
 sleep 3; show "PLAY_t+3"
