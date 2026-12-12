@@ -100,6 +100,8 @@ jobs:
             adb logcat -d | grep -i "tour" | tail -30
             echo "=== tour_count ==="
             adb logcat -d | grep -ic "tour"
+            adb logcat -d | grep -i "tour" | tail -40 >> "$GITHUB_STEP_SUMMARY"
+            adb logcat -d | grep -i "tour" | tail -40 > tour.txt
             adb exec-out screencap -p > tour.png
             adb shell uiautomator dump /sdcard/t.xml
             adb shell cat /sdcard/t.xml | grep -o 'content-desc="[^"]*"' | head -40
@@ -108,7 +110,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: tour-evidence
-          path: tour.png
+          path: |
+            tour.png
+            tour.txt
           if-no-files-found: warn
 
   plan:
