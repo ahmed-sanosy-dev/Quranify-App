@@ -67,37 +67,39 @@ say "  TITLE_PAUSED: $(title)"
 dump s3 || true
 say "  play_btn_after_pause=$(ui centerx "$DIR/s3.xml" "تشغيل" 2>/dev/null)"
 
-say "== «التالي» من الإشعار =="
+say "== «التالي» بأمر media_session (مش بلمسة) =="
+adb shell cmd media_session dispatch next >/dev/null 2>&1
+say "  dispatched=next"
+sleep 2
+say "  STATE_AFTER_DISPATCH_t+2:"
+ms | while IFS= read -r l; do say "    $l"; done
+sleep 6
+say "  STATE_AFTER_DISPATCH_t+8:"
+ms | while IFS= read -r l; do say "    $l"; done
+
+say "== «التالي» من الإشعار (لمسة) =="
 adb shell cmd statusbar expand-notifications >/dev/null 2>&1
 sleep 3
-dump sh1 || true
-say "  shade_bytes=$(stat -c%s "$DIR/sh1.xml" 2>/dev/null)"
-N="$(ui centerx "$DIR/sh1.xml" "Next track" 2>/dev/null)"
-[ -z "$N" ] && N="$(ui centerx "$DIR/sh1.xml" "التالي" 2>/dev/null)"
+adb shell input swipe 540 420 540 1100 400 >/dev/null 2>&1
+sleep 3
+dump sh2 || true
+N="$(ui centerx "$DIR/sh2.xml" "Next track" 2>/dev/null)"
 say "  next_coord=${N:-none}"
-if [ -z "$N" ]; then
-  adb shell input swipe 540 420 540 1100 400 >/dev/null 2>&1
-  sleep 3
-  dump sh2 || true
-  N="$(ui centerx "$DIR/sh2.xml" "Next track" 2>/dev/null)"
-  [ -z "$N" ] && N="$(ui centerx "$DIR/sh2.xml" "التالي" 2>/dev/null)"
-  say "  next_coord_expanded=${N:-none}"
-fi
 if [ -n "$N" ]; then
-  set -- $N; adb shell input tap "$1" "$2" >/dev/null 2>&1
-  say "  tapped_next=yes"
-  sleep 2
-  adb shell cmd statusbar collapse >/dev/null 2>&1
-  sleep 2
-  say "  STATE_AFTER_NEXT_t+4:"
+  set -- $N
+  say "  notif_block_before:"
+  adb shell dumpsys notification --noredact 2>/dev/null | grep -m1 -A30 "pkg=com.tarteel.app" | grep -E "android.title|android.text" | tr -d '\r' | cut -c1-140 | while IFS= read -r l; do say "    $l"; done
+  adb shell input tap "$1" "$2" >/dev/null 2>&1
+  sleep 3
+  say "  STATE_AFTER_TAP_t+3:"
   ms | while IFS= read -r l; do say "    $l"; done
-  say "  TITLE_AFTER_NEXT: $(title)"
+  say "  notif_block_after:"
+  adb shell dumpsys notification --noredact 2>/dev/null | grep -m1 -A30 "pkg=com.tarteel.app" | grep -E "android.title|android.text" | tr -d '\r' | cut -c1-140 | while IFS= read -r l; do say "    $l"; done
   sleep 6
-  say "  STATE_AFTER_NEXT_t+10:"
+  say "  STATE_AFTER_TAP_t+9:"
   ms | while IFS= read -r l; do say "    $l"; done
-else
-  say "  tapped_next=no"
 fi
+adb shell cmd statusbar collapse >/dev/null 2>&1
 
 say "== الخلاصة =="
 echo "## after_next: $(ms | head -1)" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
