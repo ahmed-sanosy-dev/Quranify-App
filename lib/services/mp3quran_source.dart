@@ -24,8 +24,11 @@ class Mp3QuranSource implements LocalFileDownloadSource {
   Mp3QuranSource({
     http.Client? client,
     Future<Directory> Function()? directory,
+    Future<String> Function(int reciterId, int surahId)? urlResolver,
   })  : _client = client ?? http.Client(),
-        _directory = directory ?? (() async => Directory.systemTemp.createTemp('tarteel-audio'));
+        _directory = directory ??
+            (() async => Directory.systemTemp.createTemp('tarteel-audio')),
+        _urlResolver = urlResolver;
 
   static const String recitersEndpoint =
       'https://www.mp3quran.net/api/v3/reciters?language=ar';
@@ -36,6 +39,14 @@ class Mp3QuranSource implements LocalFileDownloadSource {
 
   final http.Client _client;
   final Future<Directory> Function() _directory;
+
+  /// R2 (١٢ ديسمبر ٢٠٢٦): مصدر الرابط. لما يبقى موجود، التنزيل بيجيب نفس
+  /// الملف اللي المستخدم بيسمعه (`TilawaSource`)، بدل ما يخمّن خادم
+  /// mp3quran من رقم القارئ — التخمين ده كان بينزّل صوت قارئ تاني.
+  final Future<String> Function(int reciterId, int surahId)? _urlResolver;
+
+  /// آخر رابط اتنزّل منه فعلًا (للاختبارات وللتشخيص).
+  String? lastUrl;
   final Map<int, String> _servers = <int, String>{};
   final Set<String> _cancelled = <String>{};
 
@@ -72,8 +83,9 @@ class Mp3QuranSource implements LocalFileDownloadSource {
       for (final entry in reciters) {
         final reciter = entry as Map<String, dynamic>;
         // معرّفاتنا الإضافية = ١٠٠٠ + معرّف mp3quran.
-        final wanted =
-            reciterId >= mp3quranIdBase ? reciterId - mp3quranIdBase : reciterId;
+        final wanted = reciterId >= mp3quranIdBase
+            ? reciterId - mp3quranIdBase
+            : reciterId;
         if ((reciter['id'] as num?)?.toInt() != wanted) continue;
         final moshafs = reciter['moshaf'] as List<dynamic>? ?? const [];
         if (moshafs.isEmpty) break;
@@ -114,8 +126,11 @@ class Mp3QuranSource implements LocalFileDownloadSource {
   }) async* {
     final key = _key(surahId, reciterId);
     _cancelled.remove(key);
-    final server = await serverFor(reciterId);
-    final url = urlFor(server, surahId);
+    final resolved = await _urlResolver?.call(reciterId, surahId);
+    final url = (resolved != null && resolved.isNotEmpty)
+        ? resolved
+        : urlFor(await serverFor(reciterId), surahId);
+    lastUrl = url;
 
     final file = await fileFor(surahId, reciterId);
     // استئناف حقيقي: لو فيه جزء نازل قبل كده، بنطلب الباقي بترويسة Range.
@@ -135,7 +150,7 @@ class Mp3QuranSource implements LocalFileDownloadSource {
     }
     if (response.statusCode != 200 && response.statusCode != 206) {
       throw DownloadUnavailable(
-        'تعذّر تنزيل السورة من mp3quran (رمز ${response.statusCode}).',
+        'تعذّر تنزيل السورة (رمز ${response.statusCode}).',
       );
     }
     var resumed = response.statusCode == 206 && offset > 0;
@@ -143,12 +158,12 @@ class Mp3QuranSource implements LocalFileDownloadSource {
       // الخادم رفض النطاق أو مفيش جزء سابق: نكتب من الأول.
       offset = 0;
     }
-    final totalFromRange = _totalFromContentRange(response.headers['content-range']);
+    final totalFromRange =
+        _totalFromContentRange(response.headers['content-range']);
     final total = totalFromRange ?? (response.contentLength ?? 0) + offset;
 
-    final sink = offset > 0
-        ? file.openWrite(mode: FileMode.append)
-        : file.openWrite();
+    final sink =
+        offset > 0 ? file.openWrite(mode: FileMode.append) : file.openWrite();
     _active[key] = _ActiveDownload(file: file, sink: sink);
     var received = offset;
     var completed = false;

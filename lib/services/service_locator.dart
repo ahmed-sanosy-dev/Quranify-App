@@ -21,15 +21,20 @@ import 'audio_handler.dart';
 GetIt getIt = GetIt.instance;
 
 Future<void> setupServiceLocator({AudioHandler? audioHandler}) async {
-  getIt.registerSingleton<AudioHandler>(audioHandler ?? await initAudioService());
+  getIt.registerSingleton<AudioHandler>(
+      audioHandler ?? await initAudioService());
   // services
   getIt.registerLazySingleton<PlaylistRepository>(() => DemoPlaylist());
   getIt.registerLazySingleton<TilawaSource>(() => const QuranComTilawaSource());
 
-  getIt.registerLazySingleton<DownloadManager>(
-      () => DownloadManager(
+  getIt.registerLazySingleton<DownloadManager>(() => DownloadManager(
         source: Mp3QuranSource(
           directory: getApplicationDocumentsDirectory,
+          // R2 (١٢ ديسمبر ٢٠٢٦): نفس مصدر الاستماع. قبل كده التنزيل كان
+          // بيخمّن خادم mp3quran من رقم القارئ، ورقم ٧ مثلًا (العفاسي عند
+          // quran.com) كان بيرجّع أحمد سعود — يعني تسمع قارئ وتنزّل تاني.
+          urlResolver: (reciterId, surahId) => getIt<TilawaSource>()
+              .urlFor(reciterId: reciterId, surahNumber: surahId),
         ),
       ));
 

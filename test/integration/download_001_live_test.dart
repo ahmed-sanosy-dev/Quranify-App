@@ -12,6 +12,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/services/download_manager.dart';
 import 'package:quran_fi/services/mp3quran_source.dart';
+import 'package:quran_fi/services/tilawa_source.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const bool kLiveNetwork = bool.fromEnvironment('TARTEEL_LIVE_NETWORK');
@@ -32,7 +33,15 @@ void main() {
 
     const surahId = 1;
     const reciterId = 7;
-    final source = Mp3QuranSource(directory: () async => temp);
+    // R2 (١٢ ديسمبر ٢٠٢٦): التنزيل بياخد رابطه من مصدر الاستماع نفسه.
+    const tilawa = QuranComTilawaSource();
+    final source = Mp3QuranSource(
+      directory: () async => temp,
+      urlResolver: (reciterId, surahId) => tilawa.urlFor(
+        reciterId: reciterId,
+        surahNumber: surahId,
+      ),
+    );
     final manager = DownloadManager(source: source, isSupported: true);
     addTearDown(manager.dispose);
 
@@ -40,9 +49,9 @@ void main() {
     // المسار المحلي: <جذر>/audio/<القارئ>/001.mp3
     expect(file.path, endsWith('/audio/7/001.mp3'));
 
-    final server = await source.serverFor(reciterId);
-    print('server=$server');
-    print('url=${Mp3QuranSource.urlFor(server, surahId)}');
+    final listening =
+        await tilawa.urlFor(reciterId: reciterId, surahNumber: surahId);
+    print('listening=$listening');
 
     await manager.enqueue(surahId: surahId, reciterId: reciterId);
     // ننتظر لحد ما المهمة تخلص (بحد أقصى ٩٠ ثانية).
@@ -61,6 +70,9 @@ void main() {
     expect(await file.exists(), isTrue, reason: 'الملف لازم يكون على القرص');
     final length = await file.length();
     print('disk=${file.path} bytes=$length');
+    print('downloadedFrom=${source.lastUrl}');
+    // نفس الرابط بالحرف: مش خادم mp3quran اللي كان بيجيب «أحمد سعود».
+    expect(source.lastUrl, listening);
     // الحجم المقيس ١٢ ديسمبر ٢٠٢٦ للقارئ ٧: ٨٤٠٤٢٦ بايت. بنتحقق بمدى مش برقم
     // صلب عشان الملف على الـCDN ممكن يتغيّر.
     expect(length, greaterThan(500000),
