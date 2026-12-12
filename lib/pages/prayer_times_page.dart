@@ -64,6 +64,9 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
 
   /// R3-٤: مؤقّت بيحرّك العدّاد التنازلي كل ثانية.
   Timer? _ticker;
+
+  /// بثّ أخطاء الجدولة، لو البوابة بتوفّره.
+  StreamSubscription<Object>? _scheduleErrors;
   String? _deviceZone;
 
   DateTime get _now => widget.now ?? DateTime.now();
@@ -72,6 +75,20 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
   void initState() {
     super.initState();
     _init();
+    // فشل الجدولة ما يفضلش صامتًا: المستخدم لازم يعرف إن الأذان مش هيتظبط.
+    final gateway = _gateway;
+    if (gateway is NotificationSchedulingErrors) {
+      _scheduleErrors = (gateway as NotificationSchedulingErrors)
+          .schedulingErrors
+          .listen((_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content:
+              Text('تعذّر جدولة تنبيه الأذان. جرّب تقفل المفتاح وتفتحه تاني.'),
+          duration: Duration(seconds: 8),
+        ));
+      });
+    }
     if (widget.now == null) {
       _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
         if (mounted) setState(() {});
@@ -83,6 +100,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
   @override
   void dispose() {
     _ticker?.cancel();
+    _scheduleErrors?.cancel();
     super.dispose();
   }
 
@@ -290,8 +308,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
     if (!mounted) return;
     setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(
-          'المواقيت بقت على الإحداثيات اللي كتبتها · '
+      content: Text('المواقيت بقت على الإحداثيات اللي كتبتها · '
           '${_settings.coordinates.coordinatesLabel}'),
     ));
   }

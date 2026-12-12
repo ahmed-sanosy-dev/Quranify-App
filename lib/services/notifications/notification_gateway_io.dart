@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
@@ -12,7 +14,8 @@ class LocalNotificationGateway
     implements
         NotificationGateway,
         NotificationChannelCreator,
-        NotificationPermissionProbe {
+        NotificationPermissionProbe,
+        NotificationSchedulingErrors {
   LocalNotificationGateway({FlutterLocalNotificationsPlugin? plugin})
       : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
@@ -23,6 +26,23 @@ class LocalNotificationGateway
   bool? _exactAllowed;
 
   static const String channelId = 'tarteel_reminder';
+
+  /// قناة التذكيرات (الورد والمناسبات): معرّف جديد وأهمية عالية.
+  ///
+  /// معرّف جديد بقصد: أندرويد بيتجاهل تغيير أهمية قناة موجودة، فلو كنا
+  /// غيّرنا أهمية `tarteel_reminder` نفسها كانت هتفضل `default` ونحسب إننا
+  /// صلحنا. والقناة القديمة سايبينها في مكانها عشان ما نكسرش إشعارات مجدولة
+  /// عليها.
+  static const String reminderChannelId = 'reminder';
+  static const String reminderChannelName = 'تذكيرات ترتيل';
+  static const String reminderChannelDescription =
+      'تذكيرات ترتيل ومواقيت الصلاة';
+
+  final StreamController<Object> _schedulingErrors =
+      StreamController<Object>.broadcast();
+
+  @override
+  Stream<Object> get schedulingErrors => _schedulingErrors.stream;
 
   static const String channelName = 'تذكيرات ترتيل';
   static const int reminderId = 3101;
@@ -130,34 +150,22 @@ class LocalNotificationGateway
     DateTimeComponents? matchDateTimeComponents,
     required AndroidScheduleMode mode,
   }) async {
-    try {
-      await _plugin.zonedSchedule(
+    final error = await attemptSchedule(
+      mode: mode,
+      schedule: (scheduleMode) => _plugin.zonedSchedule(
         id: id,
         title: title,
         body: body,
         scheduledDate: scheduledDate,
         notificationDetails: notificationDetails,
-        androidScheduleMode: mode,
+        androidScheduleMode: scheduleMode,
         matchDateTimeComponents: matchDateTimeComponents,
-      );
-    } catch (error) {
-      if (mode == AndroidScheduleMode.inexactAllowWhileIdle) {
-        // مفيش مسار أضيق من كده: بنسجّل ونكمل بدل ما نكسر الجدولة كلها.
-        return;
-      }
-      _exactAllowed = false;
-      try {
-        await _plugin.zonedSchedule(
-          id: id,
-          title: title,
-          body: body,
-          scheduledDate: scheduledDate,
-          notificationDetails: notificationDetails,
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          matchDateTimeComponents: matchDateTimeComponents,
-        );
-      } catch (fallbackError) {}
-    }
+      ),
+    );
+    if (error == null) return;
+    if (mode == AndroidScheduleMode.exactAllowWhileIdle) _exactAllowed = false;
+    // بلع الخطأ كان بيخلّي فشل الجدولة غير مرئي. بنبعته للمستمعين.
+    _schedulingErrors.add(error);
   }
 
   @override
@@ -181,15 +189,8 @@ class LocalNotificationGateway
       title: title,
       body: body,
       scheduledDate: next,
-      notificationDetails: const NotificationDetails(
-        android: AndroidNotificationDetails(
-          channelId,
-          channelName,
-          channelDescription: 'تذكير يومي بورد القرآن',
-          importance: Importance.defaultImportance,
-          priority: Priority.defaultPriority,
-        ),
-        iOS: DarwinNotificationDetails(),
+      notificationDetails: reminderNotificationDetails(
+        description: 'تذكير يومي بورد القرآن',
       ),
       mode: await _scheduleMode(),
       matchDateTimeComponents: DateTimeComponents.time,
@@ -261,15 +262,8 @@ class LocalNotificationGateway
       title: title,
       body: body,
       scheduledDate: next,
-      notificationDetails: const NotificationDetails(
-        android: AndroidNotificationDetails(
-          channelId,
-          channelName,
-          channelDescription: 'تذكيرات ترتيل اليومية',
-          importance: Importance.defaultImportance,
-          priority: Priority.defaultPriority,
-        ),
-        iOS: DarwinNotificationDetails(),
+      notificationDetails: reminderNotificationDetails(
+        description: 'تذكيرات ترتيل اليومية',
       ),
       mode: await _scheduleMode(),
       matchDateTimeComponents: weekday == null
@@ -364,6 +358,43 @@ class LocalNotificationGateway
   Future<void> cancelAll() async {
     await initialize();
     await _plugin.cancel(id: reminderId);
+  }
+}
+
+/// تفاصيل إشعار التذكير: قناة `reminder` بأهمية عالية (بانر وصوت)، بدل
+/// `default` اللي كانت بتستقر في الدرج من غير بانر.
+NotificationDetails reminderNotificationDetails({String? description}) =>
+    NotificationDetails(
+      android: AndroidNotificationDetails(
+        LocalNotificationGateway.reminderChannelId,
+        LocalNotificationGateway.reminderChannelName,
+        channelDescription:
+            description ?? LocalNotificationGateway.reminderChannelDescription,
+        importance: Importance.high,
+        priority: Priority.high,
+      ),
+      iOS: const DarwinNotificationDetails(),
+    );
+
+/// يحاول الجدولة: بالوضع المطلوب، ولو فشل ينزل لغير دقيق.
+///
+/// بيرجّع الخطأ النهائي، أو `null` لو الجدولة نجحت بأي وضع. الفشل في الوضع
+/// غير الدقيق معناه إن مفيش مسار أضيق، فبيترجع للمستدعي بدل ما يتبلع.
+Future<Object?> attemptSchedule({
+  required AndroidScheduleMode mode,
+  required Future<void> Function(AndroidScheduleMode mode) schedule,
+}) async {
+  try {
+    await schedule(mode);
+    return null;
+  } catch (error) {
+    if (mode == AndroidScheduleMode.inexactAllowWhileIdle) return error;
+    try {
+      await schedule(AndroidScheduleMode.inexactAllowWhileIdle);
+      return null;
+    } catch (fallbackError) {
+      return fallbackError;
+    }
   }
 }
 

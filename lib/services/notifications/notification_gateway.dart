@@ -58,6 +58,15 @@ abstract class NotificationGateway {
   Future<void> cancelAll();
 }
 
+/// قدرة إضافية: أخطاء الجدولة تظهر بدل ما تتبلع.
+///
+/// عيب (١٧ ديسمبر ٢٠٢٦): `_zonedSchedule` كانت بتبلع كل خطأ (واحد من مسارات
+/// الـ`catch` كان فاضي)، فأي فشل في جدولة الأذان كان غير مرئي للمستخدم
+/// وللمطوّر.
+abstract class NotificationSchedulingErrors {
+  Stream<Object> get schedulingErrors;
+}
+
 /// قدرة إضافية: هل الإشعارات مسموحة للمستخدم دلوقتي؟
 ///
 /// عيب (١٧ ديسمبر ٢٠٢٦، أحمد): «التطبيق مبعتش إشعار صلاة ولا أي إشعار».
