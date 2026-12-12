@@ -201,7 +201,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        surface: [tabs, reader, player, prayer, adhkar, settings, downloads]
+        surface: [tabs, reader, player, prayer, adhkar, settings, downloads, mushaf_player]
     steps:
       - uses: actions/checkout@v4
       - name: تنزيل الـAPK
@@ -253,8 +253,11 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - name: جلب كود التطبيق من ref
+        uses: actions/checkout@v4
         with:
           ref: ${{ github.event.inputs.ref || '02c21bb4ea73a48cea528aebbedf5385223ef434' }}
+          path: app
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -269,6 +272,7 @@ jobs:
             "platforms;android-37.0" "build-tools;36.0.0" \
             "ndk;30.0.14904198" > /dev/null
       - name: بناء debug APK (run-as + تخطّي الجولة)
+        working-directory: app
         run: |
           flutter pub get
           flutter build apk --debug --dart-define=TARTEEL_SKIP_ONBOARDING=true
@@ -281,7 +285,7 @@ jobs:
       - name: تشغيل سيناريوهات التنزيل
         uses: ReactiveCircus/android-emulator-runner@v2
         env:
-          APK_PATH: build/app/outputs/flutter-apk/app-debug.apk
+          APK_PATH: app/build/app/outputs/flutter-apk/app-debug.apk
           EVIDENCE: artifacts
         with:
           api-level: 34
