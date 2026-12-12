@@ -110,7 +110,28 @@ scroll_find() {
   done
   return 1
 }
+go_home() {
+  local i=0 xy
+  while [ $i -lt 5 ]; do
+    ensure_app >/dev/null 2>&1
+    dump gh >/dev/null 2>&1
+    if [ "$(ui has "$DIR/gh.xml" "المفضلة" contains 2>/dev/null)" = "YES" ]; then
+      xy="$(tap_ui gh "المفضلة" contains top)"
+      say "  go_home=$xy"
+      sleep 3
+      return 0
+    fi
+    say "  go_home_back=$i"
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+    sleep 2
+    i=$((i+1))
+  done
+  say "  go_home=FAIL"
+  return 1
+}
+
 tab_settings() {
+  go_home
   dump nav >/dev/null 2>&1
   local xy; xy="$(tap_ui nav "الإعدادات" exact top)"
   [ "$xy" = "NONE" ] && { adb shell input tap 900 2280 >/dev/null 2>&1; say "  nav=coord"; } || say "  nav=ui $xy"
@@ -343,12 +364,7 @@ fi
 
 # ------------------------------------- ٤ · إشعار المشغّل (أزرار التحكم)
 say "== ٤ · إشعار المشغّل =="
-ensure_app
-adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
-sleep 2
-adb shell input tap 215 2224 >/dev/null 2>&1
-sleep 4
-ensure_app
+go_home
 dump h2 >/dev/null 2>&1
 say "  home_nodes_for_player:"
 ui all "$DIR/h2.xml" 2>/dev/null | head -10 | while IFS= read -r l; do say "    $l"; done
