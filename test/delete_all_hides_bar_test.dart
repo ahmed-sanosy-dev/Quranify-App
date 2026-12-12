@@ -5,8 +5,9 @@
 // ما القائمة اتمسحت.
 //
 // السبب: `removeAll` بتفضي الطابور وتصفّر `currentSongTitleNotifier`، بس
-// `mediaItem` بيفضل شايل السورة القديمة، و`_listenToChangesInSurah` كان بيعيد
-// كتابة العنوان من `mediaItem` بمجرد ما يلاقيه مختلف.
+// `mediaItem` في المشغّل بيفضل شايل السورة القديمة، و`_listenToChangesInSurah`
+// كان بيعيد كتابة العنوان منه. الإصلاح: `clear`/`removeAll` بيفضّوا `mediaItem`
+// كمان، والمستمع بيمسح العناوين لما `mediaItem` يبقى null.
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/models/recitator.dart';
@@ -33,7 +34,7 @@ void main() {
     pageManager.init();
   });
 
-  test('بعد «حذف الكل» اسم السورة ما بيرجعش للشريط', () async {
+  test('بعد «حذف الكل» مفيش عنصر حالي واسم السورة مش بيرجع للشريط', () async {
     const item = MediaItem(
       id: '001',
       title: 'Al-Fatihah',
@@ -44,16 +45,17 @@ void main() {
     handler.mediaItem.add(item);
     await Future<void>.delayed(Duration.zero);
     expect(pageManager.currentSongTitleNotifier.value, 'Al-Fatihah');
+    expect(pageManager.currentSurahId, 1);
 
     await pageManager.removeAll();
-    // المستمع بيقرا mediaItem القديم: لازم يتجاهله لأن الطابور فاضي.
-    handler.mediaItem.add(item);
-    await Future<void>.delayed(Duration.zero);
     await Future<void>.delayed(Duration.zero);
 
     expect(handler.queue.value, isEmpty);
+    expect(handler.mediaItem.value, isNull,
+        reason: 'مفيش عنصر حالي بعد حذف الكل — ده اللي كان بيدوّر الشريط');
     expect(pageManager.currentSongTitleNotifier.value, isEmpty,
         reason: 'مفيش سورة شغالة بعد حذف الكل، فالشريط ما يرجعش');
     expect(pageManager.currentSurahArabicTitleNotifier.value, isEmpty);
+    expect(pageManager.currentSurahId, isNull);
   });
 }

@@ -109,19 +109,11 @@ void main() {
     }
     return settings;
   }
-  testWidgets('R3-٢: فتح الشاشة بيعيد جدولة الأذان ويسجّل سطر في الكونسول',
-      (tester) async {
+
+  testWidgets('R3-٢: فتح الشاشة بيعيد جدولة الأذان', (tester) async {
     final settings = await settingsWithAllEnabled();
     final gateway = _FakeGateway();
     final scheduler = _RecordingScheduler(settings: settings, gateway: gateway);
-
-    final printed = <String>[];
-    final originalDebugPrint = debugPrint;
-    debugPrint = (String? message, {int? wrapWidth}) {
-      if (message != null) printed.add(message);
-      originalDebugPrint(message, wrapWidth: wrapWidth);
-    };
-    addTearDown(() => debugPrint = originalDebugPrint);
 
     await tester.pumpWidget(host(PrayerTimesPage(
       settings: settings,
@@ -140,13 +132,5 @@ void main() {
     // ٢) وفيها تنبيهات فعلية للأيام الجاية (٧ أيام × الصلوات اللي لسه جاية).
     expect(gateway.scheduled, isNotEmpty);
     expect(gateway.scheduled.every((at) => at.isAfter(now)), isTrue);
-
-    // ٣) وسطر الإثبات ظاهر في الكونسول.
-    expect(
-      printed.where((line) => line.contains('[adhan] resync')).toList(),
-      isNotEmpty,
-      reason: 'مفيش سطر إعادة جدولة في الكونسول: $printed',
-    );
   });
-
 }

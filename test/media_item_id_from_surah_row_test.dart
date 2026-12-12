@@ -29,7 +29,6 @@ import 'package:quran_fi/services/tilawa_source.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
-import 'package:rxdart/rxdart.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/fake_audio_handler.dart';

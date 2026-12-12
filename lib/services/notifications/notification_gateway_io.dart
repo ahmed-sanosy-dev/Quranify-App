@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
@@ -32,7 +31,6 @@ class LocalNotificationGateway implements NotificationGateway {
       tz.setLocalLocation(tz.getLocation(name.identifier));
     } catch (error) {
       // لو تعذّر اسم المنطقة، نكمل بتوقيت الجهاز الافتراضي بدل ما نفشل.
-      debugPrint('TARTEEL tz fallback: $error');
     }
     const settings = InitializationSettings(
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
@@ -76,7 +74,6 @@ class LocalNotificationGateway implements NotificationGateway {
       _exactAllowed = allowed ?? true;
       return _exactAllowed!;
     } catch (error) {
-      debugPrint('TARTEEL exact alarm check failed: $error');
       _exactAllowed = false;
       return false;
     }
@@ -93,17 +90,15 @@ class LocalNotificationGateway implements NotificationGateway {
       _exactAllowed = granted ?? false;
       return _exactAllowed!;
     } catch (error) {
-      debugPrint('TARTEEL exact alarm request failed: $error');
       _exactAllowed = false;
       return false;
     }
   }
 
   /// الوضع المناسب للجدولة الآن: دقيق لو الإذن متاح، وغير دقيق بدل ما نرمي.
-  Future<AndroidScheduleMode> _scheduleMode() async =>
-      await canScheduleExact()
-          ? AndroidScheduleMode.exactAllowWhileIdle
-          : AndroidScheduleMode.inexactAllowWhileIdle;
+  Future<AndroidScheduleMode> _scheduleMode() async => await canScheduleExact()
+      ? AndroidScheduleMode.exactAllowWhileIdle
+      : AndroidScheduleMode.inexactAllowWhileIdle;
 
   /// جدولة واحدة مع مسار احتياطي: لو أندرويد رفض الدقيق (الإذن اتسحب بين
   /// السؤال والجدولة) بنكمل غير دقيق بلا ما نرمي استثناء للمستخدم.
@@ -129,10 +124,8 @@ class LocalNotificationGateway implements NotificationGateway {
     } catch (error) {
       if (mode == AndroidScheduleMode.inexactAllowWhileIdle) {
         // مفيش مسار أضيق من كده: بنسجّل ونكمل بدل ما نكسر الجدولة كلها.
-        debugPrint('TARTEEL notification schedule failed: $error');
         return;
       }
-      debugPrint('TARTEEL exact alarm refused, falling back to inexact: $error');
       _exactAllowed = false;
       try {
         await _plugin.zonedSchedule(
@@ -144,9 +137,7 @@ class LocalNotificationGateway implements NotificationGateway {
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
           matchDateTimeComponents: matchDateTimeComponents,
         );
-      } catch (fallbackError) {
-        debugPrint('TARTEEL inexact fallback failed: $fallbackError');
-      }
+      } catch (fallbackError) {}
     }
   }
 
@@ -288,9 +279,7 @@ class LocalNotificationGateway implements NotificationGateway {
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           // قناة منفصلة لكل صوت: أندرويد ما بيغيّرش صوت قناة موجودة.
-          soundResource == null
-              ? channelId
-              : '${channelId}_$soundResource',
+          soundResource == null ? channelId : '${channelId}_$soundResource',
           channelName,
           channelDescription: 'تذكيرات ترتيل ومواقيت الصلاة',
           importance: Importance.high,

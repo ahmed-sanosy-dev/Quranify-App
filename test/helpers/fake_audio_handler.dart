@@ -55,6 +55,9 @@ class FakeAudioHandler implements AudioHandler, TrackDurationSource {
     commands.add(name);
     if (name == 'removeAll' || name == 'clear') {
       queue.add(<MediaItem>[]);
+      // زي المشغّل الحقيقي: «clear» بس هي اللي بتفضّي العنصر الحالي (حذف
+      // الكل). «removeAll» إعادة بناء داخلية للقائمة، والعنصر بيتحدّد تاني.
+      if (name == 'clear') mediaItem.add(null);
     }
     if (name == 'move' && extras != null) {
       final list = <MediaItem>[...queue.value];
@@ -78,6 +81,7 @@ class FakeAudioHandler implements AudioHandler, TrackDurationSource {
   Future<void> stop() async {
     commands.add('stop');
   }
+
   @override
   Future<void> seek(Duration position) async {
     seeks.add(position);
@@ -101,4 +105,3 @@ class FakeAudioHandler implements AudioHandler, TrackDurationSource {
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
 }
-

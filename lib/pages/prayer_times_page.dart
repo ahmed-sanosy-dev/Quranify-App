@@ -148,9 +148,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
   Future<void> _sync({String reason = 'تغيير إعداد'}) async {
     final scheduler = _scheduler;
     if (scheduler == null) return;
-    final scheduled = await scheduler.sync(now: _now);
-    debugPrint('[adhan] resync ($reason): $scheduled تنبيه على '
-        '${AdhanScheduler.daysAhead} أيام من ${_settings.effectiveCity.nameAr}');
+    await scheduler.sync(now: _now);
     if (mounted) setState(() {});
   }
 

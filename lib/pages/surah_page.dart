@@ -659,7 +659,6 @@ class _DownloadActionState extends State<_DownloadAction> {
     }
     if (reason != null && reason != _loggedReason) {
       _loggedReason = reason;
-      debugPrint(reason);
     }
     // تشخيص (١٢ ديسمبر ٢٠٢٦): mediaItem نفسه null، ولا موجود و`id` مش رقم؟
     if (reason != null) _logDiagnostics();
@@ -683,23 +682,6 @@ class _DownloadActionState extends State<_DownloadAction> {
     ].join('|');
     if (signature == _diagSignature) return;
     _diagSignature = signature;
-    debugPrint('[dl-diag] mediaItem_null=${mediaItem == null}');
-    debugPrint('[dl-diag] mediaItem_id=${mediaItem?.id} '
-        'title=${mediaItem?.title} artist=${mediaItem?.artist}');
-    debugPrint('[dl-diag] mediaItem_url=${mediaItem?.extras?['url']} '
-        'arabicTitle=${mediaItem?.extras?['arabicTitle']}');
-    debugPrint('[dl-diag] currentSurahId=${pageManager.currentSurahId} '
-        'handler=${handler.runtimeType}');
-    debugPrint('[dl-diag] titleNotifier='
-        '"${pageManager.currentSongTitleNotifier.value}" '
-        'arabicNotifier="${pageManager.currentSurahArabicTitleNotifier.value}"');
-    debugPrint('[dl-diag] queue_len=${queue.length} '
-        'queue_ids=${queue.map((item) => item.id).toList()} '
-        'currentIndex=${deferred?.debugCurrentIndex}');
-    debugPrint('[dl-diag] handler_identity=${identityHashCode(handler)} '
-        'pageManager_handler=${pageManager.debugHandlerIdentity} '
-        'inner_identity=${deferred?.debugInnerIdentity} '
-        'inner_ready=${deferred?.isReady}');
   }
 
   @override

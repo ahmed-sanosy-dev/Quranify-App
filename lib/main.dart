@@ -227,8 +227,6 @@ class _MyHomePageState extends State<MyHomePage> {
     }.entries) {
       final isReady = _targetReady(entry.value);
       if (isReady) ready++;
-      debugPrint(
-          '[tour] مفتاح «${entry.key}»: ${isReady ? 'جاهز' : 'مش جاهز'}');
     }
     debugTourReadyCount = ready;
     return ready;
@@ -255,7 +253,6 @@ class _MyHomePageState extends State<MyHomePage> {
       final ready = _readyTargetCount();
       if (ready != lastReady) {
         lastReady = ready;
-        debugPrint('[tour] مفاتيح جاهزة: $ready/3');
       }
       if (ready == 3) {
         timer.cancel();
@@ -266,8 +263,6 @@ class _MyHomePageState extends State<MyHomePage> {
         // السقف شبكة أمان للاختبار فقط. في التطبيق الحقيقي المفاتيح التلاتة
         // بتترسم في أقل من ثانية، فظهور السطر ده في قياس أندرويد/ويب معناه
         // إن خطوة من التلاتة مش بترسم أبدًا — عيب حقيقي مش انتظار.
-        debugPrint(
-            '[tour] ⚠ وصلنا السقف بـ$ready/3 — في التطبيق الحقيقي ده عيب');
         timer.cancel();
         _startTour();
       }
@@ -297,7 +292,6 @@ class _MyHomePageState extends State<MyHomePage> {
     }
     debugTourSteps = targets.length;
     _tourStartedThisRun = true;
-    debugPrint('[tour] بدء الجولة بـ${targets.length} خطوة من ${all.length}');
     TutorialCoachMark(
       targets: targets,
       colorShadow: TarteelTokens.dark.background,

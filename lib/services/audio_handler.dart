@@ -437,7 +437,6 @@ class MyAudioHandler extends BaseAudioHandler
       // manage Just Audio
       _player.clearAudioSources();
       queue.value = [];
-      mediaItem.add(null);
     } else if (name == "setVolume") {
       await _player.setVolume(extras!["volume"]);
     } else if (name == "setSoundIndex") {

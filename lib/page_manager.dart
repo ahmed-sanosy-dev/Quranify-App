@@ -81,7 +81,6 @@ class PageManager {
     } else {
       kind = ApiErrorKind.parse;
     }
-    debugPrint('[player] فشل: $error (kind=$kind)');
     playbackErrorNotifier.value = null;
     playbackErrorNotifier.value = kind;
     if (kind == ApiErrorKind.network && retry != null) {
@@ -105,8 +104,6 @@ class PageManager {
     _autoRetryTimer?.cancel();
     final delay = _autoRetryDelays[_autoRetryAttempt];
     _autoRetryAttempt++;
-    debugPrint('[player] إعادة محاولة تلقائية بعد ${delay.inSeconds} ثانية '
-        '(محاولة $_autoRetryAttempt/${_autoRetryDelays.length})');
     _autoRetryTimer = Timer(delay, () async {
       final action = _retryAction;
       if (action == null) return;
@@ -269,25 +266,15 @@ class PageManager {
       (element) => element.id == id,
     );
 
-    debugPrint('[reciter] wasPlaying=$wasPlaying '
-        'playbackState.playing=${_audioHandler.playbackState.value.playing} '
-        'notifier=${playButtonNotifier.value} surah=$surahId pos=$position');
     await _loadNewPlaylist();
-    debugPrint(
-        '[reciter] بعد إعادة البناء: notifier=${playButtonNotifier.value} '
-        'playing=${_audioHandler.playbackState.value.playing}');
 
     // R6: بعد إعادة البناء كان المشغّل بيرجع لأول عنصر في الطابور (خصوصًا
     // وهو شغال). بنحدّد عنصر نفس السورة، ونرجّع الموضع **بالنسبة** لأن مدة
     // السورة بتختلف من قارئ لقارئ (البقرة ٧٢٦٤ ث للعفاسي و١١٩٧٢ للحصري):
     // الموضع المطلق كان بيودّي لمكان تاني خالص في السورة.
-    debugPrint('[reciter] بعد إعادة البناء: queue='
-        '${_audioHandler.queue.value.map((e) => e.id).toList()} '
-        'current=${_audioHandler.mediaItem.value?.id} surah=$surahId');
     if (surahId != null && current != null) {
       var index = _audioHandler.queue.value
           .indexWhere((item) => _surahNumberOf(item) == surahId);
-      debugPrint('[reciter] فهرس السورة $surahId = $index');
       if (index < 0) {
         index = await _ensureSurahInQueue(surahId);
       }
@@ -310,15 +297,11 @@ class PageManager {
             await _audioHandler.pause();
           }
           playButtonNotifier.value = ButtonState.paused;
-          debugPrint('[reciter] بعد pause: '
-              'playing=${_audioHandler.playbackState.value.playing}');
         }
         if (position > Duration.zero) {
           if (total > Duration.zero) {
             _pendingSeekRatio = position.inMilliseconds / total.inMilliseconds;
             _pendingSeekItemId = current.id;
-            debugPrint('[reciter] نسبة الموضع المحفوظة: '
-                '${(_pendingSeekRatio! * 100).toStringAsFixed(1)}%');
           } else {
             await _restoreAfterReload(position, current.id);
           }
@@ -330,7 +313,6 @@ class PageManager {
 
     // R2: لو السورة مش في الطابور الجديد، ممنوع نشغّل من الفهرس صفر —
     // ده اللي بيخلي المستخدم يسمع سورة تانية. بنوقف ونبلّغ.
-    debugPrint('[reciter] السورة $surahId مش في الطابور الجديد — مش بنشغّل');
     await _audioHandler.pause();
     playButtonNotifier.value = ButtonState.paused;
     reportPlaybackFailure(
@@ -344,11 +326,9 @@ class PageManager {
     final index = _audioHandler.queue.value
         .indexWhere((item) => _surahNumberOf(item) == surahId);
     if (index < 0) {
-      debugPrint('[playlist] السورة $surahId مش في الطابور المسترجع');
       return;
     }
     await _audioHandler.skipToQueueItem(index);
-    debugPrint('[playlist] الفهرس بقى $index للسورة $surahId');
   }
 
   /// R2: لو السورة الحالية مش في الطابور المُعاد بناؤه، بنضيفها بنفسها
@@ -376,15 +356,12 @@ class PageManager {
         final index = _audioHandler.queue.value
             .indexWhere((item) => _surahNumberOf(item) == surahId);
         if (index >= 0) {
-          debugPrint('[reciter] أضفنا السورة $surahId، فهرسها $index');
           return index;
         }
         await Future<void>.delayed(const Duration(milliseconds: 50));
       }
-      debugPrint('[reciter] السورة $surahId اتضافت بس مش ظاهرة في الطابور');
       return -1;
     } catch (error) {
-      debugPrint('[reciter] تعذّرت إضافة السورة $surahId: $error');
       return -1;
     }
   }
@@ -395,7 +372,6 @@ class PageManager {
       if (_audioHandler.mediaItem.value?.id == itemId) return;
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
-    debugPrint('[reciter] المشغّل ما أعلنش العنصر $itemId في الوقت المتوقع');
   }
 
   /// نسبة الموضع المطلوب استرجاعها بعد تبديل القارئ (٠..١)، بتتطبق أول ما
@@ -408,7 +384,6 @@ class PageManager {
     if (ratio == null || total <= Duration.zero) return;
     final expected = _pendingSeekItemId;
     if (expected != null && _audioHandler.mediaItem.value?.id != expected) {
-      debugPrint('[reciter] المقطع الحالي مش $expected — مش بنطبّق النسبة');
       return;
     }
     _pendingSeekRatio = null;
@@ -417,7 +392,6 @@ class PageManager {
         milliseconds: (total.inMilliseconds * ratio)
             .round()
             .clamp(0, total.inMilliseconds));
-    debugPrint('[reciter] بنرجّع الموضع النسبي عند $target');
     unawaited(_audioHandler.seek(target));
   }
 
@@ -549,11 +523,8 @@ class PageManager {
           title: surah.title,
           extras: {"url": url, "arabicTitle": surah.arabicTitle},
         ));
-      } catch (error) {
-        debugPrint('[playlist] تعذّر استرجاع السورة $id: $error');
-      }
+      } catch (error) {}
     }
-    debugPrint('[playlist] استرجعنا ${_audioHandler.queue.value.length} عنصر');
   }
 
   void _listenToChangesInPlaylist() {
@@ -589,9 +560,7 @@ class PageManager {
       } else {
         // R6: لو الشاشة عرضت «شغّال» والمشغّل موقوف، السطر ده بيقول مين
         // بلّغ الحالة — المشغّل نفسه مش واجهة تانية.
-        if (playButtonNotifier.value != ButtonState.playing) {
-          debugPrint('[state] المشغّل بلّغ playing=true → الزرار «شغّال»');
-        }
+        if (playButtonNotifier.value != ButtonState.playing) {}
         playButtonNotifier.value = ButtonState.playing;
       }
     });
@@ -790,12 +759,16 @@ class PageManager {
     _audioHandler.mediaItem.listen((mediaItem) async {
       // R2 (١٢ ديسمبر ٢٠٢٦): «حذف الكل» كان بيرجّع اسم السورة للشريط بعد ما
       // يتمسح: removeAll بتفضي الطابور وتصفّر العنوان، بس mediaItem بيفضل
-      // شايل العنصر القديم، والمستمع ده كان بيعيد كتابة العنوان منه. لما
-      // الطابور فاضي مفيش سورة شغالة، مهما قال mediaItem.
-      if (_audioHandler.queue.value.isEmpty) return;
-      final surahId = mediaItem == null ? null : _surahNumberOf(mediaItem);
-      if (mediaItem != null &&
-          surahId != null &&
+      // شايل العنصر القديم، والمستمع ده كان بيعيد كتابة العنوان منه. دلوقتي
+      // المشغّل بيفضّي mediaItem مع المسح، وهنا بنمسح العناوين معاه.
+      if (mediaItem == null) {
+        currentSongTitleNotifier.value = '';
+        currentSurahArabicTitleNotifier.value = '';
+        currentMediaIdNotifier.value = '';
+        return;
+      }
+      final surahId = _surahNumberOf(mediaItem);
+      if (surahId != null &&
           currentSongTitleNotifier.value != mediaItem.title) {
         final recentlyPlayed = recentlyPlayedNotifier.value;
 
@@ -822,11 +795,10 @@ class PageManager {
       // D1: تصفير الشريط واختيار مدة المقطع بقوا في `_listenToTotalDuration`
       // (اللي بيسمع mediaItem قبلي هنا)، لأن التصفير هنا كان بيمسح المدة
       // اللي اتقبلت من العنصر نفسه على الويب.
-      _totalResetForId = mediaItem?.id;
-      currentMediaIdNotifier.value = mediaItem?.id ?? '';
-      currentSongTitleNotifier.value = mediaItem?.title ?? '';
+      currentMediaIdNotifier.value = mediaItem.id;
+      currentSongTitleNotifier.value = mediaItem.title;
       currentSurahArabicTitleNotifier.value =
-          mediaItem?.extras?["arabicTitle"] ?? '';
+          mediaItem.extras?["arabicTitle"] as String? ?? '';
       await _restoreSavedPosition(mediaItem);
       _updateSkipButtons();
     });
@@ -836,9 +808,6 @@ class PageManager {
   /// قريبًا من النهاية أو أقل من ثلاث ثوانٍ (FR-18).
   /// آخر سورة اتظبط لها الموضع المحفوظ في الجلسة.
   String? _lastRestoredId;
-
-  /// آخر عنصر اتظبط له شريط التقدم (عشان نصفّره مرة واحدة لكل سورة).
-  String? _totalResetForId;
 
   Future<void> _restoreSavedPosition(MediaItem? mediaItem) async {
     if (mediaItem == null) return;
@@ -995,20 +964,14 @@ class PageManager {
       }
       _audioHandler.skipToQueueItem(indexOfSurah);
     } else {
-      debugPrint('[next] بنبني الرابط ونضيف السورة ${surah.id} للطابور');
       await add(surah, placeAtCurrentPosition: true);
-      debugPrint(
-          '[next] السورة اتضافت، الطابور=${_audioHandler.queue.value.length}');
 
       // R2: `playlist` هنا كانت لقطة قديمة (قبل `add`)، فطولها ١ دايمًا
       // والانتقال ما كانش بيتنفّذ: السورة تتضاف والطابور يبقى ٢ والمشغّل
       // يفضل على السورة القديمة. لازم نقرا الطابور بعد الإضافة.
       final q = _audioHandler.queue.value;
-      debugPrint('[next] بعد الإضافة: force=true queue=${q.length} '
-          'ids=${q.map((e) => e.id).toList()} بننادي _switchTrack');
       if (q.length > 1) {
         await _switchTrack(forward: true, force: true);
-        debugPrint('[next] _switchTrack رجع');
       }
     }
     play();
@@ -1047,8 +1010,6 @@ class PageManager {
       final idle = DateTime.now().difference(_lastProgressAt);
       if (idle < const Duration(seconds: 10)) return;
       timer.cancel();
-      debugPrint(
-          '[player] المقطع $surahId من غير أي تقدّم ${idle.inSeconds} ثانية');
       reportPlaybackFailure(
         const ApiException(ApiErrorKind.network, 'المقطع ما اتحمّلش'),
         retry: _retryCurrentSurah,
@@ -1167,15 +1128,10 @@ class PageManager {
 
   Future<void> _nextInner() async {
     // R2: مسارات «التالي» كانت بترجع بصمت. اللوج ده بيقول أي مسار اتنفّذ.
-    debugPrint('[next] gate isSwitchingTrack=${isSwitchingTrack.value}');
     if (isSwitchingTrack.value) {
-      debugPrint('[next] مسار ٧٤٥: العلم isSwitchingTrack عالق، الضغطة اتبلعت');
       return;
     }
     final hasNeighbour = _hasQueueNeighbour(forward: true);
-    debugPrint('[next] hasQueueNeighbour=$hasNeighbour '
-        'queue=${_audioHandler.queue.value.length} '
-        'currentId=${_audioHandler.mediaItem.value?.id}');
     if (hasNeighbour) {
       final before = currentSurahId;
       await _switchTrack(forward: true);
@@ -1183,7 +1139,6 @@ class PageManager {
       // R2: `skipToNext` رجع من غير ما يغيّر المقطع (بيحصل على الويب ولو
       // القائمة مش متزامنة). الزر كان يبان ميت وهو «نجح»، فبنكمّل من ترتيب
       // المصحف بدل ما نسكت.
-      debugPrint('[next] المشغّل ما غيّرش المقطع، بنكمّل من ترتيب المصحف');
     }
     await _playAdjacentSurah(forward: true);
   }
@@ -1210,16 +1165,12 @@ class PageManager {
   /// (وده الوضع الطبيعي لما المستخدم يشغّل سورة من الرئيسية)، لأن المشغّل
   /// مالوش عنصر تالي فيرجع من غير ما يعمل حاجة. بنكمّل من ترتيب المصحف.
   Future<void> _playAdjacentSurah({required bool forward}) async {
-    debugPrint('[next] دخلنا _playAdjacentSurah forward=$forward');
     final currentId = currentSurahId;
     if (currentId == null) {
-      debugPrint('[next] مسار ٧٦٧: currentSurahId فاضي '
-          '(mediaItem.id=${_audioHandler.mediaItem.value?.id})');
       return;
     }
     final target = currentId + (forward ? 1 : -1);
     if (target < 1 || target > 114) {
-      debugPrint('[next] مسار طرف المصحف: target=$target خارج ١..١١٤');
       // R2: «السابق» في أول سورة كان سكوت كامل. رسالة قصيرة بدل الضغطة الميتة.
       if (!forward) {
         userNoticeNotifier.value = null;
@@ -1235,7 +1186,6 @@ class PageManager {
       }
     }
     if (surah == null) {
-      debugPrint('[next] مسار ٧٧٦: مفيش سورة بالرقم $target في القائمة');
       return;
     }
     isSwitchingTrack.value = true;
@@ -1252,10 +1202,7 @@ class PageManager {
     // R2: `_playAdjacentSurah` بيقفل العلم قبل ما ينادي playSurah، فلما
     // playSurah يضيف السورة ويطلب الانتقال كان بيلاقي العلم مقفول ويرجع
     // بصمت — وده اللي كان بيخلي «التالي» يضيف السورة وما يشغّلهاش.
-    debugPrint('[next] _switchTrack دخل: force=$force '
-        'isSwitching=${isSwitchingTrack.value}');
     if (!force && isSwitchingTrack.value) {
-      debugPrint('[next] _switchTrack رجع: العلم مقفول');
       return;
     }
     isSwitchingTrack.value = true;
@@ -1267,9 +1214,7 @@ class PageManager {
           .timeout(const Duration(seconds: 8));
     } on TimeoutException {
       // التبديل اتأخر أكتر من اللازم: بنفكّ الزر بدل ما يعلّق.
-      debugPrint('[next] مسار المهلة: skipToNext ما ردّش في ٨ ثواني');
     } catch (error) {
-      debugPrint('[next] مسار الاستثناء: skipToNext رمى $error');
     } finally {
       isSwitchingTrack.value = false;
     }
