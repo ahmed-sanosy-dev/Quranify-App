@@ -32,6 +32,10 @@ say "  POST_NOTIFICATION_default=$(adb shell appops get $APP POST_NOTIFICATION 2
 say "  perms:"
 adb shell dumpsys package $APP 2>/dev/null | grep -Ei "POST_NOTIFICATION|EXACT_ALARM|BOOT_COMPLETED|WAKE_LOCK|SCHEDULE_EXACT" | tr -d '\r' | head -12 | while IFS= read -r l; do L "$l"; done
 
+say "== (١) الإذن مقفول: البانر بيظهر؟ =="
+adb shell cmd appops set $APP POST_NOTIFICATION ignore >/dev/null 2>&1
+say "  appops_after_ignore=$(adb shell cmd appops get $APP POST_NOTIFICATION 2>&1 | tr -d '\r' | tr '\n' ' ')"
+
 adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
 adb shell wm dismiss-keyguard >/dev/null 2>&1
 adb shell input keyevent KEYCODE_MENU >/dev/null 2>&1
@@ -47,6 +51,23 @@ while [ $a -lt 4 ]; do
   sleep 10; a=$((a+1))
 done
 say "  after_launch_post_notification=$(adb shell appops get $APP POST_NOTIFICATION 2>&1 | tr -d '\r' | tr '\n' ' ')"
+say "  --- descs الشاشة الرئيسية (الإذن مقفول) ---"
+python3 ci/ui.py descs "$DIR/h0.xml" 2>/dev/null | head -25 | while IFS= read -r l; do L "      $l"; done
+say "  banner_keyword_hits=$(python3 ci/ui.py descs "$DIR/h0.xml" 2>/dev/null | grep -cE 'إشعار|الإشعارات|تنبيه')"
+adb exec-out screencap -p > "$DIR/banner_blocked.png" 2>/dev/null
+say "  shot_banner_blocked=$(stat -c%s "$DIR/banner_blocked.png" 2>/dev/null)"
+
+say "== (٢) الإذن مفتوح: البانر بيختفي؟ =="
+adb shell cmd appops set $APP POST_NOTIFICATION allow >/dev/null 2>&1
+say "  appops_after_allow=$(adb shell cmd appops get $APP POST_NOTIFICATION 2>&1 | tr -d '\r' | tr '\n' ' ')"
+adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+sleep 3
+adb shell am start -n $APP/com.ryanheise.audioservice.AudioServiceActivity >/dev/null 2>&1
+sleep 10
+dump h0b || true
+say "  banner_keyword_hits_after_allow=$(python3 ci/ui.py descs "$DIR/h0b.xml" 2>/dev/null | grep -cE 'إشعار|الإشعارات|تنبيه')"
+say "  --- descs (الإذن مفتوح) ---"
+python3 ci/ui.py descs "$DIR/h0b.xml" 2>/dev/null | head -25 | while IFS= read -r l; do L "      $l"; done
 
 say "== التطبيق يقدر ينشر إشعار؟ (ميديا) =="
 R="$(ui center "$DIR/h0.xml" "الفاتحة" 2>/dev/null)"; [ -z "$R" ] && R="585 1450"
@@ -96,6 +117,8 @@ if [ -n "$NEXT_MS" ]; then
   say "  rec_after_wait=$(adb shell dumpsys notification --noredact 2>/dev/null | grep -c 'pkg=com.tarteel.app')"
   say "  notif_titles_after_wait:"
   adb shell dumpsys notification --noredact 2>/dev/null | grep -E "android.title" | tr -d '\r' | cut -c1-90 | sort -u | head -8 | while IFS= read -r l; do L "$l"; done
+  say "  notif_importance:"
+  adb shell dumpsys notification --noredact 2>/dev/null | grep -m1 -A40 "pkg=com.tarteel.app" | grep -E "importance=|channel=|flags=" | tr -d '\r' | cut -c1-140 | head -6 | while IFS= read -r l; do L "$l"; done
   say "  logcat_tarteel_notif:"
   adb logcat -d 2>/dev/null | grep -iE "tarteel.*(notif|adhan|alarm)" | tail -12 | cut -c1-180 | while IFS= read -r l; do L "$l"; done
   say "  alarms_now=$(adb shell dumpsys alarm 2>/dev/null | grep -c 'com.tarteel.app')"
