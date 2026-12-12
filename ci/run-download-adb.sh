@@ -43,10 +43,21 @@ sleep 2
 adb logcat -c >/dev/null 2>&1
 adb shell am start -W -n $APP/com.ryanheise.audioservice.AudioServiceActivity > "$DIR/start.log" 2>&1
 say "  start=$(grep -E 'Status|TotalTime' "$DIR/start.log" | tr '\n' ' ')"
-sleep 14
+sleep 18
 say "  resumed=$(adb shell dumpsys activity activities 2>/dev/null | grep -m1 'topResumedActivity' | tr -d '\r')"
 
-dump h0 || true
+# بوابة: التطبيق لازم يرسم قايمة السور قبل أي قياس
+a=0
+while [ $a -lt 5 ]; do
+  dump h0 || true
+  if [ "$(has "$DIR/h0.xml" "الفاتحة")" = yes ]; then say "  app_tree_ok_attempt=$a"; break; fi
+  say "  [env] الشجرة مش التطبيق (attempt $a) — HOME + إعادة إطلاق"
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+  sleep 2
+  adb shell am start -n $APP/com.ryanheise.audioservice.AudioServiceActivity >/dev/null 2>&1
+  sleep 10
+  a=$((a+1))
+done
 say "  list_has_fatiha=$(has "$DIR/h0.xml" "الفاتحة")"
 ROW="$(ui center "$DIR/h0.xml" "الفاتحة" 2>/dev/null)"
 [ -z "$ROW" ] && ROW="585 1450"
