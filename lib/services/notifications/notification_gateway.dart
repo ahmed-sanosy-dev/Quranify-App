@@ -90,6 +90,28 @@ abstract class NotificationChannelCreator {
   Future<void> ensureAdhanChannel(String? soundResource);
 }
 
+/// قدرة إضافية: إشعار فوري (مش مجدول).
+///
+/// كل الإشعارات في المشروع كانت مجدولة، فما كانش فيه مسار لعرض إشعار في
+/// لحظته. «خلص تنزيل السورة» بيحصل دلوقتي، مش في وقت متفق عليه.
+///
+/// واجهة منفصلة عن [NotificationGateway] بنفس سبب [NotificationChannelCreator]:
+/// البوابات الوهمية في الاختبارات ما تتكسرش لما نضيف قدرة جديدة.
+abstract class NotificationShower {
+  /// يعرض إشعارًا الآن، على قناة التذكيرات (`reminder`).
+  Future<void> show({
+    required int id,
+    required String title,
+    required String body,
+  });
+}
+
+/// أساس معرّف إشعار «خلص التنزيل».
+///
+/// معرّف كل سورة = الأساس + رقمها، عشان تنزيل سورتين يعرض إشعارين، وإعادة
+/// تنزيل نفس السورة تستبدل إشعارها بدل ما تكرره.
+const int kDownloadNotificationBaseId = 3200;
+
 /// معرّف قناة الأذان الوحيدة. كل أصوات الأذان على نفس القناة، عشان المستخدم
 /// ما يلاقيش قناة لكل صوت في إعدادات أندرويد.
 const String kAdhanChannelId = 'adhan';

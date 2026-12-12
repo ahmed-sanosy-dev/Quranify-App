@@ -30,16 +30,26 @@ Future<void> setupServiceLocator({AudioHandler? audioHandler}) async {
   getIt.registerLazySingleton<PlaylistRepository>(() => DemoPlaylist());
   getIt.registerLazySingleton<TilawaSource>(() => const QuranComTilawaSource());
 
-  getIt.registerLazySingleton<DownloadManager>(() => DownloadManager(
-        source: Mp3QuranSource(
-          directory: getApplicationDocumentsDirectory,
-          // R2 (١٢ ديسمبر ٢٠٢٦): نفس مصدر الاستماع. قبل كده التنزيل كان
-          // بيخمّن خادم mp3quran من رقم القارئ، ورقم ٧ مثلًا (العفاسي عند
-          // quran.com) كان بيرجّع أحمد سعود — يعني تسمع قارئ وتنزّل تاني.
-          urlResolver: (reciterId, surahId) => getIt<TilawaSource>()
-              .urlFor(reciterId: reciterId, surahNumber: surahId),
-        ),
-      ));
+  // بوابة الإشعارات قبل مدير التنزيل: التنزيل بياخدها عشان يعرض إشعار
+  // «خلص التنزيل»، والمسجّل كان بعد مدير التنزيل فالنداء كان هيقع.
+  getIt.registerLazySingleton<NotificationGateway>(createNotificationGateway);
+
+  getIt.registerLazySingleton<DownloadManager>(() {
+    final gateway = getIt<NotificationGateway>();
+    return DownloadManager(
+      source: Mp3QuranSource(
+        directory: getApplicationDocumentsDirectory,
+        // R2 (١٢ ديسمبر ٢٠٢٦): نفس مصدر الاستماع. قبل كده التنزيل كان
+        // بيخمّن خادم mp3quran من رقم القارئ، ورقم ٧ مثلًا (العفاسي عند
+        // quran.com) كان بيرجّع أحمد سعود — يعني تسمع قارئ وتنزّل تاني.
+        urlResolver: (reciterId, surahId) => getIt<TilawaSource>()
+            .urlFor(reciterId: reciterId, surahNumber: surahId),
+      ),
+      // إشعار «خلص التنزيل» على نفس قناة التذكيرات، ومش موجود على الويب.
+      notifications:
+          gateway is NotificationShower ? gateway as NotificationShower : null,
+    );
+  });
 
   // هجرة تنزيلات النسخة القديمة: مرة واحدة، بلا حجب لأول frame.
   unawaited(getIt<DownloadManager>().migrateLegacyDownloads());
@@ -48,7 +58,6 @@ Future<void> setupServiceLocator({AudioHandler? audioHandler}) async {
   getIt.registerLazySingleton<ListeningProgressStore>(
       () => ListeningProgressStore());
   getIt.registerLazySingleton<ReminderSettings>(() => ReminderSettings());
-  getIt.registerLazySingleton<NotificationGateway>(createNotificationGateway);
   getIt.registerLazySingleton<KhatmaRunsStore>(() => KhatmaRunsStore());
   getIt.registerLazySingleton<PrayerSettings>(() => PrayerSettings());
   getIt.registerLazySingleton<AdhanScheduler>(

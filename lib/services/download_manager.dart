@@ -4,7 +4,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:quran_fi/consts/surahs.dart';
 import 'package:quran_fi/services/download_source.dart';
+import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// حالة مهمة تنزيل واحدة (FR-25).
@@ -68,9 +70,11 @@ class DownloadManager extends ChangeNotifier {
     required DownloadSource source,
     Future<SharedPreferences> Function()? prefs,
     bool? isSupported,
+    NotificationShower? notifications,
   })  : _source = source,
         _prefs = prefs ?? SharedPreferences.getInstance,
-        _isSupportedOverride = isSupported;
+        _isSupportedOverride = isSupported,
+        _notifications = notifications;
 
   static const String prefsKey = 'downloads';
 
@@ -80,6 +84,9 @@ class DownloadManager extends ChangeNotifier {
   final DownloadSource _source;
   final Future<SharedPreferences> Function() _prefs;
   final bool? _isSupportedOverride;
+
+  /// إشعار «خلص التنزيل» — اختياري: الويب ومنصة بدون إشعارات بيمروا من غير.
+  final NotificationShower? _notifications;
 
   final List<DownloadTask> _tasks = <DownloadTask>[];
   StreamSubscription<DownloadProgress>? _subscription;
@@ -516,10 +523,32 @@ class DownloadManager extends ChangeNotifier {
   void _finishRun(DownloadTask task) {
     _subscription = null;
     _runningSurahId = null;
+    // إشعار «خلص التنزيل» لحظة النجاح بس: مرة واحدة لكل سورة.
+    if (task.status == DownloadStatus.done) {
+      unawaited(_notifyFinished(task));
+    }
     notifyListeners();
     unawaited(_save());
     unawaited(refreshDiskState());
     unawaited(_pump());
+  }
+
+  /// إشعار فوري إن السورة خلصت، باسمها.
+  ///
+  /// فشل الإشعار ما يخسّرش التنزيل: الملف على القرص خلاص، والإشعار مش جزء من
+  /// نجاح المهمة.
+  Future<void> _notifyFinished(DownloadTask task) async {
+    final shower = _notifications;
+    if (shower == null) return;
+    try {
+      await shower.show(
+        id: kDownloadNotificationBaseId + task.surahId,
+        title: 'خلص تنزيل سورة ${surahArabicName(task.surahId)}',
+        body: 'السورة جاهزة للسماع من غير إنترنت.',
+      );
+    } catch (_) {
+      // الإشعار مش جزء من نجاح التنزيل.
+    }
   }
 
   Future<void> _save() async {

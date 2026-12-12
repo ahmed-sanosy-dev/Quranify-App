@@ -15,6 +15,7 @@ class LocalNotificationGateway
         NotificationGateway,
         NotificationChannelCreator,
         NotificationPermissionProbe,
+        NotificationShower,
         NotificationSchedulingErrors {
   LocalNotificationGateway({FlutterLocalNotificationsPlugin? plugin})
       : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
@@ -344,6 +345,28 @@ class LocalNotificationGateway
           ));
       }
     }
+  }
+
+  /// إشعار فوري على قناة التذكيرات (`reminder`).
+  ///
+  /// نفس قناة الورد والمناسبات (أهمية عالية + نغمة التطبيق الهادية) عشان
+  /// المستخدم ما يلاقيش قناة زيادة في إعدادات أندرويد، والإشعار يبان بانر
+  /// وميستقرّش في الدرج ساكت.
+  @override
+  Future<void> show({
+    required int id,
+    required String title,
+    required String body,
+  }) async {
+    await initialize();
+    await _plugin.show(
+      id: id,
+      title: title,
+      body: body,
+      notificationDetails: reminderNotificationDetails(
+        description: 'تنزيلات ترتيل',
+      ),
+    );
   }
 
   @override

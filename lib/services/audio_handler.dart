@@ -6,6 +6,7 @@ import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:quran_fi/consts/sounds.dart';
+import 'package:quran_fi/services/playback_speed.dart';
 import 'package:quran_fi/services/track_duration.dart';
 
 /// معالج خدمة الصوت الوحيد في التطبيق.
@@ -203,7 +204,7 @@ int? playIndexFor({
 }
 
 class MyAudioHandler extends BaseAudioHandler
-    implements TrackDurationSource, PlaybackFailureSource {
+    implements TrackDurationSource, PlaybackFailureSource, RecitationSpeedSink {
   final _player = AudioPlayer();
   final _soundPlayer = AudioPlayer();
 
@@ -216,6 +217,25 @@ class MyAudioHandler extends BaseAudioHandler
   Timer? _sleepTimer;
 
   bool isSoundOn = false;
+
+  /// سرعة التلاوة الحالية (١ = طبيعية).
+  double _speed = 1;
+
+  double get speed => _speed;
+
+  /// يطبّق سرعة التلاوة على مشغّل التلاوة **وحده**.
+  ///
+  /// الأذان مش بيمر من هنا خلاص: صوته مورد إشعار مجدول، مفيش مشغّل في الطريق.
+  /// وأصوات الطبيعة على `_soundPlayer` وبتفضل على سرعتها الطبيعية — سرعة
+  /// ٠٫٧٥× لمطر هادي مش طلب حد، والمستخدم ما ياخدش باله إن الإعداد غيّرها.
+  ///
+  /// القيم غير الصالحة (٠ أو سالبة أو NaN) بتتجاهل: just_audio بيرمي عليها.
+  @override
+  Future<void> setSpeed(double speed) async {
+    if (!speed.isFinite || speed <= 0) return;
+    _speed = speed;
+    await _player.setSpeed(speed);
+  }
 
   StreamSubscription<AudioInterruptionEvent>? _interruptionSub;
   StreamSubscription<void>? _noisySub;
@@ -327,6 +347,7 @@ class MyAudioHandler extends BaseAudioHandler
         updatePosition: _player.position,
         bufferedPosition: _player.bufferedPosition,
         // speed: _player.speed,
+        speed: _speed,
         queueIndex: event.currentIndex,
       ));
     });

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
@@ -22,6 +23,7 @@ import 'package:quran_fi/services/surah_search.dart';
 import 'package:quran_fi/services/boot.dart';
 import 'package:quran_fi/services/reminder_boot.dart';
 import 'package:quran_fi/services/home_widget.dart';
+import 'package:quran_fi/services/playback_speed.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/deferred_audio_handler.dart';
 import 'package:quran_fi/services/service_locator.dart';
@@ -61,6 +63,9 @@ Future<void> main() async {
     // إذن الإشعارات: يتطلب مرة واحدة عند أول فتح، قبل كده كان بيتطلب بس عند
     // تفعيل أذان صلاة، فاللي ما لمسش المواقيت عمره ما شافه.
     unawaited(_requestNotificationPermissionOnce());
+    // سرعة التلاوة: تحميل المحفوظ وربطه بمشغّل التلاوة وحده (من غير ربط
+    // ده الإعداد بيتحفظ ويتعرض ومفيش أي أثر على الصوت).
+    unawaited(_initPlaybackSpeed());
   });
 
   // Set preferred orientations for the app
@@ -76,6 +81,24 @@ Future<void> _requestNotificationPermissionOnce() async {
         .maybeRequest(getIt<NotificationGateway>());
   } catch (_) {
     // فشل الطلب ما يمنعش فتح التطبيق؛ البانر في الرئيسية بيقول للمستخدم الحالة.
+  }
+}
+
+/// يحمّل سرعة التلاوة المحفوظة ويطبّقها على مشغّل التلاوة وحده.
+///
+/// المعالج ممكن يكون `DeferredAudioHandler` لسه بيتهيّأ، والنداء بيتحفظ
+/// ويتنفّذ أول ما يجهز، فالسرعة بتتطبق من أول تشغيل.
+Future<void> _initPlaybackSpeed() async {
+  try {
+    final handler = getIt<AudioHandler>();
+    await initPlaybackSpeed(
+      settings: getIt<PlaybackSpeedSettings>(),
+      sink: handler is RecitationSpeedSink
+          ? handler as RecitationSpeedSink
+          : null,
+    );
+  } catch (_) {
+    // فشل تحميل السرعة ما يمنعش فتح التطبيق.
   }
 }
 

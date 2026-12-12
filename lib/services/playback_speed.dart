@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -92,4 +94,61 @@ class PlaybackSpeedSettings extends ChangeNotifier {
     await prefs.setBool(enabledKey, enabled);
     await prefs.setDouble(speedKey, speed.value);
   }
+}
+
+/// اللي بيقبل سرعة تشغيل: مشغّل التلاوة وحده.
+///
+/// مشغّل صوت الطبيعة ومورد صوت الأذان مش من النوع ده، فمفيش طريق للسرعة
+/// توصلهم بالغلط.
+abstract interface class RecitationSpeedSink {
+  Future<void> setSpeed(double speed);
+}
+
+/// يربط إعدادات السرعة بمشغّل التلاوة.
+///
+/// مصدر واحد للتطبيق: عند فتح التطبيق، وعند أي تغيير من الواجهة، بنطبّق
+/// [PlaybackSpeedSettings.appliedSpeed] على المشغّل. من غير الربط ده الإعداد
+/// بيتحفظ ويتعرض ومفيش أي أثر على الصوت.
+class PlaybackSpeedBinding {
+  PlaybackSpeedBinding({required this.settings, required this.sink});
+
+  final PlaybackSpeedSettings settings;
+
+  /// `null` على منصة بدون مشغّل تلاوة (الويب) — الربط بيبقى بلا أثر.
+  final RecitationSpeedSink? sink;
+
+  bool _started = false;
+
+  void start() {
+    if (_started) return;
+    _started = true;
+    settings.addListener(_apply);
+    unawaited(_apply());
+  }
+
+  Future<void> _apply() async {
+    final target = sink;
+    if (target == null) return;
+    try {
+      await target.setSpeed(settings.appliedSpeed);
+    } catch (_) {
+      // فشل تغيير السرعة ما يكسرش التشغيل؛ القيمة المحفوظة تفضل زي ما هي.
+    }
+  }
+
+  void dispose() {
+    settings.removeListener(_apply);
+    _started = false;
+  }
+}
+
+/// يحمّل السرعة المحفوظة ويربطها بمشغّل التلاوة (بداية التطبيق).
+Future<PlaybackSpeedBinding> initPlaybackSpeed({
+  required PlaybackSpeedSettings settings,
+  required RecitationSpeedSink? sink,
+}) async {
+  await settings.load();
+  final binding = PlaybackSpeedBinding(settings: settings, sink: sink);
+  binding.start();
+  return binding;
 }

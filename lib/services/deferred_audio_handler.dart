@@ -4,6 +4,7 @@ import 'dart:developer' as developer;
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:quran_fi/services/audio_handler.dart';
+import 'package:quran_fi/services/playback_speed.dart';
 
 /// معالج صوت مؤقت يسمح للواجهة بالظهور قبل أن تجهز خدمة الصوت.
 ///
@@ -15,7 +16,8 @@ import 'package:quran_fi/services/audio_handler.dart';
 ///
 /// الحل هنا: الواجهة بترسم فورًا، والتهيئة بتحصل في الخلفية، وكل نداء بيتحفظ
 /// ويتنفّذ على المعالج الحقيقي أول ما يجهز. مفيش انتظار في مسار الفتح.
-class DeferredAudioHandler extends BaseAudioHandler {
+class DeferredAudioHandler extends BaseAudioHandler
+    implements RecitationSpeedSink {
   /// دالة تبدأ التهيئة (أو تعيد المحاولة) وترجع المعالج الحقيقي.
   Future<AudioHandler> Function()? ensureReady;
 
@@ -191,6 +193,22 @@ class DeferredAudioHandler extends BaseAudioHandler {
   @override
   Future<void> removeQueueItemAt(int index) async =>
       _run((h) => h.removeQueueItemAt(index));
+
+  /// سرعة التلاوة بتوصل للمعالج الحقيقي، وتستنى لو لسه بيتهيّأ.
+  @override
+  Future<void> setSpeed(double speed) async {
+    final inner = _inner;
+    if (inner is RecitationSpeedSink) {
+      await (inner as RecitationSpeedSink).setSpeed(speed);
+      return;
+    }
+    _pending.add((h) async {
+      if (h is RecitationSpeedSink) {
+        await (h as RecitationSpeedSink).setSpeed(speed);
+      }
+    });
+    unawaited(_resolve());
+  }
 
   @override
   Future<dynamic> customAction(String name,

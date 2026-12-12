@@ -1711,3 +1711,12 @@ final allSurahs = [
         }
       } 
     ] as List<Map<String, dynamic>>;
+/// الاسم العربي للسورة من رقمها، للعرض في نص للمستخدم (زي إشعار «خلص التنزيل»).
+///
+/// رقم مش في الكتالوج بيرجّع «سورة <رقم>» بدل ما يرمي أو يعرض null.
+String surahArabicName(int surahId) {
+  for (final surah in allSurahs) {
+    if (surah['id'] == surahId) return surah['name_arabic'] as String;
+  }
+  return 'سورة $surahId';
+}
