@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# إشعار المشغّل: الحالة شغّال vs موقوف. dumpsys notification بالـactions في الحالتين.
+# إشعار المشغّل: أزراره مطوي/مفتوح + قنوات + ألارمات + لقطة مفتوحة (base64).
 set -u
 APP=com.tarteel.app
 OUT="${EVIDENCE:-artifacts}"; APK="${APK_PATH:-}"; DIR="$OUT/notify"; mkdir -p "$DIR"
 say() { echo "$@"; echo "$@" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 ui() { local c="$1"; local f="$2"; shift 2; python3 ci/ui.py "$c" "$f" "$@"; }
-tapx() { local f="$1" n="$2" c; c="$(ui centerx "$f" "$n" 2>/dev/null)"; if [ -n "$c" ]; then set -- $c; adb shell input tap "$1" "$2" >/dev/null 2>&1; echo "$1 $2"; else echo none; fi; }
 dump() {
   local n="$1" a=0 sz
   while [ $a -lt 4 ]; do
@@ -13,15 +12,13 @@ dump() {
     adb shell uiautomator dump /sdcard/w.xml >/dev/null 2>&1
     sz="$(adb shell stat -c '%s' /sdcard/w.xml 2>/dev/null | tr -d '\r')"
     if [ -n "${sz:-}" ] && [ "${sz:-0}" -gt 300 ]; then
-      adb shell cat /sdcard/w.xml > "$DIR/$n.xml" 2>/dev/null
-      say "  dump_$n=ok bytes=$sz"; return 0
+      adb shell cat /sdcard/w.xml > "$DIR/$n.xml" 2>/dev/null; say "  dump_$n=ok bytes=$sz"; return 0
     fi
     adb shell am force-stop com.android.uiautomator >/dev/null 2>&1; sleep 3; a=$((a+1))
   done
   printf '<hierarchy></hierarchy>' > "$DIR/$n.xml"; say "  dump_$n=FAIL"; return 1
 }
-notif() { adb shell dumpsys notification --noredact 2>/dev/null; }
-block() { notif | grep -m1 -A40 "pkg=com.tarteel.app" | cut -c1-220 | while IFS= read -r l; do say "    $l"; done; }
+btns() { grep -oE 'text="(Previous|Pause|Play|Next)"|content-desc="(Previous|Pause|Play|Next)"' "$1" 2>/dev/null | sort -u | tr '\n' ' '; }
 
 say "== تحضير =="
 adb wait-for-device
@@ -31,8 +28,7 @@ adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
 adb shell wm dismiss-keyguard >/dev/null 2>&1
 adb shell input keyevent KEYCODE_MENU >/dev/null 2>&1
 sleep 2
-adb shell am start -n $APP/com.ryanheise.audioservice.AudioServiceActivity > "$DIR/start.log" 2>&1
-say "  start=$(grep -E 'Status|TotalTime' "$DIR/start.log" | tr '\n' ' ')"
+adb shell am start -n $APP/com.ryanheise.audioservice.AudioServiceActivity >/dev/null 2>&1
 sleep 18
 a=0
 while [ $a -lt 4 ]; do
@@ -42,72 +38,75 @@ while [ $a -lt 4 ]; do
   adb shell am start -n $APP/com.ryanheise.audioservice.AudioServiceActivity >/dev/null 2>&1
   sleep 10; a=$((a+1))
 done
-
-say "== فتح الفاتحة وتشغيل =="
 ROW="$(ui center "$DIR/h0.xml" "الفاتحة" 2>/dev/null)"; [ -z "$ROW" ] && ROW="585 1450"
 say "  row_coord=$ROW"
 set -- $ROW; adb shell input tap "$1" "$2" >/dev/null 2>&1
-sleep 10
+sleep 12
 dump s1 || true
-say "  pause_btn_coord=$(ui centerx "$DIR/s1.xml" "إيقاف مؤقت" 2>/dev/null)"
-if [ -z "$(ui centerx "$DIR/s1.xml" "إيقاف مؤقت" 2>/dev/null)" ]; then
-  say "  play_btn_coord=$(tapx "$DIR/s1.xml" "تشغيل")"
-  sleep 9
-  dump s2 || true
-  say "  after_play_pause_btn=$(ui centerx "$DIR/s2.xml" "إيقاف مؤقت" 2>/dev/null)"
-  S="$DIR/s2.xml"
-else
-  S="$DIR/s1.xml"
-fi
-say "  media_session=$(adb shell dumpsys media_session 2>/dev/null | grep -m3 -iE 'tarteel|state=PlaybackState' | tr -d '\r' | cut -c1-200 | tr '\n' ' ')"
+say "  pause_btn=$(ui centerx "$DIR/s1.xml" "إيقاف مؤقت" 2>/dev/null)"
 
-say "== (١) والحالة شغّالة =="
-notif > "$DIR/n1.txt"
-say "  records_tarteel=$(grep -c 'pkg=com.tarteel.app' "$DIR/n1.txt")"
-say "  actions_lines=$(grep -c 'actions=' "$DIR/n1.txt")"
-block | sed 's/^/    /'
-say "  --- actions (شغّال) ---"
-say "    $(notif | grep -m1 -A40 "pkg=com.tarteel.app" | grep -oE 'actions=\[[^]]*\]' | tr '\n' ' ' | cut -c1-900)"
+say "== قنوات الإشعارات =="
+adb shell dumpsys notification --noredact 2>/dev/null > "$DIR/n1.txt"
+say "  notif_bytes=$(stat -c%s "$DIR/n1.txt")"
+say "  channels_in_dump:"
+grep -oE "channel=\{[^}]*\}" "$DIR/n1.txt" | sort -u | head -12 | while IFS= read -r l; do say "    $l"; done
+say "  notification_channels_tarteel:"
+grep -E "NotificationChannel|mChannelId|mId=" "$DIR/n1.txt" | grep -i "tarteel\|myapp" | sort -u | head -15 | cut -c1-200 | while IFS= read -r l; do say "    $l"; done
+say "  cmd_list_channels:"
+adb shell cmd notification list_channels $APP 2>&1 | head -15 | cut -c1-200 | while IFS= read -r l; do say "    $l"; done
 
-say "== (٢) إيقاف مؤقت من داخل التطبيق =="
-PAUSE="$(ui centerx "$S" "إيقاف مؤقت" 2>/dev/null)"
-say "  pause_coord=${PAUSE:-none}"
-if [ -n "$PAUSE" ]; then set -- $PAUSE; adb shell input tap "$1" "$2" >/dev/null 2>&1; fi
-sleep 4
-dump p1 || true
-say "  after_pause_play_btn=$(ui centerx "$DIR/p1.xml" "تشغيل" 2>/dev/null)"
-notif > "$DIR/n2.txt"
-say "  records_tarteel=$(grep -c 'pkg=com.tarteel.app' "$DIR/n2.txt")"
-say "  actions_lines=$(grep -c 'actions=' "$DIR/n2.txt")"
-notif | grep -m1 -A40 "pkg=com.tarteel.app" | cut -c1-220 | while IFS= read -r l; do say "    $l"; done
-say "  --- actions (موقوف) ---"
-say "    $(adb shell dumpsys notification --noredact 2>/dev/null | grep -m1 -A40 "pkg=com.tarteel.app" | grep -oE 'actions=\[[^]]*\]' | tr '\n' ' ' | cut -c1-900)"
-say "  media_session_paused=$(adb shell dumpsys media_session 2>/dev/null | grep -m3 -iE 'tarteel|state=PlaybackState' | tr -d '\r' | cut -c1-200 | tr '\n' ' ')"
+say "== ألارمات مجدولة =="
+adb shell dumpsys alarm 2>/dev/null | grep -i -A3 "tarteel" | head -25 | cut -c1-200 | while IFS= read -r l; do say "    $l"; done
 
-say "== (٣) كل سطور tarteel في الـdump (أول ٦٠) =="
-notif | grep -n "tarteel" | head -60 | cut -c1-200 | sed 's/^/    /'
-
-say "== لقطة الشريط المنسدل (مصغّرة) =="
+say "== الإشعار مطوي =="
 adb shell cmd statusbar expand-notifications >/dev/null 2>&1
-sleep 2
-adb shell wm size 540x1200 >/dev/null 2>&1
-sleep 2
-adb exec-out screencap -p > "$DIR/shade.png" 2>/dev/null
-SZS="$(stat -c%s "$DIR/shade.png" 2>/dev/null)"
-say "  shade.png=$SZS"
-adb shell wm size reset >/dev/null 2>&1
+sleep 3
+dump shc || true
+say "  --- descs (مطوي) ---"
+ui descs "$DIR/shc.xml" 2>/dev/null | head -30 | while IFS= read -r l; do say "    $l"; done
+say "  compact_buttons=$(btns "$DIR/shc.xml")"
+adb exec-out screencap -p > "$DIR/compact.png" 2>/dev/null
+say "  compact.png=$(stat -c%s "$DIR/compact.png" 2>/dev/null)"
+
+say "== الإشعار مفتوح =="
+adb shell input swipe 540 420 540 1100 400 >/dev/null 2>&1
+sleep 3
+dump she || true
+say "  --- descs (مفتوح) ---"
+ui descs "$DIR/she.xml" 2>/dev/null | head -30 | while IFS= read -r l; do say "    $l"; done
+say "  expanded_buttons=$(btns "$DIR/she.xml")"
+adb exec-out screencap -p > "$DIR/expanded.png" 2>/dev/null
+SZE="$(stat -c%s "$DIR/expanded.png" 2>/dev/null)"
+say "  expanded.png=$SZE"
 adb shell cmd statusbar collapse >/dev/null 2>&1
-if [ "${SZS:-0}" -gt 0 ] && [ "${SZS:-0}" -lt 300000 ]; then
-  say "  base64_shade_begin"
-  base64 -w0 "$DIR/shade.png" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+sleep 2
+if [ "${SZE:-0}" -gt 0 ] && [ "${SZE:-0}" -lt 600000 ]; then
+  say "  base64_expanded_begin"
+  base64 -w0 "$DIR/expanded.png" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
   echo >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
-  say "  base64_shade_end"
+  say "  base64_expanded_end"
 else
-  say "  base64_shade=skip size=${SZS:-0}"
+  say "  base64_expanded=skip size=${SZE:-0}"
 fi
 
+say "== الويدجت =="
+adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+sleep 3
+adb shell input swipe 540 1900 540 600 300 >/dev/null 2>&1
+sleep 3
+dump dr || true
+ui descs "$DIR/dr.xml" 2>/dev/null | head -12 | while IFS= read -r l; do say "    $l"; done
+ICON="$(ui center "$DIR/dr.xml" "Quran" 2>/dev/null)"
+[ -z "$ICON" ] && ICON="$(ui center "$DIR/dr.xml" "tarteel" 2>/dev/null)"
+say "  app_icon_coord=${ICON:-none}"
+if [ -n "$ICON" ]; then
+  set -- $ICON
+  adb shell input swipe "$1" "$2" "$1" "$2" 900 >/dev/null 2>&1
+  sleep 3
+  dump wp || true
+  ui descs "$DIR/wp.xml" 2>/dev/null | head -15 | while IFS= read -r l; do say "    $l"; done
+  say "  widgets_entry=$(ui centerx "$DIR/wp.xml" "Widgets" 2>/dev/null)"
+fi
 say "== النتيجة =="
-say "  playing_records=$(grep -c 'pkg=com.tarteel.app' "$DIR/n1.txt") paused_records=$(grep -c 'pkg=com.tarteel.app' "$DIR/n2.txt")"
-echo "## playing_records: $(grep -c 'pkg=com.tarteel.app' "$DIR/n1.txt")" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
-echo "## paused_records: $(grep -c 'pkg=com.tarteel.app' "$DIR/n2.txt")" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+echo "## done" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
 exit 0
