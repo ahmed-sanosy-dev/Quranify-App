@@ -94,6 +94,10 @@ abstract class NotificationChannelCreator {
 /// ما يلاقيش قناة لكل صوت في إعدادات أندرويد.
 const String kAdhanChannelId = 'adhan';
 
+/// معرّف تذكير الورد اليومي. ثابت واحد للجدولة والإلغاء، عشان إلغاء التذكير
+/// ما يمسحش باقي الإشعارات (الأذان وتذكيرات المناسبات).
+const int kReminderNotificationId = 3101;
+
 /// خطوة في تحديث قناة الأذان.
 enum AdhanChannelStep { delete, create }
 

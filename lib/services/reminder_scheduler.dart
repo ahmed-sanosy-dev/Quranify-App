@@ -29,7 +29,7 @@ class ReminderScheduler {
 
   Future<void> disable() async {
     await settings.setEnabled(false);
-    await gateway.cancelAll();
+    await gateway.cancel(kReminderNotificationId);
   }
 
   /// يطبّق الحالة الحالية: يجدول التذكير أو يلغيه.
@@ -38,7 +38,7 @@ class ReminderScheduler {
   /// ويعود بنداء [sync] التالي بعد انتهائها.
   Future<void> sync({bool isListening = false}) async {
     if (!settings.enabled || isListening) {
-      await gateway.cancelAll();
+      await gateway.cancel(kReminderNotificationId);
       return;
     }
     await gateway.scheduleDaily(

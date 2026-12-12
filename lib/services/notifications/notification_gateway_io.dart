@@ -45,7 +45,7 @@ class LocalNotificationGateway
   Stream<Object> get schedulingErrors => _schedulingErrors.stream;
 
   static const String channelName = 'تذكيرات ترتيل';
-  static const int reminderId = 3101;
+  static const int reminderId = kReminderNotificationId;
 
   @override
   Future<void> initialize() async {

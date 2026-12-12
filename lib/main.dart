@@ -55,6 +55,7 @@ Future<void> main() async {
     unawaited(resyncHijriRemindersOnStartup());
     // R3-٢: الأذان بيتجدول ٧ أيام، وبنعيده عند كل فتح.
     unawaited(resyncAdhanOnStartup());
+    unawaited(resyncWirdReminderOnStartup());
     // عيب ٥: الودجت يتحدّث تلقائيًا، والتحميل على isolate منفصل.
     unawaited(syncHomeWidgetOnStartup());
     // إذن الإشعارات: يتطلب مرة واحدة عند أول فتح، قبل كده كان بيتطلب بس عند

@@ -1,6 +1,7 @@
 import 'package:quran_fi/services/adhan_scheduler.dart';
 import 'package:quran_fi/services/reminder_plan.dart';
 import 'package:quran_fi/services/reminder_planner.dart';
+import 'package:quran_fi/services/reminder_scheduler.dart';
 import 'package:quran_fi/services/service_locator.dart';
 
 /// إعادة جدولة تذكيرات المناسبات الهجرية عند كل فتح للتطبيق.
@@ -43,6 +44,27 @@ Future<void> resyncHijriRemindersOnStartup({
       if (!item.isHijriBased) continue;
       await reminderPlanner.scheduleHijri(item, now: now);
     }
+  } catch (_) {
+    // فشل الجدولة ما يمنعش فتح التطبيق.
+  }
+}
+
+/// (٤) تذكير الورد اليومي: إعادة جدولته عند كل فتح للتطبيق.
+///
+/// الإعداد محفوظ في `ReminderSettings`، والتذكير نفسه ما كانش بيتجدول أبدًا
+/// (الكود موجود ومحدش بينده عليه). هنا بنقراه وبنطبّقه في كل فتح، فالتذكير
+/// بيفضل شغال بعد إعادة تشغيل الجهاز أو تحديث التطبيق.
+Future<void> resyncWirdReminderOnStartup({
+  ReminderScheduler? scheduler,
+}) async {
+  try {
+    final wird = scheduler ??
+        (getIt.isRegistered<ReminderScheduler>()
+            ? getIt<ReminderScheduler>()
+            : null);
+    if (wird == null) return;
+    await wird.settings.load();
+    await wird.sync();
   } catch (_) {
     // فشل الجدولة ما يمنعش فتح التطبيق.
   }

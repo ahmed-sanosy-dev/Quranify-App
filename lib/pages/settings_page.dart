@@ -24,6 +24,7 @@ import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/pages/downloads_page.dart';
 import 'package:quran_fi/pages/tasbih_page.dart';
 import 'package:quran_fi/services/reminder_plan.dart';
+import 'package:quran_fi/services/reminder_scheduler.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
@@ -54,6 +55,46 @@ class _SettingsPageState extends State<SettingsPage> {
     _loadPrefs();
     reminder.load();
     _loadReminderCount();
+  }
+
+  /// (٤) مجدول تذكير الورد. مش مسجّل في بعض الاختبارات، فبنسأل الأول.
+  ReminderScheduler? get _wirdScheduler =>
+      getIt.isRegistered<ReminderScheduler>()
+          ? getIt<ReminderScheduler>()
+          : null;
+
+  /// تشغيل/إيقاف تذكير الورد اليومي. التشغيل بيطلب إذن الإشعارات.
+  Future<void> _toggleWirdReminder(bool value) async {
+    final scheduler = _wirdScheduler;
+    if (scheduler == null) return;
+    if (value) {
+      final granted = await scheduler.enable();
+      if (!mounted) return;
+      setState(() {});
+      if (!granted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content:
+              Text('الإشعارات مقفولة من إعدادات النظام، فالتذكير مش هيوصل.'),
+        ));
+      }
+      return;
+    }
+    await scheduler.disable();
+    if (mounted) setState(() {});
+  }
+
+  /// اختيار وقت التذكير. أي تغيير بيعيد الجدولة فورًا.
+  Future<void> _pickWirdTime() async {
+    final scheduler = _wirdScheduler;
+    if (scheduler == null) return;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: reminder.hour, minute: reminder.minute),
+    );
+    if (picked == null || !mounted) return;
+    await reminder.setTime(hour: picked.hour, minute: picked.minute);
+    await scheduler.sync();
+    if (mounted) setState(() {});
   }
 
   /// خطة التذكيرات إن كانت مسجّلة (بعض الاختبارات تبني الشاشة بلا تسجيل).
@@ -474,6 +515,34 @@ class _SettingsPageState extends State<SettingsPage> {
                   child: const Icon(Icons.alarm_outlined)),
             ),
           ),
+
+          // تذكير الورد اليومي (٤): كان الكود موجود ومحدش بينده عليه.
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            secondary: Icon(Icons.menu_book_outlined,
+                color: Theme.of(context).colorScheme.inversePrimary),
+            title: const Text('تذكير الورد اليومي'),
+            subtitle: Text(
+              reminder.enabled
+                  ? 'كل يوم الساعة ${reminder.label}'
+                  : 'متوقف · اختار وقت يناسبك',
+            ),
+            value: reminder.enabled,
+            onChanged: _toggleWirdReminder,
+          ),
+          if (reminder.enabled)
+            Semantics(
+              button: true,
+              label: 'وقت تذكير الورد',
+              child: InkWell(
+                onTap: _pickWirdTime,
+                child: settingsTile(
+                  context,
+                  title: 'وقت التذكير',
+                  child: const Icon(Icons.schedule_outlined),
+                ),
+              ),
+            ),
 
           // التنزيلات (FR-25 وFR-33)
           Semantics(
