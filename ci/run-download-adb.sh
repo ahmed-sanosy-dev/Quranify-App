@@ -7,7 +7,7 @@ OUT="${EVIDENCE:-artifacts}"
 APK="${APK_PATH:-}"
 DIR="$OUT/dl"
 mkdir -p "$DIR"
-say() { echo "$@"; }
+say() { echo "$@"; echo "$@" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 shot() { adb exec-out screencap -p > "$DIR/$1.png" 2>/dev/null; say "  shot=$1.png ($(stat -c%s "$DIR/$1.png" 2>/dev/null) بايت)"; }
 lsdir() { adb shell run-as $APP ls -l app_flutter/audio_v2/7/ 2>&1 | tr -d '\r'; }
 sizes() { adb shell run-as $APP stat -c '%s %n' app_flutter/audio_v2/7/*.mp3 2>&1 | tr -d '\r'; }
@@ -182,6 +182,7 @@ dl_log | sed 's/^/    /'
 SZ="$(adb shell run-as $APP stat -c '%s' app_flutter/audio_v2/7/001.mp3 2>/dev/null | tr -d '\r')"
 if [ -n "${SZ:-}" ] && [ "${SZ:-0}" -gt 0 ]; then
   say "== النتيجة: download — 001.mp3 موجود بحجم $SZ بايت (المتوقع 793327) =="
+  echo "## download: 001.mp3 = $SZ bytes (expected 793327)" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
   exit 0
 fi
 say "== النتيجة: download — مفيش 001.mp3 على القرص =="
