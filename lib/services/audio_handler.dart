@@ -103,6 +103,32 @@ MediaItem? mediaItemAt(List<MediaItem> items, int? index) {
   return items[index];
 }
 
+/// فهرس العنصر الحالي جوّه `queue`.
+///
+/// حقيقتان من just_audio 0.10.4 لازم يتفقوا:
+/// - `queue` عندنا مبني من `sequenceState.effectiveSequence`
+///   (`just_audio.dart:2172-2176`)، يعني **ترتيب التشغيل**: مخلوط لما الخلط
+///   شغّال.
+/// - `currentIndex` فهرس في **الترتيب الأصلي** (`just_audio.dart:550-552`).
+///
+/// فالتحويل لازم في كل قراءة لـ`queue`. من غيره، بعد الخلط `mediaItem` بيبقى
+/// سورة تانية: العنوان بيتغيّر والمدة تبقى null فالشريط يقول ٠٠:٠٠–٠٠:٠٠
+/// والصوت شغال (عيب أحمد، ١٢ ديسمبر ٢٠٢٦).
+///
+/// بترجّع null بدل فهرس خارج المدى، عشان مستمع just_audio ما يرميش استثناء.
+int? playIndexFor({
+  required int? currentIndex,
+  required int queueLength,
+  required bool shuffleModeEnabled,
+  required List<int> shuffleIndices,
+}) {
+  if (currentIndex == null) return null;
+  final index =
+      shuffleModeEnabled ? shuffleIndices.indexOf(currentIndex) : currentIndex;
+  if (index < 0 || index >= queueLength) return null;
+  return index;
+}
+
 class MyAudioHandler extends BaseAudioHandler
     implements TrackDurationSource, PlaybackFailureSource {
   final _player = AudioPlayer();
@@ -246,14 +272,15 @@ class MyAudioHandler extends BaseAudioHandler
       // السورة القديمة وتتعرض على الجديدة.
       if (duration == null || duration <= Duration.zero) return;
       _trackDurationController.add(duration);
-      var index = _player.currentIndex;
       final newQueue = queue.value;
-      if (index == null || newQueue.isEmpty) return;
-      if (_player.shuffleModeEnabled) {
-        index = _player.shuffleIndices.indexOf(index);
-      }
-      final oldMediaItem = newQueue[index];
-      final newMediaItem = oldMediaItem.copyWith(duration: duration);
+      final index = playIndexFor(
+        currentIndex: _player.currentIndex,
+        queueLength: newQueue.length,
+        shuffleModeEnabled: _player.shuffleModeEnabled,
+        shuffleIndices: _player.shuffleIndices,
+      );
+      if (index == null) return;
+      final newMediaItem = newQueue[index].copyWith(duration: duration);
       newQueue[index] = newMediaItem;
       queue.add(newQueue);
       mediaItem.add(newMediaItem);
@@ -263,7 +290,15 @@ class MyAudioHandler extends BaseAudioHandler
   /// يزامن `mediaItem` مع القائمة والفهرس الحاليين. بيتنادى من مستمع
   /// القائمة ومستمع الفهرس، فأي ترتيب وصول للأحداث بيسيب `mediaItem` صح.
   void _syncMediaItem() {
-    final item = mediaItemAt(queue.value, _player.currentIndex);
+    final item = mediaItemAt(
+      queue.value,
+      playIndexFor(
+        currentIndex: _player.currentIndex,
+        queueLength: queue.value.length,
+        shuffleModeEnabled: _player.shuffleModeEnabled,
+        shuffleIndices: _player.shuffleIndices,
+      ),
+    );
     if (item == null) return;
     final current = mediaItem.value;
     if (current != null &&
@@ -284,11 +319,7 @@ class MyAudioHandler extends BaseAudioHandler
 
   void _listenForCurrentSurahIndexChanges() {
     _player.currentIndexStream.listen((index) async {
-      final playlist = queue.value;
-      if (index == null || playlist.isEmpty) return;
-      if (_player.shuffleModeEnabled) {
-        index = _player.shuffleIndices.indexOf(index);
-      }
+      if (index == null || queue.value.isEmpty) return;
       // D1: مع تبديل العنصر المدة القديمة بتبقى غير صالحة فورًا.
       _trackDurationController.add(null);
       _syncMediaItem();
@@ -352,11 +383,14 @@ class MyAudioHandler extends BaseAudioHandler
 
   @override
   Future<void> skipToQueueItem(int index) async {
-    if (index < 0 || index >= queue.value.length) return;
-    if (_player.shuffleModeEnabled) {
-      index = _player.shuffleIndices.indexOf(index);
-    }
-    _player.seek(Duration.zero, index: index);
+    final playIndex = playIndexFor(
+      currentIndex: index,
+      queueLength: queue.value.length,
+      shuffleModeEnabled: _player.shuffleModeEnabled,
+      shuffleIndices: _player.shuffleIndices,
+    );
+    if (playIndex == null) return;
+    _player.seek(Duration.zero, index: playIndex);
   }
 
   @override
@@ -395,11 +429,13 @@ class MyAudioHandler extends BaseAudioHandler
     if (current == null) return -1;
     final direct = items.indexWhere((item) => item.id == current.id);
     if (direct >= 0) return direct;
-    final playerIndex = _player.currentIndex;
-    if (playerIndex == null || playerIndex < 0 || playerIndex >= items.length) {
-      return -1;
-    }
-    return playerIndex;
+    return playIndexFor(
+          currentIndex: _player.currentIndex,
+          queueLength: items.length,
+          shuffleModeEnabled: _player.shuffleModeEnabled,
+          shuffleIndices: _player.shuffleIndices,
+        ) ??
+        -1;
   }
 
   /// «التالي» بيتنقل بمؤشر القائمة نفسه (R2-١). `seekToNext` بتاعة just_audio
