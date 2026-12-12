@@ -1,0 +1,9 @@
+1) تثبيت بدون -g: POST_NOTIFICATION=Uid mode: POST_NOTIFICATION: ignore  | SCHEDULE_EXACT_ALARM=No operations. Default mode: default  | alarms=0
+2) البانر والإذن مقفول: banner_visible=YES | appops=Uid mode: POST_NOTIFICATION: ignore 
+3) بعد منح الإذن وخلفية/أمامية: banner=NO | home=YES
+4) تذكير الورد: alarms before=0 on=1 off=0 | ألارمات الأذان زي ما هي=YES
+5) أذان الفجر مفعّل: alarms=6 | exact_alarm=SCHEDULE_EXACT_ALARM: allow 
+6/makkah) channel_want= got= match=NO | fired_in=48s | audio_notification_lines=6
+6/madinah) channel_want= got= match=NO | fired_in=48s | audio_notification_lines=8
+6/classic) channel_want= got= match=NO | fired_in=48s | audio_notification_lines=10
+6/fajr) channel_want= got= match=NO | fired_in=48s | audio_notification_lines=12

@@ -1,0 +1,8 @@
+Starting: Intent { cmp=com.tarteel.app/com.ryanheise.audioservice.AudioServiceActivity }
+Warning: Activity not started, its current task has been brought to the front
+Status: ok
+LaunchState: HOT
+Activity: com.tarteel.app/com.ryanheise.audioservice.AudioServiceActivity
+TotalTime: 387
+WaitTime: 398
+Complete

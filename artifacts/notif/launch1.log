@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.tarteel.app/com.ryanheise.audioservice.AudioServiceActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity
+TotalTime: 4215
+WaitTime: 4285
+Complete
