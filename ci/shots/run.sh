@@ -32,7 +32,8 @@ def nodes(path):
         m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", a.get("bounds") or "")
         out.append(dict(desc=desc, text=a.get("text") or "",
                         box=tuple(int(x) for x in m.groups()) if m else None,
-                        clickable=a.get("clickable") == "true"))
+                        clickable=a.get("clickable") == "true",
+                        checkable=a.get("checkable") == "true"))
     return out
 cmd, path = sys.argv[1], sys.argv[2]
 ns = nodes(path)
@@ -59,6 +60,21 @@ elif cmd == "all":
     for n in ns:
         v = (n["desc"] or n["text"] or "").strip()
         if v: print("%s | %s" % (n["box"], v[:160]))
+elif cmd == "tapcheck":
+    needle = sys.argv[3]
+    tiles = hits(needle, "contains")
+    if not tiles:
+        print("NONE")
+        sys.exit(1)
+    t = tiles[0]["box"]
+    for n in ns:
+        if n["box"] and n.get("checkable"):
+            b = n["box"]
+            if b[1] >= t[1] and b[3] <= t[3]:
+                print("%d %d" % ((b[0] + b[2]) // 2, (b[1] + b[3]) // 2))
+                sys.exit(0)
+    print("NONE")
+    sys.exit(1)
 elif cmd == "bounds":
     h = hits(sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else "contains")
     print(h[0]["box"] if h else "NONE")
@@ -233,24 +249,8 @@ if scroll_find "التذكيرات" 12 contains; then
   ui all "$DIR/rem.xml" 2>/dev/null | head -30 | while IFS= read -r l; do say "    $l"; done
   shot reminders_page
   # شغّل أول مفتاح تذكير في الصفحة
-  FIRST_SW="$(ui all "$DIR/rem.xml" 2>/dev/null | grep -iE "Switch|checkable" | head -1)"
-  say "  first_switch_hint=$(echo "$FIRST_SW" | cut -c1-120)"
-  XY="$(python3 - "$DIR/rem.xml" <<'PY'
-import re,sys
-t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
-best=None
-for tag in re.findall(r'<node\b[^>]*>', t, re.S):
-    a=dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tag))
-    if a.get('checkable')=='true':
-        m=re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", a.get('bounds') or "")
-        if m:
-            x1,y1,x2,y2=[int(v) for v in m.groups()]
-            best=((x1+x2)//2,(y1+y2)//2)
-            break
-print("%d %d" % best if best else "NONE")
-PY
-)"
-  say "  hijri_switch=$XY"
+  XY="$(ui tapcheck "$DIR/rem.xml" "عاشوراء" 2>/dev/null)"
+  say "  hijri_switch_ashura=$XY"
   if [ "$XY" != "NONE" ]; then
     set -- $XY; adb shell input tap "$1" "$2" >/dev/null 2>&1
     sleep 6
@@ -344,7 +344,14 @@ fi
 # ------------------------------------- ٤ · إشعار المشغّل (أزرار التحكم)
 say "== ٤ · إشعار المشغّل =="
 ensure_app
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+sleep 2
+adb shell input tap 215 2224 >/dev/null 2>&1
+sleep 4
+ensure_app
 dump h2 >/dev/null 2>&1
+say "  home_nodes_for_player:"
+ui all "$DIR/h2.xml" 2>/dev/null | head -10 | while IFS= read -r l; do say "    $l"; done
 say "  surah_row=$(tap_ui h2 "الفاتحة" contains top)"
 sleep 8
 dump s1 >/dev/null 2>&1
@@ -397,7 +404,22 @@ dump w3 >/dev/null 2>&1
 shot widget_preview
 say "  preview_nodes:"
 ui all "$DIR/w3.xml" 2>/dev/null | head -25 | while IFS= read -r l; do say "    $l"; done
-PREV="$(ui bounds "$DIR/w3.xml" "ترتيل" contains 2>/dev/null)"
+PREV="$(python3 - "$DIR/w3.xml" <<'PY'
+import re,sys
+t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+best=None
+for tag in re.findall(r'<node\b[^>]*>', t, re.S):
+    a=dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tag))
+    d=(a.get('content-desc') or '')+(a.get('text') or '')
+    if 'ترتيل' in d:
+        m=re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", a.get('bounds') or "")
+        if m:
+            b=[int(v) for v in m.groups()]
+            if best is None or b[1] > best[1]:
+                best=b
+print("[%d,%d][%d,%d]" % tuple(best) if best else "NONE")
+PY
+)"
 say "  preview_bounds=$PREV"
 ADD_BTN="$(tap_ui w3 "Add" contains top)"
 say "  add_button=$ADD_BTN"
@@ -410,7 +432,7 @@ if [ "$PREV" != "NONE" ] && [ -n "$PREV" ]; then
   set -- $PREV
   X=$(( ($1 + $3) / 2 )); Y=$(( ($2 + $4) / 2 ))
   say "  drag_from=$X $Y"
-  adb shell input swipe $X $Y 540 900 1500 >/dev/null 2>&1
+  adb shell input swipe $X $Y 540 1100 2000 >/dev/null 2>&1
   sleep 5
 fi
 dump w4 >/dev/null 2>&1
