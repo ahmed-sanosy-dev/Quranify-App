@@ -22,7 +22,7 @@ dump_to() {
 }
 CUR=""
 snap() { CUR="$(dump_to "$1")"; }
-ui() { local cmd="$1"; shift; python3 ci/ui.py "$cmd" "$CUR" "$@"; }
+ui() { python3 ci/ui.py "$@" "$CUR"; }
 has() { ui has "$1"; }
 tapdesc() {
   local c
@@ -31,9 +31,19 @@ tapdesc() {
   return 0
 }
 shot() { adb exec-out screencap -p > "$OUT/screens/$1.png" 2>/dev/null; }
+wait_for() {  # $1 = needle, $2 = seconds
+  local i=0
+  while [ $i -lt "$2" ]; do
+    snap "wait"
+    if has "$1"; then return 0; fi
+    sleep 2; i=$((i+2))
+  done
+  return 1
+}
 launch_app() {
   adb shell monkey -p $APP -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-  sleep 8
+  sleep 3
+  wait_for "الفاتحة" 60 || { say "  [env] الرئيسية مش ظاهرة: $(ui descs | tr '\n' ' ' | cut -c1-500)"; return 1; }
 }
 scroll_to() {
   local i=0
@@ -58,12 +68,13 @@ open_downloads_screen() {
   return 0
 }
 open_player() {
-  launch_app
+  launch_app || return 1
   snap "home"
-  tapdesc "$1" || return 1
-  sleep 7
-  snap "player"
-  has "قائمة التشغيل"
+  say "  home_row_count=$(ui count "$1")"
+  tapdesc "$1" || { say "  [ui] صف «$1» مش موجود: $(ui descs | tr '\n' ' ' | cut -c1-400)"; return 1; }
+  if wait_for "قائمة التشغيل" 30; then return 0; fi
+  say "  [ui] المشغّل مفتحش بعد الضغط على «$1»: $(ui descs | tr '\n' ' ' | cut -c1-400)"
+  return 1
 }
 row() {
   local id="$1" st="$2" note="$3"
@@ -214,6 +225,7 @@ fi
 
 # ---------- D8 ----------
 D8=pass
+SEEN=0
 if open_player "مدنية · ٢٨٦ آية"; then
   has "تنزيل السورة" && tapdesc "تنزيل السورة"; sleep 4
 fi
@@ -226,12 +238,14 @@ if open_downloads_screen; then
     snap "d8_$i"
     N="$(ui rows)"
     say "  d8_$i: جارٍ التنزيل = $N"
+    [ "${N:-0}" -gt 0 ] && SEEN=1
     [ "${N:-0}" -gt 1 ] && D8=fail
     sleep 3
     i=$((i+1))
   done
 fi
-if [ "$D8" = pass ]; then row D8_queue_is_serial PASS "مفيش لقطة فيها أكتر من صف «جارٍ التنزيل»"
+if [ "$SEEN" = 0 ]; then row D8_queue_is_serial FAIL "مفيش أي صف «جارٍ التنزيل» — التنزيل مابدأش"
+elif [ "$D8" = pass ]; then row D8_queue_is_serial PASS "مفيش لقطة فيها أكتر من صف «جارٍ التنزيل»"
 else row D8_queue_is_serial FAIL "لقطة فيها صفين «جارٍ التنزيل» = الطابور مش متسلسل"; fi
 
 # ---------- D9 ----------
