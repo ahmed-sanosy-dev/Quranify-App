@@ -215,6 +215,51 @@ wait_new_notif() {
   done
   echo "NONE|"
 }
+# سحب الودجت بحقن الحدث على مستوى /dev/input: ضغط مطوّل، تحريك على ١٤ خطوة،
+# إفلات. input motionevent ما بينفعش (كل استدعاء جيستشر جديد)، وdraganddrop
+# ما سحبش على المحاكي.
+drag_widget() { # drag_widget <x> <y> <tx> <ty>
+  local x=$1 y=$2 tx=$3 ty=$4 dev maxx maxy W H sx sy stx sty
+  adb shell getevent -pl > "$DIR/getevent.txt" 2>&1
+  dev="$(tr -d '\r' < "$DIR/getevent.txt" | awk '/^add device/{d=$4} /ABS_MT_POSITION_X/{print d; exit}')"
+  maxx="$(tr -d '\r' < "$DIR/getevent.txt" | grep -m1 "ABS_MT_POSITION_X" | sed -n 's/.*max \([0-9]*\).*/\1/p')"
+  maxy="$(tr -d '\r' < "$DIR/getevent.txt" | grep -m1 "ABS_MT_POSITION_Y" | sed -n 's/.*max \([0-9]*\).*/\1/p')"
+  W="$(adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1/p' | head -1)"
+  H="$(adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\2/p' | head -1)"
+  say "  drag_id=$(adb shell id 2>/dev/null | tr -d '\r' | cut -c1-40)"
+  say "  drag_dev=${dev:-none} maxx=${maxx:-0} maxy=${maxy:-0} screen=${W:-0}x${H:-0}"
+  if [ -z "$dev" ] || [ -z "$maxx" ] || [ -z "$maxy" ] || [ -z "$W" ] || [ -z "$H" ]; then
+    say "  drag_sendevent=UNAVAILABLE"
+    return 1
+  fi
+  sx=$(( x * maxx / W )); sy=$(( y * maxy / H ))
+  stx=$(( tx * maxx / W )); sty=$(( ty * maxy / H ))
+  say "  drag_dev_coords=$sx,$sy -> $stx,$sty"
+  adb shell "D=$dev; SX=$sx; SY=$sy; TX=$stx; TY=$sty
+sendevent \$D 3 47 0
+sendevent \$D 3 57 1
+sendevent \$D 3 53 \$SX
+sendevent \$D 3 54 \$SY
+sendevent \$D 1 330 1
+sendevent \$D 0 0 0
+sleep 1
+i=1
+while [ \$i -le 14 ]; do
+  X=\$(( SX + (TX-SX)*i/14 )); Y=\$(( SY + (TY-SY)*i/14 ))
+  sendevent \$D 3 53 \$X
+  sendevent \$D 3 54 \$Y
+  sendevent \$D 0 0 0
+  sleep 0.08
+  i=\$((i+1))
+done
+sleep 1
+sendevent \$D 3 57 4294967295
+sendevent \$D 1 330 0
+sendevent \$D 0 0 0" > "$DIR/drag_sendevent.log" 2>&1
+  say "  drag_sendevent_exit=$?"
+  return 0
+}
+
 capture_shade() { # capture_shade <tag>
   local tag="$1" eb h1 h2
   adb shell cmd statusbar expand-notifications >/dev/null 2>&1
@@ -471,16 +516,18 @@ if [ "$PREV" != "NONE" ] && [ -n "$PREV" ]; then
   set -- $PREV
   X=$(( ($1 + $3) / 2 )); Y=$(( ($2 + $4) / 2 ))
   say "  drag_from=$X $Y"
-  # السحب: input draganddrop بيعمل ضغط مطوّل + تحريك + إفلات في جيستشر واحد.
-  # استدعاءات input motionevent المنفصلة كل واحد فيها downTime جديد، فالنظام
-  # بيشوفهم جيستشرات منفصلة والويدجت ما بيتسحبش.
-  adb shell input draganddrop $X $Y 540 900 2000 >/dev/null 2>&1
+  adb shell input > "$DIR/input_usage.txt" 2>&1
+  say "  input_usage=$(tr '\n' ' ' < "$DIR/input_usage.txt" | tr -d '\r' | cut -c1-240)"
+  adb shell input draganddrop $X $Y 540 900 2000 > "$DIR/drag_draganddrop.log" 2>&1
   sleep 6
   dump w4 >/dev/null 2>&1
   if [ "$(ui has "$DIR/w4.xml" "آية اليوم من ترتيل" contains 2>/dev/null)" = "YES" ]; then
-    say "  drag_retry=YES — لسه في المشيكر، محاولة تانية أطول"
-    adb shell input draganddrop $X $Y 540 700 3000 >/dev/null 2>&1
+    say "  draganddrop=FAIL ($(tr '\n' ' ' < "$DIR/drag_draganddrop.log" | cut -c1-120)) — بنجرّب sendevent"
+    drag_widget $X $Y 540 900
     sleep 6
+    dump w4 >/dev/null 2>&1
+  else
+    say "  draganddrop=OK"
   fi
 fi
 dump w4 >/dev/null 2>&1
