@@ -16,9 +16,13 @@ PASSED=0
 say() { echo "$@"; }
 
 dump_to() {
+  local f="$OUT/dumps/$1.xml"
+  rm -f "$f"
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  adb pull /sdcard/ui.xml "$OUT/dumps/$1.xml" >/dev/null 2>&1
-  echo "$OUT/dumps/$1.xml"
+  adb pull /sdcard/ui.xml "$f" >/dev/null 2>&1
+  # uiautomator بيرفض يعمل dump وقت الأنيميشن؛ من غير الملف ده كل الفحوص بتقع بـtraceback
+  [ -s "$f" ] || echo '<hierarchy></hierarchy>' > "$f"
+  echo "$f"
 }
 CUR=""
 snap() { CUR="$(dump_to "$1")"; }
@@ -99,6 +103,7 @@ adb shell svc data enable >/dev/null 2>&1
 adb logcat -c >/dev/null 2>&1
 launch_app
 snap "boot"
+shot "boot"
 say "  reciter_dir_before=$(disk_list | tr '\n' ' ')"
 
 # ---------- D1 ----------
