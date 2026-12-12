@@ -15,6 +15,7 @@ import 'package:quran_fi/components/sleep_timer_dialog.dart';
 import 'package:quran_fi/components/sound_icon.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/l10n/reciter_names_ar.dart';
+import 'package:quran_fi/models/recitator.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/notifiers/play_button_notifier.dart';
 import 'package:quran_fi/notifiers/repeat_mode_notifer.dart';
@@ -699,63 +700,68 @@ class _DownloadActionState extends State<_DownloadAction> {
     // بيترسم في نفس التحديث.
     return ValueListenableBuilder<String>(
       valueListenable: pageManager.currentMediaIdNotifier,
-      builder: (context, _, __) => AnimatedBuilder(
-        animation: manager,
-        builder: (context, _) {
-          if (!manager.isSupported) {
-            return const SizedBox.shrink();
-          }
-          final surahId = pageManager.currentSurahId;
-          if (surahId == null) {
-            return const SizedBox.shrink();
-          }
-          final reciterId = pageManager.currentRecitator.value.id;
-          final task = manager.tasks
-              .where((t) => t.surahId == surahId && t.reciterId == reciterId)
-              .firstOrNull;
+      builder: (context, _, __) => ValueListenableBuilder<Recitator>(
+        // R2: حالة التنزيل مربوطة بالقارئ كمان. من غير ده، تغيير القارئ
+        // كان بيسيب الزر على حالة القارئ القديم لحد rebuild تاني.
+        valueListenable: pageManager.currentRecitator,
+        builder: (context, __, ___) => AnimatedBuilder(
+          animation: manager,
+          builder: (context, _) {
+            if (!manager.isSupported) {
+              return const SizedBox.shrink();
+            }
+            final surahId = pageManager.currentSurahId;
+            if (surahId == null) {
+              return const SizedBox.shrink();
+            }
+            final reciterId = pageManager.currentRecitator.value.id;
+            final task = manager.tasks
+                .where((t) => t.surahId == surahId && t.reciterId == reciterId)
+                .firstOrNull;
 
-          if (task != null && task.isFinished) {
-            return IconButton(
-              tooltip: l10n.downloads,
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const DownloadsPage()),
-              ),
-              icon: Icon(Icons.download_done,
-                  color: Theme.of(context).colorScheme.primary),
-            );
-          }
-          if (task != null &&
-              (task.status == DownloadStatus.running ||
-                  task.status == DownloadStatus.queued)) {
-            final fraction = task.fraction;
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Center(
-                child: SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(
-                    value: fraction,
-                    strokeWidth: 2.5,
+            if (task != null && task.isFinished) {
+              return IconButton(
+                tooltip: l10n.downloads,
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const DownloadsPage()),
+                ),
+                icon: Icon(Icons.download_done,
+                    color: Theme.of(context).colorScheme.primary),
+              );
+            }
+            if (task != null &&
+                (task.status == DownloadStatus.running ||
+                    task.status == DownloadStatus.queued)) {
+              final fraction = task.fraction;
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Center(
+                  child: SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      value: fraction,
+                      strokeWidth: 2.5,
+                    ),
                   ),
                 ),
-              ),
+              );
+            }
+            return IconButton(
+              tooltip: l10n.downloadSurah,
+              onPressed: () async {
+                await manager.enqueue(surahId: surahId, reciterId: reciterId);
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text(l10n
+                      .downloadStarted(pageManager.currentSurahArabicTitle)),
+                ));
+              },
+              icon: const Icon(Icons.download_for_offline_outlined),
             );
-          }
-          return IconButton(
-            tooltip: l10n.downloadSurah,
-            onPressed: () async {
-              await manager.enqueue(surahId: surahId, reciterId: reciterId);
-              if (!context.mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                content: Text(
-                    l10n.downloadStarted(pageManager.currentSurahArabicTitle)),
-              ));
-            },
-            icon: const Icon(Icons.download_for_offline_outlined),
-          );
-        },
+          },
+        ),
       ),
     );
   }
