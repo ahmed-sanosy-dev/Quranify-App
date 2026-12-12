@@ -31,7 +31,6 @@ import 'package:quran_fi/themes/tarteel_theme.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'helpers/fake_audio_handler.dart';
 import 'helpers/just_audio_ordering_handler.dart';
 
 class _SilentSource implements DownloadSource {

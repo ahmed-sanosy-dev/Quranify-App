@@ -623,8 +623,6 @@ class _DownloadActionState extends State<_DownloadAction> {
   String? _diagSignature;
 
   /// حقيقة «منزّلة» من القرص، بمفتاح (سورة:قارئ).
-  String? _diskKey;
-  Future<bool>? _diskFuture;
   StreamSubscription<MediaItem?>? _mediaSub;
   DownloadManager? _manager;
 
