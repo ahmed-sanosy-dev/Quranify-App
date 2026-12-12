@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:animated_background/animated_background.dart';
@@ -602,32 +603,81 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
 ///
 /// قبل كده مفيش أي مكان في التطبيق بيطلب تنزيل، فشاشة التنزيلات كانت تفضل
 /// فاضية على طول. الزر ده بيوضّح الحالة: مش منزّلة، جاري التنزيل، أو منزّلة.
-class _DownloadAction extends StatelessWidget {
+class _DownloadAction extends StatefulWidget {
   const _DownloadAction({required this.pageManager});
 
   final PageManager pageManager;
 
   @override
+  State<_DownloadAction> createState() => _DownloadActionState();
+}
+
+class _DownloadActionState extends State<_DownloadAction> {
+  /// آخر سبب اتطبع. اللوج بيتنادى من initState / didChangeDependencies /
+  /// مستمع mediaItem — مش من build()، ومرة واحدة لكل سبب.
+  String? _loggedReason;
+  StreamSubscription<MediaItem?>? _mediaSub;
+
+  @override
+  void initState() {
+    super.initState();
+    if (getIt.isRegistered<AudioHandler>()) {
+      _mediaSub =
+          getIt<AudioHandler>().mediaItem.listen((_) => _logHiddenReason());
+    }
+    _logHiddenReason();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _logHiddenReason();
+  }
+
+  @override
+  void dispose() {
+    _mediaSub?.cancel();
+    super.dispose();
+  }
+
+  /// سبب اختفاء الزر — بره build()، عشان ما يطبعش مع كل rebuild.
+  void _logHiddenReason() {
+    final String? reason;
+    if (!getIt.isRegistered<DownloadManager>()) {
+      reason = '[download] الزر مخفي: DownloadManager مش مسجّل';
+    } else if (!getIt<DownloadManager>().isSupported) {
+      reason = '[download] الزر مخفي: isSupported=false '
+          '(platform=${defaultTargetPlatform.name})';
+    } else if (widget.pageManager.currentSurahId == null) {
+      final mediaItem = getIt.isRegistered<AudioHandler>()
+          ? getIt<AudioHandler>().mediaItem.value
+          : null;
+      reason = '[download] الزر مخفي: مفيش سورة حالية '
+          '(mediaItem.id=${mediaItem?.id})';
+    } else {
+      reason = null;
+    }
+    if (reason == null || reason == _loggedReason) return;
+    _loggedReason = reason;
+    debugPrint(reason);
+  }
+
+  @override
   Widget build(BuildContext context) {
     if (!getIt.isRegistered<DownloadManager>()) {
-      debugPrint('[download] الزر مخفي: DownloadManager مش مسجّل');
       return const SizedBox.shrink();
     }
     final manager = getIt<DownloadManager>();
+    final pageManager = widget.pageManager;
     final l10n = AppLocalizations.of(context);
     return AnimatedBuilder(
       animation: manager,
       builder: (context, _) {
         if (!manager.isSupported) {
-          // سبب مقيس لاختفاء الزر على الجهاز.
-          debugPrint('[download] الزر مخفي: isSupported=false '
-              '(platform=${defaultTargetPlatform.name})');
           return const SizedBox.shrink();
         }
         final surahId = pageManager.currentSurahId;
         if (surahId == null) {
-          debugPrint('[download] الزر مخفي: مفيش سورة حالية '
-              '(mediaItem.id=${getIt<AudioHandler>().mediaItem.value?.id})');
           return const SizedBox.shrink();
         }
         final reciterId = pageManager.currentRecitator.value.id;

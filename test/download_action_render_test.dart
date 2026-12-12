@@ -56,6 +56,15 @@ void main() {
   });
 
   Future<void> pump(WidgetTester tester) async {
+    // سطح بمقاس تليفون حقيقي (١٠٨٠×٢٣٤٠). السطح الافتراضي ٨٠٠×٦٠٠ بيخلّي
+    // عمود شاشة المشغّل يطفح ٥١٩ بكسل، فالاختبار كان بيسقط حسب ترتيب الملفات.
+    // سطح واسع وثابت: خط الاختبار (Ahem) أعرض من الخط الحقيقي، فالسطح
+    // الافتراضي ٨٠٠×٦٠٠ كان بيخلّي العمود يطفح ٥١٩ بكسل، والاختبار كان
+    // بيسقط أو يعدّي حسب ترتيب تشغيل الملفات.
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(ChangeNotifierProvider<ViewShapeProvider>.value(
       value: ViewShapeProvider(),
       child: MaterialApp(
@@ -91,7 +100,8 @@ void main() {
     if (getIt.isRegistered<DownloadManager>()) {
       getIt.unregister<DownloadManager>();
     }
-    final manager = DownloadManager(source: _SilentSource(), isSupported: false);
+    final manager =
+        DownloadManager(source: _SilentSource(), isSupported: false);
     getIt.registerSingleton<DownloadManager>(manager);
     addTearDown(manager.dispose);
     await pump(tester);
