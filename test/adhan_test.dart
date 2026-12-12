@@ -68,14 +68,28 @@ class _FakeGateway implements NotificationGateway {
   Future<void> cancelAll() async {}
 }
 
-/// بوابة بتسجّل إنشاء قناة الأذان.
+/// بوابة بتحاكي مخزن قنوات أندرويد، وبتنفّذ نفس خطة الإنتاج
+/// (`adhanChannelPlan`) عشان القناة الواحدة تتقاس فعلًا.
 class _ChannelGateway extends _FakeGateway
     implements NotificationChannelCreator {
-  final List<String?> channels = <String?>[];
+  final Map<String, String?> channels = <String, String?>{};
+  final List<String> calls = <String>[];
 
   @override
-  Future<void> ensureAdhanChannel(String? soundResource) async =>
-      channels.add(soundResource);
+  Future<void> ensureAdhanChannel(String? soundResource) async {
+    final existing = channels[kAdhanChannelId];
+    for (final step in adhanChannelPlan(
+        existingSound: existing, desiredSound: soundResource)) {
+      switch (step) {
+        case AdhanChannelStep.delete:
+          channels.remove(kAdhanChannelId);
+          calls.add('delete');
+        case AdhanChannelStep.create:
+          channels[kAdhanChannelId] = soundResource;
+          calls.add('create:$soundResource');
+      }
+    }
+  }
 }
 
 void main() {
@@ -136,8 +150,47 @@ void main() {
 
     await scheduler.sync(now: now);
 
-    expect(gateway.channels, <String?>['tone_chime'],
-        reason: 'القناة تتعمل بنفس صوت الأذان المختار');
+    expect(gateway.channels, <String, String?>{kAdhanChannelId: 'tone_chime'},
+        reason: 'قناة واحدة، بنفس صوت الأذان المختار');
+    expect(gateway.calls, <String>['delete', 'create:tone_chime']);
+  });
+
+  test('قناة واحدة للأذان: تغيير الصوت مرتين بيسيب قناة واحدة بصوت آخر صوت',
+      () async {
+    final settings = PrayerSettings();
+    await settings.load();
+    final now = nowBeforeFajr(settings);
+    await settings.setEnabled(PrayerName.fajr, true);
+    final gateway = _ChannelGateway();
+    final scheduler = AdhanScheduler(settings: settings, gateway: gateway);
+
+    await settings.setSound(PrayerSound.soft);
+    await scheduler.sync(now: now);
+    await settings.setSound(PrayerSound.chime);
+    await scheduler.sync(now: now);
+    await settings.setSound(PrayerSound.alert);
+    await scheduler.sync(now: now);
+
+    expect(gateway.channels.length, 1,
+        reason: 'قناة واحدة بس في إعدادات أندرويد');
+    expect(gateway.channels[kAdhanChannelId], 'tone_alert');
+  });
+
+  test('نفس الصوت ما بيعملش أي حاجة للقناة', () async {
+    final settings = PrayerSettings();
+    await settings.load();
+    final now = nowBeforeFajr(settings);
+    await settings.setEnabled(PrayerName.fajr, true);
+    await settings.setSound(PrayerSound.soft);
+    final gateway = _ChannelGateway();
+    final scheduler = AdhanScheduler(settings: settings, gateway: gateway);
+
+    await scheduler.sync(now: now);
+    gateway.calls.clear();
+    await scheduler.sync(now: now);
+
+    expect(gateway.calls, isEmpty,
+        reason: 'إعادة الجدولة ما ترجّعش إعدادات المستخدم للقناة للافتراضي');
   });
 
   test('مفيش صلاة مفعّلة = مفيش قناة بتتعمل', () async {
@@ -150,6 +203,7 @@ void main() {
     await scheduler.sync(now: now);
 
     expect(gateway.channels, isEmpty);
+    expect(gateway.calls, isEmpty);
   });
 
   testWidgets('الشاشة بتعرض المواقيت الخمسة والمدينة والصوت', (tester) async {

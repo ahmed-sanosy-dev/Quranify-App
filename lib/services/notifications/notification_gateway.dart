@@ -68,8 +68,32 @@ abstract class NotificationGateway {
 /// واجهة منفصلة بدل ما نضيفها لـ`NotificationGateway` عشان البوابات القديمة
 /// والاختبارات ما تتكسرش، والنداء بيحصل بـ`is` زي `PlaybackFailureSource`.
 abstract class NotificationChannelCreator {
-  /// ينشئ قناة الأذان للصوت المختار (قناة لكل صوت).
+  /// يضمن وجود قناة الأذان الوحيدة بالصوت المختار.
   Future<void> ensureAdhanChannel(String? soundResource);
+}
+
+/// معرّف قناة الأذان الوحيدة. كل أصوات الأذان على نفس القناة، عشان المستخدم
+/// ما يلاقيش قناة لكل صوت في إعدادات أندرويد.
+const String kAdhanChannelId = 'adhan';
+
+/// خطوة في تحديث قناة الأذان.
+enum AdhanChannelStep { delete, create }
+
+/// خطة تحديث قناة الأذان لما الصوت يتغيّر.
+///
+/// أندرويد ما بيسمحش بتغيير صوت قناة موجودة، وفيه قناة واحدة بس: بنمسحها
+/// ونعيد إنشاءها بنفس المعرّف بالصوت الجديد. لو الصوت هو نفسه مفيش أي خطوة،
+/// عشان إعدادات المستخدم للقناة (أهمية/اهتزاز) ما ترجعش لقيمها الافتراضية
+/// مع كل فتح للتطبيق.
+List<AdhanChannelStep> adhanChannelPlan({
+  required String? existingSound,
+  required String? desiredSound,
+}) {
+  if (existingSound == desiredSound) return const <AdhanChannelStep>[];
+  return const <AdhanChannelStep>[
+    AdhanChannelStep.delete,
+    AdhanChannelStep.create,
+  ];
 }
 
 /// ينشئ البوابة المناسبة للمنصة: تنفيذ حقيقي على أندرويد/iOS، ولا شيء على الويب.

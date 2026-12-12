@@ -21,10 +21,6 @@ class LocalNotificationGateway
 
   static const String channelId = 'tarteel_reminder';
 
-  /// معرّف قناة الأذان: قناة منفصلة لكل صوت، لأن أندرويد ما بيغيّرش صوت قناة
-  /// موجودة.
-  static String adhanChannelId(String? soundResource) =>
-      soundResource == null ? channelId : '${channelId}_$soundResource';
   static const String channelName = 'تذكيرات ترتيل';
   static const int reminderId = 3101;
 
@@ -284,7 +280,7 @@ class LocalNotificationGateway
       mode: await _scheduleMode(),
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
-          adhanChannelId(soundResource),
+          kAdhanChannelId,
           channelName,
           channelDescription: 'تذكيرات ترتيل ومواقيت الصلاة',
           importance: Importance.high,
@@ -298,21 +294,45 @@ class LocalNotificationGateway
     );
   }
 
+  /// قناة الأذان الوحيدة (`kAdhanChannelId`)، بصوت الأذان المختار.
+  ///
+  /// لو الصوت اتغيّر بنمسح القناة ونعيد إنشاءها بنفس المعرّف: أندرويد ما
+  /// بيسمحش بتغيير صوت قناة موجودة، والمستخدم لازم يشوف قناة واحدة بس.
   @override
   Future<void> ensureAdhanChannel(String? soundResource) async {
     await initialize();
     final android = _plugin.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
     if (android == null) return;
-    await android.createNotificationChannel(AndroidNotificationChannel(
-      adhanChannelId(soundResource),
-      channelName,
-      description: 'تذكيرات ترتيل ومواقيت الصلاة',
-      importance: Importance.high,
-      sound: soundResource == null
-          ? null
-          : RawResourceAndroidNotificationSound(soundResource),
-    ));
+    final channels = await android.getNotificationChannels() ??
+        <AndroidNotificationChannel>[];
+    String? existingSound;
+    for (final channel in channels) {
+      if (channel.id != kAdhanChannelId) continue;
+      final sound = channel.sound;
+      existingSound =
+          sound is RawResourceAndroidNotificationSound ? sound.sound : null;
+    }
+    final plan = adhanChannelPlan(
+      existingSound: existingSound,
+      desiredSound: soundResource,
+    );
+    for (final step in plan) {
+      switch (step) {
+        case AdhanChannelStep.delete:
+          await android.deleteNotificationChannel(channelId: kAdhanChannelId);
+        case AdhanChannelStep.create:
+          await android.createNotificationChannel(AndroidNotificationChannel(
+            kAdhanChannelId,
+            channelName,
+            description: 'تذكيرات ترتيل ومواقيت الصلاة',
+            importance: Importance.high,
+            sound: soundResource == null
+                ? null
+                : RawResourceAndroidNotificationSound(soundResource),
+          ));
+      }
+    }
   }
 
   @override
