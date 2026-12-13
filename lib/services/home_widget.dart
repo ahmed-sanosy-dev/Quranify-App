@@ -188,11 +188,21 @@ Future<bool> syncHomeWidgetOnStartup({
   HomeWidgetBridge? bridge,
   DateTime? now,
   QuranMushaf? mushaf,
+  Duration retryDelay = const Duration(seconds: 2),
 }) async {
   try {
     final loaded = mushaf ?? await const QuranRepository().load();
     final payload = DailyVerse.payloadFor(loaded, now ?? DateTime.now());
-    final ok = await (bridge ?? HomeWidgetBridge()).update(payload);
+    final target = bridge ?? HomeWidgetBridge();
+    var ok = await target.update(payload);
+    if (!ok) {
+      // محاولة تانية: أول نداء بعد فتح التطبيق ممكن يسبق جاهزية القناة
+      // الأصلية، والودجت يفضل على النص الافتراضي («ترتيل»).
+      developer.log('startup widget sync retry after: ${target.lastError}',
+          name: 'tarteel.widget');
+      await Future<void>.delayed(retryDelay);
+      ok = await target.update(payload);
+    }
     developer.log('startup widget sync ok=$ok', name: 'tarteel.widget');
     return ok;
   } catch (error, stack) {

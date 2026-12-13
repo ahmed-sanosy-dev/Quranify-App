@@ -44,6 +44,34 @@ void main() {
     expect(args['footer'], contains('آية'));
   });
 
+  test('لو التحديث فشل مرة، بيتعاد مرة تانية بدل ما الودجت يفضل افتراضي',
+      () async {
+    const channel = MethodChannel('tarteel/widget_retry');
+    var calls = 0;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      calls++;
+      if (calls == 1) {
+        throw PlatformException(code: 'not_ready', message: 'القناة لسه');
+      }
+      return true;
+    });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
+
+    final ok = await syncHomeWidgetOnStartup(
+      bridge: HomeWidgetBridge(channel: channel),
+      mushaf: mushaf,
+      now: DateTime(2026, 12, 13),
+      retryDelay: Duration.zero,
+    );
+
+    expect(ok, isTrue, reason: 'المحاولة التانية نجحت');
+    expect(calls, 2, reason: 'محاولة تانية واحدة بس');
+  });
+
   test('آية اليوم بتبعت السورة والآية للودجت', () async {
     final payload = DailyVerse.payloadFor(mushaf, DateTime(2026, 12, 13));
     final map = payload.toMap();
