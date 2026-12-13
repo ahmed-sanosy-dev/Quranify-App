@@ -72,6 +72,23 @@ void main() {
         reason: 'أرقام الـintent من الآية المعروضة مش من موارد ثابتة');
   });
 
+  test('Dart بيطلب refresh والنص بيتجاب في الـnative من أصل الصفحة', () {
+    final activity =
+        _read('android/app/src/main/kotlin/com/tarteel/app/MainActivity.kt');
+    expect(activity, contains('"refresh" -> {'));
+    final bridge = _read('lib/services/home_widget.dart');
+    expect(bridge, contains("invokeMethod<void>('refresh')"));
+    expect(bridge, isNot(contains("invokeMethod<void>('update'")),
+        reason: 'مفيش نص آية بيتكتب من Dart — مصدر واحد للنص في الـnative');
+    final generated =
+        _read('android/app/src/main/kotlin/com/tarteel/app/DailyVerseNative.kt');
+    expect(generated, contains('TEXT_VERSION'));
+    final provider =
+        _read('android/app/src/main/kotlin/com/tarteel/app/TarteelWidgetProvider.kt');
+    expect(provider, contains('KEY_TEXT_VERSION'),
+        reason: 'من غير البصمة المحفوظ القديم ما بيتجددش أبدًا');
+  });
+
   test('جدول الـnative متولّد من مصدر Dart', () {
     final generated =
         _read('android/app/src/main/kotlin/com/tarteel/app/DailyVerseNative.kt');

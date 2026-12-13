@@ -1,25 +1,59 @@
-// الجدول في الـnative لازم يفضل مطابق للجدول في Dart.
+// الجدول في الـnative لازم يفضل مطابق لجدول Dart **ولنص صفحة القراءة**.
 //
-// الودجت بيحسب آية اليوم بنفسه في Kotlin (`DailyVerseNative`) عشان يشتغل من غير
-// Dart. يعني فيه جدولين. الملف في الكوتلن **مولَّد** من المصدر في Dart
-// (`tool/sync_daily_verses.dart`)، والاختبار ده بيفشل أول ما الاتنين يفترقوا.
+// عيب (١٣ ديسمبر ٢٠٢٦، قياس المحاكي): نص الودجت كان جاي من حزمة `quran`، وصفحة
+// القراءة بتقرا من `assets/quran/quran-uthmani.txt`، فطلعوا مختلفين في علامتين
+// تشكيل (`reading_page_has_body_exact=NO`). الملف في الكوتلن بقى **مولَّد** من
+// نفس أصل الصفحة (`tool/sync_daily_verses.dart`)، والاختبار ده بيفشل عند أي
+// اختلاف حرف واحد.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:quran/quran.dart' as quran;
 import 'package:quran_fi/services/daily_verses.dart';
+import 'package:quran_fi/services/quran_repository.dart';
 
 import '../tool/sync_daily_verses.dart' as sync;
 
 const String _kotlinPath =
     'android/app/src/main/kotlin/com/tarteel/app/DailyVerseNative.kt';
 
+String _escape(String value) => value
+    .replaceAll(r'\', r'\\')
+    .replaceAll('"', r'\"')
+    .replaceAll(r'$', r'\$');
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late QuranMushaf mushaf;
+
+  setUpAll(() async {
+    mushaf = await const QuranRepository().load();
+  });
+
   String kotlin() {
     final file = File(_kotlinPath);
     expect(file.existsSync(), isTrue, reason: 'الملف المولَّد مش موجود');
     return file.readAsStringSync();
   }
+
+  test('نص كل آية في الودجت هو نفسه نص صفحة القراءة حرف بحرف', () {
+    final source = kotlin();
+    for (final verse in DailyVerses.table) {
+      final page = mushaf.verse(verse.surah, verse.ayah);
+      expect(page, isNotNull, reason: '${verse.surah}:${verse.ayah} مش في الأصل');
+      expect(source, contains(_escape(page!.uthmani)),
+          reason: 'نص ${verse.surah}:${verse.ayah} في الودجت مختلف عن الصفحة');
+    }
+  });
+
+  test('العلامات اللي كانت مختلفة (16:128) بقت من الأصل', () {
+    final page = mushaf.verse(16, 128)!.uthmani;
+    expect(page.contains('\u06df'), isTrue,
+        reason: 'نص الأصل فيه U+06DF');
+    expect(page.contains('\u06e1'), isFalse);
+    expect(kotlin(), contains(_escape(page)),
+        reason: 'الودجت لازم يعرض نفس رسم الأصل');
+  });
 
   test('ملف الكوتلن مطابق للمصدر — شغّل dart run tool/sync_daily_verses.dart',
       () {
@@ -27,26 +61,26 @@ void main() {
         reason: 'الجدول في الـnative اختلف عن الجدول في Dart');
   });
 
-  test('الجدول ٥٥ آية، وكل آية في الكوتلن بنفس نص حزمة quran', () {
+  test('الجدول ٥٥ آية والسورة/الآية في الكوتلن مطابقة لجدول Dart', () {
     final source = kotlin();
     expect(DailyVerses.table.length, 55);
     for (final verse in DailyVerses.table) {
       expect(source, contains('Verse(${verse.surah}, ${verse.ayah}, '),
           reason: '${verse.surah}:${verse.ayah} مش في الكوتلن');
-      final text = quran
-          .getVerse(verse.surah, verse.ayah)
-          .replaceAll(r'\', r'\\')
-          .replaceAll('"', r'\"')
-          .replaceAll(r'$', r'\$');
-      expect(source, contains(text),
-          reason: 'نص ${verse.surah}:${verse.ayah} مختلف بين اللغتين');
     }
   });
 
   test('اختيار اليوم في الكوتلن بنفس صيغة Dart', () {
-    final source = kotlin();
-    expect(source, contains('(dayOfYear(date) - 1) % table.size'),
+    expect(kotlin(), contains('(dayOfYear(date) - 1) % table.size'),
         reason: 'لو الصيغة اتغيّرت في لغتين، نفس اليوم هيطلع آيتين');
+  });
+
+  test('بصمة النص مولَّدة من النصوص، فبتتغيّر لو أي حرف اتغيّر', () {
+    final source = kotlin();
+    final match = RegExp(r'const val TEXT_VERSION = "([0-9a-f]{8})"')
+        .firstMatch(source);
+    expect(match, isNotNull, reason: 'من غير البصمة الودجت ما بيعرفش المحفوظ قديم');
+    expect(source, contains('savedTextVersion != TEXT_VERSION'));
   });
 
   test('المصدر في Dart بيشاور على الملف المولَّد والعكس', () {

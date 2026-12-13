@@ -1,144 +1,77 @@
 // عيب ٥ (١٠ ديسمبر ٢٠٢٦): الودجت لازم يعرض آخر آية محفوظة فورًا، ولو مفيش
 // آية مضمّنة في الودجت نفسه — مش رسالة «افتح التطبيق».
+//
+// عيب (١٣ ديسمبر ٢٠٢٦، قياس المحاكي): نص الودجت كان بيتحسب في Dart من حزمة
+// `quran` فطلع مختلف في علامتين تشكيل عن نص صفحة القراءة. دلوقتي Dart بيطلب
+// `refresh` بس، والنص بيتجاب في الـnative من نفس أصل الصفحة.
 import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:quran/quran.dart' as quran;
 
-import 'package:quran_fi/services/daily_verses.dart';
 import 'package:quran_fi/services/home_widget.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('التحديث التلقائي عند الفتح يرسل آية اليوم للودجت', () async {
-    const channel = MethodChannel('tarteel/widget');
+  /// يسجّل نداءات قناة الودجت ويرجّع رد ثابت.
+  ({List<MethodCall> calls, HomeWidgetBridge bridge}) recorder(
+    String name, {
+    Object? Function(MethodCall call)? reply,
+  }) {
+    final channel = MethodChannel(name);
     final calls = <MethodCall>[];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
       calls.add(call);
-      return true;
+      return reply?.call(call) ?? true;
     });
     addTearDown(() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, null);
     });
+    return (calls: calls, bridge: HomeWidgetBridge(channel: channel));
+  }
 
-    final ok = await syncHomeWidgetOnStartup(
-      bridge: HomeWidgetBridge(channel: channel),
-      now: DateTime(2026, 12, 10),
-    );
+  test('التحديث التلقائي عند الفتح يطلب إعادة حساب الودجت', () async {
+    final r = recorder('tarteel/widget');
+
+    final ok = await syncHomeWidgetOnStartup(bridge: r.bridge);
 
     expect(ok, isTrue);
-    expect(calls, hasLength(1));
-    expect(calls.single.method, 'update');
-    final args = calls.single.arguments as Map;
-    expect((args['body'] as String).isNotEmpty, isTrue);
-    expect(args['title'], 'آية اليوم');
-    expect(args['footer'], contains('آية'));
+    expect(r.calls, hasLength(1));
+    expect(r.calls.single.method, 'refresh');
   });
 
-  test('الودجت بياخد سورة وآية عند الفتح (قبل runApp)', () async {
-    const channel = MethodChannel('tarteel/widget_publish');
-    final calls = <MethodCall>[];
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, (call) async {
-      calls.add(call);
-      return true;
-    });
-    addTearDown(() {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(channel, null);
-    });
+  test('فتح التطبيق بيطلب تحديث الودجت قبل runApp', () async {
+    final r = recorder('tarteel/widget_publish');
 
-    final ok = await publishWidgetPayload(
-      bridge: HomeWidgetBridge(channel: channel),
-      now: DateTime(2026, 12, 13),
-    );
+    final ok = await publishWidgetPayload(bridge: r.bridge);
 
     expect(ok, isTrue);
-    // كتابة فورية لآية اليوم + كتابة تانية بعدها: آخر واحدة هي اللي تهم.
-    final args = calls.last.arguments as Map;
-    expect(args['surah'] as int, inInclusiveRange(1, 114),
-        reason: 'من غير سورة الودجت مش هيعرف يفتح آية');
-    expect(args['ayah'] as int, greaterThan(0));
-    expect(args['title'], 'آية اليوم');
+    expect(r.calls.map((c) => c.method), everyElement('refresh'));
   });
 
-  test('الـprefs بتتكتب فورًا بآية اليوم من غير ما تحمّل أي ملف', () async {
-    const channel = MethodChannel('tarteel/widget_seed');
-    final calls = <Map>[];
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, (call) async {
-      calls.add(call.arguments as Map);
-      return true;
-    });
-    addTearDown(() {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(channel, null);
-    });
+  test('Dart ما بيبعتش نص الآية للودجت — النص من مصدر الصفحة في الـnative',
+      () async {
+    final r = recorder('tarteel/widget_no_body');
 
-    await publishWidgetPayload(
-      bridge: HomeWidgetBridge(channel: channel),
-      now: DateTime(2026, 12, 13),
-    );
+    await publishWidgetPayload(bridge: r.bridge);
 
-    expect(calls.length, greaterThanOrEqualTo(2),
-        reason: 'كتابة فورية + كتابة آية اليوم');
-    final pick = DailyVerses.pickForDate(DateTime(2026, 12, 13));
-    expect(calls.first['surah'], pick.surah,
-        reason: 'أول كتابة هي آية اليوم نفسها، ومحتواها من الحزمة مش من ملف');
-    expect(calls.first['ayah'], pick.ayah);
-    expect(calls.last['title'], 'آية اليوم');
-  });
-
-  // عيب (١٣ ديسمبر ٢٠٢٦): أول كتابة للودجت عند الفتح كانت الآية المضمّنة
-  // الثابتة (٩٤:٦) بعنوان «ترتيل». معنى كده إن الودجت بيعرض نفس الآية كل يوم
-  // لحد ما تحميل المصحف ينجح، ولو التحميل فشل ما بيتغيّرش أبدًا. المطلوب: أول
-  // كتابة تكون آية اليوم نفسها، فمحتواها ما يعتمدش على تحميل أي ملف.
-  test('أول كتابة للودجت عند الفتح هي آية اليوم، مش آية ثابتة', () async {
-    const channel = MethodChannel('tarteel/widget_daily_first');
-    final calls = <Map>[];
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, (call) async {
-      calls.add(call.arguments as Map);
-      return true;
-    });
-    addTearDown(() {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(channel, null);
-    });
-
-    await publishWidgetPayload(
-      bridge: HomeWidgetBridge(channel: channel),
-      now: DateTime(2026, 12, 13),
-    );
-
-    expect(calls.first['title'], 'آية اليوم',
-        reason: 'أول كتابة هي اللي الودجت بيعرضها لو أي خطوة بعدها فشلت');
-    final pick = DailyVerses.pickForDate(DateTime(2026, 12, 13));
-    expect(calls.first['surah'], pick.surah);
-    expect(calls.first['ayah'], pick.ayah);
-    expect(calls.first['body'], quran.getVerse(pick.surah, pick.ayah),
-        reason: 'النص نفسه من حزمة quran، مش آية مضمّنة ثابتة');
-    expect(calls.first['footer'], contains('آية'));
+    expect(r.calls, isNotEmpty);
+    for (final call in r.calls) {
+      expect(call.method, isNot('update'),
+          reason: 'أي نص بيتبعت من Dart بيرجع يفرّق عن نص صفحة القراءة');
+      expect(call.arguments, isNull);
+    }
   });
 
   test('فشل الكتابة ما بيكسرش فتح التطبيق', () async {
-    const channel = MethodChannel('tarteel/widget_publish_fail');
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, (call) async {
-      throw PlatformException(code: 'nope');
-    });
-    addTearDown(() {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(channel, null);
-    });
+    final r = recorder('tarteel/widget_publish_fail',
+        reply: (_) => throw PlatformException(code: 'nope'));
 
     final ok = await publishWidgetPayload(
-      bridge: HomeWidgetBridge(channel: channel),
-      now: DateTime(2026, 12, 13),
+      bridge: r.bridge,
       timeout: Duration.zero,
     );
 
@@ -147,42 +80,20 @@ void main() {
 
   test('لو التحديث فشل مرة، بيتعاد مرة تانية بدل ما الودجت يفضل افتراضي',
       () async {
-    const channel = MethodChannel('tarteel/widget_retry');
-    var calls = 0;
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, (call) async {
-      calls++;
-      if (calls == 1) {
-        throw PlatformException(code: 'not_ready', message: 'القناة لسه');
-      }
+    var attempt = 0;
+    final r = recorder('tarteel/widget_retry', reply: (call) {
+      attempt++;
+      if (attempt == 1) throw PlatformException(code: 'not_ready');
       return true;
-    });
-    addTearDown(() {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(channel, null);
     });
 
     final ok = await syncHomeWidgetOnStartup(
-      bridge: HomeWidgetBridge(channel: channel),
-      now: DateTime(2026, 12, 13),
+      bridge: r.bridge,
       retryDelay: Duration.zero,
     );
 
     expect(ok, isTrue, reason: 'المحاولة التانية نجحت');
-    expect(calls, 2, reason: 'محاولة تانية واحدة بس');
-  });
-
-  test('آية اليوم بتبعت السورة والآية للودجت', () async {
-    final payload = DailyVerse.payloadFor(DateTime(2026, 12, 13));
-    final map = payload.toMap();
-
-    expect(map['surah'], isA<int>());
-    expect(map['ayah'], isA<int>());
-    expect(map['surah'] as int, inInclusiveRange(1, 114));
-    expect(map['ayah'] as int, greaterThan(0));
-    expect(map['surah'], payload.surah);
-    expect(map['ayah'], payload.ayah);
-    expect(map['title'], 'آية اليوم');
+    expect(r.calls, hasLength(2), reason: 'محاولة تانية واحدة بس');
   });
 
   test('takePendingVerse بتقرا الأرقام وترفض اللي مش صالح', () async {
@@ -205,25 +116,27 @@ void main() {
     expect(await read(<String, dynamic>{'surah': '2', 'ayah': '3'}), isNull);
   });
 
-  test('سبب الفشل بيتسجل بدل ما يضيع', () async {
-    const channel = MethodChannel('tarteel/widget_fail');
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, (call) async {
-      throw PlatformException(code: 'update_failed', message: 'prefs locked');
-    });
-    addTearDown(() {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(channel, null);
-    });
-
+  test('فشل القناة بيتسجل باسمه بدل ما يرجع null في صمت', () async {
+    // القناة مش مسجّلة خالص في الاختبار ده ⇒ MissingPluginException.
+    const channel = MethodChannel('tarteel/widget_missing');
     final bridge = HomeWidgetBridge(channel: channel);
-    final ok = await syncHomeWidgetOnStartup(
-      bridge: bridge,
-      now: DateTime(2026, 12, 10),
-    );
+
+    final target = await bridge.takePendingVerse();
+
+    expect(target, isNull);
+    expect(bridge.lastError, contains('MissingPluginException'),
+        reason: 'ده بالظبط اللي كان بيضيّع العيب أسبوع');
+  });
+
+  test('سبب الفشل بيتسجل بدل ما يضيع', () async {
+    final r = recorder('tarteel/widget_fail',
+        reply: (_) => throw PlatformException(
+            code: 'update_failed', message: 'prefs locked'));
+
+    final ok = await syncHomeWidgetOnStartup(bridge: r.bridge);
 
     expect(ok, isFalse);
-    expect(bridge.lastError, contains('update_failed'));
+    expect(r.bridge.lastError, contains('update_failed'));
   });
 
   test('الودجت فيه آية مضمّنة، ومفيش رسالة «افتح التطبيق»', () {

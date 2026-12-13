@@ -141,6 +141,19 @@ class MainActivity : AudioServiceActivity() {
                             result.error("update_failed", error.message, null)
                         }
                     }
+                    "refresh" -> {
+                        // Dart بيطلب إعادة حساب المحتوى؛ النص نفسه بيتجاب هنا من
+                        // الجدول المضمّن (نفس نص صفحة القراءة)، فمفيش نص بيتكتب
+                        // من برّه التطبيق.
+                        Log.d(TarteelWidgetProvider.TAG, "refresh requested")
+                        try {
+                            TarteelWidgetProvider.refreshAll(this)
+                            result.success(true)
+                        } catch (error: Exception) {
+                            Log.e(TarteelWidgetProvider.TAG, "refresh failed", error)
+                            result.error("refresh_failed", error.message, null)
+                        }
+                    }
                     "takePendingVerse" -> {
                         if (pendingSurah > 0 && pendingAyah > 0) {
                             val verse = mapOf(

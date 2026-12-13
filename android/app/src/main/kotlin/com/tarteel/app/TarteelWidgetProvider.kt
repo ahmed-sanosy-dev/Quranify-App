@@ -40,6 +40,9 @@ class TarteelWidgetProvider : AppWidgetProvider() {
         const val KEY_SURAH = "surah"
         const val KEY_AYAH = "ayah"
 
+        /** بصمة نص الجدول المضمّن: لو المحفوظ غيرها، المحتوى قديم ويتكتب من جديد. */
+        const val KEY_TEXT_VERSION = "text_version"
+
         fun buildViews(context: Context): RemoteViews {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val views = RemoteViews(context.packageName, R.layout.tarteel_widget)
@@ -50,6 +53,7 @@ class TarteelWidgetProvider : AppWidgetProvider() {
             val savedFooter = prefs.getString(KEY_FOOTER, null)
             val savedSurah = prefs.getInt(KEY_SURAH, 0)
             val savedAyah = prefs.getInt(KEY_AYAH, 0)
+            val savedTextVersion = prefs.getString(KEY_TEXT_VERSION, null)
             // عيب (١٣ ديسمبر ٢٠٢٦، قياس المحاكي): `tarteel_widget.xml` كان ٠ بايت
             // والودجت على النص الافتراضي، لأن الكتابة كانت من Dart بس وقناة
             // `tarteel/widget` ما كانتش موجودة أصلًا (MainActivity مش في
@@ -61,6 +65,7 @@ class TarteelWidgetProvider : AppWidgetProvider() {
                 savedFooter,
                 savedSurah,
                 savedAyah,
+                savedTextVersion,
                 Calendar.getInstance(),
                 context.getString(R.string.widget_default_title),
                 context.getString(R.string.widget_default_body),
@@ -76,6 +81,7 @@ class TarteelWidgetProvider : AppWidgetProvider() {
                     .putString(KEY_FOOTER, payload.footer)
                     .putInt(KEY_SURAH, payload.surah)
                     .putInt(KEY_AYAH, payload.ayah)
+                    .putString(KEY_TEXT_VERSION, DailyVerseNative.TEXT_VERSION)
                     .apply()
                 Log.d(
                     TAG,

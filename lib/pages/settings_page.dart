@@ -634,10 +634,9 @@ Future<void> showWidgetDialog(BuildContext context) async {
         if (supported)
           TextButton(
             onPressed: () async {
-              // مفيش تحميل مصحف: آية اليوم نصها من حزمة `quran` واختيارها من
-              // جدول ثابت، فالزر بيرد فورًا بدل ما يستنى تحميل ملف.
-              final ok = await bridge
-                  .update(DailyVerse.payloadFor(DateTime.now()));
+              // مفيش تحميل مصحف: الـnative بيحسب آية اليوم من جدوله المضمّن
+              // (نفس نص صفحة القراءة)، فالزر بيرد فورًا.
+              final ok = await bridge.refresh();
               if (!dialogContext.mounted) return;
               Navigator.of(dialogContext).pop();
               if (!context.mounted) return;
