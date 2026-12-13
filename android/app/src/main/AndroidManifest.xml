@@ -19,8 +19,12 @@
         android:icon="@mipmap/ic_launcher">
         <!-- Required to fetch data from the internet. -->
         <!--uses-permission android:name="android.permission.INTERNET" /-->
+        <!-- عيب (١٣ ديسمبر ٢٠٢٦): هنا كانت AudioServiceActivity مباشرة،
+             فـMainActivity (اللي بتسجّل قناة tarteel/widget) ما كانتش بتشتغل
+             أصلًا. MainActivity بقت هي الـactivity وهي بتورّث
+             AudioServiceActivity عشان المشغّل يفضل شغال. -->
         <activity
-            android:name="com.ryanheise.audioservice.AudioServiceActivity"
+            android:name="com.tarteel.app.MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""

@@ -64,6 +64,10 @@ Future<void> main() async {
     child: MyApp(initialWidgetVerse: initialWidgetVerse),
   ));
 
+  // ضغطة على الودجت والتطبيق حي: الـnative بينادي `onWidgetVerse` من
+  // `onNewIntent`، فبنفتح صفحة القراءة على طول بدل ما نستنى `resumed`.
+  HomeWidgetBridge().listenForWidgetVerse(onVerse: openPendingWidgetVerse);
+
   // التهيئة في الخلفية بعد أول إطار: الشاشة ظاهرة بالفعل.
   WidgetsBinding.instance.addPostFrameCallback((_) {
     // كل مهمة معزولة: أي واحدة بترمي (حتى متزامنة) ما بتمنعش اللي بعدها.

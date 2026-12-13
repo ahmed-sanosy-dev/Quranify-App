@@ -132,6 +132,22 @@ class HomeWidgetBridge {
     }
   }
 
+  /// يستقبل نداء الـnative لما المستخدم يدوس على الودجت والتطبيق حي.
+  ///
+  /// عيب (١٣ ديسمبر ٢٠٢٦، مقاس): الحالة الساخنة كانت بتفتح صفحة المشغّل.
+  /// الـnative بقى بينادي `onWidgetVerse` من `onNewIntent`، وده اللي بيوصل
+  /// الضغطة لـDart بدل ما نعتمد على `resumed` اللي مش بيتبعت دايمًا.
+  void listenForWidgetVerse({Future<void> Function()? onVerse}) {
+    _channel.setMethodCallHandler((call) async {
+      if (call.method != 'onWidgetVerse') return null;
+      developer.log('widget verse event from native ${call.arguments}',
+          name: 'tarteel.widget');
+      final handler = onVerse;
+      if (handler != null) await handler();
+      return true;
+    });
+  }
+
   /// الآية اللي المستخدم داس عليها في الودجت (لو فيه واحدة مستنية).
   ///
   /// بتتنادى مرة واحدة عند فتح التطبيق: التنفيذ الأصلي بيرجّع سورة/آية
@@ -145,7 +161,13 @@ class HomeWidgetBridge {
       if (surah is! int || ayah is! int) return null;
       if (surah < 1 || surah > 114 || ayah < 1) return null;
       return WidgetVerseTarget(surah: surah, ayah: ayah);
-    } on MissingPluginException {
+    } on MissingPluginException catch (error) {
+      // عيب (١٣ ديسمبر ٢٠٢٦): الفرع ده كان بيرجع null في صمت. القناة
+      // `tarteel/widget` كانت غايبة فعلًا (MainActivity مش في الـmanifest)،
+      // والسكوت هو اللي خلّى العيب يعيش. أي فشل في القناة لازم يبان باسمه.
+      lastError = 'MissingPluginException: ${error.message}';
+      developer.log('takePendingVerse FAILED $lastError',
+          name: 'tarteel.widget', error: error);
       return null;
     } on PlatformException catch (error) {
       lastError = 'takePendingVerse ${error.code}: ${error.message}';

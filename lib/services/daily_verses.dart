@@ -10,6 +10,12 @@
 //
 // كل (سورة:آية) هنا متحقَّق منها في `test/daily_verses_test.dart`: الآية موجودة
 // فعلًا في الحزمة، ومفيش تكرار، وطول نصها مناسب لسطر الودجت.
+//
+// نفس الجدول متولّد في الـnative في
+// `android/app/src/main/kotlin/com/tarteel/app/DailyVerseNative.kt` عشان الودجت
+// يحسب آية اليوم بنفسه لو Dart ما اشتغلش. الملف ده هو المصدر الوحيد: عدّل هنا
+// وبعدين شغّل `dart run tool/sync_daily_verses.dart`، و
+// `test/daily_verses_sync_test.dart` بيفشل لو نسيت.
 class DailyVerses {
   const DailyVerses._();
 

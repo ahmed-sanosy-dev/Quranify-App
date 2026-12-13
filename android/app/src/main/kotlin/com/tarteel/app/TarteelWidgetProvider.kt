@@ -9,6 +9,7 @@ import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import android.widget.RemoteViews
+import java.util.Calendar
 
 /**
  * ودجت ترتيل (FR-34): يعرض آية اليوم أو آخر ما دُفع إليه من التطبيق.
@@ -43,29 +44,53 @@ class TarteelWidgetProvider : AppWidgetProvider() {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val views = RemoteViews(context.packageName, R.layout.tarteel_widget)
             // عيب ٥ (١٠ ديسمبر ٢٠٢٦): الودجت كان بيطلب من المستخدم يفتح التطبيق.
-            // دلوقتي بيعرض آخر آية محفوظة، ولو مفيش، آية مضمّنة في الودجت نفسه.
+            // دلوقتي بيعرض آخر آية محفوظة، ولو مفيش، بيحسبها بنفسه.
             val savedTitle = prefs.getString(KEY_TITLE, null)
             val savedBody = prefs.getString(KEY_BODY, null)
             val savedFooter = prefs.getString(KEY_FOOTER, null)
+            val savedSurah = prefs.getInt(KEY_SURAH, 0)
+            val savedAyah = prefs.getInt(KEY_AYAH, 0)
+            // عيب (١٣ ديسمبر ٢٠٢٦، قياس المحاكي): `tarteel_widget.xml` كان ٠ بايت
+            // والودجت على النص الافتراضي، لأن الكتابة كانت من Dart بس وقناة
+            // `tarteel/widget` ما كانتش موجودة أصلًا (MainActivity مش في
+            // الـmanifest). دلوقتي القرار كله هنا: لو مفيش محتوى محفوظ، الودجت
+            // بيحسب آية اليوم من الجدول المضمّن ويكتبها بنفسه.
+            val choice = DailyVerseNative.choose(
+                savedTitle,
+                savedBody,
+                savedFooter,
+                savedSurah,
+                savedAyah,
+                Calendar.getInstance(),
+                context.getString(R.string.widget_default_title),
+                context.getString(R.string.widget_default_body),
+                context.getString(R.string.widget_default_footer),
+                context.resources.getInteger(R.integer.widget_default_surah),
+                context.resources.getInteger(R.integer.widget_default_ayah),
+            )
+            val payload = choice.payload
+            if (choice.needsWrite) {
+                prefs.edit()
+                    .putString(KEY_TITLE, payload.title)
+                    .putString(KEY_BODY, payload.body)
+                    .putString(KEY_FOOTER, payload.footer)
+                    .putInt(KEY_SURAH, payload.surah)
+                    .putInt(KEY_AYAH, payload.ayah)
+                    .apply()
+                Log.d(
+                    TAG,
+                    "prefs written by widget surah=" + payload.surah +
+                        " ayah=" + payload.ayah + " len=" + payload.body.length,
+                )
+            }
             Log.d(
                 TAG,
-                "buildViews saved=" + (savedBody != null) + " len=" + (savedBody?.length ?: 0),
+                "buildViews saved=" + (savedBody != null) + " len=" + (savedBody?.length ?: 0) +
+                    " used=" + payload.surah + ":" + payload.ayah,
             )
-            views.setTextViewText(
-                R.id.widget_title,
-                savedTitle?.takeIf { it.isNotBlank() }
-                    ?: context.getString(R.string.widget_default_title),
-            )
-            views.setTextViewText(
-                R.id.widget_body,
-                savedBody?.takeIf { it.isNotBlank() }
-                    ?: context.getString(R.string.widget_default_body),
-            )
-            views.setTextViewText(
-                R.id.widget_footer,
-                savedFooter?.takeIf { it.isNotBlank() }
-                    ?: context.getString(R.string.widget_default_footer),
-            )
+            views.setTextViewText(R.id.widget_title, payload.title)
+            views.setTextViewText(R.id.widget_body, payload.body)
+            views.setTextViewText(R.id.widget_footer, payload.footer)
             // عيب (١٢ ديسمبر ٢٠٢٦، قياس المحاكي): الضغط على الودجت كان بيفتح
             // التطبيق على شاشته الافتراضية («الختمة») لأن الـintent كان
             // getLaunchIntentForPackage بدون أي extra ولا data.
@@ -74,12 +99,11 @@ class TarteelWidgetProvider : AppWidgetProvider() {
             // عليه السورة والآية: extras + data URI. محاولة استخدام
             // `Intent(context, MainActivity)` بدلًا منه خلت الضغط ما يفتحش
             // التطبيق خالص على الجهاز (قياس ١٢ ديسمبر ٢٠٢٦).
-            // لو الـprefs فاضية (أول تثبيت أو بعد مسح البيانات) بنستخدم أرقام
-            // الآية المضمّنة، فالـintent ما يطلعش ٠/٠ أبدًا والدوس بيفتح آية.
-            val fallbackSurah = context.resources.getInteger(R.integer.widget_default_surah)
-            val fallbackAyah = context.resources.getInteger(R.integer.widget_default_ayah)
-            val surah = prefs.getInt(KEY_SURAH, 0).takeIf { it > 0 } ?: fallbackSurah
-            val ayah = prefs.getInt(KEY_AYAH, 0).takeIf { it > 0 } ?: fallbackAyah
+            // أرقام الـintent هي نفس الآية المعروضة فوق (آية اليوم المحسوبة
+            // هنا أو المحفوظة)، ومش أرقام ثابتة من الموارد. أرقام
+            // `widget_default_*` بقت آخر احتياطي جوه DailyVerseNative.choose.
+            val surah = payload.surah
+            val ayah = payload.ayah
             val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
             if (launch != null) {
                 launch.addFlags(

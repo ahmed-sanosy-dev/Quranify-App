@@ -5,15 +5,31 @@ import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
-import io.flutter.embedding.android.FlutterActivity
+import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity() {
+/**
+ * الـactivity الحقيقية للتطبيق، وهي مضيف قناة `tarteel/widget`.
+ *
+ * عيب (١٣ ديسمبر ٢٠٢٦، مقاس): الكلاس ده كان `FlutterActivity` و**مش مذكور في
+ * `AndroidManifest.xml` أصلًا**، فالـmanifest كان بيشغّل
+ * `AudioServiceActivity` مباشرة و`configureFlutterEngine` هنا عمرها ما اشتغلت.
+ * يعني قناة `tarteel/widget` ما كانتش موجودة في التطبيق اللي على الجهاز:
+ * كل نداء `update` من Dart كان بيرمي `MissingPluginException`، والـprefs فضلت
+ * ٠ بايت، و`takePendingVerse` رجّعت null دايمًا.
+ *
+ * الحل زي توثيق audio_service: نورّث `AudioServiceActivity` (عشان المشغّل
+ * والـmedia session يفضلوا شغالين) ونسجّل الـactivity دي في الـmanifest.
+ */
+class MainActivity : AudioServiceActivity() {
 
-    /// آية مستنية تتفتح (جاية من ضغطة على الودجت). بتتمسح أول ما Dart يقراها.
+    /** آية مستنية تتفتح (جاية من ضغطة على الودجت). بتتمسح أول ما Dart يقراها. */
     private var pendingSurah = 0
     private var pendingAyah = 0
+
+    /** القناة بعد ما تتسجّل، عشان نقدر نبلّغ Dart بضغطة جديدة والتطبيق حي. */
+    private var widgetChannel: MethodChannel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,9 +40,12 @@ class MainActivity : FlutterActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         captureVerse(intent)
+        // الحالة الساخنة: الـactivity موجودة في الخلفية والـintent الجديد بيوصل
+        // هنا. من غير النداء ده Dart ما كانتش هتعرف إن فيه آية مستنية.
+        notifyDart()
     }
 
-    /// يقرا السورة والآية من الـintent (extras، أو الـdata URI كاحتياطي).
+    /** يقرا السورة والآية من الـintent (extras، أو الـdata URI كاحتياطي). */
     private fun captureVerse(intent: Intent?) {
         if (intent == null) return
         var surah = intent.getIntExtra(TarteelWidgetProvider.KEY_SURAH, 0)
@@ -48,13 +67,39 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    /** يبلّغ Dart إن فيه آية مستنية (الحالة الساخنة). */
+    private fun notifyDart() {
+        val channel = widgetChannel
+        if (channel == null) {
+            Log.d(TarteelWidgetProvider.TAG, "notifyDart skipped: channel not ready")
+            return
+        }
+        if (pendingSurah <= 0 || pendingAyah <= 0) {
+            Log.d(TarteelWidgetProvider.TAG, "notifyDart skipped: no pending verse")
+            return
+        }
+        val verse = mapOf("surah" to pendingSurah, "ayah" to pendingAyah)
+        Log.d(TarteelWidgetProvider.TAG, "notifyDart verse=$verse")
+        // ما بنمسحش الأرقام هنا: Dart بياخدها بـtakePendingVerse وبيمسحها.
+        channel.invokeMethod("onWidgetVerse", verse)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
-            .setMethodCallHandler { call, result ->
+        val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
+        widgetChannel = channel
+        channel.setMethodCallHandler { call, result ->
                 when (call.method) {
                     "isSupported" -> result.success(true)
                     "update" -> {
+                        // أول سطر في الهاندلر: إثبات إن النداء وصل للـnative.
+                        // قبل ١٣ ديسمبر ٢٠٢٦ كان السطر ده غايب خالص لأن
+                        // الـactivity دي ما كانتش شغالة.
+                        Log.d(
+                            TarteelWidgetProvider.TAG,
+                            "update called body_len=" +
+                                (call.argument<String>("body")?.length ?: -1),
+                        )
                         try {
                             val body = call.argument<String>("body") ?: ""
                             if (body.isBlank()) {
@@ -107,6 +152,7 @@ class MainActivity : FlutterActivity() {
                             Log.d(TarteelWidgetProvider.TAG, "takePendingVerse " + verse)
                             result.success(verse)
                         } else {
+                            Log.d(TarteelWidgetProvider.TAG, "takePendingVerse none")
                             result.success(null)
                         }
                     }
