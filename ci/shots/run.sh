@@ -626,7 +626,11 @@ adb shell "cat /data/data/$APP/shared_prefs/tarteel_widget.xml 2>/dev/null" > "$
 say "  widget_prefs_bytes=$(wc -c < "$DIR/widget_prefs.xml")"
 say "  widget_prefs=$(tr '\n' ' ' < "$DIR/widget_prefs.xml" | cut -c1-320)"
 say "  widget_logcat:"
-adb logcat -d 2>/dev/null | grep -iE "TarteelWidget|tarteel.widget|widget update" | tail -8 | cut -c1-170 | while IFS= read -r l; do say "    $l"; done
+adb logcat -d 2>/dev/null | grep -iE "TarteelWidget|tarteel.widget|widget update" | tail -10 | cut -c1-190 | while IFS= read -r l; do say "    $l"; done
+say "  widget_saved_true=$(adb logcat -d 2>/dev/null | grep -c "TarteelWidget: buildViews saved=true")"
+say "  widget_click_intent=$(adb logcat -d 2>/dev/null | grep "TarteelWidget: click intent" | tail -1 | cut -c1-160)"
+say "  widget_crash=$(adb logcat -d 2>/dev/null | grep -cE "FATAL EXCEPTION|AndroidRuntime.*tarteel")"
+say "  app_start_events=$(adb logcat -d 2>/dev/null | grep -E "ActivityManager.*com.tarteel.app|Start proc.*tarteel" | tail -4 | cut -c1-170 | tr '\n' ';')"
 say "  focus_after_widget_tap=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-110)"
 say "  after_tap_texts:"
 ui all "$DIR/w5.xml" 2>/dev/null | head -25 | while IFS= read -r l; do say "    $l"; done
