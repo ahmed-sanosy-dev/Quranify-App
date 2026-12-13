@@ -28,6 +28,7 @@ import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/deferred_audio_handler.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
+import 'package:quran_fi/services/startup_tasks.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:quran_fi/themes/theme_provider.dart';
@@ -56,23 +57,24 @@ Future<void> main() async {
 
   // التهيئة في الخلفية بعد أول إطار: الشاشة ظاهرة بالفعل.
   WidgetsBinding.instance.addPostFrameCallback((_) {
-    unawaited(bootAudioInBackground(audioHandler));
+    // كل مهمة معزولة: أي واحدة بترمي (حتى متزامنة) ما بتمنعش اللي بعدها.
+    // عيب ١٢ ديسمبر ٢٠٢٦: تحديث الودجت كان آخر المهام وما وصلش خالص.
+    // الودجت الأول لأنه أرخص مهمة وأكتر حاجة المستخدم بيشوفها.
+    startSafely(syncHomeWidgetOnStartup, name: 'widget-sync');
+    startSafely(openPendingWidgetVerse, name: 'widget-verse');
+    startSafely(() => bootAudioInBackground(audioHandler), name: 'audio-boot');
     // عيب R4-٣: تذكيرات المناسبات الهجرية بتُجدول مرة واحدة وتختفي. بنعيد
     // جدولتها عند كل فتح (من غير ما نمسح إشعارات تانية زي الأذان).
-    unawaited(resyncHijriRemindersOnStartup());
+    startSafely(resyncHijriRemindersOnStartup, name: 'hijri-reminders');
     // R3-٢: الأذان بيتجدول ٧ أيام، وبنعيده عند كل فتح.
-    unawaited(resyncAdhanOnStartup());
-    unawaited(resyncWirdReminderOnStartup());
-    // عيب ٥: الودجت يتحدّث تلقائيًا، والتحميل على isolate منفصل.
-    unawaited(syncHomeWidgetOnStartup());
-    // الودجت اللي المستخدم داس عليه بيفتح على الآية نفسها.
-    unawaited(openPendingWidgetVerse());
+    startSafely(resyncAdhanOnStartup, name: 'adhan-resync');
+    startSafely(resyncWirdReminderOnStartup, name: 'wird-reminder');
     // إذن الإشعارات: يتطلب مرة واحدة عند أول فتح، قبل كده كان بيتطلب بس عند
     // تفعيل أذان صلاة، فاللي ما لمسش المواقيت عمره ما شافه.
-    unawaited(_requestNotificationPermissionOnce());
+    startSafely(_requestNotificationPermissionOnce, name: 'notification-permission');
     // سرعة التلاوة: تحميل المحفوظ وربطه بمشغّل التلاوة وحده (من غير ربط
     // ده الإعداد بيتحفظ ويتعرض ومفيش أي أثر على الصوت).
-    unawaited(_initPlaybackSpeed());
+    startSafely(_initPlaybackSpeed, name: 'playback-speed');
   });
 
   // Set preferred orientations for the app

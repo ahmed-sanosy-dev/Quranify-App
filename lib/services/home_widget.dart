@@ -191,8 +191,13 @@ Future<bool> syncHomeWidgetOnStartup({
   Duration retryDelay = const Duration(seconds: 2),
 }) async {
   try {
+    developer.log('startup widget sync begin', name: 'tarteel.widget');
     final loaded = mushaf ?? await const QuranRepository().load();
     final payload = DailyVerse.payloadFor(loaded, now ?? DateTime.now());
+    developer.log(
+      'startup widget sync payload ${payload.surah}:${payload.ayah} len=${payload.body.length}',
+      name: 'tarteel.widget',
+    );
     final target = bridge ?? HomeWidgetBridge();
     var ok = await target.update(payload);
     if (!ok) {
