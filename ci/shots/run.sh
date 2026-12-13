@@ -478,7 +478,14 @@ if [ "$(ui has "$DIR/s2.xml" "إيقاف مؤقت" contains 2>/dev/null)" != "YE
   dump s2b >/dev/null 2>&1
   say "  play_state_after_retry=$(ui text "$DIR/s2b.xml" "إيقاف مؤقت" | head -1)"
 fi
+# حالة التشغيل الحقيقية من النظام مش من الواجهة: media_session + audio
+adb shell dumpsys media_session > "$DIR/media_session.txt" 2>/dev/null
+say "  media_session_tarteel=$(grep -c "com.tarteel.app" "$DIR/media_session.txt" 2>/dev/null)"
+grep -E "com.tarteel.app|state=PlaybackState|playbackState" "$DIR/media_session.txt" 2>/dev/null | head -6 | tr -d '\r' | cut -c1-150 | while IFS= read -r l; do say "    $l"; done
+adb shell dumpsys audio > "$DIR/audio_player.txt" 2>/dev/null
+say "  audio_started=$(grep -c "state:started" "$DIR/audio_player.txt" 2>/dev/null)"
 capture_shade player
+adb shell dumpsys notification --noredact 2>/dev/null | grep -oE "template=[A-Za-z.\$]+|channel=[a-z_]+" | sort | uniq -c | head -8 | while IFS= read -r l; do say "    notif_$l"; done
 shot player_screen
 say "  media_actions=$(grep -oE 'systemui:id/action[0-9]+' "$DIR/shx_player.xml" 2>/dev/null | sort -u | wc -l)"
 sum "4) إشعار المشغّل: playing=$(ui has "$DIR/s2.xml" "إيقاف مؤقت" contains 2>/dev/null) | action_buttons=$(grep -oE 'systemui:id/action[0-9]+' "$DIR/shx_player.xml" 2>/dev/null | sort -u | wc -l) | keys=$(notif_keys | cut -c1-90)"
@@ -607,6 +614,12 @@ adb shell input tap 540 800 >/dev/null 2>&1
 sleep 10
 shot after_widget_tap
 dump w5 >/dev/null 2>&1
+# محتوى الودجت: هل التطبيق كتب «آية اليوم» في SharedPreferences ولا الودجت على الافتراضي؟
+adb shell "cat /data/data/$APP/shared_prefs/tarteel_widget.xml 2>/dev/null" > "$DIR/widget_prefs.xml" 2>&1
+say "  widget_prefs_bytes=$(wc -c < "$DIR/widget_prefs.xml")"
+say "  widget_prefs=$(tr '\n' ' ' < "$DIR/widget_prefs.xml" | cut -c1-320)"
+say "  widget_logcat:"
+adb logcat -d 2>/dev/null | grep -iE "TarteelWidget|tarteel.widget|widget update" | tail -8 | cut -c1-170 | while IFS= read -r l; do say "    $l"; done
 say "  focus_after_widget_tap=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-110)"
 sum "5ب) الودجت بعد التركيب: ayat_in_tree=$(ui has "$DIR/w4.xml" "يُسْرًا" contains 2>/dev/null) | focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-70)"
 sum "5) الويدجت: محاولة من ${PREV:-none} | placed_text=$(ui has "$DIR/w4.xml" "آية" contains 2>/dev/null) | focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-70)"
