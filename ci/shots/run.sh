@@ -321,6 +321,10 @@ sleep 6
 say "  ping_8888=$(adb shell ping -c2 -W3 8.8.8.8 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-200)"
 say "  ping_dns=$(adb shell ping -c1 -W3 google.com 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-160)"
 say "  net_ok=$(adb shell ping -c1 -W3 8.8.8.8 2>&1 | grep -c "1 received")"
+# ICMP ممكن يكون ممنوع والشبكة شغالة: بنجرب HTTPS فعليًا
+say "  https_curl=$(adb shell 'command -v curl >/dev/null 2>&1 && curl -sS -m 10 -o /dev/null -w "%{http_code}" https://example.com || echo NO_CURL' 2>&1 | tr -d '\r' | cut -c1-40)"
+say "  https_wget=$(adb shell 'toybox wget -O /dev/null https://example.com 2>&1 | tail -1' 2>&1 | tr -d '\r' | cut -c1-120)"
+say "  dns1=$(adb shell getprop net.dns1 2>&1 | tr -d '\r' | cut -c1-40)"
 adb shell settings put secure anr_show_background 0 >/dev/null 2>&1
 adb shell settings put global auto_time 0 >/dev/null 2>&1
 adb shell settings put global auto_time_zone 0 >/dev/null 2>&1
@@ -468,7 +472,7 @@ say "  focus_before_play=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurr
 # (y=202) والضغطة هناك بتفتح درج الإشعارات بدل ما تشغّل.
 PLAY="$(tap_ui s1 "تشغيل" exact top)"
 say "  play_button=$PLAY"
-sleep 12
+sleep 20
 dump s2 >/dev/null 2>&1
 say "  play_state=$(ui text "$DIR/s2.xml" "إيقاف مؤقت" | head -1)"
 say "  player_error=$(ui text "$DIR/s2.xml" "جرّب تاني" | head -1)"
@@ -613,9 +617,9 @@ say "  widget_home_texts:"
 ui all "$DIR/w4.xml" 2>/dev/null | head -20 | while IFS= read -r l; do say "    $l"; done
 say "  widget_home_ayat=$(ui has "$DIR/w4.xml" "يُسْرًا" contains 2>/dev/null)"
 say "  widget_home_android_only=$(ui text "$DIR/w4.xml" "أندرويد" | head -1)"
-# نقفل التطبيق الأول عشان نعرف الودجت بيفتح على فين بالظبط، مش على آخر شاشة
-adb shell am force-stop $APP >/dev/null 2>&1
-sleep 3
+# الضغط على الودجت في الحالة العادية — ممنوع force-stop هنا: بيحط التطبيق في
+# stopped state والنظام بيعطّل الودجت والـPendingIntent بتاعه، فالضغطة تبقى بلا معنى.
+say "  api_level=$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
 say "  focus_before_widget_tap=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-100)"
 adb shell input tap 540 800 >/dev/null 2>&1
 sleep 10
@@ -634,6 +638,17 @@ say "  app_start_events=$(adb logcat -d 2>/dev/null | grep -E "ActivityManager.*
 say "  focus_after_widget_tap=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-110)"
 say "  after_tap_texts:"
 ui all "$DIR/w5.xml" 2>/dev/null | head -25 | while IFS= read -r l; do say "    $l"; done
+# am kill (مش force-stop): بيقتل العملية من غير stopped state
+adb shell am kill $APP >/dev/null 2>&1
+sleep 4
+say "  app_pid_after_kill=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+adb shell input tap 540 800 >/dev/null 2>&1
+sleep 10
+shot after_widget_tap_kill
+dump w6 >/dev/null 2>&1
+say "  focus_after_tap_kill=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-110)"
+say "  after_tap_kill_texts:"
+ui all "$DIR/w6.xml" 2>/dev/null | head -20 | while IFS= read -r l; do say "    $l"; done
 sum "5ب) الودجت بعد التركيب: ayat_in_tree=$(ui has "$DIR/w4.xml" "يُسْرًا" contains 2>/dev/null) | focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-70)"
 sum "5) الويدجت: محاولة من ${PREV:-none} | placed_text=$(ui has "$DIR/w4.xml" "آية" contains 2>/dev/null) | focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-70)"
 say "  home_after_place:"
