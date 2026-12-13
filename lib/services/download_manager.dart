@@ -164,8 +164,8 @@ class DownloadManager extends ChangeNotifier {
   bool isDownloadedSync(int surahId, int reciterId) {
     final source = _source;
     if (source is LocalFileDownloadSource) {
-      final path = (source as LocalFileDownloadSource)
-          .cachedPathFor(surahId: surahId, reciterId: reciterId);
+      final path =
+          source.cachedPathFor(surahId: surahId, reciterId: reciterId);
       if (path != null && path.isNotEmpty) {
         final file = File(path);
         try {
@@ -186,7 +186,7 @@ class DownloadManager extends ChangeNotifier {
   Future<void> refreshDiskState() async {
     final source = _source;
     if (source is! LocalFileDownloadSource) return;
-    final local = source as LocalFileDownloadSource;
+    final local = source;
     final next = <String>{};
     for (final task in _tasks) {
       if (task.status != DownloadStatus.done) continue;
@@ -222,7 +222,7 @@ class DownloadManager extends ChangeNotifier {
   }) async {
     final source = _source;
     if (source is! LocalFileDownloadSource) return false;
-    final local = source as LocalFileDownloadSource;
+    final local = source;
     try {
       final path = await local.localPathFor(
         surahId: surahId,
@@ -245,8 +245,8 @@ class DownloadManager extends ChangeNotifier {
   bool _deleteLocalFile(int surahId, int reciterId) {
     final source = _source;
     if (source is! LocalFileDownloadSource) return true;
-    final path = (source as LocalFileDownloadSource)
-        .cachedPathFor(surahId: surahId, reciterId: reciterId);
+    final path =
+        source.cachedPathFor(surahId: surahId, reciterId: reciterId);
     if (path == null || path.isEmpty) return true;
     try {
       final file = File(path);

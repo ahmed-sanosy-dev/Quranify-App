@@ -64,19 +64,6 @@ class _FakeGateway implements NotificationGateway {
   Future<void> cancel(int id) async {}
 }
 
-/// يسجّل كل نداء جدولة من الشاشة.
-class _RecordingScheduler extends AdhanScheduler {
-  _RecordingScheduler({required super.settings, required super.gateway});
-
-  int calls = 0;
-
-  @override
-  Future<int> sync({DateTime? now}) async {
-    calls++;
-    return await super.sync(now: now);
-  }
-}
-
 Widget host(Widget child) => MaterialApp(
       theme: buildTarteelTheme(
         palette: TarteelTokens.dark,

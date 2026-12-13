@@ -26,11 +26,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late QuranMushaf mushaf;
-  late MushafPages pages;
 
   setUpAll(() async {
     mushaf = await const QuranRepository().load();
-    pages = await MushafPages.load(mushaf: mushaf);
+    await MushafPages.load(mushaf: mushaf);
   });
 
   setUp(() {

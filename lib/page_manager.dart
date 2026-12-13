@@ -82,7 +82,7 @@ class PageManager {
   final LastSessionStore _lastSessionStore = LastSessionStore();
 
   /// FR-20/FR-38: آخر خطأ شبكة، والواجهة تعرضه كرسالة عربية.
-  final playbackErrorNotifier = ValueNotifier<ApiErrorKind?>(null);
+  final playbackErrorNotifier = _PlaybackErrorNotifier(null);
 
   /// R2: رسالة قصيرة للمستخدم من غير زرار إعادة (مثال: «إنت في أول سورة»).
   final userNoticeNotifier = ValueNotifier<String?>(null);
@@ -1030,7 +1030,7 @@ class PageManager {
     // المراقب بيشتغل بس لما يكون فيه واجهة بتسمع الفشل (main بيسجل مستمع).
     // من غير كده بيسيب مؤقّت شغال بلا فايدة — واختبارات الويدجت كانت بتفشل
     // بسبب مؤقّت سايب بعد ما الشجرة تتقفل.
-    if (!playbackErrorNotifier.hasListeners) return;
+    if (!playbackErrorNotifier.hasAnyListener) return;
     _startWatchdog?.cancel();
     _lastProgressAt = DateTime.now();
     _startWatchdog = Timer.periodic(const Duration(seconds: 2), (timer) {
@@ -1403,4 +1403,12 @@ class PageManager {
 
   List<Surah> get surahs => _surahs;
   List<Recitator> get recitators => _recitators;
+}
+
+/// `hasListeners` محمي في `ChangeNotifier`، و`_watchPlaybackStart` محتاج يعرف
+/// فيه واجهة بتسمع الفشل ولا لأ قبل ما يشغّل مؤقّت المراقبة.
+class _PlaybackErrorNotifier extends ValueNotifier<ApiErrorKind?> {
+  _PlaybackErrorNotifier(super.value);
+
+  bool get hasAnyListener => hasListeners;
 }

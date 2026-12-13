@@ -13,7 +13,6 @@ import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/main.dart';
 import 'package:quran_fi/pages/mushaf_page.dart';
 import 'package:quran_fi/services/home_widget.dart';
-import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 

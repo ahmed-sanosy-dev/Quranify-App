@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_nav_bar/google_nav_bar.dart';
 import 'package:provider/provider.dart';
-import 'package:quran_fi/l10n/app_localizations_ar.dart';
 import 'package:quran_fi/main.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/settings_page.dart';
@@ -18,11 +17,6 @@ import 'package:quran_fi/themes/theme_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/fake_audio_handler.dart';
-
-class _TestPageManager extends PageManager {
-  @override
-  void init() {}
-}
 
 Future<void> pumpFirstRun(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues(<String, Object>{'isFirstTime': true});
@@ -58,7 +52,6 @@ void main() {
   testWidgets('أول تشغيل: مفيش حقل بحث، والحلقة بتبدأ من الخطوة الأولى',
       (tester) async {
     await pumpFirstRun(tester);
-    final l10n = AppLocalizationsAr();
 
     // ١) مفيش حقل بحث اتبني: الشرط _isSearching لسه false.
     expect(find.byType(TextField), findsNothing,
