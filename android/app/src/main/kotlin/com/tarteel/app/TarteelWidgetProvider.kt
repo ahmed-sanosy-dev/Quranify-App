@@ -74,8 +74,12 @@ class TarteelWidgetProvider : AppWidgetProvider() {
             // عليه السورة والآية: extras + data URI. محاولة استخدام
             // `Intent(context, MainActivity)` بدلًا منه خلت الضغط ما يفتحش
             // التطبيق خالص على الجهاز (قياس ١٢ ديسمبر ٢٠٢٦).
-            val surah = prefs.getInt(KEY_SURAH, 0)
-            val ayah = prefs.getInt(KEY_AYAH, 0)
+            // لو الـprefs فاضية (أول تثبيت أو بعد مسح البيانات) بنستخدم أرقام
+            // الآية المضمّنة، فالـintent ما يطلعش ٠/٠ أبدًا والدوس بيفتح آية.
+            val fallbackSurah = context.resources.getInteger(R.integer.widget_default_surah)
+            val fallbackAyah = context.resources.getInteger(R.integer.widget_default_ayah)
+            val surah = prefs.getInt(KEY_SURAH, 0).takeIf { it > 0 } ?: fallbackSurah
+            val ayah = prefs.getInt(KEY_AYAH, 0).takeIf { it > 0 } ?: fallbackAyah
             val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
             if (launch != null) {
                 launch.addFlags(
@@ -83,9 +87,7 @@ class TarteelWidgetProvider : AppWidgetProvider() {
                         Intent.FLAG_ACTIVITY_CLEAR_TOP or
                         Intent.FLAG_ACTIVITY_SINGLE_TOP,
                 )
-                if (surah > 0 && ayah > 0) {
-                    launch.data = Uri.parse("tarteel://verse?surah=" + surah + "&ayah=" + ayah)
-                }
+                launch.data = Uri.parse("tarteel://verse?surah=" + surah + "&ayah=" + ayah)
                 launch.putExtra(KEY_SURAH, surah)
                 launch.putExtra(KEY_AYAH, ayah)
                 val pending = PendingIntent.getActivity(

@@ -4,4 +4,8 @@
     <string name="widget_default_title">ترتيل</string>
     <string name="widget_default_body">إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا</string>
     <string name="widget_default_footer">الشرح · آية ٦</string>
+    <!-- أرقام الآية المضمّنة: الودجت بيحطهم في الـPendingIntent وقت البناء،
+         فالدوس بيفتح صفحة القراءة على الآية حتى لو الـprefs فاضية. -->
+    <integer name="widget_default_surah">94</integer>
+    <integer name="widget_default_ayah">6</integer>
 </resources>
