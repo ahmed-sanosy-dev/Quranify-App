@@ -331,6 +331,8 @@ adb shell settings put secure anr_show_background 0 >/dev/null 2>&1
 adb shell settings put global auto_time 0 >/dev/null 2>&1
 adb shell settings put global auto_time_zone 0 >/dev/null 2>&1
 say "  api=$(adb shell getprop ro.build.version.sdk | tr -d '\r') tz=$(adb shell getprop persist.sys.timezone | tr -d '\r')"
+say "  launcher_activity=$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
+say "  main_intent=$(adb shell dumpsys package $APP 2>/dev/null | grep -A2 "android.intent.action.MAIN" | head -4 | tr -d '\r' | tr '\n' ' ' | cut -c1-200)"
 adb uninstall $APP >/dev/null 2>&1
 adb install -r -d "$APK" > "$DIR/install.log" 2>&1
 say "  install=$(tail -1 "$DIR/install.log" | tr -d '\r')"
@@ -661,6 +663,22 @@ say "  logcat_flutter_lines=$(grep -ciE "flutter|tarteel\.widget|home_widget" "$
 say "  logcat_dart_widget_all:"
 grep -iE "flutter|tarteel\.widget|home_widget|widget payload|publish widget|update ok|update failed|MissingPlugin|takePendingVerse|pending\(boot\)|nav ready" "$DIR/logcat_full.txt" 2>/dev/null | tail -30 | cut -c1-200 | while IFS= read -r l; do say "    $l"; done
 say "  widget_prefs=$(tr '\n' ' ' < "$DIR/widget_prefs.xml" | cut -c1-320)"
+# قيم الودجت من الـprefs نفسها (مصدر الحكم لمطابقة النص) — بتتقرا بالـroot.
+WBODY="$(sed -n 's:.*name="body">\([^<]*\)</string>.*:\1:p' "$DIR/widget_prefs.xml" 2>/dev/null | head -1)"
+WTITLE="$(sed -n 's:.*name="title">\([^<]*\)</string>.*:\1:p' "$DIR/widget_prefs.xml" 2>/dev/null | head -1)"
+WFOOT="$(sed -n 's:.*name="footer">\([^<]*\)</string>.*:\1:p' "$DIR/widget_prefs.xml" 2>/dev/null | head -1)"
+WSURA="$(sed -n 's:.*name="surah" value="\([0-9]*\)".*:\1:p' "$DIR/widget_prefs.xml" 2>/dev/null | head -1)"
+WAYA="$(sed -n 's:.*name="ayah" value="\([0-9]*\)".*:\1:p' "$DIR/widget_prefs.xml" 2>/dev/null | head -1)"
+say "  prefs_title=$WTITLE"
+say "  prefs_body=$WBODY"
+say "  prefs_footer=$WFOOT"
+say "  prefs_surah=$WSURA ayah=$WAYA"
+say "  prefs_body_head20=$(printf '%s' "$WBODY" | cut -c1-20)"
+# سلسلة اللوج المطلوبة بالترتيب: كل حلقة بعددها وبأول سطر منها.
+for MK in "update called body_len=" "update ok len=" "prefs written by widget" "buildViews" "launched from widget" "widget verse pending(boot)=" "notifyDart verse="; do
+  say "  chain[$(printf '%s' "$MK" | tr ' =' '__')]_count=$(grep -cF "$MK" "$DIR/logcat_full.txt" 2>/dev/null)"
+  say "  chain[$(printf '%s' "$MK" | tr ' =' '__')]_first=$(grep -F "$MK" "$DIR/logcat_full.txt" 2>/dev/null | head -1 | cut -c1-190)"
+done
 say "  widget_logcat:"
 adb logcat -d 2>/dev/null | grep -iE "TarteelWidget|tarteel.widget|widget update" | tail -10 | cut -c1-190 | while IFS= read -r l; do say "    $l"; done
 say "  widget_saved_true=$(adb logcat -d 2>/dev/null | grep -c "TarteelWidget: buildViews saved=true")"
@@ -699,7 +717,17 @@ say "  cold_tap_at=$WC"
 adb shell input tap $WC >/dev/null 2>&1
 sleep 12
 shot after_widget_tap_kill
+shot reading_page_cold
 dump w6 >/dev/null 2>&1
+# مطابقة النص: نص الآية اللي في الودجت (من الـprefs) لازم يظهر حرفيًا في صفحة القراءة.
+if [ -n "$WBODY" ]; then
+  say "  reading_page_has_body_exact=$(ui has "$DIR/w6.xml" "$WBODY" exact 2>/dev/null)"
+  say "  reading_page_has_body_head20=$(ui has "$DIR/w6.xml" "$(printf '%s' "$WBODY" | cut -c1-20)" contains 2>/dev/null)"
+  say "  reading_page_body_hits:"
+  ui text "$DIR/w6.xml" "$(printf '%s' "$WBODY" | cut -c1-20)" 2>/dev/null | head -3 | while IFS= read -r l; do say "    $l"; done
+else
+  say "  reading_page_has_body_exact=NA (prefs_body فاضي)"
+fi
 say "  focus_after_tap_kill=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-110)"
 say "  after_tap_kill_texts:"
 ui all "$DIR/w6.xml" 2>/dev/null | head -20 | while IFS= read -r l; do say "    $l"; done
