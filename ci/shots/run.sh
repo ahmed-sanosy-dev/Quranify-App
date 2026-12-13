@@ -314,6 +314,13 @@ adb wait-for-device
 adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done' >/dev/null 2>&1
 adb root >/dev/null 2>&1; sleep 2; adb wait-for-device >/dev/null 2>&1
 adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1
+# الشبكة: من غيرها التلاوة ما بتحمّلش وإشعار المشغّل مالوش وجود أصلاً
+adb shell svc wifi enable >/dev/null 2>&1
+adb shell svc data enable >/dev/null 2>&1
+sleep 6
+say "  ping_8888=$(adb shell ping -c2 -W3 8.8.8.8 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-200)"
+say "  ping_dns=$(adb shell ping -c1 -W3 google.com 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-160)"
+say "  net_ok=$(adb shell ping -c1 -W3 8.8.8.8 2>&1 | grep -c "1 received")"
 adb shell settings put secure anr_show_background 0 >/dev/null 2>&1
 adb shell settings put global auto_time 0 >/dev/null 2>&1
 adb shell settings put global auto_time_zone 0 >/dev/null 2>&1
@@ -621,6 +628,8 @@ say "  widget_prefs=$(tr '\n' ' ' < "$DIR/widget_prefs.xml" | cut -c1-320)"
 say "  widget_logcat:"
 adb logcat -d 2>/dev/null | grep -iE "TarteelWidget|tarteel.widget|widget update" | tail -8 | cut -c1-170 | while IFS= read -r l; do say "    $l"; done
 say "  focus_after_widget_tap=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-110)"
+say "  after_tap_texts:"
+ui all "$DIR/w5.xml" 2>/dev/null | head -25 | while IFS= read -r l; do say "    $l"; done
 sum "5ب) الودجت بعد التركيب: ayat_in_tree=$(ui has "$DIR/w4.xml" "يُسْرًا" contains 2>/dev/null) | focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-70)"
 sum "5) الويدجت: محاولة من ${PREV:-none} | placed_text=$(ui has "$DIR/w4.xml" "آية" contains 2>/dev/null) | focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-70)"
 say "  home_after_place:"
