@@ -31,7 +31,7 @@ jobs:
       - name: جلب كود التطبيق من الكوميت المثبّت
         uses: actions/checkout@v4
         with:
-          ref: 243b0931c3b5777766fc3b8dcb024b901be7b084
+          ref: 46375081dde0885f149d42be84a1c868cce63bc8
           path: app
       - uses: actions/setup-java@v4
         with:
@@ -115,7 +115,7 @@ jobs:
           git config user.email "emulator-harness@users.noreply.github.com"
           git checkout -B evidence/shots
           git add -f artifacts
-          git commit -m "evidence: notif/widget shots run ${GITHUB_RUN_ID} (ref 243b093 test17)" || echo "لا تغييرات"
+          git commit -m "evidence: notif/widget shots run ${GITHUB_RUN_ID} (ref 4637508 test18)" || echo "لا تغييرات"
           git push -f origin evidence/shots
       - uses: actions/upload-artifact@v4
         if: always()
