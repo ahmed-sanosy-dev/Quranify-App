@@ -441,8 +441,11 @@ if scroll_find "مواقيت الصلاة" 12 contains; then
     say "  fired=$(echo $R | cut -d'|' -f1)s key=$(echo $R | cut -d'|' -f2)"
     if [ "$(echo $R | cut -d'|' -f1)" != "NONE" ]; then
       shot adhan_heads_up
+      adb shell dumpsys audio > "$DIR/audio_adhan_fire.txt" 2>/dev/null
+      say "  adhan_player=$(grep -F "AudioPlaybackConfiguration" "$DIR/audio_adhan_fire.txt" | grep -F "usage=USAGE_NOTIFICATION" | head -1 | tr -d '\r' | grep -oE "piid:[0-9]+|state:[a-z]+|sampleRate=[0-9]+" | tr '\n' ' ')"
       capture_shade adhan
-      sum "3) إشعار الأذان: fired_after=$(echo $R | cut -d'|' -f1)s"
+      say "  adhan_notif_channel=$(grep -oE "id=5[0-9]+ tag=null[^:]{0,60}: Notification\(channel=[a-z_]+" "$DIR/notif_adhan.txt" 2>/dev/null | head -1)"
+      sum "3) إشعار الأذان: fired_after=$(echo $R | cut -d'|' -f1)s | channel=$(grep -oE "channel=[a-z_]+" "$DIR/notif_adhan.txt" 2>/dev/null | sort -u | grep adhan | head -1) | player=$(grep -F "usage=USAGE_NOTIFICATION" "$DIR/audio_adhan_fire.txt" 2>/dev/null | head -1 | grep -oE "state:[a-z]+" | head -1)"
     else
       sum "3) إشعار الأذان: FAIL — مفيش إشعار خلال ٢٤٠ ثانية"
     fi
@@ -638,6 +641,10 @@ say "  widget_prefs=$(tr '\n' ' ' < "$DIR/widget_prefs.xml" | cut -c1-320)"
 say "  widget_logcat:"
 adb logcat -d 2>/dev/null | grep -iE "TarteelWidget|tarteel.widget|widget update" | tail -10 | cut -c1-190 | while IFS= read -r l; do say "    $l"; done
 say "  widget_saved_true=$(adb logcat -d 2>/dev/null | grep -c "TarteelWidget: buildViews saved=true")"
+say "  widget_seeded=$(adb logcat -d 2>/dev/null | grep "widget payload seeded" | tail -2 | cut -c1-170)"
+say "  widget_update_ok=$(adb logcat -d 2>/dev/null | grep "update ok len=" | tail -2 | cut -c1-170)"
+say "  widget_pending_boot=$(adb logcat -d 2>/dev/null | grep "pending(boot)" | tail -2 | cut -c1-170)"
+say "  widget_nav_ready=$(adb logcat -d 2>/dev/null | grep -i "nav ready" | tail -2 | cut -c1-170)"
 say "  widget_click_intent=$(adb logcat -d 2>/dev/null | grep "TarteelWidget: click intent" | tail -1 | cut -c1-160)"
 say "  widget_crash=$(adb logcat -d 2>/dev/null | grep -cE "FATAL EXCEPTION|AndroidRuntime.*tarteel")"
 say "  app_start_events=$(adb logcat -d 2>/dev/null | grep -E "ActivityManager.*com.tarteel.app|Start proc.*tarteel" | tail -4 | cut -c1-170 | tr '\n' ';')"
