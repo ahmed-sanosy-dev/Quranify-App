@@ -89,6 +89,31 @@ void main() {
         reason: 'من غير البصمة المحفوظ القديم ما بيتجددش أبدًا');
   });
 
+  test('مفيش طريق تاني يكتب نص في الودجت', () {
+    final files = <String>[
+      'lib/services/home_widget.dart',
+      'lib/main.dart',
+      'lib/pages/settings_page.dart',
+      'android/app/src/main/kotlin/com/tarteel/app/MainActivity.kt',
+      'android/app/src/main/kotlin/com/tarteel/app/TarteelWidgetProvider.kt',
+    ];
+    for (final path in files) {
+      final source = _read(path);
+      expect(source, isNot(contains('updateWidget')),
+          reason: '$path لسه بيستخدم واجهة تحديث تانية');
+    }
+    // النص الافتراضي من strings.xml بيتقرا جوه فرع الجدول الفاضي بس.
+    final generated =
+        _read('android/app/src/main/kotlin/com/tarteel/app/DailyVerseNative.kt');
+    final emptyBranch = generated.indexOf('if (table.isEmpty())');
+    expect(emptyBranch, greaterThan(0));
+    final defaultUse = generated.indexOf('Payload(defaultTitle, defaultBody');
+    expect(defaultUse, greaterThan(emptyBranch),
+        reason: 'الافتراضي لازم يكون جوّه فرع الجدول الفاضي');
+    expect(generated.split('defaultBody').length - 1, 2,
+        reason: 'الافتراضي بيتستعمل في مكان واحد بس (احتياطي الجدول الفاضي)');
+  });
+
   test('جدول الـnative متولّد من مصدر Dart', () {
     final generated =
         _read('android/app/src/main/kotlin/com/tarteel/app/DailyVerseNative.kt');

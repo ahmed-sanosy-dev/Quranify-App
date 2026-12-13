@@ -83,6 +83,19 @@ void main() {
     expect(source, contains('savedTextVersion != TEXT_VERSION'));
   });
 
+  test('البصمة رقم محسوب مش رقم يدوي: تغيير حرف واحد بيغيّرها', () {
+    final texts = <String>[
+      for (final verse in DailyVerses.table)
+        mushaf.verse(verse.surah, verse.ayah)!.uthmani,
+    ];
+    final before = sync.textVersionOf(texts);
+    final changed = List<String>.of(texts);
+    changed[0] = '${changed[0]} ';
+    expect(sync.textVersionOf(changed), isNot(before),
+        reason: 'لو البصمة ما اتغيّرتش، المحفوظ القديم هيفضل عالق');
+    expect(sync.textVersionOf(texts), before, reason: 'نفس النص = نفس البصمة');
+  });
+
   test('المصدر في Dart بيشاور على الملف المولَّد والعكس', () {
     final dart = File('lib/services/daily_verses.dart').readAsStringSync();
     expect(dart, contains('DailyVerseNative.kt'));

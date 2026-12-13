@@ -73,9 +73,9 @@ String _escape(String value) => value
     .replaceAll('"', '\\"')
     .replaceAll(r'$', r'\$');
 
-/// بصمة نص الجدول: FNV-1a ٣٢ بت. بتتغيّر أول ما أي حرف في أي آية يتغيّر،
-/// فالودجت بيعرف إن المحفوظ عنده قديم ويكتبه من جديد.
-String _textVersion(List<String> texts) {
+/// بصمة نص الجدول: FNV-1a ٣٢ بت. بتتحسب من النصوص نفسها (مش رقم يدوي)، فأي
+/// تغيير في حرف واحد بيغيّرها والودجت بيكتب المحفوظ من جديد.
+String textVersionOf(List<String> texts) {
   var hash = 0x811c9dc5;
   for (final text in texts) {
     for (final unit in utf8.encode(text)) {
@@ -100,7 +100,7 @@ String renderKotlin() {
       text: _pageText(uthmani, simple, verse.surah, verse.ayah),
     ));
   }
-  final version = _textVersion([for (final row in rows) row.text]);
+  final version = textVersionOf([for (final row in rows) row.text]);
 
   final b = StringBuffer();
   b.writeln('package com.tarteel.app');
