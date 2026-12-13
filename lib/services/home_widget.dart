@@ -181,6 +181,18 @@ class HomeWidgetBridge {
   }
 }
 
+/// الآية المضمّنة في الودجت: نفس `widget_default_*` في `strings.xml`.
+///
+/// بتتكتب في الـprefs **فورًا** عند فتح التطبيق قبل تحميل المصحف، فالودجت ما
+/// يفضلش بلا محتوى لو التحميل اتأخر أو فشل، والدوس بيفتح آية معروفة (٩٤:٦).
+const HomeWidgetPayload kEmbeddedWidgetPayload = HomeWidgetPayload(
+  title: 'ترتيل',
+  body: 'إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا',
+  footer: 'الشرح · آية ٦',
+  surah: 94,
+  ayah: 6,
+);
+
 /// يكتب محتوى الودجت مرة واحدة عند فتح التطبيق، **بانتظار** النتيجة.
 ///
 /// عيب (١٢ ديسمبر ٢٠٢٦، قياس المحاكي): التحديث كان جوه `addPostFrameCallback`
@@ -196,6 +208,14 @@ Future<bool> publishWidgetPayload({
   Duration timeout = const Duration(seconds: 5),
 }) async {
   final target = bridge ?? HomeWidgetBridge();
+  // كتابة فورية بالمضمّن: `tarteel_widget.xml` ما يفضلش ٠ بايت لو تحميل
+  // المصحف اتأخر (قياس ١٢ ديسمبر ٢٠٢٦: الملف مش موجود خالص).
+  try {
+    final seeded = await target.update(kEmbeddedWidgetPayload);
+    developer.log('widget payload seeded=$seeded', name: 'tarteel.widget');
+  } catch (error) {
+    developer.log('widget payload seed failed: $error', name: 'tarteel.widget');
+  }
   try {
     final ok = await syncHomeWidgetOnStartup(
       bridge: target,

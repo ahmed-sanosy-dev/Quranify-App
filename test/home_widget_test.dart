@@ -64,12 +64,39 @@ void main() {
     );
 
     expect(ok, isTrue);
-    expect(calls, hasLength(1));
-    final args = calls.single.arguments as Map;
+    // كتابة فورية بالمضمّن + كتابة آية اليوم: آخر واحدة هي اللي تهم.
+    final args = calls.last.arguments as Map;
     expect(args['surah'] as int, inInclusiveRange(1, 114),
         reason: 'من غير سورة الودجت مش هيعرف يفتح آية');
     expect(args['ayah'] as int, greaterThan(0));
     expect(args['title'], 'آية اليوم');
+  });
+
+  test('الـprefs بتتكتب فورًا بالمضمّن قبل تحميل المصحف', () async {
+    const channel = MethodChannel('tarteel/widget_seed');
+    final calls = <Map>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      calls.add(call.arguments as Map);
+      return true;
+    });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
+
+    await publishWidgetPayload(
+      bridge: HomeWidgetBridge(channel: channel),
+      mushaf: mushaf,
+      now: DateTime(2026, 12, 13),
+    );
+
+    expect(calls.length, greaterThanOrEqualTo(2),
+        reason: 'كتابة فورية + كتابة آية اليوم');
+    expect(calls.first['surah'], 94,
+        reason: 'أول كتابة هي الآية المضمّنة (٩٤:٦) قبل تحميل المصحف');
+    expect(calls.first['ayah'], 6);
+    expect(calls.last['title'], 'آية اليوم');
   });
 
   test('فشل الكتابة ما بيكسرش فتح التطبيق', () async {

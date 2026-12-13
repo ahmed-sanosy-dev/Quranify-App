@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
@@ -126,6 +127,8 @@ Future<void> openPendingWidgetVerse({
   Duration retry = const Duration(milliseconds: 300),
 }) async {
   final target = await (bridge ?? HomeWidgetBridge()).takePendingVerse();
+  developer.log('widget verse pending=${target?.surah}:${target?.ayah}',
+      name: 'tarteel.widget');
   if (target == null) return;
   final key = navigatorKey ?? tarteelNavigatorKey;
   var nav = key.currentState;
@@ -134,6 +137,8 @@ Future<void> openPendingWidgetVerse({
     await Future<void>.delayed(retry);
     nav = key.currentState;
   }
+  developer.log('widget verse nav ready=${nav != null}',
+      name: 'tarteel.widget');
   if (nav == null) return;
   // مش بنستنى قفل الصفحة: `push` بيرجع لما المستخدم يرجع، وإحنا محتاجين
   // الدالة ترجع على طول.
