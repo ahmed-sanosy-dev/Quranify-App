@@ -344,10 +344,24 @@ adb shell cmd appops set $APP SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1
 say "  notif=$(adb shell appops get $APP POST_NOTIFICATION 2>&1 | tr -d '\r' | tr '\n' ' ')"
 adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
 adb shell wm dismiss-keyguard >/dev/null 2>&1
+# root عشان نقدر نقرا /data/data/$APP/shared_prefs (من غير root الأمر بيرجع فاضي
+# والقياس يطلع كدب). وبنمسح اللوج قبل أول تشغيل عشان نلقط كل سطور Dart من أول لحظة.
+adb root >/dev/null 2>&1
+sleep 4
+say "  adb_root_whoami=$(adb shell whoami 2>/dev/null | tr -d '\r')"
+adb logcat -c >/dev/null 2>&1
 adb shell am start -W -n "$ACT" >/dev/null 2>&1
 sleep 20
 ensure_app
 dump home >/dev/null 2>&1
+# الـprefs بعد أول فتح للتطبيق وقبل تركيب الودجت: بيفصل «التطبيق ما كتبش» عن
+# «الودجت ما قراش». الكتابة بتحصل في main() قبل runApp، فبعد 20 ثانية لازم تكون خلصت.
+adb shell "cat /data/data/$APP/shared_prefs/tarteel_widget.xml 2>/dev/null" > "$DIR/prefs_after_launch.xml" 2>&1
+say "  prefs_after_launch_bytes=$(wc -c < "$DIR/prefs_after_launch.xml")"
+say "  prefs_after_launch=$(tr '\n' ' ' < "$DIR/prefs_after_launch.xml" | cut -c1-300)"
+adb logcat -d > "$DIR/logcat_after_launch.txt" 2>/dev/null
+say "  logs_after_launch_widget:"
+grep -iE "TarteelWidget|tarteel\.widget|home_widget|widget payload|publish widget|update ok|update failed|MissingPlugin|takePendingVerse" "$DIR/logcat_after_launch.txt" 2>/dev/null | tail -20 | cut -c1-190 | while IFS= read -r l; do say "    $l"; done
 say "  home_ok=$(ui has "$DIR/home.xml" "الفاتحة" contains 2>/dev/null)"
 
 # ------------------------------------------------ ١ · تذكير مناسبة هجرية
@@ -496,7 +510,8 @@ if [ "$(ui has "$DIR/s2.xml" "إيقاف مؤقت" contains 2>/dev/null)" != "YE
 fi
 # حالة التشغيل الحقيقية من النظام مش من الواجهة: media_session + audio
 adb shell dumpsys media_session > "$DIR/media_session.txt" 2>/dev/null
-say "  media_session_tarteel=$(grep -c "com.tarteel.app" "$DIR/media_session.txt" 2>/dev/null)"
+say "  media_session_state=$(grep -oE "state=(PLAYING|PAUSED|ERROR|NONE|BUFFERING|STOPPED)\([0-9]+\)" "$DIR/media_session.txt" 2>/dev/null | sort -u | tr '\n' ' ')"
+say "  media_session_lines=$(grep -c "com.tarteel.app" "$DIR/media_session.txt" 2>/dev/null)"
 grep -E "com.tarteel.app|state=PlaybackState|playbackState" "$DIR/media_session.txt" 2>/dev/null | head -6 | tr -d '\r' | cut -c1-150 | while IFS= read -r l; do say "    $l"; done
 adb shell dumpsys audio > "$DIR/audio_player.txt" 2>/dev/null
 say "  audio_started=$(grep -c "state:started" "$DIR/audio_player.txt" 2>/dev/null)"
@@ -504,7 +519,7 @@ capture_shade player
 adb shell dumpsys notification --noredact 2>/dev/null | grep -oE "template=[A-Za-z.\$]+|channel=[a-z_]+" | sort | uniq -c | head -8 | while IFS= read -r l; do say "    notif_$l"; done
 shot player_screen
 say "  media_actions=$(grep -oE 'systemui:id/action[0-9]+' "$DIR/shx_player.xml" 2>/dev/null | sort -u | wc -l)"
-sum "4) إشعار المشغّل: playing=$(ui has "$DIR/s2.xml" "إيقاف مؤقت" contains 2>/dev/null) | action_buttons=$(grep -oE 'systemui:id/action[0-9]+' "$DIR/shx_player.xml" 2>/dev/null | sort -u | wc -l) | keys=$(notif_keys | cut -c1-90)"
+sum "4) إشعار المشغّل: media_state=$(grep -oE "state=(PLAYING|PAUSED|ERROR|NONE|BUFFERING|STOPPED)\([0-9]+\)" "$DIR/media_session.txt" 2>/dev/null | sort -u | tr '\n' ' ') | audio_started=$(grep -c "state:started" "$DIR/audio_player.txt" 2>/dev/null) | pause_btn=$(ui has "$DIR/s2.xml" "إيقاف مؤقت" contains 2>/dev/null) | action_buttons=$(grep -oE 'systemui:id/action[0-9]+' "$DIR/shx_player.xml" 2>/dev/null | sort -u | wc -l) | keys=$(notif_keys | cut -c1-90)"
 
 # --------------------------------------------------------------- ٥ · الويدجت
 say "== ٥ · الويدجت على الشاشة الرئيسية =="
@@ -630,13 +645,21 @@ say "  api_level=$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
 adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
 sleep 3
 say "  focus_before_widget_tap=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-100)"
-adb shell input tap 540 800 >/dev/null 2>&1
+WWC="$(center_of "$(ui bounds "$DIR/w4.xml" "آية" contains 2>/dev/null)")"
+[ "$WWC" = "NONE" ] && WWC="540 800"
+say "  warm_tap_at=$WWC"
+adb shell input tap $WWC >/dev/null 2>&1
 sleep 12
 shot after_widget_tap
 dump w5 >/dev/null 2>&1
 # محتوى الودجت: هل التطبيق كتب «آية اليوم» في SharedPreferences ولا الودجت على الافتراضي؟
 adb shell "cat /data/data/$APP/shared_prefs/tarteel_widget.xml 2>/dev/null" > "$DIR/widget_prefs.xml" 2>&1
 say "  widget_prefs_bytes=$(wc -c < "$DIR/widget_prefs.xml")"
+adb logcat -d > "$DIR/logcat_full.txt" 2>/dev/null
+say "  logcat_full_bytes=$(wc -c < "$DIR/logcat_full.txt")"
+say "  logcat_flutter_lines=$(grep -ciE "flutter|tarteel\.widget|home_widget" "$DIR/logcat_full.txt" 2>/dev/null)"
+say "  logcat_dart_widget_all:"
+grep -iE "flutter|tarteel\.widget|home_widget|widget payload|publish widget|update ok|update failed|MissingPlugin|takePendingVerse|pending\(boot\)|nav ready" "$DIR/logcat_full.txt" 2>/dev/null | tail -30 | cut -c1-200 | while IFS= read -r l; do say "    $l"; done
 say "  widget_prefs=$(tr '\n' ' ' < "$DIR/widget_prefs.xml" | cut -c1-320)"
 say "  widget_logcat:"
 adb logcat -d 2>/dev/null | grep -iE "TarteelWidget|tarteel.widget|widget update" | tail -10 | cut -c1-190 | while IFS= read -r l; do say "    $l"; done
@@ -655,10 +678,25 @@ ui all "$DIR/w5.xml" 2>/dev/null | head -25 | while IFS= read -r l; do say "    
 # لازم التطبيق يبقى في الخلفية عشان am kill يشتغل، فبنبعته للخلفية الأول.
 adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
 sleep 3
-adb shell am kill $APP >/dev/null 2>&1
-sleep 4
-say "  app_pid_after_kill=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
-adb shell input tap 540 800 >/dev/null 2>&1
+# قتل حقيقي: am kill ما بيقتلش تطبيق عنده AudioService في المقدمة (قياس ١٣ ديسمبر:
+# الـpid فضل زي ما هو فالدوس كان على تطبيق حي والقياس باطل). بنقتل بالـroot ونتأكد.
+KPID="$(adb shell pidof $APP 2>/dev/null | tr -d '\r' | awk '{print $1}')"
+say "  app_pid_before_kill=$KPID"
+if [ -n "$KPID" ]; then
+  adb shell "kill -9 $KPID" >/dev/null 2>&1
+  sleep 5
+  if [ -n "$(adb shell pidof $APP 2>/dev/null | tr -d '\r')" ]; then
+    adb shell "su 0 kill -9 $KPID" >/dev/null 2>&1
+    sleep 3
+  fi
+fi
+KAFTER="$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+say "  app_pid_after_kill=$KAFTER"
+say "  cold_start_valid=$([ -z "$KAFTER" ] && echo YES || echo NO)"
+WC="$(center_of "$(ui bounds "$DIR/w4.xml" "آية" contains 2>/dev/null)")"
+[ "$WC" = "NONE" ] && WC="540 800"
+say "  cold_tap_at=$WC"
+adb shell input tap $WC >/dev/null 2>&1
 sleep 12
 shot after_widget_tap_kill
 dump w6 >/dev/null 2>&1
