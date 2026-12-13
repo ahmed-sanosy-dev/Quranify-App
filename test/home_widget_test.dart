@@ -4,17 +4,13 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quran/quran.dart' as quran;
+
+import 'package:quran_fi/services/daily_verses.dart';
 import 'package:quran_fi/services/home_widget.dart';
-import 'package:quran_fi/services/quran_repository.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-
-  late QuranMushaf mushaf;
-
-  setUpAll(() async {
-    mushaf = await const QuranRepository().load();
-  });
 
   test('التحديث التلقائي عند الفتح يرسل آية اليوم للودجت', () async {
     const channel = MethodChannel('tarteel/widget');
@@ -31,7 +27,6 @@ void main() {
 
     final ok = await syncHomeWidgetOnStartup(
       bridge: HomeWidgetBridge(channel: channel),
-      mushaf: mushaf,
       now: DateTime(2026, 12, 10),
     );
 
@@ -59,12 +54,11 @@ void main() {
 
     final ok = await publishWidgetPayload(
       bridge: HomeWidgetBridge(channel: channel),
-      mushaf: mushaf,
       now: DateTime(2026, 12, 13),
     );
 
     expect(ok, isTrue);
-    // كتابة فورية بالمضمّن + كتابة آية اليوم: آخر واحدة هي اللي تهم.
+    // كتابة فورية لآية اليوم + كتابة تانية بعدها: آخر واحدة هي اللي تهم.
     final args = calls.last.arguments as Map;
     expect(args['surah'] as int, inInclusiveRange(1, 114),
         reason: 'من غير سورة الودجت مش هيعرف يفتح آية');
@@ -72,7 +66,7 @@ void main() {
     expect(args['title'], 'آية اليوم');
   });
 
-  test('الـprefs بتتكتب فورًا بالمضمّن قبل تحميل المصحف', () async {
+  test('الـprefs بتتكتب فورًا بآية اليوم من غير ما تحمّل أي ملف', () async {
     const channel = MethodChannel('tarteel/widget_seed');
     final calls = <Map>[];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -87,16 +81,48 @@ void main() {
 
     await publishWidgetPayload(
       bridge: HomeWidgetBridge(channel: channel),
-      mushaf: mushaf,
       now: DateTime(2026, 12, 13),
     );
 
     expect(calls.length, greaterThanOrEqualTo(2),
         reason: 'كتابة فورية + كتابة آية اليوم');
-    expect(calls.first['surah'], 94,
-        reason: 'أول كتابة هي الآية المضمّنة (٩٤:٦) قبل تحميل المصحف');
-    expect(calls.first['ayah'], 6);
+    final pick = DailyVerses.pickForDate(DateTime(2026, 12, 13));
+    expect(calls.first['surah'], pick.surah,
+        reason: 'أول كتابة هي آية اليوم نفسها، ومحتواها من الحزمة مش من ملف');
+    expect(calls.first['ayah'], pick.ayah);
     expect(calls.last['title'], 'آية اليوم');
+  });
+
+  // عيب (١٣ ديسمبر ٢٠٢٦): أول كتابة للودجت عند الفتح كانت الآية المضمّنة
+  // الثابتة (٩٤:٦) بعنوان «ترتيل». معنى كده إن الودجت بيعرض نفس الآية كل يوم
+  // لحد ما تحميل المصحف ينجح، ولو التحميل فشل ما بيتغيّرش أبدًا. المطلوب: أول
+  // كتابة تكون آية اليوم نفسها، فمحتواها ما يعتمدش على تحميل أي ملف.
+  test('أول كتابة للودجت عند الفتح هي آية اليوم، مش آية ثابتة', () async {
+    const channel = MethodChannel('tarteel/widget_daily_first');
+    final calls = <Map>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      calls.add(call.arguments as Map);
+      return true;
+    });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
+
+    await publishWidgetPayload(
+      bridge: HomeWidgetBridge(channel: channel),
+      now: DateTime(2026, 12, 13),
+    );
+
+    expect(calls.first['title'], 'آية اليوم',
+        reason: 'أول كتابة هي اللي الودجت بيعرضها لو أي خطوة بعدها فشلت');
+    final pick = DailyVerses.pickForDate(DateTime(2026, 12, 13));
+    expect(calls.first['surah'], pick.surah);
+    expect(calls.first['ayah'], pick.ayah);
+    expect(calls.first['body'], quran.getVerse(pick.surah, pick.ayah),
+        reason: 'النص نفسه من حزمة quran، مش آية مضمّنة ثابتة');
+    expect(calls.first['footer'], contains('آية'));
   });
 
   test('فشل الكتابة ما بيكسرش فتح التطبيق', () async {
@@ -112,7 +138,6 @@ void main() {
 
     final ok = await publishWidgetPayload(
       bridge: HomeWidgetBridge(channel: channel),
-      mushaf: mushaf,
       now: DateTime(2026, 12, 13),
       timeout: Duration.zero,
     );
@@ -139,7 +164,6 @@ void main() {
 
     final ok = await syncHomeWidgetOnStartup(
       bridge: HomeWidgetBridge(channel: channel),
-      mushaf: mushaf,
       now: DateTime(2026, 12, 13),
       retryDelay: Duration.zero,
     );
@@ -149,7 +173,7 @@ void main() {
   });
 
   test('آية اليوم بتبعت السورة والآية للودجت', () async {
-    final payload = DailyVerse.payloadFor(mushaf, DateTime(2026, 12, 13));
+    final payload = DailyVerse.payloadFor(DateTime(2026, 12, 13));
     final map = payload.toMap();
 
     expect(map['surah'], isA<int>());
@@ -195,7 +219,6 @@ void main() {
     final bridge = HomeWidgetBridge(channel: channel);
     final ok = await syncHomeWidgetOnStartup(
       bridge: bridge,
-      mushaf: mushaf,
       now: DateTime(2026, 12, 10),
     );
 

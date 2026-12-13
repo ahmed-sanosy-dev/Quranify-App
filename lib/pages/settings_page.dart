@@ -20,7 +20,6 @@ import 'package:quran_fi/pages/prayer_times_page.dart';
 import 'package:quran_fi/pages/qibla_page.dart';
 import 'package:quran_fi/pages/reminders_page.dart';
 import 'package:quran_fi/services/home_widget.dart';
-import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/pages/downloads_page.dart';
 import 'package:quran_fi/pages/tasbih_page.dart';
 import 'package:quran_fi/services/reminder_plan.dart';
@@ -635,9 +634,10 @@ Future<void> showWidgetDialog(BuildContext context) async {
         if (supported)
           TextButton(
             onPressed: () async {
-              final mushaf = await const QuranRepository().load();
+              // مفيش تحميل مصحف: آية اليوم نصها من حزمة `quran` واختيارها من
+              // جدول ثابت، فالزر بيرد فورًا بدل ما يستنى تحميل ملف.
               final ok = await bridge
-                  .update(DailyVerse.payloadFor(mushaf, DateTime.now()));
+                  .update(DailyVerse.payloadFor(DateTime.now()));
               if (!dialogContext.mounted) return;
               Navigator.of(dialogContext).pop();
               if (!context.mounted) return;

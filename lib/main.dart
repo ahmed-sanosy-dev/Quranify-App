@@ -51,6 +51,9 @@ Future<void> main() async {
   // وسط مهام تانية، وما وصلش للـprefs خالص (`tarteel_widget.xml` مش موجود)،
   // فالودجت فضل على النص الافتراضي والدوس ما لقاش سورة/آية.
   await publishWidgetPayload();
+  // الآية اللي المستخدم داس عليها في الودجت: بتتقرا **قبل** بناء الواجهة،
+  // فالقيمة جاهزة والواجهة تتبني عليها من أول إطار (مفيش انتظار لمفتاح تنقّل).
+  final initialWidgetVerse = await takePendingWidgetVerse();
   // مواقيت الصلاة تُحسب بالتوقيت المحلي، فنضبط منطقة الجهاز مرة واحدة.
   await PrayerCalculator.configureTimeZone();
   runApp(MultiProvider(
@@ -58,7 +61,7 @@ Future<void> main() async {
       ChangeNotifierProvider(create: (_) => ThemeProvider()),
       ChangeNotifierProvider(create: (_) => ViewShapeProvider()..load()),
     ],
-    child: const MyApp(),
+    child: MyApp(initialWidgetVerse: initialWidgetVerse),
   ));
 
   // التهيئة في الخلفية بعد أول إطار: الشاشة ظاهرة بالفعل.
@@ -116,6 +119,44 @@ Future<void> _initPlaybackSpeed() async {
   }
 }
 
+/// يقرا الآية المستنية من الودجت **قبل** `runApp`.
+///
+/// عيب (١٣ ديسمبر ٢٠٢٦، قياس المحاكي على `bf61876`): السورة والآية وصلوا للـnative
+/// (`click intent surah=94 ayah=6`) والتطبيق فتح على الرئيسية. القراءة هنا
+/// بتتم قبل بناء الواجهة، والنتيجة بتتبني مع الـNavigator نفسه في
+/// `tarteelInitialPages`، فمفيش اعتماد على توقيت أول إطار.
+Future<WidgetVerseTarget?> takePendingWidgetVerse({
+  HomeWidgetBridge? bridge,
+  Duration timeout = const Duration(seconds: 3),
+}) async {
+  try {
+    final target = await (bridge ?? HomeWidgetBridge())
+        .takePendingVerse()
+        .timeout(timeout);
+    developer.log('widget verse pending(boot)=${target?.surah}:${target?.ayah}',
+        name: 'tarteel.widget');
+    return target;
+  } on TimeoutException catch (error) {
+    developer.log('widget verse boot read timed out: $error',
+        name: 'tarteel.widget');
+    return null;
+  } catch (error) {
+    developer.log('widget verse boot read failed: $error',
+        name: 'tarteel.widget');
+    return null;
+  }
+}
+
+/// صفحات التنقّل الأولى: الرئيسية، وتحتها صفحة القراءة لو الودجت بعت آية.
+///
+/// الصفحة بتتبني مع الـNavigator (مش `push` بعد أول إطار)، فما فيش لحظة يكون
+/// فيها مفتاح التنقّل لسه ما اتعلّقش.
+List<Widget> tarteelInitialPages(WidgetVerseTarget? target) => <Widget>[
+      const MyHomePage(),
+      if (target != null)
+        MushafPage(initialSurah: target.surah, initialAyah: target.ayah),
+    ];
+
 /// يفتح صفحة القراءة على الآية اللي المستخدم داس عليها في الودجت.
 ///
 /// عيب (١٢ ديسمبر ٢٠٢٦، قياس المحاكي): الودجت كان بيفتح التطبيق على شاشته
@@ -163,7 +204,10 @@ int debugTourSteps = -1;
 bool _tourStartedThisRun = false;
 
 class MyApp extends StatefulWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.initialWidgetVerse});
+
+  /// آية مستنية من الودجت اتقرأت قبل `runApp`: بتفتح مع أول إطار.
+  final WidgetVerseTarget? initialWidgetVerse;
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -254,7 +298,22 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         GlobalCupertinoLocalizations.delegate,
       ],
       theme: Provider.of<ThemeProvider>(context).themeData,
-      home: const MyHomePage(),
+      // الرئيسية مسجّلة كمسار، والودجت بيضيف صفحة القراءة فوقها عند الحاجة.
+      routes: <String, WidgetBuilder>{
+        '/': (_) => const MyHomePage(),
+      },
+      onGenerateInitialRoutes: (initialRoute) {
+        final pages = tarteelInitialPages(widget.initialWidgetVerse);
+        return <Route<void>>[
+          for (var i = 0; i < pages.length; i++)
+            MaterialPageRoute<void>(
+              builder: (_) => pages[i],
+              settings: RouteSettings(
+                name: i == 0 ? '/' : '/widget-verse',
+              ),
+            ),
+        ];
+      },
     );
   }
 }

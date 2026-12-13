@@ -4,8 +4,10 @@ import 'dart:developer' as developer;
 import 'package:flutter/foundation.dart';
 
 import 'package:flutter/services.dart';
+import 'package:quran/quran.dart' as quran;
+
 import 'package:quran_fi/helper/arabic_numbers.dart';
-import 'package:quran_fi/services/quran_repository.dart';
+import 'package:quran_fi/services/daily_verses.dart';
 
 /// محتوى الودجت كما سيظهر على شاشة الهوم.
 class HomeWidgetPayload {
@@ -69,30 +71,26 @@ class WidgetVerseTarget {
   String toString() => 'WidgetVerseTarget($surah:$ayah)';
 }
 
-/// آية اليوم: اختيار ثابت لنفس اليوم، ومختلف من يوم ليوم.
+/// آية اليوم: الاختيار من جدول ثابت في الكود (`DailyVerses`)، والنص من حزمة
+/// `quran`.
 ///
-/// لا عشوائية: نفس التاريخ يعطي نفس الآية على كل جهاز، فالودجت لا يتغيّر
-/// عند كل تحديث. الاختيار على عدد أيام منذ ١ يناير ١٩٧٠ مقسومًا على عدد الآيات.
+/// لا عشوائية: نفس التاريخ يعطي نفس الآية على كل جهاز، ومفيش تحميل مصحف ولا
+/// إنترنت — الدالة دي متزامنة ورخيصة، فتقدر تكتب في الودجت **قبل** `runApp`
+/// من غير ما تنتظر أي ملف.
 class DailyVerse {
   const DailyVerse._();
 
-  static QuranVerse pick(QuranMushaf mushaf, DateTime date) {
-    final day = DateTime.utc(date.year, date.month, date.day)
-            .millisecondsSinceEpoch ~/
-        Duration.millisecondsPerDay;
-    final index = day % mushaf.verseCount;
-    return mushaf.verses[index];
-  }
+  static ({int surah, int ayah}) pick(DateTime date) =>
+      DailyVerses.pickForDate(date);
 
   /// محتوى الودجت لآية اليوم.
-  static HomeWidgetPayload payloadFor(QuranMushaf mushaf, DateTime date) {
-    final verse = pick(mushaf, date);
-    final surah = mushaf.surah(verse.surah);
-    final name = surah?.name ?? '';
+  static HomeWidgetPayload payloadFor(DateTime date) {
+    final verse = DailyVerses.pickForDate(date);
     return HomeWidgetPayload(
       title: 'آية اليوم',
-      body: verse.uthmani,
-      footer: '$name · آية ${arabicDigits(verse.ayah)}',
+      body: quran.getVerse(verse.surah, verse.ayah),
+      footer: '${quran.getSurahNameArabic(verse.surah)} · '
+          'آية ${arabicDigits(verse.ayah)}',
       surah: verse.surah,
       ayah: verse.ayah,
     );
@@ -204,14 +202,16 @@ const HomeWidgetPayload kEmbeddedWidgetPayload = HomeWidgetPayload(
 Future<bool> publishWidgetPayload({
   HomeWidgetBridge? bridge,
   DateTime? now,
-  QuranMushaf? mushaf,
   Duration timeout = const Duration(seconds: 5),
 }) async {
   final target = bridge ?? HomeWidgetBridge();
-  // كتابة فورية بالمضمّن: `tarteel_widget.xml` ما يفضلش ٠ بايت لو تحميل
-  // المصحف اتأخر (قياس ١٢ ديسمبر ٢٠٢٦: الملف مش موجود خالص).
+  final moment = now ?? DateTime.now();
+  // كتابة فورية لآية اليوم نفسها: `tarteel_widget.xml` ما يفضلش ٠ بايت لو
+  // تحميل المصحف اتأخر (قياس ١٢ ديسمبر ٢٠٢٦: الملف مش موجود خالص)، والودجت
+  // ما يفضلش على آية ثابتة (قياس ١٣ ديسمبر ٢٠٢٦: أول كتابة كانت «ترتيل» ٩٤:٦
+  // كل يوم). النص هنا من الحزمة، فمفيش أي ملف بيتحمّل.
   try {
-    final seeded = await target.update(kEmbeddedWidgetPayload);
+    final seeded = await target.update(DailyVerse.payloadFor(moment));
     developer.log('widget payload seeded=$seeded', name: 'tarteel.widget');
   } catch (error) {
     developer.log('widget payload seed failed: $error', name: 'tarteel.widget');
@@ -219,8 +219,7 @@ Future<bool> publishWidgetPayload({
   try {
     final ok = await syncHomeWidgetOnStartup(
       bridge: target,
-      now: now,
-      mushaf: mushaf,
+      now: moment,
     ).timeout(timeout);
     developer.log('publish widget payload ok=$ok', name: 'tarteel.widget');
     return ok;
@@ -242,13 +241,11 @@ Future<bool> publishWidgetPayload({
 Future<bool> syncHomeWidgetOnStartup({
   HomeWidgetBridge? bridge,
   DateTime? now,
-  QuranMushaf? mushaf,
   Duration retryDelay = const Duration(seconds: 2),
 }) async {
   try {
     developer.log('startup widget sync begin', name: 'tarteel.widget');
-    final loaded = mushaf ?? await const QuranRepository().load();
-    final payload = DailyVerse.payloadFor(loaded, now ?? DateTime.now());
+    final payload = DailyVerse.payloadFor(now ?? DateTime.now());
     developer.log(
       'startup widget sync payload ${payload.surah}:${payload.ayah} len=${payload.body.length}',
       name: 'tarteel.widget',
