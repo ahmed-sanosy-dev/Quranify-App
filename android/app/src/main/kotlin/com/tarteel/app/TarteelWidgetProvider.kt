@@ -68,31 +68,35 @@ class TarteelWidgetProvider : AppWidgetProvider() {
             )
             // عيب (١٢ ديسمبر ٢٠٢٦، قياس المحاكي): الضغط على الودجت كان بيفتح
             // التطبيق على شاشته الافتراضية («الختمة») لأن الـintent كان
-            // getLaunchIntentForPackage بدون أي extra ولا data. دلوقتي الـintent
-            // بيشيل السورة والآية (extra + data URI) والتطبيق بيفتح عليهم.
+            // getLaunchIntentForPackage بدون أي extra ولا data.
+            //
+            // بنسيب نفس launch intent (اللي كان بيفتح التطبيق فعلًا) وبنضيف
+            // عليه السورة والآية: extras + data URI. محاولة استخدام
+            // `Intent(context, MainActivity)` بدلًا منه خلت الضغط ما يفتحش
+            // التطبيق خالص على الجهاز (قياس ١٢ ديسمبر ٢٠٢٦).
             val surah = prefs.getInt(KEY_SURAH, 0)
             val ayah = prefs.getInt(KEY_AYAH, 0)
-            val launch = Intent(context, MainActivity::class.java).apply {
-                action = Intent.ACTION_VIEW
-                addFlags(
+            val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
+            if (launch != null) {
+                launch.addFlags(
                     Intent.FLAG_ACTIVITY_NEW_TASK or
                         Intent.FLAG_ACTIVITY_CLEAR_TOP or
                         Intent.FLAG_ACTIVITY_SINGLE_TOP,
                 )
                 if (surah > 0 && ayah > 0) {
-                    data = Uri.parse("tarteel://verse?surah=" + surah + "&ayah=" + ayah)
-                    putExtra(KEY_SURAH, surah)
-                    putExtra(KEY_AYAH, ayah)
+                    launch.data = Uri.parse("tarteel://verse?surah=" + surah + "&ayah=" + ayah)
                 }
+                launch.putExtra(KEY_SURAH, surah)
+                launch.putExtra(KEY_AYAH, ayah)
+                val pending = PendingIntent.getActivity(
+                    context,
+                    0,
+                    launch,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                )
+                views.setOnClickPendingIntent(R.id.widget_root, pending)
             }
             Log.d(TAG, "click intent surah=" + surah + " ayah=" + ayah)
-            val pending = PendingIntent.getActivity(
-                context,
-                1,
-                launch,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-            views.setOnClickPendingIntent(R.id.widget_root, pending)
             return views
         }
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:flutter/foundation.dart';
@@ -177,6 +178,40 @@ class HomeWidgetBridge {
           name: 'tarteel.widget', error: error);
       return android;
     }
+  }
+}
+
+/// يكتب محتوى الودجت مرة واحدة عند فتح التطبيق، **بانتظار** النتيجة.
+///
+/// عيب (١٢ ديسمبر ٢٠٢٦، قياس المحاكي): التحديث كان جوه `addPostFrameCallback`
+/// وسط مهام بدء تانية، و`/data/data/.../shared_prefs/tarteel_widget.xml` فضل
+/// مش موجود — يعني الودجت عمره ما استلم آية اليوم ولا سورة/آية للدوس.
+///
+/// دلوقتي بيتنادى في `main()` قبل `runApp` وبانتظار النتيجة (بمهلة قصوى عشان
+/// ما يعلّقش فتح التطبيق)، وأي فشل بيتسجل ويرجع false بدل ما يرمي.
+Future<bool> publishWidgetPayload({
+  HomeWidgetBridge? bridge,
+  DateTime? now,
+  QuranMushaf? mushaf,
+  Duration timeout = const Duration(seconds: 5),
+}) async {
+  final target = bridge ?? HomeWidgetBridge();
+  try {
+    final ok = await syncHomeWidgetOnStartup(
+      bridge: target,
+      now: now,
+      mushaf: mushaf,
+    ).timeout(timeout);
+    developer.log('publish widget payload ok=$ok', name: 'tarteel.widget');
+    return ok;
+  } on TimeoutException catch (error) {
+    developer.log('publish widget payload timed out: $error',
+        name: 'tarteel.widget');
+    return false;
+  } catch (error, stack) {
+    developer.log('publish widget payload failed: $error',
+        name: 'tarteel.widget', error: error, stackTrace: stack);
+    return false;
   }
 }
 

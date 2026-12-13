@@ -45,6 +45,11 @@ Future<void> main() async {
   // وlib/services/deferred_audio_handler.dart (عيب «تجمد المشغل» ١٠ ديسمبر ٢٠٢٦).
   final audioHandler = DeferredAudioHandler();
   await setupServiceLocator(audioHandler: audioHandler);
+  // الودجت: بنكتب محتواه هنا **قبل** `runApp` وبانتظار النتيجة. عيب
+  // (١٢ ديسمبر ٢٠٢٦، قياس المحاكي): كان بيتنادى جوه `addPostFrameCallback`
+  // وسط مهام تانية، وما وصلش للـprefs خالص (`tarteel_widget.xml` مش موجود)،
+  // فالودجت فضل على النص الافتراضي والدوس ما لقاش سورة/آية.
+  await publishWidgetPayload();
   // مواقيت الصلاة تُحسب بالتوقيت المحلي، فنضبط منطقة الجهاز مرة واحدة.
   await PrayerCalculator.configureTimeZone();
   runApp(MultiProvider(
@@ -60,7 +65,6 @@ Future<void> main() async {
     // كل مهمة معزولة: أي واحدة بترمي (حتى متزامنة) ما بتمنعش اللي بعدها.
     // عيب ١٢ ديسمبر ٢٠٢٦: تحديث الودجت كان آخر المهام وما وصلش خالص.
     // الودجت الأول لأنه أرخص مهمة وأكتر حاجة المستخدم بيشوفها.
-    startSafely(syncHomeWidgetOnStartup, name: 'widget-sync');
     startSafely(openPendingWidgetVerse, name: 'widget-verse');
     startSafely(() => bootAudioInBackground(audioHandler), name: 'audio-boot');
     // عيب R4-٣: تذكيرات المناسبات الهجرية بتُجدول مرة واحدة وتختفي. بنعيد

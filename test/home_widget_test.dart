@@ -44,6 +44,55 @@ void main() {
     expect(args['footer'], contains('آية'));
   });
 
+  test('الودجت بياخد سورة وآية عند الفتح (قبل runApp)', () async {
+    const channel = MethodChannel('tarteel/widget_publish');
+    final calls = <MethodCall>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      calls.add(call);
+      return true;
+    });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
+
+    final ok = await publishWidgetPayload(
+      bridge: HomeWidgetBridge(channel: channel),
+      mushaf: mushaf,
+      now: DateTime(2026, 12, 13),
+    );
+
+    expect(ok, isTrue);
+    expect(calls, hasLength(1));
+    final args = calls.single.arguments as Map;
+    expect(args['surah'] as int, inInclusiveRange(1, 114),
+        reason: 'من غير سورة الودجت مش هيعرف يفتح آية');
+    expect(args['ayah'] as int, greaterThan(0));
+    expect(args['title'], 'آية اليوم');
+  });
+
+  test('فشل الكتابة ما بيكسرش فتح التطبيق', () async {
+    const channel = MethodChannel('tarteel/widget_publish_fail');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      throw PlatformException(code: 'nope');
+    });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
+
+    final ok = await publishWidgetPayload(
+      bridge: HomeWidgetBridge(channel: channel),
+      mushaf: mushaf,
+      now: DateTime(2026, 12, 13),
+      timeout: Duration.zero,
+    );
+
+    expect(ok, isFalse);
+  });
+
   test('لو التحديث فشل مرة، بيتعاد مرة تانية بدل ما الودجت يفضل افتراضي',
       () async {
     const channel = MethodChannel('tarteel/widget_retry');
