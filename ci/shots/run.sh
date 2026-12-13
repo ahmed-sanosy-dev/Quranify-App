@@ -331,7 +331,7 @@ adb shell settings put secure anr_show_background 0 >/dev/null 2>&1
 adb shell settings put global auto_time 0 >/dev/null 2>&1
 adb shell settings put global auto_time_zone 0 >/dev/null 2>&1
 say "  api=$(adb shell getprop ro.build.version.sdk | tr -d '\r') tz=$(adb shell getprop persist.sys.timezone | tr -d '\r')"
-say "  launcher_activity=$(adb shell cmd package resolve-activity --brief $APP 2>/dev/null | tail -1 | tr -d '\r')"
+say "  launcher_activity=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER $APP 2>/dev/null | tail -1 | tr -d '\r')"
 say "  main_intent=$(adb shell dumpsys package $APP 2>/dev/null | grep -A2 "android.intent.action.MAIN" | head -4 | tr -d '\r' | tr '\n' ' ' | cut -c1-200)"
 adb uninstall $APP >/dev/null 2>&1
 adb install -r -d "$APK" > "$DIR/install.log" 2>&1
@@ -343,6 +343,11 @@ if ! adb shell pm list packages 2>/dev/null | grep -q tarteel; then
 fi
 adb shell cmd appops set $APP POST_NOTIFICATION allow >/dev/null 2>&1
 adb shell cmd appops set $APP SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1
+# إذن الإشعارات بالـgrant مش بالـappops بس: من غير كده نافذة «Allow ترتيل to send
+# you notifications?» بتطلع عند أول فتح وبتغطي الشاشة، وضغطة الودجت الساخنة
+# بتضرب عليها (قياس ١٣ ديسمبر: after_tap_texts = نافذة الإذن).
+adb shell pm grant $APP android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+say "  notif_grant=$(adb shell dumpsys package $APP 2>/dev/null | grep -m1 "POST_NOTIFICATIONS: granted" | tr -d '\r' | cut -c1-90)"
 say "  notif=$(adb shell appops get $APP POST_NOTIFICATION 2>&1 | tr -d '\r' | tr '\n' ' ')"
 adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
 adb shell wm dismiss-keyguard >/dev/null 2>&1
@@ -352,6 +357,29 @@ adb root >/dev/null 2>&1
 sleep 4
 say "  adb_root_whoami=$(adb shell whoami 2>/dev/null | tr -d '\r')"
 adb logcat -c >/dev/null 2>&1
+# ترقية من test18: نكتب prefs قديمة (بدون text_version) قبل أول تشغيل، عشان
+# نتأكد إن test19 بيعيد كتابة النص لوحده (TEXT_VERSION) من غير ما المستخدم يمسح حاجة.
+OLDXML="$DIR/old_prefs_test18.xml"
+cat > "$OLDXML" <<'OLDEOF'
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="ayah" value="128" />
+    <string name="footer">النحل · آية ١٢٨</string>
+    <string name="title">آية اليوم</string>
+    <string name="body">إِنَّ ٱللَّهَ مَعَ ٱلَّذِينَ ٱتَّقَواْ وَّٱلَّذِينَ هُم مُّحۡسِنُونَ</string>
+    <int name="surah" value="16" />
+</map>
+OLDEOF
+adb push "$OLDXML" /data/local/tmp/old_prefs.xml >/dev/null 2>&1
+adb shell "mkdir -p /data/data/$APP/shared_prefs" >/dev/null 2>&1
+adb shell "cp /data/local/tmp/old_prefs.xml /data/data/$APP/shared_prefs/tarteel_widget.xml" >/dev/null 2>&1
+APPUID="$(adb shell stat -c %u /data/data/$APP 2>/dev/null | tr -d '\r')"
+adb shell "chown $APPUID:$APPUID /data/data/$APP/shared_prefs/tarteel_widget.xml" >/dev/null 2>&1
+adb shell "chmod 660 /data/data/$APP/shared_prefs/tarteel_widget.xml" >/dev/null 2>&1
+adb shell "restorecon /data/data/$APP/shared_prefs/tarteel_widget.xml" >/dev/null 2>&1
+say "  upgrade_seed_appuid=$APPUID"
+say "  upgrade_seed_bytes=$(adb shell "wc -c /data/data/$APP/shared_prefs/tarteel_widget.xml 2>/dev/null" | tr -d '\r' | awk '{print $1}')"
+say "  upgrade_seed_has_text_version=$(adb shell "grep -c text_version /data/data/$APP/shared_prefs/tarteel_widget.xml 2>/dev/null" | tr -d '\r')"
 adb shell am start -W -n "$ACT" >/dev/null 2>&1
 sleep 20
 ensure_app
@@ -646,6 +674,9 @@ say "  api_level=$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
 #    ما نختبرش «استئناف شاشة المشغّل» بدل ما نختبر الودجت.
 adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
 sleep 3
+dismiss_dialogs allow
+adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+sleep 2
 say "  focus_before_widget_tap=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-100)"
 WWC="$(center_of "$(ui bounds "$DIR/w4.xml" "آية" contains 2>/dev/null)")"
 [ "$WWC" = "NONE" ] && WWC="540 800"
@@ -673,12 +704,11 @@ say "  prefs_title=$WTITLE"
 say "  prefs_body=$WBODY"
 say "  prefs_footer=$WFOOT"
 say "  prefs_surah=$WSURA ayah=$WAYA"
+say "  prefs_text_version=$(sed -n 's:.*name="text_version">\([^<]*\)</string>.*:\1:p' "$DIR/widget_prefs.xml" 2>/dev/null | head -1)"
 say "  prefs_body_head20=$(printf '%s' "$WBODY" | cut -c1-20)"
-# سلسلة اللوج المطلوبة بالترتيب: كل حلقة بعددها وبأول سطر منها.
-for MK in "update called body_len=" "update ok len=" "prefs written by widget" "buildViews" "launched from widget" "widget verse pending(boot)=" "notifyDart verse="; do
-  say "  chain[$(printf '%s' "$MK" | tr ' =' '__')]_count=$(grep -cF "$MK" "$DIR/logcat_full.txt" 2>/dev/null)"
-  say "  chain[$(printf '%s' "$MK" | tr ' =' '__')]_first=$(grep -F "$MK" "$DIR/logcat_full.txt" 2>/dev/null | head -1 | cut -c1-190)"
-done
+# سلسلة اللوج بتتحسب في آخر الرن (بعد الدوس البارد) — شوف chain_final تحت.
+# قبل كده كانت بتتحسب هنا، فحلقات الحالة الباردة (pending(boot) وnotifyDart)
+# كانت دايمًا بتطلع صفر لأنها بتحصل بعد الدوس البارد.
 say "  widget_logcat:"
 adb logcat -d 2>/dev/null | grep -iE "TarteelWidget|tarteel.widget|widget update" | tail -10 | cut -c1-190 | while IFS= read -r l; do say "    $l"; done
 say "  widget_saved_true=$(adb logcat -d 2>/dev/null | grep -c "TarteelWidget: buildViews saved=true")"
@@ -725,9 +755,37 @@ if [ -n "$WBODY" ]; then
   say "  reading_page_has_body_head20=$(ui has "$DIR/w6.xml" "$(printf '%s' "$WBODY" | cut -c1-20)" contains 2>/dev/null)"
   say "  reading_page_body_hits:"
   ui text "$DIR/w6.xml" "$(printf '%s' "$WBODY" | cut -c1-20)" 2>/dev/null | head -3 | while IFS= read -r l; do say "    $l"; done
+  # فرق الحروف بالأكواد: لو النص مش حرفي، ده اللي بيقول المصدرين فين بالظبط.
+  RPV="$(ui text "$DIR/w6.xml" "$(printf '%s' "$WBODY" | cut -c1-20)" 2>/dev/null | head -1 | sed -E "s/^'(.*)' box=.*$/\1/")"
+  say "  reading_page_body_raw=$RPV"
+  python3 - "$WBODY" "$RPV" >> "$DIR/say.log" 2>&1 <<'PYEOF'
+import sys
+a, b = sys.argv[1], sys.argv[2]
+if a == b:
+    print("  body_diff=NONE (نص الودجت = نص صفحة القراءة حرفيًا)")
+else:
+    print("  body_diff_len widget=%d page=%d" % (len(a), len(b)))
+    shown = 0
+    for i, (x, y) in enumerate(zip(a, b)):
+        if x != y:
+            print("  body_diff_at_%d widget=%r U+%04X page=%r U+%04X" % (i, x, ord(x), y, ord(y)))
+            shown += 1
+            if shown >= 6:
+                break
+    if shown == 0:
+        print("  body_diff=prefix_equal (الفرق بعد نهاية الأقصر)")
+PYEOF
 else
   say "  reading_page_has_body_exact=NA (prefs_body فاضي)"
 fi
+# سلسلة اللوج كاملة بعد الدوس البارد: كل حلقة بعددها وبأول سطر منها.
+adb logcat -d > "$DIR/logcat_final.txt" 2>/dev/null
+say "  logcat_final_bytes=$(wc -c < "$DIR/logcat_final.txt")"
+for MK in "refresh requested" "update called body_len=" "update ok len=" "prefs written by widget" "buildViews" "launched from widget" "takePendingVerse {" "widget verse pending(boot)=" "notifyDart verse="; do
+  KEY="$(printf '%s' "$MK" | tr ' ={' '___')"
+  say "  chain_final[${KEY}]_count=$(grep -cF "$MK" "$DIR/logcat_final.txt" 2>/dev/null)"
+  say "  chain_final[${KEY}]_first=$(grep -F "$MK" "$DIR/logcat_final.txt" 2>/dev/null | head -1 | cut -c1-190)"
+done
 say "  focus_after_tap_kill=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-110)"
 say "  after_tap_kill_texts:"
 ui all "$DIR/w6.xml" 2>/dev/null | head -20 | while IFS= read -r l; do say "    $l"; done
