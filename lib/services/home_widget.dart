@@ -12,16 +12,25 @@ class HomeWidgetPayload {
     required this.title,
     required this.body,
     required this.footer,
+    this.surah = 0,
+    this.ayah = 0,
   });
 
   final String title;
   final String body;
   final String footer;
 
-  Map<String, String> toMap() => <String, String>{
+  /// رقم السورة والآية: الودجت بيدوس عليه فيفتح صفحة القراءة على نفس الآية.
+  /// صفر معناه «مفيش آية محددة» (الودجت يفتح التطبيق عادي).
+  final int surah;
+  final int ayah;
+
+  Map<String, Object> toMap() => <String, Object>{
         'title': title,
         'body': body,
         'footer': footer,
+        'surah': surah,
+        'ayah': ayah,
       };
 
   @override
@@ -29,13 +38,34 @@ class HomeWidgetPayload {
       other is HomeWidgetPayload &&
       other.title == title &&
       other.body == body &&
-      other.footer == footer;
+      other.footer == footer &&
+      other.surah == surah &&
+      other.ayah == ayah;
 
   @override
-  int get hashCode => Object.hash(title, body, footer);
+  int get hashCode => Object.hash(title, body, footer, surah, ayah);
 
   @override
-  String toString() => 'HomeWidgetPayload($title | $body | $footer)';
+  String toString() =>
+      'HomeWidgetPayload($title | $body | $footer | $surah:$ayah)';
+}
+
+/// آية مستنية تفتح من الودجت.
+class WidgetVerseTarget {
+  const WidgetVerseTarget({required this.surah, required this.ayah});
+
+  final int surah;
+  final int ayah;
+
+  @override
+  bool operator ==(Object other) =>
+      other is WidgetVerseTarget && other.surah == surah && other.ayah == ayah;
+
+  @override
+  int get hashCode => Object.hash(surah, ayah);
+
+  @override
+  String toString() => 'WidgetVerseTarget($surah:$ayah)';
 }
 
 /// آية اليوم: اختيار ثابت لنفس اليوم، ومختلف من يوم ليوم.
@@ -62,6 +92,8 @@ class DailyVerse {
       title: 'آية اليوم',
       body: verse.uthmani,
       footer: '$name · آية ${arabicDigits(verse.ayah)}',
+      surah: verse.surah,
+      ayah: verse.ayah,
     );
   }
 }
@@ -98,6 +130,29 @@ class HomeWidgetBridge {
       developer.log('widget update failed: $lastError',
           name: 'tarteel.widget', error: error);
       return false;
+    }
+  }
+
+  /// الآية اللي المستخدم داس عليها في الودجت (لو فيه واحدة مستنية).
+  ///
+  /// بتتنادى مرة واحدة عند فتح التطبيق: التنفيذ الأصلي بيرجّع سورة/آية
+  /// الـintent اللي فتح التطبيق وبعدها بيمسحها، فما تتفتحش مرتين.
+  Future<WidgetVerseTarget?> takePendingVerse() async {
+    try {
+      final raw = await _channel.invokeMapMethod<String, dynamic>(
+          'takePendingVerse');
+      final surah = raw?['surah'];
+      final ayah = raw?['ayah'];
+      if (surah is! int || ayah is! int) return null;
+      if (surah < 1 || surah > 114 || ayah < 1) return null;
+      return WidgetVerseTarget(surah: surah, ayah: ayah);
+    } on MissingPluginException {
+      return null;
+    } on PlatformException catch (error) {
+      lastError = 'takePendingVerse ${error.code}: ${error.message}';
+      developer.log('takePendingVerse failed: $lastError',
+          name: 'tarteel.widget', error: error);
+      return null;
     }
   }
 

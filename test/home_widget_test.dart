@@ -44,6 +44,39 @@ void main() {
     expect(args['footer'], contains('آية'));
   });
 
+  test('آية اليوم بتبعت السورة والآية للودجت', () async {
+    final payload = DailyVerse.payloadFor(mushaf, DateTime(2026, 12, 13));
+    final map = payload.toMap();
+
+    expect(map['surah'], isA<int>());
+    expect(map['ayah'], isA<int>());
+    expect(map['surah'] as int, inInclusiveRange(1, 114));
+    expect(map['ayah'] as int, greaterThan(0));
+    expect(map['surah'], payload.surah);
+    expect(map['ayah'], payload.ayah);
+    expect(map['title'], 'آية اليوم');
+  });
+
+  test('takePendingVerse بتقرا الأرقام وترفض اللي مش صالح', () async {
+    Future<WidgetVerseTarget?> read(Object? response) async {
+      const channel = MethodChannel('tarteel/widget_probe');
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async => response);
+      addTearDown(() {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(channel, null);
+      });
+      return HomeWidgetBridge(channel: channel).takePendingVerse();
+    }
+
+    expect(await read(<String, dynamic>{'surah': 2, 'ayah': 255}),
+        const WidgetVerseTarget(surah: 2, ayah: 255));
+    expect(await read(null), isNull);
+    expect(await read(<String, dynamic>{'surah': 0, 'ayah': 0}), isNull);
+    expect(await read(<String, dynamic>{'surah': 115, 'ayah': 1}), isNull);
+    expect(await read(<String, dynamic>{'surah': '2', 'ayah': '3'}), isNull);
+  });
+
   test('سبب الفشل بيتسجل بدل ما يضيع', () async {
     const channel = MethodChannel('tarteel/widget_fail');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger

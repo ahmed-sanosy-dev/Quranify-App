@@ -11,9 +11,18 @@ import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 /// فهرس المصحف النصي: ١١٤ سورة من نص تنزيل، مع بحث بالاسم أو داخل الآيات.
 class MushafPage extends StatefulWidget {
-  const MushafPage({super.key, this.repository = const QuranRepository()});
+  const MushafPage({
+    super.key,
+    this.repository = const QuranRepository(),
+    this.initialSurah,
+    this.initialAyah,
+  });
 
   final QuranRepository repository;
+
+  /// سورة/آية تفتح الشاشة عليها (جاية من الودجت). فاضية = الفهرس العادي.
+  final int? initialSurah;
+  final int? initialAyah;
 
   @override
   State<MushafPage> createState() => _MushafPageState();
@@ -43,11 +52,15 @@ class _MushafPageState extends State<MushafPage> {
     super.dispose();
   }
 
+  /// فتحنا آية الودجت مرة واحدة بس (مش مع كل إعادة بناء).
+  bool _openedInitial = false;
+
   Future<void> _load() async {
     try {
       final mushaf = await widget.repository.load();
       if (!mounted) return;
       setState(() => _mushaf = mushaf);
+      _openInitialVerse(mushaf);
     } catch (error) {
       if (!mounted) return;
       setState(() => _error = error);
@@ -118,6 +131,23 @@ class _MushafPageState extends State<MushafPage> {
         ],
       ),
     );
+  }
+
+  /// يفتح صفحة القراءة على آية الودجت اللي المستخدم داس عليها.
+  ///
+  /// عيب (١٢ ديسمبر ٢٠٢٦، قياس المحاكي): الضغط على الودجت كان بيفتح التطبيق
+  /// على شاشته الافتراضية («الختمة») لأن الـintent ما كانش شايل سورة ولا آية.
+  void _openInitialVerse(QuranMushaf mushaf) {
+    if (_openedInitial) return;
+    final surahId = widget.initialSurah;
+    if (surahId == null) return;
+    final surah = mushaf.surah(surahId);
+    if (surah == null) return;
+    _openedInitial = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _open(mushaf, surah, focusAyah: widget.initialAyah);
+    });
   }
 
   void _open(QuranMushaf mushaf, QuranSurah surah, {int? focusAyah}) {

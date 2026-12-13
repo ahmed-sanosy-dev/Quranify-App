@@ -33,6 +33,11 @@ import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:quran_fi/themes/theme_provider.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
+/// مفتاح التنقّل: الودجت بيفتح على آية معيّنة، والفتح ده مش جاي من شجرة
+/// الواجهة (مفيش `context`)، فبنستخدم المفتاح.
+final GlobalKey<NavigatorState> tarteelNavigatorKey =
+    GlobalKey<NavigatorState>();
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // FR: فتح التطبيق لا ينتظر خدمة الصوت إطلاقًا. انظر lib/services/boot.dart
@@ -60,6 +65,8 @@ Future<void> main() async {
     unawaited(resyncWirdReminderOnStartup());
     // عيب ٥: الودجت يتحدّث تلقائيًا، والتحميل على isolate منفصل.
     unawaited(syncHomeWidgetOnStartup());
+    // الودجت اللي المستخدم داس عليه بيفتح على الآية نفسها.
+    unawaited(openPendingWidgetVerse());
     // إذن الإشعارات: يتطلب مرة واحدة عند أول فتح، قبل كده كان بيتطلب بس عند
     // تفعيل أذان صلاة، فاللي ما لمسش المواقيت عمره ما شافه.
     unawaited(_requestNotificationPermissionOnce());
@@ -102,6 +109,38 @@ Future<void> _initPlaybackSpeed() async {
   }
 }
 
+/// يفتح صفحة القراءة على الآية اللي المستخدم داس عليها في الودجت.
+///
+/// عيب (١٢ ديسمبر ٢٠٢٦، قياس المحاكي): الودجت كان بيفتح التطبيق على شاشته
+/// الافتراضية («الختمة») لأن الـintent ما كانش شايل سورة ولا آية. دلوقتي
+/// الـintent بيشيلهم، والتطبيق بيقراهم مرة واحدة ويفتح عليهم.
+Future<void> openPendingWidgetVerse({
+  HomeWidgetBridge? bridge,
+  GlobalKey<NavigatorState>? navigatorKey,
+  Duration retry = const Duration(milliseconds: 300),
+}) async {
+  final target = await (bridge ?? HomeWidgetBridge()).takePendingVerse();
+  if (target == null) return;
+  final key = navigatorKey ?? tarteelNavigatorKey;
+  var nav = key.currentState;
+  // أول لحظة بعد `runApp` المفتاح ممكن يكون لسه ما اتعلّقش.
+  for (var attempt = 0; attempt < 5 && nav == null; attempt++) {
+    await Future<void>.delayed(retry);
+    nav = key.currentState;
+  }
+  if (nav == null) return;
+  // مش بنستنى قفل الصفحة: `push` بيرجع لما المستخدم يرجع، وإحنا محتاجين
+  // الدالة ترجع على طول.
+  unawaited(nav.push(
+    MaterialPageRoute<void>(
+      builder: (_) => MushafPage(
+        initialSurah: target.surah,
+        initialAyah: target.ayah,
+      ),
+    ),
+  ));
+}
+
 /// قياس الجولة في الاختبارات: آخر عدد مفاتيح جاهزة، وعدد خطوات الجولة اللي
 /// بدأت فعلًا. القيمة -1 يعني «ما اتقاسش».
 int debugTourReadyCount = -1;
@@ -119,12 +158,20 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> {
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   final GlobalKey<ScaffoldMessengerState> _messengerKey = GlobalKey();
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // التطبيق كان فاتح والمستخدم داس على الودجت: الـactivity بترجع للمقدمة
+    // بـintent جديد، فبنشوف لو فيه آية مستنية.
+    if (state == AppLifecycleState.resumed) unawaited(openPendingWidgetVerse());
+  }
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     // جولة جديدة لكل تشغيل جديد للتطبيق (وفي الاختبارات: لكل pumpWidget).
     _tourStartedThisRun = false;
     getIt<PageManager>().init();
@@ -134,6 +181,7 @@ class _MyAppState extends State<MyApp> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     getIt<PageManager>()
         .playbackErrorNotifier
         .removeListener(_showPlaybackError);
@@ -184,6 +232,7 @@ class _MyAppState extends State<MyApp> {
 
     return MaterialApp(
       scaffoldMessengerKey: _messengerKey,
+      navigatorKey: tarteelNavigatorKey,
       debugShowCheckedModeBanner: false,
       locale: const Locale('ar'),
       supportedLocales: AppLocalizations.supportedLocales,
