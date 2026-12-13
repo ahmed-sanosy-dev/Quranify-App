@@ -325,6 +325,8 @@ say "  net_ok=$(adb shell ping -c1 -W3 8.8.8.8 2>&1 | grep -c "1 received")"
 say "  https_curl=$(adb shell 'command -v curl >/dev/null 2>&1 && curl -sS -m 10 -o /dev/null -w "%{http_code}" https://example.com || echo NO_CURL' 2>&1 | tr -d '\r' | cut -c1-40)"
 say "  https_wget=$(adb shell 'toybox wget -O /dev/null https://example.com 2>&1 | tail -1' 2>&1 | tr -d '\r' | cut -c1-120)"
 say "  dns1=$(adb shell getprop net.dns1 2>&1 | tr -d '\r' | cut -c1-40)"
+say "  connectivity:"
+adb shell dumpsys connectivity 2>/dev/null | grep -E "NetworkAgentInfo|VALIDATED|everValidated|lastValidated" | head -6 | tr -d '\r' | cut -c1-170 | while IFS= read -r l; do say "    $l"; done
 adb shell settings put secure anr_show_background 0 >/dev/null 2>&1
 adb shell settings put global auto_time 0 >/dev/null 2>&1
 adb shell settings put global auto_time_zone 0 >/dev/null 2>&1
@@ -620,9 +622,13 @@ say "  widget_home_android_only=$(ui text "$DIR/w4.xml" "أندرويد" | head 
 # الضغط على الودجت في الحالة العادية — ممنوع force-stop هنا: بيحط التطبيق في
 # stopped state والنظام بيعطّل الودجت والـPendingIntent بتاعه، فالضغطة تبقى بلا معنى.
 say "  api_level=$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
+# أ) ضغطة عادية والتطبيق حي في الخلفية (مفيش kill): بنبعته للخلفية الأول عشان
+#    ما نختبرش «استئناف شاشة المشغّل» بدل ما نختبر الودجت.
+adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+sleep 3
 say "  focus_before_widget_tap=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-100)"
 adb shell input tap 540 800 >/dev/null 2>&1
-sleep 10
+sleep 12
 shot after_widget_tap
 dump w5 >/dev/null 2>&1
 # محتوى الودجت: هل التطبيق كتب «آية اليوم» في SharedPreferences ولا الودجت على الافتراضي؟
@@ -638,12 +644,15 @@ say "  app_start_events=$(adb logcat -d 2>/dev/null | grep -E "ActivityManager.*
 say "  focus_after_widget_tap=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-110)"
 say "  after_tap_texts:"
 ui all "$DIR/w5.xml" 2>/dev/null | head -25 | while IFS= read -r l; do say "    $l"; done
-# am kill (مش force-stop): بيقتل العملية من غير stopped state
+# ب) am kill (مش force-stop): بيقتل العملية من غير stopped state.
+# لازم التطبيق يبقى في الخلفية عشان am kill يشتغل، فبنبعته للخلفية الأول.
+adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+sleep 3
 adb shell am kill $APP >/dev/null 2>&1
 sleep 4
 say "  app_pid_after_kill=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
 adb shell input tap 540 800 >/dev/null 2>&1
-sleep 10
+sleep 12
 shot after_widget_tap_kill
 dump w6 >/dev/null 2>&1
 say "  focus_after_tap_kill=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-110)"
