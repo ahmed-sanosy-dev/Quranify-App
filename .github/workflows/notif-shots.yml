@@ -31,7 +31,7 @@ jobs:
       - name: جلب كود التطبيق من الكوميت المثبّت
         uses: actions/checkout@v4
         with:
-          ref: a7070b778065ac3b0aa5a8848821d28ccd72e038
+          ref: 88b1b12f679840bd561e4329507869b02ab37d4d
           path: app
       - uses: actions/setup-java@v4
         with:
@@ -106,7 +106,7 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 900
           cores: 4
-          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none -camera-front none
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none -camera-front none -dns-server 8.8.8.8
           script: bash ci/shots/run.sh
       - name: حفظ الصور على فرع evidence/shots
         if: always()
@@ -115,7 +115,7 @@ jobs:
           git config user.email "emulator-harness@users.noreply.github.com"
           git checkout -B evidence/shots
           git add -f artifacts
-          git commit -m "evidence: notif/widget shots run ${GITHUB_RUN_ID} (ref a7070b7 adhan-channel-fix)" || echo "لا تغييرات"
+          git commit -m "evidence: notif/widget shots run ${GITHUB_RUN_ID} (ref 88b1b12 widget-fix)" || echo "لا تغييرات"
           git push -f origin evidence/shots
       - uses: actions/upload-artifact@v4
         if: always()
