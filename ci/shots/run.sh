@@ -139,6 +139,11 @@ tap_ui() {
 }
 scroll_find() {
   local i=0
+  # لفوق الأول: الإعدادات بتفضل في آخر موضع من الخطوة اللي قبلها (قياس ١٥ ديسمبر
+  # ١٩:٠٠: الصفحة كانت في الآخر فـ«مواقيت الصلاة» و«الثيم» فوق ومش بيتلاقوا).
+  for i in 1 2 3 4 5; do adb shell input swipe 540 700 540 1950 200 >/dev/null 2>&1; done
+  sleep 1
+  i=0
   while [ $i -lt "${2:-10}" ]; do
     dump sc >/dev/null 2>&1
     [ "$(ui has "$DIR/sc.xml" "$1" "${3:-contains}" 2>/dev/null)" = "YES" ] && return 0
@@ -148,8 +153,8 @@ scroll_find() {
 }
 go_home() {
   local i=0 xy
-  while [ $i -lt 5 ]; do
-    ensure_app >/dev/null 2>&1
+  ensure_app >/dev/null 2>&1
+  for i in 0 1 2 3; do
     dump gh >/dev/null 2>&1
     if [ "$(ui has "$DIR/gh.xml" "المفضلة" contains 2>/dev/null)" = "YES" ]; then
       xy="$(tap_ui gh "المفضلة" contains top)"
@@ -157,11 +162,24 @@ go_home() {
       sleep 3
       return 0
     fi
+    # الشريط السفلي موجود في كل شاشات التطبيق: المصحف هو الشاشة الرئيسية.
+    if [ "$(ui has "$DIR/gh.xml" "المصحف" exact 2>/dev/null)" = "YES" ]; then
+      xy="$(tap_ui gh "المصحف" exact bottom)"
+      say "  go_home_tab=$xy"
+      sleep 4
+      continue
+    fi
     say "  go_home_back=$i"
     adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
     sleep 2
-    i=$((i+1))
   done
+  dump gh >/dev/null 2>&1
+  if [ "$(ui has "$DIR/gh.xml" "المفضلة" contains 2>/dev/null)" = "YES" ]; then
+    xy="$(tap_ui gh "المفضلة" contains top)"
+    say "  go_home=$xy"
+    sleep 3
+    return 0
+  fi
   say "  go_home=FAIL"
   return 1
 }
@@ -208,19 +226,17 @@ dismiss_dialogs() {
   say "  dialog=still_open"
 }
 
-# قياس ١٥ ديسمبر (رن 49559733158): dumpsys window بيرجّع أكتر من سطر
-# mCurrentFocus، وأول سطر كان نافذة اللانشر (nexuslauncher) والتطبيق هو اللي
-# على الشاشة فعلًا (شجرة gh.xml كلها package=com.tarteel.app على صفحة
-# الإعدادات). الـgrep -m1 كان بيقول FAIL فخطوة الأذان ما اشتغلتش خالص.
-# دلوقتي: أي سطر focus فيه الباكدج = ok، وإلا نحكم من شجرة الواجهة نفسها.
+# قياس ١٥ ديسمبر: الاعتماد على شجرة الواجهة لوحدها بيغلط — شاشة اللانشر فيها
+# عقد الودجت بـpackage=com.tarteel.app فبتتحسب «التطبيق فاتح» وهو مش فاتح (رن
+# 49585464272: الخطوات ١-٣ اشتغلت على اللانشر وفتحت Lens). الحكم بقى من
+# ResumedActivity/topResumedActivity، ومCurrentFocus كخط تاني.
 focus_app() {
-  local out
-  out="$(adb shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus|mFocusedApp" | tr -d '\r')"
-  case "$out" in *"$APP"*) return 0 ;; esac
-  if dump foc >/dev/null 2>&1 && grep -q "package=\"$APP\"" "$DIR/foc.xml" 2>/dev/null; then
-    return 0
-  fi
-  say "  focus_lines=$(echo "$out" | tr '\n' ' ' | cut -c1-140)"
+  local act win
+  act="$(adb shell dumpsys activity activities 2>/dev/null | grep -E "topResumedActivity|ResumedActivity" | tr -d '\r')"
+  case "$act" in *"$APP/"*) return 0 ;; esac
+  win="$(adb shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus|mFocusedApp" | tr -d '\r')"
+  case "$win" in *"$APP/"*) return 0 ;; esac
+  say "  focus_act=$(echo "$act" | tr '\n' ' ' | cut -c1-100)"
   return 1
 }
 ensure_app() {
@@ -565,8 +581,13 @@ if scroll_find "مواقيت الصلاة" 12 contains; then
   say "  prayer=$(tap_ui sc "مواقيت الصلاة" contains top)"
   sleep 8
   dump p0 >/dev/null 2>&1
+  shot prayer_times_page
+  say "  prayer_times_nodes:"
+  ui all "$DIR/p0.xml" 2>/dev/null | head -22 | while IFS= read -r l; do say "    $l"; done
   # التفعيل: مفتاح جنب اسم «الفجر» في قائمة المواقيت (سويتش على شمال الصف).
-  say "  fajr_switch=$(tap_ui p0 "أذان الفجر" exact top)"
+  fajr="$(tap_ui p0 "أذان الفجر" exact top)"
+  [ "$fajr" = "NONE" ] && fajr="$(tap_ui p0 "الفجر" contains top)"
+  say "  fajr_switch=$fajr"
   sleep 4
   dismiss_dialogs allow
   sleep 5
@@ -1300,6 +1321,7 @@ theme_shot() { # theme_shot <id> <nameAr>
     sleep 5
     dump thset_$id >/dev/null 2>&1
     shot settings_$id
+    say "  theme_${id}_refresh_log=$(adb logcat -d 2>/dev/null | grep -o 'refreshWidgets theme=[a-z_]*' | tail -2 | tr '\n' ' ')"
     say "  theme_${id}_settings_nodes:"
     ui all "$DIR/thset_$id.xml" 2>/dev/null | head -10 | while IFS= read -r l; do say "    $l"; done
   else
