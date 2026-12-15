@@ -258,6 +258,12 @@ void main() {
     await tester.drag(find.byType(Scrollable).first, const Offset(0, 140));
     await settle(tester);
     await capture(tester, 'prayer-full-screen-row');
+
+    // شيت «حماية الأذان».
+    await tester.tap(find.text('شاشة الأذان'));
+    await settle(tester);
+    await tester.pumpAndSettle();
+    await capture(tester, 'adhan-protection');
   });
 
   testWidgets('إعدادات القراءة داخل الإعدادات ٣٩٠×٨٤٤', (tester) async {

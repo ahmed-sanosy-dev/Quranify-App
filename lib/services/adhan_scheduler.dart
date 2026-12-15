@@ -1,3 +1,4 @@
+import 'package:quran_fi/services/adhan_alarms.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 
@@ -7,10 +8,13 @@ import 'package:quran_fi/services/prayer_times.dart';
 /// الشاشة تفتح أو الإعدادات تتغيّر. كل صلاة بتاخد معرّفًا ثابتًا لكل يوم حتى
 /// ما تتراكمش الإشعارات ولا تتصادم مع تذكيرات ت٦.
 class AdhanScheduler {
-  AdhanScheduler({required this.settings, required this.gateway});
+  AdhanScheduler({required this.settings, required this.gateway, this.alarms});
 
   final PrayerSettings settings;
   final NotificationGateway gateway;
+
+  /// منبّهات الخدمة الأصلية. لو null (منصة قديمة/اختبار) بنكتفي بالإشعار.
+  final AdhanAlarms? alarms;
 
   static const int idBase = 5100;
 
@@ -44,6 +48,15 @@ class AdhanScheduler {
         final id = idFor(day, name);
         final at = times[name]!;
         if (settings.enabled.contains(name) && at.isAfter(current)) {
+          // منبّه أصلي بيشغّل خدمة الأذان والتطبيق مقفول — للأصوات المسجّلة بس.
+          // النغمة القصيرة مش محتاجة خدمة، والإشعار كفاية لها.
+          if (settings.sound.adhan) {
+            await alarms?.schedule(
+              id: id,
+              at: at,
+              rawResource: settings.sound.resource,
+            );
+          }
           await gateway.scheduleAt(
             id: id,
             at: at,
@@ -53,6 +66,7 @@ class AdhanScheduler {
           );
           scheduled++;
         } else {
+          await alarms?.cancel(id);
           await gateway.cancel(id);
         }
       }

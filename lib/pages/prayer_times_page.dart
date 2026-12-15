@@ -7,6 +7,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:quran_fi/services/prayer_location.dart';
 import 'package:quran_fi/services/notifications/full_screen_intent.dart';
+import 'package:quran_fi/services/power_protection.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/system_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
@@ -26,6 +27,7 @@ class PrayerTimesPage extends StatefulWidget {
     this.gateway,
     this.deviceZone,
     this.fullScreenGate,
+    this.powerProtection,
   });
 
   final PrayerSettings? settings;
@@ -43,6 +45,9 @@ class PrayerTimesPage extends StatefulWidget {
 
   /// إذن الشاشة الكاملة؛ الاختبارات بتحقن بديلًا بلا منصة.
   final FullScreenIntentGate? fullScreenGate;
+
+  /// حماية الطاقة؛ الاختبارات بتحقن بديلًا بلا منصة.
+  final PowerProtectionClient? powerProtection;
 
   @override
   State<PrayerTimesPage> createState() => _PrayerTimesPageState();
@@ -62,6 +67,12 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
 
   /// حالة إذن «الشاشة الكاملة»: null يعني لسه ما سألناش النظام.
   bool? _fullScreenOk;
+
+  /// حالة حماية الطاقة (استثناء البطارية + اسم الشركة).
+  PowerProtectionState? _power;
+
+  late final PowerProtectionClient _powerClient =
+      widget.powerProtection ?? PowerProtectionClient();
 
   /// R3-٢: هل تنبيهات المنبّهات الدقيقة مسموحة؟ لو لأ، بنقول للمستخدم إن
   /// الأذان ممكن يتأخر دقايق بدل ما يفتكر إن التنبيه مظبوط بالثانية.
@@ -150,6 +161,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
         _ready = true;
       });
     }
+    await _loadPowerState();
     // R3-٢ (١١ ديسمبر ٢٠٢٦): الجدولة كانت بتتحدّث بس من _toggle و_pickFromList
     // وأزرار الصوت، فلو الأذان مضبوط من قبل وفتح المستخدم التطبيق بعد يومين
     // مفيش حاجة بتعيد جدولة الأيام الجديدة — التنبيهات بتخلص وتموت. بنعيد
@@ -242,6 +254,130 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
       return 'اضغط للتفعيل — تظهر شاشة الأذان والتليفون مقفول';
     }
     return _fullScreenOk! ? 'مفعّلة' : 'مقفولة — الأذان شغال بالصوت بس';
+  }
+
+  /// ملخّص حالة حماية الأذان في سطر واحد — بلا وعود.
+  String get _adhanProtectionSummary {
+    final batteryOk = _power?.ignoringBatteryOptimizations;
+    if (_fullScreenOk == true && batteryOk == true) return 'مفعّلة';
+    // حالة مش معروفة: بنقول «افحص» مش «مقفول» — ما ندّعيش معرفة مش عندنا.
+    if (_fullScreenOk == null && batteryOk == null) return 'اضغط للفحص';
+    return 'محتاجة تفعيل — اضغط';
+  }
+
+  Future<void> _loadPowerState() async {
+    try {
+      final state = await _powerClient.state();
+      if (!mounted) return;
+      setState(() => _power = state);
+    } catch (_) {
+      // ما نقدرش نقرا الحالة ⇒ ما بنقولش للمستخدم إنها مقفولة.
+    }
+  }
+
+  /// شيت حماية الأذان: الشاشة الكاملة، الاستثناء من البطارية، التشغيل التلقائي.
+  Future<void> _showAdhanProtectionSheet() async {
+    final colors = Theme.of(context).colorScheme;
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: colors.surface,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        Widget tile({
+          required String title,
+          required String value,
+          required String note,
+          required VoidCallback onTap,
+        }) =>
+            ListTile(
+              title: Text(
+                title,
+                style: TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  color: colors.onSurface,
+                ),
+              ),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    value,
+                    style: TextStyle(
+                      fontFamily: TarteelTokens.bodyFontFamily,
+                      fontSize: 13,
+                      color: colors.outline,
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      note,
+                      style: TextStyle(
+                        fontFamily: TarteelTokens.bodyFontFamily,
+                        fontSize: 12,
+                        height: 1.4,
+                        color: colors.outline,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              trailing: Icon(Icons.chevron_left, color: colors.primary),
+              onTap: onTap,
+            );
+
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(TarteelTokens.spaceMd),
+                child: Text(
+                  'حماية الأذان',
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.bodyFontFamily,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: colors.primary,
+                  ),
+                ),
+              ),
+              tile(
+                title: 'شاشة الأذان الكاملة',
+                value: _fullScreenLabel,
+                note: 'لو مقفولة، الأذان شغال بالصوت والإشعار بس.',
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  _askFullScreen();
+                },
+              ),
+              tile(
+                title: 'الأذان في الخلفية',
+                value: batteryProtectionLabel(
+                    _power?.ignoringBatteryOptimizations),
+                note:
+                    'بعض أجهزة أندرويد بتقتل التطبيق في الخلفية فتقطع التنبيه.',
+                onTap: () async {
+                  Navigator.of(sheetContext).pop();
+                  await _powerClient.requestBatteryExemption();
+                  await _loadPowerState();
+                },
+              ),
+              tile(
+                title: 'التشغيل التلقائي',
+                value: autostartLabel(_power?.manufacturer ?? ''),
+                note: 'إعداد خاص بشركة الجهاز، وبيختلف من جهاز للتاني.',
+                onTap: () async {
+                  Navigator.of(sheetContext).pop();
+                  await _powerClient.openAutostart();
+                },
+              ),
+              const SizedBox(height: 20),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   /// يفتح إعدادات النظام لتفعيل الشاشة الكاملة، ويحدّث السطر بالنتيجة.
@@ -687,9 +823,9 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                 ),
                 _SettingRow(
                   label: 'شاشة الأذان',
-                  value: _fullScreenLabel,
+                  value: _adhanProtectionSummary,
                   onTap: () {
-                    _askFullScreen();
+                    _showAdhanProtectionSheet();
                   },
                 ),
                 const SizedBox(height: TarteelTokens.spaceMd),

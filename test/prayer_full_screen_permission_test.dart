@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/pages/prayer_times_page.dart';
+import 'package:flutter/services.dart';
 import 'package:quran_fi/services/notifications/full_screen_intent.dart';
+import 'package:quran_fi/services/power_protection.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
@@ -32,7 +34,26 @@ void main() {
     tz.setLocalLocation(tz.getLocation('Africa/Cairo'));
   });
 
-  setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    // حماية البطارية مفعّلة هنا عشان نعزل إذن الشاشة الكاملة.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel(PowerProtectionClient.channelName),
+      (call) async => call.method == 'state'
+          ? <String, Object?>{
+              'ignoringBatteryOptimizations': true,
+              'manufacturer': 'Xiaomi',
+            }
+          : true,
+    );
+  });
+
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+            const MethodChannel(PowerProtectionClient.channelName), null);
+  });
 
   Future<void> pumpPage(WidgetTester tester, FullScreenIntentGate gate) async {
     tester.view.physicalSize = const Size(390, 1600);
@@ -60,9 +81,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
   }
 
-  testWidgets('قبل الطلب: السطر بيشرح إن الشاشة محتاجة تفعيل', (tester) async {
+  testWidgets('قبل الطلب: السطر بيقول إن الحماية محتاجة تفعيل', (tester) async {
     await pumpPage(tester, _FakeGate(true));
     expect(find.text('شاشة الأذان'), findsOneWidget);
+    expect(find.text('محتاجة تفعيل — اضغط'), findsOneWidget);
+
+    // جوه الشيت: بند الشاشة الكاملة بيشرح إنها محتاجة تفعيل.
+    await tester.tap(find.text('شاشة الأذان'));
+    await tester.pumpAndSettle();
     expect(
       find.text('اضغط للتفعيل — تظهر شاشة الأذان والتليفون مقفول'),
       findsOneWidget,
@@ -74,6 +100,8 @@ void main() {
     await pumpPage(tester, gate);
 
     await tester.tap(find.text('شاشة الأذان'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('شاشة الأذان الكاملة'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -88,9 +116,14 @@ void main() {
     await pumpPage(tester, gate);
 
     await tester.tap(find.text('شاشة الأذان'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('شاشة الأذان الكاملة'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
+    // التفصيل جوه الشيت: بعد الرفض بند الشاشة بيقول مقفولة.
+    await tester.tap(find.text('شاشة الأذان'));
+    await tester.pumpAndSettle();
     expect(find.text('مقفولة — الأذان شغال بالصوت بس'), findsOneWidget);
     expect(find.text('الشاشة لسه مقفولة — الأذان هيفضل شغال بالصوت'),
         findsOneWidget);

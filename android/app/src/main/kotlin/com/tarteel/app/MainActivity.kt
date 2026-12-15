@@ -262,6 +262,25 @@ class MainActivity : AudioServiceActivity() {
                 }
             }
 
+        // حماية الأذان من قتل التطبيقات في الخلفية.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, POWER_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "state" -> result.success(
+                        mapOf(
+                            "ignoringBatteryOptimizations" ->
+                                PowerProtection.isIgnoringBatteryOptimizations(this),
+                            "manufacturer" -> PowerProtection.manufacturer(),
+                        ),
+                    )
+                    "requestBatteryExemption" ->
+                        result.success(PowerProtection.requestIgnoreBatteryOptimizations(this))
+                    "openAutostart" ->
+                        result.success(PowerProtection.openAutostart(this))
+                    else -> result.notImplemented()
+                }
+            }
+
         // عيب R4-١٠: فتح شاشة إعدادات إشعارات التطبيق من داخل التطبيق.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SYSTEM_CHANNEL)
             .setMethodCallHandler { call, result ->
@@ -289,5 +308,6 @@ class MainActivity : AudioServiceActivity() {
         private const val SYSTEM_CHANNEL = "tarteel/system"
         private const val ADHAN_ALARM_CHANNEL = "tarteel/adhan_alarm"
         private const val ADHAN_PLAYBACK_CHANNEL = "tarteel/adhan_playback"
+        private const val POWER_CHANNEL = "tarteel/power"
     }
 }
