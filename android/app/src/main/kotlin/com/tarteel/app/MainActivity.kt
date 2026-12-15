@@ -205,6 +205,10 @@ class MainActivity : AudioServiceActivity() {
                                 TarteelPrayerWidgetProvider.KEY_NEXT_AT,
                                 call.argument<Long>("next_at") ?: 0L,
                             )
+                            editor.putString(
+                                TarteelPrayerWidgetProvider.KEY_NEXT_LABEL,
+                                call.argument<String>("next_label"),
+                            )
                             for (key in listOf("fajr", "dhuhr", "asr", "maghrib", "isha")) {
                                 editor.putLong(
                                     TarteelPrayerWidgetProvider.KEY_TIME_PREFIX + key,

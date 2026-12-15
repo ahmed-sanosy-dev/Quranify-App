@@ -46,13 +46,12 @@
             android:textColor="#EDE6D8"
             android:textSize="14sp" />
 
-        <Chronometer
+        <TextView
             android:id="@+id/prayer_widget_countdown"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:countDown="true"
-            android:format="باقي %s"
+            android:text="ساعة و٥٩ دقيقة"
             android:textColor="#2FD8A8"
             android:textSize="13sp" />
     </LinearLayout>
@@ -60,20 +59,19 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="6dp"
         android:layout_weight="1"
-        android:gravity="center_vertical"
+        android:baselineAligned="false"
+        android:gravity="center"
         android:orientation="horizontal">
 
         <LinearLayout
             android:id="@+id/prayer_slot_fajr"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
-            android:orientation="vertical"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp">
+            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/prayer_label_fajr"
@@ -95,12 +93,10 @@
         <LinearLayout
             android:id="@+id/prayer_slot_dhuhr"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
-            android:orientation="vertical"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp">
+            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/prayer_label_dhuhr"
@@ -122,12 +118,10 @@
         <LinearLayout
             android:id="@+id/prayer_slot_asr"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
-            android:orientation="vertical"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp">
+            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/prayer_label_asr"
@@ -149,12 +143,10 @@
         <LinearLayout
             android:id="@+id/prayer_slot_maghrib"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
-            android:orientation="vertical"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp">
+            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/prayer_label_maghrib"
@@ -176,12 +168,10 @@
         <LinearLayout
             android:id="@+id/prayer_slot_isha"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
-            android:orientation="vertical"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp">
+            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/prayer_label_isha"

@@ -204,7 +204,10 @@ void main() {
             'setViewVisibility(R.id.prayer_widget_countdown, View.GONE)'),
         isTrue,
         reason: 'العدّاد لازم يتخفي بدل ما يعرض رقم قديم');
-    // وبيتعرض الوقت الصحيح في الحالتين.
-    expect(prayer.contains('clock(nextAt)'), isTrue);
+    // وبيتعرض الوقت الصحيح في الحالتين: النص الجاهز ١٢ ساعة بـص/م اللي
+    // التطبيق كتبه، ولو مش موجود بيحسبه الـnative بنفس الصيغة.
+    expect(prayer.contains('label(prefs, nextAt)'), isTrue);
+    expect(prayer.contains('return clock(epochMs)'), isTrue,
+        reason: 'صيغة احتياطية لو الـprefs القديمة ملهاش نص جاهز');
   });
 }

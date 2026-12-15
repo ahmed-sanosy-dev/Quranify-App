@@ -73,11 +73,20 @@ class WidgetPrayerData {
         'day': day,
         'next_name': next.arabic,
         'next_at': nextAt.millisecondsSinceEpoch,
+        // النص الجاهز ١٢ ساعة بـص/م بأرقام عربية-هندية: الودجت بيرسمه زي ما
+        // هو، فمصدر الصيغة واحد (Dart) ومفيش صيغتين بيتخالفوا.
+        'next_label': PrayerCalculator.label(nextAt),
         for (final name in PrayerName.values)
           'time_${name.name}': times[name]?.millisecondsSinceEpoch ?? 0,
+        for (final name in PrayerName.values)
+          'time_${name.name}_label': times[name] == null
+              ? ''
+              : PrayerCalculator.label(times[name]!),
       };
 
-  /// `HH:mm` بأرقام عربية هندية زي باقي التطبيق.
-  static String clock(DateTime at) => '${HijriDate.toArabicDigits(at.hour)}:'
-      '${HijriDate.toArabicDigits(at.minute).padLeft(2, '٠')}';
+  /// الوقت بصيغة ١٢ ساعة بـص/م بأرقام عربية-هندية: «٥:٠٣ ص».
+  ///
+  /// ١٥ ديسمبر ٢٠٢٦: كان `HH:mm` بنظام ٢٤ ساعة، فالصف الواحد كان بيخلط
+  /// ١:٠٤ مع ١٣:٣٨. القاعدة: ١٢ ساعة بـص/م في كل الخانات.
+  static String clock(DateTime at) => PrayerCalculator.label(at);
 }

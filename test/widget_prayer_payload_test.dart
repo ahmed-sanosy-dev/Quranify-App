@@ -46,10 +46,26 @@ void main() {
     for (final name in PrayerName.values) {
       expect(map['time_${name.name}'], isNotNull, reason: name.name);
     }
+    // ١٥ ديسمبر ٢٠٢٦: النص الجاهز ١٢ ساعة بـص/م بيتبعت مع الحمولة، فالودجت
+    // بيرسمه زي ما هو ومفيش صيغتين بيتخالفوا (كان ١٣:٣٨ جنب ١:٠٤).
+    expect(map['next_label'], '٢:٤٧ م');
+    expect(map['time_fajr_label'], '٥:٠٣ ص');
+    expect(map['time_asr_label'], '٢:٤٧ م');
+    expect(map['time_isha_label'], '٦:٤٠ م');
+    for (final name in PrayerName.values) {
+      final label = map['time_${name.name}_label'] as String;
+      expect(label, anyOf(endsWith(' ص'), endsWith(' م')),
+          reason: '${name.name}: الوقت لازم ينتهي بـص أو م');
+      expect(RegExp(r'[0-9]').hasMatch(label), isFalse,
+          reason: '${name.name}: مفيش أرقام لاتينية');
+    }
   });
 
   test('الوقت بأرقام عربية-هندية', () {
-    expect(WidgetPrayerData.clock(DateTime(2026, 12, 15, 5, 3)), '٥:٠٣');
-    expect(WidgetPrayerData.clock(DateTime(2026, 12, 15, 17, 17)), '١٧:١٧');
+    // ١٢ ساعة بـص/م، أرقام عربية-هندية، مفيش ٢٤ ساعة في الودجت.
+    expect(WidgetPrayerData.clock(DateTime(2026, 12, 15, 5, 3)), '٥:٠٣ ص');
+    expect(WidgetPrayerData.clock(DateTime(2026, 12, 15, 17, 17)), '٥:١٧ م');
+    expect(WidgetPrayerData.clock(DateTime(2026, 12, 15, 0, 4)), '١٢:٠٤ ص');
+    expect(WidgetPrayerData.clock(DateTime(2026, 12, 15, 12, 0)), '١٢:٠٠ م');
   });
 }

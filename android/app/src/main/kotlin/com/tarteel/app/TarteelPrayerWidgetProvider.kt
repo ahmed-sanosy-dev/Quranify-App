@@ -1,5 +1,6 @@
 package com.tarteel.app
 
+import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -18,9 +19,10 @@ import java.util.Calendar
  * البيانات بتتحسب في التطبيق (`WidgetPrayerData` في Dart) وبتتكتب هنا في
  * الـprefs؛ الودجت بيرسم بس، ومفيش شبكة ولا عمل في الخلفية.
  *
- * العدّاد أمانته: `Chronometer` بيعد بنفسه من غير أي تحديث، فمينفعش «يتجمّد على
- * رقم قديم». ولو البيانات مش بتاعة النهارده أو وقت الصلاة الجاية عدّى، الودجت
- * بيعرض وقت الصلاة بدل العدّاد — رقم صحيح بدل عدّاد غلط.
+ * العدّاد كلام بأرقام عربية-هندية («ساعة و٥٩ دقيقة») وبيتحسب من وقت الصلاة عند
+ * كل رسمة، مش رقم مخزّن. نبضة كل دقيقة (غير دقيقة عن قصد) بتحدّثه، وبتشتغل بس
+ * لما فيه ودجت متركّب. ولو الوقت عدّى أو البيانات مش بتاعة النهارده، العدّاد
+ * بيتشال والوقت لوحده يفضل: رقم صحيح بدل عدّاد غلط.
  *
  * الألوان كلها من [WidgetTheme] (الثيم المختار) وقت الرسم، زي ودجت الآية.
  */
@@ -36,6 +38,32 @@ class TarteelPrayerWidgetProvider : AppWidgetProvider() {
         }
     }
 
+    /** أول ودجت اتركّب: نبدأ نبضة العدّاد. */
+    override fun onEnabled(context: Context) {
+        super.onEnabled(context)
+        WidgetTicker.start(context)
+    }
+
+    /** آخر ودجت اتشال: مفيش حاجة تتحدّث، فمفيش داعي نصحي الجهاز. */
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        WidgetTicker.stop(context)
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action != WidgetTicker.ACTION_TICK) return
+        val manager = AppWidgetManager.getInstance(context)
+        val ids = manager.getAppWidgetIds(
+            android.content.ComponentName(context, TarteelPrayerWidgetProvider::class.java),
+        )
+        if (ids.isEmpty()) {
+            WidgetTicker.stop(context)
+            return
+        }
+        onUpdate(context, manager, ids)
+    }
+
     companion object {
         const val TAG = "TarteelPrayerWidget"
 
@@ -46,7 +74,9 @@ class TarteelPrayerWidgetProvider : AppWidgetProvider() {
         const val KEY_HIJRI = "prayer_hijri"
         const val KEY_NEXT_NAME = "prayer_next_name"
         const val KEY_NEXT_AT = "prayer_next_at"
+        const val KEY_NEXT_LABEL = "prayer_next_label"
         const val KEY_TIME_PREFIX = "prayer_time_"
+        const val KEY_TIME_LABEL_PREFIX = "prayer_time_label_"
 
         private val KEYS = listOf("fajr", "dhuhr", "asr", "maghrib", "isha")
 
@@ -96,23 +126,35 @@ class TarteelPrayerWidgetProvider : AppWidgetProvider() {
                 )
                 views.setTextViewText(
                     R.id.prayer_widget_next_time,
-                    if (nextAt > 0L) clock(nextAt) else "",
+                    if (nextAt > 0L) label(prefs, nextAt) else "",
                 )
             } else {
                 views.setTextViewText(R.id.prayer_widget_next_name, nextName)
-                views.setTextViewText(R.id.prayer_widget_next_time, clock(nextAt))
-                // العدّاد بيعد بنفسه؛ الأساس = الوقت المتبقي من لحظة الرسم.
-                val base = android.os.SystemClock.elapsedRealtime() + (nextAt - now)
-                views.setChronometer(R.id.prayer_widget_countdown, base, "باقي %s", true)
-                views.setChronometerCountDown(R.id.prayer_widget_countdown, true)
-                views.setViewVisibility(R.id.prayer_widget_countdown, View.VISIBLE)
+                views.setTextViewText(R.id.prayer_widget_next_time, label(prefs, nextAt))
+                // العدّاد بالكلام، وبيتحسب من وقت الصلاة عند كل رسمة — مش رقم
+                // مخزّن بيتناقص، فلو Doze حبس التحديث ست دقايق الرسمة اللي
+                // بعده بتقول الحقيقة. ولو الوقت عدّى أو البيانات مش بتاعة
+                // النهارده، بنشيل العدّاد بدل ما نكتب رقم غلط: «العصر ٢:٤١ م»
+                // لوحده جملة كاملة وصحيحة.
+                val remaining = nextAt - now
+                val words = if (remaining > 0) PrayerCountdownWords.words(remaining) else ""
+                if (words.isEmpty()) {
+                    views.setViewVisibility(R.id.prayer_widget_countdown, View.GONE)
+                } else {
+                    views.setTextViewText(R.id.prayer_widget_countdown, words)
+                    views.setViewVisibility(R.id.prayer_widget_countdown, View.VISIBLE)
+                }
             }
 
             for (key in KEYS) {
                 val at = prefs.getLong(KEY_TIME_PREFIX + key, 0L)
                 views.setTextViewText(
                     timeIdFor(key),
-                    if (at > 0L) clock(at) else context.getString(R.string.widget_time_placeholder),
+                    if (at > 0L) {
+                        label(prefs, at, suffix = key)
+                    } else {
+                        context.getString(R.string.widget_time_placeholder)
+                    },
                 )
                 val isNext = upcoming && nextName != null &&
                     nextName == context.getString(prayerLabelIdFor(key))
@@ -151,13 +193,31 @@ class TarteelPrayerWidgetProvider : AppWidgetProvider() {
             return (accent and 0x00FFFFFF) or (alpha shl 24)
         }
 
-        /** وقت بأرقام عربية-هندية `H:mm`. */
+        /**
+         * النص الجاهز اللي التطبيق كتبه («٥:٠٣ ص»)، ولو مش موجود (prefs قديمة)
+         * بنحسبه هنا بنفس الصيغة: ١٢ ساعة بـص/م بأرقام عربية-هندية.
+         */
+        private fun label(
+            prefs: android.content.SharedPreferences,
+            epochMs: Long,
+            suffix: String? = null,
+        ): String {
+            val key = if (suffix == null) KEY_NEXT_LABEL else KEY_TIME_LABEL_PREFIX + suffix
+            val stored = prefs.getString(key, null)
+            if (!stored.isNullOrBlank()) return stored
+            return clock(epochMs)
+        }
+
+        /** وقت بأرقام عربية-هندية بنظام ١٢ ساعة: «٥:٠٣ ص». */
         private fun clock(epochMs: Long): String {
             val calendar = Calendar.getInstance().apply { timeInMillis = epochMs }
-            val hour = DailyVerseNative.arabicDigits(calendar.get(Calendar.HOUR_OF_DAY))
+            val hour24 = calendar.get(Calendar.HOUR_OF_DAY)
+            val hour12 = if (hour24 % 12 == 0) 12 else hour24 % 12
+            val hour = DailyVerseNative.arabicDigits(hour12)
             val minute = DailyVerseNative.arabicDigits(calendar.get(Calendar.MINUTE))
                 .padStart(2, '٠')
-            return hour + ":" + minute
+            val suffix = if (hour24 >= 12) "م" else "ص"
+            return hour + ":" + minute + " " + suffix
         }
 
         private fun prayerLabelIdFor(key: String): Int = when (key) {
@@ -192,5 +252,48 @@ class TarteelPrayerWidgetProvider : AppWidgetProvider() {
             "maghrib" -> R.id.prayer_label_maghrib
             else -> R.id.prayer_label_isha
         }
+    }
+}
+
+/**
+ * نبضة كل دقيقة لتحديث عدّاد الودجت.
+ *
+ * قرار ١٥ ديسمبر ٢٠٢٦: **غير دقيقة عن قصد** — المنبّهات الدقيقة محجوزة للأذان
+ * نفسه، ومش صح نصرفها على عدّاد. بتشتغل بس لما فيه ودجت متركّب، وبتتقفل لما
+ * آخر ودجت يتشال. في Doze ممكن تتأخر، ولما تصحى الرسمة بتحسب من جديد من وقت
+ * الصلاة، فالمكتوب بيفضل صحيح أو ما يبقاش موجود.
+ */
+object WidgetTicker {
+
+    const val ACTION_TICK = "com.tarteel.app.PRAYER_WIDGET_TICK"
+
+    private const val REQUEST = 9100
+    private const val INTERVAL_MS = 60_000L
+
+    fun start(context: Context) {
+        val manager = context.getSystemService(AlarmManager::class.java) ?: return
+        manager.setInexactRepeating(
+            AlarmManager.RTC,
+            System.currentTimeMillis() + INTERVAL_MS,
+            INTERVAL_MS,
+            pending(context),
+        )
+    }
+
+    fun stop(context: Context) {
+        val manager = context.getSystemService(AlarmManager::class.java) ?: return
+        manager.cancel(pending(context))
+    }
+
+    private fun pending(context: Context): PendingIntent {
+        val intent = Intent(context, TarteelPrayerWidgetProvider::class.java).apply {
+            action = ACTION_TICK
+        }
+        return PendingIntent.getBroadcast(
+            context,
+            REQUEST,
+            intent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
     }
 }
