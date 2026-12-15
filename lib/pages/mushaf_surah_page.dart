@@ -1,10 +1,16 @@
+import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/pages/tafsir_sheet.dart';
+import 'package:quran_fi/pages/verse_actions_sheet.dart';
 import 'package:quran_fi/services/mushaf_pages.dart';
 import 'package:quran_fi/services/mushaf_position.dart';
+import 'package:quran_fi/services/ayah_audio.dart';
 import 'package:quran_fi/services/quran_repository.dart';
+import 'package:quran_fi/services/service_locator.dart';
+import 'package:quran_fi/services/shared_prefs.dart';
+import 'package:quran_fi/services/verse_player.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -43,6 +49,11 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
 
   MushafPages? _pages;
   double _scale = 1;
+
+  /// تشغيل آية-آية: العلَم بيتحرّك مع كل آية، والصفحة بتتابع وتعلّم.
+  VersePlayer? _versePlayer;
+  int? _playingAyah;
+  final Map<int, GlobalKey> _verseKeys = <int, GlobalKey>{};
   bool _bookmarked = false;
   bool _resolvingBookmark = false;
 
@@ -81,6 +92,8 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
 
   @override
   void dispose() {
+    _versePlayer?.currentAyah.removeListener(_onAyahChanged);
+    _versePlayer?.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -137,8 +150,8 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
   }
 
   void _changeScale(double delta) {
-    final next =
-        (_scale + delta).clamp(MushafPosition.minScale, MushafPosition.maxScale);
+    final next = (_scale + delta)
+        .clamp(MushafPosition.minScale, MushafPosition.maxScale);
     setState(() => _scale = next);
     MushafPosition.saveFontScale(next);
   }
@@ -182,6 +195,86 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
     );
   }
 
+  /// الدوس على آية يفتح إجراءاتها (تفسير · نسخ · مشاركة · حفظ، وتشغيل الآية
+  /// لما الصوت يبقى متوصل).
+  void _openVerseActions(QuranVerse verse) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      builder: (_) => VerseActionsSheet(
+        verse: verse,
+        surahName: widget.surah.name,
+        mushaf: widget.mushaf,
+        onPlay: () => _playAyah(verse.ayah),
+      ),
+    );
+  }
+
+  /// رابط صوت آية واحدة للقارئ الافتراضي (نفس اللي التطبيق بيشغّل بيه).
+  Future<Uri?> _resolveAyahUrl(int surah, int ayah) async {
+    final reciterId = await SharedPrefs.getDefaultRecitator() ?? 92;
+    return fetchAyahAudioUrl(
+      recitationId: reciterId,
+      surah: surah,
+      ayah: ayah,
+    );
+  }
+
+  VersePlayer _ensureVersePlayer() {
+    final existing = _versePlayer;
+    if (existing != null) return existing;
+    final player = VersePlayer(
+      handler: getIt<AudioHandler>(),
+      resolveUrl: _resolveAyahUrl,
+    );
+    player.currentAyah.addListener(_onAyahChanged);
+    _versePlayer = player;
+    return player;
+  }
+
+  void _onAyahChanged() {
+    final ayah = _versePlayer?.currentAyah.value;
+    if (!mounted) return;
+    setState(() => _playingAyah = ayah);
+    if (ayah != null) _revealAyah(ayah);
+  }
+
+  void _revealAyah(int ayah) {
+    final key = _verseKeys[ayah];
+    final target = key?.currentContext;
+    if (target == null) return;
+    Scrollable.ensureVisible(
+      target,
+      alignment: 0.25,
+      duration: TarteelTokens.motion,
+      curve: TarteelTokens.motionCurve,
+    );
+  }
+
+  Future<void> _playAyah(int ayah) async {
+    final player = _ensureVersePlayer();
+    final verses = _verses;
+    final ok = await player.playFrom(
+      surah: widget.surah.index,
+      ayah: ayah,
+      lastAyah: verses.isEmpty ? ayah : verses.last.ayah,
+      surahName: widget.surah.name,
+    );
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content:
+            Text('الآية دي مش متاحة للقارئ ده، جرّب قارئ تاني من الإعدادات'),
+        duration: Duration(seconds: 3),
+      ));
+    }
+  }
+
+  Future<void> _stopVersePlayback() async {
+    await _versePlayer?.stop();
+    if (!mounted) return;
+    setState(() => _playingAyah = null);
+  }
+
   void _onMenu(String value) {
     switch (value) {
       case 'zoomIn':
@@ -207,6 +300,15 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
         title: Text(widget.surah.name),
         centerTitle: true,
         actions: [
+          IconButton(
+            tooltip: _playingAyah == null ? 'تشغيل آية-آية' : 'إيقاف التشغيل',
+            icon: Icon(_playingAyah == null
+                ? Icons.play_circle_outline
+                : Icons.stop_circle_outlined),
+            onPressed: () => _playingAyah == null
+                ? _playAyah(widget.focusAyah ?? 1)
+                : _stopVersePlayback(),
+          ),
           IconButton(
             tooltip: 'التفسير',
             icon: const Icon(Icons.menu_book_outlined),
@@ -264,7 +366,10 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
                 child: _VerseBlock(
                   verse: verse,
                   fontSize: fontSize,
-                  highlighted: verse.ayah == widget.focusAyah,
+                  key: _verseKeys.putIfAbsent(verse.ayah, () => GlobalKey()),
+                  highlighted: verse.ayah == widget.focusAyah ||
+                      verse.ayah == _playingAyah,
+                  onTap: () => _openVerseActions(verse),
                 ),
               ),
           ],
@@ -323,69 +428,77 @@ class _SurahHeader extends StatelessWidget {
 
 class _VerseBlock extends StatelessWidget {
   const _VerseBlock({
+    super.key,
     required this.verse,
     this.fontSize = 22,
     this.highlighted = false,
+    this.onTap,
   });
 
   final QuranVerse verse;
   final double fontSize;
   final bool highlighted;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Container(
-      margin: const EdgeInsets.only(bottom: TarteelTokens.spaceMd),
-      padding: highlighted
-          ? const EdgeInsets.all(TarteelTokens.spaceSm)
-          : EdgeInsets.zero,
-      decoration: highlighted
-          ? BoxDecoration(
-              color: Color.alphaBlend(
-                colors.primary.withValues(alpha: 0.16),
-                colors.surface,
-              ),
-              borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
-            )
-          : null,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: Text(
-              verse.uthmani,
-              textAlign: TextAlign.justify,
-              textDirection: TextDirection.rtl,
-              style: TextStyle(
-                fontFamily: TarteelTokens.bodyFontFamily,
-                fontSize: fontSize,
-                height: 1.95,
-                color: colors.onSurface,
-              ),
-            ),
-          ),
-          const SizedBox(width: TarteelTokens.spaceSm),
-          // رقم الآية في نهاية الآية نفسها كما في المصحف، فلا يبقى سطر فارغ.
-          Container(
-            width: 30,
-            height: 30,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: colors.primary.withValues(alpha: 0.55)),
-            ),
-            child: Text(
-              arabicDigits(verse.ayah),
-              style: TextStyle(
-                fontFamily: TarteelTokens.bodyFontFamily,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: colors.primary,
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: TarteelTokens.spaceMd),
+        padding: highlighted
+            ? const EdgeInsets.all(TarteelTokens.spaceSm)
+            : EdgeInsets.zero,
+        decoration: highlighted
+            ? BoxDecoration(
+                color: Color.alphaBlend(
+                  colors.primary.withValues(alpha: 0.16),
+                  colors.surface,
+                ),
+                borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
+              )
+            : null,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Text(
+                verse.uthmani,
+                textAlign: TextAlign.justify,
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  fontSize: fontSize,
+                  height: 1.95,
+                  color: colors.onSurface,
+                ),
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: TarteelTokens.spaceSm),
+            // رقم الآية في نهاية الآية نفسها كما في المصحف، فلا يبقى سطر فارغ.
+            Container(
+              width: 30,
+              height: 30,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border:
+                    Border.all(color: colors.primary.withValues(alpha: 0.55)),
+              ),
+              child: Text(
+                arabicDigits(verse.ayah),
+                style: TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: colors.primary,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

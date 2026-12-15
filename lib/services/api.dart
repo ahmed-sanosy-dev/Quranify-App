@@ -67,6 +67,10 @@ Future<http.Response> _get(Uri url, {http.Client? client}) async {
   throw lastError ?? ApiException(ApiErrorKind.network, url.toString());
 }
 
+/// طلب GET بمهلة ومحاولة إعادة واحدة، متاح لخدمات التطبيق التانية.
+Future<http.Response> apiGet(Uri url, {http.Client? client}) =>
+    _get(url, client: client);
+
 Future<List<Surah>> getSurahs({http.Client? client}) async {
   final url = Uri.parse("$baseURL/chapters");
   final response = await _get(url, client: client);
