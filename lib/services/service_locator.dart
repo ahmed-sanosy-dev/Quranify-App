@@ -10,6 +10,7 @@ import 'package:quran_fi/services/listening_progress.dart';
 import 'package:quran_fi/services/playlist_repository.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:quran_fi/services/playback_speed.dart';
+import 'package:quran_fi/services/adhan_alarms.dart';
 import 'package:quran_fi/services/adhan_scheduler.dart';
 import 'package:quran_fi/services/khatma_run.dart';
 import 'package:quran_fi/services/prayer_times.dart';
@@ -60,10 +61,16 @@ Future<void> setupServiceLocator({AudioHandler? audioHandler}) async {
   getIt.registerLazySingleton<ReminderSettings>(() => ReminderSettings());
   getIt.registerLazySingleton<KhatmaRunsStore>(() => KhatmaRunsStore());
   getIt.registerLazySingleton<PrayerSettings>(() => PrayerSettings());
+  // عيب (١٥ ديسمبر ٢٠٢٦، قياس المحاكي): `AdhanScheduler` كان بيتعمل من غير
+  // `alarms`، فكل `alarms?.schedule(...)` كان no-op. يعني منبّه أندرويد الأصلي
+  // **عمره ما اتجدول**، وخدمة الأذان عمرها ما اشتغلت، واللي كان بيرنّ هو صوت
+  // قناة الإشعار. الحل: تمرير `AdhanAlarms` هنا، واختبار بيفشل لو رجع null.
+  getIt.registerLazySingleton<AdhanAlarms>(() => AdhanAlarms());
   getIt.registerLazySingleton<AdhanScheduler>(
     () => AdhanScheduler(
       settings: getIt<PrayerSettings>(),
       gateway: getIt<NotificationGateway>(),
+      alarms: getIt<AdhanAlarms>(),
     ),
   );
   getIt.registerLazySingleton<ReminderPlan>(() => ReminderPlan());

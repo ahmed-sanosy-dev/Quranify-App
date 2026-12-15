@@ -51,19 +51,39 @@ class AdhanScheduler {
           // منبّه أصلي بيشغّل خدمة الأذان والتطبيق مقفول — للأصوات المسجّلة بس.
           // النغمة القصيرة مش محتاجة خدمة، والإشعار كفاية لها.
           if (settings.sound.adhan) {
-            await alarms?.schedule(
+            // صوت أذان مسجّل: **المنبّه الأصلي بس**. الخدمة هي اللي بتشغّل
+            // الصوت وبتعرض الإشعار (بأزراره وسطر وقته). لو جدولنا إشعار
+            // كمان، المستخدم بيشوف إشعارين وسمع صوتين (مقاس ١٥ ديسمبر).
+            if (alarms == null) {
+              // مفيش منبّه أصلي في هذا التشغيل: الإشعار هو الاحتياطي الوحيد،
+              // فبنسجّله بدل ما الأذان يضيع.
+              await gateway.scheduleAt(
+                id: id,
+                at: at,
+                title: 'أذان ${name.arabic}',
+                body: '${name.arabic} · ${PrayerCalculator.label(at)}',
+                soundResource: settings.sound.resource,
+              );
+            } else {
+              await alarms!.schedule(
+                id: id,
+                at: at,
+                rawResource: settings.sound.resource,
+              );
+              // إلغاء أي إشعار مجدول قديم لنفس المعرّف من نسخة سابقة.
+              await gateway.cancel(id);
+            }
+          } else {
+            // نغمة قصيرة: مفيش خدمة ولا منبّه أصلي، الإشعار كفاية.
+            await alarms?.cancel(id);
+            await gateway.scheduleAt(
               id: id,
               at: at,
-              rawResource: settings.sound.resource,
+              title: 'أذان ${name.arabic}',
+              body: '${name.arabic} · ${PrayerCalculator.label(at)}',
+              soundResource: settings.sound.resource,
             );
           }
-          await gateway.scheduleAt(
-            id: id,
-            at: at,
-            title: 'أذان ${name.arabic}',
-            body: '${name.arabic} · ${PrayerCalculator.label(at)}',
-            soundResource: settings.sound.resource,
-          );
           scheduled++;
         } else {
           await alarms?.cancel(id);

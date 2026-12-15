@@ -1,4 +1,7 @@
-// جدولة الأذان: الإشعار بيفضل، والمنبّه الأصلي بيتضاف للأصوات المسجّلة.
+// جدولة الأذان: سطح واحد لكل نوع صوت.
+//
+// الأذان المسجّل ⇒ منبّه أصلي بس (الخدمة هي اللي بتشغّل الصوت وبتعرض الإشعار).
+// النغمة القصيرة ⇒ إشعار مجدول بس.
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/services/adhan_alarms.dart';
@@ -85,7 +88,8 @@ void main() {
             const MethodChannel(AdhanAlarms.channelName), null);
   });
 
-  test('صوت أذان مسجّل: بيتجدول منبّه أصلي + إشعار لكل صلاة مفعّلة', () async {
+  test('صوت أذان مسجّل: منبّه أصلي لكل صلاة مفعّلة، ومفيش إشعار مجدول',
+      () async {
     final settings = PrayerSettings();
     await settings.load();
     await settings.setEnabled(PrayerName.fajr, true);
@@ -102,8 +106,10 @@ void main() {
     final args = native.first.arguments as Map<Object?, Object?>;
     expect(args['resource'], 'adhan_makkah');
     expect(args['atMillis'], isA<int>());
-    // الإشعار فضل موجود كـfallback.
-    expect(gateway.scheduled.length, count);
+    // مفيش إشعار مجدول: الخدمة هي اللي بتعرض كارت الأذان (بأزراره وسطر
+    // وقته). لو جدولنا إشعار كمان، المستخدم بيشوف إشعارين ويسمع صوتين.
+    expect(gateway.scheduled, isEmpty,
+        reason: 'الأذان المسجّل سطحه واحد: منبّه أصلي + كارت الخدمة');
   });
 
   test('نغمة قصيرة: مفيش منبّه أصلي، الإشعار بس', () async {
