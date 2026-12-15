@@ -127,8 +127,9 @@ dump() {
       adb shell cat /sdcard/w.xml > "$DIR/$n.xml" 2>/dev/null
       say "  dump_$n=ok bytes=$sz"; return 0
     fi
+    if [ $a -ge 1 ]; then adb shell pkill -f uiautomator >/dev/null 2>&1; fi
     adb shell am force-stop com.android.uiautomator >/dev/null 2>&1
-    sleep 2; a=$((a + 1))
+    sleep 3; a=$((a + 1))
   done
   printf '<hierarchy></hierarchy>' > "$DIR/$n.xml"; say "  dump_$n=FAIL"; return 1
 }
@@ -710,8 +711,9 @@ if scroll_find "مواقيت الصلاة" 12 contains; then
       capture_shade_item adhan "أذان الفجر"
       # (٠) الصوت لازم يطلع من خدمة التطبيق بـUSAGE_ALARM، مش من قناة الإشعار.
       adb shell dumpsys audio > "$DIR/audio_proof_a.txt" 2>/dev/null
-      say "  audio_alarm_a=$(grep -F 'usage=USAGE_ALARM' "$DIR/audio_proof_a.txt" | grep -vE 'state:(idle|stopped)' | head -2 | tr -d '\r' | grep -oE 'piid:[0-9]+|u/pid:[0-9]+/[0-9]+|usage=USAGE_ALARM|state:[a-z]+' | tr '\n' ' ')"
-      say "  audio_notif_a=$(grep -F 'usage=USAGE_NOTIFICATION' "$DIR/audio_proof_a.txt" | grep -vE 'state:(idle|stopped)' | head -2 | tr -d '\r' | grep -oE 'piid:[0-9]+|u/pid:[0-9]+/[0-9]+|state:[a-z]+' | tr '\n' ' ')"
+      say "  audio_alarm_a=$(grep 'AudioPlaybackConfiguration' "$DIR/audio_proof_a.txt" | grep 'USAGE_ALARM' | head -2 | tr -d '\r' | grep -oE 'piid:[0-9]+|u/pid:[0-9]+/[0-9]+|usage=USAGE_ALARM|state:[a-z]+' | tr '\n' ' ')"
+      say "  audio_notif_a=$(grep 'AudioPlaybackConfiguration' "$DIR/audio_proof_a.txt" | grep 'USAGE_NOTIFICATION' | head -2 | tr -d '\r' | grep -oE 'piid:[0-9]+|u/pid:[0-9]+/[0-9]+|state:[a-z]+' | tr '\n' ' ')"
+      say "  adhan_service_log=$(grep -c 'AdhanPlaybackService' "$DIR/logcat_full.txt" 2>/dev/null)"
       adb shell dumpsys notification --noredact > "$DIR/notif_proof_a.txt" 2>/dev/null
       say "  notif_texts_a=$(grep -oE 'android\.text=String \(.*\)' "$DIR/notif_proof_a.txt" | head -3 | tr '\n' ' ')"
       sleep 10
@@ -719,7 +721,7 @@ if scroll_find "مواقيت الصلاة" 12 contains; then
       say "  notif_texts_b=$(grep -oE 'android\.text=String \(.*\)' "$DIR/notif_proof_b.txt" | head -3 | tr '\n' ' ')"
       say "  countdown_changed=$([ "$(grep -oE 'android\.text=String \(.*\)' "$DIR/notif_proof_a.txt" | head -3 | tr '\n' ' ')" != "$(grep -oE 'android\.text=String \(.*\)' "$DIR/notif_proof_b.txt" | head -3 | tr '\n' ' ')" ] && echo YES || echo NO)"
       adb shell dumpsys audio > "$DIR/audio_proof_b.txt" 2>/dev/null
-      say "  audio_alarm_b=$(grep -F 'usage=USAGE_ALARM' "$DIR/audio_proof_b.txt" | grep -vE 'state:(idle|stopped)' | head -2 | tr -d '\r' | grep -oE 'piid:[0-9]+|u/pid:[0-9]+/[0-9]+|state:[a-z]+' | tr '\n' ' ')"
+      say "  audio_alarm_b=$(grep 'AudioPlaybackConfiguration' "$DIR/audio_proof_b.txt" | grep 'USAGE_ALARM' | head -2 | tr -d '\r' | grep -oE 'piid:[0-9]+|u/pid:[0-9]+/[0-9]+|usage=USAGE_ALARM|state:[a-z]+' | tr '\n' ' ')"
       say "  adhan_when_a=$(grep -oE 'when=[0-9]+' "$DIR/notif_proof_a.txt" | head -1) adhan_when_b=$(grep -oE 'when=[0-9]+' "$DIR/notif_proof_b.txt" | head -1)"
       # (ج) الكارت بيمشي لما الأذان يخلص: نستنى لحد ما مشغّل USAGE_ALARM يقف.
       played=0
@@ -755,6 +757,36 @@ if scroll_find "مواقيت الصلاة" 12 contains; then
         done
       fi
       adb shell dumpsys notification --noredact > "$DIR/notif_full_adhan.txt" 2>/dev/null
+      say "  adhan_actions_block:"
+      python3 - "$DIR/notif_full_adhan.txt" <<'PYX' | while IFS= read -r l; do say "    $l"; done
+import re,sys
+t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+blocks=re.split(r"(?=NotificationRecord\\()", t)
+for b in blocks:
+    if 'channel=adhan_' in b:
+        m=re.search(r"actions=\{(.*?)\n\}", b, re.S)
+        print(m.group(0)[:900] if m else "actions=NONE")
+        for k in ("android.subText","android.showChronometer","android.chronometerCountDown","android.infoText","when=","showWhen"):
+            ln=[l.strip() for l in b.splitlines() if k in l]
+            print("%s -> %s" % (k, ln[0][:120] if ln else "MISSING"))
+        break
+PYX
+      say "  adhan_fields=$(python3 - "$DIR/notif_full_adhan.txt" <<'PYX'
+import re,sys
+t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+blocks=re.split(r"(?=NotificationRecord\()", t)
+for b in blocks:
+    if 'channel=adhan_' in b:
+        act=re.findall(r'\[\d\] "([^"]+)"', b)
+        sub=re.findall(r"android\.subText=(.*)", b)
+        ch=re.findall(r"showChronometer=(\w+)", b)
+        cc=re.findall(r"chronometerCountDown=(\w+)", b)
+        wn=re.findall(r"when=(\d+)", b)
+        tx=re.findall(r"android\.text=String \((.*?)\)", b)
+        print("actions=%s | subText=%s | showChronometer=%s | countDown=%s | when=%s | text=%s" % (act, sub[0].strip() if sub else "?", ch[0] if ch else "?", cc[0] if cc else "?", wn[0] if wn else "?", tx[0] if tx else ""))
+        break
+PYX
+)"
       say "  adhan_title_body=$(python3 - "$DIR/notif_full_adhan.txt" <<'PYX'
 import re,sys
 t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
@@ -1380,9 +1412,46 @@ arabic_digits() { # arabic_digits <file>
   grep -oE "[٠-٩]" "$1" 2>/dev/null | wc -l
 }
 # ودجت إضافي من زر Add في الـpicker (بيتحط بحجمه الافتراضي ٤×٢)
-add_widget_from_picker() {
+# صفحة الهوم الأولى: بعد HOME اللانشر بيرجع آخر صفحة (وصلنا لصفحة Discover
+# في رن 49640197834 والصور طلعت غلط)، فبنسحب يمين ٣ مرات قبل أي صورة.
+home_page1() {
   adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
   sleep 3
+  local i
+  for i in 1 2 3; do adb shell input swipe 150 1200 900 1200 220 >/dev/null 2>&1; done
+  sleep 2
+  dump hp >/dev/null 2>&1
+  local pg
+  pg="$(ui all "$DIR/hp.xml" 2>/dev/null | grep -iE 'page [0-9]|صفحة [0-9]|Page 1' | head -1)"
+  say "  home_page_indicator=${pg:-NONE}"
+}
+
+# اختيار معاينة معيّنة من شاشة معاينات الودجت بالعلامة النصية.
+pick_preview() { # pick_preview <xml> <marker-regex>
+  python3 - "$1" "$2" <<'PYX'
+import re,sys
+t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+pat=sys.argv[2]
+def box(a):
+    m=re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", a.get('bounds') or "")
+    return [int(v) for v in m.groups()] if m else None
+hits=[]
+for tag in re.findall(r'<node\b[^>]*>', t, re.S):
+    a=dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tag))
+    v=(a.get('content-desc') or a.get('text') or '')
+    rid=(a.get('resource-id') or '')
+    b=box(a)
+    if b and re.search(pat, v + " " + rid): hits.append(b)
+if hits:
+    x0=min(b[0] for b in hits); y0=min(b[1] for b in hits); x1=max(b[2] for b in hits); y1=max(b[3] for b in hits)
+    print("%d %d" % ((x0+x1)//2, (y0+y1)//2))
+else:
+    print("NONE")
+PYX
+}
+
+add_widget_from_picker() {
+  home_page1
   dismiss_dialogs allow
   adb shell input swipe 540 1950 540 1950 1200 >/dev/null 2>&1
   sleep 3
@@ -1409,26 +1478,16 @@ add_widget_from_picker() {
   ui all "$DIR/th3.xml" 2>/dev/null | head -18 | while IFS= read -r l; do say "    $l"; done
   # زر Add مش موجود على اللانشر ده (themes_add_btn=NONE في رن 49559733158)،
   # والمسار اللي نجح في الخطوة ٥ هو سحب المعاينة نفسها على الهوم.
-  local pb c
-  pb="$(python3 - "$DIR/th3.xml" <<'PYX'
-import re,sys
-t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
-def box(a):
-    m=re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", a.get('bounds') or "")
-    return [int(v) for v in m.groups()] if m else None
-found={}
-for tag in re.findall(r'<node\b[^>]*>', t, re.S):
-    a=dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tag))
-    rid=a.get('resource-id') or ''
-    for w in ('widget_preview_container','widget_preview'):
-        if rid.endswith(w) and w not in found:
-            b=box(a)
-            if b: found[w]=b
-b=found.get('widget_preview_container') or found.get('widget_preview')
-print("[%d,%d][%d,%d]" % tuple(b) if b else "NONE")
-PYX
-)"
-  say "  themes_preview_bounds=$pb"
+  local pb c i
+  pb="NONE"
+  for i in 1 2 3 4; do
+    dump th3 >/dev/null 2>&1
+    pb="$(pick_preview "$DIR/th3.xml" 'widget_body|widget_title|آية اليوم')"
+    [ "$pb" != "NONE" ] && break
+    adb shell input swipe 900 1850 150 1850 250 >/dev/null 2>&1
+    sleep 2
+  done
+  say "  themes_preview_from=$pb"
   [ "$pb" = "NONE" ] || [ -z "$pb" ] && pb="[57,1556][1023,2142]"
   c="$(center_of "$pb")"
   say "  themes_drag_from=$c to=540 1350"
@@ -1474,8 +1533,7 @@ ui all "$DIR/thw.xml" 2>/dev/null | head -20 | while IFS= read -r l; do say "   
 # ودجت المواقيت (٤×٢) على صفحة تانية: نفس مسار السحب، ومصدر السحب هو
 # معاينة الصلاة نفسها (بندوّر على نص «الفجر»/تاريخ هجري في شاشة المعاينة).
 add_prayer_widget() {
-  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
-  sleep 3
+  home_page1
   dismiss_dialogs allow
   adb shell input swipe 900 1200 150 1200 260 >/dev/null 2>&1
   sleep 3
@@ -1512,7 +1570,7 @@ for tag in re.findall(r'<node\b[^>]*>', t, re.S):
     a=dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tag))
     v=(a.get('content-desc') or a.get('text') or '')
     b=box(a)
-    if b and re.search(r'الفجر|الظهر|العصر|المغرب|العشاء|الشروق|المواقيت|جمادى|محرم|رجب', v):
+    if b and re.search(r'prayer_widget_countdown|prayer_label_fajr|prayer_widget_hijri', v + " " + (a.get('resource-id') or '')):
         hits.append(b)
 if hits:
     x0=min(b[0] for b in hits); y0=min(b[1] for b in hits); x1=max(b[2] for b in hits); y1=max(b[3] for b in hits)
@@ -1573,16 +1631,39 @@ theme_shot() { # theme_shot <id> <nameAr>
   else
     say "  theme_${id}_section=NOT_FOUND"
   fi
-  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
-  sleep 6
+  home_page1
   # ودجت المواقيت على الصفحة التانية: صورة + نصوص
   adb shell input swipe 900 1200 150 1200 260 >/dev/null 2>&1
   sleep 3
   dump "thp_$id" >/dev/null 2>&1
   shot "theme_prayer_$id"
-  say "  theme_prayer_${id}_texts:"
-  ui all "$DIR/thp_$id.xml" 2>/dev/null | grep -E "الفجر|الظهر|العصر|المغرب|العشاء|الشروق|جمادى|محرم|رجب|المواقيت" | head -8 | while IFS= read -r l; do say "    $l"; done
+  say "  theme_prayer_${id}_all_texts:"
+  ui all "$DIR/thp_$id.xml" 2>/dev/null | head -26 | while IFS= read -r l; do say "    $l"; done
   say "  theme_prayer_${id}_nodes=$(ui all "$DIR/thp_$id.xml" 2>/dev/null | grep -cE "الفجر|الظهر|العصر|المغرب|العشاء")"
+  say "  theme_prayer_${id}_has_shuruq=$(ui has "$DIR/thp_$id.xml" "الشروق" contains 2>/dev/null) has_next_label=$(ui has "$DIR/thp_$id.xml" "الصلاة القادمة" contains 2>/dev/null) has_remaining_label=$(ui has "$DIR/thp_$id.xml" "متبقي" contains 2>/dev/null) has_brand=$(ui has "$DIR/thp_$id.xml" "ترتيل" contains 2>/dev/null)"
+  say "  theme_prayer_${id}_rect=$(python3 - "$DIR/thp_$id.xml" <<'PYX'
+import re,sys
+t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+def box(a):
+    m=re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", a.get('bounds') or "")
+    return [int(v) for v in m.groups()] if m else None
+hits=[]
+for tag in re.findall(r'<node\b[^>]*>', t, re.S):
+    a=dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tag))
+    rid=(a.get('resource-id') or '')
+    b=box(a)
+    if b and ('prayer_widget' in rid or 'prayer_label_' in rid or 'prayer_time_' in rid): hits.append(b)
+if hits:
+    x0=min(b[0] for b in hits); y0=min(b[1] for b in hits); x1=max(b[2] for b in hits); y1=max(b[3] for b in hits)
+    print("%d,%d,%d,%d w=%d h=%d" % (x0,y0,x1,y1,x1-x0,y1-y0))
+else:
+    print("NONE")
+PYX
+)"
+  say "  screen=$(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ') density=$(adb shell wm density 2>/dev/null | tr -d '\r' | tr '\n' ' ')"
+  adb shell dumpsys appwidget > "$DIR/appwidget_$id.txt" 2>/dev/null
+  say "  prayer_appwidget_alloc:"
+  grep -B3 -A6 -i "tarteel" "$DIR/appwidget_$id.txt" 2>/dev/null | grep -iE "provider|appWidgetId|min|max|size" | head -8 | while IFS= read -r l; do say "    $l"; done
   adb shell input swipe 150 1200 900 1200 260 >/dev/null 2>&1
   sleep 3
   dump "th_$id" >/dev/null 2>&1
@@ -1657,6 +1738,50 @@ say "  locale_before=$(adb shell getprop persist.sys.locale 2>/dev/null | tr -d 
 # سؤال «now / 5h» اتحسم من حقول الإشعار (when= timestamp و showWhen=true ومفيش نص)،
 # فمفيش ريبوت لتجربة اللغة.
 
+
+say "== ١٠ · إذن المنبّه الدقيق: مرفوض ثم مسموح =="
+adb shell cmd appops set $APP SCHEDULE_EXACT_ALARM deny >/dev/null 2>&1
+sleep 2
+say "  exact_denied_state=$(adb shell cmd appops get $APP SCHEDULE_EXACT_ALARM 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-90)"
+ensure_app
+tab_settings
+if scroll_find "مواقيت الصلاة" 12 contains; then
+  say "  denied_prayer_tap=$(tap_ui sc "مواقيت الصلاة" contains top)"
+  sleep 8
+  dump p0d >/dev/null 2>&1
+  shot prayer_times_denied
+  say "  denied_page_texts:"
+  ui all "$DIR/p0d.xml" 2>/dev/null | grep -iE "إذن|منبّه|منبه|دقيق|لن يرن|فعّل|تمكين|منح|السماح|الضبط" | head -8 | while IFS= read -r l; do say "    $l"; done
+  df="$(tap_ui p0d "أذان الفجر" exact top)"
+  [ "$df" = "NONE" ] && df="$(tap_ui p0d "الفجر" contains top)"
+  say "  denied_fajr_switch=$df"
+  sleep 5
+  dump p0d2 >/dev/null 2>&1
+  shot prayer_times_denied_after_toggle
+  say "  denied_after_toggle_texts:"
+  ui all "$DIR/p0d2.xml" 2>/dev/null | grep -iE "إذن|منبّه|منبه|دقيق|لن يرن|فعّل|تمكين|منح|السماح" | head -8 | while IFS= read -r l; do say "    $l"; done
+  say "  denied_grant_candidates:"
+  ui all "$DIR/p0d2.xml" 2>/dev/null | grep -iE "السماح|منح|تمكين|إعدادات الإذن|افتح الإعدادات" | head -5 | while IFS= read -r l; do say "    $l"; done
+fi
+say "  denied_alarm_count=$(alarms_when a_denied | wc -w) denied_whens=$(alarms_when a_denied | cut -c1-140)"
+say "  denied_tarteel_alarm_lines=$(adb shell dumpsys alarm 2>/dev/null | grep -ci tarteel)"
+adb shell dumpsys notification --noredact > "$DIR/notif_denied.txt" 2>/dev/null
+say "  denied_adhan_cards=$(grep -ci 'أذان' "$DIR/notif_denied.txt")"
+adb shell cmd appops set $APP SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1
+sleep 2
+say "  exact_allowed_state=$(adb shell cmd appops get $APP SCHEDULE_EXACT_ALARM 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-90)"
+dump p0a >/dev/null 2>&1
+af="$(tap_ui p0a "أذان الفجر" exact top)"
+[ "$af" = "NONE" ] && af="$(tap_ui p0a "الفجر" contains top)"
+say "  allowed_fajr_toggle=$af"
+sleep 4
+dump p0a2 >/dev/null 2>&1
+af2="$(tap_ui p0a2 "أذان الفجر" exact top)"
+[ "$af2" = "NONE" ] && af2="$(tap_ui p0a2 "الفجر" contains top)"
+say "  allowed_fajr_toggle_again=$af2"
+sleep 5
+say "  allowed_alarm_count=$(alarms_when a_allowed | wc -w) allowed_whens=$(alarms_when a_allowed | cut -c1-140)"
+shot prayer_times_allowed
 
 final_dump
 say "== الملخص =="
