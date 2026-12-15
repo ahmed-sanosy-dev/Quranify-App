@@ -36,7 +36,7 @@ jobs:
       - name: جلب كود التطبيق من الكوميت المثبّت
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.app_ref || '3f153bbde6c69513c214ec3ee5eac00c0bb40806' }}
+          ref: ${{ inputs.app_ref || '750959ba294d3a8c012174524e589ca1d40b8ec4' }}
           path: app
       - uses: actions/setup-java@v4
         with:
@@ -81,7 +81,7 @@ jobs:
   shots:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 70
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - name: تنزيل الـAPK
@@ -103,6 +103,9 @@ jobs:
         env:
           APK_PATH: apk/app-x86_64-release.apk
           EVIDENCE: artifacts
+          DO_ACTIONS: "1"
+          DO_FSI_ALLOWED: "1"
+          DO_SERVICE: "1"
         with:
           api-level: 34
           target: google_apis
@@ -120,7 +123,7 @@ jobs:
           git config user.email "emulator-harness@users.noreply.github.com"
           git checkout -B evidence/shots
           git add -f artifacts
-          git commit -m "evidence: notif/widget shots run ${GITHUB_RUN_ID} (ref 3f153bb design)" || echo "لا تغييرات"
+          git commit -m "evidence: notif/widget shots run ${GITHUB_RUN_ID} (ref 750959b service+battery)" || echo "لا تغييرات"
           git push -f origin evidence/shots
       - uses: actions/upload-artifact@v4
         if: always()
