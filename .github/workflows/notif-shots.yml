@@ -15,6 +15,11 @@ on:
       - "ci/shots/**"
       - ".github/workflows/notif-shots.yml"
   workflow_dispatch:
+    inputs:
+      app_ref:
+        description: "كوميت التطبيق (sha كامل). سيبه فاضي لاستخدام الكوميت المثبّت."
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -31,7 +36,7 @@ jobs:
       - name: جلب كود التطبيق من الكوميت المثبّت
         uses: actions/checkout@v4
         with:
-          ref: 2580afe400b7fc6de2f7ab2a6d2482f60f693bc3
+          ref: ${{ inputs.app_ref || '2580afe400b7fc6de2f7ab2a6d2482f60f693bc3' }}
           path: app
       - uses: actions/setup-java@v4
         with:
