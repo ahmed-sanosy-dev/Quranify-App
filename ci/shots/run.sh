@@ -35,6 +35,8 @@ APK="${APK_PATH:-}"
 DO_ACTIONS="${DO_ACTIONS:-0}"
 DO_FSI_ALLOWED="${DO_FSI_ALLOWED:-0}"
 DO_SERVICE="${DO_SERVICE:-0}"
+DO_THEMES="${DO_THEMES:-0}"
+DO_DENIED="${DO_DENIED:-1}"
 DIR="${EVIDENCE:-artifacts}/shots"
 mkdir -p "$DIR"
 SUM="$DIR/summary.txt"; : > "$SUM"
@@ -973,6 +975,7 @@ else
 fi
 
 # ------------------------------------- ٦ · POST_NOTIFICATIONS مرفوض
+if [ "$DO_DENIED" = "1" ]; then
 say "== ٦ · POST_NOTIFICATIONS مرفوض =="
 adb shell pm revoke $APP android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 adb shell cmd appops set $APP POST_NOTIFICATIONS ignore >/dev/null 2>&1
@@ -1013,6 +1016,9 @@ if [ -n "$A3" ]; then
   say "  denied_fired=$(echo $R3 | cut -d'|' -f1)s (NONE = متوقع)"
 fi
 sum "6) POST_NOTIFICATIONS مرفوض: banner=$(ui has "$DIR/nb1.xml" "الإشعارات مقفولة" contains 2>/dev/null) | snackbar=$(ui has "$DIR/nb2.xml" "افتح الإعدادات" contains 2>/dev/null) | adhan_fired=$(echo $R3 | cut -d'|' -f1)"
+else
+  say "  step6=SKIPPED (DO_DENIED=0)"
+fi
 
 
 # ------------------------------------- ٧ · خدمة الأذان الأصلية (AdhanPlaybackService)
@@ -1156,6 +1162,104 @@ fi
 # نرجّع الصوت للوضع العادي
 adb shell cmd audio set-ringer-mode normal >/dev/null 2>&1
 say "  ringer_restored=$(adb shell dumpsys audio 2>/dev/null | grep -iE "Ringer mode" | head -1 | tr -d '\r' | cut -c1-60)"
+fi
+
+
+# ------------------------------------- ٨ · صور الثيمات الأربعة (ودجتين على الهوم)
+if [ "$DO_THEMES" = "1" ]; then
+say "== ٨ · صور الثيمات =="
+
+# فحص الأرقام: أي رقم لاتيني في نصوص الودجت/الإشعار = عيب.
+latin_digits() { # latin_digits <file>
+  grep -oE "[0-9]" "$1" 2>/dev/null | wc -l
+}
+arabic_digits() { # arabic_digits <file>
+  grep -oE "[٠-٩]" "$1" 2>/dev/null | wc -l
+}
+# ودجت إضافي من زر Add في الـpicker (بيتحط بحجمه الافتراضي ٤×٢)
+add_widget_from_picker() {
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+  sleep 3
+  dismiss_dialogs allow
+  adb shell input swipe 540 1900 540 1900 1200 >/dev/null 2>&1
+  sleep 3
+  dump th1 >/dev/null 2>&1
+  local wt
+  wt="$(tap_ui th1 "Widgets" contains top)"
+  [ "$wt" = "NONE" ] && wt="$(tap_ui th1 "الويدجت" contains top)"
+  say "  themes_widgets_menu=$wt"
+  sleep 4
+  local i at=NONE
+  for i in 1 2 3 4 5 6 7 8; do
+    dump th2 >/dev/null 2>&1
+    if [ "$(ui has "$DIR/th2.xml" "ترتيل" contains 2>/dev/null)" = "YES" ]; then
+      at="$(tap_ui th2 "ترتيل" contains top)"; break
+    fi
+    adb shell input swipe 540 1800 540 700 300 >/dev/null 2>&1
+    sleep 1
+  done
+  say "  themes_app_in_picker=$at"
+  sleep 4
+  dump th3 >/dev/null 2>&1
+  local ad
+  ad="$(tap_ui th3 "Add" contains top)"
+  say "  themes_add_btn=$ad"
+  sleep 5
+}
+
+# (١) ودجتين على الهوم: الأول موجود من الخطوة ٥ (٤×٢ مصغّر لـ٢×٢)، بنضيف واحد تاني.
+add_widget_from_picker
+adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+sleep 4
+dump thw >/dev/null 2>&1
+say "  themes_home_after_second:"
+ui all "$DIR/thw.xml" 2>/dev/null | head -20 | while IFS= read -r l; do say "    $l"; done
+
+# (٢) الثيمات: من الإعدادات، كارت الثيم عنده semantics باسمه.
+theme_shot() { # theme_shot <id> <nameAr>
+  local id="$1" nm="$2" tap
+  tab_settings
+  if scroll_find "الثيم" 8 contains; then
+    say "  theme_${id}_section=OK"
+    sleep 2
+    dump tht >/dev/null 2>&1
+    tap="$(tap_ui tht "$nm" contains top)"
+    say "  theme_${id}_card_tap=$tap"
+    if [ "$tap" = "NONE" ]; then
+      adb shell input swipe 540 1500 540 900 300 >/dev/null 2>&1
+      sleep 2
+      dump tht >/dev/null 2>&1
+      tap="$(tap_ui tht "$nm" contains top)"
+      say "  theme_${id}_card_tap_after_scroll=$tap"
+    fi
+    sleep 5
+  else
+    say "  theme_${id}_section=NOT_FOUND"
+  fi
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+  sleep 7
+  dump "th_$id" >/dev/null 2>&1
+  shot "theme_$id"
+  say "  theme_${id}_texts:"
+  ui all "$DIR/th_$id.xml" 2>/dev/null | grep -E "آية اليوم|آية|الشرح|النحل|ترتيل" | head -6 | while IFS= read -r l; do say "    $l"; done
+  say "  theme_${id}_latin_digits=$(latin_digits "$DIR/th_$id.xml") arabic_digits=$(arabic_digits "$DIR/th_$id.xml")"
+  say "  theme_${id}_widget_prefs=$(adb shell "cat /data/data/$APP/shared_prefs/tarteel_widget.xml 2>/dev/null" | tr -d '\r' | grep -oE 'themeId|theme_id|>[a-z_]+<' | head -4 | tr '\n' ' ')"
+}
+
+theme_shot mihrab_night "ليلة المحراب"
+theme_shot parchment "ورق المصحف"
+theme_shot nile "نيلي"
+theme_shot abbasid "عبّاسي"
+
+# (٣) رجوع لثيم ١ وإشعار الأذان مفتوح
+theme_shot mihrab_night "ليلة المحراب"
+F5="$(fire_next thadhan)"
+if [ "$F5" != "NONE" ]; then
+  capture_shade thadhan
+  say "  notif_adhan_theme1_latin_digits=$(latin_digits "$DIR/shx_thadhan.xml") arabic_digits=$(arabic_digits "$DIR/shx_thadhan.xml")"
+  say "  notif_adhan_theme1_texts:"
+  ui all "$DIR/shx_thadhan.xml" 2>/dev/null | head -16 | while IFS= read -r l; do say "    $l"; done
+fi
 fi
 
 final_dump
