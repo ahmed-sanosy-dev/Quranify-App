@@ -361,6 +361,23 @@ class PrayerCalculator {
     };
   }
 
+  /// الشروق: مش صلاة ومش له أذان ولا تظليل، لكنه بيتعرض في صف المواقيت
+  /// (ترتيب RTL في الودجت: الفجر · الشروق · الظهر · العصر · المغرب · العشاء).
+  static DateTime sunriseAt({
+    required double latitude,
+    required double longitude,
+    required DateTime date,
+    required PrayerMethod method,
+  }) {
+    final times = PrayerTimes(
+      coordinates: Coordinates(latitude, longitude),
+      date: DateTime(date.year, date.month, date.day, 12),
+      calculationParameters: method.parameters,
+      precision: true,
+    );
+    return _toLocal(times.sunrise);
+  }
+
   /// الصلاة الجاية بعد [now] في يومها، أو فجر بكرة لو خلص اليوم.
   static ({PrayerName name, DateTime at})? nextPrayer({
     required PrayerCity city,
@@ -665,6 +682,14 @@ class PrayerSettings extends ChangeNotifier {
   Map<PrayerName, DateTime> today(DateTime now) => timesFor(now);
 
   /// مواقيت يوم معيّن على إحداثيات الحساب الحالية (موقع أو مدينة).
+  /// الشروق على نفس إحداثيات الحساب الحالية.
+  DateTime sunriseFor(DateTime day) => PrayerCalculator.sunriseAt(
+        latitude: calculationLatitude,
+        longitude: calculationLongitude,
+        date: day,
+        method: method,
+      );
+
   Map<PrayerName, DateTime> timesFor(DateTime day) => PrayerCalculator.timesAt(
         latitude: calculationLatitude,
         longitude: calculationLongitude,

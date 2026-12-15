@@ -78,7 +78,7 @@ class TarteelPrayerWidgetProvider : AppWidgetProvider() {
         const val KEY_TIME_PREFIX = "prayer_time_"
         const val KEY_TIME_LABEL_PREFIX = "prayer_time_label_"
 
-        private val KEYS = listOf("fajr", "dhuhr", "asr", "maghrib", "isha")
+        private val KEYS = listOf("fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha")
 
         fun buildViews(context: Context): RemoteViews {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -88,6 +88,10 @@ class TarteelPrayerWidgetProvider : AppWidgetProvider() {
             // الخلفية والألوان من الثيم المختار.
             views.setInt(R.id.prayer_widget_root, "setBackgroundResource", theme.backgroundRes)
             views.setTextColor(R.id.prayer_widget_hijri, theme.secondaryText)
+            views.setTextColor(R.id.prayer_widget_crescent, theme.secondaryText)
+            views.setTextColor(R.id.prayer_widget_mark, theme.secondaryText)
+            views.setTextColor(R.id.prayer_widget_next_label, theme.secondaryText)
+            views.setTextColor(R.id.prayer_widget_remaining_label, theme.secondaryText)
             views.setTextColor(R.id.prayer_widget_next_name, theme.accent)
             views.setTextColor(R.id.prayer_widget_next_time, theme.text)
             views.setTextColor(R.id.prayer_widget_countdown, theme.accent)
@@ -168,6 +172,15 @@ class TarteelPrayerWidgetProvider : AppWidgetProvider() {
                 }
             }
 
+            // شريط التقدّم: نسبة ما عدّى بين آخر صلاة قبله والصلاة الجاية.
+            // لو مفيش طرفين معروفين بيفضل فاضي بدل ما يعرض نسبة مخترعة.
+            val progress = if (upcoming) {
+                progressPercent(prefs, now, nextAt)
+            } else {
+                0
+            }
+            views.setProgressBar(R.id.prayer_widget_progress, 100, progress, false)
+
             val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
             if (launch != null) {
                 launch.addFlags(
@@ -185,6 +198,28 @@ class TarteelPrayerWidgetProvider : AppWidgetProvider() {
                 views.setOnClickPendingIntent(R.id.prayer_widget_root, pending)
             }
             return views
+        }
+
+        /**
+         * نسبة التقدّم بين آخر صلاة عدّت والصلاة الجاية (٠–١٠٠).
+         * بترجع ٠ لو مفيش طرفين، فالودجت ما بيدّعيش نسبة مش محسوبة.
+         */
+        private fun progressPercent(
+            prefs: android.content.SharedPreferences,
+            now: Long,
+            nextAt: Long,
+        ): Int {
+            var previous = 0L
+            for (key in KEYS) {
+                // الشروق مش صلاة، فمش طرف في التقدّم.
+                if (key == "sunrise") continue
+                val at = prefs.getLong(KEY_TIME_PREFIX + key, 0L)
+                if (at in 1 until now && at > previous) previous = at
+            }
+            if (previous <= 0L || nextAt <= previous) return 0
+            val elapsed = (now - previous).toDouble()
+            val span = (nextAt - previous).toDouble()
+            return ((elapsed / span) * 100).toInt().coerceIn(0, 100)
         }
 
         /** لون التمييز بشفافية ١٠٪ (accent.wash في جدول التوكنز). */
@@ -222,6 +257,7 @@ class TarteelPrayerWidgetProvider : AppWidgetProvider() {
 
         private fun prayerLabelIdFor(key: String): Int = when (key) {
             "fajr" -> R.string.prayer_fajr
+            "sunrise" -> R.string.prayer_sunrise
             "dhuhr" -> R.string.prayer_dhuhr
             "asr" -> R.string.prayer_asr
             "maghrib" -> R.string.prayer_maghrib
@@ -230,6 +266,7 @@ class TarteelPrayerWidgetProvider : AppWidgetProvider() {
 
         private fun slotIdFor(key: String): Int = when (key) {
             "fajr" -> R.id.prayer_slot_fajr
+            "sunrise" -> R.id.prayer_slot_sunrise
             "dhuhr" -> R.id.prayer_slot_dhuhr
             "asr" -> R.id.prayer_slot_asr
             "maghrib" -> R.id.prayer_slot_maghrib
@@ -238,6 +275,7 @@ class TarteelPrayerWidgetProvider : AppWidgetProvider() {
 
         private fun timeIdFor(key: String): Int = when (key) {
             "fajr" -> R.id.prayer_time_fajr
+            "sunrise" -> R.id.prayer_time_sunrise
             "dhuhr" -> R.id.prayer_time_dhuhr
             "asr" -> R.id.prayer_time_asr
             "maghrib" -> R.id.prayer_time_maghrib
@@ -247,6 +285,7 @@ class TarteelPrayerWidgetProvider : AppWidgetProvider() {
         /** معرّف اسم الصلاة جوه الخانة (أول TextView في كل slot). */
         private fun slotLabelIdFor(key: String): Int = when (key) {
             "fajr" -> R.id.prayer_label_fajr
+            "sunrise" -> R.id.prayer_label_sunrise
             "dhuhr" -> R.id.prayer_label_dhuhr
             "asr" -> R.id.prayer_label_asr
             "maghrib" -> R.id.prayer_label_maghrib

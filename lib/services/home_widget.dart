@@ -313,6 +313,8 @@ Future<bool> publishWidgetPrayer({
       times: resolved.timesFor(moment),
       now: moment,
       hijri: HijriDate.fromGregorian(moment),
+      // الشروق: خانة سادسة بلا أذان، ومش داخل في «الصلاة القادمة».
+      sunrise: resolved.sunriseFor(moment),
     );
     final ok = await target.updatePrayer(data.toMap());
     developer.log('publish widget prayer ok=$ok next=${data.next.arabic}',

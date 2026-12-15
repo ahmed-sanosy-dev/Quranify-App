@@ -12,6 +12,7 @@ class WidgetPrayerData {
     required this.next,
     required this.nextAt,
     required this.day,
+    this.sunrise,
   });
 
   /// «١٣ جمادى الآخرة ١٤٤٨».
@@ -23,6 +24,10 @@ class WidgetPrayerData {
   /// الصلاة الجاية (بعد [WidgetPrayerData.now] اللي اتحسبت عليه).
   final PrayerName next;
   final DateTime nextAt;
+
+  /// الشروق: خانة سادسة في الصف، بلا أذان وبلا تظليل، ومش داخل في حساب
+  /// «الصلاة القادمة».
+  final DateTime? sunrise;
 
   /// مفتاح اليوم `yyyy-mm-dd` — الودجت بيقارنه بتاريخ الجهاز ويعرف إن البيانات
   /// قديمة لو التطبيق ما اتفتحش.
@@ -54,6 +59,7 @@ class WidgetPrayerData {
     required Map<PrayerName, DateTime> times,
     required DateTime now,
     required HijriDate hijri,
+    DateTime? sunrise,
   }) {
     final next = nextAfter(times, now);
     return WidgetPrayerData(
@@ -64,6 +70,7 @@ class WidgetPrayerData {
       next: next.name,
       nextAt: next.at,
       day: dayKey(now),
+      sunrise: sunrise,
     );
   }
 
@@ -82,6 +89,9 @@ class WidgetPrayerData {
           'time_${name.name}_label': times[name] == null
               ? ''
               : PrayerCalculator.label(times[name]!),
+        'time_sunrise': sunrise?.millisecondsSinceEpoch ?? 0,
+        'time_sunrise_label':
+            sunrise == null ? '' : PrayerCalculator.label(sunrise!),
       };
 
   /// الوقت بصيغة ١٢ ساعة بـص/م بأرقام عربية-هندية: «٥:٠٣ ص».

@@ -9,6 +9,7 @@
     <integer name="widget_default_surah">94</integer>
     <integer name="widget_default_ayah">6</integer>
     <string name="prayer_fajr">الفجر</string>
+    <string name="prayer_sunrise">الشروق</string>
     <string name="prayer_dhuhr">الظهر</string>
     <string name="prayer_asr">العصر</string>
     <string name="prayer_maghrib">المغرب</string>
