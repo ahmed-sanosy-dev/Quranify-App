@@ -369,6 +369,7 @@ class _SettingsPageState extends State<SettingsPage> {
           settingsValueRow(
             context,
             label: 'صوت الأذان',
+            icon: Icons.volume_up_outlined,
             value: adhanSoundLabel(
               fallbackName: _prayerSettings?.sound.arabic ?? 'أذان مكة',
               resource: _prayerSettings?.sound.resource,
@@ -378,6 +379,7 @@ class _SettingsPageState extends State<SettingsPage> {
           settingsValueRow(
             context,
             label: 'مواقيت الصلاة',
+            icon: Icons.access_time,
             value: _locationValue,
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const PrayerTimesPage()),
@@ -416,6 +418,7 @@ class _SettingsPageState extends State<SettingsPage> {
           settingsValueRow(
             context,
             label: 'شكل تعليم الآية',
+            icon: Icons.highlight_alt,
             value: verseHighlightStyle == VerseHighlightStyle.fill
                 ? 'خلفية'
                 : 'خط تحت',
@@ -432,6 +435,7 @@ class _SettingsPageState extends State<SettingsPage> {
           settingsValueRow(
             context,
             label: l10n.defaultReciter,
+            icon: Icons.record_voice_over_outlined,
             value: reciterNameAr(recitations
                 .firstWhere(
                     (reciter) => reciter.id == (defaultRecitatorId)) // Mishari
@@ -441,6 +445,7 @@ class _SettingsPageState extends State<SettingsPage> {
           settingsValueRow(
             context,
             label: l10n.listShapeLabel,
+            icon: Icons.view_list_outlined,
             value: listShapeName(l10n, viewShapes.listShape),
             onTap: () => _openShapePicker<SurahListShape>(
               title: l10n.listShapeLabel,
@@ -453,6 +458,7 @@ class _SettingsPageState extends State<SettingsPage> {
           settingsValueRow(
             context,
             label: l10n.playerShapeLabel,
+            icon: Icons.play_circle_outline,
             value: playerShapeName(l10n, viewShapes.playerShape),
             onTap: () => _openShapePicker<PlayerShape>(
               title: l10n.playerShapeLabel,
@@ -503,6 +509,7 @@ class _SettingsPageState extends State<SettingsPage> {
               contentPadding:
                   const EdgeInsets.symmetric(horizontal: TarteelTokens.spaceLg),
               secondary: Icon(Icons.menu_book_outlined,
+                  size: 17,
                   color: Theme.of(context).colorScheme.inversePrimary),
               title: const Text('تذكير الورد اليومي'),
               subtitle: Text(
@@ -523,7 +530,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 child: settingsTile(
                   context,
                   title: 'وقت التذكير',
-                  child: const Icon(Icons.schedule_outlined),
+                  icon: Icons.schedule_outlined,
+                  child: const DrillChevron(),
                 ),
               ),
             ),
@@ -536,7 +544,8 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
               child: settingsTile(context,
                   title: 'تذكيرات المواعيد',
-                  child: const Icon(Icons.alarm_outlined)),
+                  icon: Icons.alarm_outlined,
+                  child: const DrillChevron()),
             ),
           ),
           Semantics(
@@ -548,24 +557,22 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
               child: settingsTile(context,
                   title: l10n.downloads,
-                  child: const Icon(Icons.download_outlined)),
+                  icon: Icons.download_outlined,
+                  child: const DrillChevron()),
             ),
           ),
 
           // ---------- الموقع ----------
           _SectionTitle('الموقع'),
-          Semantics(
-            button: true,
+          // قيمة وسهم زي كل صف بيفتح اختيار: الصف اللي بينتهي بقيمة لوحدها
+          // بيبان زي عنوان ثابت (قاعدة ١٥ ديسمبر ٢٠٢٦).
+          settingsValueRow(
+            context,
             label: 'الموقع',
-            child: InkWell(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const PrayerTimesPage()),
-              ),
-              child: settingsTile(context,
-                  title: 'الموقع',
-                  child: Text(
-                    _prayerSettings?.city.nameAr ?? 'من المواقيت',
-                  )),
+            icon: Icons.place_outlined,
+            value: _prayerSettings?.city.nameAr ?? 'من المواقيت',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const PrayerTimesPage()),
             ),
           ),
 
@@ -579,7 +586,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 MaterialPageRoute(builder: (_) => const KhatmaPage()),
               ),
               child: settingsTile(context,
-                  title: 'الختمة', child: const Icon(Icons.flag_outlined)),
+                  title: 'الختمة',
+                  icon: Icons.flag_outlined,
+                  child: const DrillChevron()),
             ),
           ),
           Semantics(
@@ -590,7 +599,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 MaterialPageRoute(builder: (_) => const AzkarPage()),
               ),
               child: settingsTile(context,
-                  title: 'الأذكار', child: const Icon(Icons.auto_stories)),
+                  title: 'الأذكار',
+                  icon: Icons.auto_stories,
+                  child: const DrillChevron()),
             ),
           ),
           Semantics(
@@ -601,7 +612,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 MaterialPageRoute(builder: (_) => const TasbihPage()),
               ),
               child: settingsTile(context,
-                  title: l10n.tasbih, child: const Icon(Icons.circle_outlined)),
+                  title: l10n.tasbih,
+                  icon: Icons.circle_outlined,
+                  child: const DrillChevron()),
             ),
           ),
           Semantics(
@@ -613,7 +626,8 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
               child: settingsTile(context,
                   title: 'أسماء الله الحسنى',
-                  child: const Icon(Icons.auto_awesome_outlined)),
+                  icon: Icons.auto_awesome_outlined,
+                  child: const DrillChevron()),
             ),
           ),
           Semantics(
@@ -625,7 +639,8 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
               child: settingsTile(context,
                   title: 'الأحاديث',
-                  child: const Icon(Icons.menu_book_outlined)),
+                  icon: Icons.menu_book_outlined,
+                  child: const DrillChevron()),
             ),
           ),
           Semantics(
@@ -636,7 +651,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 MaterialPageRoute(builder: (_) => const RadioPage()),
               ),
               child: settingsTile(context,
-                  title: 'إذاعات القرآن', child: const Icon(Icons.radio)),
+                  title: 'إذاعات القرآن',
+                  icon: Icons.radio,
+                  child: const DrillChevron()),
             ),
           ),
           Semantics(
@@ -648,7 +665,8 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
               child: settingsTile(context,
                   title: 'تلاوات مرئية',
-                  child: const Icon(Icons.ondemand_video_outlined)),
+                  icon: Icons.ondemand_video_outlined,
+                  child: const DrillChevron()),
             ),
           ),
           Semantics(
@@ -657,7 +675,9 @@ class _SettingsPageState extends State<SettingsPage> {
             child: InkWell(
               onTap: () => showWidgetDialog(context),
               child: settingsTile(context,
-                  title: 'الودجت', child: const Icon(Icons.widgets_outlined)),
+                  title: 'الودجت',
+                  icon: Icons.widgets_outlined,
+                  child: const DrillChevron()),
             ),
           ),
 
@@ -669,7 +689,9 @@ class _SettingsPageState extends State<SettingsPage> {
             child: InkWell(
                 onTap: () => _shareHandler(context),
                 child: settingsTile(context,
-                    title: l10n.shareApp, child: const Icon(Icons.share))),
+                    title: l10n.shareApp,
+                    icon: Icons.share,
+                    child: const DrillChevron())),
           ),
           Semantics(
             button: true,
@@ -679,7 +701,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 MaterialPageRoute(builder: (_) => const AboutPage()),
               ),
               child: settingsTile(context,
-                  title: l10n.aboutApp, child: const Icon(Icons.info_outline)),
+                  title: l10n.aboutApp,
+                  icon: Icons.info_outline,
+                  child: const DrillChevron()),
             ),
           ),
         ],
@@ -696,6 +720,7 @@ Widget settingsValueRow(
   required String label,
   required String value,
   required VoidCallback onTap,
+  IconData? icon,
 }) {
   final palette = context.tarteelPalette;
   return Semantics(
@@ -709,6 +734,7 @@ Widget settingsValueRow(
       child: settingsTile(
         context,
         title: label,
+        icon: icon,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
@@ -938,8 +964,11 @@ class _ThemePreviewCard extends StatelessWidget {
   }
 }
 
+/// صف إعداد واحد. القاعدة (١٥ ديسمبر ٢٠٢٦): أيقونة ١٧dp في البداية جنب
+/// العنوان، وبعدين العنوان، وفي الآخر واحدة من تلاتة: قيمة وسهم، سهم لوحده،
+/// أو مفتاح لوحده. ممنوع أيقونة في مكان السهم، وممنوع صف من غير أي حاجة في آخره.
 Widget settingsTile(BuildContext context,
-        {required String title, Widget? child}) =>
+        {required String title, Widget? child, IconData? icon}) =>
     Container(
       decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.secondary,
@@ -958,6 +987,11 @@ Widget settingsTile(BuildContext context,
           child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
+          if (icon != null) ...[
+            Icon(icon,
+                size: 17, color: Theme.of(context).colorScheme.inversePrimary),
+            const SizedBox(width: TarteelTokens.spaceSm),
+          ],
           // dark mode
           Expanded(
             child: ExcludeSemantics(

@@ -842,6 +842,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                 // الأفعال المتاحة.
                 _SettingRow(
                   label: 'الموقع',
+                  icon: Icons.place_outlined,
                   value: _locationValue,
                   onTap: () {
                     if (!_locating) _showLocationActions();
@@ -849,6 +850,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                 ),
                 _SettingRow(
                   label: 'طريقة الحساب',
+                  icon: Icons.calculate_outlined,
                   value: _settings.method.arabic,
                   onTap: () => _pickFromList<PrayerMethod>(
                     title: 'طريقة الحساب',
@@ -860,6 +862,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                 ),
                 _SettingRow(
                   label: 'وقت العصر',
+                  icon: Icons.wb_twilight,
                   value: _settings.madhab.arabic,
                   onTap: () => _pickFromList<AsrMadhab>(
                     title: 'وقت العصر',
@@ -871,6 +874,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                 ),
                 _SettingRow(
                   label: 'شاشة الأذان',
+                  icon: Icons.fullscreen,
                   value: _adhanProtectionSummary,
                   onTap: () {
                     _showAdhanProtectionSheet();
@@ -924,8 +928,12 @@ class _SettingRow extends StatelessWidget {
     required this.label,
     required this.value,
     required this.onTap,
+    this.icon,
   });
 
+  /// أيقونة ١٧dp في البداية، زي كل صفوف الإعدادات (قاعدة ١٥ ديسمبر ٢٠٢٦):
+  /// أيقونة · عنوان · (قيمة وسهم) — مفيش صف من غير أيقونة.
+  final IconData? icon;
   final String label;
   final String value;
   final VoidCallback onTap;
@@ -951,6 +959,9 @@ class _SettingRow extends StatelessWidget {
           color: colors.outline,
         ),
       ),
+      leading: icon == null
+          ? null
+          : Icon(icon, size: 17, color: colors.primary),
       trailing: const DrillChevron(size: 14),
       onTap: onTap,
     );
