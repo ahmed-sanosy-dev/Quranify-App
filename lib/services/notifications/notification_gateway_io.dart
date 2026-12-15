@@ -7,6 +7,32 @@ import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+/// تفاصيل إشعار الأذان: قناة الصوت المختار، أهمية عالية، وشاشة كاملة.
+///
+/// `fullScreenIntent: true` بيطلب من النظام يفتح شاشة الأذان حتى والتليفون
+/// مقفول. لو إذن `USE_FULL_SCREEN_INTENT` مرفوض، النظام بيتجاهل الطلب بهدوء
+/// والإشعار بيفضل شغال بالصوت — يعني الأذان ما بيتكسرش.
+NotificationDetails adhanNotificationDetails(String? soundResource) =>
+    NotificationDetails(
+      android: AndroidNotificationDetails(
+        // نفس القناة اللي `ensureAdhanChannel` بيضمنها لنفس الصوت.
+        adhanChannelIdFor(soundResource),
+        'تذكيرات ترتيل',
+        channelDescription: 'تذكيرات ترتيل ومواقيت الصلاة',
+        importance: Importance.high,
+        priority: Priority.high,
+        sound: soundResource == null
+            ? null
+            : RawResourceAndroidNotificationSound(soundResource),
+        fullScreenIntent: true,
+        category: AndroidNotificationCategory.alarm,
+        ongoing: true,
+        autoCancel: false,
+        visibility: NotificationVisibility.public,
+      ),
+      iOS: const DarwinNotificationDetails(),
+    );
+
 /// تنفيذ الإشعارات المحلية على أندرويد وiOS.
 ///
 /// الموعد يُجدول بالتوقيت المحلي للجهاز (لا UTC) بتكرار يومي على نفس الساعة،
@@ -291,21 +317,7 @@ class LocalNotificationGateway
       body: body,
       scheduledDate: tz.TZDateTime.from(at, tz.local),
       mode: await _scheduleMode(),
-      notificationDetails: NotificationDetails(
-        android: AndroidNotificationDetails(
-          // نفس القناة اللي `ensureAdhanChannel` بيضمنها لنفس الصوت: المعرّف
-          // بيحمل اسم الصوت، فالإشعار ما ينفعش يقع على قناة صوت تاني.
-          adhanChannelIdFor(soundResource),
-          channelName,
-          channelDescription: 'تذكيرات ترتيل ومواقيت الصلاة',
-          importance: Importance.high,
-          priority: Priority.high,
-          sound: soundResource == null
-              ? null
-              : RawResourceAndroidNotificationSound(soundResource),
-        ),
-        iOS: const DarwinNotificationDetails(),
-      ),
+      notificationDetails: adhanNotificationDetails(soundResource),
     );
   }
 

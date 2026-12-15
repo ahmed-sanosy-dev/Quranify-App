@@ -6,6 +6,7 @@ import 'package:quran_fi/services/adhan_scheduler.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:quran_fi/services/prayer_location.dart';
+import 'package:quran_fi/services/notifications/full_screen_intent.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/system_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
@@ -24,6 +25,7 @@ class PrayerTimesPage extends StatefulWidget {
     this.location,
     this.gateway,
     this.deviceZone,
+    this.fullScreenGate,
   });
 
   final PrayerSettings? settings;
@@ -38,6 +40,9 @@ class PrayerTimesPage extends StatefulWidget {
 
   /// منطقة توقيت الجهاز؛ الاختبارات بتحقنها بدل حزمة flutter_timezone.
   final String? deviceZone;
+
+  /// إذن الشاشة الكاملة؛ الاختبارات بتحقن بديلًا بلا منصة.
+  final FullScreenIntentGate? fullScreenGate;
 
   @override
   State<PrayerTimesPage> createState() => _PrayerTimesPageState();
@@ -54,6 +59,9 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
           ? getIt<NotificationGateway>()
           : null);
   bool _ready = false;
+
+  /// حالة إذن «الشاشة الكاملة»: null يعني لسه ما سألناش النظام.
+  bool? _fullScreenOk;
 
   /// R3-٢: هل تنبيهات المنبّهات الدقيقة مسموحة؟ لو لأ، بنقول للمستخدم إن
   /// الأذان ممكن يتأخر دقايق بدل ما يفتكر إن التنبيه مظبوط بالثانية.
@@ -225,6 +233,31 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
               onPressed: () => _location.openAppSettings(),
             )
           : null,
+    ));
+  }
+
+  /// نص سطر إذن الشاشة الكاملة.
+  String get _fullScreenLabel {
+    if (_fullScreenOk == null) {
+      return 'اضغط للتفعيل — تظهر شاشة الأذان والتليفون مقفول';
+    }
+    return _fullScreenOk! ? 'مفعّلة' : 'مقفولة — الأذان شغال بالصوت بس';
+  }
+
+  /// يفتح إعدادات النظام لتفعيل الشاشة الكاملة، ويحدّث السطر بالنتيجة.
+  ///
+  /// الأذان الصوتي مستقل تمامًا عن الحالة دي: الرفض ما بيوقفش الصوت ولا
+  /// بيأثر على الجدولة.
+  Future<void> _askFullScreen() async {
+    final gate = widget.fullScreenGate ?? const LocalFullScreenIntentGate();
+    final granted = await gate.request();
+    if (!mounted) return;
+    setState(() => _fullScreenOk = granted);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(granted
+          ? 'شاشة الأذان اتفعّلت'
+          : 'الشاشة لسه مقفولة — الأذان هيفضل شغال بالصوت'),
+      duration: const Duration(seconds: 3),
     ));
   }
 
@@ -651,6 +684,13 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                     selected: _settings.madhab,
                     onPick: _settings.setMadhab,
                   ),
+                ),
+                _SettingRow(
+                  label: 'شاشة الأذان',
+                  value: _fullScreenLabel,
+                  onTap: () {
+                    _askFullScreen();
+                  },
                 ),
                 const SizedBox(height: TarteelTokens.spaceMd),
                 Text(

@@ -12,6 +12,11 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+    <!-- شاشة الأذان الكاملة (أندرويد ١٤+): الإذن ده بيتسحب من تطبيقات مش
+         من نوع المنبّهات، فلازم نتعلنه إحنا (حزمة الإشعارات مش بتعلنه) ونطلب
+         تفعيله من داخل التطبيق. لو المستخدم رفضه، الأذان الصوتي بيكمل عادي
+         والإشعار بيفضل شغال — الشاشة بس ما بتطلعش. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
     <application
         android:label="ترتيل"
