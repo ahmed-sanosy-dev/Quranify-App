@@ -180,43 +180,22 @@ class MainActivity : AudioServiceActivity() {
                             result.error("refresh_failed", error.message, null)
                         }
                     }
-                    "setTheme" -> {
-                        // الثيم المختار في التطبيق (١٥ ديسمبر ٢٠٢٦): الودجت بيتبع
-                        // الثيم، فالألوان بتتحفظ هنا وبيرسم بيها provider الودجت.
-                        val themeId = call.argument<String>("themeId") ?: ""
-                        if (themeId.isEmpty()) {
-                            result.error("bad_args", "themeId فاضي", null)
-                        } else {
-                            try {
-                                getSharedPreferences(
-                                    TarteelWidgetProvider.PREFS,
-                                    Context.MODE_PRIVATE,
-                                ).edit()
-                                    .putString(TarteelWidgetProvider.KEY_THEME_ID, themeId)
-                                    .putInt(
-                                        TarteelWidgetProvider.KEY_COLOR_SURFACE,
-                                        call.argument<Int>("surface") ?: 0,
-                                    )
-                                    .putInt(
-                                        TarteelWidgetProvider.KEY_COLOR_TEXT,
-                                        call.argument<Int>("text") ?: 0,
-                                    )
-                                    .putInt(
-                                        TarteelWidgetProvider.KEY_COLOR_SECONDARY,
-                                        call.argument<Int>("secondaryText") ?: 0,
-                                    )
-                                    .putInt(
-                                        TarteelWidgetProvider.KEY_COLOR_ACCENT,
-                                        call.argument<Int>("accent") ?: 0,
-                                    )
-                                    .apply()
-                                TarteelWidgetProvider.refreshAll(this)
-                                Log.d(TarteelWidgetProvider.TAG, "setTheme " + themeId)
-                                result.success(true)
-                            } catch (error: Exception) {
-                                Log.e(TarteelWidgetProvider.TAG, "setTheme failed", error)
-                                result.error("set_theme_failed", error.message, null)
-                            }
+                    "refreshWidgets" -> {
+                        // التطبيق بيحفظ الثيم في SharedPreferences (الـplugin)
+                        // وبعدها بينادي هنا: الودجتات بتقرا الثيم المحفوظ في
+                        // لحظة الرسم وتترسم من جديد. مفيش ألوان بتتبعت من
+                        // برّه، فمفيش مصدر تاني للاختيار.
+                        try {
+                            TarteelWidgets.refreshAll(this)
+                            Log.d(
+                                TarteelWidgetProvider.TAG,
+                                "refreshWidgets theme=" +
+                                    WidgetTheme.storedThemeId(this),
+                            )
+                            result.success(true)
+                        } catch (error: Exception) {
+                            Log.e(TarteelWidgetProvider.TAG, "refreshWidgets failed", error)
+                            result.error("refresh_widgets_failed", error.message, null)
                         }
                     }
                     "takePendingVerse" -> {

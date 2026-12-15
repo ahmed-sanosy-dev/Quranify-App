@@ -1,42 +1,147 @@
-// الودجت بيتبع الثيم المختار: المعرّفات في Kotlin لازم تطابق معرّفات Dart،
-// ولون خلفية كل ثيم في drawable لازم يكون نفس bg.surface بالحرف.
+// الودجت لازم يرسم بألوان الثيم المختار، وده يتثبت من الملفات اللي بتتبني.
 //
-// ١٥ ديسمبر ٢٠٢٦: بدل ما نعتمد على صورة من جهاز، الاختبار بيقرا الملفات
-// نفسها: لو معرّف اتغيّر في مكان واحد بس، أو لون خلفية اختلف، بيفشل.
+// عيب (١٥ ديسمبر ٢٠٢٦، مقاس على المحاكي): الودجت طلع بخلفية #0C211B في الأربع
+// ثيمات. الاختبار القديم كان بيدوّر على أربع سلاسل في الكوتلن وبينجح والودجت
+// واقف على ثيم واحد. الاختبار الجديد بيسأل أسئلة تانية:
+// ١) مين الودجتات المعلنة فعلًا في الـmanifest؟ (مش قايمة مكتوبة بالإيد)
+// ٢) كل واحد فيهم بياخد لونه من مخزن الثيم وقت الرسم، ولا فيه طريق تاني للون؟
+// ٣) أرقام المخزن مطابقة لأرقام Dart بالحرف؟
+// ٤) حفظ الثيم وتحديث الودجت مسار واحد، ولا مسارين ممكن يفترقوا؟
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/themes/app_themes.dart';
 
-void main() {
-  final provider = File(
-      'android/app/src/main/kotlin/com/tarteel/app/TarteelWidgetProvider.kt');
+const String kKotlinDir = 'android/app/src/main/kotlin/com/tarteel/app';
 
-  test('كل معرّف ثيم ليه فرع في provider الودجت', () {
-    final source = provider.readAsStringSync();
-    for (final theme in kTarteelThemeSet) {
-      expect(source.contains('"${theme.id}"'), isTrue,
-          reason: 'المعرّف ${theme.id} مش موجود في TarteelWidgetProvider');
+String _read(String path) {
+  final file = File(path);
+  expect(file.existsSync(), isTrue, reason: 'الملف مش موجود: $path');
+  return file.readAsStringSync();
+}
+
+/// أسطر الكود من غير التعليقات (عشان الشرح ما يعدّيش كأنه كود).
+List<String> _codeLines(String source) => source.split('\n').where((line) {
+      final t = line.trim();
+      return !t.startsWith('//') && !t.startsWith('*') && !t.startsWith('/*');
+    }).toList();
+
+/// أسماء مستقبلات الودجت المعلنة في الـmanifest.
+List<String> _widgetProvidersFromManifest() {
+  final manifest = _read('android/app/src/main/AndroidManifest.xml');
+  final receivers = RegExp(r'<receiver[\s\S]*?</receiver>')
+      .allMatches(manifest)
+      .map((m) => m.group(0)!)
+      .where((block) => block.contains('android.appwidget.provider'))
+      .toList();
+  expect(receivers, isNotEmpty, reason: 'مفيش أي ودجت معلن في الـmanifest');
+  return receivers
+      .map((block) =>
+          RegExp(r'android:name="([^"]+)"').firstMatch(block)!.group(1)!)
+      .map((name) => name.contains('.') ? name.split('.').last : name)
+      .toList();
+}
+
+void main() {
+  test('كل ودجت معلن في الـmanifest بياخد ألوانه من مخزن الثيم', () {
+    final providers = _widgetProvidersFromManifest();
+    expect(providers, contains('TarteelWidgetProvider'));
+
+    for (final provider in providers) {
+      final source = _read('$kKotlinDir/$provider.kt');
+      final code = _codeLines(source).join('\n');
+
+      // لازم يمر على المخزن.
+      expect(code.contains('WidgetTheme.current('), isTrue,
+          reason: '$provider مش بيقرا الثيم من WidgetTheme وقت الرسم');
+
+      // وممنوع أي لون مكتوب بإيده أو أي قراءة من prefs تانية.
+      expect(RegExp(r'0x[0-9A-Fa-f]{6,8}').hasMatch(code), isFalse,
+          reason:
+              '$provider فيه لون هيكس مكتوب — اللون لازم يجي من WidgetTheme');
+      expect(code.contains('setBackgroundColor('), isFalse,
+          reason: '$provider بيصبغ خلفية بلون مباشر بدل خلفية الثيم');
+      // كل سطر بيرسم لون لازم ياخده من المخزن. (الـprefs الباقية في الملف
+      // للنص: العنوان والآية والإسناد، مش للألوان.)
+      for (final line in _codeLines(source)) {
+        final paintsColour = line.contains('setTextColor(') ||
+            line.contains('setBackgroundResource') ||
+            line.contains('setInt(R.id.widget_root');
+        if (paintsColour) {
+          expect(line.contains('theme.'), isTrue,
+              reason: '$provider بيرسم لون من غير المخزن: ${line.trim()}');
+        }
+      }
     }
   });
 
-  test('خلفية الودجت = bg.surface بالحرف لكل ثيم', () {
-    const drawables = <String, String>{
-      'mihrab_night': 'widget_background_mihrab_night.xml',
-      'parchment': 'widget_background_parchment.xml',
-      'nile': 'widget_background_nile.xml',
-      'abbasid': 'widget_background_abbasid.xml',
-    };
+  test('مخزن الثيم بيقرا نفس المفتاح اللي التطبيق بيحفظ فيه', () {
+    final store = _read('$kKotlinDir/WidgetTheme.kt');
+    expect(store.contains('"FlutterSharedPreferences"'), isTrue);
+    // المفتاح في Dart هو "themeId"، والـshared_preferences plugin بيحفظه
+    // ببادئة flutter. — لو البادئة اتغيّرت، الاختبار ده بيفشل.
+    final prefs = _read('lib/services/shared_prefs.dart');
+    expect(prefs.contains('"themeId"'), isTrue,
+        reason: 'Dart بيحفظ الثيم بمفتاح themeId');
+    expect(store.contains('"flutter.themeId"'), isTrue,
+        reason: 'الـnative لازم يقرا flutter.themeId (نفس المفتاح بالبادئة)');
+  });
+
+  test('ألوان المخزن = ألوان Dart بالحرف لكل ثيم', () {
+    final store = _read('$kKotlinDir/WidgetTheme.kt');
     for (final theme in kTarteelThemeSet) {
-      final file =
-          File('android/app/src/main/res/drawable/${drawables[theme.id]}');
-      expect(file.existsSync(), isTrue, reason: theme.id);
-      final xml = file.readAsStringSync().toUpperCase();
-      final surface = theme.palette.surface.toARGB32();
-      final hex = '#${(surface & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}'
-          .toUpperCase();
-      expect(xml.contains(hex), isTrue,
-          reason: '${theme.id}: الخلفية لازم تكون $hex');
+      // المعرّف موجود كفرع في when.
+      expect(store.contains('"${theme.id}"'), isTrue,
+          reason: 'المعرّف ${theme.id} مش في WidgetTheme');
+
+      String hex(int argb) =>
+          '0xFF${(argb & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
+      for (final value in <int>[
+        theme.palette.surface.toARGB32(),
+        theme.palette.text.toARGB32(),
+        theme.palette.secondaryText.toARGB32(),
+        theme.palette.accent.toARGB32(),
+      ]) {
+        expect(store.contains(hex(value)), isTrue,
+            reason: '${theme.id}: اللون ${hex(value)} مش موجود في WidgetTheme');
+      }
+    }
+  });
+
+  test('حفظ الثيم وتحديث الودجت مسار واحد', () {
+    // Dart: الحفظ وبعدها refreshWidgets في نفس الدالة.
+    final provider = _read('lib/themes/theme_provider.dart');
+    expect(provider.contains('setThemeId('), isTrue);
+    expect(provider.contains('refreshWidgets()'), isTrue,
+        reason: 'تغيير الثيم لازم يطلب إعادة رسم الودجت');
+    final saveIndex =
+        provider.indexOf('Future<void> _persistAndRefreshWidgets');
+    expect(saveIndex, greaterThan(-1));
+    final body = provider.substring(saveIndex);
+    expect(
+        body.indexOf('setThemeId('), lessThan(body.indexOf('refreshWidgets()')),
+        reason: 'لازم نحفظ المعرّف قبل ما نطلب إعادة الرسم');
+
+    // Native: النداء بيحدّث كل الودجتات المعلنة، مش ودجت واحد بالاسم.
+    final activity = _read('$kKotlinDir/MainActivity.kt');
+    expect(activity.contains('"refreshWidgets"'), isTrue);
+    expect(activity.contains('TarteelWidgets.refreshAll(this)'), isTrue);
+    final store = _read('$kKotlinDir/WidgetTheme.kt');
+    expect(store.contains('getPackageInfo'), isTrue,
+        reason: 'قايمة الودجتات لازم تتعّدد من الـmanifest مش من ثابت');
+    expect(store.contains('android.appwidget.provider'), isTrue);
+  });
+
+  test('الودجت مبقاش فيه prefs تانية للألوان', () {
+    final provider = _read('$kKotlinDir/TarteelWidgetProvider.kt');
+    for (final key in <String>[
+      'KEY_THEME_ID',
+      'KEY_COLOR_SURFACE',
+      'KEY_COLOR_TEXT',
+      'KEY_COLOR_ACCENT',
+    ]) {
+      expect(provider.contains(key), isFalse,
+          reason: '$key لسه موجود — دي نسخة تانية من الاختيار');
     }
   });
 }

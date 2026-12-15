@@ -44,55 +44,16 @@ class TarteelWidgetProvider : AppWidgetProvider() {
         const val KEY_TEXT_VERSION = "text_version"
 
         /**
-         * الثيم المختار في التطبيق وألوانه (١٥ ديسمبر ٢٠٢٦).
+         * الثيم المختار في التطبيق.
          *
-         * قرار أحمد: التطبيق فيه ثيمات يختار منها المستخدم، والودجت بيتبع الثيم
-         * المختار. Dart بيبعت المعرّف والألوان كأرقام ARGB على قناة
-         * `tarteel/widget` (setTheme)، والودجت بيرسم بيها: الخلفية من drawable
-         * مطابق للثيم، والنصوص بالألوان المحفوظة.
+         * عيب (١٥ ديسمبر ٢٠٢٦، مقاس على المحاكي): الودجت كان بياخد ألوانه من
+         * prefs خاصة بتتكتب بقناة من Dart، والقناة ما وصلتش، فالأربع ثيمات
+         * طلعوا بنفس الخلفية `#0C211B`. دلوقتي الألوان بتتقرا في لحظة الرسم
+         * من `WidgetTheme`، اللي بيقرا نفس المفتاح اللي التطبيق بيحفظ فيه
+         * الثيم (`flutter.themeId`). مفيش لون افتراضي بيغطي على الاختيار.
          */
-        const val KEY_THEME_ID = "theme_id"
-        const val KEY_COLOR_SURFACE = "color_surface"
-        const val KEY_COLOR_TEXT = "color_text"
-        const val KEY_COLOR_SECONDARY = "color_secondary"
-        const val KEY_COLOR_ACCENT = "color_accent"
-
-        /** ألوان الودجت المستخدمة في نسخة واحدة. */
-        private class WidgetTheme(
-            val backgroundRes: Int,
-            val text: Int,
-            val secondaryText: Int,
-            val accent: Int,
-        )
-
-        /**
-         * ألوان الثيم المحفوظ. لو مفيش ثيم محفوظ (نسخة قديمة من التطبيق أو أول
-         * تشغيل) بيرجع نفس ألوان الودجت اللي كانت قبل الثيمات، فالودجت ما
-         * يفضلش بلا ألوان.
-         */
-        private fun themeColors(context: Context): WidgetTheme {
-            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            val id = prefs.getString(KEY_THEME_ID, null)
-            // ثيمات التصميم الأربعة (سبِك v5، القسم ١٧)، وبعدهم الثيمين
-            // القديمين للتوافق. الودجت واحد بيتغيّر لونه، مش ودجت لكل ثيم.
-            // معرّفات v6 §١٨ (نص، مش ترتيب). المعرّفات القديمة بتتحوّل لنفس
-            // الرسم عشان الاختيار المحفوظ في نسخة سابقة ما يتضيّعش.
-            val backgroundRes = when (id) {
-                "mihrab_night", "mihrab" -> R.drawable.widget_background_mihrab_night
-                "parchment", "waraq" -> R.drawable.widget_background_parchment
-                "nile", "nili" -> R.drawable.widget_background_nile
-                "abbasid", "abbasi" -> R.drawable.widget_background_abbasid
-                "day" -> R.drawable.widget_background_day
-                "night" -> R.drawable.widget_background
-                else -> R.drawable.widget_background_mihrab_night
-            }
-            return WidgetTheme(
-                backgroundRes = backgroundRes,
-                text = prefs.getInt(KEY_COLOR_TEXT, 0xFFEDE6D8.toInt()),
-                secondaryText = prefs.getInt(KEY_COLOR_SECONDARY, 0xFF9BB0AA.toInt()),
-                accent = prefs.getInt(KEY_COLOR_ACCENT, 0xFF2FD8A8.toInt()),
-            )
-        }
+        private fun themeColors(context: Context): WidgetTheme.Palette =
+            WidgetTheme.current(context)
 
         fun buildViews(context: Context): RemoteViews {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -191,14 +152,10 @@ class TarteelWidgetProvider : AppWidgetProvider() {
 
         /** يعيد رسم كل نسخ الودجت بعد تغيّر المحتوى. */
         fun refreshAll(context: Context) {
-            Log.d(TAG, "refreshAll requested")
-            val manager = AppWidgetManager.getInstance(context)
-            val ids = manager.getAppWidgetIds(
-                ComponentName(context, TarteelWidgetProvider::class.java),
-            )
-            for (id in ids) {
-                manager.updateAppWidget(id, buildViews(context))
-            }
+            // نداء واحد يحدّث كل الودجتات المعلنة في الـmanifest، مش الودجت
+            // ده بس. الألوان بتتقرا جوه buildViews من الثيم المحفوظ.
+            Log.d(TAG, "refreshAll requested theme=" + WidgetTheme.storedThemeId(context))
+            TarteelWidgets.refreshAll(context)
         }
     }
 }

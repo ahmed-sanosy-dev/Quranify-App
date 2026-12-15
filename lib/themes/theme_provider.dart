@@ -22,7 +22,7 @@ class ThemeProvider extends ChangeNotifier {
     final id = await SharedPrefs.getThemeId();
     _spec = tarteelThemeById(id);
     notifyListeners();
-    await _pushToWidget();
+    await _widgetBridge.refreshWidgets();
   }
 
   ThemeData get themeData => _spec.themeData;
@@ -35,8 +35,7 @@ class ThemeProvider extends ChangeNotifier {
     if (next.id == _spec.id) return;
     _spec = next;
     notifyListeners();
-    await SharedPrefs.setThemeId(next.id);
-    await _pushToWidget();
+    await _persistAndRefreshWidgets(next.id);
   }
 
   /// تبديل سريع بين الليلي والنهاري (الشاشات القديمة).
@@ -44,16 +43,14 @@ class ThemeProvider extends ChangeNotifier {
     selectTheme(_spec.isDark ? kDayTheme.id : kNightTheme.id);
   }
 
-  /// ودجت الشاشة الرئيسية بيتبع الثيم المختار. لو القناة مش موجودة (اختبار أو
-  /// منصة تانية) النداء بيرجع false بهدوء من غير ما يوقف الاختيار.
-  Future<void> _pushToWidget() async {
-    final palette = _spec.palette;
-    await _widgetBridge.applyTheme(
-      themeId: _spec.id,
-      surface: palette.surface.toARGB32(),
-      text: palette.text.toARGB32(),
-      secondaryText: palette.secondaryText.toARGB32(),
-      accent: palette.accent.toARGB32(),
-    );
+  /// حفظ الثيم وتحديث الودجتات في مسار واحد.
+  ///
+  /// ١٥ ديسمبر ٢٠٢٦: الحفظ والودجت كانوا مسارين منفصلين (الحفظ في التفضيلات،
+  /// والألوان بتبعت على قناة منفصلة)، والقناة لما تسقط الودجت بيفضل على ثيم
+  /// واحد. دلوقتي: نحفظ المعرّف، وبعدين نطلب إعادة رسم كل الودجتات — والودجت
+  /// بيقرا نفس المعرّف المحفوظ وقت الرسم.
+  Future<void> _persistAndRefreshWidgets(String id) async {
+    await SharedPrefs.setThemeId(id);
+    await _widgetBridge.refreshWidgets();
   }
 }

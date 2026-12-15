@@ -110,36 +110,24 @@ class HomeWidgetBridge {
     }
   }
 
-  /// يبلّغ الـnative بألوان الثيم المختار عشان الودجت يتبدّل مع التطبيق.
+  /// يطلب من الـnative يعيد رسم كل الودجتات بعد تغيير الثيم.
   ///
-  /// قرار أحمد (١٥ ديسمبر ٢٠٢٦): الثيمات يختارها المستخدم، والودجت بيتبع
-  /// الثيم المختار. الودجت مش بيقدر يقرا ألوان Dart، فالألوان بتتبعت كأرقام
-  /// ARGB والـnative بيحفظها ويستخدمها في رسم كل نسخة.
-  Future<bool> applyTheme({
-    required String themeId,
-    required int surface,
-    required int text,
-    required int secondaryText,
-    required int accent,
-  }) async {
+  /// مفيش ألوان بتتبعت من هنا: التطبيق بيحفظ معرّف الثيم في التفضيلات،
+  /// والـnative بيقرا نفس المفتاح في لحظة الرسم (`WidgetTheme`). لو ألوان
+  /// اتبعتت من هنا كمان، يبقى فيه مصدرين للاختيار وواحد فيهم هيكذب.
+  Future<bool> refreshWidgets() async {
     try {
-      await _channel.invokeMethod<void>('setTheme', <String, Object>{
-        'themeId': themeId,
-        'surface': surface,
-        'text': text,
-        'secondaryText': secondaryText,
-        'accent': accent,
-      });
+      await _channel.invokeMethod<void>('refreshWidgets');
       lastError = null;
       return true;
     } on MissingPluginException catch (error) {
       lastError = 'MissingPluginException: ${error.message}';
-      developer.log('widget setTheme skipped: $lastError',
+      developer.log('widget refreshWidgets skipped: $lastError',
           name: 'tarteel.widget');
       return false;
     } on PlatformException catch (error) {
       lastError = '${error.code}: ${error.message}';
-      developer.log('widget setTheme FAILED $lastError',
+      developer.log('widget refreshWidgets FAILED $lastError',
           name: 'tarteel.widget', error: error);
       return false;
     }
