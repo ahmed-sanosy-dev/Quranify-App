@@ -64,8 +64,12 @@ report(){
   w="$(alarms "a_$tag")"
   say "  ${tag}_alarm_count=$(echo $w | wc -w) ${tag}_whens=$(echo $w | cut -c1-140)"
   say "  ${tag}_alarm_lines=$(grep -cE 'Alarm\{[^}]*com\.tarteel\.app\}' "$DIR/a_$tag.txt" 2>/dev/null)"
+  local lg
+  lg="$(adb logcat -d 2>/dev/null | grep -i 'exact alarms allowed' | tail -2 | tr '\n' '|' | cut -c1-200)"
+  say "  ${tag}_exact_log=$lg"
 }
 say "== ١٠ب · منع الإذن ثم force-stop وإعادة تشغيل =="
+adb logcat -c >/dev/null 2>&1
 adb shell cmd appops set $APP SCHEDULE_EXACT_ALARM deny >/dev/null 2>&1
 adb shell am force-stop $APP >/dev/null 2>&1
 sleep 3
@@ -73,10 +77,18 @@ say "  relaunch_appops=$(adb shell cmd appops get $APP SCHEDULE_EXACT_ALARM 2>&1
 open_times
 report denied_relaunch
 say "== ١٠ج · pm clear ثم منع ثم أول تشغيل =="
+adb logcat -c >/dev/null 2>&1
 adb shell pm clear $APP >/dev/null 2>&1
 adb shell cmd appops set $APP SCHEDULE_EXACT_ALARM deny >/dev/null 2>&1
 adb shell pm grant $APP android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 sleep 2
 open_times
 report denied_firstlaunch
-say "== نهاية ١٠ب/١٠ج =="
+say "== ١٠د · بعد المنح: إذن مسموح وقراءة تانية =="
+adb logcat -c >/dev/null 2>&1
+adb shell cmd appops set $APP SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1
+sleep 2
+say "  granted_appops=$(adb shell cmd appops get $APP SCHEDULE_EXACT_ALARM 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-70)"
+open_times
+report granted_after_allow
+say "== نهاية ١٠ب/١٠ج/١٠د =="
