@@ -169,6 +169,12 @@ go_home() {
       sleep 4
       continue
     fi
+    if [ "$(ui has "$DIR/gh.xml" "رجوع" exact 2>/dev/null)" = "YES" ]; then
+      xy="$(tap_ui gh "رجوع" exact top)"
+      say "  go_home_roroo=$xy"
+      sleep 3
+      continue
+    fi
     say "  go_home_back=$i"
     adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
     sleep 2
@@ -1291,6 +1297,17 @@ PYX
   adb shell input tap 540 2050 >/dev/null 2>&1
   sleep 3
 }
+
+# (٠) إقلاع بارد: بعد ودجت/قراءة التطبيق بيفضل على صفحة القراءة (شاشة بلا
+# شريط سفلي)، وبعدها tab_settings بيضيع (قياس ١٩:٤٣: gh.xml كانت صفحة السور،
+# «الإعدادات» مش في الشجرة، والأربع صور طلعوا نفس الثيم). force-stop آمن هنا
+# لأن خطوة الأذان خلصت.
+adb shell am force-stop $APP >/dev/null 2>&1
+sleep 3
+start_app
+sleep 15
+ensure_app
+say "  themes_cold_start_focus_ok=YES"
 
 # (١) ودجتين على الهوم: الأول موجود من الخطوة ٥ (٤×٢ مصغّر لـ٢×٢)، بنضيف واحد تاني.
 add_widget_from_picker
