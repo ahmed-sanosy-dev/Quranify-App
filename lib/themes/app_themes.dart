@@ -41,6 +41,11 @@ class TarteelThemeSpec {
 /// نفس العائلة اللونية: نص فاتح على الثيمات الغامقة وغامق على الورقي.
 ///
 /// الذهبي محجوز للصلاة الجاية والتاريخ الهجري بس، ومش لون تمييز عام.
+// TODO(theme-tokens): القيم المشتقّة (`text`, `secondaryText`, `danger`) في
+// الثيمات التلاتة ورق المصحف/نيلي/عبّاسي مؤقتة لحد ما جدول التوكنز الرسمي
+// يوصل في سبِك v6 §17 (bg.deep, bg.surface, bg.raised, line, accent,
+// accent.deep, gold, text.primary, text.secondary, text.muted, danger).
+// لما يوصل: تُنقل القيم بالحرف من غير تعديل ولا تقريب ولا إعادة اشتقاق.
 
 /// «ليلة المحراب» — الثيم الافتراضي.
 const TarteelThemeSpec kMihrabTheme = TarteelThemeSpec(
