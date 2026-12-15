@@ -74,6 +74,9 @@ class TarteelTokens {
   /// خط النصوص.
   static const String bodyFontFamily = 'IBMPlexSansArabic';
 
+  /// خط نص القرآن (Amiri، معلن في pubspec).
+  static const String quranFontFamily = 'Amiri';
+
   /// مدة الحركة المعتمدة: تلاشي بسيط بدون ارتداد.
   static const Duration motion = Duration(milliseconds: 240);
 

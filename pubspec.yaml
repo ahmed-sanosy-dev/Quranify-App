@@ -142,6 +142,16 @@ flutter:
           weight: 500
         - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
           weight: 600
+    # Amiri: خط نص القرآن (OFL 1.1، النسخة محفوظة في OFL-Amiri.txt).
+    # Cairo وNotoKufiArabic موجودين في assets/fonts بترخيصهم لكن **مش
+    # معلنين هنا بقصد**: دول خطوط واجهة بديلة لـIBM Plex وReemKufi، ومش
+    # هنحطهم في الـAPK قبل ما اتجاه التصميم الجديد يتوافق عليه.
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/Amiri-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Amiri-Bold.ttf
+          weight: 700
 
 flutter_native_splash:
   android: true

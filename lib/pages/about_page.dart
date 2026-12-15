@@ -32,6 +32,34 @@ class AboutPage extends StatelessWidget {
             ),
             const SizedBox(height: TarteelTokens.spaceLg),
             Text(
+              'خطوط التطبيق',
+              style: TextStyle(
+                fontFamily: TarteelTokens.headingFontFamily,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: TarteelTokens.spaceSm),
+            Text(
+              'نص القرآن بخط Amiri. واجهة التطبيق بخط IBM Plex Sans Arabic '
+              'وأسماء العناوين بخط ReemKufi. الخطوط الثلاثة بترخيص '
+              'SIL Open Font License 1.1، ونسخة الترخيص محفوظة مع كل خط في '
+              'مجلد assets/fonts داخل المشروع.',
+              style: TextStyle(
+                fontFamily: TarteelTokens.bodyFontFamily,
+                fontSize: 14,
+                height: 1.7,
+                color: colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: TarteelTokens.spaceXs),
+            _AboutLinkTile(
+              label: 'Amiri — OFL 1.1',
+              url: 'https://github.com/aliftype/amiri',
+            ),
+            const SizedBox(height: TarteelTokens.spaceLg),
+            Text(
               l10n.aboutAzkarTitle,
               style: TextStyle(
                 fontFamily: TarteelTokens.headingFontFamily,

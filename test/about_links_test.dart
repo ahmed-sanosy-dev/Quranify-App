@@ -32,7 +32,7 @@ void main() {
 
   testWidgets('روابط الدعم معروضة كأسماء قابلة للضغط', (tester) async {
     // الشاشة طويلة حتى تُبنى أقسام القائمة كلها (ListView يبني الظاهر فقط).
-    tester.view.physicalSize = const Size(600, 2400);
+    tester.view.physicalSize = const Size(600, 3000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -56,7 +56,7 @@ void main() {
 
   testWidgets('إسناد تنزيل ظاهر بعد دمج نص المصحف', (tester) async {
     expect(kQuranTextFromTanzil, isTrue);
-    tester.view.physicalSize = const Size(600, 2400);
+    tester.view.physicalSize = const Size(600, 3000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -69,7 +69,7 @@ void main() {
   // FR-25: شروط إعادة التوزيع ومصدر الصوت موثّقان في التطبيق نفسه أيضًا.
   testWidgets('إسناد التلاوات إلى mp3quran.net ورابط شروطه ظاهران',
       (tester) async {
-    tester.view.physicalSize = const Size(600, 2400);
+    tester.view.physicalSize = const Size(600, 3000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -82,7 +82,7 @@ void main() {
   });
 
   testWidgets('إسناد الأذكار إلى SakinaDevGroup ظاهر', (tester) async {
-    tester.view.physicalSize = const Size(600, 2400);
+    tester.view.physicalSize = const Size(600, 3000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
