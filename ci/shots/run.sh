@@ -19,6 +19,10 @@ esac
 APK="${APK_PATH:-}"
 [ -n "$APK" ] && [ -f "$APK" ] || APK="$(find . -name 'app-x86_64-release.apk' 2>/dev/null | head -1)"
 [ -n "$APK" ] && [ -f "$APK" ] || APK="$(find . -name '*-release.apk' 2>/dev/null | head -1)"
+# نطاق القياس: أزرار الإشعار والشاشة الكاملة بيتقفلوا لحد ما المشغّل الحقيقي يدخل
+# (صوت قناة إشعار مش مشغّل، فالأزرار والشاشة على مسار بيتغيّر).
+DO_ACTIONS="${DO_ACTIONS:-0}"
+DO_FSI_ALLOWED="${DO_FSI_ALLOWED:-0}"
 DIR="${EVIDENCE:-artifacts}/shots"
 mkdir -p "$DIR"
 SUM="$DIR/summary.txt"; : > "$SUM"
@@ -493,10 +497,15 @@ if scroll_find "مواقيت الصلاة" 12 contains; then
   say "  prayer=$(tap_ui sc "مواقيت الصلاة" contains top)"
   sleep 8
   dump p0 >/dev/null 2>&1
-  say "  fajr_toggle=$(tap_ui p0 "أذان الفجر" exact top)"
+  # التفعيل: مفتاح جنب اسم «الفجر» في قائمة المواقيت (سويتش على شمال الصف).
+  say "  fajr_switch=$(tap_ui p0 "أذان الفجر" exact top)"
   sleep 4
   dismiss_dialogs allow
   sleep 5
+  # (٣أ) المسار اللي بيشتغل للمستخدم العادي: USE_FULL_SCREEN_INTENT مرفوض.
+  adb shell cmd appops set $APP USE_FULL_SCREEN_INTENT ignore >/dev/null 2>&1
+  sleep 2
+  say "  fsi_state_denied=$(adb shell cmd appops get $APP USE_FULL_SCREEN_INTENT 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-70)"
   A_ALL="$(alarms_when a_adhan)"
   say "  alarms=$(echo $A_ALL | wc -w) whens=$(echo $A_ALL | cut -c1-160)"
   A_FIRST="$(echo $A_ALL | awk '{print $1}')"
@@ -504,28 +513,83 @@ if scroll_find "مواقيت الصلاة" 12 contains; then
   sleep 2
   if [ -n "$A_FIRST" ]; then
     say "  clock_delta=$(set_clock $(( A_FIRST / 1000 - 45 )))"
-    # نقفل الشاشة قبل الأذان: الشاشة الكاملة (full-screen intent) بتظهر لوحدها
-    # وقت الأذان والجهاز مقفول — مش بنفتحها من الإعدادات.
+    # الجهاز مقفول قبل الأذان: ده اللي بيبان للمستخدم العادي.
     adb shell input keyevent KEYCODE_SLEEP >/dev/null 2>&1
     sleep 6
+    LC_BEFORE="$(adb logcat -d 2>/dev/null | wc -l)"
     R="$(wait_new_notif 240 adhan)"
     say "  fired=$(echo $R | cut -d'|' -f1)s key=$(echo $R | cut -d'|' -f2)"
     if [ "$(echo $R | cut -d'|' -f1)" != "NONE" ]; then
-      # نصوّر اللي ظهر لوحده على القفل قبل أي لمس.
       adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
-      sleep 2
-      shot adhan_fullscreen
-      dump fs1 >/dev/null 2>&1
-      say "  fullscreen_focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-110)"
-      say "  fullscreen_texts:"
-      ui all "$DIR/fs1.xml" 2>/dev/null | head -12 | while IFS= read -r l; do say "    $l"; done
-      say "  fullscreen_has_stop=$(ui has "$DIR/fs1.xml" "إيقاف" contains 2>/dev/null)"
-      shot adhan_heads_up
+      sleep 3
+      shot adhan_lockscreen_fsi_denied
+      dump lk1 >/dev/null 2>&1
+      say "  lockscreen_focus_denied=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-110)"
+      say "  lockscreen_texts:"
+      ui all "$DIR/lk1.xml" 2>/dev/null | head -14 | while IFS= read -r l; do say "    $l"; done
       adb shell dumpsys audio > "$DIR/audio_adhan_fire.txt" 2>/dev/null
-      say "  adhan_player=$(grep -F "AudioPlaybackConfiguration" "$DIR/audio_adhan_fire.txt" | grep -F "usage=USAGE_NOTIFICATION" | head -1 | tr -d '\r' | grep -oE "piid:[0-9]+|state:[a-z]+|sampleRate=[0-9]+" | tr '\n' ' ')"
+      say "  adhan_player_denied=$(grep -F "AudioPlaybackConfiguration" "$DIR/audio_adhan_fire.txt" | grep -F "usage=USAGE_NOTIFICATION" | head -1 | tr -d '\r' | grep -oE "piid:[0-9]+|state:[a-z]+|sampleRate=[0-9]+" | tr '\n' ' ')"
       capture_shade adhan
       say "  adhan_notif_channel=$(grep -oE "id=5[0-9]+ tag=null[^:]{0,60}: Notification\(channel=[a-z_]+" "$DIR/notif_adhan.txt" 2>/dev/null | head -1)"
-      sum "3) إشعار الأذان: fired_after=$(echo $R | cut -d'|' -f1)s | channel=$(grep -oE "channel=[a-z_]+" "$DIR/notif_adhan.txt" 2>/dev/null | sort -u | grep adhan | head -1) | player=$(grep -F "usage=USAGE_NOTIFICATION" "$DIR/audio_adhan_fire.txt" 2>/dev/null | head -1 | grep -oE "state:[a-z]+" | head -1)"
+      # (١) أزرار الإشعار: العناوين من الشجرة بعد التوسيع، والدوس مرة واحدة من الدرج.
+      say "  adhan_action_titles:"
+      ui all "$DIR/shx_adhan.xml" 2>/dev/null | grep -E "إيقاف|كتم|وقف|صامت" | head -6 | while IFS= read -r l; do say "    $l"; done
+      AB="SKIPPED"
+      [ "$DO_ACTIONS" = "1" ] && AB="$(ui tap "$DIR/shx_adhan.xml" "إيقاف" exact bottom 2>/dev/null)"
+      say "  adhan_stop_btn=$AB"
+      if [ "$AB" != "NONE" ] && [ -n "$AB" ]; then
+        adb shell input tap $AB >/dev/null 2>&1
+        sleep 6
+        adb logcat -d 2>/dev/null | tail -n +$((LC_BEFORE + 1)) > "$DIR/after_action_click.txt" 2>/dev/null
+        say "  after_click_main_activity_starts=$(grep -cE "START u0 \{com\.tarteel\.app/" "$DIR/after_action_click.txt" 2>/dev/null)"
+        say "  after_click_app_proc_starts=$(grep -cE "Start proc [0-9]+:com\.tarteel\.app" "$DIR/after_action_click.txt" 2>/dev/null)"
+        say "  after_click_focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-110)"
+        adb shell dumpsys audio > "$DIR/audio_after_stop.txt" 2>/dev/null
+        say "  audio_after_stop=$(grep -F "AudioPlaybackConfiguration" "$DIR/audio_after_stop.txt" | grep -F "usage=USAGE_NOTIFICATION" | head -1 | tr -d '\r' | grep -oE "piid:[0-9]+|state:[a-z]+" | tr '\n' ' ')"
+        say "  audio_notif_stopped_count=$(grep -F "AudioPlaybackConfiguration" "$DIR/audio_after_stop.txt" | grep -F "usage=USAGE_NOTIFICATION" | grep -c "state:stopped" 2>/dev/null)"
+        shot after_adhan_stop
+      elif [ "$DO_ACTIONS" != "1" ]; then
+        say "  adhan_stop_btn=DEFERRED — الأزرار بتتقاس لما المشغّل الحقيقي يدخل (صوت قناة إشعار دلوقتي)"
+      else
+        say "  adhan_stop_btn=NOT_FOUND — مش هدوس بالإحداثيات من غير نص؛ الأثر مش مقاس"
+      fi
+      # (٢) القنوات بالمعرّف: صامتة ولا بصوت.
+      adb shell dumpsys notification_manager > "$DIR/channels.txt" 2>/dev/null
+      say "  channels_by_id:"
+      grep -oE "NotificationChannel\{mId='[^']+'.{0,600}" "$DIR/channels.txt" 2>/dev/null | grep -E "mId='(downloads|reminder|adhan_[a-z_]+)'" | while IFS= read -r l; do
+        say "    $(echo "$l" | grep -oE "mId='[^']+'|mImportance=[0-9]+|mSound=[^,]*|mVibrationEnabled=[a-z]+" | tr '\n' ' ')"
+      done
+      # (٣ب) نفس الإشعار لكن USE_FULL_SCREEN_INTENT مسموح — الفرق هو الدليل.
+      if [ "$DO_FSI_ALLOWED" = "1" ]; then
+      adb shell cmd appops set $APP USE_FULL_SCREEN_INTENT allow >/dev/null 2>&1
+      sleep 2
+      say "  fsi_state_allowed=$(adb shell cmd appops get $APP USE_FULL_SCREEN_INTENT 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-70)"
+      A2_ALL="$(alarms_when a_adhan2)"
+      A2="$(echo $A2_ALL | awk '{print $1}')"
+      say "  alarms2=$(echo $A2_ALL | wc -w) whens2=$(echo $A2_ALL | cut -c1-120)"
+      adb shell cmd statusbar collapse >/dev/null 2>&1
+      adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+      if [ -n "$A2" ]; then
+        say "  clock_delta2=$(set_clock $(( A2 / 1000 - 45 )))"
+        adb shell input keyevent KEYCODE_SLEEP >/dev/null 2>&1
+        sleep 6
+        R2="$(wait_new_notif 240 adhan2)"
+        say "  fired2=$(echo $R2 | cut -d'|' -f1)s"
+        adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
+        sleep 3
+        shot adhan_fullscreen
+        dump fs1 >/dev/null 2>&1
+        say "  fullscreen_focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-110)"
+        say "  fullscreen_texts:"
+        ui all "$DIR/fs1.xml" 2>/dev/null | head -12 | while IFS= read -r l; do say "    $l"; done
+        say "  fullscreen_has_stop=$(ui has "$DIR/fs1.xml" "إيقاف" contains 2>/dev/null)"
+      else
+        say "  alarms2=NONE — مفيش ألارم تاني للشاشة الكاملة"
+      fi
+      else
+        say "  fullscreen=DEFERRED — الشاشة الكاملة بتتقاس لما تتبني مع المشغّل"
+      fi
+      sum "3) إشعار الأذان: fired_after=$(echo $R | cut -d'|' -f1)s | channel=$(grep -oE "channel=[a-z_]+" "$DIR/notif_adhan.txt" 2>/dev/null | sort -u | grep adhan | head -1) | fsi_denied=$(adb shell cmd appops get $APP USE_FULL_SCREEN_INTENT 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-40)"
     else
       sum "3) إشعار الأذان: FAIL — مفيش إشعار خلال ٢٤٠ ثانية"
     fi
@@ -865,6 +929,48 @@ if [ "$WTC" != "NONE" ] && [ -n "$WTC" ]; then
 else
   sum "5) الويدجت: FAIL — مفيش نص آية على الشاشة الرئيسية"
 fi
+
+# ------------------------------------- ٦ · POST_NOTIFICATIONS مرفوض
+say "== ٦ · POST_NOTIFICATIONS مرفوض =="
+adb shell pm revoke $APP android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+adb shell cmd appops set $APP POST_NOTIFICATIONS ignore >/dev/null 2>&1
+sleep 3
+say "  notif_perm_denied=$(adb shell dumpsys package $APP 2>/dev/null | grep -m1 "POST_NOTIFICATIONS" | tr -d '\r' | cut -c1-90)"
+ensure_app
+sleep 6
+dump nb1 >/dev/null 2>&1
+shot notif_denied_home
+say "  denied_banner=$(ui text "$DIR/nb1.xml" "الإشعارات مقفولة" | head -1)"
+say "  denied_banner_settings_btn=$(ui has "$DIR/nb1.xml" "افتح الإعدادات" contains 2>/dev/null)"
+# السنيك-بار بيطلع عند تفعيل أول صلاة: نطفي الفجر ونشغّله تاني.
+tab_settings
+if scroll_find "مواقيت الصلاة" 12 contains; then
+  say "  prayer2=$(tap_ui sc "مواقيت الصلاة" contains top)"
+  sleep 8
+  dump p1 >/dev/null 2>&1
+  say "  fajr_off=$(tap_ui p1 "أذان الفجر" exact top)"
+  sleep 5
+  dump p2 >/dev/null 2>&1
+  say "  fajr_on=$(tap_ui p2 "أذان الفجر" exact top)"
+  sleep 4
+  dump nb2 >/dev/null 2>&1
+  shot notif_denied_snackbar
+  say "  snackbar_settings_btn=$(ui has "$DIR/nb2.xml" "افتح الإعدادات" contains 2>/dev/null)"
+  say "  snackbar_texts:"
+  ui all "$DIR/nb2.xml" 2>/dev/null | grep -E "الإشعارات|إعدادات" | head -6 | while IFS= read -r l; do say "    $l"; done
+fi
+# الأذان مش المفروض يوصل والإذن مرفوض — القياس هنا إن مفيش إشعار جديد.
+A3_ALL="$(alarms_when a_adhan_denied)"
+A3="$(echo $A3_ALL | awk '{print $1}')"
+say "  alarms_denied=$(echo $A3_ALL | wc -w) whens_denied=$(echo $A3_ALL | cut -c1-120)"
+adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+R3="NONE"
+if [ -n "$A3" ]; then
+  say "  clock_delta3=$(set_clock $(( A3 / 1000 - 45 )))"
+  R3="$(wait_new_notif 150 adhan_denied)"
+  say "  denied_fired=$(echo $R3 | cut -d'|' -f1)s (NONE = متوقع)"
+fi
+sum "6) POST_NOTIFICATIONS مرفوض: banner=$(ui has "$DIR/nb1.xml" "الإشعارات مقفولة" contains 2>/dev/null) | snackbar=$(ui has "$DIR/nb2.xml" "افتح الإعدادات" contains 2>/dev/null) | adhan_fired=$(echo $R3 | cut -d'|' -f1)"
 
 final_dump
 say "== الملخص =="
