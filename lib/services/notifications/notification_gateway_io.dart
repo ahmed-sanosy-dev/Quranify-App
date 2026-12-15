@@ -9,9 +9,14 @@ import 'package:timezone/timezone.dart' as tz;
 
 /// تفاصيل إشعار الأذان: قناة الصوت المختار، أهمية عالية، وشاشة كاملة.
 ///
-/// `fullScreenIntent: true` بيطلب من النظام يفتح شاشة الأذان حتى والتليفون
-/// مقفول. لو إذن `USE_FULL_SCREEN_INTENT` مرفوض، النظام بيتجاهل الطلب بهدوء
-/// والإشعار بيفضل شغال بالصوت — يعني الأذان ما بيتكسرش.
+/// المسار الأساسي هو الإشعار نفسه: أهمية عالية + صوت الأذان + `CATEGORY_ALARM`
+/// + `visibility public`، فبيظهر على شاشة القفل وبيشغّل الصوت **من غير** أي
+/// إذن خاص. `fullScreenIntent: true` تحسين فوقه بس: لو إذن
+/// `USE_FULL_SCREEN_INTENT` ممنوح بتطلع الشاشة، ولو مرفوض النظام بيتجاهل
+/// الطلب بهدوء والإشعار بيفضل شغال — يعني الأذان ما بيتكسرش.
+///
+/// الخلفية: جوجل بتمنح الإذن ده تلقائيًا لتطبيقات الاتصال والمنبّه بس
+/// (`docs/adhan-fsi-policy.md`)، فمينفعش أي وظيفة أساسية تعتمد عليه.
 NotificationDetails adhanNotificationDetails(String? soundResource) =>
     NotificationDetails(
       android: AndroidNotificationDetails(
