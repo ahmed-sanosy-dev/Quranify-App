@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/page_manager.dart';
+import 'package:quran_fi/pages/about_page.dart';
 import 'package:quran_fi/pages/mushaf_surah_page.dart';
 import 'package:quran_fi/pages/prayer_times_page.dart';
 import 'package:quran_fi/pages/settings_page.dart';
@@ -221,6 +222,20 @@ void main() {
     final lastRect = tester.getRect(find.text('إيقاف تكرار الآية'));
     expect(lastRect.bottom, lessThan(812));
     await capture(tester, 'repeat-menu');
+  });
+
+  testWidgets('عن التطبيق: قسم الخطوط ٣٩٠×٨٤٤', (tester) async {
+    await phone(tester);
+    await tester.pumpWidget(host(const AboutPage()));
+    await settle(tester);
+    await tester.scrollUntilVisible(
+      find.text('خطوط التطبيق'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 120));
+    await settle(tester);
+    await capture(tester, 'about-fonts');
   });
 
   testWidgets('مواقيت الصلاة ٣٩٠×٨٤٤', (tester) async {

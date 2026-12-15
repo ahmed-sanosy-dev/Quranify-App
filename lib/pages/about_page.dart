@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:quran_fi/consts/adhan_credits.dart';
 import 'package:quran_fi/consts/quran_text_source.dart';
 import 'package:quran_fi/consts/tasbih_adhkar.dart';
+import 'package:quran_fi/helper/bidi.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -42,10 +43,12 @@ class AboutPage extends StatelessWidget {
             ),
             const SizedBox(height: TarteelTokens.spaceSm),
             Text(
-              'نص القرآن بخط Amiri. واجهة التطبيق بخط IBM Plex Sans Arabic '
-              'وأسماء العناوين بخط ReemKufi. الخطوط الثلاثة بترخيص '
-              'SIL Open Font License 1.1، ونسخة الترخيص محفوظة مع كل خط في '
-              'مجلد assets/fonts داخل المشروع.',
+              isolateLatin(
+                'نص القرآن بخط Amiri. واجهة التطبيق بخط IBM Plex Sans Arabic '
+                'وأسماء العناوين بخط ReemKufi. الخطوط الثلاثة بترخيص '
+                'SIL Open Font License 1.1، ونسخة الترخيص محفوظة مع كل خط في '
+                'مجلد assets/fonts داخل المشروع.',
+              ),
               style: TextStyle(
                 fontFamily: TarteelTokens.bodyFontFamily,
                 fontSize: 14,
@@ -70,7 +73,7 @@ class AboutPage extends StatelessWidget {
             ),
             const SizedBox(height: TarteelTokens.spaceSm),
             Text(
-              l10n.aboutAzkarBody,
+              isolateLatin(l10n.aboutAzkarBody),
               style: TextStyle(
                 fontFamily: TarteelTokens.bodyFontFamily,
                 fontSize: 14,
@@ -82,7 +85,7 @@ class AboutPage extends StatelessWidget {
             // نص الإسناد الرسمي لـOpenDua بالإنجليزي، حرفيًا كما تنشره، في
             // بلوك مطوي زي رخصة MIT.
             _LicenseBlock(
-              title: 'إسناد OpenDua (CC BY 4.0)',
+              title: isolateLatin('إسناد OpenDua (CC BY 4.0)'),
               body: kOpenDuaAttributionEnglish,
             ),
             const SizedBox(height: TarteelTokens.spaceXs),
@@ -99,7 +102,7 @@ class AboutPage extends StatelessWidget {
             ),
             const SizedBox(height: TarteelTokens.spaceSm),
             Text(
-              l10n.aboutAzkarSectionsBody,
+              isolateLatin(l10n.aboutAzkarSectionsBody),
               style: TextStyle(
                 fontFamily: TarteelTokens.bodyFontFamily,
                 fontSize: 14,
