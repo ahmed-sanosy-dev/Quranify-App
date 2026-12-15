@@ -355,6 +355,11 @@ adb shell cmd appops set $APP SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1
 # you notifications?» بتطلع عند أول فتح وبتغطي الشاشة، وضغطة الودجت الساخنة
 # بتضرب عليها (قياس ١٣ ديسمبر: after_tap_texts = نافذة الإذن).
 adb shell pm grant $APP android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+# شاشة الأذان الكاملة (full-screen intent) محتاجة إذن على API 34 — من غير كده
+# الإشعار بيطلع عادي ومفيش شاشة بتغطي الشاشة/القفل.
+adb shell cmd appops set $APP USE_FULL_SCREEN_INTENT allow >/dev/null 2>&1
+adb shell pm grant $APP android.permission.USE_FULL_SCREEN_INTENT >/dev/null 2>&1
+say "  fsi_permission=$(adb shell cmd appops get $APP USE_FULL_SCREEN_INTENT 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-70)"
 say "  notif_grant=$(adb shell dumpsys package $APP 2>/dev/null | grep -m1 "POST_NOTIFICATIONS: granted" | tr -d '\r' | cut -c1-90)"
 say "  notif=$(adb shell appops get $APP POST_NOTIFICATION 2>&1 | tr -d '\r' | tr '\n' ' ')"
 adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
@@ -499,9 +504,22 @@ if scroll_find "مواقيت الصلاة" 12 contains; then
   sleep 2
   if [ -n "$A_FIRST" ]; then
     say "  clock_delta=$(set_clock $(( A_FIRST / 1000 - 45 )))"
+    # نقفل الشاشة قبل الأذان: الشاشة الكاملة (full-screen intent) بتظهر لوحدها
+    # وقت الأذان والجهاز مقفول — مش بنفتحها من الإعدادات.
+    adb shell input keyevent KEYCODE_SLEEP >/dev/null 2>&1
+    sleep 6
     R="$(wait_new_notif 240 adhan)"
     say "  fired=$(echo $R | cut -d'|' -f1)s key=$(echo $R | cut -d'|' -f2)"
     if [ "$(echo $R | cut -d'|' -f1)" != "NONE" ]; then
+      # نصوّر اللي ظهر لوحده على القفل قبل أي لمس.
+      adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
+      sleep 2
+      shot adhan_fullscreen
+      dump fs1 >/dev/null 2>&1
+      say "  fullscreen_focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-110)"
+      say "  fullscreen_texts:"
+      ui all "$DIR/fs1.xml" 2>/dev/null | head -12 | while IFS= read -r l; do say "    $l"; done
+      say "  fullscreen_has_stop=$(ui has "$DIR/fs1.xml" "إيقاف" contains 2>/dev/null)"
       shot adhan_heads_up
       adb shell dumpsys audio > "$DIR/audio_adhan_fire.txt" 2>/dev/null
       say "  adhan_player=$(grep -F "AudioPlaybackConfiguration" "$DIR/audio_adhan_fire.txt" | grep -F "usage=USAGE_NOTIFICATION" | head -1 | tr -d '\r' | grep -oE "piid:[0-9]+|state:[a-z]+|sampleRate=[0-9]+" | tr '\n' ' ')"
@@ -685,6 +703,21 @@ say "  widget_home_texts:"
 ui all "$DIR/w4.xml" 2>/dev/null | head -20 | while IFS= read -r l; do say "    $l"; done
 say "  widget_home_ayat=$(ui has "$DIR/w4.xml" "يُسْرًا" contains 2>/dev/null)"
 say "  widget_home_android_only=$(ui text "$DIR/w4.xml" "أندرويد" | head -1)"
+# الحجم التاني للودجت (٢×٢): من وضع التحجيم نسحب المقبض الأيمن لليسار.
+# أحمد رفض شكل الودجت، فمحتاجين نشوف الحجمين.
+WB="$(ui bounds "$DIR/w4.xml" "آية" contains 2>/dev/null)"
+say "  widget_size1_bounds=$WB"
+adb shell input swipe 540 830 540 830 1000 >/dev/null 2>&1
+sleep 3
+adb shell input swipe 1023 830 560 830 900 >/dev/null 2>&1
+sleep 3
+adb shell input tap 540 1500 >/dev/null 2>&1
+sleep 4
+dump w4b >/dev/null 2>&1
+shot widget_home_2x2
+say "  widget_size2_texts:"
+ui all "$DIR/w4b.xml" 2>/dev/null | head -12 | while IFS= read -r l; do say "    $l"; done
+say "  widget_size2_bounds=$(ui bounds "$DIR/w4b.xml" "آية" contains 2>/dev/null)"
 # الضغط على الودجت في الحالة العادية — ممنوع force-stop هنا: بيحط التطبيق في
 # stopped state والنظام بيعطّل الودجت والـPendingIntent بتاعه، فالضغطة تبقى بلا معنى.
 say "  api_level=$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
