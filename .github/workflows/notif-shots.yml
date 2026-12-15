@@ -36,7 +36,7 @@ jobs:
       - name: جلب كود التطبيق من الكوميت المثبّت
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.app_ref || '08977640d6dc17d63811a238f3ae4336f2e7c009' }}
+          ref: ${{ inputs.app_ref || 'ef48b4b076243f019e33c9c4e34dede7bbb751e0' }}
           path: app
       - uses: actions/setup-java@v4
         with:
@@ -103,7 +103,7 @@ jobs:
         env:
           APK_PATH: apk/app-x86_64-release.apk
           EVIDENCE: artifacts
-          DO_ACTIONS: "0"
+          DO_ACTIONS: "1"
           DO_FSI_ALLOWED: "0"
           DO_SERVICE: "0"
           DO_DENIED: "0"
@@ -133,3 +133,4 @@ jobs:
           name: evidence-shots
           path: artifacts
           if-no-files-found: warn
+
