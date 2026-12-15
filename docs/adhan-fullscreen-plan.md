@@ -135,3 +135,35 @@ main isolate، فالوصول للخدمة عبره محتاج طبقة Kotlin �
 **سؤال للأب:** نمشي بـ`IsolateNameServer` (نفس السلوك، كود أقل، ونفس الضمان
 إن الأمر ما يوصلش لنسخة حالة تانية) ولا نلتزم حرفيًا بـ`MethodChannel` +
 طبقة Kotlin؟
+
+## قرار ١٥ ديسمبر ٢٠٢٦ (الأب): تشغيل الأذان والتطبيق مقفول
+
+**المسار المعتمد:** `AlarmManager` → `BroadcastReceiver` (Kotlin) → خدمة أمامية
+بنوع `mediaPlayback` → تشغّل `AdhanPlayer` (just_audio بخصائص `USAGE_ALARM`)
+وترفع إشعار ميديا حقيقي.
+
+**التحقق من التوثيق:** «Your app invokes an exact alarm to complete an action
+that the user requests» — من حالات الاستثناء المسموح بها لبدء خدمة أمامية من
+الخلفية على أندرويد ١٢+.
+المصدر: `developer.android.com/develop/background-work/services/fgs/restrictions-bg-start`.
+
+**الموجود فعلًا في المانيفست (مقيس، مش مفترض):**
+- `SCHEDULE_EXACT_ALARM` ✔ · `RECEIVE_BOOT_COMPLETED` ✔
+- `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK` ✔
+- `com.ryanheise.audioservice.AudioService` معلنة بنوع `mediaPlayback` ✔
+- مستقبِلات `flutter_local_notifications` (Scheduled + Boot) ✔
+- **`USE_EXACT_ALARM` غير معلنة، ومش هتتضاف** (جوجل بتحصرها على المنبّه والساعة).
+- الجدولة الحالية: `zonedSchedule` بـ`exactAllowWhileIdle` لو الإذن ممنوح، وإلا
+  `inexactAllowWhileIdle` — يعني `AlarmManager` مستخدم بالفعل عن طريق البلجن.
+
+**اللي محتاج بناء:**
+1. `MethodChannel('tarteel/adhan_alarm')` في `MainActivity`: `schedule(id, atMillis)`
+   و`cancel(id)` بتبني `PendingIntent` لـ`AdhanAlarmReceiver`.
+2. `AdhanAlarmReceiver` (BroadcastReceiver): يبدأ `AdhanPlaybackService`
+   بـ`startForegroundService`، ويحط العلم `tarteel_adhan=true` للـactivity لو
+   المستخدم داس على الشاشة.
+3. `AdhanPlaybackService` (ForegroundService بنوع `mediaPlayback`): يرفع إشعار
+   الميديا ويشغّل الصوت، و**`stopSelf` لما الأذان يخلص** (مع `onFinished`).
+4. `AdhanPlayer` يتوصّل بالخدمة بدل الـmain isolate لما التطبيق مقفول.
+
+**جلسة الصوت:** جلسة منفصلة للأذان (قرار الأب) — متلمسش جلسة مشغّل القرآن.
