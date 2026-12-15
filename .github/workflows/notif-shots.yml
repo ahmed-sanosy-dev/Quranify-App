@@ -36,7 +36,7 @@ jobs:
       - name: جلب كود التطبيق من الكوميت المثبّت
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.app_ref || '4562e3a0d28af1971d4a288241fae60d262fa885' }}
+          ref: ${{ inputs.app_ref || '0abb0400dfd95c31cabcf25a6b1da0ac0f6f1701' }}
           path: app
       - uses: actions/setup-java@v4
         with:
@@ -117,7 +117,7 @@ jobs:
           emulator-boot-timeout: 900
           cores: 4
           emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none -camera-front none -dns-server 8.8.8.8
-          script: bash ci/shots/run.sh
+          script: bash ci/shots/run.sh; bash ci/shots/step10_clean.sh
       - name: حفظ الصور على فرع evidence/shots
         if: always()
         run: |
