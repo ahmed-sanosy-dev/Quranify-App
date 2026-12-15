@@ -8,6 +8,7 @@ import 'package:quran_fi/services/mushaf_pages.dart';
 import 'package:quran_fi/services/mushaf_position.dart';
 import 'package:quran_fi/services/ayah_audio.dart';
 import 'package:quran_fi/services/quran_repository.dart';
+import 'package:quran_fi/services/reading_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:quran_fi/services/verse_player.dart';
@@ -53,6 +54,9 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
   /// تشغيل آية-آية: العلَم بيتحرّك مع كل آية، والصفحة بتتابع وتعلّم.
   VersePlayer? _versePlayer;
   int? _playingAyah;
+  final ReadingSettings _readingSettings = const ReadingSettings();
+  bool _versePlaybackEnabled = true;
+  VerseHighlightStyle _highlightStyle = VerseHighlightStyle.fill;
   final Map<int, GlobalKey> _verseKeys = <int, GlobalKey>{};
   bool _bookmarked = false;
   bool _resolvingBookmark = false;
@@ -74,8 +78,14 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
   /// حجم الخط المحفوظ (نفس مفتاح شاشة الصفحات) وحالة العلامة.
   Future<void> _restore() async {
     final scale = await MushafPosition.fontScale();
+    final enabled = await _readingSettings.versePlaybackEnabled();
+    final style = await _readingSettings.highlightStyle();
     if (!mounted) return;
-    setState(() => _scale = scale);
+    setState(() {
+      _scale = scale;
+      _versePlaybackEnabled = enabled;
+      _highlightStyle = style;
+    });
     await _refreshBookmark();
   }
 
@@ -324,15 +334,16 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
         title: Text(widget.surah.name),
         centerTitle: true,
         actions: [
-          IconButton(
-            tooltip: _playingAyah == null ? 'تشغيل آية-آية' : 'إيقاف التشغيل',
-            icon: Icon(_playingAyah == null
-                ? Icons.play_circle_outline
-                : Icons.stop_circle_outlined),
-            onPressed: () => _playingAyah == null
-                ? _playAyah(widget.focusAyah ?? 1)
-                : _stopVersePlayback(),
-          ),
+          if (_versePlaybackEnabled)
+            IconButton(
+              tooltip: _playingAyah == null ? 'تشغيل آية-آية' : 'إيقاف التشغيل',
+              icon: Icon(_playingAyah == null
+                  ? Icons.play_circle_outline
+                  : Icons.stop_circle_outlined),
+              onPressed: () => _playingAyah == null
+                  ? _playAyah(widget.focusAyah ?? 1)
+                  : _stopVersePlayback(),
+            ),
           IconButton(
             tooltip: 'التفسير',
             icon: const Icon(Icons.menu_book_outlined),
@@ -404,6 +415,7 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
                   key: _verseKeys.putIfAbsent(verse.ayah, () => GlobalKey()),
                   highlighted: verse.ayah == widget.focusAyah ||
                       verse.ayah == _playingAyah,
+                  highlightStyle: _highlightStyle,
                   onTap: () => _openVerseActions(verse),
                 ),
               ),
@@ -467,12 +479,14 @@ class _VerseBlock extends StatelessWidget {
     required this.verse,
     this.fontSize = 22,
     this.highlighted = false,
+    this.highlightStyle = VerseHighlightStyle.fill,
     this.onTap,
   });
 
   final QuranVerse verse;
   final double fontSize;
   final bool highlighted;
+  final VerseHighlightStyle highlightStyle;
   final VoidCallback? onTap;
 
   @override

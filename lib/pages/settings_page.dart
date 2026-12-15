@@ -25,6 +25,7 @@ import 'package:quran_fi/pages/tasbih_page.dart';
 import 'package:quran_fi/services/reminder_plan.dart';
 import 'package:quran_fi/services/reminder_scheduler.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
+import 'package:quran_fi/services/reading_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
@@ -47,6 +48,11 @@ class _SettingsPageState extends State<SettingsPage> {
   late final List<Recitator> recitations;
   int defaultRecitatorId = 7;
 
+  /// إعدادات القراءة: تشغيل آية-آية وشكل التعليم.
+  final ReadingSettings _readingSettings = const ReadingSettings();
+  bool versePlaybackEnabled = true;
+  VerseHighlightStyle verseHighlightStyle = VerseHighlightStyle.fill;
+
   @override
   void initState() {
     super.initState();
@@ -54,6 +60,29 @@ class _SettingsPageState extends State<SettingsPage> {
     _loadPrefs();
     reminder.load();
     _loadReminderCount();
+    _loadReadingSettings();
+  }
+
+  Future<void> _loadReadingSettings() async {
+    final enabled = await _readingSettings.versePlaybackEnabled();
+    final style = await _readingSettings.highlightStyle();
+    if (!mounted) return;
+    setState(() {
+      versePlaybackEnabled = enabled;
+      verseHighlightStyle = style;
+    });
+  }
+
+  Future<void> _setVersePlayback(bool value) async {
+    await _readingSettings.setVersePlaybackEnabled(value);
+    if (!mounted) return;
+    setState(() => versePlaybackEnabled = value);
+  }
+
+  Future<void> _setHighlightStyle(VerseHighlightStyle style) async {
+    await _readingSettings.setHighlightStyle(style);
+    if (!mounted) return;
+    setState(() => verseHighlightStyle = style);
   }
 
   /// (٤) مجدول تذكير الورد. مش مسجّل في بعض الاختبارات، فبنسأل الأول.
@@ -273,6 +302,57 @@ class _SettingsPageState extends State<SettingsPage> {
                       ),
                     ),
                   ))),
+
+          // تشغيل الآية-آية في صفحة القراءة.
+          Semantics(
+            container: true,
+            excludeSemantics: true,
+            toggled: versePlaybackEnabled,
+            label: 'تشغيل آية-آية',
+            onTap: () => _setVersePlayback(!versePlaybackEnabled),
+            child: settingsTile(context,
+                title: 'تشغيل آية-آية',
+                child: MergeSemantics(
+                  child: SizedBox(
+                    height: 48,
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      child: Semantics(
+                        label: 'تشغيل آية-آية',
+                        toggled: versePlaybackEnabled,
+                        child: CupertinoSwitch(
+                          value: versePlaybackEnabled,
+                          activeTrackColor:
+                              Theme.of(context).colorScheme.primary,
+                          onChanged: _setVersePlayback,
+                        ),
+                      ),
+                    ),
+                  ),
+                )),
+          ),
+
+          // شكل تعليم الآية اللي بتتقرا.
+          Semantics(
+            button: true,
+            label: 'شكل تعليم الآية',
+            child: InkWell(
+              onTap: () => _openShapePicker<VerseHighlightStyle>(
+                title: 'شكل تعليم الآية',
+                values: VerseHighlightStyle.values,
+                selected: verseHighlightStyle,
+                label: (style) => style == VerseHighlightStyle.fill
+                    ? 'خلفية بلون التطبيق'
+                    : 'خط تحت الآية',
+                onPick: _setHighlightStyle,
+              ),
+              child: settingsTile(context,
+                  title: 'شكل تعليم الآية',
+                  child: Text(verseHighlightStyle == VerseHighlightStyle.fill
+                      ? 'خلفية'
+                      : 'خط تحت')),
+            ),
+          ),
 
           // R5-١: كان هنا صف «تذكير الورد» بيفتح نفس شاشة «تذكيرات المواعيد»
           // اللي تحت، فبقى فيه مدخلين لنفس الشاشة. المدخل الوحيد بقى
