@@ -199,6 +199,69 @@ class MainActivity : AudioServiceActivity() {
                 }
             }
 
+        // جدولة منبّهات الأذان: Dart بيطلب، وAlarmManager بيصحّي المستقبِل.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ADHAN_ALARM_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "schedule" -> {
+                        val id = call.argument<Int>("id") ?: 0
+                        val atMillis = call.argument<Long>("atMillis") ?: 0L
+                        val resource = call.argument<String>("resource") ?: ""
+                        if (id <= 0 || atMillis <= 0L || resource.isEmpty()) {
+                            result.error("bad_args", "id/atMillis/resource ناقصين", null)
+                        } else {
+                            try {
+                                AdhanAlarms.schedule(this, id, atMillis, resource)
+                                result.success(true)
+                            } catch (error: Exception) {
+                                Log.e(ADHAN_ALARM_CHANNEL, "schedule failed", error)
+                                result.error("schedule_failed", error.message, null)
+                            }
+                        }
+                    }
+                    "cancel" -> {
+                        try {
+                            AdhanAlarms.cancel(this, call.argument<Int>("id") ?: 0)
+                            result.success(true)
+                        } catch (error: Exception) {
+                            result.error("cancel_failed", error.message, null)
+                        }
+                    }
+                    "canScheduleExact" -> result.success(AdhanAlarms.canScheduleExact(this))
+                    else -> result.notImplemented()
+                }
+            }
+
+        // التحكم في تشغيل الأذان: الخدمة هي المصدر الوحيد للصوت.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ADHAN_PLAYBACK_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "start" -> {
+                        val resource = call.argument<String>("resource") ?: ""
+                        if (resource.isEmpty()) {
+                            result.error("bad_args", "resource فاضي", null)
+                        } else {
+                            try {
+                                AdhanPlaybackService.start(this, resource)
+                                result.success(true)
+                            } catch (error: Exception) {
+                                Log.e(ADHAN_PLAYBACK_CHANNEL, "start failed", error)
+                                result.error("start_failed", error.message, null)
+                            }
+                        }
+                    }
+                    "stop" -> {
+                        AdhanPlaybackService.stop(this)
+                        result.success(true)
+                    }
+                    "mute" -> {
+                        AdhanPlaybackService.mute(this)
+                        result.success(true)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+
         // عيب R4-١٠: فتح شاشة إعدادات إشعارات التطبيق من داخل التطبيق.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SYSTEM_CHANNEL)
             .setMethodCallHandler { call, result ->
@@ -224,5 +287,7 @@ class MainActivity : AudioServiceActivity() {
         private const val CHANNEL = "tarteel/widget"
         const val KEY_ADHAN = "tarteel_adhan"
         private const val SYSTEM_CHANNEL = "tarteel/system"
+        private const val ADHAN_ALARM_CHANNEL = "tarteel/adhan_alarm"
+        private const val ADHAN_PLAYBACK_CHANNEL = "tarteel/adhan_playback"
     }
 }

@@ -1,0 +1,272 @@
+package com.tarteel.app
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.os.Build
+import android.os.IBinder
+import android.support.v4.media.MediaMetadataCompat
+import android.support.v4.media.session.MediaSessionCompat
+import android.support.v4.media.session.PlaybackStateCompat
+import android.util.Log
+import androidx.core.app.NotificationCompat
+import androidx.media.app.NotificationCompat.MediaStyle
+
+/**
+ * خدمة تشغيل الأذان — المصدر الوحيد للصوت.
+ *
+ * ليه خدمة أصلية مش Flutter: الأذان لازم يشتغل والتطبيق مقفول وفي وقته
+ * بالثانية. محرّك Flutter بياخد ١-٢ ثانية يجهز، والمنبّه اللي معتمد على ده
+ * مش منبّه. والخدمة دي بتشتغل من [AdhanAlarmReceiver] مباشرة.
+ *
+ * الصوت بـ`USAGE_ALARM` + `CONTENT_TYPE_SONIFICATION`: ستريم المنبّه مش
+ * الوسائط، فبيشتغل والجهاز صامت وعدم الإزعاج ما بيسكتهوش (لو المنبّهات
+ * مسموحة).
+ */
+class AdhanPlaybackService : Service() {
+
+    private var player: MediaPlayer? = null
+    private var session: MediaSessionCompat? = null
+    private var muted = false
+    private var resource: String = ""
+
+    override fun onCreate() {
+        super.onCreate()
+        session = MediaSessionCompat(this, TAG).apply {
+            setCallback(object : MediaSessionCompat.Callback() {
+                override fun onPlay() = startPlayback()
+                override fun onPause() = stopPlayback()
+                override fun onStop() = stopPlayback()
+            })
+            isActive = true
+        }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_STOP -> {
+                stopPlayback()
+                return START_NOT_STICKY
+            }
+            ACTION_MUTE -> {
+                mute()
+                return START_STICKY
+            }
+            ACTION_UNMUTE -> {
+                unmute()
+                return START_STICKY
+            }
+        }
+        val requested = intent?.getStringExtra(EXTRA_RESOURCE)
+        if (requested != null && requested != resource) {
+            resource = requested
+            startPlayback()
+        } else if (player == null) {
+            startPlayback()
+        }
+        startForeground(NOTIFICATION_ID, buildNotification())
+        return START_STICKY
+    }
+
+    private fun startPlayback() {
+        val res = resource.ifEmpty { return }
+        val resId = resources.getIdentifier(res, "raw", packageName)
+        if (resId == 0) {
+            Log.e(TAG, "adhan resource not found: $res")
+            stopPlayback()
+            return
+        }
+        releasePlayer()
+        player = MediaPlayer().apply {
+            setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build(),
+            )
+            val afd = resources.openRawResourceFd(resId)
+            setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+            afd.close()
+            setOnCompletionListener {
+                // نهاية الأذان: إيقاف وتحرير الصوت وإلغاء الإشعار.
+                Log.d(TAG, "adhan finished")
+                stopPlayback()
+            }
+            setOnErrorListener { _, what, extra ->
+                Log.e(TAG, "adhan playback error what=$what extra=$extra")
+                stopPlayback()
+                true
+            }
+            prepare()
+            setVolume(if (muted) 0f else 1f, if (muted) 0f else 1f)
+            start()
+        }
+        updatePlaybackState()
+        notifyState()
+    }
+
+    private fun stopPlayback() {
+        releasePlayer()
+        updatePlaybackState()
+        notifyState()
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    /** كتم: الصوت صفر والتشغيل شغال. */
+    private fun mute() {
+        muted = true
+        player?.setVolume(0f, 0f)
+        notifyState()
+    }
+
+    private fun unmute() {
+        muted = false
+        player?.setVolume(1f, 1f)
+        notifyState()
+    }
+
+    private fun releasePlayer() {
+        player?.let {
+            try {
+                if (it.isPlaying) it.stop()
+            } catch (_: IllegalStateException) {
+            }
+            it.release()
+        }
+        player = null
+    }
+
+    private fun updatePlaybackState() {
+        val playing = player?.isPlaying == true
+        session?.setPlaybackState(
+            PlaybackStateCompat.Builder()
+                .setActions(
+                    PlaybackStateCompat.ACTION_PLAY or
+                        PlaybackStateCompat.ACTION_STOP or
+                        PlaybackStateCompat.ACTION_PAUSE,
+                )
+                .setState(
+                    if (playing) PlaybackStateCompat.STATE_PLAYING
+                    else PlaybackStateCompat.STATE_STOPPED,
+                    player?.currentPosition?.toLong() ?: 0L,
+                    1f,
+                )
+                .build(),
+        )
+    }
+
+    private fun notifyState() {
+        val intent = Intent(ACTION_STATE).setPackage(packageName)
+        intent.putExtra(EXTRA_PLAYING, player?.isPlaying == true)
+        intent.putExtra(EXTRA_MUTED, muted)
+        sendBroadcast(intent)
+    }
+
+    private fun buildNotification(): Notification {
+        ensureChannel()
+        val open = PendingIntent.getActivity(
+            this,
+            0,
+            Intent(this, MainActivity::class.java)
+                .putExtra(MainActivity.KEY_ADHAN, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val stop = servicePendingIntent(ACTION_STOP, 1)
+        val muteIntent = servicePendingIntent(if (muted) ACTION_UNMUTE else ACTION_MUTE, 2)
+        return NotificationCompat.Builder(this, CHANNEL_ID)
+            .setContentTitle("الأذان يُبثّ الآن")
+            .setContentText("اضغط لفتح شاشة الأذان")
+            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setContentIntent(open)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .addAction(0, if (muted) "فتح الصوت" else "كتم", muteIntent)
+            .addAction(0, "إيقاف", stop)
+            .setStyle(MediaStyle().setMediaSession(session?.sessionToken).setShowActionsInCompactView(0, 1))
+            // سحب الإشعار = إيقاف الصوت. إشعار مختفي وصوت شغال = عطل.
+            .setDeleteIntent(servicePendingIntent(ACTION_STOP, 3))
+            .build()
+    }
+
+    private fun servicePendingIntent(action: String, requestCode: Int): PendingIntent {
+        val intent = Intent(this, AdhanPlaybackService::class.java).setAction(action)
+        return PendingIntent.getService(
+            this,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+    }
+
+    private fun ensureChannel() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val manager = getSystemService(NotificationManager::class.java)
+        if (manager.getNotificationChannel(CHANNEL_ID) != null) return
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            "تشغيل الأذان",
+            // الصوت من المشغّل مش من القناة: قناة صامتة عشان ما يبقاش صوتين.
+            NotificationManager.IMPORTANCE_LOW,
+        ).apply {
+            description = "إشعار التحكم في الأذان أثناء تشغيله"
+            setSound(null, null)
+        }
+        manager.createNotificationChannel(channel)
+    }
+
+    override fun onDestroy() {
+        releasePlayer()
+        session?.release()
+        session = null
+        super.onDestroy()
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    companion object {
+        private const val TAG = "TarteelAdhan"
+        private const val CHANNEL_ID = "adhan_playback"
+        private const val NOTIFICATION_ID = 7301
+
+        const val ACTION_STOP = "com.tarteel.app.adhan.STOP"
+        const val ACTION_MUTE = "com.tarteel.app.adhan.MUTE"
+        const val ACTION_UNMUTE = "com.tarteel.app.adhan.UNMUTE"
+        const val ACTION_STATE = "com.tarteel.app.adhan.STATE"
+        const val EXTRA_RESOURCE = "resource"
+        const val EXTRA_PLAYING = "playing"
+        const val EXTRA_MUTED = "muted"
+
+        /** يبدأ التشغيل من المستقبِل أو من التطبيق. */
+        fun start(context: Context, resource: String) {
+            val intent = Intent(context, AdhanPlaybackService::class.java)
+                .putExtra(EXTRA_RESOURCE, resource)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(intent)
+            } else {
+                context.startService(intent)
+            }
+        }
+
+        fun stop(context: Context) {
+            context.startService(
+                Intent(context, AdhanPlaybackService::class.java).setAction(ACTION_STOP),
+            )
+        }
+
+        fun mute(context: Context) {
+            context.startService(
+                Intent(context, AdhanPlaybackService::class.java).setAction(ACTION_MUTE),
+            )
+        }
+    }
+}

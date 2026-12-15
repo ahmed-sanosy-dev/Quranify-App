@@ -69,6 +69,22 @@
             </intent-filter>
         </receiver>
         <!-- ودجت ترتيل (FR-34): آية اليوم على شاشة الهوم -->
+        <!-- خدمة تشغيل الأذان: نوع mediaPlayback، والصوت من MediaPlayer
+             بخصائص USAGE_ALARM. الخدمة هي المصدر الوحيد لصوت الأذان. -->
+        <service
+            android:name="com.tarteel.app.AdhanPlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!-- منبّه الأذان: AlarmManager بيصحّيه وبيبدأ الخدمة من غير فتح التطبيق. -->
+        <receiver
+            android:name="com.tarteel.app.AdhanAlarmReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.tarteel.app.adhan.FIRE" />
+            </intent-filter>
+        </receiver>
+
         <receiver
             android:name="com.tarteel.app.TarteelWidgetProvider"
             android:exported="true">

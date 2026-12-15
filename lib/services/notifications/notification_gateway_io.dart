@@ -3,8 +3,6 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
-import 'package:quran_fi/services/notifications/adhan_action_handler.dart';
-import 'package:quran_fi/services/notifications/adhan_commands.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
@@ -36,16 +34,12 @@ NotificationDetails adhanNotificationDetails(String? soundResource) =>
         ongoing: true,
         autoCancel: false,
         visibility: NotificationVisibility.public,
-        // «إيقاف الأذان» من غير فتح التطبيق. صوت الأذان دلوقتي هو صوت القناة
-        // نفسها، فإلغاء الإشعار هو اللي بيوقف الصوت فعليًا — الزر بيعمل ده
-        // بـ`cancelNotification: true` من غير أي كود Dart.
-        //
-        // مفيش زر «كتم» بقصد: أندرويد ما بيسمحش بكتم صوت قناة لإشعار واحد؛
-        // الكتم بيبقى ممكن لما الأذان يتشغّل من مشغّل التطبيق نفسه (تصميم
-        // شاشة الأذان الجديدة)، وساعتها بيستخدم adhan_commands.dart.
+        // زر إيقاف للـfallback: صوت القناة هو اللي بيصحّي المستخدم لما خدمة
+        // الأذان ما تشتغلش، وإلغاء الإشعار بيوقف الصوت. أزرار الخدمة الحقيقية
+        // (كتم/إيقاف/تقدّم) بتتعمل في الإشعار الأصلي جوه الخدمة نفسها.
         actions: const <AndroidNotificationAction>[
           AndroidNotificationAction(
-            kAdhanActionStop,
+            'stop',
             'إيقاف الأذان',
             showsUserInterface: false,
             cancelNotification: true,
@@ -118,11 +112,7 @@ class LocalNotificationGateway
         requestSoundPermission: false,
       ),
     );
-    await _plugin.initialize(
-      settings: settings,
-      // أزرار إشعار الأذان بتتنفّذ في background isolate من غير فتح التطبيق.
-      onDidReceiveBackgroundNotificationResponse: adhanActionBackgroundHandler,
-    );
+    await _plugin.initialize(settings: settings);
     _ready = true;
   }
 

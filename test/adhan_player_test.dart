@@ -1,148 +1,97 @@
-// مشغّل الأذان: تشغيل، كتم (صوت صفر والتشغيل شغال)، إيقاف، وأوامر الإشعار.
-import 'dart:async';
-
+// عميل خدمة الأذان وجدولة المنبّهات: الشكل اللي بيوصل للـKotlin بالظبط.
+//
+// الخدمة هي المصدر الوحيد للصوت، فالمهم هنا إن النداءات تطلع بالمعاملات
+// الصح: اسم الملف، المعرّف، والوقت بالمللي ثانية.
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quran_fi/services/adhan_alarms.dart';
 import 'package:quran_fi/services/adhan_player.dart';
-import 'package:quran_fi/services/notifications/adhan_action_handler.dart';
-import 'package:quran_fi/services/notifications/adhan_commands.dart';
-
-class _FakeEngine implements AdhanAudioEngine {
-  final List<String> calls = <String>[];
-  final StreamController<bool> completion = StreamController<bool>.broadcast();
-
-  @override
-  Stream<bool> get completed => completion.stream;
-  double volume = 1;
-  bool _playing = false;
-
-  @override
-  Future<Duration?> load(String rawResource) async {
-    calls.add('load:$rawResource');
-    return const Duration(minutes: 3);
-  }
-
-  @override
-  Future<void> play() async {
-    calls.add('play');
-    _playing = true;
-  }
-
-  @override
-  Future<void> pause() async {
-    calls.add('pause');
-    _playing = false;
-  }
-
-  @override
-  Future<void> stop() async {
-    calls.add('stop');
-    _playing = false;
-  }
-
-  @override
-  Future<void> setVolume(double value) async {
-    calls.add('volume:$value');
-    volume = value;
-  }
-
-  @override
-  Duration get position => const Duration(seconds: 42);
-
-  @override
-  Duration? get duration => const Duration(minutes: 3);
-
-  @override
-  bool get playing => _playing;
-}
 
 void main() {
-  test('التشغيل بيحمّل الصوت المختار ويشغّله بصوت كامل', () async {
-    final engine = _FakeEngine();
-    final player = AdhanPlayer(engine: engine);
-    addTearDown(player.dispose);
+  TestWidgetsFlutterBinding.ensureInitialized();
 
-    await player.start('adhan_makkah');
+  late List<MethodCall> calls;
+  late bool exactAllowed;
 
-    expect(engine.calls, <String>[
-      'load:adhan_makkah',
-      'volume:1.0',
-      'play',
-    ]);
-    expect(player.isPlaying, isTrue);
-    expect(player.duration, const Duration(minutes: 3));
-    expect(player.position, const Duration(seconds: 42));
+  setUp(() {
+    calls = <MethodCall>[];
+    exactAllowed = true;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel(AdhanPlayer.channelName),
+      (call) async {
+        calls.add(call);
+        return true;
+      },
+    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel(AdhanAlarms.channelName),
+      (call) async {
+        calls.add(call);
+        if (call.method == 'canScheduleExact') return exactAllowed;
+        return true;
+      },
+    );
   });
 
-  test('الكتم بيوطّي الصوت لصفر والتشغيل شغال', () async {
-    final engine = _FakeEngine();
-    final player = AdhanPlayer(engine: engine);
-    addTearDown(player.dispose);
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+            const MethodChannel(AdhanPlayer.channelName), null);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+            const MethodChannel(AdhanAlarms.channelName), null);
+  });
+
+  test('التشغيل بيروح للخدمة باسم الملف', () async {
+    final player = AdhanPlayer();
     await player.start('adhan_makkah');
 
-    await player.mute();
-
-    expect(engine.volume, 0);
-    expect(engine.playing, isTrue, reason: 'الكتم مش إيقاف');
-    expect(player.isMuted, isTrue);
-
-    await player.unmute();
-    expect(engine.volume, 1);
+    expect(calls.single.method, 'start');
+    expect(
+        calls.single.arguments, <String, Object?>{'resource': 'adhan_makkah'});
+    expect(player.resource, 'adhan_makkah');
     expect(player.isMuted, isFalse);
   });
 
-  test('أمر «إيقاف» من الإشعار بيوقف المشغّل', () async {
-    final engine = _FakeEngine();
-    final player = AdhanPlayer(engine: engine);
-    addTearDown(player.dispose);
+  test('الكتم والإيقاف بينادوا الخدمة، والإيقاف بيفضّي الحالة', () async {
+    final player = AdhanPlayer();
     await player.start('adhan_makkah');
+    await player.mute();
+    expect(calls.last.method, 'mute');
+    expect(player.isMuted, isTrue);
 
-    adhanActionBackgroundHandlerForTest(kAdhanActionStop);
-    await Future<void>.delayed(const Duration(milliseconds: 80));
-
-    expect(engine.playing, isFalse);
-    expect(engine.calls, contains('stop'));
-    expect(player.isPlaying, isFalse);
-  });
-
-  test('أمر «كتم» من الإشعار بيسيب التشغيل ويوطّي الصوت', () async {
-    final engine = _FakeEngine();
-    final player = AdhanPlayer(engine: engine);
-    addTearDown(player.dispose);
-    await player.start('adhan_makkah');
-
-    adhanActionBackgroundHandlerForTest(kAdhanActionMute);
-    await Future<void>.delayed(const Duration(milliseconds: 80));
-
-    expect(engine.volume, 0);
-    expect(engine.playing, isTrue);
-  });
-
-  test('نهاية الملف: إيقاف + إلغاء الإشعار (مفيش إشعار عالق)', () async {
-    final engine = _FakeEngine();
-    final player = AdhanPlayer(engine: engine);
-    addTearDown(player.dispose);
-    var notificationCancelled = 0;
-    player.onFinished = () async => notificationCancelled++;
-    await player.start('adhan_makkah');
-
-    engine.completion.add(true);
-    await Future<void>.delayed(const Duration(milliseconds: 80));
-
-    expect(engine.playing, isFalse);
-    expect(notificationCancelled, 1);
-    expect(player.isPlaying, isFalse);
-  });
-
-  test('بعد الإيقاف البورت مقفول والأمر no-op من غير crash', () async {
-    final engine = _FakeEngine();
-    final player = AdhanPlayer(engine: engine);
-    addTearDown(player.dispose);
-    await player.start('adhan_makkah');
     await player.stop();
+    expect(calls.last.method, 'stop');
+    expect(player.resource, isNull);
+    expect(player.isMuted, isFalse);
+  });
 
-    expect(() => adhanActionBackgroundHandlerForTest(kAdhanActionStop),
-        returnsNormally);
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-    expect(engine.calls.where((c) => c == 'stop').length, 1);
+  test('الجدولة بتبعت المعرّف والوقت بالمللي واسم الملف', () async {
+    final alarms = AdhanAlarms();
+    final at = DateTime(2026, 12, 15, 18, 42);
+    await alarms.schedule(id: 5107, at: at, rawResource: 'adhan_madinah');
+
+    final call = calls.single;
+    expect(call.method, 'schedule');
+    final args = call.arguments as Map<Object?, Object?>;
+    expect(args['id'], 5107);
+    expect(args['atMillis'], at.millisecondsSinceEpoch);
+    expect(args['resource'], 'adhan_madinah');
+  });
+
+  test('الإلغاء بيبعت المعرّف', () async {
+    final alarms = AdhanAlarms();
+    await alarms.cancel(5107);
+    expect(calls.single.method, 'cancel');
+    expect((calls.single.arguments as Map<Object?, Object?>)['id'], 5107);
+  });
+
+  test('حالة إذن المنبّهات الدقيقة بتترجع زي ما الخدمة قالت', () async {
+    final alarms = AdhanAlarms();
+    expect(await alarms.canScheduleExact(), isTrue);
+    exactAllowed = false;
+    expect(await alarms.canScheduleExact(), isFalse);
   });
 }

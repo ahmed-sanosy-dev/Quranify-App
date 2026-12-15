@@ -1,0 +1,38 @@
+import 'package:flutter/services.dart';
+
+/// عميل جدولة منبّهات الأذان (`AdhanAlarms` + `AlarmManager` في Kotlin).
+///
+/// المنبّه بيشتغل والتطبيق مقفول: `AlarmManager` بيصحّي `AdhanAlarmReceiver`
+/// اللي بيبدأ خدمة تشغيل الأذان. لو إذن المنبّهات الدقيقة مرفوض، الجدولة بتنزل
+/// لمنبّه غير دقيق زي الإشعارات المجدولة بالظبط.
+class AdhanAlarms {
+  AdhanAlarms({MethodChannel? channel})
+      : _channel = channel ?? const MethodChannel(channelName);
+
+  static const String channelName = 'tarteel/adhan_alarm';
+
+  final MethodChannel _channel;
+
+  /// هل المنبّهات الدقيقة مسموحة؟ (أندرويد ١٢+، وtrue على الأقدم)
+  Future<bool> canScheduleExact() async {
+    final allowed = await _channel.invokeMethod<bool>('canScheduleExact');
+    return allowed ?? true;
+  }
+
+  /// يجدول منبّهًا لصلاة واحدة. [id] معرّف ثابت لكل صلاة/يوم عشان الإلغاء.
+  Future<void> schedule({
+    required int id,
+    required DateTime at,
+    required String rawResource,
+  }) async {
+    await _channel.invokeMethod<bool>('schedule', <String, Object?>{
+      'id': id,
+      'atMillis': at.millisecondsSinceEpoch,
+      'resource': rawResource,
+    });
+  }
+
+  Future<void> cancel(int id) async {
+    await _channel.invokeMethod<bool>('cancel', <String, Object?>{'id': id});
+  }
+}
