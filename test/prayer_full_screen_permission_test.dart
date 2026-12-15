@@ -89,8 +89,9 @@ void main() {
     // جوه الشيت: بند الشاشة الكاملة بيشرح إنها محتاجة تفعيل.
     await tester.tap(find.text('شاشة الأذان'));
     await tester.pumpAndSettle();
+    expect(find.text('اضغط للفحص'), findsWidgets);
     expect(
-      find.text('اضغط للتفعيل — تظهر شاشة الأذان والتليفون مقفول'),
+      find.text('لو مقفولة، الأذان شغال بالصوت والإشعار بس.'),
       findsOneWidget,
     );
   });
@@ -124,7 +125,11 @@ void main() {
     // التفصيل جوه الشيت: بعد الرفض بند الشاشة بيقول مقفولة.
     await tester.tap(find.text('شاشة الأذان'));
     await tester.pumpAndSettle();
-    expect(find.text('مقفولة — الأذان شغال بالصوت بس'), findsOneWidget);
+    expect(find.text('محتاجة تفعيل'), findsWidgets);
+    expect(
+      find.text('لو مقفولة، الأذان شغال بالصوت والإشعار بس.'),
+      findsOneWidget,
+    );
     expect(find.text('الشاشة لسه مقفولة — الأذان هيفضل شغال بالصوت'),
         findsOneWidget);
     // مفاتيح الصلوات الخمسة لسه موجودة وشغالة: الرفض ما عطّلش التنبيه.

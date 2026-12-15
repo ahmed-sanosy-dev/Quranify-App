@@ -248,14 +248,6 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
     ));
   }
 
-  /// نص سطر إذن الشاشة الكاملة.
-  String get _fullScreenLabel {
-    if (_fullScreenOk == null) {
-      return 'اضغط للتفعيل — تظهر شاشة الأذان والتليفون مقفول';
-    }
-    return _fullScreenOk! ? 'مفعّلة' : 'مقفولة — الأذان شغال بالصوت بس';
-  }
-
   /// ملخّص حالة حماية الأذان في سطر واحد — بلا وعود.
   String get _adhanProtectionSummary {
     final batteryOk = _power?.ignoringBatteryOptimizations;
@@ -275,108 +267,133 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
     }
   }
 
-  /// شيت حماية الأذان: الشاشة الكاملة، الاستثناء من البطارية، التشغيل التلقائي.
+  /// شيت حماية الأذان: كل بند بحالته الظاهرة، والناقص فوق.
+  ///
+  /// الشيت كان تلات بنود بنفس الشكل، فالمستخدم ما كانش يعرف إيه الناقص.
+  /// دلوقتي: شارة حالة جنب كل بند (✓ مفعّلة · محتاجة تفعيل · اضغط للفحص)،
+  /// والترتيب بيبدأ بالناقص، ولو كله تمام بيقول «الأذان محمي» في سطر واحد.
   Future<void> _showAdhanProtectionSheet() async {
     final colors = Theme.of(context).colorScheme;
+    final battery = _power?.ignoringBatteryOptimizations;
+    final fsi = _fullScreenOk;
+
+    final items = <_ProtectionItem>[
+      _ProtectionItem(
+        title: 'شاشة الأذان الكاملة',
+        state: fsi == null
+            ? _ProtectionState.unknown
+            : (fsi ? _ProtectionState.done : _ProtectionState.needed),
+        note: fsi == true
+            ? 'بتظهر وقت الأذان حتى والتليفون مقفول.'
+            : 'لو مقفولة، الأذان شغال بالصوت والإشعار بس.',
+        onTap: () {
+          Navigator.of(context).pop();
+          _askFullScreen();
+        },
+      ),
+      _ProtectionItem(
+        title: 'الأذان في الخلفية',
+        state: battery == null
+            ? _ProtectionState.unknown
+            : (battery ? _ProtectionState.done : _ProtectionState.needed),
+        note: battery == false
+            ? 'الأذان ممكن يتقطع — اضغط للتفعيل.'
+            : 'بعض أجهزة أندرويد بتقتل التطبيق في الخلفية فتقطع التنبيه.',
+        onTap: () async {
+          Navigator.of(context).pop();
+          await _powerClient.requestBatteryExemption();
+          await _loadPowerState();
+        },
+      ),
+      _ProtectionItem(
+        title: 'التشغيل التلقائي',
+        // إعداد نظام ما بنقدرش نقراه: بنقول الحقيقة إنه محتاج فحص يدوي.
+        state: _ProtectionState.unknown,
+        note: autostartLabel(_power?.manufacturer ?? ''),
+        onTap: () async {
+          Navigator.of(context).pop();
+          await _powerClient.openAutostart();
+        },
+      ),
+    ];
+
+    final sorted = <_ProtectionItem>[
+      ...items.where((i) => i.state == _ProtectionState.needed),
+      ...items.where((i) => i.state == _ProtectionState.unknown),
+      ...items.where((i) => i.state == _ProtectionState.done),
+    ];
+    final allDone = items.every((i) => i.state == _ProtectionState.done);
+
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: colors.surface,
       isScrollControlled: true,
-      builder: (sheetContext) {
-        Widget tile({
-          required String title,
-          required String value,
-          required String note,
-          required VoidCallback onTap,
-        }) =>
-            ListTile(
-              title: Text(
-                title,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                TarteelTokens.spaceMd,
+                TarteelTokens.spaceMd,
+                TarteelTokens.spaceMd,
+                TarteelTokens.spaceXs,
+              ),
+              child: Text(
+                allDone ? 'الأذان محمي' : 'حماية الأذان',
                 style: TextStyle(
                   fontFamily: TarteelTokens.bodyFontFamily,
-                  color: colors.onSurface,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: colors.primary,
                 ),
               ),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    value,
+            ),
+            if (!allDone)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  TarteelTokens.spaceMd,
+                  0,
+                  TarteelTokens.spaceMd,
+                  TarteelTokens.spaceSm,
+                ),
+                child: Text(
+                  'البند الناقص فوق، وكل بند بيقول حالته.',
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.bodyFontFamily,
+                    fontSize: 12,
+                    color: colors.outline,
+                  ),
+                ),
+              ),
+            for (final item in sorted)
+              ListTile(
+                title: Text(
+                  item.title,
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.bodyFontFamily,
+                    color: colors.onSurface,
+                  ),
+                ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    item.note,
                     style: TextStyle(
                       fontFamily: TarteelTokens.bodyFontFamily,
-                      fontSize: 13,
+                      fontSize: 12,
+                      height: 1.4,
                       color: colors.outline,
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      note,
-                      style: TextStyle(
-                        fontFamily: TarteelTokens.bodyFontFamily,
-                        fontSize: 12,
-                        height: 1.4,
-                        color: colors.outline,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              trailing: Icon(Icons.chevron_left, color: colors.primary),
-              onTap: onTap,
-            );
-
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(TarteelTokens.spaceMd),
-                child: Text(
-                  'حماية الأذان',
-                  style: TextStyle(
-                    fontFamily: TarteelTokens.bodyFontFamily,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: colors.primary,
-                  ),
                 ),
+                trailing: _ProtectionBadge(state: item.state),
+                onTap: item.onTap,
               ),
-              tile(
-                title: 'شاشة الأذان الكاملة',
-                value: _fullScreenLabel,
-                note: 'لو مقفولة، الأذان شغال بالصوت والإشعار بس.',
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  _askFullScreen();
-                },
-              ),
-              tile(
-                title: 'الأذان في الخلفية',
-                value: batteryProtectionLabel(
-                    _power?.ignoringBatteryOptimizations),
-                note:
-                    'بعض أجهزة أندرويد بتقتل التطبيق في الخلفية فتقطع التنبيه.',
-                onTap: () async {
-                  Navigator.of(sheetContext).pop();
-                  await _powerClient.requestBatteryExemption();
-                  await _loadPowerState();
-                },
-              ),
-              tile(
-                title: 'التشغيل التلقائي',
-                value: autostartLabel(_power?.manufacturer ?? ''),
-                note: 'إعداد خاص بشركة الجهاز، وبيختلف من جهاز للتاني.',
-                onTap: () async {
-                  Navigator.of(sheetContext).pop();
-                  await _powerClient.openAutostart();
-                },
-              ),
-              const SizedBox(height: 20),
-            ],
-          ),
-        );
-      },
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
     );
   }
 
@@ -905,6 +922,67 @@ class _SettingRow extends StatelessWidget {
       ),
       trailing: Icon(Icons.chevron_left, color: colors.outline),
       onTap: onTap,
+    );
+  }
+}
+
+/// حالة حماية واحدة في شيت «حماية الأذان».
+enum _ProtectionState { done, needed, unknown }
+
+class _ProtectionItem {
+  _ProtectionItem({
+    required this.title,
+    required this.state,
+    required this.note,
+    required this.onTap,
+  });
+
+  final String title;
+  final _ProtectionState state;
+  final String note;
+  final VoidCallback onTap;
+}
+
+/// شارة حالة: ✓ مفعّلة · محتاجة تفعيل · اضغط للفحص.
+class _ProtectionBadge extends StatelessWidget {
+  const _ProtectionBadge({required this.state});
+
+  final _ProtectionState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final (label, icon, color) = switch (state) {
+      _ProtectionState.done => ('مفعّلة', Icons.check_circle, colors.primary),
+      _ProtectionState.needed => (
+          'محتاجة تفعيل',
+          Icons.error_outline,
+          colors.error,
+        ),
+      _ProtectionState.unknown => (
+          'اضغط للفحص',
+          Icons.help_outline,
+          colors.outline,
+        ),
+    };
+    return Semantics(
+      label: 'الحالة: $label',
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: color),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              fontFamily: TarteelTokens.bodyFontFamily,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

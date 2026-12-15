@@ -102,9 +102,13 @@ void main() {
     expect(find.text('شاشة الأذان الكاملة'), findsOneWidget);
     expect(find.text('الأذان في الخلفية'), findsOneWidget);
     // النص الأمين: «ممكن يتقطع» مش وعد بالوصول.
-    expect(find.text('الأذان ممكن يتقطع — اضغط للتفعيل'), findsOneWidget);
+    expect(find.textContaining('الأذان ممكن يتقطع'), findsOneWidget);
     expect(find.text('التشغيل التلقائي'), findsOneWidget);
     expect(find.text('افتح إعدادات التشغيل التلقائي (Xiaomi)'), findsOneWidget);
+
+    // كل بند له شارة حالة ظاهرة.
+    expect(find.text('محتاجة تفعيل'), findsOneWidget);
+    expect(find.text('اضغط للفحص'), findsNWidgets(2));
   });
 
   testWidgets('الدوس على «الأذان في الخلفية» بيطلب الاستثناء وبيحدّث الحالة',
