@@ -75,14 +75,16 @@ class TarteelWidgetProvider : AppWidgetProvider() {
             val id = prefs.getString(KEY_THEME_ID, null)
             // ثيمات التصميم الأربعة (سبِك v5، القسم ١٧)، وبعدهم الثيمين
             // القديمين للتوافق. الودجت واحد بيتغيّر لونه، مش ودجت لكل ثيم.
+            // معرّفات v6 §١٨ (نص، مش ترتيب). المعرّفات القديمة بتتحوّل لنفس
+            // الرسم عشان الاختيار المحفوظ في نسخة سابقة ما يتضيّعش.
             val backgroundRes = when (id) {
-                "mihrab" -> R.drawable.widget_background_mihrab
-                "waraq" -> R.drawable.widget_background_waraq
-                "nili" -> R.drawable.widget_background_nili
-                "abbasi" -> R.drawable.widget_background_abbasi
+                "mihrab_night", "mihrab" -> R.drawable.widget_background_mihrab_night
+                "parchment", "waraq" -> R.drawable.widget_background_parchment
+                "nile", "nili" -> R.drawable.widget_background_nile
+                "abbasid", "abbasi" -> R.drawable.widget_background_abbasid
                 "day" -> R.drawable.widget_background_day
                 "night" -> R.drawable.widget_background
-                else -> R.drawable.widget_background_mihrab
+                else -> R.drawable.widget_background_mihrab_night
             }
             return WidgetTheme(
                 backgroundRes = backgroundRes,

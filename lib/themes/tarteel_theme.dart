@@ -33,8 +33,9 @@ ThemeData buildTarteelTheme({
   final ColorScheme colorScheme = ColorScheme(
     brightness: brightness,
     primary: palette.accent,
-    // الكود الحالي يستخدم onPrimary كلون تمييز للأيقونات، فنربطه بلون اللمسة.
-    onPrimary: palette.accent,
+    // on.accent من جدول التوكنز: النص/الأيقونة فوق التمييز المصمت، ومختلف
+    // لكل ثيم (مش ثابت واحد).
+    onPrimary: palette.onAccentColor,
     secondary: palette.surface,
     onSecondary: palette.text,
     // الاتجاه البصري لا يحدد لون تنبيه؛ القيمة في danger معتمدة من المالك.
@@ -140,7 +141,8 @@ ThemeData buildTarteelTheme({
   // هنا لون السطح (الخلفية) لأن الزر نفسه بلون التمييز.
   final FilledButtonThemeData filledButtonTheme = FilledButtonThemeData(
     style: FilledButton.styleFrom(
-      foregroundColor: palette.background,
+      // on.accent لكل ثيم، مش لون خلفية ثابت.
+      foregroundColor: palette.onAccentColor,
       backgroundColor: palette.accent,
     ),
   );

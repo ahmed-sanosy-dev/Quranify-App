@@ -9,20 +9,45 @@ class TarteelPalette {
     required this.secondaryText,
     required this.accent,
     required this.danger,
+    this.raised,
+    this.line,
+    this.mutedText,
+    this.accentDeep,
+    this.onAccent,
     this.gold = const Color(0xFFE3BE7E),
   });
 
-  /// لون خلفية الشاشات.
+  /// خلفية الشاشات (bg.deep في جدول التوكنز).
   final Color background;
 
-  /// لون البطاقات والأسطح المرتفعة.
+  /// لون البطاقات والأسطح (bg.surface).
   final Color surface;
 
-  /// لون النص الأساسي.
+  /// سطح مرتفع فوق السطح (bg.raised). الافتراضي = السطح للثيمات القديمة.
+  final Color? raised;
+
+  /// لون الخطوط والفواصل (line).
+  final Color? line;
+
+  /// لون النص الأساسي (text.primary).
   final Color text;
 
-  /// لون النص الثانوي والأوصاف.
+  /// لون النص الثانوي (text.secondary).
   final Color secondaryText;
+
+  /// لون النص الخافت (text.muted).
+  ///
+  /// قاعدة استخدام مقيسة (سبِك v6 §١٨): الخافت **ما يقعدش على** bg.raised في
+  /// أي ثيم — على «ليلة المحراب» بيقيس ٤٫١٥:١ على المرتفع. اللي يقعد على
+  /// المرتفع هو text.secondary. القاعدة متطبّقة في الكود بـ[mutedOn]، مش
+  /// بالعين.
+  final Color? mutedText;
+
+  /// تمييز أغمق (accent.deep): للحدود والحالات المضغوطة.
+  final Color? accentDeep;
+
+  /// لون النص/الأيقونة فوق التمييز المصمت (on.accent) — بيتغيّر مع كل ثيم.
+  final Color? onAccent;
 
   /// لون التمييز والتفاعل.
   final Color accent;
@@ -35,6 +60,31 @@ class TarteelPalette {
   /// إضافة من خارج الموك-أب: اتجاه «سكينة» لا يحدد لون خطأ، وهذه القيمة
   /// اعتمدها مالك المنتج في 9 ديسمبر 2026 حتى لا يظهر الخطأ بلون زر عادي.
   final Color danger;
+
+  /// السطح المرتفع، ولو مش محدد في اللوحة بيرجع السطح العادي.
+  Color get raisedSurface => raised ?? surface;
+
+  /// الخط، ولو مش محدد بيرجع حد نص ثانوي خفيف.
+  Color get lineColor => line ?? secondaryText.withValues(alpha: 0.24);
+
+  /// التمييز الغامق، ولو مش محدد بيرجع التمييز نفسه.
+  Color get accentDeepColor => accentDeep ?? accent;
+
+  /// النص فوق التمييز المصمت.
+  Color get onAccentColor => onAccent ?? background;
+
+  /// النص الخافت على خلفية معيّنة.
+  ///
+  /// ممنوع على bg.raised: بيرمي في وضع التصحيح ويرجع text.secondary في
+  /// الإصدار، فالقاعدة مش بتتعتمد على عين المراجع.
+  Color mutedOn(Color background) {
+    assert(
+      background != raisedSurface,
+      'text.muted ممنوع على bg.raised (سبِك v6 §١٨): استخدم text.secondary',
+    );
+    if (background == raisedSurface) return secondaryText;
+    return mutedText ?? secondaryText;
+  }
 }
 
 /// قيم هوية «سكينة» المعتمدة من أحمد في 9 ديسمبر 2026.
@@ -52,6 +102,8 @@ class TarteelTokens {
     secondaryText: Color(0xFF54626D),
     accent: Color(0xFF1C6B66),
     danger: Color(0xFFA8452F),
+    raised: Color(0xFFF8F7EF),
+    onAccent: Color(0xFFF1EADC),
   );
 
   /// الوضع الليلي.
@@ -62,6 +114,8 @@ class TarteelTokens {
     secondaryText: Color(0xFF96A8A5),
     accent: Color(0xFF6FBDB3),
     danger: Color(0xFFE08A6B),
+    raised: Color(0xFF121E27),
+    onAccent: Color(0xFF0B141B),
   );
 
   /// خط العناوين وأسماء السور.
@@ -93,6 +147,10 @@ class TarteelTokens {
   static const double spaceMd = 16;
   static const double spaceLg = 24;
   static const double spaceXl = 32;
+
+  /// تعبئة التمييز الخفيفة (accent.wash) وحدّها، من جدول التوكنز v6 §١٨.
+  static const double accentWashOpacity = 0.10;
+  static const double accentWashBorderOpacity = 0.22;
 
   /// لون أيقونة الإشعارات الصغيرة.
   ///

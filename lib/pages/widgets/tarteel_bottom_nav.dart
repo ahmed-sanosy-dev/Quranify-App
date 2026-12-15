@@ -156,13 +156,17 @@ class _NavTab extends StatelessWidget {
               decoration: BoxDecoration(
                 // حبّة شفافة بلون التمييز، والاسم والأيقونة بلون التمييز —
                 // مش حبّة مصمتة، عشان التبويب المختار ما يطغاش على التلاتة.
+                // تعبئة accent.wash من جدول التوكنز v6 §١٨ (١٠٪) وحدّها ٢٢٪.
                 color: selected
-                    ? palette.accent.withValues(alpha: 0.16)
+                    ? palette.accent
+                        .withValues(alpha: TarteelTokens.accentWashOpacity)
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(20),
                 border: selected
                     ? Border.all(
-                        color: palette.accent.withValues(alpha: 0.35),
+                        color: palette.accent.withValues(
+                          alpha: TarteelTokens.accentWashBorderOpacity,
+                        ),
                       )
                     : null,
               ),

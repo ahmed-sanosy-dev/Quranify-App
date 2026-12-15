@@ -62,27 +62,96 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
 
   group('الثيمات', () {
-    test('أربع ثيمات بألوان التصميم بالحرف، والافتراضي «ليلة المحراب»', () {
+    test('الثيمات الأربعة بقيم جدول التوكنز v6 §١٨ بالحرف', () {
       expect(kTarteelThemeSet.length, 4);
-      expect(kDefaultTarteelTheme.id, 'mihrab');
+      expect(kDefaultTarteelTheme.id, 'mihrab_night');
 
-      void check(TarteelThemeSpec spec, int bg, int surface, int accent,
-          int gold, Brightness brightness) {
-        expect(spec.palette.background.toARGB32(), bg, reason: spec.id);
-        expect(spec.palette.surface.toARGB32(), surface, reason: spec.id);
-        expect(spec.palette.accent.toARGB32(), accent, reason: spec.id);
-        expect(spec.palette.gold.toARGB32(), gold, reason: spec.id);
-        expect(spec.brightness, brightness, reason: spec.id);
+      int hex(Color c) => c.toARGB32();
+
+      // ١ — ليلة المحراب (مع تصحيحات v6: المرتفع 123A31 والخافت 809A92).
+      expect(kMihrabTheme.id, 'mihrab_night');
+      expect(hex(kMihrabTheme.palette.background), 0xFF06120F);
+      expect(hex(kMihrabTheme.palette.surface), 0xFF0C211B);
+      expect(hex(kMihrabTheme.palette.raisedSurface), 0xFF123A31);
+      expect(hex(kMihrabTheme.palette.text), 0xFFEDE6D8);
+      expect(hex(kMihrabTheme.palette.secondaryText), 0xFF9BB0AA);
+      expect(hex(kMihrabTheme.palette.mutedText!), 0xFF809A92);
+      expect(hex(kMihrabTheme.palette.accent), 0xFF2FD8A8);
+      expect(hex(kMihrabTheme.palette.gold), 0xFFE3BE7E);
+      expect(hex(kMihrabTheme.palette.onAccentColor), 0xFF04130F);
+
+      // ٢ — ورق المصحف.
+      expect(kWaraqTheme.id, 'parchment');
+      expect(kWaraqTheme.brightness, Brightness.light);
+      expect(hex(kWaraqTheme.palette.background), 0xFFF4EEE0);
+      expect(hex(kWaraqTheme.palette.surface), 0xFFFFFCF4);
+      expect(hex(kWaraqTheme.palette.raisedSurface), 0xFFEADFC8);
+      expect(hex(kWaraqTheme.palette.lineColor), 0xFFDCCFB4);
+      expect(hex(kWaraqTheme.palette.accent), 0xFF0B6B52);
+      expect(hex(kWaraqTheme.palette.accentDeepColor), 0xFF084F3D);
+      expect(hex(kWaraqTheme.palette.gold), 0xFF845B0F);
+      expect(hex(kWaraqTheme.palette.text), 0xFF16211D);
+      expect(hex(kWaraqTheme.palette.secondaryText), 0xFF4A5A52);
+      expect(hex(kWaraqTheme.palette.mutedText!), 0xFF58665E);
+      expect(hex(kWaraqTheme.palette.danger), 0xFFB23B2E);
+      expect(hex(kWaraqTheme.palette.onAccentColor), 0xFFFFFFFF);
+
+      // ٣ — نيلي.
+      expect(kNiliTheme.id, 'nile');
+      expect(hex(kNiliTheme.palette.background), 0xFF071521);
+      expect(hex(kNiliTheme.palette.surface), 0xFF0D2130);
+      expect(hex(kNiliTheme.palette.raisedSurface), 0xFF123448);
+      expect(hex(kNiliTheme.palette.lineColor), 0xFF1B3E52);
+      expect(hex(kNiliTheme.palette.accent), 0xFF4E9FE0);
+      expect(hex(kNiliTheme.palette.accentDeepColor), 0xFF2F79B8);
+      expect(hex(kNiliTheme.palette.gold), 0xFFD9B26A);
+      expect(hex(kNiliTheme.palette.text), 0xFFEDF3F8);
+      expect(hex(kNiliTheme.palette.secondaryText), 0xFF9FB4C2);
+      expect(hex(kNiliTheme.palette.mutedText!), 0xFF889CA9);
+      expect(hex(kNiliTheme.palette.danger), 0xFFE4685F);
+      expect(hex(kNiliTheme.palette.onAccentColor), 0xFF04121C);
+
+      // ٤ — عبّاسي.
+      expect(kAbbasiTheme.id, 'abbasid');
+      expect(hex(kAbbasiTheme.palette.background), 0xFF150F16);
+      expect(hex(kAbbasiTheme.palette.surface), 0xFF221523);
+      expect(hex(kAbbasiTheme.palette.raisedSurface), 0xFF2E1C2E);
+      expect(hex(kAbbasiTheme.palette.lineColor), 0xFF432C42);
+      expect(hex(kAbbasiTheme.palette.accent), 0xFFE38AA6);
+      expect(hex(kAbbasiTheme.palette.accentDeepColor), 0xFFC05F80);
+      expect(hex(kAbbasiTheme.palette.gold), 0xFFE9BE93);
+      expect(hex(kAbbasiTheme.palette.text), 0xFFF7F0F3);
+      expect(hex(kAbbasiTheme.palette.secondaryText), 0xFFB9A3AE);
+      expect(hex(kAbbasiTheme.palette.mutedText!), 0xFF99848F);
+      expect(hex(kAbbasiTheme.palette.danger), 0xFFE4685F);
+      expect(hex(kAbbasiTheme.palette.onAccentColor), 0xFF1A0A11);
+    });
+
+    test('on.accent مختلف لكل ثيم، مش لون واحد', () {
+      final onAccent =
+          kTarteelThemeSet.map((t) => t.palette.onAccentColor).toSet();
+      expect(onAccent.length, 4);
+    });
+
+    test('قاعدة «الخافت مش على المرتفع» متطبّقة في الكود', () {
+      for (final theme in kTarteelThemeSet) {
+        final palette = theme.palette;
+        // على المرتفع: الثانوي هو المسموح.
+        expect(palette.mutedOn(palette.background), palette.mutedText,
+            reason: theme.id);
+        expect(() => palette.mutedOn(palette.raisedSurface),
+            throwsA(isA<AssertionError>()),
+            reason: '${theme.id}: الخافت على المرتفع لازم يُرفض');
       }
+    });
 
-      check(kMihrabTheme, 0xFF06120F, 0xFF0C211B, 0xFF2FD8A8, 0xFFE3BE7E,
-          Brightness.dark);
-      check(kWaraqTheme, 0xFFF4EEE0, 0xFFFFFCF4, 0xFF0B6B52, 0xFF8E6210,
-          Brightness.light);
-      check(kNiliTheme, 0xFF071521, 0xFF0D2130, 0xFF4E9FE0, 0xFFD9B26A,
-          Brightness.dark);
-      check(kAbbasiTheme, 0xFF150F16, 0xFF221523, 0xFFE38AA6, 0xFFE9BE93,
-          Brightness.dark);
+    test('المعرّفات نص مش ترتيب، والقديمة بتتحوّل للجديدة', () {
+      expect(kTarteelThemeSet.map((t) => t.id).toList(),
+          <String>['mihrab_night', 'parchment', 'nile', 'abbasid']);
+      expect(tarteelThemeById('mihrab').id, 'mihrab_night');
+      expect(tarteelThemeById('waraq').id, 'parchment');
+      expect(tarteelThemeById('nili').id, 'nile');
+      expect(tarteelThemeById('abbasi').id, 'abbasid');
     });
 
     test('أسماء الثيمات بالعربي زي ما هي في التصميم', () {
@@ -98,14 +167,14 @@ void main() {
     test('الاختيار بيتحفظ وبيرجع بعد إعادة الفتح', () async {
       final provider = ThemeProvider();
       await provider.init();
-      expect(provider.spec.id, 'mihrab');
+      expect(provider.spec.id, 'mihrab_night');
 
-      await provider.selectTheme('abbasi');
-      expect(provider.spec.id, 'abbasi');
+      await provider.selectTheme('abbasid');
+      expect(provider.spec.id, 'abbasid');
 
       final again = ThemeProvider();
       await again.init();
-      expect(again.spec.id, 'abbasi');
+      expect(again.spec.id, 'abbasid');
     });
 
     test('كل ثيم بيبني ThemeData بلوحته هو', () {
@@ -274,7 +343,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('عبّاسي'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(themeProvider.spec.id, 'abbasi');
+    expect(themeProvider.spec.id, 'abbasid');
 
     // مفيش سويتش «الوضع الليلي» خلاص: الثيم هو المفتاح الوحيد.
     expect(find.text('الوضع الليلي'), findsNothing);
