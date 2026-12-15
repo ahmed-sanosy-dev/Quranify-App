@@ -11,7 +11,6 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.os.Build
 import android.os.IBinder
-import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import android.util.Log
@@ -192,7 +191,7 @@ class AdhanPlaybackService : Service() {
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .addAction(0, if (muted) "فتح الصوت" else "كتم", muteIntent)
             .addAction(0, "إيقاف", stop)
-            .setStyle(MediaStyle().setMediaSession(session?.sessionToken).setShowActionsInCompactView(0, 1))
+            .setStyle(MediaStyle().setMediaSession(session?.sessionToken).setShowActionsInCompactView(0))
             // سحب الإشعار = إيقاف الصوت. إشعار مختفي وصوت شغال = عطل.
             .setDeleteIntent(servicePendingIntent(ACTION_STOP, 3))
             .build()
