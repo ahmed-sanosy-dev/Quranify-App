@@ -65,13 +65,6 @@ class _FakeGateway implements NotificationGateway {
   Future<void> cancel(int id) async => cancelled.add(id);
 
   @override
-  Future<void> show({
-    required int id,
-    required String title,
-    required String body,
-  }) async {}
-
-  @override
   Future<bool> requestPermission() async => true;
 }
 

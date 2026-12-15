@@ -60,13 +60,6 @@ class _Gateway implements NotificationGateway {
 
   @override
   Future<void> cancelAll() async {}
-
-  @override
-  Future<void> show({
-    required int id,
-    required String title,
-    required String body,
-  }) async {}
 }
 
 class _Alarms extends AdhanAlarms {
