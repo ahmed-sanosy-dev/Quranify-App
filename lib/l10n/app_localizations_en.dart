@@ -229,6 +229,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shapeCurrent => 'Current';
 
   @override
+  String get shapeListCurrent => 'Star cards';
+
+  @override
+  String get shapePlayerCurrent => 'Cover and controls';
+
+  @override
   String get shapeCards => 'Quiet cards';
 
   @override

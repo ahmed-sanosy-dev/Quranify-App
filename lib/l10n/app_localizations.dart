@@ -509,6 +509,18 @@ abstract class AppLocalizations {
   /// **'الشكل الحالي'**
   String get shapeCurrent;
 
+  /// No description provided for @shapeListCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطاقات بنجمة'**
+  String get shapeListCurrent;
+
+  /// No description provided for @shapePlayerCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'غلاف وأزرار'**
+  String get shapePlayerCurrent;
+
   /// No description provided for @shapeCards.
   ///
   /// In ar, this message translates to:

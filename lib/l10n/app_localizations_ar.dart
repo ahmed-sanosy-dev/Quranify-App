@@ -226,6 +226,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shapeCurrent => 'الشكل الحالي';
 
   @override
+  String get shapeListCurrent => 'بطاقات بنجمة';
+
+  @override
+  String get shapePlayerCurrent => 'غلاف وأزرار';
+
+  @override
   String get shapeCards => 'بطاقات هادئة';
 
   @override

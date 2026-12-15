@@ -154,8 +154,17 @@ class _NavTab extends StatelessWidget {
                 horizontal: selected ? 12 : 0,
               ),
               decoration: BoxDecoration(
-                color: selected ? palette.accent : Colors.transparent,
+                // حبّة شفافة بلون التمييز، والاسم والأيقونة بلون التمييز —
+                // مش حبّة مصمتة، عشان التبويب المختار ما يطغاش على التلاتة.
+                color: selected
+                    ? palette.accent.withValues(alpha: 0.16)
+                    : Colors.transparent,
                 borderRadius: BorderRadius.circular(20),
+                border: selected
+                    ? Border.all(
+                        color: palette.accent.withValues(alpha: 0.35),
+                      )
+                    : null,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -164,7 +173,7 @@ class _NavTab extends StatelessWidget {
                     item.icon,
                     size: selected ? 17 : 22,
                     color: selected
-                        ? palette.background
+                        ? palette.accent
                         : palette.secondaryText.withValues(alpha: 0.55),
                   ),
                   if (selected) ...<Widget>[
@@ -181,7 +190,7 @@ class _NavTab extends StatelessWidget {
                           fontSize: 11.5,
                           height: 1.2,
                           fontWeight: FontWeight.w600,
-                          color: palette.background,
+                          color: palette.accent,
                         ),
                       ),
                     ),

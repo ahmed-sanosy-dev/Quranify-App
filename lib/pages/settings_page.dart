@@ -187,7 +187,7 @@ class _SettingsPageState extends State<SettingsPage> {
   /// اسم شكل قائمة السور كما يظهر في الإعدادات.
   String listShapeName(AppLocalizations l10n, SurahListShape shape) =>
       switch (shape) {
-        SurahListShape.current => l10n.shapeCurrent,
+        SurahListShape.current => l10n.shapeListCurrent,
         SurahListShape.cards => l10n.shapeCards,
         SurahListShape.flat => l10n.shapeFlat,
         SurahListShape.grid => l10n.shapeGrid,
@@ -196,7 +196,7 @@ class _SettingsPageState extends State<SettingsPage> {
   /// اسم شكل المشغّل كما يظهر في الإعدادات.
   String playerShapeName(AppLocalizations l10n, PlayerShape shape) =>
       switch (shape) {
-        PlayerShape.current => l10n.shapeCurrent,
+        PlayerShape.current => l10n.shapePlayerCurrent,
         PlayerShape.fullCover => l10n.shapeFullCover,
         PlayerShape.floating => l10n.shapeFloating,
         PlayerShape.minimal => l10n.shapeMinimal,
@@ -268,11 +268,11 @@ class _SettingsPageState extends State<SettingsPage> {
   /// في الإسناد بتقول «بلا اسم مؤذن» بدل ما تخترع اسمًا.
   String get _muezzinLabel {
     // الخدمة مش مسجّلة (بعض الاختبارات) → الافتراضي أذان مكة، وهو بلا اسم
-    // مؤذن في الإسناد.
+    // مؤذن في الإسناد، فبيظهر «غير محدد».
     final sound = _prayerSettings?.sound ?? PrayerSound.fallback;
     if (sound == PrayerSound.fajr) return 'بسيم عزامي';
     if (!sound.adhan) return 'نغمة تنبيه';
-    return 'بلا اسم مؤذن';
+    return 'غير محدد';
   }
 
   /// يفتح اختيار صوت الأذان. الاختيار بيتحفظ في إعدادات المواقيت، والجدولة
@@ -839,24 +839,29 @@ class _ThemePreviewCard extends StatelessWidget {
                 ),
                 child: Stack(
                   children: <Widget>[
-                    // شريط التاريخ الهجري.
+                    // شريط التاريخ الهجري (ذهبي) فوق.
                     Positioned(
-                      top: 8,
-                      right: 8,
-                      child: Container(
-                        width: 22,
-                        height: 2,
-                        decoration: BoxDecoration(
-                          color: palette.gold,
-                          borderRadius: BorderRadius.circular(1),
+                      top: 7,
+                      right: 7,
+                      left: 7,
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: Container(
+                          width: 30,
+                          height: 3,
+                          decoration: BoxDecoration(
+                            color: palette.gold,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
                         ),
                       ),
                     ),
                     // قوس المحراب.
-                    Center(
+                    Align(
+                      alignment: const Alignment(0, -0.25),
                       child: Container(
                         width: 18,
-                        height: 24,
+                        height: 22,
                         decoration: BoxDecoration(
                           color: palette.gold.withValues(alpha: 0.18),
                           borderRadius: const BorderRadius.vertical(
@@ -867,16 +872,26 @@ class _ThemePreviewCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    // شريط الوقت بلون التمييز.
+                    // شريط الوقت: سطح الثيم وفوقه شريط بلون التمييز.
                     Positioned(
-                      left: 8,
-                      bottom: 8,
+                      left: 7,
+                      right: 7,
+                      bottom: 7,
                       child: Container(
-                        width: 26,
-                        height: 3,
+                        height: 9,
+                        padding: const EdgeInsets.symmetric(horizontal: 3),
+                        alignment: Alignment.centerRight,
                         decoration: BoxDecoration(
-                          color: palette.accent,
-                          borderRadius: BorderRadius.circular(2),
+                          color: palette.surface,
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                        child: Container(
+                          width: 20,
+                          height: 3,
+                          decoration: BoxDecoration(
+                            color: palette.accent,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
                         ),
                       ),
                     ),

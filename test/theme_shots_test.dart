@@ -9,6 +9,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/settings_page.dart';
@@ -159,7 +160,7 @@ void main() {
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Text(
-                  'سورة رقم ${i + 1}',
+                  'سورة رقم ${arabicDigits(i + 1)}',
                   style: TextStyle(
                     fontFamily: TarteelTokens.bodyFontFamily,
                     color: kMihrabTheme.palette.text,

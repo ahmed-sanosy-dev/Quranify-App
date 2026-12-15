@@ -76,6 +76,8 @@
   "listShapeLabel": "Surah list shape",
   "playerShapeLabel": "Player shape",
   "shapeCurrent": "Current",
+  "shapeListCurrent": "Star cards",
+  "shapePlayerCurrent": "Cover and controls",
   "shapeCards": "Quiet cards",
   "shapeFlat": "Flat list",
   "shapeGrid": "Compact grid",

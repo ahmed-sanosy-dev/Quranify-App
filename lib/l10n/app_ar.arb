@@ -83,6 +83,8 @@
   "listShapeLabel": "شكل قائمة السور",
   "playerShapeLabel": "شكل المشغّل",
   "shapeCurrent": "الشكل الحالي",
+  "shapeListCurrent": "بطاقات بنجمة",
+  "shapePlayerCurrent": "غلاف وأزرار",
   "shapeCards": "بطاقات هادئة",
   "shapeFlat": "قائمة مسطّرة",
   "shapeGrid": "شبكة مصغّرة",
