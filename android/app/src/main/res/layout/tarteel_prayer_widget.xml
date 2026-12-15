@@ -58,11 +58,15 @@
     </LinearLayout>
 
     <!-- الفراغات هي اللي بتاخد المساحة الزيادة، مش العناصر. -->
-    <Space
+    <!-- الفراغات بـLinearLayout فاضي مش Space: RemoteViews بيرفض يـinflate
+         `android.widget.Space` («Class not allowed to inflate»)، والودجت
+         كان بيقول «Can't load widget» على الـlauncher (مقاس ١٦ ديسمبر). -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:minHeight="4dp" />
+        android:minHeight="4dp"
+        android:orientation="vertical" />
 
     <!-- البطل: عنوان فوقه، سطر الصلاة، وسطر العدّاد تحته — بارتفاعه الطبيعي. -->
     <LinearLayout
@@ -134,11 +138,12 @@
         </LinearLayout>
     </LinearLayout>
 
-    <Space
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:minHeight="8dp" />
+        android:minHeight="8dp"
+        android:orientation="vertical" />
 
     <!-- صف المواقيت: ست خانات بترتيب RTL: الفجر · الشروق · الظهر · العصر ·
          المغرب · العشاء. الشروق بلا أذان وبلا تظليل. -->
@@ -312,17 +317,18 @@
         </LinearLayout>
     </LinearLayout>
 
-    <Space
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="3"
-        android:minHeight="8dp" />
+        android:minHeight="8dp"
+        android:orientation="vertical" />
 
     <!-- شريط التقدّم ٣dp: بيتعبّى من اليمين (RTL) بنسبة ما عدّى بين الصلاة
          السابقة والصلاة الجاية. -->
     <ProgressBar
         android:id="@+id/prayer_widget_progress"
-        style="?android:attr/progressBarStyleHorizontal"
+        style="@android:style/Widget.ProgressBar.Horizontal"
         android:layout_width="match_parent"
         android:layout_height="3dp"
         android:layoutDirection="rtl"
