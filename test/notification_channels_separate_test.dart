@@ -31,7 +31,10 @@ void main() {
 
     expect(reminder.importance, Importance.high);
     expect(adhan.importance, Importance.high);
-    expect(adhan.sound, isA<RawResourceAndroidNotificationSound>());
+    // ١٥ ديسمبر ٢٠٢٦: الصوت ملك خدمة الأذان (USAGE_ALARM). الإشعار نفسه بلا
+    // صوت، وإلا النظام بيرنّ نغمته جنب الأذان (قياس المحاكي: ٩ ثواني نغمة).
+    expect(adhan.playSound, isFalse);
+    expect(adhan.sound, isNull);
     expect(adhan.category, AndroidNotificationCategory.alarm);
   });
 

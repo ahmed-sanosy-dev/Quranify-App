@@ -21,10 +21,12 @@ void main() {
 
     // زر إيقاف واحد من غير فتح التطبيق.
     final actions = android.actions!;
-    expect(actions.length, 1);
-    expect(actions.single.id, 'stop');
-    expect(actions.single.showsUserInterface, isFalse);
-    expect(actions.single.cancelNotification, isTrue);
+    // ١٥ ديسمبر ٢٠٢٦: المسار الكامل من الدرج = إيقاف الأذان + فتح شاشة الأذان.
+    expect(actions.length, 2);
+    final stop = actions.firstWhere((action) => action.id == 'stop');
+    expect(stop.showsUserInterface, isFalse);
+    expect(stop.cancelNotification, isTrue);
+    expect(actions.map((action) => action.id), contains('open'));
   });
 
   test('المانيفست بيعلن USE_FULL_SCREEN_INTENT', () {

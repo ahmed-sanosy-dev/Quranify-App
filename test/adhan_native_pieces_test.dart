@@ -67,9 +67,12 @@ void main() {
     expect(manifest.contains('SCHEDULE_EXACT_ALARM'), isTrue);
   });
 
-  test('المستقبِل بيبدأ الخدمة وبيبلع الفشل عشان إشعار القناة يفضل شغال', () {
+  test('المستقبِل بيبدأ الخدمة، ولو النظام منعه بيعرض مسار بديل', () {
     expect(receiver.contains('AdhanPlaybackService.start(context, resource)'),
         isTrue);
-    expect(receiver.contains('catch (error: Exception)'), isTrue);
+    // ١٥ ديسمبر ٢٠٢٦: قيد بدء الخدمات من الخلفية بيرمي Throwable مش Exception،
+    // والقناة بقت صامتة فبلع الخطأ = أذان ضايع. بقى فيه إشعار بديل.
+    expect(receiver.contains('catch (error: Throwable)'), isTrue);
+    expect(receiver.contains('AdhanFallbackNotification.show'), isTrue);
   });
 }
