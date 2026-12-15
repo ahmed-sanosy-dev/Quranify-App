@@ -2,6 +2,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:flutter/services.dart';
 import 'package:quran_fi/consts/tasbih_adhkar.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
@@ -104,7 +105,7 @@ class _TasbihPageState extends State<TasbihPage>
                       child: Semantics(
                         button: true,
                         label: l10n.tasbihTapHint,
-                        value: '${state.count}',
+                        value: arabicDigits(state.count),
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: _tap,
@@ -127,7 +128,7 @@ class _TasbihPageState extends State<TasbihPage>
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Text(
-                                      '${state.count}',
+                                      arabicDigits(state.count),
                                       style: TextStyle(
                                         fontFamily:
                                             TarteelTokens.headingFontFamily,

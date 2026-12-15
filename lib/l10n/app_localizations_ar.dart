@@ -1,3 +1,4 @@
+import 'package:quran_fi/helper/arabic_numbers.dart';
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
 import 'app_localizations.dart';
@@ -307,7 +308,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String tasbihCycles(int count) {
-    return 'الدورات: $count';
+    return 'الدورات: ${arabicDigits(count)}';
   }
 
   @override

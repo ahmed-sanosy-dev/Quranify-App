@@ -92,7 +92,8 @@ void main() {
     ));
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('0'), findsOneWidget);
+    // ١٥ ديسمبر ٢٠٢٦: العدّاد بأرقام عربية-هندية زي باقي التطبيق.
+    expect(find.text('٠'), findsOneWidget);
     final counter = find.byKey(const ValueKey<String>('tasbih-ring'));
     await tester.tap(counter);
     await tester.pump();
@@ -101,10 +102,10 @@ void main() {
     await tester.tap(counter);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('3'), findsOneWidget);
+    expect(find.text('٣'), findsOneWidget);
 
     await tester.tap(find.byTooltip('تصفير'));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('0'), findsOneWidget);
+    expect(find.text('٠'), findsOneWidget);
   });
 }

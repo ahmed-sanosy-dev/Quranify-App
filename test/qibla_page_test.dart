@@ -31,7 +31,8 @@ void main() {
     await tester.pump();
 
     // زاوية الكعبة من رشيد ١٣٧٫٦٣ → ١٣٨°، والانحراف ٤٨° يمين.
-    expect(find.textContaining('138°'), findsOneWidget);
+    // ١٥ ديسمبر ٢٠٢٦: قرار المستخدم عربي-هندي في كل الواجهة.
+    expect(find.textContaining('١٣٨°'), findsOneWidget);
     // R3-٤: بعد تصحيح الانحراف المغناطيسي (~+٤٫٩° في رشيد):
     // ١٣٧٫٦٣ − (٩٠ + ٤٫٨٩) = ٤٢٫٧٤ → ٤٣° يمين.
     expect(find.text('43° يمين'), findsOneWidget);
@@ -97,7 +98,8 @@ void main() {
     await tester.pump();
 
     expect(find.text('حسّاس الاتجاه مش متاح'), findsOneWidget);
-    expect(find.textContaining('138°'), findsOneWidget);
+    // ١٥ ديسمبر ٢٠٢٦: قرار المستخدم عربي-هندي في كل الواجهة.
+    expect(find.textContaining('١٣٨°'), findsOneWidget);
 
     await controller.close();
   });

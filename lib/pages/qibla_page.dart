@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/services/compass.dart';
 import 'package:quran_fi/services/magnetic_declination.dart';
 import 'package:quran_fi/services/prayer_times.dart';
@@ -133,7 +134,7 @@ class _QiblaPageState extends State<QiblaPage> {
         children: [
           Text(
             'اتجاه الكعبة من ${_city.nameAr}: '
-            '${_qiblaBearing.round()}° من الشمال',
+            '${arabicDigits(_qiblaBearing.round())}° من الشمال',
             style: TextStyle(
               fontFamily: TarteelTokens.bodyFontFamily,
               fontSize: 15,
@@ -222,7 +223,7 @@ class _QiblaPageState extends State<QiblaPage> {
             'الحساب: زاوية الدائرة العظمى بين موقعك والكعبة (٢١٫٤٢٢٥ شمالًا، '
             '٣٩٫٨٢٥٢ شرقًا). حسّاس الجهاز بيقيس الشمال المغناطيسي، فبنصحّح '
             'الفرق (الانحراف المغناطيسي في ${_city.nameAr} حوالي '
-            '${_declination.abs().toStringAsFixed(1)}° '
+            '${arabicDigits(_declination.abs().toStringAsFixed(1))}° '
             '${_declination >= 0 ? 'شرق' : 'غرب'}) عشان السهم يشاور على '
             'الشمال الحقيقي.',
             style: TextStyle(
