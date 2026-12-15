@@ -15,7 +15,9 @@ import 'package:quran_fi/pages/hadith_page.dart';
 import 'package:quran_fi/pages/qibla_page.dart';
 import 'package:quran_fi/pages/radio_page.dart';
 import 'package:quran_fi/pages/tasbih_page.dart';
+import 'package:quran_fi/pages/mushaf_pages_page.dart';
 import 'package:quran_fi/pages/videos_page.dart';
+import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/services/compass.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/tasbih_state.dart';
@@ -28,6 +30,8 @@ const Size kPhone390 = Size(390, 844);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  late QuranMushaf mushaf;
 
   setUpAll(() async {
     // الخط العربي مش مربوط في الريبو، فبدون تحميله الصور بتطلع مربعات.
@@ -51,6 +55,10 @@ void main() {
   });
 
   setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
+
+  setUpAll(() async {
+    mushaf = await const QuranRepository().load();
+  });
 
   Future<void> phone(WidgetTester tester) async {
     tester.view.physicalSize = kPhone390;
@@ -136,6 +144,13 @@ void main() {
     await tester.pumpWidget(host(const TasbihPage()));
     await settle(tester);
     await capture(tester, '390-tasbih');
+  });
+
+  testWidgets('فهرس المصحف ٣٩٠×٨٤٤', (tester) async {
+    await phone(tester);
+    await tester.pumpWidget(host(MushafPagesPage(mushaf: mushaf)));
+    await settle(tester);
+    await capture(tester, '390-mushaf-pages');
   });
 
   testWidgets('القبلة ٣٩٠×٨٤٤', (tester) async {
