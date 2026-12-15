@@ -2,9 +2,11 @@ package com.tarteel.app
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
+import android.view.WindowManager
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -33,7 +35,31 @@ class MainActivity : AudioServiceActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applyAdhanLockScreenFlags(intent)
         captureVerse(intent)
+    }
+
+    /**
+     * شاشة الأذان لازم تبان والتليفون مقفول، وتصحّي الشاشة.
+     *
+     * مش بنعمل ده لكل فتحة للتطبيق: العلم بيتفعّل بس لما الـactivity تتفتح من
+     * إشعار الأذان (`tarteel_adhan=true` في الـextras). غير كده السلوك زي ما
+     * هو، لأن `setTurnScreenOn` على كل فتحة بيسخّف البطارية ومزعج.
+     */
+    private fun applyAdhanLockScreenFlags(intent: Intent?) {
+        val fromAdhan = intent?.getBooleanExtra(KEY_ADHAN, false) ?: false
+        if (!fromAdhan) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        } else {
+            @Suppress("DEPRECATION")
+            window.addFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON,
+            )
+        }
+        Log.d(TarteelWidgetProvider.TAG, "adhan lock-screen flags applied")
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -196,6 +222,7 @@ class MainActivity : AudioServiceActivity() {
 
     companion object {
         private const val CHANNEL = "tarteel/widget"
+        const val KEY_ADHAN = "tarteel_adhan"
         private const val SYSTEM_CHANNEL = "tarteel/system"
     }
 }
