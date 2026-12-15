@@ -698,7 +698,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutAzkarBody.
   ///
   /// In ar, this message translates to:
-  /// **'نصوص أذكار السبحة من OpenDua v0.0.4 (opendua.org)، بياناتها التحريرية منشورة تحت CC BY 4.0، ولا تدّعي OpenDua ملكية النصوص الدينية الأصلية.'**
+  /// **'نصوص أذكار السبحة مأخوذة من مشروع OpenDua. الإصدار 0.0.4 على opendua.org. بياناته التحريرية منشورة تحت رخصة CC BY 4.0. ولا يدّعي المشروع ملكية النصوص الدينية الأصلية.'**
   String get aboutAzkarBody;
 
   /// No description provided for @reminderPermissionDenied.
@@ -716,7 +716,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutAzkarSectionsBody.
   ///
   /// In ar, this message translates to:
-  /// **'نصوص الأذكار ونقلها اللاتيني وترجماتها من مشروع «Duas & Azkar with Translation and Transliteration, SAKINA DevGroup» تحت CC BY 4.0، وتُعرض كما هي بلا تعديل. عناوين الأقسام معرَّبة للدلالة، واسم القسم الأصلي يظهر تحتها. الرابط: github.com/SakinaDevGroup/dua-azkar-translation-transliteration'**
+  /// **'نصوص الأذكار ونقلها اللاتيني وترجماتها من مشروع SAKINA DevGroup. منشورة تحت رخصة CC BY 4.0، وتُعرض كما هي بلا تعديل. عناوين الأقسام معرَّبة للدلالة، واسم القسم الأصلي يظهر تحتها. الرابط: github.com/SakinaDevGroup/dua-azkar-translation-transliteration'**
   String get aboutAzkarSectionsBody;
 
   /// No description provided for @aboutRecitationsTitle.
