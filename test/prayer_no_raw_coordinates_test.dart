@@ -52,6 +52,17 @@ void main() {
       expect(find.textContaining(raw), findsNothing,
           reason: 'الإحداثيات الخام ظاهرة للمستخدم: $raw');
     }
-    expect(find.text('تحديد الموقع يدويًا'), findsOneWidget);
+    // صف موقع واحد بس، بيقول الوضع الحالي، ومفيش صفوف مكررة.
+    expect(find.text('الموقع'), findsOneWidget);
+    expect(find.text('موقعي'), findsNothing);
+    expect(find.text('تحديد الموقع يدويًا'), findsNothing);
+
+    // الدوس عليه بيفتح الأفعال المتاحة.
+    await tester.tap(find.text('الموقع'));
+    await tester.pumpAndSettle();
+    expect(find.text('تغيير الموقع'), findsOneWidget);
+    expect(find.text('استخدم موقع الجهاز'), findsOneWidget);
+    expect(find.text('اختار مدينة من القايمة'), findsOneWidget);
+    expect(find.text('إدخال إحداثيات يدويًا'), findsOneWidget);
   });
 }

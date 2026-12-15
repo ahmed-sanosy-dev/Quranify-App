@@ -21,7 +21,9 @@ class HijriBanner extends StatelessWidget {
     final hijri = HijriDate.fromGregorian(date ?? DateTime.now());
     return Semantics(
       button: onTap != null,
-      label: 'التاريخ الهجري: ${hijri.label} ${hijri.sourceLabel}',
+      label: hijri.confirmed
+          ? 'التاريخ الهجري: ${hijri.label}، حسب إعلان دار الإفتاء المصرية'
+          : 'التاريخ الهجري: ${hijri.label}، تقديري بانتظار إعلان دار الإفتاء',
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(TarteelTokens.radiusSm),
@@ -42,28 +44,20 @@ class HijriBanner extends StatelessWidget {
                   Icon(Icons.calendar_month_outlined,
                       size: 16, color: colors.outline),
                   const SizedBox(width: TarteelTokens.spaceXs),
+                  // جملة واحدة مفهومة بدل «٦ رجب ١٤٤٨ هـ» + «· إعلان دار
+                  // الإفتاء» مقطوعة لوحدها (١٥ ديسمبر ٢٠٢٦).
                   Flexible(
                     child: Text(
-                      hijri.label,
-                      maxLines: 1,
+                      hijri.confirmed
+                          ? '${hijri.label} — حسب إعلان دار الإفتاء المصرية'
+                          : '${hijri.label} — تقديري، بانتظار إعلان دار الإفتاء',
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontFamily: TarteelTokens.bodyFontFamily,
-                        fontSize: 13,
-                        color: colors.onSurface,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: TarteelTokens.spaceXs),
-                  Flexible(
-                    child: Text(
-                      hijri.sourceLabel,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: TarteelTokens.bodyFontFamily,
-                        fontSize: 11,
-                        color: colors.outline,
+                        fontSize: 12,
+                        height: 1.35,
+                        color: colors.onSurface.withValues(alpha: 0.85),
                       ),
                     ),
                   ),

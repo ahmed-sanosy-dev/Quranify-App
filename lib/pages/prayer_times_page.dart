@@ -228,6 +228,67 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
     ));
   }
 
+  /// وصف الوضع الحالي للموقع في سطر واحد: اسم المكان + مصدره.
+  String get _locationValue {
+    if (_settings.usesLocation) {
+      return 'موقع الجهاز · ${_settings.coordinates.placeLabel}';
+    }
+    return '${_settings.city.nameAr} · يدوي';
+  }
+
+  /// الأفعال المتاحة للموقع: موقع الجهاز، أو مدينة من القايمة، أو إحداثيات.
+  Future<void> _showLocationActions() async {
+    final colors = Theme.of(context).colorScheme;
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: colors.surface,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        void run(VoidCallback action) {
+          Navigator.of(sheetContext).pop();
+          action();
+        }
+
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(TarteelTokens.spaceMd),
+                child: Text(
+                  'تغيير الموقع',
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.bodyFontFamily,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: colors.primary,
+                  ),
+                ),
+              ),
+              ListTile(
+                leading: Icon(Icons.my_location, color: colors.primary),
+                title: const Text('استخدم موقع الجهاز'),
+                subtitle: const Text('أدق مواقيت، ومحتاج إذن الموقع'),
+                onTap: () => run(_useMyLocation),
+              ),
+              ListTile(
+                leading: Icon(Icons.location_city, color: colors.primary),
+                title: const Text('اختار مدينة من القايمة'),
+                onTap: () => run(_pickCity),
+              ),
+              ListTile(
+                leading: Icon(Icons.edit_location_alt, color: colors.primary),
+                title: const Text('إدخال إحداثيات يدويًا'),
+                onTap: () => run(_enterCoordinates),
+              ),
+              const SizedBox(height: 20),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   /// إدخال الإحداثيات يدويًا لمن مش عايز يدي إذن الموقع.
   Future<void> _enterCoordinates() async {
     final latitudeController = TextEditingController(
@@ -558,38 +619,16 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                     ),
                   ),
                 const Divider(height: TarteelTokens.spaceLg),
+                // صف واحد للموقع بدل تلاتة (١٥ ديسمبر ٢٠٢٦): «موقعي» و«تحديد
+                // الموقع يدويًا» و«المدينة» كانوا بيقولوا نفس الحاجة بثلاث
+                // صيغ. دلوقتي سطر واحد بيقول الوضع الحالي، والدوس بيفتح
+                // الأفعال المتاحة.
                 _SettingRow(
-                  label: 'موقعي',
-                  value:
-                      _locating ? 'بيتحدد…' : _settings.coordinates.sourceLabel,
+                  label: 'الموقع',
+                  value: _locationValue,
                   onTap: () {
-                    if (!_locating) _useMyLocation();
+                    if (!_locating) _showLocationActions();
                   },
-                ),
-                // الإحداثيات الخام مش بتتعرض للمستخدم: كانت `30.4164، 31.4044`
-                // على الشاشة (بيانات مطوّر، والترتيب ملخبط). بتفضل في الـprefs،
-                // والسطر ده بيفتح إدخالها يدويًا.
-                _SettingRow(
-                  label: 'تحديد الموقع يدويًا',
-                  value: _settings.coordinates.placeLabel,
-                  onTap: () {
-                    if (!_locating) _enterCoordinates();
-                  },
-                ),
-                if (_settings.coordinates.fromDevice)
-                  _SettingRow(
-                    label: _settings.coordinates.placeRowLabel,
-                    value: _settings.coordinates.placeLabel,
-                    onTap: () {
-                      if (!_locating) _useMyLocation();
-                    },
-                  ),
-                _SettingRow(
-                  label: 'المدينة',
-                  value: _settings.usesLocation
-                      ? 'موقع الجهاز شغّال'
-                      : _settings.city.nameAr,
-                  onTap: _pickCity,
                 ),
                 _SettingRow(
                   label: 'طريقة الحساب',
