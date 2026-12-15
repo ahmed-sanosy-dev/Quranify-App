@@ -18,6 +18,13 @@ void main() {
     expect(android.importance, Importance.high);
     expect(android.priority, Priority.high);
     expect(android.channelId, 'adhan_makkah');
+
+    // زر إيقاف واحد من غير فتح التطبيق.
+    final actions = android.actions!;
+    expect(actions.length, 1);
+    expect(actions.single.id, 'stop');
+    expect(actions.single.showsUserInterface, isFalse);
+    expect(actions.single.cancelNotification, isTrue);
   });
 
   test('المانيفست بيعلن USE_FULL_SCREEN_INTENT', () {

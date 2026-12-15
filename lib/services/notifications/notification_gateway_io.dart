@@ -3,6 +3,8 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:quran_fi/services/notifications/adhan_action_handler.dart';
+import 'package:quran_fi/services/notifications/adhan_commands.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
@@ -34,6 +36,21 @@ NotificationDetails adhanNotificationDetails(String? soundResource) =>
         ongoing: true,
         autoCancel: false,
         visibility: NotificationVisibility.public,
+        // «إيقاف الأذان» من غير فتح التطبيق. صوت الأذان دلوقتي هو صوت القناة
+        // نفسها، فإلغاء الإشعار هو اللي بيوقف الصوت فعليًا — الزر بيعمل ده
+        // بـ`cancelNotification: true` من غير أي كود Dart.
+        //
+        // مفيش زر «كتم» بقصد: أندرويد ما بيسمحش بكتم صوت قناة لإشعار واحد؛
+        // الكتم بيبقى ممكن لما الأذان يتشغّل من مشغّل التطبيق نفسه (تصميم
+        // شاشة الأذان الجديدة)، وساعتها بيستخدم adhan_commands.dart.
+        actions: const <AndroidNotificationAction>[
+          AndroidNotificationAction(
+            kAdhanActionStop,
+            'إيقاف الأذان',
+            showsUserInterface: false,
+            cancelNotification: true,
+          ),
+        ],
       ),
       iOS: const DarwinNotificationDetails(),
     );
@@ -101,7 +118,11 @@ class LocalNotificationGateway
         requestSoundPermission: false,
       ),
     );
-    await _plugin.initialize(settings: settings);
+    await _plugin.initialize(
+      settings: settings,
+      // أزرار إشعار الأذان بتتنفّذ في background isolate من غير فتح التطبيق.
+      onDidReceiveBackgroundNotificationResponse: adhanActionBackgroundHandler,
+    );
     _ready = true;
   }
 
