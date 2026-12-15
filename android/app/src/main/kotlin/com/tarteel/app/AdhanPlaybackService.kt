@@ -8,6 +8,8 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.Build
 import android.os.Handler
@@ -58,6 +60,74 @@ class AdhanPlaybackService : Service() {
         }
     }
 
+    private var focusRequest: AudioFocusRequest? = null
+
+    /** مستمع التركيز على الأندرويد الأقدم من ٨ (قبل AudioFocusRequest). */
+    private val legacyFocusListener = AudioManager.OnAudioFocusChangeListener { change ->
+        onFocusChange(change)
+    }
+
+    private val audioManager: AudioManager?
+        get() = getSystemService(AudioManager::class.java)
+
+    /**
+     * طلب تركيز الصوت بنفس خصائص المنبّه (USAGE_ALARM).
+     *
+     * من غير التركيز، خدمة شغالة على قناة صامتة بتبان من برّه بالظبط زي قناة
+     * من غير صوت: مفيش حاجة بتقول إن الصوت طلع ولا لأ (ملاحظة المراجعة
+     * ١٦ ديسمبر). ولو حد تاني واخد التركيز (مكالمة مثلًا) بنقف بدل ما نتصارع.
+     */
+    private fun requestFocus(): Boolean {
+        val manager = audioManager ?: return false
+        val granted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                .setAudioAttributes(adhanAttributes())
+                .setAcceptsDelayedFocusGain(false)
+                .setOnAudioFocusChangeListener { change -> onFocusChange(change) }
+                .build()
+            focusRequest = request
+            manager.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        } else {
+            @Suppress("DEPRECATION")
+            manager.requestAudioFocus(
+                legacyFocusListener,
+                AudioManager.STREAM_ALARM,
+                AudioManager.AUDIOFOCUS_GAIN_TRANSIENT,
+            ) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        }
+        if (!granted) Log.w(TAG, "adhan focus not granted, playing anyway (alarm)")
+        return granted
+    }
+
+    private fun onFocusChange(change: Int) {
+        when (change) {
+            AudioManager.AUDIOFOCUS_LOSS,
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                Log.w(TAG, "adhan focus lost, stopping")
+                stopPlayback()
+            }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK ->
+                player?.setVolume(0.2f, 0.2f)
+        }
+    }
+
+    private fun abandonFocus() {
+        val manager = audioManager ?: return
+        val request = focusRequest
+        if (request != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            manager.abandonAudioFocusRequest(request)
+        } else {
+            @Suppress("DEPRECATION")
+            manager.abandonAudioFocus(legacyFocusListener)
+        }
+        focusRequest = null
+    }
+
+    private fun adhanAttributes(): AudioAttributes = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_ALARM)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        .build()
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
@@ -74,6 +144,13 @@ class AdhanPlaybackService : Service() {
             }
         }
         val requested = intent?.getStringExtra(EXTRA_RESOURCE)
+        if (requested == null && player == null && resource.isEmpty()) {
+            // النظام بعت الخدمة تاني (START_STICKY) بعد ما العمل خلص: مفيش
+            // صوت يتشغّل، فمفيش إشعار يتعلّق من غير حاجة (ملاحظة المراجعة).
+            Log.d(TAG, "restart with nothing to play, stopping")
+            stopSelf()
+            return START_NOT_STICKY
+        }
         if (requested != null && requested != resource) {
             resource = requested
             startPlayback()
@@ -95,13 +172,9 @@ class AdhanPlaybackService : Service() {
             return
         }
         releasePlayer()
+        requestFocus()
         player = MediaPlayer().apply {
-            setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build(),
-            )
+            setAudioAttributes(adhanAttributes())
             val afd = resources.openRawResourceFd(resId)
             setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
             afd.close()
@@ -126,6 +199,7 @@ class AdhanPlaybackService : Service() {
     private fun stopPlayback() {
         ticker.removeCallbacks(tickRunnable)
         releasePlayer()
+        abandonFocus()
         updatePlaybackState()
         notifyState()
         stopForeground(STOP_FOREGROUND_REMOVE)

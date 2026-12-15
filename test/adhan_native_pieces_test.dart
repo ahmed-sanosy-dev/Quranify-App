@@ -42,6 +42,20 @@ void main() {
     expect(service.contains('AudioAttributes.USAGE_MEDIA'), isFalse);
   });
 
+  test('الخدمة بتاخد تركيز الصوت وبترجّعه، ومش بتفضل بعد ما تخلص', () {
+    // ملاحظة المراجعة ١٦ ديسمبر: خدمة شغالة على قناة صامتة من غير تركيز صوت
+    // بتبان من برّه زي قناة من غير صوت بالظبط.
+    expect(service.contains('requestAudioFocus'), isTrue);
+    expect(service.contains('AudioManager.AUDIOFOCUS_GAIN_TRANSIENT'), isTrue);
+    expect(service.contains('USAGE_ALARM'), isTrue);
+    expect(service.contains('abandonAudioFocusRequest'), isTrue);
+    expect(service.contains('AUDIOFOCUS_LOSS'), isTrue,
+        reason: 'لو حد تاني واخد التركيز (مكالمة) الخدمة تقف');
+    // إعادة تشغيل الخدمة بعد ما العمل خلص ما تعلّقش إشعار من غير صوت.
+    expect(service.contains('restart with nothing to play, stopping'), isTrue);
+    expect(service.contains('return START_NOT_STICKY'), isTrue);
+  });
+
   test('نهاية الأذان وسحب الإشعار بيوقفوا الخدمة', () {
     // نهاية الملف.
     expect(service.contains('setOnCompletionListener'), isTrue);
