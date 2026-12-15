@@ -10,7 +10,9 @@ import android.content.Intent
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import android.util.Log
@@ -34,6 +36,15 @@ class AdhanPlaybackService : Service() {
     private var session: MediaSessionCompat? = null
     private var muted = false
     private var resource: String = ""
+
+    /** تحديث سطر «باقي …» كل ١٠ ثواني (سبِك: الإشعار بيتحدّث أثناء الأذان). */
+    private val ticker = Handler(Looper.getMainLooper())
+    private val tickRunnable = object : Runnable {
+        override fun run() {
+            refreshNotification()
+            ticker.postDelayed(this, TICK_MS)
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -70,6 +81,8 @@ class AdhanPlaybackService : Service() {
             startPlayback()
         }
         startForeground(NOTIFICATION_ID, buildNotification())
+        ticker.removeCallbacks(tickRunnable)
+        ticker.postDelayed(tickRunnable, TICK_MS)
         return START_STICKY
     }
 
@@ -111,6 +124,7 @@ class AdhanPlaybackService : Service() {
     }
 
     private fun stopPlayback() {
+        ticker.removeCallbacks(tickRunnable)
         releasePlayer()
         updatePlaybackState()
         notifyState()
@@ -161,6 +175,32 @@ class AdhanPlaybackService : Service() {
         )
     }
 
+    /** الوقت الباقي من الأذان في سطر الإشعار. */
+    private fun remainingText(): String {
+        val current = player ?: return "الأذان يُبثّ الآن"
+        val duration = try {
+            current.duration
+        } catch (_: IllegalStateException) {
+            -1
+        }
+        val position = try {
+            current.currentPosition
+        } catch (_: IllegalStateException) {
+            0
+        }
+        if (duration <= 0) return "الأذان يُبثّ الآن"
+        val left = ((duration - position) / 1000).coerceAtLeast(0)
+        val minutes = DailyVerseNative.arabicDigits(left / 60)
+        val seconds = DailyVerseNative.arabicDigits(left % 60).padStart(2, '٠')
+        return "باقي " + minutes + ":" + seconds
+    }
+
+    /** يعيد بناء الإشعار بنفس المحتوى الحالي (سطر الوقت بيتغيّر كل ١٠ ثواني). */
+    private fun refreshNotification() {
+        val manager = getSystemService(NotificationManager::class.java) ?: return
+        manager.notify(NOTIFICATION_ID, buildNotification())
+    }
+
     private fun notifyState() {
         val intent = Intent(ACTION_STATE).setPackage(packageName)
         intent.putExtra(EXTRA_PLAYING, player?.isPlaying == true)
@@ -170,6 +210,8 @@ class AdhanPlaybackService : Service() {
 
     private fun buildNotification(): Notification {
         ensureChannel()
+        val stop = servicePendingIntent(ACTION_STOP, 1)
+        val muteIntent = servicePendingIntent(if (muted) ACTION_UNMUTE else ACTION_MUTE, 2)
         val open = PendingIntent.getActivity(
             this,
             0,
@@ -178,20 +220,24 @@ class AdhanPlaybackService : Service() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val stop = servicePendingIntent(ACTION_STOP, 1)
-        val muteIntent = servicePendingIntent(if (muted) ACTION_UNMUTE else ACTION_MUTE, 2)
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("الأذان يُبثّ الآن")
-            .setContentText("اضغط لفتح شاشة الأذان")
+            .setContentText(remainingText())
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentIntent(open)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
+            // ترتيب الأزرار زي السبِك: إيقاف الأذان (الأساسي)، كتم، فتح.
+            .addAction(0, "إيقاف الأذان", stop)
             .addAction(0, if (muted) "فتح الصوت" else "كتم", muteIntent)
-            .addAction(0, "إيقاف", stop)
-            .setStyle(MediaStyle().setMediaSession(session?.sessionToken).setShowActionsInCompactView(0))
+            .addAction(0, "فتح", open)
+            .setStyle(
+                MediaStyle()
+                    .setMediaSession(session?.sessionToken)
+                    .setShowActionsInCompactView(0, 1),
+            )
             // سحب الإشعار = إيقاف الصوت. إشعار مختفي وصوت شغال = عطل.
             .setDeleteIntent(servicePendingIntent(ACTION_STOP, 3))
             .build()
@@ -224,6 +270,7 @@ class AdhanPlaybackService : Service() {
     }
 
     override fun onDestroy() {
+        ticker.removeCallbacks(tickRunnable)
         releasePlayer()
         session?.release()
         session = null
@@ -237,6 +284,10 @@ class AdhanPlaybackService : Service() {
         private const val CHANNEL_ID = "adhan_playback"
         private const val NOTIFICATION_ID = 7301
 
+        /** كل ١٠ ثواني: سطر الوقت الباقي بيتحدّث من غير ما الصوت يتأثر. */
+        private const val TICK_MS = 10_000L
+
+        const val ACTION_START = "com.tarteel.app.adhan.START"
         const val ACTION_STOP = "com.tarteel.app.adhan.STOP"
         const val ACTION_MUTE = "com.tarteel.app.adhan.MUTE"
         const val ACTION_UNMUTE = "com.tarteel.app.adhan.UNMUTE"

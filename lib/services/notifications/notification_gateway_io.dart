@@ -27,9 +27,10 @@ NotificationDetails adhanNotificationDetails(String? soundResource) =>
         channelDescription: 'تذكيرات ترتيل ومواقيت الصلاة',
         importance: Importance.high,
         priority: Priority.high,
-        sound: soundResource == null
-            ? null
-            : RawResourceAndroidNotificationSound(soundResource),
+        // مفيش صوت على الإشعار: الصوت ملك خدمة الأذان. لو القناة رنّت كمان
+        // المستخدم بيسمع نغمة نظام بدل الأذان (مقاس على المحاكي ١٥ ديسمبر).
+        playSound: false,
+        sound: null,
         fullScreenIntent: true,
         category: AndroidNotificationCategory.alarm,
         ongoing: true,
@@ -40,12 +41,19 @@ NotificationDetails adhanNotificationDetails(String? soundResource) =>
         // زر إيقاف للـfallback: صوت القناة هو اللي بيصحّي المستخدم لما خدمة
         // الأذان ما تشتغلش، وإلغاء الإشعار بيوقف الصوت. أزرار الخدمة الحقيقية
         // (كتم/إيقاف/تقدّم) بتتعمل في الإشعار الأصلي جوه الخدمة نفسها.
+        // المسار الكامل من الدرج: إيقاف الأذان، وفتح شاشة الأذان. «كتم»
+        // بيتعمل في إشعار الخدمة نفسه لأنها هي اللي بتملك الصوت.
         actions: const <AndroidNotificationAction>[
           AndroidNotificationAction(
             'stop',
             'إيقاف الأذان',
             showsUserInterface: false,
             cancelNotification: true,
+          ),
+          AndroidNotificationAction(
+            'open',
+            'فتح',
+            showsUserInterface: true,
           ),
         ],
       ),
@@ -387,14 +395,17 @@ class LocalNotificationGateway
       createChannel: (channelId, resource) async {
         developer.log('create adhan channel: $channelId -> $resource',
             name: 'tarteel.notifications');
+        // القناة صامتة بقصد: **الخدمة** هي اللي بتشغّل الصوت بـUSAGE_ALARM.
+        // عيب (١٥ ديسمبر ٢٠٢٦، قياس المحاكي): القناة كانت بتشغّل صوتها،
+        // فالمستخدم سمع نغمة نظام (~٩ ثواني) بدل الأذان، والخدمة ما اشتغلتش.
+        // صوت واحد بس: بتاع الخدمة.
         await android.createNotificationChannel(AndroidNotificationChannel(
           channelId,
           channelName,
-          description: 'تذكيرات ترتيل ومواقيت الصلاة',
+          description: 'إشعار الأذان — الصوت من خدمة الأذان مش من القناة',
           importance: Importance.high,
-          sound: resource == null
-              ? null
-              : RawResourceAndroidNotificationSound(resource),
+          playSound: false,
+          sound: null,
         ));
       },
     );
