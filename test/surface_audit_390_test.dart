@@ -12,7 +12,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
+import 'package:provider/provider.dart';
+import 'package:quran_fi/main.dart';
 import 'package:quran_fi/page_manager.dart';
+import 'package:quran_fi/services/view_shape_provider.dart';
+import 'package:quran_fi/themes/theme_provider.dart';
 import 'package:quran_fi/pages/azkar_page.dart';
 import 'package:quran_fi/pages/downloads_page.dart';
 import 'package:quran_fi/pages/khatma_page.dart';
@@ -165,6 +169,34 @@ void main() {
         KhatmaPage(store: KhatmaRunsStore(), now: DateTime(2026, 12, 10, 9))));
     await settle(tester);
     await capture(tester, '390-khatma');
+  });
+
+  testWidgets('التطبيق كامل: الرئيسية ثم الإعدادات ٣٩٠×٨٤٤', (tester) async {
+    await phone(tester);
+    SharedPreferences.setMockInitialValues(
+        <String, Object>{'isFirstTime': false});
+    if (getIt.isRegistered<AudioHandler>()) getIt.unregister<AudioHandler>();
+    getIt.registerSingleton<AudioHandler>(FakeAudioHandler());
+    if (getIt.isRegistered<PageManager>()) getIt.unregister<PageManager>();
+    getIt.registerLazySingleton<PageManager>(() => _T());
+
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider(create: (_) => ViewShapeProvider()),
+      ],
+      child: const MyApp(),
+    ));
+    await settle(tester);
+    await capture(tester, '390-home');
+
+    // تبويب الإعدادات: أزحم سطح في التطبيق.
+    final settingsTab = find.text('الإعدادات');
+    if (settingsTab.evaluate().isNotEmpty) {
+      await tester.tap(settingsTab.first);
+      await settle(tester);
+      await capture(tester, '390-settings');
+    }
   });
 }
 
