@@ -9,13 +9,16 @@ import 'package:quran_fi/services/adhan_scheduler.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/fake_adhan_alarms.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 /// بوابة بتحاكي مخزن قنوات أندرويد: معرّف ⇒ الصوت اللي القناة اتعملت بيه.
 ///
 /// كل قناة بتتعمل مرة واحدة بصوتها ومش بتتعدّل بعد كده — نفس قيد أندرويد.
-class _AndroidChannels implements NotificationGateway, NotificationChannelCreator {
+class _AndroidChannels
+    implements NotificationGateway, NotificationChannelCreator {
   final Map<String, String?> channels = <String, String?>{};
   final List<String> created = <String>[];
   final List<String> deleted = <String>[];
@@ -29,7 +32,8 @@ class _AndroidChannels implements NotificationGateway, NotificationChannelCreato
   Future<void> ensureAdhanChannel(String? soundResource) async {
     final plan = adhanChannelPlanFor(
       soundResource: soundResource,
-      existingChannelIds: listingWorks ? channels.keys.toList() : const <String>[],
+      existingChannelIds:
+          listingWorks ? channels.keys.toList() : const <String>[],
       knownChannelIds: kKnownAdhanChannelIds,
     );
     await applyAdhanChannelPlan(
@@ -102,8 +106,11 @@ void main() {
     final settings = PrayerSettings();
     await settings.load();
     await settings.setEnabled(PrayerName.fajr, true);
-    await AdhanScheduler(settings: settings, gateway: gateway)
-        .sync(now: beforeFajr);
+    await AdhanScheduler(
+      settings: settings,
+      gateway: gateway,
+      alarms: FakeAdhanAlarms(),
+    ).sync(now: beforeFajr);
     return gateway;
   }
 
@@ -118,12 +125,11 @@ void main() {
           reason: '${sound.name}: قناة واحدة، معرّفها بيحمل الصوت');
       expect(gateway.channels.values, <String?>[sound.resource],
           reason: '${sound.name}: القناة اتعملت بصوت تاني');
-      expect(gateway.scheduled, isNotEmpty);
-      for (final (channelId, resource) in gateway.scheduled) {
-        expect(channelId, adhanChannelIdFor(sound.resource),
-            reason: '${sound.name}: إشعار على قناة صوت تاني');
-        expect(resource, sound.resource);
-      }
+      // ١٥ ديسمبر ٢٠٢٦: الأذان المسجّل بقى منبّه أصلي بس (الخدمة هي اللي
+      // بتعرض الكارت)، فمفيش إشعار مجدول على القناة. القناة لسه بتتعمل عشان
+      // المستخدم يظبط صوتها من إعدادات أندرويد لو حب.
+      expect(gateway.scheduled, isEmpty,
+          reason: '${sound.name}: إشعار مجدول جنب المنبّه = إشعارين وصوتين');
     }
   });
 
@@ -198,12 +204,15 @@ void main() {
   test('قايمة المعرّفات المعروفة مطابقة لكل أصوات PrayerSound', () {
     expect(
       kKnownAdhanChannelIds.toSet(),
-      PrayerSound.values.map((sound) => adhanChannelIdFor(sound.resource)).toSet(),
+      PrayerSound.values
+          .map((sound) => adhanChannelIdFor(sound.resource))
+          .toSet(),
       reason: 'أي صوت جديد لازم يتضاف للقايمة وإلا المسح ما هيوصلهوش',
     );
   });
 
-  test('ترقية من test10: صوت محفوظ `soft` + قناة `adhan` ⇒ أذان مكة وقناة واحدة',
+  test(
+      'ترقية من test10: صوت محفوظ `soft` + قناة `adhan` ⇒ أذان مكة وقناة واحدة',
       () async {
     // دي حالة جهاز أحمد: test10 حفظت `prayerSound=soft` (الافتراضي وقتها)
     // والقناة القديمة `adhan` اتعملت بالنغمة.
@@ -217,8 +226,11 @@ void main() {
 
     await settings.setEnabled(PrayerName.fajr, true);
     final legacy = _AndroidChannels()..channels['adhan'] = 'tone_soft';
-    await AdhanScheduler(settings: settings, gateway: legacy)
-        .sync(now: beforeFajr);
+    await AdhanScheduler(
+      settings: settings,
+      gateway: legacy,
+      alarms: FakeAdhanAlarms(),
+    ).sync(now: beforeFajr);
 
     expect(legacy.channels, <String, String?>{'adhan_makkah': 'adhan_makkah'},
         reason: 'قناة واحدة اسمها adhan_makkah وبصوت أذان مكة');

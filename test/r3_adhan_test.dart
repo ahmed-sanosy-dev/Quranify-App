@@ -7,6 +7,8 @@ import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/reminder_boot.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'helpers/fake_adhan_alarms.dart';
+
 class _RecordingGateway implements NotificationGateway {
   final List<int> scheduledIds = <int>[];
   final List<int> cancelledIds = <int>[];
@@ -49,7 +51,8 @@ void main() {
       await settings.setEnabled(name, true);
     }
     final gateway = _RecordingGateway();
-    final scheduler = AdhanScheduler(settings: settings, gateway: gateway);
+    final scheduler = AdhanScheduler(
+        settings: settings, gateway: gateway, alarms: FakeAdhanAlarms());
 
     // ١٠ ديسمبر الساعة ٤ صباحًا: ٥ صلوات × ٧ أيام (ما عدا اللي فاتت النهاردة).
     final count = await scheduler.sync(now: DateTime(2026, 12, 10, 4));

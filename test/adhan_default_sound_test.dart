@@ -9,6 +9,8 @@ import 'package:quran_fi/services/adhan_scheduler.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/fake_adhan_alarms.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -27,8 +29,7 @@ class _ChannelGateway
   final List<String?> scheduledSounds = <String?>[];
 
   /// صوت القناة الوحيدة الظاهرة (أو null لو مفيش).
-  String? get channelSound =>
-      channels.isEmpty ? null : channels.values.first;
+  String? get channelSound => channels.isEmpty ? null : channels.values.first;
 
   @override
   Future<void> ensureAdhanChannel(String? soundResource) async {
@@ -106,17 +107,25 @@ void main() {
     await settings.load();
     await settings.setEnabled(PrayerName.fajr, true);
     final gateway = _ChannelGateway();
+    final alarms = FakeAdhanAlarms();
 
-    await AdhanScheduler(settings: settings, gateway: gateway)
-        .sync(now: beforeFajr);
+    await AdhanScheduler(
+      settings: settings,
+      gateway: gateway,
+      alarms: alarms,
+    ).sync(now: beforeFajr);
 
     expect(settings.sound, PrayerSound.makkah,
         reason: 'القيمة الابتدائية لازم تكون أذان مكة');
     expect(gateway.channelSound, PrayerSound.makkah.resource,
         reason: 'المستخدم فعّل الأذان من غير ما يختار: لازم يسمع أذان مش نغمة');
-    expect(gateway.scheduledSounds.toSet(), <String?>{
-      PrayerSound.makkah.resource,
-    }, reason: 'الإشعارات نفسها كمان لازم تتحمل بصوت أذان مكة');
+    // ١٥ ديسمبر ٢٠٢٦: الأذان المسجّل بيتشغّل من المنبّه الأصلي، فالصوت
+    // بيتحدد في المنبّه نفسه، ومفيش إشعار مجدول جنبه.
+    expect(alarms.scheduledResources.toSet(),
+        <String>{PrayerSound.makkah.resource},
+        reason: 'المنبّه الأصلي لازم يحمل صوت أذان مكة');
+    expect(gateway.scheduledSounds, isEmpty,
+        reason: 'إشعار مجدول جنب المنبّه = إشعارين وصوتين');
   });
 
   test('قناة قديمة بالنغمة ومفيش صوت محفوظ ⇒ بتتعاد بأذان مكة', () async {
@@ -127,14 +136,20 @@ void main() {
     final gateway =
         _ChannelGateway(legacyChannelSound: PrayerSound.soft.resource);
 
-    await AdhanScheduler(settings: settings, gateway: gateway)
-        .sync(now: beforeFajr);
+    await AdhanScheduler(
+      settings: settings,
+      gateway: gateway,
+      alarms: FakeAdhanAlarms(),
+    ).sync(now: beforeFajr);
 
     expect(gateway.channelSound, PrayerSound.makkah.resource);
-    expect(gateway.calls, <String>[
-      'delete:adhan',
-      'create:${PrayerSound.makkah.resource}',
-    ], reason: 'الترقية لازم تصلّح القناة القديمة لوحدها');
+    expect(
+        gateway.calls,
+        <String>[
+          'delete:adhan',
+          'create:${PrayerSound.makkah.resource}',
+        ],
+        reason: 'الترقية لازم تصلّح القناة القديمة لوحدها');
   });
 
   test('اللي اختار صوت بنفسه ما يتغيّرش', () async {
@@ -148,8 +163,11 @@ void main() {
       ..channels[adhanChannelIdFor(PrayerSound.chime.resource)] =
           PrayerSound.chime.resource;
 
-    await AdhanScheduler(settings: settings, gateway: gateway)
-        .sync(now: beforeFajr);
+    await AdhanScheduler(
+      settings: settings,
+      gateway: gateway,
+      alarms: FakeAdhanAlarms(),
+    ).sync(now: beforeFajr);
 
     expect(gateway.channelSound, PrayerSound.chime.resource);
     expect(gateway.calls, isEmpty, reason: 'اختيار المستخدم ما يتمسحش');

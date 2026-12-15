@@ -51,17 +51,24 @@ void main() {
     expect(service.contains('stopForeground(STOP_FOREGROUND_REMOVE)'), isTrue);
   });
 
-  test('الإشعار أصلي: MediaStyle + MediaSession وبلا صوت قناة', () {
+  test('الإشعار أصلي: MediaStyle + MediaSession وقناة عالية صامتة', () {
     expect(service.contains('MediaStyle()'), isTrue);
     expect(service.contains('MediaSessionCompat'), isTrue);
-    expect(service.contains('NotificationManager.IMPORTANCE_LOW'), isTrue);
+    // ١٥ ديسمبر ٢٠٢٦: القناة كانت IMPORTANCE_LOW، فكارت الأذان كان بينزل
+    // للسحب بهدوء بدل ما يطلع في وش المستخدم. الأهمية عالية، والصوت مقفول
+    // لأن المشغّل هو اللي بيشغّل الأذان.
+    expect(service.contains('NotificationManager.IMPORTANCE_HIGH'), isTrue);
+    expect(service.contains('NotificationManager.IMPORTANCE_LOW'), isFalse);
     expect(service.contains('setSound(null, null)'), isTrue);
   });
 
-  test('الجدولة على AlarmManager بمُنبّه دقيق مع بديل غير دقيق', () {
+  test('الجدولة على AlarmManager بمُنبّه دقيق — ومفيش بديل غير دقيق', () {
     expect(alarms.contains('setExactAndAllowWhileIdle'), isTrue);
-    expect(alarms.contains('setAndAllowWhileIdle'), isTrue);
     expect(alarms.contains('canScheduleExactAlarms'), isTrue);
+    // ١٥ ديسمبر ٢٠٢٦: كان فيه نزول صامت لمنبّه غير دقيق لما الإذن مرفوض —
+    // أذان في وقت غلط والمستخدم فاكره في وقته. بقى مفيش منبّه خالص، والشاشة
+    // بتقول للمستخدم يسمح بالإذن.
+    expect(alarms.contains('setAndAllowWhileIdle'), isFalse);
     // USE_EXACT_ALARM محصورة على تطبيقات المنبّه والساعة: ممنوعة عندنا.
     expect(manifest.contains('USE_EXACT_ALARM'), isFalse);
     expect(manifest.contains('SCHEDULE_EXACT_ALARM'), isTrue);

@@ -20,16 +20,20 @@ class AdhanAlarms {
   }
 
   /// يجدول منبّهًا لصلاة واحدة. [id] معرّف ثابت لكل صلاة/يوم عشان الإلغاء.
-  Future<void> schedule({
+  ///
+  /// بيرجّع `false` لو إذن المنبّهات الدقيقة مرفوض: ساعتها مفيش منبّه خالص،
+  /// لأن البديل الغير دقيق معناه أذان في وقت غلط والمستخدم فاكره في وقته.
+  Future<bool> schedule({
     required int id,
     required DateTime at,
     required String rawResource,
   }) async {
-    await _channel.invokeMethod<bool>('schedule', <String, Object?>{
+    final scheduled = await _channel.invokeMethod<bool>('schedule', <String, Object?>{
       'id': id,
       'atMillis': at.millisecondsSinceEpoch,
       'resource': rawResource,
     });
+    return scheduled ?? false;
   }
 
   Future<void> cancel(int id) async {

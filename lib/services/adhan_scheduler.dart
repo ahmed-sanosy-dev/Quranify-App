@@ -13,8 +13,13 @@ class AdhanScheduler {
   final PrayerSettings settings;
   final NotificationGateway gateway;
 
-  /// منبّهات الخدمة الأصلية. لو null (منصة قديمة/اختبار) بنكتفي بالإشعار.
+  /// منبّهات الخدمة الأصلية. الإذن بيمر عبرها، فهي مش اختيارية في التطبيق:
+  /// `service_locator` بيوصلها. غيابها عيب توصيل، مش حالة مستخدم.
   final AdhanAlarms? alarms;
+
+  /// عدد التنبيهات اللي ما اتجدولتش في آخر [sync] لأن إذن المنبّهات الدقيقة
+  /// مرفوض (أو لأن [alarms] مش موصول). الشاشة بتقراه عشان تقول للمستخدم.
+  int blockedByExact = 0;
 
   static const int idBase = 5100;
 
@@ -39,6 +44,13 @@ class AdhanScheduler {
     if (settings.enabled.isNotEmpty) {
       await creator?.ensureAdhanChannel(settings.sound.resource);
     }
+    // إذن المنبّهات الدقيقة: بيتقاس مرة واحدة قبل الجدولة. مرفوض ⇒ مفيش منبّه
+    // أصلي خالص ومفيش نزول صامت لمنبّه غير دقيق: أذان في وقت غلط والمستخدم
+    // فاكره في وقته أوعى من مفيش أذان. الشاشة بتقول له يسمح بالإذن.
+    final exact = settings.sound.adhan && alarms != null
+        ? await alarms!.canScheduleExact()
+        : true;
+    blockedByExact = 0;
     var scheduled = 0;
     for (var offset = 0; offset < daysAhead; offset++) {
       final day = current.add(Duration(days: offset));
@@ -54,24 +66,24 @@ class AdhanScheduler {
             // صوت أذان مسجّل: **المنبّه الأصلي بس**. الخدمة هي اللي بتشغّل
             // الصوت وبتعرض الإشعار (بأزراره وسطر وقته). لو جدولنا إشعار
             // كمان، المستخدم بيشوف إشعارين وسمع صوتين (مقاس ١٥ ديسمبر).
-            if (alarms == null) {
-              // مفيش منبّه أصلي في هذا التشغيل: الإشعار هو الاحتياطي الوحيد،
-              // فبنسجّله بدل ما الأذان يضيع.
-              await gateway.scheduleAt(
-                id: id,
-                at: at,
-                title: 'أذان ${name.arabic}',
-                body: '${name.arabic} · ${PrayerCalculator.label(at)}',
-                soundResource: settings.sound.resource,
-              );
+            final native = alarms;
+            if (native == null || !exact) {
+              // مفيش جدولة ومفيش بديل صامت: إشعار بصوت في وقت مش مضمون
+              // أسوأ من مفيش، لأن المستخدم بيثق فيه. الشاشة هي اللي بتقول
+              // للمستخدم إن الأذان مش هيرنّ في وقته وإنه يسمح بالإذن.
+              assert(native != null, 'AdhanScheduler لازم ياخد AdhanAlarms');
+              blockedByExact++;
+              await gateway.cancel(id);
             } else {
-              await alarms!.schedule(
+              final ok = await native.schedule(
                 id: id,
                 at: at,
                 rawResource: settings.sound.resource,
               );
+              if (!ok) blockedByExact++;
               // إلغاء أي إشعار مجدول قديم لنفس المعرّف من نسخة سابقة.
               await gateway.cancel(id);
+              if (ok) scheduled++;
             }
           } else {
             // نغمة قصيرة: مفيش خدمة ولا منبّه أصلي، الإشعار كفاية.
@@ -83,8 +95,8 @@ class AdhanScheduler {
               body: '${name.arabic} · ${PrayerCalculator.label(at)}',
               soundResource: settings.sound.resource,
             );
+            scheduled++;
           }
-          scheduled++;
         } else {
           await alarms?.cancel(id);
           await gateway.cancel(id);

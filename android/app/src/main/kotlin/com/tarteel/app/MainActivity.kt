@@ -272,8 +272,9 @@ class MainActivity : AudioServiceActivity() {
                             result.error("bad_args", "id/atMillis/resource ناقصين", null)
                         } else {
                             try {
-                                AdhanAlarms.schedule(this, id, atMillis, resource)
-                                result.success(true)
+                                result.success(
+                                    AdhanAlarms.schedule(this, id, atMillis, resource),
+                                )
                             } catch (error: Exception) {
                                 Log.e(ADHAN_ALARM_CHANNEL, "schedule failed", error)
                                 result.error("schedule_failed", error.message, null)

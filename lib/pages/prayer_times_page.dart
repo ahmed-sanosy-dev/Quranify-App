@@ -181,7 +181,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(granted
           ? 'تم · تنبيه الأذان بقى في وقته بالثانية'
-          : 'لسه مرفوض. هنفضل ننبّه، بس ممكن يتأخر دقايق.'),
+          : 'لسه مرفوض. الأذان مش هيرنّ في وقته لحد ما تسمح بيه.'),
     ));
   }
 
@@ -773,10 +773,11 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'إذن المنبّهات الدقيقة مش ممنوح، فالأذان ممكن '
-                          'يتأخر دقايق عن وقته.\n'
-                          'الأذان لسه مجدول والمواقيت مظبوطة. اسمح بيه عشان '
-                          'يجي في وقته بالظبط.',
+                          // ١٥ ديسمبر ٢٠٢٦: كان مكتوب «الأذان لسه مجدول» لأن
+                          // الكود كان بينزل صامت لمنبّه غير دقيق. بقى مفيش
+                          // جدولة غير دقيقة، فالسطر بيقول الحقيقة.
+                          'إذن المنبّهات الدقيقة مرفوض، فالأذان مش هيرنّ في '
+                          'وقته.',
                           style: TextStyle(
                             fontFamily: TarteelTokens.bodyFontFamily,
                             fontSize: 12,

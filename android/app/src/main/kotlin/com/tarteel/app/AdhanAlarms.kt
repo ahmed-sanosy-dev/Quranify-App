@@ -11,8 +11,9 @@ import android.util.Log
  * جدولة منبّهات الأذان في `AlarmManager`.
  *
  * المنبّه الدقيق بيحتاج `SCHEDULE_EXACT_ALARM` (معلنة في المانيفست). لو الإذن
- * مرفوض بننزل لمنبّه غير دقيق مع تنبيه المستخدم من الشاشة — نفس سياسة
- * الإشعارات المجدولة الموجودة في التطبيق.
+ * مرفوض **مش بننزّل لمنبّه غير دقيق**: أذان في وقت غلط والمستخدم فاكره في وقته
+ * أوعى من مفيش أذان. الشاشة بتقول له يسمح بالإذن، والدالة بترجّع false عشان
+ * التطبيق يعرف إن مفيش جدولة.
  *
  * **مش بنستخدم `USE_EXACT_ALARM`**: جوجل بتحصرها على تطبيقات المنبّه والساعة
  * والمراجعة بترفض غيرهم.
@@ -27,20 +28,21 @@ object AdhanAlarms {
         return context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
     }
 
-    fun schedule(context: Context, id: Int, atMillis: Long, resource: String) {
+    /** يرجّع true لو المنبّه اتجدول فعلًا (دقيق). false = الإذن مرفوض. */
+    fun schedule(context: Context, id: Int, atMillis: Long, resource: String): Boolean {
         val manager = context.getSystemService(AlarmManager::class.java)
         val pending = pendingIntent(context, id, resource)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            if (canScheduleExact(context)) {
-                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pending)
-                Log.d(TAG, "adhan alarm exact id=$id at=$atMillis")
-                return
+            if (!canScheduleExact(context)) {
+                Log.w(TAG, "adhan alarm NOT scheduled id=$id at=$atMillis (no exact permission)")
+                return false
             }
-            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pending)
-            Log.w(TAG, "adhan alarm inexact id=$id at=$atMillis (no exact permission)")
-        } else {
-            manager.setExact(AlarmManager.RTC_WAKEUP, atMillis, pending)
+            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pending)
+            Log.d(TAG, "adhan alarm exact id=$id at=$atMillis")
+            return true
         }
+        manager.setExact(AlarmManager.RTC_WAKEUP, atMillis, pending)
+        return true
     }
 
     fun cancel(context: Context, id: Int) {

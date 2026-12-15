@@ -256,12 +256,17 @@ class AdhanPlaybackService : Service() {
     private fun ensureChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = getSystemService(NotificationManager::class.java)
+        // القناة القديمة كانت IMPORTANCE_LOW، وكارت الأذان كان بينزل للسحب
+        // بهدوء بدل ما يطلع في وش المستخدم. أهمية القناة ما بتتغيّرش بعد
+        // إنشائها، فبنشيل القديمة ونعمل واحدة جديدة.
+        manager.deleteNotificationChannel(LEGACY_CHANNEL_ID)
         if (manager.getNotificationChannel(CHANNEL_ID) != null) return
         val channel = NotificationChannel(
             CHANNEL_ID,
             "تشغيل الأذان",
-            // الصوت من المشغّل مش من القناة: قناة صامتة عشان ما يبقاش صوتين.
-            NotificationManager.IMPORTANCE_LOW,
+            // الأهمية عالية عشان الكارت يطلع في وش المستخدم، والصوت من
+            // المشغّل مش من القناة (قناة صامتة عشان ما يبقاش صوتين).
+            NotificationManager.IMPORTANCE_HIGH,
         ).apply {
             description = "إشعار التحكم في الأذان أثناء تشغيله"
             setSound(null, null)
@@ -281,7 +286,10 @@ class AdhanPlaybackService : Service() {
 
     companion object {
         private const val TAG = "TarteelAdhan"
-        private const val CHANNEL_ID = "adhan_playback"
+        private const val CHANNEL_ID = "adhan_playback_v2"
+
+        /** قناة الإصدار السابق (أهمية منخفضة): بتتشال عند أول إنشاء. */
+        private const val LEGACY_CHANNEL_ID = "adhan_playback"
         private const val NOTIFICATION_ID = 7301
 
         /** كل ١٠ ثواني: سطر الوقت الباقي بيتحدّث من غير ما الصوت يتأثر. */

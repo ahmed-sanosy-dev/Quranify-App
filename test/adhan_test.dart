@@ -8,6 +8,8 @@ import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/fake_adhan_alarms.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -155,7 +157,8 @@ void main() {
 
     await scheduler.sync(now: now);
 
-    expect(gateway.channels, <String, String?>{'adhan_tone_chime': 'tone_chime'},
+    expect(
+        gateway.channels, <String, String?>{'adhan_tone_chime': 'tone_chime'},
         reason: 'قناة واحدة، معرّفها بيحمل الصوت المختار');
     // أول فتح على تثبيت نضيف: قايمة النظام فاضية، فبيمسح المعرّفات المعروفة
     // (مسح قناة مش موجودة مالوش أثر) وبعدها ينشئ قناة الصوت.
@@ -180,7 +183,8 @@ void main() {
 
     expect(gateway.channels.length, 1,
         reason: 'قناة واحدة بس في إعدادات أندرويد');
-    expect(gateway.channels, <String, String?>{'adhan_tone_alert': 'tone_alert'});
+    expect(
+        gateway.channels, <String, String?>{'adhan_tone_alert': 'tone_alert'});
   });
 
   test('نفس الصوت ما بيعملش أي حاجة للقناة', () async {
@@ -218,7 +222,9 @@ void main() {
     await settings.load();
     final now = nowBeforeFajr(settings);
     final gateway = _FakeGateway();
-    final scheduler = AdhanScheduler(settings: settings, gateway: gateway);
+    final alarms = FakeAdhanAlarms();
+    final scheduler =
+        AdhanScheduler(settings: settings, gateway: gateway, alarms: alarms);
     await tester.pumpWidget(MaterialApp(
       theme: buildTarteelTheme(
           palette: TarteelTokens.dark, brightness: Brightness.dark),
@@ -244,7 +250,9 @@ void main() {
           () => Future<void>.delayed(const Duration(milliseconds: 20)));
       await tester.pump();
     }
-    expect(gateway.scheduled, isNotEmpty);
-    expect(gateway.scheduled.first['title'], 'أذان الفجر');
+    // ١٥ ديسمبر ٢٠٢٦: الأذان المسجّل بقى منبّه أصلي بس، فالإشعار المجدول
+    // مكانه المنبّه.
+    expect(alarms.scheduled, isNotEmpty);
+    expect(gateway.scheduled, isEmpty);
   });
 }

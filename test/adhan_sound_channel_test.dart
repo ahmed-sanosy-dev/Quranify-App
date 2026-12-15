@@ -5,6 +5,8 @@ import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'helpers/fake_adhan_alarms.dart';
+
 class _RecordingGateway
     implements NotificationGateway, NotificationChannelCreator {
   final List<String?> channelSounds = <String?>[];
@@ -65,15 +67,28 @@ void main() {
     for (final sound in PrayerSound.values) {
       await settings.setSound(sound);
       final gateway = _RecordingGateway();
-      final scheduled =
-          await AdhanScheduler(settings: settings, gateway: gateway)
-              .sync(now: DateTime(2026, 12, 17, 4));
+      final alarms = FakeAdhanAlarms();
+      final scheduled = await AdhanScheduler(
+        settings: settings,
+        gateway: gateway,
+        alarms: alarms,
+      ).sync(now: DateTime(2026, 12, 17, 4));
 
       expect(scheduled, greaterThan(0), reason: '${sound.name}: مفيش جدولة');
       expect(gateway.channelSounds, <String?>[sound.resource],
           reason: '${sound.name}: القناة اتعملت بصوت تاني');
-      expect(gateway.scheduledSounds.toSet(), <String?>{sound.resource},
-          reason: '${sound.name}: في إشعار اتحمل بصوت مختلف');
+      if (sound.adhan) {
+        // أذان مسجّل: المنبّه الأصلي هو اللي بيشيل الصوت، ومفيش إشعار مجدول.
+        expect(alarms.scheduledResources.toSet(), <String>{sound.resource},
+            reason: '${sound.name}: المنبّه الأصلي اتحمل بصوت مختلف');
+        expect(gateway.scheduledSounds, isEmpty,
+            reason: '${sound.name}: إشعار مجدول جنب المنبّه = إشعارين وصوتين');
+      } else {
+        expect(gateway.scheduledSounds.toSet(), <String?>{sound.resource},
+            reason: '${sound.name}: في إشعار اتحمل بصوت مختلف');
+        expect(alarms.scheduled, isEmpty,
+            reason: '${sound.name}: نغمة قصيرة مش محتاجة منبّه أصلي');
+      }
     }
   });
 
@@ -88,7 +103,8 @@ void main() {
       // قايمة النظام فاضية ⇒ بنمسح المعرّف القديم `adhan` احتياطيًا (مسح
       // قناة مش موجودة مالوش أثر)، ومفيش أي قناة أذان تانية معروفة بتتشال.
       expect(plan.toDelete, <String>[kLegacyAdhanChannelId]);
-      expect(plan.channelId, contains(sound.resource.replaceFirst('adhan_', '')),
+      expect(
+          plan.channelId, contains(sound.resource.replaceFirst('adhan_', '')),
           reason: '${sound.name}: معرّف القناة لازم يقول الصوت');
       expect(ids.add(plan.channelId), isTrue,
           reason: '${sound.name}: معرّفين قنوات لنفس الصوت');
@@ -110,7 +126,9 @@ void main() {
   test('تغيير الصوت: قناة الصوت الجديد تتنشئ والقديمة تتشال', () {
     final plan = adhanChannelPlanFor(
       soundResource: PrayerSound.fajr.resource,
-      existingChannelIds: <String>[adhanChannelIdFor(PrayerSound.makkah.resource)],
+      existingChannelIds: <String>[
+        adhanChannelIdFor(PrayerSound.makkah.resource)
+      ],
     );
     expect(plan.channelId, 'adhan_fajr');
     expect(plan.toDelete, <String>['adhan_makkah'],

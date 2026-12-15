@@ -59,7 +59,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
 
-  testWidgets('النص بيقول إن الأذان لسه مجدول وإن الاسماح بيخلّيه في وقته',
+  // ١٥ ديسمبر ٢٠٢٦: النص القديم كان بيقول «الأذان لسه مجدول … ممكن يتأخر
+  // دقايق»، وده كان بيغطي على نزول صامت لمنبّه غير دقيق. بقى النص بيقول
+  // الحقيقة: الأذان مش هيرنّ في وقته لحد ما الإذن يتسمح.
+  testWidgets('النص بيقول إن الأذان مش هيرنّ في وقته، والزرار بيطلب الإذن',
       (tester) async {
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
     tester.view.devicePixelRatio = 3.0;
@@ -85,10 +88,9 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.textContaining('ممكن يتأخر دقايق'), findsOneWidget);
-    expect(find.textContaining('لسه مجدول'), findsOneWidget,
-        reason: 'المستخدم لازم يعرف إن الرفض مش بيوقف الأذان');
-    expect(find.textContaining('في وقته بالظبط'), findsOneWidget);
+    expect(find.textContaining('الأذان مش هيرنّ في وقته'), findsOneWidget);
+    expect(find.textContaining('لسه مجدول'), findsNothing,
+        reason: 'مفيش جدولة غير دقيقة تتنطّى للمستخدم على إنها أذان');
 
     await tester.tap(find.text('اسمح بالمنبّهات الدقيقة'));
     await tester.pump();

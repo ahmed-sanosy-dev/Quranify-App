@@ -80,12 +80,17 @@ class _FakeAlarms extends AdhanAlarms {
   final List<int> cancelled = <int>[];
 
   @override
-  Future<void> schedule({
+  Future<bool> canScheduleExact() async => true;
+
+  @override
+  Future<bool> schedule({
     required int id,
     required DateTime at,
     required String rawResource,
-  }) async =>
-      scheduled.add(id);
+  }) async {
+    scheduled.add(id);
+    return true;
+  }
 
   @override
   Future<void> cancel(int id) async => cancelled.add(id);

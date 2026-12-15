@@ -10,6 +10,8 @@ import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/fake_adhan_alarms.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -97,7 +99,8 @@ void main() {
       (tester) async {
     final settings = await settingsWithAllEnabled();
     final gateway = _FakeGateway();
-    final scheduler = AdhanScheduler(settings: settings, gateway: gateway);
+    final scheduler = AdhanScheduler(
+        settings: settings, gateway: gateway, alarms: FakeAdhanAlarms());
 
     // الجهاز في الرياض: اللحظات بتتحول لتوقيت الرياض في الحساب.
     tz.setLocalLocation(tz.getLocation('Asia/Riyadh'));

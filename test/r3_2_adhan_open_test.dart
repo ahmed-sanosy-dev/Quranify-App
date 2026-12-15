@@ -14,6 +14,8 @@ import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/fake_adhan_alarms.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -70,7 +72,11 @@ class _FakeGateway implements NotificationGateway {
 
 /// يسجّل كل نداء جدولة من الشاشة.
 class _RecordingScheduler extends AdhanScheduler {
-  _RecordingScheduler({required super.settings, required super.gateway});
+  _RecordingScheduler({
+    required super.settings,
+    required super.gateway,
+    required super.alarms,
+  });
 
   int calls = 0;
 
@@ -113,7 +119,9 @@ void main() {
   testWidgets('R3-٢: فتح الشاشة بيعيد جدولة الأذان', (tester) async {
     final settings = await settingsWithAllEnabled();
     final gateway = _FakeGateway();
-    final scheduler = _RecordingScheduler(settings: settings, gateway: gateway);
+    final alarms = FakeAdhanAlarms();
+    final scheduler = _RecordingScheduler(
+        settings: settings, gateway: gateway, alarms: alarms);
 
     await tester.pumpWidget(host(PrayerTimesPage(
       settings: settings,
@@ -129,8 +137,9 @@ void main() {
     // ١) الجدولة اتنادت مرة واحدة على الأقل من غير أي لمسة من المستخدم.
     expect(scheduler.calls, greaterThanOrEqualTo(1));
 
-    // ٢) وفيها تنبيهات فعلية للأيام الجاية (٧ أيام × الصلوات اللي لسه جاية).
-    expect(gateway.scheduled, isNotEmpty);
-    expect(gateway.scheduled.every((at) => at.isAfter(now)), isTrue);
+    // ٢) وفيها منبّهات فعلية للأيام الجاية (٧ أيام × الصلوات اللي لسه جاية).
+    // الأذان المسجّل سطحه منبّه أصلي، مش إشعار مجدول (١٥ ديسمبر ٢٠٢٦).
+    expect(alarms.scheduled, isNotEmpty);
+    expect(alarms.scheduledAt.every((at) => at.isAfter(now)), isTrue);
   });
 }
