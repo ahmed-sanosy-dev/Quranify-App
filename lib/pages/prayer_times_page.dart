@@ -1,5 +1,9 @@
 import 'dart:async';
 
+import 'dart:developer' as dev;
+
+import 'package:flutter/foundation.dart';
+
 import 'package:flutter/material.dart';
 import 'package:quran_fi/components/drill_chevron.dart';
 import 'package:quran_fi/components/hijri_banner.dart';
@@ -56,7 +60,8 @@ class PrayerTimesPage extends StatefulWidget {
   State<PrayerTimesPage> createState() => _PrayerTimesPageState();
 }
 
-class _PrayerTimesPageState extends State<PrayerTimesPage> {
+class _PrayerTimesPageState extends State<PrayerTimesPage>
+    with WidgetsBindingObserver {
   late final PrayerSettings _settings =
       widget.settings ?? getIt<PrayerSettings>();
   late final AdhanScheduler? _scheduler = widget.scheduler ??
@@ -96,6 +101,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _init();
     // فشل الجدولة ما يفضلش صامتًا: المستخدم لازم يعرف إن الأذان مش هيتظبط.
     final gateway = _gateway;
@@ -121,6 +127,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();
     _scheduleErrors?.cancel();
     super.dispose();
@@ -155,9 +162,28 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
       ? PrayerCalculator.labelIn(at, zone: PrayerCalculator.egyptZone)
       : PrayerCalculator.label(at);
 
+  /// الإذن ممكن يتغيّر والتطبيق مفتوح (المستخدم راح لإعدادات النظام ورجع).
+  /// من غير الفحص ده الصفحة بتفضل على حالة قديمة: الكارت ما بيظهرش والمنبّهات
+  /// القديمة بتفضل مسجّلة (مقاس ١٦ ديسمبر).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(_recheckExactAlarms());
+  }
+
+  Future<void> _recheckExactAlarms() async {
+    final exact = await _gateway?.canScheduleExact() ?? true;
+    if (!mounted) return;
+    final changed = exact != _exactOk;
+    setState(() => _exactOk = exact);
+    if (changed) await _sync(reason: 'تغيّر إذن المنبّهات الدقيقة');
+  }
+
   Future<void> _init() async {
     await _settings.load();
     final exact = await _gateway?.canScheduleExact() ?? true;
+    // سطر في الكونسول يقول القيمة اللي اتقاس عليها القرار، عشان أي dump
+    // على الجهاز يوضّح ليه الكارت ظاهر أو مخفي.
+    dev.log('exact alarms allowed=$exact', name: 'tarteel.adhan');
     if (mounted) {
       setState(() {
         _exactOk = exact;

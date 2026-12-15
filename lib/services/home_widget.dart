@@ -309,12 +309,20 @@ Future<bool> publishWidgetPrayer({
     final resolved = settings ?? PrayerSettings();
     await resolved.load();
     final moment = now ?? DateTime.now();
+    final tomorrow = moment.add(const Duration(days: 1));
     final data = WidgetPrayerData.from(
       times: resolved.timesFor(moment),
       now: moment,
       hijri: HijriDate.fromGregorian(moment),
       // الشروق: خانة سادسة بلا أذان، ومش داخل في «الصلاة القادمة».
       sunrise: resolved.sunriseFor(moment),
+      // بكرة كمان: الودجت بيقلب لوحده عند نص الليل من غير ما التطبيق يتفتح.
+      tomorrow: WidgetPrayerData.from(
+        times: resolved.timesFor(tomorrow),
+        now: tomorrow,
+        hijri: HijriDate.fromGregorian(tomorrow),
+        sunrise: resolved.sunriseFor(tomorrow),
+      ),
     );
     final ok = await target.updatePrayer(data.toMap());
     developer.log('publish widget prayer ok=$ok next=${data.next.arabic}',

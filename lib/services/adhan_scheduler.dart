@@ -73,6 +73,10 @@ class AdhanScheduler {
               // للمستخدم إن الأذان مش هيرنّ في وقته وإنه يسمح بالإذن.
               assert(native != null, 'AdhanScheduler لازم ياخد AdhanAlarms');
               blockedByExact++;
+              // الإذن مرفوض: بنلغي المنبّهات اللي كانت متسجّلة قبل كده كمان،
+              // عشان «مفيش جدولة» تبقى حقيقة على الجهاز مش نية في الكود
+              // (مقاس ١٦ ديسمبر: منبّهين فضلوا مسجّلين والإذن مرفوض).
+              await native?.cancel(id);
               await gateway.cancel(id);
             } else {
               final ok = await native.schedule(

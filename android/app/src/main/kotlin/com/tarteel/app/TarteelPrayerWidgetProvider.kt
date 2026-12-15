@@ -78,6 +78,9 @@ class TarteelPrayerWidgetProvider : AppWidgetProvider() {
         const val KEY_TIME_PREFIX = "prayer_time_"
         const val KEY_TIME_LABEL_PREFIX = "prayer_time_label_"
 
+        /** بادئة حقول بكرة: نفس المفاتيح، فالودجت بيقرا بالبادئة دي. */
+        const val KEY_PREFIX_TOMORROW = "tomorrow_"
+
         private val KEYS = listOf("fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha")
 
         fun buildViews(context: Context): RemoteViews {
@@ -101,16 +104,25 @@ class TarteelPrayerWidgetProvider : AppWidgetProvider() {
                 views.setInt(slotIdFor(key), "setBackgroundColor", 0)
             }
 
-            val hijri = prefs.getString(KEY_HIJRI, null)
+            val today = DailyVerseNative.dayKey(Calendar.getInstance())
+            val storedDay = prefs.getString(KEY_DAY, null)
+            val tomorrowDay = prefs.getString(KEY_PREFIX_TOMORROW + KEY_DAY, null)
+            // اليوم اتغيّر والتطبيق مقفول: بنقلب على بيانات بكرة اللي التطبيق
+            // حفظها مع بيانات النهارده، بدل ما نستنى حد يفتح التطبيق.
+            val prefix = if (storedDay != today && tomorrowDay == today) {
+                KEY_PREFIX_TOMORROW
+            } else {
+                ""
+            }
+            val hijri = prefs.getString(prefix + KEY_HIJRI, null)
             views.setTextViewText(
                 R.id.prayer_widget_hijri,
                 hijri ?: context.getString(R.string.widget_prayer_no_data),
             )
 
-            val day = prefs.getString(KEY_DAY, null)
-            val today = DailyVerseNative.dayKey(Calendar.getInstance())
-            val nextAt = prefs.getLong(KEY_NEXT_AT, 0L)
-            val nextName = prefs.getString(KEY_NEXT_NAME, null)
+            val day = if (prefix.isEmpty()) storedDay else tomorrowDay
+            val nextAt = prefs.getLong(prefix + KEY_NEXT_AT, 0L)
+            val nextName = prefs.getString(prefix + KEY_NEXT_NAME, null)
             val now = System.currentTimeMillis()
             // البيانات صالحة لو بتاعة النهارده ووقت الصلاة الجاية لسه جاي.
             val fresh = day != null && day == today
@@ -130,11 +142,14 @@ class TarteelPrayerWidgetProvider : AppWidgetProvider() {
                 )
                 views.setTextViewText(
                     R.id.prayer_widget_next_time,
-                    if (nextAt > 0L) label(prefs, nextAt) else "",
+                    if (nextAt > 0L) label(prefs, nextAt, prefix = prefix) else "",
                 )
             } else {
                 views.setTextViewText(R.id.prayer_widget_next_name, nextName)
-                views.setTextViewText(R.id.prayer_widget_next_time, label(prefs, nextAt))
+                views.setTextViewText(
+                    R.id.prayer_widget_next_time,
+                    label(prefs, nextAt, prefix = prefix),
+                )
                 // العدّاد بالكلام، وبيتحسب من وقت الصلاة عند كل رسمة — مش رقم
                 // مخزّن بيتناقص، فلو Doze حبس التحديث ست دقايق الرسمة اللي
                 // بعده بتقول الحقيقة. ولو الوقت عدّى أو البيانات مش بتاعة
@@ -151,11 +166,11 @@ class TarteelPrayerWidgetProvider : AppWidgetProvider() {
             }
 
             for (key in KEYS) {
-                val at = prefs.getLong(KEY_TIME_PREFIX + key, 0L)
+                val at = prefs.getLong(prefix + KEY_TIME_PREFIX + key, 0L)
                 views.setTextViewText(
                     timeIdFor(key),
                     if (at > 0L) {
-                        label(prefs, at, suffix = key)
+                        label(prefs, at, suffix = key, prefix = prefix)
                     } else {
                         context.getString(R.string.widget_time_placeholder)
                     },
@@ -175,7 +190,7 @@ class TarteelPrayerWidgetProvider : AppWidgetProvider() {
             // شريط التقدّم: نسبة ما عدّى بين آخر صلاة قبله والصلاة الجاية.
             // لو مفيش طرفين معروفين بيفضل فاضي بدل ما يعرض نسبة مخترعة.
             val progress = if (upcoming) {
-                progressPercent(prefs, now, nextAt)
+                progressPercent(prefs, now, nextAt, prefix)
             } else {
                 0
             }
@@ -208,12 +223,13 @@ class TarteelPrayerWidgetProvider : AppWidgetProvider() {
             prefs: android.content.SharedPreferences,
             now: Long,
             nextAt: Long,
+            prefix: String,
         ): Int {
             var previous = 0L
             for (key in KEYS) {
                 // الشروق مش صلاة، فمش طرف في التقدّم.
                 if (key == "sunrise") continue
-                val at = prefs.getLong(KEY_TIME_PREFIX + key, 0L)
+                val at = prefs.getLong(prefix + KEY_TIME_PREFIX + key, 0L)
                 if (at in 1 until now && at > previous) previous = at
             }
             if (previous <= 0L || nextAt <= previous) return 0
@@ -236,8 +252,10 @@ class TarteelPrayerWidgetProvider : AppWidgetProvider() {
             prefs: android.content.SharedPreferences,
             epochMs: Long,
             suffix: String? = null,
+            prefix: String = "",
         ): String {
-            val key = if (suffix == null) KEY_NEXT_LABEL else KEY_TIME_LABEL_PREFIX + suffix
+            val key = prefix +
+                if (suffix == null) KEY_NEXT_LABEL else KEY_TIME_LABEL_PREFIX + suffix
             val stored = prefs.getString(key, null)
             if (!stored.isNullOrBlank()) return stored
             return clock(epochMs)

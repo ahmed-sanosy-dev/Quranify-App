@@ -78,6 +78,15 @@ void main() {
         reason: 'العناصر بارتفاعها الطبيعي، والمساحة الزيادة للفراغات');
   });
 
+  test('الودجت بيقلب على بيانات بكرة لما اليوم يتغيّر', () {
+    // ١٦ ديسمبر ٢٠٢٦: الودجت كان بيقعد على بيانات امبارح ويخفي العدّاد لحد ما
+    // حد يفتح التطبيق (`prayer data not usable day=… today=…`).
+    expect(provider.contains('KEY_PREFIX_TOMORROW'), isTrue);
+    expect(provider.contains('tomorrowDay == today'), isTrue,
+        reason: 'بيقرا بكرة لما بيانات النهارده تبقى قديمة');
+    expect(provider.contains('prefs.getLong(prefix + KEY_NEXT_AT'), isTrue);
+  });
+
   test('نسبة التقدّم بتتحسب بين آخر صلاة والصلاة الجاية، ومفيش نسبة مخترعة',
       () {
     expect(provider.contains('private fun progressPercent'), isTrue);

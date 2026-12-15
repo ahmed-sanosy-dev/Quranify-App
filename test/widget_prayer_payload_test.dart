@@ -61,6 +61,29 @@ void main() {
     }
   });
 
+  test('الحمولة فيها بكرة كمان عشان الودجت يقلب لوحده عند نص الليل', () {
+    final tomorrowTimes = _times(day.add(const Duration(days: 1)));
+    final data = WidgetPrayerData.from(
+      times: _times(day),
+      now: DateTime(2026, 12, 15, 12),
+      hijri: HijriDate.fromGregorian(day),
+      sunrise: DateTime(2026, 12, 15, 6, 27),
+      tomorrow: WidgetPrayerData.from(
+        times: tomorrowTimes,
+        now: day.add(const Duration(days: 1)),
+        hijri: HijriDate.fromGregorian(day.add(const Duration(days: 1))),
+        sunrise: DateTime(2026, 12, 16, 6, 28),
+      ),
+    );
+    final map = data.toMap();
+    expect(map['tomorrow_day'], '2026-12-16');
+    expect(map['tomorrow_time_sunrise'], isNotNull);
+    expect(map['tomorrow_time_fajr_label'], '٥:٠٣ ص');
+    expect(map['tomorrow_next_label'], isNotNull);
+    // النهارده زي ما هو جنب بكرة.
+    expect(map['day'], '2026-12-15');
+  });
+
   test('الوقت بأرقام عربية-هندية', () {
     // ١٢ ساعة بـص/م، أرقام عربية-هندية، مفيش ٢٤ ساعة في الودجت.
     expect(WidgetPrayerData.clock(DateTime(2026, 12, 15, 5, 3)), '٥:٠٣ ص');

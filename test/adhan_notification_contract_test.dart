@@ -42,12 +42,30 @@ void main() {
     expect(body.contains("'فتح'"), isTrue);
   });
 
-  test('إشعار الخدمة: تلات أزرار، مستمر، وسحب = إيقاف', () {
+  test('إشعار الخدمة: كارت مخصّص بتلات أزرار، مستمر، وسحب = إيقاف', () {
     final service = _read('$kKotlinDir/AdhanPlaybackService.kt');
-    expect(service.contains('"إيقاف الأذان"'), isTrue);
+    final card = _read('android/app/src/main/res/layout/adhan_card.xml');
+    // ١٦ ديسمبر ٢٠٢٦: MediaStyle كان بيعرض «Pause» واحدة بس في الدرج، فالكارت
+    // بقى content view مخصّص، والنص بيتحط من الكود.
+    expect(service.contains('setCustomContentView(card)'), isTrue);
+    expect(service.contains('MediaStyle()'), isFalse,
+        reason: 'قالب الوسائط بيعرض أزرار النقل بس');
+    expect(card.contains('adhan_card_stop'), isTrue);
+    expect(card.contains('adhan_card_mute'), isTrue);
+    expect(card.contains('adhan_card_open'), isTrue);
+    expect(service.contains('setOnClickPendingIntent(R.id.adhan_card_stop'),
+        isTrue);
+    expect(service.contains('setOnClickPendingIntent(R.id.adhan_card_mute'),
+        isTrue);
+    expect(service.contains('setOnClickPendingIntent(R.id.adhan_card_open'),
+        isTrue);
+    // النصوص في الكارت نفسه (RemoteViews)، والخدمة بتحط النص المتغيّر.
+    expect(card.contains('إيقاف الأذان'), isTrue);
+    expect(card.contains('كتم'), isTrue);
+    expect(card.contains('"فتح"'), isTrue);
     expect(
         service.contains('"كتم"') || service.contains('"فتح الصوت"'), isTrue);
-    expect(service.contains('"فتح"'), isTrue);
+    expect(service.contains('"الأذان يُبثّ الآن"'), isTrue);
     expect(service.contains('.setOngoing(true)'), isTrue);
     expect(
         service.contains('.setDeleteIntent(servicePendingIntent(ACTION_STOP'),

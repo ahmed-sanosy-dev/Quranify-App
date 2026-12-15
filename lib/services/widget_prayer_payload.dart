@@ -13,6 +13,7 @@ class WidgetPrayerData {
     required this.nextAt,
     required this.day,
     this.sunrise,
+    this.tomorrow,
   });
 
   /// «١٣ جمادى الآخرة ١٤٤٨».
@@ -28,6 +29,14 @@ class WidgetPrayerData {
   /// الشروق: خانة سادسة في الصف، بلا أذان وبلا تظليل، ومش داخل في حساب
   /// «الصلاة القادمة».
   final DateTime? sunrise;
+
+  /// بيانات بكرة، بتتبعت مع بيانات النهارده.
+  ///
+  /// ليه: الودجت مابيقدرش يحسب مواقيت (الحساب في Dart)، فلو اليوم اتغيّر
+  /// والتطبيق مقفول، كان بيفضل على بيانات امبارح ويخفي العدّاد لحد ما حد يفتح
+  /// التطبيق (مقاس ١٦ ديسمبر: `day=2027-06-16 today=2027-06-17`). ببكرة
+  /// محفوظة، الودجت بيقلب لوحده عند نص الليل.
+  final WidgetPrayerData? tomorrow;
 
   /// مفتاح اليوم `yyyy-mm-dd` — الودجت بيقارنه بتاريخ الجهاز ويعرف إن البيانات
   /// قديمة لو التطبيق ما اتفتحش.
@@ -60,6 +69,7 @@ class WidgetPrayerData {
     required DateTime now,
     required HijriDate hijri,
     DateTime? sunrise,
+    WidgetPrayerData? tomorrow,
   }) {
     final next = nextAfter(times, now);
     return WidgetPrayerData(
@@ -71,26 +81,35 @@ class WidgetPrayerData {
       nextAt: next.at,
       day: dayKey(now),
       sunrise: sunrise,
+      tomorrow: tomorrow,
     );
   }
 
   /// الحمولة اللي بتتبعت للـnative (المفاتيح مشتركة مع Kotlin).
-  Map<String, Object> toMap() => <String, Object>{
-        'hijri': hijri,
-        'day': day,
-        'next_name': next.arabic,
-        'next_at': nextAt.millisecondsSinceEpoch,
+  Map<String, Object> toMap() {
+    final map = _block(prefix: '');
+    final next = tomorrow;
+    if (next != null) map.addAll(next._block(prefix: 'tomorrow_'));
+    return map;
+  }
+
+  Map<String, Object> _block({required String prefix}) => <String, Object>{
+        '${prefix}hijri': hijri,
+        '${prefix}day': day,
+        '${prefix}next_name': next.arabic,
+        '${prefix}next_at': nextAt.millisecondsSinceEpoch,
         // النص الجاهز ١٢ ساعة بـص/م بأرقام عربية-هندية: الودجت بيرسمه زي ما
         // هو، فمصدر الصيغة واحد (Dart) ومفيش صيغتين بيتخالفوا.
-        'next_label': PrayerCalculator.label(nextAt),
+        '${prefix}next_label': PrayerCalculator.label(nextAt),
         for (final name in PrayerName.values)
-          'time_${name.name}': times[name]?.millisecondsSinceEpoch ?? 0,
+          '${prefix}time_${name.name}':
+              times[name]?.millisecondsSinceEpoch ?? 0,
         for (final name in PrayerName.values)
-          'time_${name.name}_label': times[name] == null
+          '${prefix}time_${name.name}_label': times[name] == null
               ? ''
               : PrayerCalculator.label(times[name]!),
-        'time_sunrise': sunrise?.millisecondsSinceEpoch ?? 0,
-        'time_sunrise_label':
+        '${prefix}time_sunrise': sunrise?.millisecondsSinceEpoch ?? 0,
+        '${prefix}time_sunrise_label':
             sunrise == null ? '' : PrayerCalculator.label(sunrise!),
       };
 

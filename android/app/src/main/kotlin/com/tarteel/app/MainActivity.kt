@@ -221,6 +221,44 @@ class MainActivity : AudioServiceActivity() {
                                     call.argument<String>("time_" + key + "_label"),
                                 )
                             }
+                            // بكرة: نفس الحقول ببادئة، فالودجت بيقلب لوحده عند
+                            // نص الليل من غير ما التطبيق يتفتح.
+                            editor.putString(
+                                TarteelPrayerWidgetProvider.KEY_PREFIX_TOMORROW +
+                                    TarteelPrayerWidgetProvider.KEY_DAY,
+                                call.argument<String>("tomorrow_day"),
+                            )
+                            editor.putString(
+                                TarteelPrayerWidgetProvider.KEY_PREFIX_TOMORROW +
+                                    TarteelPrayerWidgetProvider.KEY_HIJRI,
+                                call.argument<String>("tomorrow_hijri"),
+                            )
+                            editor.putString(
+                                TarteelPrayerWidgetProvider.KEY_PREFIX_TOMORROW +
+                                    TarteelPrayerWidgetProvider.KEY_NEXT_NAME,
+                                call.argument<String>("tomorrow_next_name"),
+                            )
+                            editor.putLong(
+                                TarteelPrayerWidgetProvider.KEY_PREFIX_TOMORROW +
+                                    TarteelPrayerWidgetProvider.KEY_NEXT_AT,
+                                call.argument<Long>("tomorrow_next_at") ?: 0L,
+                            )
+                            editor.putString(
+                                TarteelPrayerWidgetProvider.KEY_PREFIX_TOMORROW +
+                                    TarteelPrayerWidgetProvider.KEY_NEXT_LABEL,
+                                call.argument<String>("tomorrow_next_label"),
+                            )
+                            for (key in listOf("fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha")) {
+                                val prefix = TarteelPrayerWidgetProvider.KEY_PREFIX_TOMORROW
+                                editor.putLong(
+                                    prefix + TarteelPrayerWidgetProvider.KEY_TIME_PREFIX + key,
+                                    call.argument<Long>("tomorrow_time_" + key) ?: 0L,
+                                )
+                                editor.putString(
+                                    prefix + TarteelPrayerWidgetProvider.KEY_TIME_LABEL_PREFIX + key,
+                                    call.argument<String>("tomorrow_time_" + key + "_label"),
+                                )
+                            }
                             editor.apply()
                             TarteelWidgets.refreshAll(this)
                             Log.d(

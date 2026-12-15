@@ -206,7 +206,7 @@ void main() {
         reason: 'العدّاد لازم يتخفي بدل ما يعرض رقم قديم');
     // وبيتعرض الوقت الصحيح في الحالتين: النص الجاهز ١٢ ساعة بـص/م اللي
     // التطبيق كتبه، ولو مش موجود بيحسبه الـnative بنفس الصيغة.
-    expect(prayer.contains('label(prefs, nextAt)'), isTrue);
+    expect(prayer.contains('label(prefs, nextAt, prefix = prefix)'), isTrue);
     expect(prayer.contains('return clock(epochMs)'), isTrue,
         reason: 'صيغة احتياطية لو الـprefs القديمة ملهاش نص جاهز');
   });

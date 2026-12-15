@@ -65,15 +65,23 @@ void main() {
     expect(service.contains('stopForeground(STOP_FOREGROUND_REMOVE)'), isTrue);
   });
 
-  test('الإشعار أصلي: MediaStyle + MediaSession وقناة عالية صامتة', () {
-    expect(service.contains('MediaStyle()'), isTrue);
-    expect(service.contains('MediaSessionCompat'), isTrue);
+  test('الإشعار كارت مخصّص على قناة عالية صامتة', () {
+    // ١٦ ديسمبر ٢٠٢٦: MediaStyle بيعرض زرار «Pause» واحد بس، فالمستخدم كان
+    // بيشوف مشغّل ميديا بدل الكارت. الكارت بقى content view مخصّص.
+    expect(service.contains('MediaStyle()'), isFalse);
+    expect(service.contains('setCustomContentView(card)'), isTrue);
     // ١٥ ديسمبر ٢٠٢٦: القناة كانت IMPORTANCE_LOW، فكارت الأذان كان بينزل
     // للسحب بهدوء بدل ما يطلع في وش المستخدم. الأهمية عالية، والصوت مقفول
     // لأن المشغّل هو اللي بيشغّل الأذان.
     expect(service.contains('NotificationManager.IMPORTANCE_HIGH'), isTrue);
     expect(service.contains('NotificationManager.IMPORTANCE_LOW'), isFalse);
     expect(service.contains('setSound(null, null)'), isTrue);
+    // ١٦ ديسمبر ٢٠٢٦: القناة كانت بتتشال بعد كل أذان (mDeleted=true)،
+    // فتضيع إعدادات المستخدم فيها. الحذف للقناة القديمة بس، مرة واحدة.
+    expect(service.contains('deleteNotificationChannel(CHANNEL_ID)'), isFalse,
+        reason: 'قناة التشغيل ما تتشالش أبدًا بعد إنشائها');
+    expect(service.contains('deleteNotificationChannel(LEGACY_CHANNEL_ID)'),
+        isTrue);
   });
 
   test('الجدولة على AlarmManager بمُنبّه دقيق — ومفيش بديل غير دقيق', () {

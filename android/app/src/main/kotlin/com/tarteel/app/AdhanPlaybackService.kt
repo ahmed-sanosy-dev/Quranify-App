@@ -16,10 +16,10 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.support.v4.media.session.MediaSessionCompat
+import android.widget.RemoteViews
 import android.support.v4.media.session.PlaybackStateCompat
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import androidx.media.app.NotificationCompat.MediaStyle
 
 /**
  * خدمة تشغيل الأذان — المصدر الوحيد للصوت.
@@ -294,24 +294,26 @@ class AdhanPlaybackService : Service() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        val card = RemoteViews(packageName, R.layout.adhan_card).apply {
+            setTextViewText(R.id.adhan_card_title, "الأذان يُبثّ الآن")
+            setTextViewText(R.id.adhan_card_remaining, remainingText())
+            setTextViewText(R.id.adhan_card_mute, if (muted) "فتح الصوت" else "كتم")
+            setOnClickPendingIntent(R.id.adhan_card_stop, stop)
+            setOnClickPendingIntent(R.id.adhan_card_mute, muteIntent)
+            setOnClickPendingIntent(R.id.adhan_card_open, open)
+        }
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("الأذان يُبثّ الآن")
-            .setContentText(remainingText())
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentIntent(open)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
-            // ترتيب الأزرار زي السبِك: إيقاف الأذان (الأساسي)، كتم، فتح.
-            .addAction(0, "إيقاف الأذان", stop)
-            .addAction(0, if (muted) "فتح الصوت" else "كتم", muteIntent)
-            .addAction(0, "فتح", open)
-            .setStyle(
-                MediaStyle()
-                    .setMediaSession(session?.sessionToken)
-                    .setShowActionsInCompactView(0, 1),
-            )
+            // الكارت مخصّص: الزراير التلاتة اللي المستخدم بيشوفها هي نفسها اللي
+            // في السجل. MediaStyle كان بيعرض «Pause» واحدة بس (مقاس ١٦ ديسمبر).
+            .setCustomContentView(card)
+            .setCustomBigContentView(card)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
             // سحب الإشعار = إيقاف الصوت. إشعار مختفي وصوت شغال = عطل.
             .setDeleteIntent(servicePendingIntent(ACTION_STOP, 3))
             .build()
@@ -330,11 +332,13 @@ class AdhanPlaybackService : Service() {
     private fun ensureChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = getSystemService(NotificationManager::class.java)
-        // القناة القديمة كانت IMPORTANCE_LOW، وكارت الأذان كان بينزل للسحب
-        // بهدوء بدل ما يطلع في وش المستخدم. أهمية القناة ما بتتغيّرش بعد
-        // إنشائها، فبنشيل القديمة ونعمل واحدة جديدة.
-        manager.deleteNotificationChannel(LEGACY_CHANNEL_ID)
         if (manager.getNotificationChannel(CHANNEL_ID) != null) return
+        // القناة القديمة (IMPORTANCE_LOW) بتتشال مرة واحدة بس عند الترقية:
+        // أهمية القناة ما بتتغيّرش بعد إنشائها. **القناة الجديدة ما تتشالش
+        // أبدًا** بعد كده — إعدادات المستخدم فيها (الصوت، الاهتزاز، الأهمية،
+        // الظهور على شاشة القفل) بتضيع مع الحذف، فكانت بتترجع للافتراضي كل
+        // أذان (مقاس ١٦ ديسمبر: mDeleted=true بعد نهاية الأذان).
+        manager.deleteNotificationChannel(LEGACY_CHANNEL_ID)
         val channel = NotificationChannel(
             CHANNEL_ID,
             "تشغيل الأذان",

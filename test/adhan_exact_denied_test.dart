@@ -81,8 +81,10 @@ class _Alarms extends AdhanAlarms {
     return exact;
   }
 
+  final List<int> cancelled = <int>[];
+
   @override
-  Future<void> cancel(int id) async {}
+  Future<void> cancel(int id) async => cancelled.add(id);
 }
 
 Future<PrayerSettings> _adhanSettings() async {
@@ -106,6 +108,8 @@ void main() {
         AdhanScheduler(settings: settings, gateway: gateway, alarms: alarms);
 
     final count = await scheduler.sync(now: DateTime(2026, 12, 15, 1));
+    expect(alarms.cancelled, isNotEmpty,
+        reason: 'لازم يلغي أي منبّه قديم مسجّل');
 
     expect(count, 0);
     expect(alarms.scheduled, isEmpty,
@@ -114,6 +118,8 @@ void main() {
         reason: 'إشعار بصوت في وقت مش مضمون أسوأ من مفيش أذان');
     expect(scheduler.blockedByExact, greaterThan(0),
         reason: 'الشاشة لازم تعرف إن الإذن هو المانع');
+    // الإذن مرفوض: المنبّهات القديمة اللي اتسجّلت قبل كده بتتلغي كمان، عشان
+    // «مفيش جدولة» تبقى حقيقة على الجهاز (مقاس ١٦ ديسمبر: منبّهين فضلوا).
   });
 
   test('إذن ممنوح ⇒ منبّه أصلي بيتجدول', () async {
