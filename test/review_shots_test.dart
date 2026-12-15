@@ -1,0 +1,231 @@
+// صور للمراجعة البصرية: الأسطح الجديدة بتترسم PNG بالمقاس اللي أحمد بيقيس
+// عليه (٣٩٠×٨٤٤ منطقي، الصورة ٢× = ٧٨٠×١٦٨٨ بكسل) في /tmp/review.
+//
+// الغرض: إن حد يشوف بعينه شكل الشاشة، مش يقرأ وصف. الاختبار بيفشل على أي
+// استثناء رسم (overflow) زي تدقيق الأسطح.
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:audio_service/audio_service.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:quran_fi/l10n/app_localizations.dart';
+import 'package:quran_fi/page_manager.dart';
+import 'package:quran_fi/pages/mushaf_surah_page.dart';
+import 'package:quran_fi/pages/settings_page.dart';
+import 'package:quran_fi/pages/verse_actions_sheet.dart';
+import 'package:quran_fi/services/quran_repository.dart';
+import 'package:quran_fi/services/reminder_settings.dart';
+import 'package:quran_fi/services/service_locator.dart';
+import 'package:quran_fi/services/translation_repository.dart';
+import 'package:quran_fi/services/view_shape_provider.dart';
+import 'package:quran_fi/themes/tarteel_theme.dart';
+import 'package:quran_fi/themes/tarteel_tokens.dart';
+import 'package:quran_fi/themes/theme_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/fake_audio_handler.dart';
+
+class _T extends PageManager {
+  @override
+  void init() {}
+}
+
+const Size kPhone390 = Size(390, 844);
+const Key _kShot = Key('shot');
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late QuranMushaf mushaf;
+
+  setUpAll(() async {
+    mushaf = await const QuranRepository().load();
+    // الخط العربي مش مربوط في الريبو، فبدون تحميله الصور بتطلع مربعات.
+    final font = File('/tmp/f1.ttf');
+    if (font.existsSync()) {
+      final loader = FontLoader(TarteelTokens.bodyFontFamily)
+        ..addFont(Future<ByteData>.value(
+          ByteData.view(font.readAsBytesSync().buffer),
+        ));
+      await loader.load();
+    }
+    // أيقونات Material: بدونها الأيقونات بتطلع مربعات في الصور.
+    final icons = File(
+        '/home/sandbox/dev/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+    if (icons.existsSync()) {
+      final loader = FontLoader('MaterialIcons')
+        ..addFont(Future<ByteData>.value(
+          ByteData.view(icons.readAsBytesSync().buffer),
+        ));
+      await loader.load();
+    }
+  });
+
+  setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
+
+  Future<void> phone(WidgetTester tester) async {
+    tester.view.physicalSize = kPhone390;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+  }
+
+  /// الزمن لازم يتقدّم فعلًا، وإلا انتقالات القوائم والشيتات ما بتخلصش
+  /// وبتتصور الشاشة قبل ما تظهر.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 25; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 15)));
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+  }
+
+  Widget host(Widget child) => RepaintBoundary(
+        key: _kShot,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('ar'),
+          theme: buildTarteelTheme(
+            palette: TarteelTokens.dark,
+            brightness: Brightness.dark,
+          ),
+          home: child,
+        ),
+      );
+
+  Future<void> capture(WidgetTester tester, String name) async {
+    final exception = tester.takeException();
+    if (exception != null) fail('$name: استثناء أثناء الرسم: $exception');
+    final boundary =
+        tester.renderObject<RenderRepaintBoundary>(find.byKey(_kShot));
+    await tester.runAsync(() async {
+      final image = await boundary.toImage(pixelRatio: 2);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      if (data == null) return;
+      final dir = Directory('/tmp/review');
+      if (!dir.existsSync()) dir.createSync(recursive: true);
+      File('${dir.path}/$name.png')
+          .writeAsBytesSync(Uint8List.view(data.buffer));
+    });
+  }
+
+  void registerAudio() {
+    if (getIt.isRegistered<AudioHandler>()) getIt.unregister<AudioHandler>();
+    getIt.registerSingleton<AudioHandler>(FakeAudioHandler());
+    if (getIt.isRegistered<PageManager>()) getIt.unregister<PageManager>();
+    getIt.registerLazySingleton<PageManager>(() => _T());
+  }
+
+  testWidgets('صفحة القراءة: ترجمة + تعليم آية ٣٩٠×٨٤٤', (tester) async {
+    await phone(tester);
+    final surah = mushaf.surah(112)!;
+    // الترجمة من الكاش: الاختبار بيشتغل بدون شبكة، فالترجمة بتتحط قبل الرسم.
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(
+      TranslationRepository.cacheKey(20, surah.index),
+      <String>[
+        'Say, He is Allah, the One.',
+        'Allah, the Eternal Refuge.',
+        'He neither begets nor is born.',
+        'Nor is there to Him any equivalent.',
+      ],
+    );
+    await tester.pumpWidget(host(
+      MushafSurahPage(mushaf: mushaf, surah: surah, focusAyah: 2),
+    ));
+    await settle(tester);
+
+    await tester.tap(find.byTooltip('خيارات السورة'));
+    await settle(tester);
+    await tester.tap(find.text('عرض الترجمة'));
+    await settle(tester);
+
+    await capture(tester, 'reading-translation');
+  });
+
+  testWidgets('قائمة الآية ٣٩٠×٨٤٤', (tester) async {
+    await phone(tester);
+    final surah = mushaf.surah(112)!;
+    final verse = mushaf.versesOf(surah.index).first;
+    await tester.pumpWidget(host(Scaffold(
+      body: Builder(
+        builder: (context) => Center(
+          child: ElevatedButton(
+            onPressed: () => showModalBottomSheet<void>(
+              // نفس اللي `_openVerseActions` بتعمله في الشاشة.
+              context: context,
+              backgroundColor: Theme.of(context).colorScheme.surface,
+              builder: (_) => VerseActionsSheet(
+                verse: verse,
+                surahName: surah.name,
+                onPlay: () async {},
+                onShareImage: () async {},
+              ),
+            ),
+            child: const Text('افتح'),
+          ),
+        ),
+      ),
+    )));
+    await settle(tester);
+    await tester.tap(find.text('افتح'));
+    await settle(tester);
+    await capture(tester, 'verse-sheet');
+  });
+
+  testWidgets('قائمة خيارات السورة والتكرار ٣٩٠×٨٤٤', (tester) async {
+    await phone(tester);
+    await tester.pumpWidget(host(
+      MushafSurahPage(mushaf: mushaf, surah: mushaf.surah(112)!),
+    ));
+    await settle(tester);
+    await tester.tap(find.byTooltip('خيارات السورة'));
+    await settle(tester);
+    await capture(tester, 'repeat-menu');
+  });
+
+  testWidgets('إعدادات القراءة داخل الإعدادات ٣٩٠×٨٤٤', (tester) async {
+    await phone(tester);
+    registerAudio();
+    if (!getIt.isRegistered<ReminderSettings>()) {
+      getIt.registerSingleton<ReminderSettings>(ReminderSettings());
+    }
+    await tester.pumpWidget(RepaintBoundary(
+      key: _kShot,
+      child: MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => ThemeProvider()),
+          ChangeNotifierProvider(create: (_) => ViewShapeProvider()),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('ar'),
+          theme: buildTarteelTheme(
+            palette: TarteelTokens.dark,
+            brightness: Brightness.dark,
+          ),
+          // الشاشة في التطبيق بتتحط جوه هيكل فيه Scaffold (الـMaterial من بره).
+          home: const Scaffold(body: SettingsPage()),
+        ),
+      ),
+    ));
+    await settle(tester);
+    await tester.scrollUntilVisible(
+      find.text('تشغيل آية-آية'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    // زحزحة بسيطة لتحت عشان سطر «تشغيل آية-آية» يبان كامل مش مقصوص.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 90));
+    await settle(tester);
+    await capture(tester, 'reading-settings');
+  });
+}
