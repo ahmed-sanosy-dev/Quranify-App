@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/pages/tafsir_sheet.dart';
 import 'package:quran_fi/services/quran_repository.dart';
+import 'package:quran_fi/services/verse_image_renderer.dart';
 import 'package:quran_fi/services/verse_favorites.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
@@ -27,6 +28,7 @@ class VerseActionsSheet extends StatefulWidget {
     this.mushaf,
     this.onPlay,
     this.favorites = const VerseFavorites(),
+    this.onShareImage,
   });
 
   final QuranVerse verse;
@@ -37,6 +39,9 @@ class VerseActionsSheet extends StatefulWidget {
   final Future<void> Function()? onPlay;
 
   final VerseFavorites favorites;
+
+  /// مشاركة الآية كصورة. الاختبارات بتمرر نسخة بتسجّل النداء بدل المشاركة.
+  final Future<void> Function()? onShareImage;
 
   @override
   State<VerseActionsSheet> createState() => _VerseActionsSheetState();
@@ -93,6 +98,30 @@ class _VerseActionsSheetState extends State<VerseActionsSheet> {
         : 'شيلنا الآية ${arabicDigits(widget.verse.ayah)} من المحفوظ');
   }
 
+  Future<void> _shareImage() async {
+    _close();
+    final handler = widget.onShareImage ?? _shareImageDefault;
+    await handler();
+  }
+
+  Future<void> _shareImageDefault() async {
+    final bytes = await const VerseImageRenderer().render(
+      verse: widget.verse,
+      surahName: widget.surahName,
+    );
+    await SharePlus.instance.share(ShareParams(
+      files: <XFile>[
+        XFile.fromData(
+          bytes,
+          mimeType: 'image/png',
+          name: 'ayah-${widget.verse.surah}-${widget.verse.ayah}.png',
+        ),
+      ],
+      text:
+          'سورة ${widget.surahName} — الآية ${arabicDigits(widget.verse.ayah)}',
+    ));
+  }
+
   void _tafsir() {
     _close();
     showModalBottomSheet<void>(
@@ -111,57 +140,66 @@ class _VerseActionsSheetState extends State<VerseActionsSheet> {
     final colors = Theme.of(context).colorScheme;
     final play = widget.onPlay;
     return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              TarteelTokens.spaceLg,
-              TarteelTokens.spaceMd,
-              TarteelTokens.spaceLg,
-              TarteelTokens.spaceSm,
-            ),
-            child: Text(
-              'سورة ${widget.surahName} · الآية ${arabicDigits(widget.verse.ayah)}',
-              style: TextStyle(
-                fontFamily: TarteelTokens.bodyFontFamily,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: colors.primary,
+      // القائمة زادت لأكتر من ٥ إجراءات: بقت قابلة للتمرير عشان ما تتقصّش
+      // على الشاشات القصيرة (اختبار ٦٠٠ بكسل كان بيفشل بـoverflow).
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                TarteelTokens.spaceLg,
+                TarteelTokens.spaceMd,
+                TarteelTokens.spaceLg,
+                TarteelTokens.spaceSm,
+              ),
+              child: Text(
+                'سورة ${widget.surahName} · الآية ${arabicDigits(widget.verse.ayah)}',
+                style: TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: colors.primary,
+                ),
               ),
             ),
-          ),
-          if (play != null)
+            if (play != null)
+              ListTile(
+                leading: const Icon(Icons.play_circle_outline),
+                title: const Text('تشغيل الآية'),
+                onTap: () async {
+                  _close();
+                  await play();
+                },
+              ),
             ListTile(
-              leading: const Icon(Icons.play_circle_outline),
-              title: const Text('تشغيل الآية'),
-              onTap: () async {
-                _close();
-                await play();
-              },
+              leading: const Icon(Icons.menu_book_outlined),
+              title: const Text('تفسير'),
+              onTap: _tafsir,
             ),
-          ListTile(
-            leading: const Icon(Icons.menu_book_outlined),
-            title: const Text('تفسير'),
-            onTap: _tafsir,
-          ),
-          ListTile(
-            leading: const Icon(Icons.copy_all_outlined),
-            title: const Text('نسخ'),
-            onTap: _copy,
-          ),
-          ListTile(
-            leading: const Icon(Icons.share_outlined),
-            title: const Text('مشاركة'),
-            onTap: _share,
-          ),
-          ListTile(
-            leading:
-                Icon(_saved == true ? Icons.bookmark : Icons.bookmark_border),
-            title: Text(_saved == true ? 'شيل من المحفوظ' : 'حفظ'),
-            onTap: _toggleSaved,
-          ),
-        ],
+            ListTile(
+              leading: const Icon(Icons.copy_all_outlined),
+              title: const Text('نسخ'),
+              onTap: _copy,
+            ),
+            ListTile(
+              leading: const Icon(Icons.share_outlined),
+              title: const Text('مشاركة'),
+              onTap: _share,
+            ),
+            ListTile(
+              leading: const Icon(Icons.image_outlined),
+              title: const Text('مشاركة كصورة'),
+              onTap: _shareImage,
+            ),
+            ListTile(
+              leading:
+                  Icon(_saved == true ? Icons.bookmark : Icons.bookmark_border),
+              title: Text(_saved == true ? 'شيل من المحفوظ' : 'حفظ'),
+              onTap: _toggleSaved,
+            ),
+          ],
+        ),
       ),
     );
   }
