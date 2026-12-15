@@ -136,6 +136,14 @@ String renderKotlin() {
   b.writeln('        return table[index]');
   b.writeln('    }');
   b.writeln();
+  b.writeln('    /** مفتاح اليوم `yyyy-mm-dd` — نفس صيغة WidgetPrayerData.dayKey. */');
+  b.writeln('    fun dayKey(date: Calendar): String {');
+  b.writeln('        val year = date.get(Calendar.YEAR).toString().padStart(4, \'0\')');
+  b.writeln('        val month = (date.get(Calendar.MONTH) + 1).toString().padStart(2, \'0\')');
+  b.writeln('        val day = date.get(Calendar.DAY_OF_MONTH).toString().padStart(2, \'0\')');
+  b.writeln('        return year + "-" + month + "-" + day');
+  b.writeln('    }');
+  b.writeln();
   b.writeln('    /** أرقام عربية هندية — نفس arabicDigits في Dart. */');
   b.writeln('    fun arabicDigits(value: Int): String {');
   b.writeln('        val latin = value.toString()');
