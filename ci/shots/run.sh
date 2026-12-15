@@ -5,7 +5,15 @@
 # ============================================================================
 set +e
 APP=com.tarteel.app
+# نشاط الإقلاع: بعد ما MainActivity اتحطت في الـmanifest (test18) بقت هي الـlauncher،
+# و`am start -n AudioServiceActivity` بقى بيفشل (focus_app=FAIL في كل الخطوات،
+# وقياس ١٥ ديسمبر: التطبيق ما فتحش خالص لحد ما الودجت اتضغط). فبنجيب الـlauncher
+# المحلول من الباكدج، وبنرجع للقديم كاحتياطي.
 ACT=$APP/com.ryanheise.audioservice.AudioServiceActivity
+LACT="$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER $APP 2>/dev/null | tail -1 | tr -d '\r')"
+case "$LACT" in
+  */*) ACT="$LACT" ;;
+esac
 # مسار الـAPK: download-artifact بيحافظ على البنية تحت أقل أب مشترك،
 # فالملف بيطلع في apk/build/... مش apk/... — بندوّر عليه بدل ما نفترض.
 APK="${APK_PATH:-}"
@@ -395,6 +403,16 @@ grep -iE "TarteelWidget|tarteel\.widget|home_widget|widget payload|publish widge
 say "  home_ok=$(ui has "$DIR/home.xml" "الفاتحة" contains 2>/dev/null)"
 
 # ------------------------------------------------ ١ · تذكير مناسبة هجرية
+# فحص HTTPS حقيقي: فقدان ICMP مش دليل على فشل HTTPS. بنفتح صفحة في Chrome
+# وبنقرا الشجرة — ده اللي بيقول النت شغال ولا لأ.
+adb shell am start -a android.intent.action.VIEW -d "https://example.com" >/dev/null 2>&1
+sleep 14
+dump net1 >/dev/null 2>&1
+say "  https_example_domain=$(ui has "$DIR/net1.xml" "Example Domain" contains 2>/dev/null)"
+say "  https_error_text=$(ui has "$DIR/net1.xml" "ERR_" contains 2>/dev/null)"
+adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+sleep 3
+
 say "== ١ · تذكير مناسبة هجرية =="
 tab_settings
 if scroll_find "التذكيرات" 12 contains; then
