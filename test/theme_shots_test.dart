@@ -14,6 +14,7 @@ import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/settings_page.dart';
 import 'package:quran_fi/pages/widgets/tarteel_bottom_nav.dart';
+import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
@@ -81,11 +82,17 @@ void main() {
       final image = await boundary.toImage(pixelRatio: 2);
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
       image.dispose();
-      if (data == null) return;
+      if (data == null) {
+        // ignore: avoid_print
+        print('SHOT $name: toByteData null');
+        return;
+      }
       final dir = Directory('/tmp/review');
       if (!dir.existsSync()) dir.createSync(recursive: true);
-      File('${dir.path}/$name.png')
-          .writeAsBytesSync(Uint8List.view(data.buffer));
+      final file = File('${dir.path}/$name.png');
+      file.writeAsBytesSync(Uint8List.view(data.buffer));
+      // ignore: avoid_print
+      print('SHOT $name bytes=${file.lengthSync()} path=${file.path}');
     });
   }
 
@@ -96,6 +103,11 @@ void main() {
     getIt.registerLazySingleton<PageManager>(() => _T());
     if (!getIt.isRegistered<ReminderSettings>()) {
       getIt.registerSingleton<ReminderSettings>(ReminderSettings());
+    }
+    // إعدادات المواقيت: صفوف «صوت الأذان» و«مواقيت الصلاة» بتقرا منها، وبدونها
+    // الصورة بتطلع بقيم احتياطية مش اللي المستخدم بيشوفها.
+    if (!getIt.isRegistered<PrayerSettings>()) {
+      getIt.registerSingleton<PrayerSettings>(PrayerSettings());
     }
   }
 
