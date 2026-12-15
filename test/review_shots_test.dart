@@ -248,6 +248,16 @@ void main() {
     ));
     await settle(tester);
     await capture(tester, 'prayer-times');
+
+    // سطر «شاشة الأذان» تحت الطية، فبنزحزح له ونصوّره لوحده.
+    await tester.scrollUntilVisible(
+      find.text('شاشة الأذان'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 140));
+    await settle(tester);
+    await capture(tester, 'prayer-full-screen-row');
   });
 
   testWidgets('إعدادات القراءة داخل الإعدادات ٣٩٠×٨٤٤', (tester) async {

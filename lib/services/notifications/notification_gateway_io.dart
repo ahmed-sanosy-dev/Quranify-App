@@ -67,6 +67,9 @@ class LocalNotificationGateway
   /// صلحنا. والقناة القديمة سايبينها في مكانها عشان ما نكسرش إشعارات مجدولة
   /// عليها.
   static const String reminderChannelId = 'reminder';
+
+  /// قناة التنزيلات: أهمية عادية وبلا صوت، منفصلة عن التذكيرات والأذان.
+  static const String downloadChannelId = 'downloads';
   static const String reminderChannelName = 'تذكيرات ترتيل';
   static const String reminderChannelDescription =
       'تذكيرات ترتيل ومواقيت الصلاة';
@@ -399,9 +402,7 @@ class LocalNotificationGateway
       id: id,
       title: title,
       body: body,
-      notificationDetails: reminderNotificationDetails(
-        description: 'تنزيلات ترتيل',
-      ),
+      notificationDetails: downloadFinishedDetails(),
     );
   }
 
@@ -434,6 +435,25 @@ NotificationDetails reminderNotificationDetails({String? description}) =>
         // صوت التطبيق الهادي، مش صوت النظام: كل تطبيق بيطلع نفس النغمة
         // الافتراضية، والتذكير لازم يبقى مميز وهادي.
         sound: const RawResourceAndroidNotificationSound('tone_soft'),
+      ),
+      iOS: const DarwinNotificationDetails(),
+    );
+
+/// تفاصيل إشعار «خلص التنزيل»: قناة مستقلة، بلا صوت.
+///
+/// قبل كده كان بيستخدم قناة التذكيرات وصوتها، فإشعار تنزيل كان بيرن بنفس
+/// نغمة تذكير الورد — والمستخدم ما كانش يقدر يقفل واحد منهم بس من إعدادات
+/// أندرويد، لأنهم قناة واحدة.
+NotificationDetails downloadFinishedDetails() => NotificationDetails(
+      android: AndroidNotificationDetails(
+        LocalNotificationGateway.downloadChannelId,
+        'تنزيلات ترتيل',
+        channelDescription: 'إشعار إن سورة خلصت تنزيلها',
+        importance: Importance.defaultImportance,
+        priority: Priority.defaultPriority,
+        // التنزيل مش حدث عاجل: يظهر بلا صوت.
+        playSound: false,
+        enableVibration: false,
       ),
       iOS: const DarwinNotificationDetails(),
     );
