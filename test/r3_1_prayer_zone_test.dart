@@ -92,6 +92,7 @@ void main() {
     }
     return settings;
   }
+
   testWidgets('R3-١: المواقيت بتتعرض بتوقيت مصر لما الجهاز في الرياض',
       (tester) async {
     final settings = await settingsWithAllEnabled();
@@ -127,6 +128,7 @@ void main() {
     // الأرقام المعروضة = توقيت مصر، والجملة بتقول كده فعلًا.
     expect(find.text(fajrInCairo), findsOneWidget);
     expect(find.text(fajrInRiyadh), findsNothing);
-    expect(find.textContaining('معروضة بتوقيت مصر'), findsOneWidget);
+    // ١٥ ديسمبر ٢٠٢٦: السطر بقى جملة واحدة للمستخدم بدل شرح المطوّر.
+    expect(find.textContaining('بتوقيت القاهرة'), findsOneWidget);
   });
 }

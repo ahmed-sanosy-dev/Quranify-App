@@ -109,31 +109,56 @@ String renderKotlin() {
   b.writeln();
   b.writeln('// ملف مولَّد — متعدّلش فيه بإيدك.');
   b.writeln('//');
-  b.writeln('// الجدول (سورة:آية) من lib/services/daily_verses.dart، والنص من نفس');
-  b.writeln('// أصل صفحة القراءة: assets/quran/quran-uthmani.txt (نص تنزيل) بنفس');
+  b.writeln(
+      '// الجدول (سورة:آية) من lib/services/daily_verses.dart، والنص من نفس');
+  b.writeln(
+      '// أصل صفحة القراءة: assets/quran/quran-uthmani.txt (نص تنزيل) بنفس');
   b.writeln('// قاعدة البسملة في QuranRepository.');
   b.writeln('// أداة التوليد: tool/sync_daily_verses.dart');
-  b.writeln('// الاختبار: test/daily_verses_sync_test.dart (بيقارن كل آية حرف بحرف).');
+  b.writeln(
+      '// الاختبار: test/daily_verses_sync_test.dart (بيقارن كل آية حرف بحرف).');
   b.writeln('object DailyVerseNative {');
-  b.writeln('    data class Verse(val surah: Int, val ayah: Int, val surahName: String, val text: String)');
+  b.writeln(
+      '    data class Verse(val surah: Int, val ayah: Int, val surahName: String, val text: String)');
   b.writeln();
-  b.writeln('    /** بصمة نص الجدول: لو المحفوظ في الـprefs غيرها، بيتكتب من جديد. */');
+  b.writeln(
+      '    /** بصمة نص الجدول: لو المحفوظ في الـprefs غيرها، بيتكتب من جديد. */');
   b.writeln('    const val TEXT_VERSION = "$version"');
   b.writeln();
   b.writeln('    val table: List<Verse> = listOf(');
   for (final row in rows) {
-    b.writeln('        Verse(${row.surah}, ${row.ayah}, "${_escape(row.name)}", '
+    b.writeln(
+        '        Verse(${row.surah}, ${row.ayah}, "${_escape(row.name)}", '
         '"${_escape(row.text)}"),');
   }
   b.writeln('    )');
   b.writeln();
-  b.writeln('    /** رقم اليوم في السنة (١..٣٦٦) — نفس صيغة DailyVerses.dayOfYear. */');
-  b.writeln('    fun dayOfYear(date: Calendar): Int = date.get(Calendar.DAY_OF_YEAR)');
+  b.writeln(
+      '    /** رقم اليوم في السنة (١..٣٦٦) — نفس صيغة DailyVerses.dayOfYear. */');
+  b.writeln(
+      '    fun dayOfYear(date: Calendar): Int = date.get(Calendar.DAY_OF_YEAR)');
   b.writeln();
-  b.writeln('    /** نفس اختيار Dart: (رقم اليوم - ١) باقي القسمة على عدد الآيات. */');
+  b.writeln(
+      '    /** نفس اختيار Dart: (رقم اليوم - ١) باقي القسمة على عدد الآيات. */');
   b.writeln('    fun pickForDate(date: Calendar): Verse {');
   b.writeln('        val index = (dayOfYear(date) - 1) % table.size');
   b.writeln('        return table[index]');
+  b.writeln('    }');
+  b.writeln();
+  b.writeln('    /**');
+  b.writeln(
+      '     * مفتاح اليوم `yyyy-mm-dd` بنفس صيغة WidgetPrayerData.dayKey في Dart.');
+  b.writeln(
+      '     * ودجت المواقيت بيقارنه بتاريخ الجهاز ويعرف إن البيانات قديمة.');
+  b.writeln('     */');
+  b.writeln('    fun dayKey(calendar: Calendar): String {');
+  b.writeln(
+      '        val year = calendar.get(Calendar.YEAR).toString().padStart(4, \'0\')');
+  b.writeln(
+      '        val month = (calendar.get(Calendar.MONTH) + 1).toString().padStart(2, \'0\')');
+  b.writeln(
+      '        val day = calendar.get(Calendar.DAY_OF_MONTH).toString().padStart(2, \'0\')');
+  b.writeln('        return year + "-" + month + "-" + day');
   b.writeln('    }');
   b.writeln();
   b.writeln('    /** أرقام عربية هندية — نفس arabicDigits في Dart. */');
@@ -144,7 +169,8 @@ String renderKotlin() {
   b.writeln('        return out.toString()');
   b.writeln('    }');
   b.writeln();
-  b.writeln('    fun footerFor(verse: Verse): String = verse.surahName + " · آية " + arabicDigits(verse.ayah)');
+  b.writeln(
+      '    fun footerFor(verse: Verse): String = verse.surahName + " · آية " + arabicDigits(verse.ayah)');
   b.writeln();
   b.writeln('    data class Payload(');
   b.writeln('        val title: String,');
@@ -155,11 +181,14 @@ String renderKotlin() {
   b.writeln('    )');
   b.writeln();
   b.writeln('    /** نتيجة القرار: المحتوى، وهل لازم يتكتب في الـprefs. */');
-  b.writeln('    data class Choice(val payload: Payload, val needsWrite: Boolean)');
+  b.writeln(
+      '    data class Choice(val payload: Payload, val needsWrite: Boolean)');
   b.writeln();
   b.writeln('    /**');
-  b.writeln('     * يقرر محتوى الودجت: المحفوظ لو موجود وبنفس بصمة النص، وإلا آية اليوم');
-  b.writeln('     * المحسوبة هنا (ولازم تتكتب). الدالة pure عشان تتختبر من غير أندرويد.');
+  b.writeln(
+      '     * يقرر محتوى الودجت: المحفوظ لو موجود وبنفس بصمة النص، وإلا آية اليوم');
+  b.writeln(
+      '     * المحسوبة هنا (ولازم تتكتب). الدالة pure عشان تتختبر من غير أندرويد.');
   b.writeln('     */');
   b.writeln('    fun choose(');
   b.writeln('        savedTitle: String?,');
@@ -180,7 +209,8 @@ String renderKotlin() {
   b.writeln('        if (savedBody.isNullOrBlank() || stale) {');
   b.writeln('            if (table.isEmpty()) {');
   b.writeln('                return Choice(');
-  b.writeln('                    Payload(defaultTitle, defaultBody, defaultFooter, defaultSurah, defaultAyah),');
+  b.writeln(
+      '                    Payload(defaultTitle, defaultBody, defaultFooter, defaultSurah, defaultAyah),');
   b.writeln('                    needsWrite = false,');
   b.writeln('                )');
   b.writeln('            }');
@@ -195,13 +225,16 @@ String renderKotlin() {
   b.writeln('                needsWrite = true,');
   b.writeln('            )');
   b.writeln('        }');
-  b.writeln('        val surah = if (savedSurah > 0) savedSurah else daily.surah');
+  b.writeln(
+      '        val surah = if (savedSurah > 0) savedSurah else daily.surah');
   b.writeln('        val ayah = if (savedAyah > 0) savedAyah else daily.ayah');
   b.writeln('        return Choice(');
   b.writeln('            Payload(');
-  b.writeln('                savedTitle?.takeIf { it.isNotBlank() } ?: "آية اليوم",');
+  b.writeln(
+      '                savedTitle?.takeIf { it.isNotBlank() } ?: "آية اليوم",');
   b.writeln('                savedBody,');
-  b.writeln('                savedFooter?.takeIf { it.isNotBlank() } ?: footerFor(daily),');
+  b.writeln(
+      '                savedFooter?.takeIf { it.isNotBlank() } ?: footerFor(daily),');
   b.writeln('                surah,');
   b.writeln('                ayah,');
   b.writeln('            ),');
@@ -210,7 +243,8 @@ String renderKotlin() {
   b.writeln('    }');
   b.writeln();
   b.writeln('    private val ARABIC_DIGITS =');
-  b.writeln('        charArrayOf(\'٠\', \'١\', \'٢\', \'٣\', \'٤\', \'٥\', \'٦\', \'٧\', \'٨\', \'٩\')');
+  b.writeln(
+      '        charArrayOf(\'٠\', \'١\', \'٢\', \'٣\', \'٤\', \'٥\', \'٦\', \'٧\', \'٨\', \'٩\')');
   b.writeln('}');
   return b.toString();
 }
