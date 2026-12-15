@@ -214,6 +214,12 @@ class MainActivity : AudioServiceActivity() {
                                     TarteelPrayerWidgetProvider.KEY_TIME_PREFIX + key,
                                     call.argument<Long>("time_" + key) ?: 0L,
                                 )
+                                // النص الجاهز ١٢ ساعة بـص/م من Dart: مصدر واحد
+                                // للصيغة، والودجت بيرسمه زي ما هو.
+                                editor.putString(
+                                    TarteelPrayerWidgetProvider.KEY_TIME_LABEL_PREFIX + key,
+                                    call.argument<String>("time_" + key + "_label"),
+                                )
                             }
                             editor.apply()
                             TarteelWidgets.refreshAll(this)
