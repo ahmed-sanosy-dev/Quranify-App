@@ -566,9 +566,12 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                     if (!_locating) _useMyLocation();
                   },
                 ),
+                // الإحداثيات الخام مش بتتعرض للمستخدم: كانت `30.4164، 31.4044`
+                // على الشاشة (بيانات مطوّر، والترتيب ملخبط). بتفضل في الـprefs،
+                // والسطر ده بيفتح إدخالها يدويًا.
                 _SettingRow(
-                  label: 'الإحداثيات المستخدمة',
-                  value: _settings.coordinates.coordinatesLabel,
+                  label: 'تحديد الموقع يدويًا',
+                  value: _settings.coordinates.placeLabel,
                   onTap: () {
                     if (!_locating) _enterCoordinates();
                   },

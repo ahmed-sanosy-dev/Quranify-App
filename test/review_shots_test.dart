@@ -16,9 +16,11 @@ import 'package:provider/provider.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/mushaf_surah_page.dart';
+import 'package:quran_fi/pages/prayer_times_page.dart';
 import 'package:quran_fi/pages/settings_page.dart';
 import 'package:quran_fi/pages/verse_actions_sheet.dart';
 import 'package:quran_fi/services/quran_repository.dart';
+import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/translation_repository.dart';
@@ -219,6 +221,18 @@ void main() {
     final lastRect = tester.getRect(find.text('إيقاف تكرار الآية'));
     expect(lastRect.bottom, lessThan(812));
     await capture(tester, 'repeat-menu');
+  });
+
+  testWidgets('مواقيت الصلاة ٣٩٠×٨٤٤', (tester) async {
+    await phone(tester);
+    final settings = PrayerSettings();
+    await settings.load();
+    await settings.setLocation(30.4164, 31.4044);
+    await tester.pumpWidget(host(
+      PrayerTimesPage(settings: settings, now: DateTime(2026, 12, 15, 12)),
+    ));
+    await settle(tester);
+    await capture(tester, 'prayer-times');
   });
 
   testWidgets('إعدادات القراءة داخل الإعدادات ٣٩٠×٨٤٤', (tester) async {
