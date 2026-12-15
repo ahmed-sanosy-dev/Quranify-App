@@ -266,13 +266,7 @@ class MainActivity : AudioServiceActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, POWER_CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "state" -> result.success(
-                        mapOf(
-                            "ignoringBatteryOptimizations" ->
-                                PowerProtection.isIgnoringBatteryOptimizations(this),
-                            "manufacturer" -> PowerProtection.manufacturer(),
-                        ),
-                    )
+                    "state" -> result.success(powerState())
                     "requestBatteryExemption" ->
                         result.success(PowerProtection.requestIgnoreBatteryOptimizations(this))
                     "openAutostart" ->
@@ -301,6 +295,16 @@ class MainActivity : AudioServiceActivity() {
                 }
             }
     }
+
+    /**
+     * حالة حماية الطاقة. دالة منفصلة عشان `mapOf` جوه `when` بيتلخبط مع
+     * سهم الشروط في Kotlin.
+     */
+    private fun powerState(): Map<String, Any> = mapOf(
+        "ignoringBatteryOptimizations" to
+            PowerProtection.isIgnoringBatteryOptimizations(this),
+        "manufacturer" to PowerProtection.manufacturer(),
+    )
 
     companion object {
         private const val CHANNEL = "tarteel/widget"

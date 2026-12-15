@@ -138,6 +138,9 @@ if (hasReleaseKey) {
 
 dependencies {
     implementation("com.google.android.material:material:1.12.0")
+    // إشعار الأذان: MediaSessionCompat + MediaStyle. حزمة audio_service
+    // بتستخدمها جوه نفسها لكنها مش بتصدّرها لموديول التطبيق، فلازم نعلنها.
+    implementation("androidx.media:media:1.7.0")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     // اختبار جدول آية اليوم في الـnative (منطق pure، من غير أندرويد).
     // ملاحظة: مفيش خطوة `gradlew test` في الـCI لحد دلوقتي.
