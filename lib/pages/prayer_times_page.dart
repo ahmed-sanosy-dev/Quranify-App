@@ -737,13 +737,14 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                       ],
                     ),
                   ),
+                // لو توقيت الجهاز مش توقيت مصر، المواقيت المعروضة محسوبة
+                // بتوقيت القاهرة. السطر بيقول الحقيقة في جملة واحدة بدل ما
+                // يشرح للمستخدم ليه جهازه مختلف (مراجعة ١٥ ديسمبر ٢٠٢٦).
                 if (_deviceZone != null && !_deviceZone!.contains('Cairo'))
                   Padding(
                     padding: const EdgeInsets.only(top: TarteelTokens.spaceSm),
                     child: Text(
-                      'توقيت جهازك ($_deviceZone) مش توقيت مصر، فالمواقيت تحت '
-                      'معروضة بتوقيت مصر (القاهرة) لمدينة '
-                      '${_settings.effectiveCity.nameAr} — زي ما مكتوب فوق.',
+                      'المواقيت بتوقيت القاهرة.',
                       style: TextStyle(
                         fontFamily: TarteelTokens.bodyFontFamily,
                         fontSize: 12,

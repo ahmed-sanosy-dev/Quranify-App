@@ -144,4 +144,18 @@ void main() {
           reason: '$key لسه موجود — دي نسخة تانية من الاختيار');
     }
   });
+
+  test('الآية في وسط المساحة بين العنوان والإسناد (مش ملزوقة فوق)', () {
+    // عيب (١٥ ديسمبر ٢٠٢٦، مراجعة المحاكي): الكارت كان بيبان ناقص لأن الآية
+    // بتقعد تحت العنوان مباشرة وتسيب نص المساحة فاضية. الحل: الجسم بياخد
+    // المساحة كلها (weight=1) والنص بيتوسّط فيها رأسيًا.
+    final layout = _read('android/app/src/main/res/layout/tarteel_widget.xml');
+    final body = RegExp(r'<TextView[^>]*widget_body[\s\S]*?/>')
+        .firstMatch(layout)!
+        .group(0)!;
+    expect(body.contains('android:layout_weight="1"'), isTrue,
+        reason: 'جسم الآية لازم ياخد المساحة الباقية');
+    expect(body.contains('center_vertical'), isTrue,
+        reason: 'النص لازم يتوسّط رأسيًا في المساحة');
+  });
 }

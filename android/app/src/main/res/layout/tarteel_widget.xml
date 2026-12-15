@@ -16,6 +16,10 @@
         android:textSize="12sp"
         android:textStyle="bold" />
 
+    <!-- الآية في وسط المساحة بين العنوان والإسناد: من غير center_vertical
+         كانت بتقعد فوق وتسب نص الكارت فاضي، والكارت كان بيبان ناقص على
+         الشاشة الرئيسية (مراجعة المحاكي، ١٥ ديسمبر ٢٠٢٦). الحجم زي ما هو:
+         المساحة بتتوازن، مش بتتملى. -->
     <TextView
         android:id="@+id/widget_body"
         android:layout_width="match_parent"
@@ -23,6 +27,7 @@
         android:layout_weight="1"
         android:layout_marginTop="6dp"
         android:ellipsize="end"
+        android:gravity="center_vertical|end"
         android:maxLines="4"
         android:text="إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا"
         android:textColor="#EDE6D8"
