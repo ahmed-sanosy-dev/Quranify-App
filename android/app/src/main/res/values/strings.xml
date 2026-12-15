@@ -8,4 +8,17 @@
          فالدوس بيفتح صفحة القراءة على الآية حتى لو الـprefs فاضية. -->
     <integer name="widget_default_surah">94</integer>
     <integer name="widget_default_ayah">6</integer>
+    <!-- ودجت المواقيت (١٥ ديسمبر ٢٠٢٦): الهوية والصلاة الجاية والعدّاد. -->
+    <string name="widget_brand">ترتيل</string>
+    <string name="widget_default_hijri">التاريخ الهجري</string>
+    <string name="widget_next_prefix">الصلاة الجاية</string>
+    <string name="widget_default_next">الفجر</string>
+    <string name="widget_default_time">--:--</string>
+    <string name="widget_time_placeholder">--:--</string>
+    <string name="widget_stale">افتح التطبيق لتحديث المواقيت</string>
+    <string name="prayer_fajr">الفجر</string>
+    <string name="prayer_dhuhr">الظهر</string>
+    <string name="prayer_asr">العصر</string>
+    <string name="prayer_maghrib">المغرب</string>
+    <string name="prayer_isha">العشاء</string>
 </resources>

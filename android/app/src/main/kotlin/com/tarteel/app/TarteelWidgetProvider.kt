@@ -7,15 +7,22 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Bundle
+import android.os.SystemClock
 import android.util.Log
+import android.view.View
 import android.widget.RemoteViews
 import java.util.Calendar
 
 /**
- * ودجت ترتيل (FR-34): يعرض آية اليوم أو آخر ما دُفع إليه من التطبيق.
+ * ودجت ترتيل: الصلاة الجاية بالاسم والوقت والعدّاد، مواقيت اليوم، التاريخ الهجري،
+ * وسطر آية اليوم.
  *
- * المحتوى يُكتب من جهة Flutter في SharedPreferences باسم [PREFS]، والودجت
- * يقرأه فقط. لا شبكة ولا عمل في الخلفية.
+ * المحتوى كله بيتحسب في التطبيق أو هنا (آية اليوم)، والودجت بيرسم ويشغّل العدّاد
+ * بـ`Chronometer` (بيتحرك من غير ما حد يكتب فيه). مفيش شبكة ولا عمل في الخلفية.
+ *
+ * عيب (١٥ ديسمبر ٢٠٢٦، ملاحظة أحمد): الودجت كان «نص في مربع» — مفيش مواقيت ولا
+ * عدّاد ولا تاريخ. دلوقتي فيه حجمين: ٤×٢ (كل حاجة) و٢×٢ (الصلاة الجاية بس).
  */
 class TarteelWidgetProvider : AppWidgetProvider() {
 
@@ -25,8 +32,18 @@ class TarteelWidgetProvider : AppWidgetProvider() {
         appWidgetIds: IntArray,
     ) {
         for (id in appWidgetIds) {
-            appWidgetManager.updateAppWidget(id, buildViews(context))
+            appWidgetManager.updateAppWidget(id, buildViews(context, id))
         }
+    }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle,
+    ) {
+        // الحجم اتغيّر (المستخدم كبّر/صغّر الودجت): نعيد الرسم بالتخطيط المناسب.
+        appWidgetManager.updateAppWidget(appWidgetId, buildViews(context, appWidgetId))
     }
 
     companion object {
@@ -43,22 +60,40 @@ class TarteelWidgetProvider : AppWidgetProvider() {
         /** بصمة نص الجدول المضمّن: لو المحفوظ غيرها، المحتوى قديم ويتكتب من جديد. */
         const val KEY_TEXT_VERSION = "text_version"
 
-        fun buildViews(context: Context): RemoteViews {
+        /** مواقيت اليوم والصلاة الجاية (بتتكتب من التطبيق). */
+        const val KEY_PRAYER_DAY = "prayer_day"
+        const val KEY_PRAYER_HIJRI = "prayer_hijri"
+        const val KEY_PRAYER_NEXT_NAME = "prayer_next_name"
+        const val KEY_PRAYER_NEXT_AT = "prayer_next_at"
+        const val KEY_PRAYER_TIME_PREFIX = "prayer_time_"
+
+        private val PRAYER_KEYS = listOf("fajr", "dhuhr", "asr", "maghrib", "isha")
+
+        /** أقل عرض (dp) اللي تحته بنستخدم تخطيط ٢×٢. */
+        private const val COMPACT_MAX_WIDTH_DP = 200
+
+        private fun isCompact(context: Context, widgetId: Int): Boolean {
+            if (widgetId < 0) return false
+            val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetId)
+            val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+            return width in 1 until COMPACT_MAX_WIDTH_DP
+        }
+
+        fun buildViews(context: Context, widgetId: Int = -1): RemoteViews {
+            val compact = isCompact(context, widgetId)
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            val views = RemoteViews(context.packageName, R.layout.tarteel_widget)
-            // عيب ٥ (١٠ ديسمبر ٢٠٢٦): الودجت كان بيطلب من المستخدم يفتح التطبيق.
-            // دلوقتي بيعرض آخر آية محفوظة، ولو مفيش، بيحسبها بنفسه.
+            val views = RemoteViews(
+                context.packageName,
+                if (compact) R.layout.tarteel_widget_compact else R.layout.tarteel_widget,
+            )
             val savedTitle = prefs.getString(KEY_TITLE, null)
             val savedBody = prefs.getString(KEY_BODY, null)
             val savedFooter = prefs.getString(KEY_FOOTER, null)
             val savedSurah = prefs.getInt(KEY_SURAH, 0)
             val savedAyah = prefs.getInt(KEY_AYAH, 0)
             val savedTextVersion = prefs.getString(KEY_TEXT_VERSION, null)
-            // عيب (١٣ ديسمبر ٢٠٢٦، قياس المحاكي): `tarteel_widget.xml` كان ٠ بايت
-            // والودجت على النص الافتراضي، لأن الكتابة كانت من Dart بس وقناة
-            // `tarteel/widget` ما كانتش موجودة أصلًا (MainActivity مش في
-            // الـmanifest). دلوقتي القرار كله هنا: لو مفيش محتوى محفوظ، الودجت
-            // بيحسب آية اليوم من الجدول المضمّن ويكتبها بنفسه.
+            // آية اليوم: لو مفيش محتوى محفوظ، الودجت بيحسبها من الجدول المضمّن
+            // (نفس نص صفحة القراءة) ويكتبها بنفسه.
             val choice = DailyVerseNative.choose(
                 savedTitle,
                 savedBody,
@@ -92,24 +127,15 @@ class TarteelWidgetProvider : AppWidgetProvider() {
             Log.d(
                 TAG,
                 "buildViews saved=" + (savedBody != null) + " len=" + (savedBody?.length ?: 0) +
-                    " used=" + payload.surah + ":" + payload.ayah,
+                    " used=" + payload.surah + ":" + payload.ayah + " compact=" + compact,
             )
-            views.setTextViewText(R.id.widget_title, payload.title)
-            views.setTextViewText(R.id.widget_body, payload.body)
-            views.setTextViewText(R.id.widget_footer, payload.footer)
-            // عيب (١٢ ديسمبر ٢٠٢٦، قياس المحاكي): الضغط على الودجت كان بيفتح
-            // التطبيق على شاشته الافتراضية («الختمة») لأن الـintent كان
-            // getLaunchIntentForPackage بدون أي extra ولا data.
-            //
-            // بنسيب نفس launch intent (اللي كان بيفتح التطبيق فعلًا) وبنضيف
-            // عليه السورة والآية: extras + data URI. محاولة استخدام
-            // `Intent(context, MainActivity)` بدلًا منه خلت الضغط ما يفتحش
-            // التطبيق خالص على الجهاز (قياس ١٢ ديسمبر ٢٠٢٦).
-            // أرقام الـintent هي نفس الآية المعروضة فوق (آية اليوم المحسوبة
-            // هنا أو المحفوظة)، ومش أرقام ثابتة من الموارد. أرقام
-            // `widget_default_*` بقت آخر احتياطي جوه DailyVerseNative.choose.
-            val surah = payload.surah
-            val ayah = payload.ayah
+
+            renderPrayer(context, views, prefs, compact)
+            if (!compact) {
+                views.setTextViewText(R.id.widget_body, payload.body)
+            }
+
+            // الضغط على الودجت بيفتح صفحة القراءة على الآية المعروضة.
             val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
             if (launch != null) {
                 launch.addFlags(
@@ -117,9 +143,11 @@ class TarteelWidgetProvider : AppWidgetProvider() {
                         Intent.FLAG_ACTIVITY_CLEAR_TOP or
                         Intent.FLAG_ACTIVITY_SINGLE_TOP,
                 )
-                launch.data = Uri.parse("tarteel://verse?surah=" + surah + "&ayah=" + ayah)
-                launch.putExtra(KEY_SURAH, surah)
-                launch.putExtra(KEY_AYAH, ayah)
+                launch.data = Uri.parse(
+                    "tarteel://verse?surah=" + payload.surah + "&ayah=" + payload.ayah,
+                )
+                launch.putExtra(KEY_SURAH, payload.surah)
+                launch.putExtra(KEY_AYAH, payload.ayah)
                 val pending = PendingIntent.getActivity(
                     context,
                     0,
@@ -128,8 +156,115 @@ class TarteelWidgetProvider : AppWidgetProvider() {
                 )
                 views.setOnClickPendingIntent(R.id.widget_root, pending)
             }
-            Log.d(TAG, "click intent surah=" + surah + " ayah=" + ayah)
+            Log.d(TAG, "click intent surah=" + payload.surah + " ayah=" + payload.ayah)
             return views
+        }
+
+        /** الصلاة الجاية والمواقيت والعدّاد والتاريخ الهجري. */
+        private fun renderPrayer(
+            context: Context,
+            views: RemoteViews,
+            prefs: android.content.SharedPreferences,
+            compact: Boolean,
+        ) {
+            val hijri = prefs.getString(KEY_PRAYER_HIJRI, null)
+            if (hijri != null) views.setTextViewText(R.id.widget_hijri, hijri)
+
+            val day = prefs.getString(KEY_PRAYER_DAY, null)
+            val today = DailyVerseNative.dayKey(Calendar.getInstance())
+            val fresh = day != null && day == today
+            val nextAt = prefs.getLong(KEY_PRAYER_NEXT_AT, 0L)
+            val nextName = prefs.getString(KEY_PRAYER_NEXT_NAME, null)
+
+            if (!fresh || nextAt <= 0L || nextName.isNullOrBlank()) {
+                // المواقيت قديمة: بنقولها صريح بدل ما نعرض وقت غلط.
+                Log.d(TAG, "prayer data stale day=" + day + " today=" + today)
+                views.setTextViewText(R.id.widget_next_name, context.getString(R.string.widget_default_next))
+                views.setTextViewText(R.id.widget_next_time, context.getString(R.string.widget_time_placeholder))
+                views.setViewVisibility(R.id.widget_countdown, View.GONE)
+                if (!compact) {
+                    for (key in PRAYER_KEYS) {
+                        views.setTextViewText(
+                            timeIdFor(key),
+                            context.getString(R.string.widget_time_placeholder),
+                        )
+                        views.setInt(slotIdFor(key), "setBackgroundResource", 0)
+                    }
+                }
+                return
+            }
+
+            views.setTextViewText(R.id.widget_next_name, nextName)
+            views.setTextViewText(
+                R.id.widget_next_time,
+                clock(prefs.getLong(KEY_PRAYER_TIME_PREFIX + nextKeyName(nextName), 0L), nextAt),
+            )
+            // العدّاد: Chronometer بين العد التنازلي بنفسه، مفيش تحديث من التطبيق.
+            val base = nextAt - SystemClock.elapsedRealtime()
+            views.setChronometer(R.id.widget_countdown, base, null, true)
+            views.setChronometerCountDown(R.id.widget_countdown, true)
+            views.setViewVisibility(R.id.widget_countdown, View.VISIBLE)
+
+            if (!compact) {
+                for (key in PRAYER_KEYS) {
+                    val at = prefs.getLong(KEY_PRAYER_TIME_PREFIX + key, 0L)
+                    val isNext = nextName == context.getString(prayerLabelIdFor(key))
+                    views.setTextViewText(timeIdFor(key), clock(at, at))
+                    views.setInt(
+                        slotIdFor(key),
+                        "setBackgroundResource",
+                        if (isNext) R.drawable.widget_pill else 0,
+                    )
+                    views.setInt(
+                        timeIdFor(key),
+                        "setTextColor",
+                        if (isNext) 0xFF6FBDB3.toInt() else 0xFFEDE6D8.toInt(),
+                    )
+                }
+            }
+        }
+
+        private fun nextKeyName(nextName: String): String = when (nextName) {
+            "الفجر" -> "fajr"
+            "الظهر" -> "dhuhr"
+            "العصر" -> "asr"
+            "المغرب" -> "maghrib"
+            "العشاء" -> "isha"
+            else -> "fajr"
+        }
+
+        private fun prayerLabelIdFor(key: String): Int = when (key) {
+            "fajr" -> R.string.prayer_fajr
+            "dhuhr" -> R.string.prayer_dhuhr
+            "asr" -> R.string.prayer_asr
+            "maghrib" -> R.string.prayer_maghrib
+            else -> R.string.prayer_isha
+        }
+
+        private fun slotIdFor(key: String): Int = when (key) {
+            "fajr" -> R.id.widget_slot_fajr
+            "dhuhr" -> R.id.widget_slot_dhuhr
+            "asr" -> R.id.widget_slot_asr
+            "maghrib" -> R.id.widget_slot_maghrib
+            else -> R.id.widget_slot_isha
+        }
+
+        private fun timeIdFor(key: String): Int = when (key) {
+            "fajr" -> R.id.widget_time_fajr
+            "dhuhr" -> R.id.widget_time_dhuhr
+            "asr" -> R.id.widget_time_asr
+            "maghrib" -> R.id.widget_time_maghrib
+            else -> R.id.widget_time_isha
+        }
+
+        /** وقت بأرقام عربية هندية `HH:mm`. */
+        private fun clock(epochMs: Long, fallback: Long): String {
+            val value = if (epochMs > 0L) epochMs else fallback
+            if (value <= 0L) return "--:--"
+            val calendar = Calendar.getInstance().apply { timeInMillis = value }
+            val hour = DailyVerseNative.arabicDigits(calendar.get(Calendar.HOUR_OF_DAY))
+            val minute = DailyVerseNative.arabicDigits(calendar.get(Calendar.MINUTE)).padStart(2, '٠')
+            return hour + ":" + minute
         }
 
         /** يعيد رسم كل نسخ الودجت بعد تغيّر المحتوى. */
@@ -140,7 +275,7 @@ class TarteelWidgetProvider : AppWidgetProvider() {
                 ComponentName(context, TarteelWidgetProvider::class.java),
             )
             for (id in ids) {
-                manager.updateAppWidget(id, buildViews(context))
+                manager.updateAppWidget(id, buildViews(context, id))
             }
         }
     }

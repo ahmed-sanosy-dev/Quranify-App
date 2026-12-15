@@ -5,6 +5,10 @@ import 'package:flutter/foundation.dart';
 
 import 'package:flutter/services.dart';
 
+import 'package:quran_fi/services/hijri_date.dart';
+import 'package:quran_fi/services/prayer_times.dart';
+import 'package:quran_fi/services/widget_prayer_payload.dart';
+
 /// محتوى الودجت كما سيظهر على شاشة الهوم.
 class HomeWidgetPayload {
   const HomeWidgetPayload({
@@ -105,6 +109,27 @@ class HomeWidgetBridge {
     } on PlatformException catch (error) {
       lastError = '${error.code}: ${error.message}';
       developer.log('widget refresh FAILED $lastError',
+          name: 'tarteel.widget', error: error);
+      return false;
+    }
+  }
+
+  /// يكتب مواقيت اليوم والصلاة الجاية والتاريخ الهجري للودجت.
+  Future<bool> updatePrayer(Map<String, Object> data) async {
+    try {
+      await _channel.invokeMethod<void>('updatePrayer', data);
+      lastError = null;
+      developer.log('widget prayer ok next=${data['next_name']}',
+          name: 'tarteel.widget');
+      return true;
+    } on MissingPluginException catch (error) {
+      lastError = 'MissingPluginException: ${error.message}';
+      developer.log('widget prayer FAILED $lastError',
+          name: 'tarteel.widget', error: error);
+      return false;
+    } on PlatformException catch (error) {
+      lastError = '${error.code}: ${error.message}';
+      developer.log('widget prayer FAILED $lastError',
           name: 'tarteel.widget', error: error);
       return false;
     }
@@ -243,6 +268,36 @@ Future<bool> syncHomeWidgetOnStartup({
     return ok;
   } catch (error, stack) {
     developer.log('startup widget sync failed: $error',
+        name: 'tarteel.widget', error: error, stackTrace: stack);
+    return false;
+  }
+}
+
+/// يحسب مواقيت اليوم والصلاة الجاية والتاريخ الهجري ويكتبهم لودجت المواقيت.
+///
+/// بيتنادى عند فتح التطبيق وعند تغيير الإعدادات، فالودجت بيعرض وقت صح وعدّاد
+/// حيّ بدل «نص في مربع».
+Future<bool> publishWidgetPrayer({
+  HomeWidgetBridge? bridge,
+  DateTime? now,
+  PrayerSettings? settings,
+}) async {
+  final target = bridge ?? HomeWidgetBridge();
+  try {
+    final resolved = settings ?? PrayerSettings();
+    await resolved.load();
+    final moment = now ?? DateTime.now();
+    final data = WidgetPrayerData.from(
+      times: resolved.timesFor(moment),
+      now: moment,
+      hijri: HijriDate.fromGregorian(moment),
+    );
+    final ok = await target.updatePrayer(data.toMap());
+    developer.log('publish widget prayer ok=$ok next=${data.next.arabic}',
+        name: 'tarteel.widget');
+    return ok;
+  } catch (error, stack) {
+    developer.log('publish widget prayer failed: $error',
         name: 'tarteel.widget', error: error, stackTrace: stack);
     return false;
   }

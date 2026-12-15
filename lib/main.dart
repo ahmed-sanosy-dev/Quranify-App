@@ -74,6 +74,8 @@ Future<void> main() async {
     // عيب ١٢ ديسمبر ٢٠٢٦: تحديث الودجت كان آخر المهام وما وصلش خالص.
     // الودجت الأول لأنه أرخص مهمة وأكتر حاجة المستخدم بيشوفها.
     startSafely(openPendingWidgetVerse, name: 'widget-verse');
+    // ودجت المواقيت: الصلاة الجاية ووقتها والعدّاد والتاريخ الهجري.
+    startSafely(publishWidgetPrayer, name: 'widget-prayer');
     startSafely(() => bootAudioInBackground(audioHandler), name: 'audio-boot');
     // عيب R4-٣: تذكيرات المناسبات الهجرية بتُجدول مرة واحدة وتختفي. بنعيد
     // جدولتها عند كل فتح (من غير ما نمسح إشعارات تانية زي الأذان).

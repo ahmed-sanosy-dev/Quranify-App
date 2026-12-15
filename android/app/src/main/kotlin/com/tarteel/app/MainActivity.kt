@@ -141,6 +141,55 @@ class MainActivity : AudioServiceActivity() {
                             result.error("update_failed", error.message, null)
                         }
                     }
+                    "updatePrayer" -> {
+                        // المواقيت بتيجي محسوبة من Dart (نفس حساب الأذان)،
+                        // والودجت بيرسمها ويشغّل العدّاد.
+                        val data = call.arguments as? Map<*, *>
+                        Log.d(
+                            TarteelWidgetProvider.TAG,
+                            "updatePrayer next=" + (data?.get("next_name") ?: "-"),
+                        )
+                        if (data == null) {
+                            result.error("bad_args", "بيانات المواقيت ناقصة", null)
+                            return@setMethodCallHandler
+                        }
+                        try {
+                            val prefs = getSharedPreferences(
+                                TarteelWidgetProvider.PREFS,
+                                Context.MODE_PRIVATE,
+                            )
+                            val edit = prefs.edit()
+                            edit.putString(
+                                TarteelWidgetProvider.KEY_PRAYER_HIJRI,
+                                data["hijri"] as? String ?: "",
+                            )
+                            edit.putString(
+                                TarteelWidgetProvider.KEY_PRAYER_DAY,
+                                data["day"] as? String ?: "",
+                            )
+                            edit.putString(
+                                TarteelWidgetProvider.KEY_PRAYER_NEXT_NAME,
+                                data["next_name"] as? String ?: "",
+                            )
+                            edit.putLong(
+                                TarteelWidgetProvider.KEY_PRAYER_NEXT_AT,
+                                (data["next_at"] as? Number)?.toLong() ?: 0L,
+                            )
+                            for (key in listOf("fajr", "dhuhr", "asr", "maghrib", "isha")) {
+                                edit.putLong(
+                                    TarteelWidgetProvider.KEY_PRAYER_TIME_PREFIX + key,
+                                    (data["time_" + key] as? Number)?.toLong() ?: 0L,
+                                )
+                            }
+                            edit.apply()
+                            TarteelWidgetProvider.refreshAll(this)
+                            Log.d(TarteelWidgetProvider.TAG, "updatePrayer ok")
+                            result.success(true)
+                        } catch (error: Exception) {
+                            Log.e(TarteelWidgetProvider.TAG, "updatePrayer failed", error)
+                            result.error("update_prayer_failed", error.message, null)
+                        }
+                    }
                     "refresh" -> {
                         // Dart بيطلب إعادة حساب المحتوى؛ النص نفسه بيتجاب هنا من
                         // الجدول المضمّن (نفس نص صفحة القراءة)، فمفيش نص بيتكتب
