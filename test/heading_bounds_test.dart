@@ -105,14 +105,17 @@ void main() {
       <String>[l10n.recentlyPlayed, l10n.allSurahs],
     );
 
-    await tester.tap(find.byIcon(Icons.settings).last);
+    // ١٥ ديسمبر ٢٠٢٦: أيقونة الإعدادات في الشريط العائم بقت شرائح (tune).
+    await tester.tap(find.byIcon(Icons.tune).last);
     await tester.pump(const Duration(milliseconds: 800));
     await tester.pump(const Duration(milliseconds: 800));
     if (find.text(l10n.shareApp).evaluate().isNotEmpty) {
       await expectHeadingMargins(
         tester,
         'settings',
-        <String>[l10n.darkMode, l10n.defaultReciter, l10n.shareApp],
+        // ١٥ ديسمبر ٢٠٢٦: «الوضع الليلي» اتشال من الإعدادات (الثيم هو المفتاح
+        // الوحيد)، فالعناوين اللي بتتقاس بقت الترويسة وأقسامها.
+        <String>['الإعدادات', 'الثيم', 'الأذان', l10n.shareApp],
       );
     } else {
       // ignore: avoid_print
