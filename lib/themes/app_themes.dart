@@ -57,11 +57,8 @@ const TarteelThemeSpec kMihrabTheme = TarteelThemeSpec(
     gold: Color(0xFFE3BE7E),
     danger: Color(0xFFE08A6B),
     onAccent: Color(0xFF04130F),
-    // TODO(theme-tokens): ناقص من جدول v6 §١٨ لثيم «ليلة المحراب» اتنين
-    // بس: `line` و`accent.deep`. القيمة اللي تحت مؤقتة (الخط = نفس المرتفع،
-    // والتمييز الغامق = التمييز) لحد ما يوصلوا، وساعتها تُنقل بالحرف.
-    line: Color(0xFF123A31),
-    accentDeep: Color(0xFF2FD8A8),
+    line: Color(0xFF1E443B),
+    accentDeep: Color(0xFF12A87E),
   ),
 );
 

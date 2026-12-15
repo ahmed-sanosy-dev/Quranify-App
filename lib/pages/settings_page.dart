@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:quran_fi/consts/adhan_credits.dart';
 import 'package:quran_fi/consts/view_shapes.dart';
 import 'package:quran_fi/helper_functions.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
@@ -264,15 +265,12 @@ class _SettingsPageState extends State<SettingsPage> {
   PrayerSettings? get _prayerSettings =>
       getIt.isRegistered<PrayerSettings>() ? getIt<PrayerSettings>() : null;
 
-  /// اسم المؤذن لصوت الأذان المختار. الأصوات اللي مش عندها اسم مؤذن مكتوب
-  /// في الإسناد بتقول «بلا اسم مؤذن» بدل ما تخترع اسمًا.
-  String get _muezzinLabel {
-    // الخدمة مش مسجّلة (بعض الاختبارات) → الافتراضي أذان مكة، وهو بلا اسم
-    // مؤذن في الإسناد، فبيظهر «غير محدد».
-    final sound = _prayerSettings?.sound ?? PrayerSound.fallback;
-    if (sound == PrayerSound.fajr) return 'بسيم عزامي';
-    if (!sound.adhan) return 'نغمة تنبيه';
-    return 'غير محدد';
+  /// قيمة صف «مواقيت الصلاة»: المدينة الحالية ونوع التحديد.
+  String get _locationValue {
+    final settings = _prayerSettings;
+    if (settings == null) return 'من المواقيت';
+    final city = settings.city.nameAr;
+    return settings.locationFromDevice ? '$city · تلقائي' : city;
   }
 
   /// يفتح اختيار صوت الأذان. الاختيار بيتحفظ في إعدادات المواقيت، والجدولة
@@ -367,37 +365,21 @@ class _SettingsPageState extends State<SettingsPage> {
 
           // ---------- الأذان ----------
           _SectionTitle('الأذان'),
-          Semantics(
-            button: true,
+          settingsValueRow(
+            context,
             label: 'صوت الأذان',
-            child: InkWell(
-              onTap: _pickAdhanSound,
-              child: settingsTile(context,
-                  title: 'صوت الأذان',
-                  child: Text(_prayerSettings?.sound.arabic ?? 'أذان مكة')),
+            value: adhanSoundLabel(
+              fallbackName: _prayerSettings?.sound.arabic ?? 'أذان مكة',
+              resource: _prayerSettings?.sound.resource,
             ),
+            onTap: _pickAdhanSound,
           ),
-          Semantics(
-            button: true,
-            label: 'المؤذن',
-            child: InkWell(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const AboutPage()),
-              ),
-              child: settingsTile(context,
-                  title: 'المؤذن', child: Text(_muezzinLabel)),
-            ),
-          ),
-          Semantics(
-            button: true,
-            label: 'مواقيت الصلاة والأذان',
-            child: InkWell(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const PrayerTimesPage()),
-              ),
-              child: settingsTile(context,
-                  title: 'مواقيت الصلاة',
-                  child: const Icon(Icons.mosque_outlined)),
+          settingsValueRow(
+            context,
+            label: 'مواقيت الصلاة',
+            value: _locationValue,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const PrayerTimesPage()),
             ),
           ),
 
@@ -430,68 +412,54 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                 )),
           ),
-          Semantics(
-            button: true,
+          settingsValueRow(
+            context,
             label: 'شكل تعليم الآية',
-            child: InkWell(
-              onTap: () => _openShapePicker<VerseHighlightStyle>(
-                title: 'شكل تعليم الآية',
-                values: VerseHighlightStyle.values,
-                selected: verseHighlightStyle,
-                label: (style) => style == VerseHighlightStyle.fill
-                    ? 'خلفية بلون التطبيق'
-                    : 'خط تحت الآية',
-                onPick: _setHighlightStyle,
-              ),
-              child: settingsTile(context,
-                  title: 'شكل تعليم الآية',
-                  child: Text(verseHighlightStyle == VerseHighlightStyle.fill
-                      ? 'خلفية'
-                      : 'خط تحت')),
+            value: verseHighlightStyle == VerseHighlightStyle.fill
+                ? 'خلفية'
+                : 'خط تحت',
+            onTap: () => _openShapePicker<VerseHighlightStyle>(
+              title: 'شكل تعليم الآية',
+              values: VerseHighlightStyle.values,
+              selected: verseHighlightStyle,
+              label: (style) => style == VerseHighlightStyle.fill
+                  ? 'خلفية بلون التطبيق'
+                  : 'خط تحت الآية',
+              onPick: _setHighlightStyle,
             ),
           ),
-          Semantics(
-            button: true,
+          settingsValueRow(
+            context,
             label: l10n.defaultReciter,
-            child: InkWell(
-                onTap: openRecitatorsSetting,
-                child: settingsTile(context,
-                    title: l10n.defaultReciter,
-                    child: Text(reciterNameAr(recitations
-                        .firstWhere((reciter) =>
-                            reciter.id == (defaultRecitatorId)) // Mishari
-                        .name)))),
+            value: reciterNameAr(recitations
+                .firstWhere(
+                    (reciter) => reciter.id == (defaultRecitatorId)) // Mishari
+                .name),
+            onTap: openRecitatorsSetting,
           ),
-          Semantics(
-            button: true,
+          settingsValueRow(
+            context,
             label: l10n.listShapeLabel,
-            child: InkWell(
-                onTap: () => _openShapePicker<SurahListShape>(
-                      title: l10n.listShapeLabel,
-                      values: SurahListShape.values,
-                      selected: viewShapes.listShape,
-                      label: (shape) => listShapeName(l10n, shape),
-                      onPick: viewShapes.setListShape,
-                    ),
-                child: settingsTile(context,
-                    title: l10n.listShapeLabel,
-                    child: Text(listShapeName(l10n, viewShapes.listShape)))),
+            value: listShapeName(l10n, viewShapes.listShape),
+            onTap: () => _openShapePicker<SurahListShape>(
+              title: l10n.listShapeLabel,
+              values: SurahListShape.values,
+              selected: viewShapes.listShape,
+              label: (shape) => listShapeName(l10n, shape),
+              onPick: viewShapes.setListShape,
+            ),
           ),
-          Semantics(
-            button: true,
+          settingsValueRow(
+            context,
             label: l10n.playerShapeLabel,
-            child: InkWell(
-                onTap: () => _openShapePicker<PlayerShape>(
-                      title: l10n.playerShapeLabel,
-                      values: PlayerShape.values,
-                      selected: viewShapes.playerShape,
-                      label: (shape) => playerShapeName(l10n, shape),
-                      onPick: viewShapes.setPlayerShape,
-                    ),
-                child: settingsTile(context,
-                    title: l10n.playerShapeLabel,
-                    child:
-                        Text(playerShapeName(l10n, viewShapes.playerShape)))),
+            value: playerShapeName(l10n, viewShapes.playerShape),
+            onTap: () => _openShapePicker<PlayerShape>(
+              title: l10n.playerShapeLabel,
+              values: PlayerShape.values,
+              selected: viewShapes.playerShape,
+              label: (shape) => playerShapeName(l10n, shape),
+              onPick: viewShapes.setPlayerShape,
+            ),
           ),
           Semantics(
             container: true,
@@ -717,6 +685,51 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
     );
   }
+}
+
+/// صف بقيمة وسهم (سبِك v6 §313): القيمة ١٢sp بلون النص الثانوي، وسهم ١٣dp
+/// بشفافية ٢٨٪ على يسار الصف. الصف اللي بيفتح اختيار من غير سهم بيبان
+/// كأنه عنوان ثابت.
+Widget settingsValueRow(
+  BuildContext context, {
+  required String label,
+  required String value,
+  required VoidCallback onTap,
+}) {
+  final palette = context.tarteelPalette;
+  return Semantics(
+    container: true,
+    excludeSemantics: true,
+    button: true,
+    label: '$label، $value',
+    onTap: onTap,
+    child: InkWell(
+      onTap: onTap,
+      child: settingsTile(
+        context,
+        title: label,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(
+              value,
+              style: TextStyle(
+                fontFamily: TarteelTokens.bodyFontFamily,
+                fontSize: 12,
+                color: palette.secondaryText,
+              ),
+            ),
+            const SizedBox(width: TarteelTokens.spaceXs),
+            Icon(
+              Icons.chevron_left,
+              size: 13,
+              color: palette.secondaryText.withValues(alpha: 0.28),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 /// عنوان قسم في الإعدادات (الثيم، الأذان، القراءة…).
