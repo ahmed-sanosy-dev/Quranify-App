@@ -1,0 +1,90 @@
+# خطة تقنية: شاشة الأذان الكاملة (Full-screen intent)
+
+> خطة فقط — **مفيش تنفيذ**، والشكل بيتحدد من سبيت التصميم.
+
+## الوضع الحالي (مقاس على `2580afe`)
+
+- **مفيش** `USE_FULL_SCREEN_INTENT` في `android/app/src/main/AndroidManifest.xml`.
+- **مفيش** `setFullScreenIntent` ولا `fullScreenIntent` في أي ملف Kotlin/Dart.
+- **مفيش** أي Activity للأذان. الأذان دلوقتي صوت + إشعار فقط.
+- الإشعارات بتتبني بـ`flutter_local_notifications 23.0.4`
+  (`lib/services/notifications/notification_gateway_io.dart`)، وقنوات الأذان
+  موجودة لكل صوت (`adhan_makkah` … `adhan_fajr`).
+
+## اللي الحزمة بتوفره أصلًا (متحقَّق من كودها)
+
+- `AndroidNotificationDetails(fullScreenIntent: true)` — موجود في 23.0.4
+  (`notification_details.dart:153` و`method_channel_mappers.dart:283`).
+- `requestFullScreenIntentPermission()` — بيفتح
+  `Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT` وبيرجّع
+  `NotificationManager.canUseFullScreenIntent()`
+  (`FlutterLocalNotificationsPlugin.java:2127-2145`).
+- حزمة البلجن نفسها **مش** بتعلن `USE_FULL_SCREEN_INTENT` في manifest-ها
+  (فيه `VIBRATE` و`POST_NOTIFICATIONS` بس)، فلازم نتعلنه إحنا في manifest التطبيق.
+
+يعني: **مش محتاجين كود Kotlin للإذن** — الإذن والتحويل لشاشة النظام جاهزين في
+الحزمة. اللي محتاج بناء هو **شاشة الأذان نفسها** وربطها بالضغط على الإشعار.
+
+## التصميم المقترح (يُعتمد بعد السبيت)
+
+### ١) الشاشة
+- صفحة Flutter (`AdhanScreen`) بتفتح من ضغطة الإشعار، مش Activity أصلية جديدة.
+  السبب: نفس هوية التطبيق، وقابلة لـgolden tests، ومفيش نسخة UI تانية في Kotlin.
+- محتواها (يتحدد شكله من السبيت): اسم الصلاة · الوقت · القارئ · زر إيقاف كبير.
+- شاشة القفل: `setShowWhenLocked(true)` + `setTurnScreenOn(true)` على الـActivity
+  المضيفة — بتتظبط من إعدادات `FlutterActivity` (`MainActivity`) أو من
+  `MainActivity.onCreate` بسطرين، مش من Flutter.
+
+### ٢) الإشعار اللي بيطلّع الشاشة
+- نفس إشعار الأذان الحالي + `fullScreenIntent: true` + `category: alarm`
+  + `ongoing: true` + `autoCancel: false`.
+- القناة لازم تكون importance عالية (قنوات الأذان الحالية كذلك).
+- **مهم:** لو الإذن مرفوض، `setFullScreenIntent` بيتبلع بهدوء والإشعار بيفضل
+  شغال بالصوت — يعني الأذان ما بيتكسرش. ده السلوك اللي عايزينه.
+
+### ٣) مسار الإذن جوه التطبيق
+- في شاشة مواقيت الصلاة: صف «شاشة الأذان» بيقرا `canUseFullScreenIntent()`
+  (عن طريق `requestFullScreenIntentPermission` مرة واحدة أو `canUseFullScreenIntent`
+  لو الحزمة بتعرضه)، ولو مرفوض يبان زر «فعّل شاشة الأذان» + شرح عربي بسيط
+  (ليه محتاجينه: تظهر شاشة الأذان وقت الأذان حتى والتليفون مقفول).
+- الضغط بيفتح إعدادات النظام مباشرة. بعد الرجوع بنعيد القراءة ونحدّث الصف.
+- **الأذان الصوتي مستقل تمامًا عن الحالة دي** — الإيقاف والجدولة ما بيتغيّروش.
+
+### ٤) الإيقاف
+- زر على الشاشة → نفس مسار «إيقاف الأذان» الموجود (خدمة الصوت).
+- إجراء «إيقاف» في الإشعار نفسه (موجود/يتضاف).
+- زرار الصوت: الشاشة بتستقبل `KEYCODE_VOLUME_DOWN/UP` وتوقّف الأذان وتقفل —
+  يحتاج `AdhanScreen` تبقى قابلة لاستقبال المفاتيح (Flutter بيتعامل مع أزرار
+  الصوت كمفاتيح نظام؛ الطريق المضمون: `onKeyDown` في `MainActivity` وقت ما
+  الشاشة مفتوحة، وبيتبلّغ لـDart).
+
+## قيود أندرويد ١٤ (API 34) — من التوثيق الرسمي
+
+- `USE_FULL_SCREEN_INTENT` بقى افتراضيًا لتطبيقات الاتصال والمنبّه بس،
+  وGoogle Play بيسحبه وقت التثبيت للتطبيقات اللي مش من النوعين.
+- لازم نتحقق بـ`canUseFullScreenIntent()` قبل ما نعتمد على الشاشة.
+- في Play Console فيه **إقرار إلزامي** لاستخدام الإذن (من ٣١ مايو ٢٠٢٤).
+- الشاشة مش بتطلع لو قناة الإشعار importance واطي أو الإشعار مش مستخدم
+  `setFullScreenIntent`.
+
+## خطة القياس على المحاكي
+
+1. `fsi_permission=granted` → الأذان في وقته → الشاشة تطلع لوحدها والتليفون مقفول.
+2. `fsi_permission=denied` → نفس الأذان → **الصوت شغال** + الإشعار ظاهر،
+   والشاشة ما تطلعش، والتطبيق ما بيتكسرش.
+3. إيقاف من الشاشة · إيقاف من الإشعار · إيقاف بزر الصوت — التلاتة بيوقفوا الصوت.
+4. لقطة للشاشة على ٣٩٠×٨٤٤ (ومعاها golden test في السويت).
+
+## المخاطر
+
+- **مراجعة Play:** الإقرار مطلوب؛ لو ما اتعملش ممكن الإذن يتسحب.
+- **المصنّعين (OEM):** بعض الواجهات بتقتل التطبيقات في الخلفية؛ الشاشة ممكن
+  تتأخر. الحل: الإشعار يفضل موجود، والاعتماد على الصوت مش على الشاشة.
+- **شاشة القفل بأنماط معيّنة** (PIN): الشاشة بتطلع فوق القفل لكن مش بتفتح
+  التليفون — ده سلوك مقصود.
+
+## المصادر
+
+- Full-screen intent limits (AOSP): https://source.android.com/docs/core/permissions/fsi-limits
+- Behavior changes: Apps targeting Android 14: https://developer.android.com/about/versions/14/behavior-changes-14
+- Play Console FSI requirements: https://support.google.com/googleplay/android-developer/answer/13392821
