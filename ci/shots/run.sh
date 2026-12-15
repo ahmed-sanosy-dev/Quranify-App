@@ -9,7 +9,7 @@ APP=com.tarteel.app
 # و`am start -n AudioServiceActivity` بقى بيفشل (focus_app=FAIL في كل الخطوات،
 # وقياس ١٥ ديسمبر: التطبيق ما فتحش خالص لحد ما الودجت اتضغط). فبنجيب الـlauncher
 # المحلول من الباكدج، وبنرجع للقديم كاحتياطي.
-ACT=$APP/com.ryanheise.audioservice.AudioServiceActivity
+ACT=$APP/.MainActivity
 LACT="$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER $APP 2>/dev/null | tail -1 | tr -d '\r')"
 case "$LACT" in
   */*) ACT="$LACT" ;;
@@ -19,11 +19,21 @@ esac
 # بقى بيفشل، و`resolve-activity` من غير `-a MAIN` بيرجع «No activity found» —
 # وده اللي خلّى كل خطوات الواجهة تفشل في رن ١٥ ديسمبر (focus_app=FAIL، home_ok=NO).
 start_app() {
-  adb shell monkey -p $APP -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  local f
+  # monkey ما فتحش التطبيق في خطوة الأذان (قياس ١٥ ديسمبر: focus فضل على
+  # nexuslauncher)، وresolve-activity بيرجع «No activity found» فـACT مش صالح.
+  # بنفتح النشاط بالاسم الصريح ونتأكد من الـfocus قبل ما نرجع.
+  adb shell am start -W -n "$APP/com.tarteel.app.MainActivity" > "$DIR/start_main.txt" 2>&1
+  sleep 3
+  f="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+  case "$f" in *"$APP"*) return 0 ;; esac
+  adb shell am start -W -n "$ACT" > "$DIR/start_alt.txt" 2>&1
+  sleep 3
+  f="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+  case "$f" in *"$APP"*) return 0 ;; esac
+  adb shell monkey -p $APP -c android.intent.category.LAUNCHER 1 > "$DIR/start_monkey.txt" 2>&1
   sleep 2
-  case "$ACT" in
-    */*) adb shell am start -W -n "$ACT" >/dev/null 2>&1 ;;
-  esac
+  say "  start_fallback=$(tr '\n' ' ' < "$DIR/start_main.txt" 2>/dev/null | cut -c1-90)"
 }
 # مسار الـAPK: download-artifact بيحافظ على البنية تحت أقل أب مشترك،
 # فالملف بيطلع في apk/build/... مش apk/... — بندوّر عليه بدل ما نفترض.
@@ -198,15 +208,29 @@ dismiss_dialogs() {
   say "  dialog=still_open"
 }
 
+# قياس ١٥ ديسمبر (رن 49559733158): dumpsys window بيرجّع أكتر من سطر
+# mCurrentFocus، وأول سطر كان نافذة اللانشر (nexuslauncher) والتطبيق هو اللي
+# على الشاشة فعلًا (شجرة gh.xml كلها package=com.tarteel.app على صفحة
+# الإعدادات). الـgrep -m1 كان بيقول FAIL فخطوة الأذان ما اشتغلتش خالص.
+# دلوقتي: أي سطر focus فيه الباكدج = ok، وإلا نحكم من شجرة الواجهة نفسها.
+focus_app() {
+  local out
+  out="$(adb shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus|mFocusedApp" | tr -d '\r')"
+  case "$out" in *"$APP"*) return 0 ;; esac
+  if dump foc >/dev/null 2>&1 && grep -q "package=\"$APP\"" "$DIR/foc.xml" 2>/dev/null; then
+    return 0
+  fi
+  say "  focus_lines=$(echo "$out" | tr '\n' ' ' | cut -c1-140)"
+  return 1
+}
 ensure_app() {
-  local i=0 f
+  local i=0
   while [ $i -lt 4 ]; do
     dismiss_dialogs allow
-    f="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
-    echo "$f" | grep -q "$APP" && { say "  focus_app=ok"; return 0; }
-    say "  focus_app=retry$i ($(echo $f | cut -c1-80))"
+    focus_app && { say "  focus_app=ok"; return 0; }
+    say "  focus_app=retry$i"
     start_app
-    sleep 14; i=$((i+1))
+    sleep 12; i=$((i+1))
   done
   say "  focus_app=FAIL"
   return 1
@@ -1181,7 +1205,7 @@ add_widget_from_picker() {
   adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
   sleep 3
   dismiss_dialogs allow
-  adb shell input swipe 540 1900 540 1900 1200 >/dev/null 2>&1
+  adb shell input swipe 540 1950 540 1950 1200 >/dev/null 2>&1
   sleep 3
   dump th1 >/dev/null 2>&1
   local wt
@@ -1190,10 +1214,10 @@ add_widget_from_picker() {
   say "  themes_widgets_menu=$wt"
   sleep 4
   local i at=NONE
-  for i in 1 2 3 4 5 6 7 8; do
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
     dump th2 >/dev/null 2>&1
     if [ "$(ui has "$DIR/th2.xml" "ترتيل" contains 2>/dev/null)" = "YES" ]; then
-      at="$(tap_ui th2 "ترتيل" contains top)"; break
+      at="$(tap_ui th2 "ترتيل" contains top)"; say "  themes_picker_scroll=$i"; break
     fi
     adb shell input swipe 540 1800 540 700 300 >/dev/null 2>&1
     sleep 1
@@ -1201,10 +1225,50 @@ add_widget_from_picker() {
   say "  themes_app_in_picker=$at"
   sleep 4
   dump th3 >/dev/null 2>&1
-  local ad
-  ad="$(tap_ui th3 "Add" contains top)"
-  say "  themes_add_btn=$ad"
-  sleep 5
+  shot widget_preview_2
+  say "  themes_preview_nodes:"
+  ui all "$DIR/th3.xml" 2>/dev/null | head -18 | while IFS= read -r l; do say "    $l"; done
+  # زر Add مش موجود على اللانشر ده (themes_add_btn=NONE في رن 49559733158)،
+  # والمسار اللي نجح في الخطوة ٥ هو سحب المعاينة نفسها على الهوم.
+  local pb c
+  pb="$(python3 - "$DIR/th3.xml" <<'PYX'
+import re,sys
+t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+def box(a):
+    m=re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", a.get('bounds') or "")
+    return [int(v) for v in m.groups()] if m else None
+found={}
+for tag in re.findall(r'<node\b[^>]*>', t, re.S):
+    a=dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tag))
+    rid=a.get('resource-id') or ''
+    for w in ('widget_preview_container','widget_preview'):
+        if rid.endswith(w) and w not in found:
+            b=box(a)
+            if b: found[w]=b
+b=found.get('widget_preview_container') or found.get('widget_preview')
+print("[%d,%d][%d,%d]" % tuple(b) if b else "NONE")
+PYX
+)"
+  say "  themes_preview_bounds=$pb"
+  [ "$pb" = "NONE" ] || [ -z "$pb" ] && pb="[57,1556][1023,2142]"
+  c="$(center_of "$pb")"
+  say "  themes_drag_from=$c to=540 1350"
+  if [ "$c" != "NONE" ] && [ -n "$c" ]; then
+    set -- $c
+    timeout 40 adb shell input draganddrop $1 $2 540 1350 2000 > "$DIR/drag2.log" 2>&1
+    sleep 6
+    dump th4 >/dev/null 2>&1
+    if [ "$(ui has "$DIR/th4.xml" "آية اليوم" contains 2>/dev/null)" = "YES" ]; then
+      say "  themes_drag2=draganddrop_unsure — بنجرّب sendevent"
+      drag_widget $1 $2 540 1350
+      sleep 6
+    else
+      say "  themes_drag2=OK"
+    fi
+  fi
+  sleep 4
+  adb shell input tap 540 2050 >/dev/null 2>&1
+  sleep 3
 }
 
 # (١) ودجتين على الهوم: الأول موجود من الخطوة ٥ (٤×٢ مصغّر لـ٢×٢)، بنضيف واحد تاني.
@@ -1212,6 +1276,7 @@ add_widget_from_picker
 adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
 sleep 4
 dump thw >/dev/null 2>&1
+say "  themes_widget_count=$(ui all "$DIR/thw.xml" 2>/dev/null | grep -c "آية اليوم")"
 say "  themes_home_after_second:"
 ui all "$DIR/thw.xml" 2>/dev/null | head -20 | while IFS= read -r l; do say "    $l"; done
 
@@ -1233,6 +1298,10 @@ theme_shot() { # theme_shot <id> <nameAr>
       say "  theme_${id}_card_tap_after_scroll=$tap"
     fi
     sleep 5
+    dump thset_$id >/dev/null 2>&1
+    shot settings_$id
+    say "  theme_${id}_settings_nodes:"
+    ui all "$DIR/thset_$id.xml" 2>/dev/null | head -10 | while IFS= read -r l; do say "    $l"; done
   else
     say "  theme_${id}_section=NOT_FOUND"
   fi
@@ -1243,6 +1312,8 @@ theme_shot() { # theme_shot <id> <nameAr>
   say "  theme_${id}_texts:"
   ui all "$DIR/th_$id.xml" 2>/dev/null | grep -E "آية اليوم|آية|الشرح|النحل|ترتيل" | head -6 | while IFS= read -r l; do say "    $l"; done
   say "  theme_${id}_latin_digits=$(latin_digits "$DIR/th_$id.xml") arabic_digits=$(arabic_digits "$DIR/th_$id.xml")"
+  say "  theme_${id}_widget_nodes=$(ui all "$DIR/th_$id.xml" 2>/dev/null | grep -c "آية اليوم")"
+  say "  theme_${id}_widget_bounds=$(ui bounds "$DIR/th_$id.xml" "آية اليوم" contains 2>/dev/null)"
   say "  theme_${id}_widget_prefs=$(adb shell "cat /data/data/$APP/shared_prefs/tarteel_widget.xml 2>/dev/null" | tr -d '\r' | grep -oE 'themeId|theme_id|>[a-z_]+<' | head -4 | tr '\n' ' ')"
 }
 
