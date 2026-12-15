@@ -275,6 +275,20 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
     setState(() => _playingAyah = null);
   }
 
+  /// تكرار الآية اللي بتتقرا (أو اللي هتتشغّل بعد كده).
+  void _setRepeat(int times) {
+    _ensureVersePlayer().setRepeat(times);
+    final label = switch (times) {
+      0 => 'اتوقف تكرار الآية',
+      -1 => 'الآية هتتكرر بلا نهاية',
+      _ => 'الآية هتتكرر ${arabicDigits(times)} مرات',
+    };
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(label),
+      duration: const Duration(seconds: 2),
+    ));
+  }
+
   void _onMenu(String value) {
     switch (value) {
       case 'zoomIn':
@@ -285,6 +299,16 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
         _copySurah();
       case 'share':
         _shareSurah();
+      case 'repeat3':
+        _setRepeat(3);
+      case 'repeat5':
+        _setRepeat(5);
+      case 'repeat10':
+        _setRepeat(10);
+      case 'repeatAll':
+        _setRepeat(-1);
+      case 'repeatOff':
+        _setRepeat(0);
     }
   }
 
@@ -327,6 +351,17 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
               PopupMenuItem(value: 'zoomOut', child: Text('تصغير الخط')),
               PopupMenuItem(value: 'copy', child: Text('نسخ نص السورة')),
               PopupMenuItem(value: 'share', child: Text('مشاركة السورة')),
+              PopupMenuDivider(),
+              PopupMenuItem(
+                  value: 'repeat3', child: Text('تكرار الآية ٣ مرات')),
+              PopupMenuItem(
+                  value: 'repeat5', child: Text('تكرار الآية ٥ مرات')),
+              PopupMenuItem(
+                  value: 'repeat10', child: Text('تكرار الآية ١٠ مرات')),
+              PopupMenuItem(
+                  value: 'repeatAll', child: Text('تكرار الآية بلا نهاية')),
+              PopupMenuItem(
+                  value: 'repeatOff', child: Text('إيقاف تكرار الآية')),
             ],
           ),
         ],

@@ -96,4 +96,55 @@ void main() {
     expect(player.currentAyah.value, isNull);
     expect(handler.queue.value, isEmpty);
   });
+
+  test('تكرار الآية ٣ مرات: بتعيد نفس الآية مرتين قبل ما تتقدّم', () async {
+    final player = VersePlayer(handler: handler, resolveUrl: resolver);
+    await player.playFrom(
+        surah: 2, ayah: 2, lastAyah: 4, surahName: 'البقرة');
+    player.setRepeat(3);
+
+    Future<void> finishOne() async {
+      handler.playbackState.add(
+          PlaybackState(processingState: AudioProcessingState.completed));
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+    }
+
+    await finishOne();
+    expect(player.currentAyah.value, 2, reason: 'التكرار الأول لسه على نفس الآية');
+    await finishOne();
+    expect(player.currentAyah.value, 2, reason: 'التكرار التاني برضه');
+    await finishOne();
+    expect(player.currentAyah.value, 3, reason: 'بعد ٣ مرات نتقدّم للآية اللي بعدها');
+    expect(handler.commands.where((c) => c == 'play').length, greaterThan(1));
+  });
+
+  test('تكرار بلا نهاية: ما بيتقدّمش أبدًا', () async {
+    final player = VersePlayer(handler: handler, resolveUrl: resolver);
+    await player.playFrom(
+        surah: 2, ayah: 2, lastAyah: 4, surahName: 'البقرة');
+    player.setRepeat(-1);
+
+    for (var i = 0; i < 4; i++) {
+      handler.playbackState.add(
+          PlaybackState(processingState: AudioProcessingState.completed));
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+    }
+
+    expect(player.currentAyah.value, 2);
+    expect(handler.seeks, isNotEmpty, reason: 'بيرجع لأول الآية بدل ما يتقدّم');
+  });
+
+  test('إلغاء التكرار بيرجّع التقدّم الطبيعي', () async {
+    final player = VersePlayer(handler: handler, resolveUrl: resolver);
+    await player.playFrom(
+        surah: 2, ayah: 2, lastAyah: 4, surahName: 'البقرة');
+    player.setRepeat(5);
+    player.setRepeat(0);
+
+    handler.playbackState.add(
+        PlaybackState(processingState: AudioProcessingState.completed));
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    expect(player.currentAyah.value, 3);
+  });
 }

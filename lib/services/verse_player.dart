@@ -23,11 +23,25 @@ class VersePlayer {
 
   int? _surah;
   int? _lastAyah;
+
+  /// كم مرة تتكرر الآية الواحدة: 0 = من غير تكرار، -1 = بلا نهاية.
+  int _repeatTimes = 0;
+  int _repeatsDone = 0;
   String _surahName = '';
   StreamSubscription<PlaybackState>? _stateSub;
   bool _advancing = false;
 
   bool get isActive => _surah != null;
+
+  /// ضبط تكرار الآية الجارية: 0 إيقاف، -1 بلا نهاية، وأي رقم موجب عدد المرات.
+  ///
+  /// التكرار بيبدأ من الآية الحالية، والعدّاد بيترجع صفر مع كل آية جديدة.
+  void setRepeat(int times) {
+    _repeatTimes = times;
+    _repeatsDone = 0;
+  }
+
+  int get repeatTimes => _repeatTimes;
 
   static String itemId(int surah, int ayah) => 'verse:$surah:$ayah';
 
@@ -51,6 +65,7 @@ class VersePlayer {
     _surah = surah;
     _lastAyah = lastAyah;
     _surahName = surahName;
+    _repeatsDone = 0;
     _stateSub ??= _handler.playbackState.listen(_onState);
     await _handler.customAction('clear');
     final item = await _itemFor(surah, ayah, surahName);
@@ -82,6 +97,14 @@ class VersePlayer {
     final surah = _surah;
     final current = currentAyah.value;
     if (surah == null || current == null) return;
+    // تكرار الآية: نعيد نفس الآية بدل ما نتقدّم، لحد ما العدّاد يخلص.
+    if (_repeatTimes < 0 || _repeatsDone + 1 < _repeatTimes) {
+      _repeatsDone++;
+      await _handler.seek(Duration.zero);
+      _handler.play();
+      return;
+    }
+    _repeatsDone = 0;
     final last = _lastAyah;
     if (last != null && current >= last) {
       // آخر آية في النطاق: وقفة عند الآخر زي نهاية السورة.
