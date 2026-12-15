@@ -167,34 +167,43 @@ void main() {
     await phone(tester);
     final surah = mushaf.surah(112)!;
     final verse = mushaf.versesOf(surah.index).first;
-    await tester.pumpWidget(host(Scaffold(
-      body: Builder(
-        builder: (context) => Center(
-          child: ElevatedButton(
-            onPressed: () => showModalBottomSheet<void>(
-              // نفس اللي `_openVerseActions` بتعمله في الشاشة.
-              context: context,
-              isScrollControlled: true,
-              backgroundColor: Theme.of(context).colorScheme.surface,
-              builder: (_) => VerseActionsSheet(
-                verse: verse,
-                surahName: surah.name,
-                onPlay: () async {},
-                onShareImage: () async {},
-              ),
-            ),
-            child: const Text('افتح'),
-          ),
+    final navKey = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(RepaintBoundary(
+      key: _kShot,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        navigatorKey: navKey,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('ar'),
+        theme: buildTarteelTheme(
+          palette: TarteelTokens.dark,
+          brightness: Brightness.dark,
         ),
+        home: const Scaffold(body: SizedBox.shrink()),
       ),
-    )));
+    ));
     await settle(tester);
-    await tester.tap(find.text('افتح'));
+    // الشيت بيتفتح مباشرة — من غير زرار وسيط بيبان في الصورة.
+    final sheetContext = navKey.currentContext!;
+    showModalBottomSheet<void>(
+      context: sheetContext,
+      backgroundColor: Theme.of(sheetContext).colorScheme.surface,
+      isScrollControlled: true,
+      builder: (_) => VerseActionsSheet(
+        verse: verse,
+        surahName: surah.name,
+        onPlay: () async {},
+        onShareImage: () async {},
+      ),
+    );
     await settle(tester);
     await tester.pumpAndSettle();
-    // آخر سطر لازم يبقى جوه الشاشة بمساحة تحته، مش ملزوق في الحد.
+
+    // آخر سطر لازم يبقى جوه الشاشة بهامش تحته، مش ملزوق في الحد.
     final saveRect = tester.getRect(find.text('حفظ'));
-    expect(saveRect.bottom, lessThan(844 - 8));
+    // النص بيقف على ٨٠٩: تحته ٢٠ هامش + ١٤ حشو السطر = ٣٥ بكسل فراغ.
+    expect(saveRect.bottom, lessThan(812));
     await capture(tester, 'verse-sheet');
   });
 
@@ -206,6 +215,9 @@ void main() {
     await settle(tester);
     await tester.tap(find.byTooltip('خيارات السورة'));
     await settle(tester);
+    await tester.pumpAndSettle();
+    final lastRect = tester.getRect(find.text('إيقاف تكرار الآية'));
+    expect(lastRect.bottom, lessThan(812));
     await capture(tester, 'repeat-menu');
   });
 

@@ -84,9 +84,10 @@ void main() {
   });
 
   test('التوقيت بصيغة ١٢ ساعة بالعربية', () {
-    expect(PrayerCalculator.label(DateTime(2026, 12, 10, 5, 12)), '5:12 ص');
-    expect(PrayerCalculator.label(DateTime(2026, 12, 10, 17, 4)), '5:04 م');
-    expect(PrayerCalculator.label(DateTime(2026, 12, 10, 12, 0)), '12:00 م');
+    // ١٥ ديسمبر ٢٠٢٦: قرار المستخدم عربي-هندي في كل الواجهة.
+    expect(PrayerCalculator.label(DateTime(2026, 12, 10, 5, 12)), '٥:١٢ ص');
+    expect(PrayerCalculator.label(DateTime(2026, 12, 10, 17, 4)), '٥:٠٤ م');
+    expect(PrayerCalculator.label(DateTime(2026, 12, 10, 12, 0)), '١٢:٠٠ م');
   });
 
   test('الإعدادات بتتحفظ وترجع', () async {

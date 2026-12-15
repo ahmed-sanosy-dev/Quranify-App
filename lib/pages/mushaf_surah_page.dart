@@ -418,7 +418,8 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
                 tile('تكرار الآية ١٠ مرات', Icons.repeat, 'repeat10'),
                 tile('تكرار الآية بلا نهاية', Icons.all_inclusive, 'repeatAll'),
                 tile('إيقاف تكرار الآية', Icons.repeat_on, 'repeatOff'),
-                const SizedBox(height: TarteelTokens.spaceSm),
+                // هامش تحت آخر سطر بدل ما يلزق في حد الشاشة.
+                const SizedBox(height: 20),
               ],
             ),
           ),
