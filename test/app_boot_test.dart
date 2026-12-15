@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:quran_fi/l10n/app_localizations_ar.dart';
 import 'package:quran_fi/main.dart';
 import 'package:quran_fi/page_manager.dart';
+import 'package:quran_fi/pages/widgets/tarteel_bottom_nav.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/themes/theme_provider.dart';
@@ -19,7 +20,8 @@ class _TestPageManager extends PageManager {
 }
 
 void main() {
-  testWidgets('التطبيق يفتح بالعربي وباتجاه RTL وبتبويبات عربية', (tester) async {
+  testWidgets('التطبيق يفتح بالعربي وباتجاه RTL وبتبويبات عربية',
+      (tester) async {
     // الجولة التعريفية لا تُعرض في الاختبار.
     SharedPreferences.setMockInitialValues(
         <String, Object>{'isFirstTime': false});
@@ -47,9 +49,17 @@ void main() {
     final BuildContext context = tester.element(find.byType(Scaffold).first);
     expect(Directionality.of(context), TextDirection.rtl);
 
+    // ١٥ ديسمبر ٢٠٢٦: الشريط بقى عائم بأربع تبويبات، والتبويب المختار بس
+    // هو اللي بيظهر باسمه (المصحف)، والباقي أيقونات بأسماء في السيمانتكس.
     final l10n = AppLocalizationsAr();
-    expect(find.text(l10n.tabListen), findsOneWidget);
-    expect(find.text(l10n.tabSettings), findsOneWidget);
-    expect(find.text(l10n.tabFavorites), findsOneWidget);
+    // «المصحف» مرتين: اسم التبويب المختار في الشريط، وعنوان الشاشة فوق.
+    expect(
+        find.descendant(
+            of: find.byType(TarteelBottomNav),
+            matching: find.text(l10n.tabMushaf)),
+        findsOneWidget);
+    expect(find.byIcon(Icons.access_time), findsOneWidget);
+    expect(find.byIcon(Icons.explore), findsOneWidget);
+    expect(find.byIcon(Icons.tune), findsOneWidget);
   });
 }

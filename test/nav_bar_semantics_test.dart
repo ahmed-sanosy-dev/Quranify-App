@@ -55,7 +55,12 @@ void main() {
 
     walk(tester.binding.pipelineOwner.semanticsOwner!.rootSemanticsNode!);
     final l10n = AppLocalizationsAr();
-    for (final tab in [l10n.tabFavorites, l10n.tabListen, l10n.tabSettings]) {
+    for (final tab in [
+      l10n.tabPrayerTimes,
+      l10n.tabMushaf,
+      l10n.tabQibla,
+      l10n.tabSettings,
+    ]) {
       expect(labels, contains(tab),
           reason: 'تبويب «$tab» مش في الشجرة: $labels');
     }

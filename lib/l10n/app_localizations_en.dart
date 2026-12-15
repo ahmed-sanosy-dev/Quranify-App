@@ -21,6 +21,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabSettings => 'Settings';
 
   @override
+  String get tabPrayerTimes => 'Prayer times';
+
+  @override
+  String get tabMushaf => 'Quran';
+
+  @override
+  String get tabQibla => 'Qibla';
+
+  @override
   String get searchHint => 'Search surah or reciter';
 
   @override

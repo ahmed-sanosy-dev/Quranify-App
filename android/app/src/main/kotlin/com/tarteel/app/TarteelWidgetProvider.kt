@@ -43,6 +43,55 @@ class TarteelWidgetProvider : AppWidgetProvider() {
         /** بصمة نص الجدول المضمّن: لو المحفوظ غيرها، المحتوى قديم ويتكتب من جديد. */
         const val KEY_TEXT_VERSION = "text_version"
 
+        /**
+         * الثيم المختار في التطبيق وألوانه (١٥ ديسمبر ٢٠٢٦).
+         *
+         * قرار أحمد: التطبيق فيه ثيمات يختار منها المستخدم، والودجت بيتبع الثيم
+         * المختار. Dart بيبعت المعرّف والألوان كأرقام ARGB على قناة
+         * `tarteel/widget` (setTheme)، والودجت بيرسم بيها: الخلفية من drawable
+         * مطابق للثيم، والنصوص بالألوان المحفوظة.
+         */
+        const val KEY_THEME_ID = "theme_id"
+        const val KEY_COLOR_SURFACE = "color_surface"
+        const val KEY_COLOR_TEXT = "color_text"
+        const val KEY_COLOR_SECONDARY = "color_secondary"
+        const val KEY_COLOR_ACCENT = "color_accent"
+
+        /** ألوان الودجت المستخدمة في نسخة واحدة. */
+        private class WidgetTheme(
+            val backgroundRes: Int,
+            val text: Int,
+            val secondaryText: Int,
+            val accent: Int,
+        )
+
+        /**
+         * ألوان الثيم المحفوظ. لو مفيش ثيم محفوظ (نسخة قديمة من التطبيق أو أول
+         * تشغيل) بيرجع نفس ألوان الودجت اللي كانت قبل الثيمات، فالودجت ما
+         * يفضلش بلا ألوان.
+         */
+        private fun themeColors(context: Context): WidgetTheme {
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val id = prefs.getString(KEY_THEME_ID, null)
+            // ثيمات التصميم الأربعة (سبِك v5، القسم ١٧)، وبعدهم الثيمين
+            // القديمين للتوافق. الودجت واحد بيتغيّر لونه، مش ودجت لكل ثيم.
+            val backgroundRes = when (id) {
+                "mihrab" -> R.drawable.widget_background_mihrab
+                "waraq" -> R.drawable.widget_background_waraq
+                "nili" -> R.drawable.widget_background_nili
+                "abbasi" -> R.drawable.widget_background_abbasi
+                "day" -> R.drawable.widget_background_day
+                "night" -> R.drawable.widget_background
+                else -> R.drawable.widget_background_mihrab
+            }
+            return WidgetTheme(
+                backgroundRes = backgroundRes,
+                text = prefs.getInt(KEY_COLOR_TEXT, 0xFFEDE6D8.toInt()),
+                secondaryText = prefs.getInt(KEY_COLOR_SECONDARY, 0xFF9BB0AA.toInt()),
+                accent = prefs.getInt(KEY_COLOR_ACCENT, 0xFF2FD8A8.toInt()),
+            )
+        }
+
         fun buildViews(context: Context): RemoteViews {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val views = RemoteViews(context.packageName, R.layout.tarteel_widget)
@@ -94,6 +143,12 @@ class TarteelWidgetProvider : AppWidgetProvider() {
                 "buildViews saved=" + (savedBody != null) + " len=" + (savedBody?.length ?: 0) +
                     " used=" + payload.surah + ":" + payload.ayah,
             )
+            // ألوان الثيم المختار: خلفية مطابقة للثيم ونصوص بألوان لوحته.
+            val theme = themeColors(context)
+            views.setInt(R.id.widget_root, "setBackgroundResource", theme.backgroundRes)
+            views.setTextColor(R.id.widget_title, theme.accent)
+            views.setTextColor(R.id.widget_body, theme.text)
+            views.setTextColor(R.id.widget_footer, theme.secondaryText)
             views.setTextViewText(R.id.widget_title, payload.title)
             views.setTextViewText(R.id.widget_body, payload.body)
             views.setTextViewText(R.id.widget_footer, payload.footer)

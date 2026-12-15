@@ -5,9 +5,9 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_nav_bar/google_nav_bar.dart';
 import 'package:provider/provider.dart';
 import 'package:quran_fi/main.dart';
+import 'package:quran_fi/pages/widgets/tarteel_bottom_nav.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/settings_page.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
@@ -83,15 +83,12 @@ void main() {
     expect(prefs.getBool('isFirstTime'), isFalse);
 
     // وشريط التنقل بقى شغال: تبويب الإعدادات بيفتح الشاشة.
-    // نص تبويب GNav مخفي (عرض صفر) لحد ما التبويب يتحدد، فالضغط عليه بيطيش.
-    // بنضغط الأيقونة نفسها، وهي جوه الـInkWell بتاع التبويب.
-    // GNav بيرسم أيقونتين لنفس التبويب (عادية والمحددة)، فبناخد الأولى.
-    await tester.tap(find
-        .descendant(
-          of: find.byType(GNav),
-          matching: find.byIcon(Icons.settings),
-        )
-        .first);
+    // ١٥ ديسمبر ٢٠٢٦: الشريط اتعاد بناؤه على الثيمات (`TarteelBottomNav`)،
+    // وكل تبويب بقى عقدة سيمانتكس واحدة باسمه، فالضغط بقى بالاسم.
+    await tester.tap(find.descendant(
+      of: find.byType(TarteelBottomNav),
+      matching: find.byIcon(Icons.tune),
+    ));
     for (var i = 0; i < 25; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }

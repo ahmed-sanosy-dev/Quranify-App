@@ -37,6 +37,17 @@ class SharedPrefs {
     return prefs.getBool("isDarkTheme");
   }
 
+  /// معرّف الثيم المختار (١٥ ديسمبر ٢٠٢٦). null = الافتراضي.
+  static Future<void> setThemeId(String id) async {
+    final prefs = await getInstance();
+    prefs.setString("themeId", id);
+  }
+
+  static Future<String?> getThemeId() async {
+    final prefs = await getInstance();
+    return prefs.getString("themeId");
+  }
+
   /// السبحة الرقمية (FR-29): عدّاد وهدف ودورات.
   static Future<void> setTasbih({
     required int count,

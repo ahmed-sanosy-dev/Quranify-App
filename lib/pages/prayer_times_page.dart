@@ -667,7 +667,9 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                 TarteelTokens.spaceLg,
                 TarteelTokens.spaceMd,
                 TarteelTokens.spaceLg,
-                TarteelTokens.spaceXl,
+                // مساحة الشريط العائم: آخر كارت («آخر مواقيت محفوظة») كان
+                // بيتقطع تحته.
+                TarteelTokens.navScrimHeight,
               ),
               children: [
                 // التاريخ الهجري (طلب أحمد، ١٠ ديسمبر ٢٠٢٦).
@@ -677,12 +679,27 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                   Container(
                     padding: const EdgeInsets.all(TarteelTokens.spaceMd),
                     decoration: BoxDecoration(
+                      // الثيم الورقي الفاتح بيشيل تمييز أفتح من الغوامق،
+                      // فشدّة التمييز والحد بتزيد عليه بس (أرقام المصمم في
+                      // مراجعة الرندرات، ١٥ ديسمبر ٢٠٢٦: ٠٫١٤/٠٫٣٠ غامق،
+                      // ٠٫١٨/٠٫٣٨ فاتح).
                       color: Color.alphaBlend(
-                        colors.primary.withValues(alpha: 0.12),
+                        colors.primary.withValues(
+                          alpha: Theme.of(context).brightness == Brightness.dark
+                              ? 0.14
+                              : 0.18,
+                        ),
                         colors.surface,
                       ),
                       borderRadius:
                           BorderRadius.circular(TarteelTokens.radiusMd),
+                      border: Border.all(
+                        color: colors.primary.withValues(
+                          alpha: Theme.of(context).brightness == Brightness.dark
+                              ? 0.30
+                              : 0.38,
+                        ),
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

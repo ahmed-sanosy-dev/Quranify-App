@@ -5,7 +5,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
-import 'package:google_nav_bar/google_nav_bar.dart';
+import 'package:quran_fi/pages/widgets/tarteel_bottom_nav.dart';
 
 import 'package:provider/provider.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
@@ -17,6 +17,8 @@ import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/mushaf_page.dart';
 import 'package:quran_fi/pages/settings_page.dart';
+import 'package:quran_fi/pages/prayer_times_page.dart';
+import 'package:quran_fi/pages/qibla_page.dart';
 import 'package:quran_fi/pages/surahs_page.dart';
 import 'package:quran_fi/services/in_app_tour_target.dart';
 import 'package:quran_fi/services/api.dart';
@@ -83,7 +85,8 @@ Future<void> main() async {
     startSafely(resyncWirdReminderOnStartup, name: 'wird-reminder');
     // إذن الإشعارات: يتطلب مرة واحدة عند أول فتح، قبل كده كان بيتطلب بس عند
     // تفعيل أذان صلاة، فاللي ما لمسش المواقيت عمره ما شافه.
-    startSafely(_requestNotificationPermissionOnce, name: 'notification-permission');
+    startSafely(_requestNotificationPermissionOnce,
+        name: 'notification-permission');
     // سرعة التلاوة: تحميل المحفوظ وربطه بمشغّل التلاوة وحده (من غير ربط
     // ده الإعداد بيتحفظ ويتعرض ومفيش أي أثر على الصوت).
     startSafely(_initPlaybackSpeed, name: 'playback-speed');
@@ -333,8 +336,13 @@ class _MyHomePageState extends State<MyHomePage> {
   final pageManager = getIt<PageManager>();
   late List<Surah> surahs;
   late List<Surah> filteredSurahs;
+
+  /// ترتيب التبويبات (من اليمين في RTL): المواقيت · المصحف · القبلة · الإعدادات.
+  /// ١٥ ديسمبر ٢٠٢٦: الشريط اتعاد بناؤه على التصميم، فالمفضلة بقت مفتاح جوه
+  /// تبويب المصحف بدل ما تكون تبويب خامس (التصميم بيقول أربع تبويبات).
   int pageIndex = 1;
   bool isListView = true;
+  bool _showFavorites = false;
   bool isChooseMode = false;
   final List<Surah> choosedSurahs = [];
 
@@ -507,7 +515,7 @@ class _MyHomePageState extends State<MyHomePage> {
   /// R3: «أزل من المفضلة» جوه شاشة المفضلة كان بيحفظ الحالة ويسب الصف مكانه
   /// لحد reload، لأن `filteredSurahs` كانت لقطة مش بتتحدّث مع التغيير.
   void _syncFavoritesList() {
-    if (!mounted || pageIndex != 0) return;
+    if (!mounted || !_showFavorites) return;
     setState(() {
       filteredSurahs = List<Surah>.from(pageManager.favoritesNotifier.value)
         ..sort((a, b) => a.id.compareTo(b.id));
@@ -518,12 +526,25 @@ class _MyHomePageState extends State<MyHomePage> {
   void _selectTabIndex(int value) {
     setState(() {
       pageIndex = value;
-      if (value == 0) {
-        filteredSurahs = List<Surah>.from(pageManager.favoritesNotifier.value)
-          ..sort((a, b) => a.id.compareTo(b.id));
-      } else if (value == 1) {
-        filteredSurahs = surahs;
+      if (value == 1) {
+        filteredSurahs = _showFavorites
+            ? (List<Surah>.from(pageManager.favoritesNotifier.value)
+              ..sort((a, b) => a.id.compareTo(b.id)))
+            : surahs;
       }
+    });
+  }
+
+  /// مفتاح «المفضلة» جوه تبويب المصحف: بيدوّر القايمة بين كل السور والمفضلة.
+  void _toggleFavorites() {
+    setState(() {
+      _showFavorites = !_showFavorites;
+      _isSearching = false;
+      _searchController.clear();
+      filteredSurahs = _showFavorites
+          ? (List<Surah>.from(pageManager.favoritesNotifier.value)
+            ..sort((a, b) => a.id.compareTo(b.id)))
+          : surahs;
     });
   }
 
@@ -548,85 +569,38 @@ class _MyHomePageState extends State<MyHomePage> {
                   handlePop(isChooseMode),
               child: Scaffold(
                   backgroundColor: Theme.of(context).colorScheme.surface,
-                  bottomNavigationBar: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 5, 20, 15),
-                    child: Stack(
-                      children: [
-                        // R6/المحاكي: GNav بيرسم التبويبات بنفسه والنص بيبقى
-                        // عرض صفر للتبويب غير المحدد، فمفيش أي تبويب بيوصل
-                        // لشجرة الإتاحة — قارئ الشاشة مش قادر يفتح غير الرئيسية.
-                        // الحل: طبقة Semantics شفافة فوق كل تبويب.
-                        ExcludeSemantics(
-                          child: GNav(
-                              selectedIndex: pageIndex,
-                              padding: const EdgeInsets.all(16),
-                              tabBackgroundColor:
-                                  Theme.of(context).colorScheme.secondary,
-                              onTabChange: _selectTabIndex,
-                              gap: 8,
-                              tabs: [
-                                GButton(
-                                    icon: Icons.favorite_border,
-                                    text: l10n.tabFavorites),
-                                GButton(icon: Icons.home, text: l10n.tabListen),
-                                GButton(
-                                    icon: Icons.settings,
-                                    text: l10n.tabSettings),
-                              ]),
-                        ),
-                        Positioned.fill(
-                          child: Row(
-                            children: [
-                              for (final entry in <(String, IconData)>[
-                                (l10n.tabFavorites, Icons.favorite_border),
-                                (l10n.tabListen, Icons.home),
-                                (l10n.tabSettings, Icons.settings),
-                              ].indexed)
-                                Expanded(
-                                  // GestureDetector عشان الضغطة توصل للتبويب
-                                  // مهما كانت طبقة GNav تحت: قبل كده الطبقة
-                                  // كانت Semantics بس، والضغطة كانت بتتبلع
-                                  // (المحاكي: التاب بيتقري و«يتضغط» والشاشة
-                                  // ما بتتغيّرش).
-                                  // الترتيب مهم: Semantics برة وGestureDetector
-                                  // جوّه بـexcludeFromSemantics. العكس بيسيب
-                                  // عقدة لمس بدون اسم فوق العقدة المسمّاة.
-                                  child: Semantics(
-                                    container: true,
-                                    button: true,
-                                    selected: pageIndex == entry.$1,
-                                    label: entry.$2.$1,
-                                    onTap: () => _selectTabIndex(entry.$1),
-                                    child: GestureDetector(
-                                      behavior: HitTestBehavior.opaque,
-                                      excludeFromSemantics: true,
-                                      onTap: () => _selectTabIndex(entry.$1),
-                                      child: const SizedBox.expand(),
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
+                  // المحتوى بيعدّي تحت الشريط العائم وبيتلاشى في الستارة.
+                  extendBody: true,
+                  bottomNavigationBar: TarteelBottomNav(
+                    selectedIndex: pageIndex,
+                    onSelected: _selectTabIndex,
+                    items: <TarteelNavItem>[
+                      TarteelNavItem(
+                          icon: Icons.access_time, label: l10n.tabPrayerTimes),
+                      TarteelNavItem(
+                          icon: Icons.menu_book, label: l10n.tabMushaf),
+                      TarteelNavItem(icon: Icons.explore, label: l10n.tabQibla),
+                      TarteelNavItem(icon: Icons.tune, label: l10n.tabSettings),
+                    ],
                   ),
-                  appBar: pageIndex == 2
-                      ? AppBar(
-                          title: Text(l10n.tabSettings),
-                        )
-                      : isChooseMode
-                          ? chooseModeAppBar()
-                          : defaultAppBar(),
-                  body: pageIndex == 2
+                  // المواقيت والقبلة والإعدادات عندهم ترويسة خاصة بيهم جوه
+                  // الصفحة، فمفيش AppBar خارجي إلا لتبويب المصحف.
+                  appBar: pageIndex == 1
+                      ? (isChooseMode ? chooseModeAppBar() : defaultAppBar())
+                      : null,
+                  body: pageIndex == 3
                       ? const SettingsPage()
-                      : SurahsPage(
-                          surahIconKey: surahPageKey,
-                          surahs: filteredSurahs,
-                          isFavoritesPage: (pageIndex == 0),
-                          isListView: isListView,
-                          isSearching: _isSearching,
-                        )),
+                      : pageIndex == 0
+                          ? const PrayerTimesPage()
+                          : pageIndex == 2
+                              ? const QiblaPage()
+                              : SurahsPage(
+                                  surahIconKey: surahPageKey,
+                                  surahs: filteredSurahs,
+                                  isFavoritesPage: _showFavorites,
+                                  isListView: isListView,
+                                  isSearching: _isSearching,
+                                )),
             ));
   }
 
@@ -673,21 +647,27 @@ class _MyHomePageState extends State<MyHomePage> {
                   // Handle search query here
                   setState(() {
                     // checks if the user is on favorites or home page
-                    final listToSearchIn = pageIndex == 0 ? favorites : surahs;
+                    final listToSearchIn = _showFavorites ? favorites : surahs;
                     if (query != "") {
                       filteredSurahs = listToSearchIn
                           .where((element) => surahMatchesQuery(element, query))
                           .toList();
                     } else {
-                      filteredSurahs = pageIndex == 0 ? favorites : surahs;
+                      filteredSurahs = _showFavorites ? favorites : surahs;
                     }
                   });
                 },
               )
-            : (pageIndex == 0
-                ? Text(AppLocalizations.of(context).tabFavorites)
-                : const Icon(Icons.home_outlined)),
+            : Text(_showFavorites
+                ? AppLocalizations.of(context).tabFavorites
+                : AppLocalizations.of(context).tabMushaf),
         actions: [
+          // المفضلة: بقت مفتاح جوه المصحف (التصميم فيه أربع تبويبات بس).
+          IconButton(
+            tooltip: AppLocalizations.of(context).tabFavorites,
+            onPressed: _toggleFavorites,
+            icon: Icon(_showFavorites ? Icons.favorite : Icons.favorite_border),
+          ),
           // م د خ ل   ا ل م ص ح ف   ا ل ن ص ي (FR-26)
           IconButton(
               tooltip: 'المصحف',
@@ -719,7 +699,7 @@ class _MyHomePageState extends State<MyHomePage> {
                   _isSearching = !_isSearching;
                   if (!_isSearching) {
                     _searchController.clear();
-                    filteredSurahs = pageIndex == 0
+                    filteredSurahs = _showFavorites
                         ? pageManager.favoritesNotifier.value
                         : surahs;
                   }

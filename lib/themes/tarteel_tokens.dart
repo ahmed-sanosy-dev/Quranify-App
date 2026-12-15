@@ -9,6 +9,7 @@ class TarteelPalette {
     required this.secondaryText,
     required this.accent,
     required this.danger,
+    this.gold = const Color(0xFFE3BE7E),
   });
 
   /// لون خلفية الشاشات.
@@ -25,6 +26,9 @@ class TarteelPalette {
 
   /// لون التمييز والتفاعل.
   final Color accent;
+
+  /// لون الذهبي: للصلاة الجاية والتاريخ الهجري بس (اتجاه «ليلة المحراب»).
+  final Color gold;
 
   /// لون التنبيه والخطأ والإجراءات التدميرية.
   ///
@@ -90,6 +94,26 @@ class TarteelTokens {
   static const double spaceLg = 24;
   static const double spaceXl = 32;
 
+  /// لون أيقونة الإشعارات الصغيرة.
+  ///
+  /// الإشعارات نفسها محايدة: أندرويد هو اللي بيختار سطح الإشعار، فمش بتتبع
+  /// الثيم المختار. اللي بيتلوّن هو الأيقونة الصغيرة بس (`setColor`)، وبلون
+  /// واحد ثابت مهما كان الثيم عشان الإشعار يفضل معروف.
+  static const Color notificationIconTint = Color(0xFF2FD8A8);
+
+  /// ارتفاع شريط التنقل العائم (سبِك v5، القسم ١٧).
+  static const double navBarHeight = 62;
+
+  /// الستارة اللي فوق الشريط: المحتوى بيمر تحتها ويتلاشى.
+  static const double navScrimHeight = 106;
+
+  /// مسافة الشريط من الجنبين ومن تحت.
+  static const double navSideMargin = 16;
+  static const double navBottomGap = 12;
+
+  /// نصف قطر زوايا الشريط.
+  static const double navRadius = 22;
+
   /// أنصاف أقطار الزوايا.
   static const double radiusSm = 12;
   static const double radiusMd = 16;
@@ -99,4 +123,50 @@ class TarteelTokens {
   static const double shadowBlur = 18;
   static const Offset shadowOffset = Offset(0, 6);
   static const double shadowOpacity = 0.06;
+}
+
+/// لوحة الثيم الحالي كامتداد على `ThemeData`.
+///
+/// السبب: `ColorScheme` مافيهاش مكان للذهبي ولا لفرق «الخلفية» و«السطح»،
+/// والشاشات محتاجة الاتنين (الذهب للصلاة الجاية، والسطح للبطاقات). الامتداد
+/// بيتغيّر مع الثيم المختار زي أي لون تاني، فمفيش أي شاشة بتقرا اللوحة من
+/// مكان ثابت.
+class TarteelPaletteExtension extends ThemeExtension<TarteelPaletteExtension> {
+  const TarteelPaletteExtension(this.palette);
+
+  final TarteelPalette palette;
+
+  @override
+  TarteelPaletteExtension copyWith({TarteelPalette? palette}) =>
+      TarteelPaletteExtension(palette ?? this.palette);
+
+  @override
+  TarteelPaletteExtension lerp(
+      ThemeExtension<TarteelPaletteExtension>? other, double t) {
+    if (other is! TarteelPaletteExtension) return this;
+    return TarteelPaletteExtension(TarteelPalette(
+      background: Color.lerp(palette.background, other.palette.background, t)!,
+      surface: Color.lerp(palette.surface, other.palette.surface, t)!,
+      text: Color.lerp(palette.text, other.palette.text, t)!,
+      secondaryText:
+          Color.lerp(palette.secondaryText, other.palette.secondaryText, t)!,
+      accent: Color.lerp(palette.accent, other.palette.accent, t)!,
+      danger: Color.lerp(palette.danger, other.palette.danger, t)!,
+      gold: Color.lerp(palette.gold, other.palette.gold, t)!,
+    ));
+  }
+}
+
+/// اللوحة الكاملة للثيم الحالي.
+extension TarteelPaletteX on BuildContext {
+  /// لو الثيم مبني من `buildTarteelTheme` بيرجع لوحته بالحرف؛ لو ثيم تاني
+  /// (اختبار أو شاشة معاينة) بيرجع اللوحة المطابقة للوضع الليلي/النهاري.
+  TarteelPalette get tarteelPalette {
+    final theme = Theme.of(this);
+    final extension = theme.extension<TarteelPaletteExtension>();
+    if (extension != null) return extension.palette;
+    return theme.brightness == Brightness.dark
+        ? TarteelTokens.dark
+        : TarteelTokens.light;
+  }
 }

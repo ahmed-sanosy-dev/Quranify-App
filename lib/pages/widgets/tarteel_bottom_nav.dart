@@ -1,0 +1,197 @@
+import 'package:flutter/material.dart';
+import 'package:quran_fi/themes/tarteel_tokens.dart';
+
+/// تبويب واحد في الشريط السفلي.
+class TarteelNavItem {
+  const TarteelNavItem({required this.icon, required this.label});
+
+  final IconData icon;
+
+  /// الاسم اللي بيظهر جوه الحبّة للتبويب المختار، وبيتقري لقارئ الشاشة دايمًا.
+  final String label;
+}
+
+/// شريط التنقل السفلي العائم (سبِك v5، القسم ١٧).
+///
+/// ١٥ ديسمبر ٢٠٢٦: أحمد قال عن الشريط القديم «حاسسها غريبة» (رسالة 138250773)،
+/// والتصميم الجديد مش تلوين للقديم: شريط عائم عريض ٦٢، زوايا ٢٢، مسافة ١٦ من
+/// الجنبين و١٢ من تحت، والتبويب المختار بس هو اللي بيبقى حبّة فيها أيقونته
+/// واسمه، والباقي أيقونات ٢٢ مخفّفة. وفوق الشريط ستارة (scrim) ١٠٦ بارتفاع
+/// بلون الخلفية عشان المحتوى يعدّي تحته ويتلاشى بدل ما يتقطع.
+///
+/// كل تبويب عقدة سيمانتكس واحدة باسمه وحالته، والضغط بيمشي في نفس المسار
+/// اللي قارئ الشاشة بيستخدمه. مفيش ألوان مكتوبة هنا: كل لون من
+/// `context.tarteelPalette`، فالشريط بيتبدّل مع الثيم المختار.
+class TarteelBottomNav extends StatelessWidget {
+  const TarteelBottomNav({
+    super.key,
+    required this.items,
+    required this.selectedIndex,
+    required this.onSelected,
+  });
+
+  /// الأرقام كلها في [TarteelTokens] عشان الشاشات التانية تحسب مسافتها منها.
+  static const double scrimHeight = TarteelTokens.navScrimHeight;
+  static const double barHeight = TarteelTokens.navBarHeight;
+  static const double sideMargin = TarteelTokens.navSideMargin;
+  static const double bottomGap = TarteelTokens.navBottomGap;
+  static const double radius = TarteelTokens.navRadius;
+
+  /// أقل مسافة سفلية لأي محتوى قابل للتمرير عشان ما يعديش تحت الشريط.
+  static const double contentInset = scrimHeight;
+
+  /// مفاتيح للاختبار: الشريط والستارة.
+  static const Key barKey = ValueKey<String>('tarteel-nav-bar');
+  static const Key scrimKey = ValueKey<String>('tarteel-nav-scrim');
+
+  final List<TarteelNavItem> items;
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.tarteelPalette;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    // الحافة السفلية للنظام (شريط الإيماءات): الشريط بيقعد فوقها والستارة
+    // بتمتد تحتها.
+    final systemInset = MediaQuery.viewPaddingOf(context).bottom;
+    return SizedBox(
+      height: scrimHeight + systemInset,
+      child: Stack(
+        children: <Widget>[
+          // الستارة: المحتوى بيمر تحتها وبيتلاشى في لون الخلفية.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                key: scrimKey,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: <Color>[
+                      palette.background.withValues(alpha: 0),
+                      palette.background.withValues(alpha: 0.92),
+                      palette.background,
+                    ],
+                    stops: const <double>[0, 0.45, 1],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: sideMargin,
+            right: sideMargin,
+            bottom: bottomGap + systemInset,
+            height: barHeight,
+            child: Container(
+              key: barKey,
+              decoration: BoxDecoration(
+                color: palette.surface,
+                borderRadius: BorderRadius.circular(radius),
+                border: Border.all(
+                  color: palette.text.withValues(alpha: isDark ? 0.06 : 0.08),
+                ),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.10),
+                    blurRadius: 24,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: <Widget>[
+                  for (final (index, item) in items.indexed)
+                    Expanded(
+                      child: _NavTab(
+                        item: item,
+                        selected: index == selectedIndex,
+                        onTap: () => onSelected(index),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NavTab extends StatelessWidget {
+  const _NavTab({
+    required this.item,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final TarteelNavItem item;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.tarteelPalette;
+    return Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      label: item.label,
+      onTap: onTap,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: onTap,
+        child: ExcludeSemantics(
+          child: Center(
+            child: AnimatedContainer(
+              duration: TarteelTokens.motion,
+              curve: TarteelTokens.motionCurve,
+              height: 40,
+              padding: EdgeInsets.symmetric(
+                horizontal: selected ? 12 : 0,
+              ),
+              decoration: BoxDecoration(
+                color: selected ? palette.accent : Colors.transparent,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Icon(
+                    item.icon,
+                    size: selected ? 17 : 22,
+                    color: selected
+                        ? palette.background
+                        : palette.secondaryText.withValues(alpha: 0.55),
+                  ),
+                  if (selected) ...<Widget>[
+                    const SizedBox(width: 5),
+                    // مرن: «الإعدادات» في ٩٠dp مساحة، فالنص بيقصر بالـellipsis
+                    // بدل ما الصف يفيض.
+                    Flexible(
+                      child: Text(
+                        item.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: TarteelTokens.bodyFontFamily,
+                          fontSize: 11.5,
+                          height: 1.2,
+                          fontWeight: FontWeight.w600,
+                          color: palette.background,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

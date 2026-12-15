@@ -4,6 +4,7 @@ import 'dart:developer' as developer;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
+import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -34,6 +35,8 @@ NotificationDetails adhanNotificationDetails(String? soundResource) =>
         ongoing: true,
         autoCancel: false,
         visibility: NotificationVisibility.public,
+        // الأيقونة الصغيرة بس هي اللي بتتلوّن؛ سطح الإشعار من النظام.
+        color: TarteelTokens.notificationIconTint,
         // زر إيقاف للـfallback: صوت القناة هو اللي بيصحّي المستخدم لما خدمة
         // الأذان ما تشتغلش، وإلغاء الإشعار بيوقف الصوت. أزرار الخدمة الحقيقية
         // (كتم/إيقاف/تقدّم) بتتعمل في الإشعار الأصلي جوه الخدمة نفسها.
@@ -446,6 +449,7 @@ NotificationDetails reminderNotificationDetails({String? description}) =>
         // صوت التطبيق الهادي، مش صوت النظام: كل تطبيق بيطلع نفس النغمة
         // الافتراضية، والتذكير لازم يبقى مميز وهادي.
         sound: const RawResourceAndroidNotificationSound('tone_soft'),
+        color: TarteelTokens.notificationIconTint,
       ),
       iOS: const DarwinNotificationDetails(),
     );
@@ -465,6 +469,7 @@ NotificationDetails downloadFinishedDetails() => NotificationDetails(
         // التنزيل مش حدث عاجل: يظهر بلا صوت.
         playSound: false,
         enableVibration: false,
+        color: TarteelTokens.notificationIconTint,
       ),
       iOS: const DarwinNotificationDetails(),
     );

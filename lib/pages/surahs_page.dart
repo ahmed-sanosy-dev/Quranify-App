@@ -204,9 +204,11 @@ class _SurahsPageState extends State<SurahsPage> {
                     )
               : CustomScrollView(slivers: [
                   surahsBody(),
+                  // مساحة سفلية: المحتوى بيعدّي تحت الشريط العائم (١٠٦)
+                  // وفوقه مشغّل الصوت الصغير.
                   const SliverToBoxAdapter(
                     child: SizedBox(
-                      height: 100,
+                      height: TarteelTokens.navScrimHeight + 96,
                     ),
                   )
                 ]),
@@ -224,7 +226,15 @@ class _SurahsPageState extends State<SurahsPage> {
               return const Align(
                   alignment: Alignment.bottomCenter,
                   child: Padding(
-                    padding: EdgeInsets.fromLTRB(18.0, 0, 18, 5),
+                    // المشغّل الصغير فوق الشريط العائم، مش تحته.
+                    padding: EdgeInsets.fromLTRB(
+                      18.0,
+                      0,
+                      18,
+                      TarteelTokens.navBarHeight +
+                          TarteelTokens.navBottomGap +
+                          8,
+                    ),
                     child: LittleAudioPlayer(),
                   ));
             }

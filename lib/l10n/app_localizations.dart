@@ -119,6 +119,24 @@ abstract class AppLocalizations {
   /// **'الإعدادات'**
   String get tabSettings;
 
+  /// No description provided for @tabPrayerTimes.
+  ///
+  /// In ar, this message translates to:
+  /// **'المواقيت'**
+  String get tabPrayerTimes;
+
+  /// No description provided for @tabMushaf.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصحف'**
+  String get tabMushaf;
+
+  /// No description provided for @tabQibla.
+  ///
+  /// In ar, this message translates to:
+  /// **'القبلة'**
+  String get tabQibla;
+
   /// No description provided for @searchHint.
   ///
   /// In ar, this message translates to:
@@ -716,7 +734,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutAzkarSectionsBody.
   ///
   /// In ar, this message translates to:
-  /// **'نصوص الأذكار ونقلها اللاتيني وترجماتها من مشروع SAKINA DevGroup. منشورة تحت رخصة CC BY 4.0، وتُعرض كما هي بلا تعديل. عناوين الأقسام معرَّبة للدلالة، واسم القسم الأصلي يظهر تحتها. الرابط: github.com/SakinaDevGroup/dua-azkar-translation-transliteration'**
+  /// **'نصوص الأذكار ونقلها اللاتيني وترجماتها من مشروع SAKINA DevGroup. منشورة تحت رخصة CC BY 4.0. وتُعرض كما هي بلا تعديل. عناوين الأقسام معرَّبة للدلالة، واسم القسم الأصلي يظهر تحتها. الرابط: github.com/SakinaDevGroup/dua-azkar-translation-transliteration'**
   String get aboutAzkarSectionsBody;
 
   /// No description provided for @aboutRecitationsTitle.

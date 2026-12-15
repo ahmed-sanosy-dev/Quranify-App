@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
@@ -17,7 +19,6 @@ import 'package:quran_fi/pages/hadith_page.dart';
 import 'package:quran_fi/pages/radio_page.dart';
 import 'package:quran_fi/pages/videos_page.dart';
 import 'package:quran_fi/pages/prayer_times_page.dart';
-import 'package:quran_fi/pages/qibla_page.dart';
 import 'package:quran_fi/pages/reminders_page.dart';
 import 'package:quran_fi/services/home_widget.dart';
 import 'package:quran_fi/pages/downloads_page.dart';
@@ -25,10 +26,12 @@ import 'package:quran_fi/pages/tasbih_page.dart';
 import 'package:quran_fi/services/reminder_plan.dart';
 import 'package:quran_fi/services/reminder_scheduler.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
+import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/reading_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
+import 'package:quran_fi/themes/app_themes.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:quran_fi/themes/theme_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -257,53 +260,149 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  /// إعدادات الأذان: الصوت الحالي (لو الخدمة مسجّلة في هذا التشغيل).
+  PrayerSettings? get _prayerSettings =>
+      getIt.isRegistered<PrayerSettings>() ? getIt<PrayerSettings>() : null;
+
+  /// اسم المؤذن لصوت الأذان المختار. الأصوات اللي مش عندها اسم مؤذن مكتوب
+  /// في الإسناد بتقول «بلا اسم مؤذن» بدل ما تخترع اسمًا.
+  String get _muezzinLabel {
+    // الخدمة مش مسجّلة (بعض الاختبارات) → الافتراضي أذان مكة، وهو بلا اسم
+    // مؤذن في الإسناد.
+    final sound = _prayerSettings?.sound ?? PrayerSound.fallback;
+    if (sound == PrayerSound.fajr) return 'بسيم عزامي';
+    if (!sound.adhan) return 'نغمة تنبيه';
+    return 'بلا اسم مؤذن';
+  }
+
+  /// يفتح اختيار صوت الأذان. الاختيار بيتحفظ في إعدادات المواقيت، والجدولة
+  /// بتتزامن معاه زي ما بيحصل في شاشة المواقيت.
+  void _pickAdhanSound() {
+    final settings = _prayerSettings;
+    if (settings == null) return;
+    _openShapePicker<PrayerSound>(
+      title: 'صوت الأذان',
+      values: PrayerSound.values,
+      selected: settings.sound,
+      label: (sound) => sound.arabic,
+      onPick: (sound) async {
+        await settings.setSound(sound);
+        if (mounted) setState(() {});
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final themeProvider = Provider.of<ThemeProvider>(context);
     final viewShapes = context.watch<ViewShapeProvider>();
 
-    // الشاشة قابلة للتمرير: صفوف الإعدادات زادت فصارت تتجاوز ارتفاع الشاشة.
+    // صفحة واحدة قابلة للتمرير، بأقسام بالترتيب اللي في التصميم (سبِك v5،
+    // القسم ١٧): الثيم، الأذان، القراءة، التنبيهات، الموقع. الصفوف اللي
+    // كانت موجودة قبل التصميم (الختمة، الأذكار، الأحاديث…) باقية تحت
+    // «المحتوى» و«عن التطبيق» عشان ما تتقفلش على المستخدم.
+    //
+    // المسافة السفلية = ارتفاع الشريط العائم، وإلا آخر صف بيتغطى بيه.
     return SingleChildScrollView(
+      padding: const EdgeInsets.only(bottom: TarteelTokens.navScrimHeight),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // dark and light mode
-          // عقدة واحدة للتسمية والحالة والفعل: قبل كده كان فيه عقدة للصف
-          // وعقدة للسويتش بنفس الاسم، فقارئ الشاشة يقولها مرتين.
+          // ---------- الترويسة ----------
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              TarteelTokens.spaceLg,
+              TarteelTokens.spaceMd,
+              TarteelTokens.spaceLg,
+              0,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'الإعدادات',
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.headingFontFamily,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                    color: context.tarteelPalette.text,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'الثيم والأذان والقراءة والتنبيهات',
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.bodyFontFamily,
+                    fontSize: 13,
+                    color: context.tarteelPalette.secondaryText,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // ---------- الثيم ----------
+          _SectionTitle('الثيم'),
+          _ThemeCards(
+            selectedId: context.watch<ThemeProvider>().spec.id,
+            onPick: (id) => context.read<ThemeProvider>().selectTheme(id),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              TarteelTokens.spaceLg,
+              TarteelTokens.spaceXs,
+              TarteelTokens.spaceLg,
+              0,
+            ),
+            child: Text(
+              'الثيم المختار يُطبَّق على كل الشاشات والودجت فورًا.',
+              style: TextStyle(
+                fontFamily: TarteelTokens.bodyFontFamily,
+                fontSize: 12,
+                height: 1.5,
+                color: context.tarteelPalette.secondaryText,
+              ),
+            ),
+          ),
+
+          // ---------- الأذان ----------
+          _SectionTitle('الأذان'),
           Semantics(
-              container: true,
-              excludeSemantics: true,
-              button: true,
-              label: l10n.darkMode,
-              toggled: themeProvider.isDarkMode,
-              onTap: () => themeProvider.toggleTheme(),
+            button: true,
+            label: 'صوت الأذان',
+            child: InkWell(
+              onTap: _pickAdhanSound,
               child: settingsTile(context,
-                  title: l10n.darkMode,
-                  child:
+                  title: 'صوت الأذان',
+                  child: Text(_prayerSettings?.sound.arabic ?? 'أذان مكة')),
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: 'المؤذن',
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const AboutPage()),
+              ),
+              child: settingsTile(context,
+                  title: 'المؤذن', child: Text(_muezzinLabel)),
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: 'مواقيت الصلاة والأذان',
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const PrayerTimesPage()),
+              ),
+              child: settingsTile(context,
+                  title: 'مواقيت الصلاة',
+                  child: const Icon(Icons.mosque_outlined)),
+            ),
+          ),
 
-                      // switch: تسمية لقارئ الشاشة ومساحة لمس 48×48 (FR-24)
-                      MergeSemantics(
-                    child: SizedBox(
-                      height: 48,
-                      child: FittedBox(
-                        fit: BoxFit.contain,
-                        // التسمية على السويتش نفسه: لما كانت على غلاف فوقه،
-                        // عقدة السويتش كانت بتفضل بدون اسم في شجرة الإتاحة.
-                        child: Semantics(
-                          label: l10n.darkMode,
-                          toggled: themeProvider.isDarkMode,
-                          child: CupertinoSwitch(
-                            value: themeProvider.isDarkMode,
-                            activeTrackColor:
-                                Theme.of(context).colorScheme.primary,
-                            onChanged: (_) => themeProvider.toggleTheme(),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ))),
-
-          // تشغيل الآية-آية في صفحة القراءة.
+          // ---------- القراءة ----------
+          _SectionTitle('القراءة'),
           Semantics(
             container: true,
             excludeSemantics: true,
@@ -314,7 +413,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 title: 'تشغيل آية-آية',
                 child: MergeSemantics(
                   child: SizedBox(
-                    height: 48,
+                    height: 32,
                     child: FittedBox(
                       fit: BoxFit.contain,
                       child: Semantics(
@@ -331,8 +430,6 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                 )),
           ),
-
-          // شكل تعليم الآية اللي بتتقرا.
           Semantics(
             button: true,
             label: 'شكل تعليم الآية',
@@ -353,12 +450,6 @@ class _SettingsPageState extends State<SettingsPage> {
                       : 'خط تحت')),
             ),
           ),
-
-          // R5-١: كان هنا صف «تذكير الورد» بيفتح نفس شاشة «تذكيرات المواعيد»
-          // اللي تحت، فبقى فيه مدخلين لنفس الشاشة. المدخل الوحيد بقى
-          // «تذكيرات المواعيد»، وتذكير الورد جوّاه زي ما هو.
-
-          // defualt recitator
           Semantics(
             button: true,
             label: l10n.defaultReciter,
@@ -371,8 +462,6 @@ class _SettingsPageState extends State<SettingsPage> {
                             reciter.id == (defaultRecitatorId)) // Mishari
                         .name)))),
           ),
-
-          // شكل قائمة السور
           Semantics(
             button: true,
             label: l10n.listShapeLabel,
@@ -388,8 +477,6 @@ class _SettingsPageState extends State<SettingsPage> {
                     title: l10n.listShapeLabel,
                     child: Text(listShapeName(l10n, viewShapes.listShape)))),
           ),
-
-          // شكل المشغّل
           Semantics(
             button: true,
             label: l10n.playerShapeLabel,
@@ -406,10 +493,6 @@ class _SettingsPageState extends State<SettingsPage> {
                     child:
                         Text(playerShapeName(l10n, viewShapes.playerShape)))),
           ),
-
-          // متابعة السورة اللي بعدها (أحمد، ١٠ ديسمبر ٢٠٢٦): كانت مش موجودة
-          // أصلًا، فآخر السورة كان بيقف. المفتاح ظاهر هنا والافتراضي مفعّل.
-          // عقدة واحدة للتسمية والحالة والفعل (زي سويتش الوضع الليلي).
           Semantics(
             container: true,
             excludeSemantics: true,
@@ -423,7 +506,7 @@ class _SettingsPageState extends State<SettingsPage> {
               title: 'المتابعة للسورة اللي بعدها',
               child: MergeSemantics(
                 child: SizedBox(
-                  height: 48,
+                  height: 32,
                   child: FittedBox(
                     fit: BoxFit.contain,
                     child: CupertinoSwitch(
@@ -438,176 +521,29 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
 
-          // Share App Button
-          Semantics(
-            button: true,
-            label: l10n.shareApp,
-            child: InkWell(
-                onTap: () => _shareHandler(context),
-                child: settingsTile(context,
-                    title: l10n.shareApp, child: const Icon(Icons.share))),
-          ),
-
-          // الختمة (FR-30)
-          Semantics(
-            button: true,
-            label: 'الختمة',
-            child: InkWell(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const KhatmaPage()),
-              ),
-              child: settingsTile(context,
-                  title: 'الختمة', child: const Icon(Icons.flag_outlined)),
-            ),
-          ),
-
-          // الأذكار (FR-28)
-          Semantics(
-            button: true,
-            label: 'الأذكار',
-            child: InkWell(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const AzkarPage()),
-              ),
-              child: settingsTile(context,
-                  title: 'الأذكار', child: const Icon(Icons.auto_stories)),
-            ),
-          ),
-
-          // الودجت (FR-34)
-          Semantics(
-            button: true,
-            label: 'الودجت',
-            child: InkWell(
-              onTap: () => showWidgetDialog(context),
-              child: settingsTile(context,
-                  title: 'الودجت', child: const Icon(Icons.widgets_outlined)),
-            ),
-          ),
-
-          // السبحة الرقمية (FR-29)
-          Semantics(
-            button: true,
-            label: l10n.tasbih,
-            child: InkWell(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const TasbihPage()),
-              ),
-              child: settingsTile(context,
-                  title: l10n.tasbih, child: const Icon(Icons.circle_outlined)),
-            ),
-          ),
-
-          // مواقيت الصلاة والأذان (م٢)
-          Semantics(
-            button: true,
-            label: 'مواقيت الصلاة',
-            child: InkWell(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const PrayerTimesPage()),
-              ),
-              child: settingsTile(context,
-                  title: 'مواقيت الصلاة',
-                  child: const Icon(Icons.mosque_outlined)),
-            ),
-          ),
-
-          // القبلة (طلب أحمد، ١٠ ديسمبر ٢٠٢٦): بوصلة من حسّاس الجهاز بلا إنترنت.
-          Semantics(
-            button: true,
-            label: 'القبلة',
-            child: InkWell(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const QiblaPage()),
-              ),
-              child: settingsTile(context,
-                  title: 'القبلة', child: const Icon(Icons.explore_outlined)),
-            ),
-          ),
-
-          // أسماء الله الحسنى (طلب أحمد، ١٠ ديسمبر ٢٠٢٦)
-          Semantics(
-            button: true,
-            label: 'أسماء الله الحسنى',
-            child: InkWell(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const AsmaAllahPage()),
-              ),
-              child: settingsTile(context,
-                  title: 'أسماء الله الحسنى',
-                  child: const Icon(Icons.auto_awesome_outlined)),
-            ),
-          ),
-
-          // الأحاديث (طلب أحمد، ١١ ديسمبر ٢٠٢٦): ١٩١١ حديثًا مخزّنة مع التطبيق،
-          // بتفتح وتُبحث وتُقرأ بلا إنترنت.
-          Semantics(
-            button: true,
-            label: 'الأحاديث',
-            child: InkWell(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const HadithPage()),
-              ),
-              child: settingsTile(context,
-                  title: 'الأحاديث',
-                  child: const Icon(Icons.menu_book_outlined)),
-            ),
-          ),
-
-          // إذاعات القرآن (طلب أحمد، ١١ ديسمبر ٢٠٢٦): بثّ مباشر بنفس المشغّل.
-          Semantics(
-            button: true,
-            label: 'إذاعات القرآن',
-            child: InkWell(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const RadioPage()),
-              ),
-              child: settingsTile(context,
-                  title: 'إذاعات القرآن', child: const Icon(Icons.radio)),
-            ),
-          ),
-
-          // التلاوات المرئية (طلب أحمد، ١١ ديسمبر ٢٠٢٦): فيديو داخل التطبيق.
-          Semantics(
-            button: true,
-            label: 'تلاوات مرئية',
-            child: InkWell(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const VideosPage()),
-              ),
-              child: settingsTile(context,
-                  title: 'تلاوات مرئية',
-                  child: const Icon(Icons.ondemand_video_outlined)),
-            ),
-          ),
-
-          // تذكيرات المواعيد (ت٦)
-          Semantics(
-            button: true,
-            label: 'التذكيرات',
-            child: InkWell(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const RemindersPage()),
-              ),
-              child: settingsTile(context,
-                  title: 'تذكيرات المواعيد',
-                  child: const Icon(Icons.alarm_outlined)),
-            ),
-          ),
-
+          // ---------- التنبيهات ----------
+          _SectionTitle('التنبيهات'),
           // تذكير الورد اليومي (٤): كان الكود موجود ومحدش بينده عليه.
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            secondary: Icon(Icons.menu_book_outlined,
-                color: Theme.of(context).colorScheme.inversePrimary),
-            title: const Text('تذكير الورد اليومي'),
-            subtitle: Text(
-              reminder.enabled
-                  ? 'كل يوم الساعة ${reminder.label}'
-                  : 'متوقف · اختار وقت يناسبك',
+          // «تذكير» مش «تدكير» — التصميم فيه خطأ مطبعي ومش بناخده.
+          Semantics(
+            container: true,
+            excludeSemantics: true,
+            toggled: reminder.enabled,
+            label: 'تذكير الورد اليومي',
+            child: SwitchListTile(
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: TarteelTokens.spaceLg),
+              secondary: Icon(Icons.menu_book_outlined,
+                  color: Theme.of(context).colorScheme.inversePrimary),
+              title: const Text('تذكير الورد اليومي'),
+              subtitle: Text(
+                reminder.enabled
+                    ? 'كل يوم الساعة ${reminder.label}'
+                    : 'متوقف · اختار وقت يناسبك',
+              ),
+              value: reminder.enabled,
+              onChanged: _toggleWirdReminder,
             ),
-            value: reminder.enabled,
-            onChanged: _toggleWirdReminder,
           ),
           if (reminder.enabled)
             Semantics(
@@ -622,8 +558,18 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
               ),
             ),
-
-          // التنزيلات (FR-25 وFR-33)
+          Semantics(
+            button: true,
+            label: 'التذكيرات',
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const RemindersPage()),
+              ),
+              child: settingsTile(context,
+                  title: 'تذكيرات المواعيد',
+                  child: const Icon(Icons.alarm_outlined)),
+            ),
+          ),
           Semantics(
             button: true,
             label: l10n.downloads,
@@ -637,7 +583,125 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
 
-          // About: licence notice and credits
+          // ---------- الموقع ----------
+          _SectionTitle('الموقع'),
+          Semantics(
+            button: true,
+            label: 'الموقع',
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const PrayerTimesPage()),
+              ),
+              child: settingsTile(context,
+                  title: 'الموقع',
+                  child: Text(
+                    _prayerSettings?.city.nameAr ?? 'من المواقيت',
+                  )),
+            ),
+          ),
+
+          // ---------- المحتوى ----------
+          _SectionTitle('المحتوى'),
+          Semantics(
+            button: true,
+            label: 'الختمة',
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const KhatmaPage()),
+              ),
+              child: settingsTile(context,
+                  title: 'الختمة', child: const Icon(Icons.flag_outlined)),
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: 'الأذكار',
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const AzkarPage()),
+              ),
+              child: settingsTile(context,
+                  title: 'الأذكار', child: const Icon(Icons.auto_stories)),
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: l10n.tasbih,
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const TasbihPage()),
+              ),
+              child: settingsTile(context,
+                  title: l10n.tasbih, child: const Icon(Icons.circle_outlined)),
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: 'أسماء الله الحسنى',
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const AsmaAllahPage()),
+              ),
+              child: settingsTile(context,
+                  title: 'أسماء الله الحسنى',
+                  child: const Icon(Icons.auto_awesome_outlined)),
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: 'الأحاديث',
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const HadithPage()),
+              ),
+              child: settingsTile(context,
+                  title: 'الأحاديث',
+                  child: const Icon(Icons.menu_book_outlined)),
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: 'إذاعات القرآن',
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const RadioPage()),
+              ),
+              child: settingsTile(context,
+                  title: 'إذاعات القرآن', child: const Icon(Icons.radio)),
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: 'تلاوات مرئية',
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const VideosPage()),
+              ),
+              child: settingsTile(context,
+                  title: 'تلاوات مرئية',
+                  child: const Icon(Icons.ondemand_video_outlined)),
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: 'الودجت',
+            child: InkWell(
+              onTap: () => showWidgetDialog(context),
+              child: settingsTile(context,
+                  title: 'الودجت', child: const Icon(Icons.widgets_outlined)),
+            ),
+          ),
+
+          // ---------- عن التطبيق ----------
+          _SectionTitle('عن التطبيق'),
+          Semantics(
+            button: true,
+            label: l10n.shareApp,
+            child: InkWell(
+                onTap: () => _shareHandler(context),
+                child: settingsTile(context,
+                    title: l10n.shareApp, child: const Icon(Icons.share))),
+          ),
           Semantics(
             button: true,
             label: l10n.aboutApp,
@@ -655,15 +719,212 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 }
 
+/// عنوان قسم في الإعدادات (الثيم، الأذان، القراءة…).
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        TarteelTokens.spaceLg,
+        TarteelTokens.spaceLg,
+        TarteelTokens.spaceLg,
+        TarteelTokens.spaceXs,
+      ),
+      child: Text(
+        title,
+        style: TextStyle(
+          fontFamily: TarteelTokens.headingFontFamily,
+          fontSize: 14,
+          fontWeight: FontWeight.w700,
+          color: context.tarteelPalette.secondaryText,
+        ),
+      ),
+    );
+  }
+}
+
+/// بطاقات الثيمات الأربعة في حاوية واحدة، والترتيب من اليمين زي التصميم.
+class _ThemeCards extends StatelessWidget {
+  const _ThemeCards({required this.selectedId, required this.onPick});
+
+  final String selectedId;
+  final ValueChanged<String> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: TarteelTokens.spaceLg),
+      padding: const EdgeInsets.symmetric(
+        horizontal: TarteelTokens.spaceSm,
+        vertical: TarteelTokens.spaceSm,
+      ),
+      decoration: BoxDecoration(
+        color: context.tarteelPalette.surface,
+        borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
+      ),
+      child: Row(
+        children: <Widget>[
+          for (final theme in kTarteelThemeSet)
+            Expanded(
+              child: _ThemePreviewCard(
+                theme: theme,
+                selected: theme.id == selectedId,
+                onTap: () => onPick(theme.id),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// بطاقة ثيم واحدة: ٧٤×٥٦ بتعرض الثيم نفسه (خلفيته، قوس المحراب الذهبي،
+/// شريط التاريخ الهجري، وشريط الوقت بلون التمييز)، والاسم تحتها.
+class _ThemePreviewCard extends StatelessWidget {
+  const _ThemePreviewCard({
+    required this.theme,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final TarteelThemeSpec theme;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = theme.palette;
+    final labelColor = selected
+        ? context.tarteelPalette.text
+        : context.tarteelPalette.secondaryText;
+    return Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      label: theme.nameAr,
+      onTap: onTap,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: onTap,
+        child: ExcludeSemantics(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Container(
+                width: 74,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: palette.background,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: selected
+                        ? context.tarteelPalette.accent
+                        : palette.secondaryText.withValues(alpha: 0.35),
+                    width: selected ? 2 : 1,
+                  ),
+                  boxShadow: selected
+                      ? <BoxShadow>[
+                          BoxShadow(
+                            color: context.tarteelPalette.accent
+                                .withValues(alpha: 0.35),
+                            blurRadius: 12,
+                          ),
+                        ]
+                      : null,
+                ),
+                child: Stack(
+                  children: <Widget>[
+                    // شريط التاريخ الهجري.
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: Container(
+                        width: 22,
+                        height: 2,
+                        decoration: BoxDecoration(
+                          color: palette.gold,
+                          borderRadius: BorderRadius.circular(1),
+                        ),
+                      ),
+                    ),
+                    // قوس المحراب.
+                    Center(
+                      child: Container(
+                        width: 18,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: palette.gold.withValues(alpha: 0.18),
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(9),
+                            bottom: Radius.circular(3),
+                          ),
+                          border: Border.all(color: palette.gold, width: 1.2),
+                        ),
+                      ),
+                    ),
+                    // شريط الوقت بلون التمييز.
+                    Positioned(
+                      left: 8,
+                      bottom: 8,
+                      child: Container(
+                        width: 26,
+                        height: 3,
+                        decoration: BoxDecoration(
+                          color: palette.accent,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    if (selected)
+                      Positioned(
+                        top: 4,
+                        left: 4,
+                        child: Icon(
+                          Icons.check_circle,
+                          size: 13,
+                          color: context.tarteelPalette.accent,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                theme.nameAr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  fontSize: 10.5,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: labelColor,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 Widget settingsTile(BuildContext context,
         {required String title, Widget? child}) =>
     Container(
       decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.secondary,
           borderRadius: BorderRadius.circular(TarteelTokens.radiusMd)),
-      padding: const EdgeInsets.all(TarteelTokens.spaceMd),
+      // الصف ٥٠ ارتفاع في التصميم، ومينفعش يقل عن ٤٨ (أقل مسافة لمس).
+      constraints: const BoxConstraints(minHeight: 50),
+      padding: const EdgeInsets.symmetric(
+          horizontal: TarteelTokens.spaceMd, vertical: 12),
       margin: const EdgeInsets.symmetric(
-          horizontal: TarteelTokens.spaceLg, vertical: TarteelTokens.spaceXs),
+          horizontal: TarteelTokens.spaceLg, vertical: 4),
       // R5 (١٢ ديسمبر ٢٠٢٦): العنوان كان بيتقرا مرتين («مواقيت الصلاة، مواقيت
       // الصلاة») لأن Semantics(label:) برة وText(title) جوّه. النص المرئي
       // زي ما هو، لكنه خارج شجرة الإتاحة؛ الاسم يجي من Semantics المسمّاة

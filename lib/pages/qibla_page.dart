@@ -125,11 +125,12 @@ class _QiblaPageState extends State<QiblaPage> {
       backgroundColor: colors.surface,
       appBar: AppBar(title: const Text('القبلة')),
       body: ListView(
+        // المسافة السفلية = الشريط العائم، عشان آخر سطر ما يتغطاش.
         padding: const EdgeInsets.fromLTRB(
           TarteelTokens.spaceLg,
           TarteelTokens.spaceMd,
           TarteelTokens.spaceLg,
-          TarteelTokens.spaceXl,
+          TarteelTokens.navScrimHeight,
         ),
         children: [
           Text(

@@ -1,4 +1,3 @@
-import 'package:quran_fi/helper/arabic_numbers.dart';
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
 import 'app_localizations.dart';
@@ -20,6 +19,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tabSettings => 'الإعدادات';
+
+  @override
+  String get tabPrayerTimes => 'المواقيت';
+
+  @override
+  String get tabMushaf => 'المصحف';
+
+  @override
+  String get tabQibla => 'القبلة';
 
   @override
   String get searchHint => 'ابحث باسم السورة أو القارئ';
@@ -308,7 +316,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String tasbihCycles(int count) {
-    return 'الدورات: ${arabicDigits(count)}';
+    return 'الدورات: $count';
   }
 
   @override

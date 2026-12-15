@@ -110,6 +110,41 @@ class HomeWidgetBridge {
     }
   }
 
+  /// يبلّغ الـnative بألوان الثيم المختار عشان الودجت يتبدّل مع التطبيق.
+  ///
+  /// قرار أحمد (١٥ ديسمبر ٢٠٢٦): الثيمات يختارها المستخدم، والودجت بيتبع
+  /// الثيم المختار. الودجت مش بيقدر يقرا ألوان Dart، فالألوان بتتبعت كأرقام
+  /// ARGB والـnative بيحفظها ويستخدمها في رسم كل نسخة.
+  Future<bool> applyTheme({
+    required String themeId,
+    required int surface,
+    required int text,
+    required int secondaryText,
+    required int accent,
+  }) async {
+    try {
+      await _channel.invokeMethod<void>('setTheme', <String, Object>{
+        'themeId': themeId,
+        'surface': surface,
+        'text': text,
+        'secondaryText': secondaryText,
+        'accent': accent,
+      });
+      lastError = null;
+      return true;
+    } on MissingPluginException catch (error) {
+      lastError = 'MissingPluginException: ${error.message}';
+      developer.log('widget setTheme skipped: $lastError',
+          name: 'tarteel.widget');
+      return false;
+    } on PlatformException catch (error) {
+      lastError = '${error.code}: ${error.message}';
+      developer.log('widget setTheme FAILED $lastError',
+          name: 'tarteel.widget', error: error);
+      return false;
+    }
+  }
+
   /// يستقبل نداء الـnative لما المستخدم يدوس على الودجت والتطبيق حي.
   ///
   /// عيب (١٣ ديسمبر ٢٠٢٦، مقاس): الحالة الساخنة كانت بتفتح صفحة المشغّل.
@@ -132,8 +167,8 @@ class HomeWidgetBridge {
   /// الـintent اللي فتح التطبيق وبعدها بيمسحها، فما تتفتحش مرتين.
   Future<WidgetVerseTarget?> takePendingVerse() async {
     try {
-      final raw = await _channel.invokeMapMethod<String, dynamic>(
-          'takePendingVerse');
+      final raw =
+          await _channel.invokeMapMethod<String, dynamic>('takePendingVerse');
       final surah = raw?['surah'];
       final ayah = raw?['ayah'];
       if (surah is! int || ayah is! int) return null;

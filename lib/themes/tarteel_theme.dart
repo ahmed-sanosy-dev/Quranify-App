@@ -146,6 +146,9 @@ ThemeData buildTarteelTheme({
   );
 
   return ThemeData(
+    // اللوحة نفسها متاحة للشاشات عبر `context.tarteelPalette`، فتبديل الثيم
+    // بيغيّر كل الألوان من مكان واحد.
+    extensions: <ThemeExtension<dynamic>>[TarteelPaletteExtension(palette)],
     timePickerTheme: timePickerTheme,
     useMaterial3: true,
     brightness: brightness,
