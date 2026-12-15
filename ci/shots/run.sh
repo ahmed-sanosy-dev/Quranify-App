@@ -708,6 +708,52 @@ if scroll_find "مواقيت الصلاة" 12 contains; then
       adb shell dumpsys audio > "$DIR/audio_adhan_fire.txt" 2>/dev/null
       say "  adhan_player_denied=$(grep -F "AudioPlaybackConfiguration" "$DIR/audio_adhan_fire.txt" | grep -F "usage=USAGE_NOTIFICATION" | head -1 | tr -d '\r' | grep -oE "piid:[0-9]+|state:[a-z]+|sampleRate=[0-9]+" | tr '\n' ' ')"
       capture_shade_item adhan "أذان الفجر"
+      # (٠) الصوت لازم يطلع من خدمة التطبيق بـUSAGE_ALARM، مش من قناة الإشعار.
+      adb shell dumpsys audio > "$DIR/audio_proof_a.txt" 2>/dev/null
+      say "  audio_alarm_a=$(grep -F 'usage=USAGE_ALARM' "$DIR/audio_proof_a.txt" | grep -vE 'state:(idle|stopped)' | head -2 | tr -d '\r' | grep -oE 'piid:[0-9]+|u/pid:[0-9]+/[0-9]+|usage=USAGE_ALARM|state:[a-z]+' | tr '\n' ' ')"
+      say "  audio_notif_a=$(grep -F 'usage=USAGE_NOTIFICATION' "$DIR/audio_proof_a.txt" | grep -vE 'state:(idle|stopped)' | head -2 | tr -d '\r' | grep -oE 'piid:[0-9]+|u/pid:[0-9]+/[0-9]+|state:[a-z]+' | tr '\n' ' ')"
+      adb shell dumpsys notification --noredact > "$DIR/notif_proof_a.txt" 2>/dev/null
+      say "  notif_texts_a=$(grep -oE 'android\.text=String \(.*\)' "$DIR/notif_proof_a.txt" | head -3 | tr '\n' ' ')"
+      sleep 10
+      adb shell dumpsys notification --noredact > "$DIR/notif_proof_b.txt" 2>/dev/null
+      say "  notif_texts_b=$(grep -oE 'android\.text=String \(.*\)' "$DIR/notif_proof_b.txt" | head -3 | tr '\n' ' ')"
+      say "  countdown_changed=$([ "$(grep -oE 'android\.text=String \(.*\)' "$DIR/notif_proof_a.txt" | head -3 | tr '\n' ' ')" != "$(grep -oE 'android\.text=String \(.*\)' "$DIR/notif_proof_b.txt" | head -3 | tr '\n' ' ')" ] && echo YES || echo NO)"
+      adb shell dumpsys audio > "$DIR/audio_proof_b.txt" 2>/dev/null
+      say "  audio_alarm_b=$(grep -F 'usage=USAGE_ALARM' "$DIR/audio_proof_b.txt" | grep -vE 'state:(idle|stopped)' | head -2 | tr -d '\r' | grep -oE 'piid:[0-9]+|u/pid:[0-9]+/[0-9]+|state:[a-z]+' | tr '\n' ' ')"
+      say "  adhan_when_a=$(grep -oE 'when=[0-9]+' "$DIR/notif_proof_a.txt" | head -1) adhan_when_b=$(grep -oE 'when=[0-9]+' "$DIR/notif_proof_b.txt" | head -1)"
+      # (ج) الكارت بيمشي لما الأذان يخلص: نستنى لحد ما مشغّل USAGE_ALARM يقف.
+      played=0
+      while [ $played -lt 30 ]; do
+        sleep 20; played=$((played + 1))
+        adb shell dumpsys audio > "$DIR/audio_poll.txt" 2>/dev/null
+        if ! grep -F 'usage=USAGE_ALARM' "$DIR/audio_poll.txt" | grep -qE 'state:(started|paused)'; then break; fi
+      done
+      say "  adhan_audio_ended_after_s=$((played * 20))"
+      adb shell dumpsys notification --noredact > "$DIR/notif_after_end.txt" 2>/dev/null
+      say "  adhan_records_after_end=$(grep -c 'channel=adhan_' "$DIR/notif_after_end.txt" 2>/dev/null)"
+      shot after_adhan_end
+      # (د) «كتم»: بيعيد الأذان بعد ٥ دقايق ولا بيشيل الكارت بس؟
+      MUTE="$(ui tap "$DIR/shx_adhan.xml" "كتم" contains bottom 2>/dev/null)"
+      say "  mute_btn=$MUTE"
+      if [ "$MUTE" != "NONE" ] && [ -n "$MUTE" ] && [ "$DO_ACTIONS" = "1" ]; then
+        adb shell dumpsys alarm > "$DIR/alarm_before_mute.txt" 2>/dev/null
+        say "  alarms_before_mute=$(alarms_when alarm_before_mute | wc -w)"
+        adb shell input tap $MUTE >/dev/null 2>&1
+        sleep 5
+        adb shell dumpsys alarm > "$DIR/alarm_after_mute.txt" 2>/dev/null
+        say "  alarms_after_mute=$(alarms_when alarm_after_mute | wc -w) whens_after_mute=$(alarms_when alarm_after_mute | cut -c1-120)"
+        say "  mute_fired_again_after_s=NONE"
+        for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do
+          sleep 30
+          adb shell dumpsys notification --noredact > "$DIR/notif_mute_poll.txt" 2>/dev/null
+          w="$(grep -oE 'when=[0-9]+' "$DIR/notif_mute_poll.txt" | head -1)"
+          if [ -n "$w" ] && [ "$w" != "$(grep -oE 'when=[0-9]+' "$DIR/notif_after_end.txt" | head -1)" ]; then
+            say "  mute_fired_again_after_s=$((i * 30)) new_when=$w"
+            shot after_mute_refire
+            break
+          fi
+        done
+      fi
       adb shell dumpsys notification --noredact > "$DIR/notif_full_adhan.txt" 2>/dev/null
       say "  adhan_title_body=$(python3 - "$DIR/notif_full_adhan.txt" <<'PYX'
 import re,sys
@@ -1421,8 +1467,85 @@ adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
 sleep 4
 dump thw >/dev/null 2>&1
 say "  themes_widget_count=$(ui all "$DIR/thw.xml" 2>/dev/null | grep -c "آية اليوم")"
+add_prayer_widget
 say "  themes_home_after_second:"
 ui all "$DIR/thw.xml" 2>/dev/null | head -20 | while IFS= read -r l; do say "    $l"; done
+
+# ودجت المواقيت (٤×٢) على صفحة تانية: نفس مسار السحب، ومصدر السحب هو
+# معاينة الصلاة نفسها (بندوّر على نص «الفجر»/تاريخ هجري في شاشة المعاينة).
+add_prayer_widget() {
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+  sleep 3
+  dismiss_dialogs allow
+  adb shell input swipe 900 1200 150 1200 260 >/dev/null 2>&1
+  sleep 3
+  adb shell input swipe 540 1950 540 1950 1200 >/dev/null 2>&1
+  sleep 3
+  dump pw1 >/dev/null 2>&1
+  local wt
+  wt="$(tap_ui pw1 "Widgets" contains top)"
+  [ "$wt" = "NONE" ] && wt="$(tap_ui pw1 "الويدجت" contains top)"
+  say "  prayer_widgets_menu=$wt"
+  sleep 4
+  local i at=NONE
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    dump pw2 >/dev/null 2>&1
+    if [ "$(ui has "$DIR/pw2.xml" "ترتيل" contains 2>/dev/null)" = "YES" ]; then
+      at="$(tap_ui pw2 "ترتيل" contains top)"; break
+    fi
+    adb shell input swipe 540 1800 540 700 300 >/dev/null 2>&1
+    sleep 1
+  done
+  say "  prayer_app_in_picker=$at"
+  sleep 4
+  local pb=NONE j
+  for j in 1 2 3 4; do
+    dump pw3 >/dev/null 2>&1
+    pb="$(python3 - "$DIR/pw3.xml" <<'PYX'
+import re,sys
+t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+def box(a):
+    m=re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", a.get('bounds') or "")
+    return [int(v) for v in m.groups()] if m else None
+hits=[]
+for tag in re.findall(r'<node\b[^>]*>', t, re.S):
+    a=dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tag))
+    v=(a.get('content-desc') or a.get('text') or '')
+    b=box(a)
+    if b and re.search(r'الفجر|الظهر|العصر|المغرب|العشاء|الشروق|المواقيت|جمادى|محرم|رجب', v):
+        hits.append(b)
+if hits:
+    x0=min(b[0] for b in hits); y0=min(b[1] for b in hits); x1=max(b[2] for b in hits); y1=max(b[3] for b in hits)
+    print("%d %d" % ((x0+x1)//2, (y0+y1)//2))
+else:
+    print("NONE")
+PYX
+)"
+    [ "$pb" != "NONE" ] && break
+    adb shell input swipe 900 1850 150 1850 250 >/dev/null 2>&1
+    sleep 2
+  done
+  say "  prayer_preview_from=$pb"
+  if [ "$pb" != "NONE" ] && [ -n "$pb" ]; then
+    set -- $pb
+    timeout 40 adb shell input draganddrop $1 $2 540 900 2000 > "$DIR/dragprayer.log" 2>&1
+    sleep 6
+    dump pw4 >/dev/null 2>&1
+    if [ "$(ui has "$DIR/pw4.xml" "الفجر" contains 2>/dev/null)" != "YES" ]; then
+      say "  prayer_drag=fallback_sendevent"
+      drag_widget $1 $2 540 900
+      sleep 6
+      dump pw4 >/dev/null 2>&1
+    else
+      say "  prayer_drag=OK"
+    fi
+  fi
+  sleep 4
+  dump pw5 >/dev/null 2>&1
+  say "  prayer_widget_nodes=$(ui all "$DIR/pw5.xml" 2>/dev/null | grep -cE "الفجر|الظهر|العصر|المغرب|العشاء")"
+  adb shell input swipe 150 1200 900 1200 260 >/dev/null 2>&1
+  sleep 3
+}
 
 # (٢) الثيمات: من الإعدادات، كارت الثيم عنده semantics باسمه.
 theme_shot() { # theme_shot <id> <nameAr>
@@ -1451,7 +1574,17 @@ theme_shot() { # theme_shot <id> <nameAr>
     say "  theme_${id}_section=NOT_FOUND"
   fi
   adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
-  sleep 7
+  sleep 6
+  # ودجت المواقيت على الصفحة التانية: صورة + نصوص
+  adb shell input swipe 900 1200 150 1200 260 >/dev/null 2>&1
+  sleep 3
+  dump "thp_$id" >/dev/null 2>&1
+  shot "theme_prayer_$id"
+  say "  theme_prayer_${id}_texts:"
+  ui all "$DIR/thp_$id.xml" 2>/dev/null | grep -E "الفجر|الظهر|العصر|المغرب|العشاء|الشروق|جمادى|محرم|رجب|المواقيت" | head -8 | while IFS= read -r l; do say "    $l"; done
+  say "  theme_prayer_${id}_nodes=$(ui all "$DIR/thp_$id.xml" 2>/dev/null | grep -cE "الفجر|الظهر|العصر|المغرب|العشاء")"
+  adb shell input swipe 150 1200 900 1200 260 >/dev/null 2>&1
+  sleep 3
   dump "th_$id" >/dev/null 2>&1
   shot "theme_$id"
   say "  theme_${id}_texts:"
@@ -1521,12 +1654,10 @@ say "  notif_full_bytes=$(stat -c%s "$DIR/notif_full.txt" 2>/dev/null)"
 say "  notif_when_fields=$(grep -oE 'when=[0-9]+' "$DIR/notif_full.txt" | head -6 | tr '\n' ' ')"
 say "  notif_showWhen=$(grep -oE 'showWhen=[a-z]+' "$DIR/notif_full.txt" | head -6 | tr '\n' ' ')"
 say "  locale_before=$(adb shell getprop persist.sys.locale 2>/dev/null | tr -d '\r')"
-adb shell settings put system system_locales ar-EG >/dev/null 2>&1
-adb shell setprop persist.sys.locale ar-EG >/dev/null 2>&1
-adb shell "pkill -f com.android.systemui" >/dev/null 2>&1
-sleep 25
-say "  locale_after=$(adb shell getprop persist.sys.locale 2>/dev/null | tr -d '\r')"
-capture_shade_item arshade "أذان الفجر"
+# سؤال «now / 5h» اتحسم من حقول الإشعار (when= timestamp و showWhen=true ومفيش نص)،
+# فمفيش ريبوت لتجربة اللغة.
+
+
 final_dump
 say "== الملخص =="
 cat "$SUM" | while IFS= read -r l; do say "$l"; done
