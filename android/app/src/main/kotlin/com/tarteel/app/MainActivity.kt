@@ -180,6 +180,49 @@ class MainActivity : AudioServiceActivity() {
                             result.error("refresh_failed", error.message, null)
                         }
                     }
+                    "updatePrayer" -> {
+                        // بيانات ودجت المواقيت بتتحسب في Dart (نفس حساب
+                        // الشاشة) وبتتكتب هنا، وبعدها الودجتات بتترسم.
+                        try {
+                            val prefs = getSharedPreferences(
+                                TarteelWidgetProvider.PREFS,
+                                Context.MODE_PRIVATE,
+                            )
+                            val editor = prefs.edit()
+                            editor.putString(
+                                TarteelPrayerWidgetProvider.KEY_DAY,
+                                call.argument<String>("day"),
+                            )
+                            editor.putString(
+                                TarteelPrayerWidgetProvider.KEY_HIJRI,
+                                call.argument<String>("hijri"),
+                            )
+                            editor.putString(
+                                TarteelPrayerWidgetProvider.KEY_NEXT_NAME,
+                                call.argument<String>("next_name"),
+                            )
+                            editor.putLong(
+                                TarteelPrayerWidgetProvider.KEY_NEXT_AT,
+                                call.argument<Long>("next_at") ?: 0L,
+                            )
+                            for (key in listOf("fajr", "dhuhr", "asr", "maghrib", "isha")) {
+                                editor.putLong(
+                                    TarteelPrayerWidgetProvider.KEY_TIME_PREFIX + key,
+                                    call.argument<Long>("time_" + key) ?: 0L,
+                                )
+                            }
+                            editor.apply()
+                            TarteelWidgets.refreshAll(this)
+                            Log.d(
+                                TarteelWidgetProvider.TAG,
+                                "updatePrayer next=" + call.argument<String>("next_name"),
+                            )
+                            result.success(true)
+                        } catch (error: Exception) {
+                            Log.e(TarteelWidgetProvider.TAG, "updatePrayer failed", error)
+                            result.error("update_prayer_failed", error.message, null)
+                        }
+                    }
                     "refreshWidgets" -> {
                         // التطبيق بيحفظ الثيم في SharedPreferences (الـplugin)
                         // وبعدها بينادي هنا: الودجتات بتقرا الثيم المحفوظ في

@@ -8,4 +8,11 @@
          فالدوس بيفتح صفحة القراءة على الآية حتى لو الـprefs فاضية. -->
     <integer name="widget_default_surah">94</integer>
     <integer name="widget_default_ayah">6</integer>
+    <string name="prayer_fajr">الفجر</string>
+    <string name="prayer_dhuhr">الظهر</string>
+    <string name="prayer_asr">العصر</string>
+    <string name="prayer_maghrib">المغرب</string>
+    <string name="prayer_isha">العشاء</string>
+    <string name="widget_prayer_no_data">افتح ترتيل لتحديث المواقيت</string>
+    <string name="widget_time_placeholder">--:--</string>
 </resources>

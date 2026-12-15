@@ -83,6 +83,17 @@ object DailyVerseNative {
     }
 
     /** أرقام عربية هندية — نفس arabicDigits في Dart. */
+    /**
+     * مفتاح اليوم `yyyy-mm-dd` بنفس صيغة `WidgetPrayerData.dayKey` في Dart.
+     * الودجت بيقارنه بتاريخ الجهاز ويعرف إن بيانات المواقيت قديمة.
+     */
+    fun dayKey(calendar: Calendar): String {
+        val year = calendar.get(Calendar.YEAR).toString().padStart(4, '0')
+        val month = (calendar.get(Calendar.MONTH) + 1).toString().padStart(2, '0')
+        val day = calendar.get(Calendar.DAY_OF_MONTH).toString().padStart(2, '0')
+        return year + "-" + month + "-" + day
+    }
+
     fun arabicDigits(value: Int): String {
         val latin = value.toString()
         val out = StringBuilder(latin.length)

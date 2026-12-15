@@ -139,10 +139,26 @@ object TarteelWidgets {
         for (component in providerComponents(context)) {
             val ids = manager.getAppWidgetIds(component)
             if (ids.isEmpty()) continue
-            // نسخة الودجت الوحيدة اليوم؛ أي ودجت تاني بيتضاف بياخد نسخته من
-            // نفس [WidgetTheme] وبيتحدّث من هنا.
-            val views = TarteelWidgetProvider.buildViews(context)
+            // كل ودجت بيرسم نسخته هو؛ الألوان جوه الاتنين من WidgetTheme.
+            val views = viewsFor(context, component.className) ?: continue
             for (id in ids) manager.updateAppWidget(id, views)
         }
     }
+
+    /** نسخة الودجت حسب كلاس المزوّد. ودجت جديد بيتضاف هنا بسطر واحد. */
+    private fun viewsFor(context: Context, className: String): android.widget.RemoteViews? =
+        when (className) {
+            TarteelWidgetProvider::class.java.name ->
+                TarteelWidgetProvider.buildViews(context)
+            TarteelPrayerWidgetProvider::class.java.name ->
+                TarteelPrayerWidgetProvider.buildViews(context)
+            else -> {
+                // مزوّد مش معروف: بنقوله بصراحة بدل ما نتجاهله في صمت.
+                android.util.Log.e(
+                    "TarteelWidget",
+                    "provider بدون بناء نسخة: " + className,
+                )
+                null
+            }
+        }
 }

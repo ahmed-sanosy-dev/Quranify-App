@@ -10,6 +10,7 @@ import 'package:quran_fi/services/prayer_location.dart';
 import 'package:quran_fi/services/notifications/full_screen_intent.dart';
 import 'package:quran_fi/services/power_protection.dart';
 import 'package:quran_fi/services/prayer_times.dart';
+import 'package:quran_fi/services/home_widget.dart';
 import 'package:quran_fi/services/system_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
@@ -185,6 +186,9 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
   }
 
   Future<void> _sync({String reason = 'تغيير إعداد'}) async {
+    // ودجت المواقيت بياخد نفس البيانات بعد أي تغيير في الإعدادات (مدينة،
+    // طريقة حساب، مذهب)، فالودجت ما يفضلش على مواقيت قديمة.
+    await publishWidgetPrayer(settings: _settings, now: _now);
     final scheduler = _scheduler;
     if (scheduler == null) return;
     await scheduler.sync(now: _now);

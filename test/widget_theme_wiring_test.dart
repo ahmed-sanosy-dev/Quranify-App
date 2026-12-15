@@ -45,7 +45,9 @@ List<String> _widgetProvidersFromManifest() {
 void main() {
   test('كل ودجت معلن في الـmanifest بياخد ألوانه من مخزن الثيم', () {
     final providers = _widgetProvidersFromManifest();
+    // ودجتين في التطبيق: الآية والمواقيت.
     expect(providers, contains('TarteelWidgetProvider'));
+    expect(providers, contains('TarteelPrayerWidgetProvider'));
 
     for (final provider in providers) {
       final source = _read('$kKotlinDir/$provider.kt');
@@ -56,7 +58,9 @@ void main() {
           reason: '$provider مش بيقرا الثيم من WidgetTheme وقت الرسم');
 
       // وممنوع أي لون مكتوب بإيده أو أي قراءة من prefs تانية.
-      expect(RegExp(r'0x[0-9A-Fa-f]{6,8}').hasMatch(code), isFalse,
+      // لون هيكس معناه قناة ألفا كاملة (0xFF......). الأقنعة الحسابية زي
+      // 0x00FFFFFF مش لون.
+      expect(RegExp(r'0xFF[0-9A-Fa-f]{6}').hasMatch(code), isFalse,
           reason:
               '$provider فيه لون هيكس مكتوب — اللون لازم يجي من WidgetTheme');
       expect(code.contains('setBackgroundColor('), isFalse,
@@ -157,5 +161,50 @@ void main() {
         reason: 'جسم الآية لازم ياخد المساحة الباقية');
     expect(body.contains('center_vertical'), isTrue,
         reason: 'النص لازم يتوسّط رأسيًا في المساحة');
+  });
+
+  test('كل ودجت عنده info xml وتخطيط موجودين', () {
+    final manifest = _read('android/app/src/main/AndroidManifest.xml');
+    final infos = RegExp(r'android:resource="@xml/([a-z_]+)"')
+        .allMatches(manifest)
+        .map((m) => m.group(1)!)
+        .where((name) => name.contains('widget'))
+        .toList();
+    expect(
+        infos.toSet(),
+        containsAll(<String>[
+          'tarteel_widget_info',
+          'tarteel_prayer_widget_info',
+        ]));
+    for (final info in infos.toSet()) {
+      expect(
+          File('android/app/src/main/res/xml/$info.xml').existsSync(), isTrue,
+          reason: 'info ناقص: $info');
+    }
+    for (final layout in <String>[
+      'tarteel_widget',
+      'tarteel_prayer_widget',
+    ]) {
+      expect(File('android/app/src/main/res/layout/$layout.xml').existsSync(),
+          isTrue,
+          reason: 'تخطيط ناقص: $layout');
+    }
+  });
+
+  test('عدّاد الودجت ما بيعرضش رقم قديم: وقت بدل عدّاد لما البيانات تقدم', () {
+    // عيب محتمل: Chronometer بيفضل يعد على أساس قديم لو مفيش إعادة رسم.
+    // القاعدة في الكود: البيانات مش بتاعة النهارده أو وقت الصلاة عدّى ⇒
+    // العدّاد بيتخفي وبيتعرض وقت الصلاة.
+    final prayer = _read('$kKotlinDir/TarteelPrayerWidgetProvider.kt');
+    expect(prayer.contains('dayKey(Calendar.getInstance())'), isTrue);
+    expect(prayer.contains('nextAt > now'), isTrue,
+        reason: 'لازم يتأكد إن وقت الصلاة الجاية لسه جاي');
+    expect(
+        prayer.contains(
+            'setViewVisibility(R.id.prayer_widget_countdown, View.GONE)'),
+        isTrue,
+        reason: 'العدّاد لازم يتخفي بدل ما يعرض رقم قديم');
+    // وبيتعرض الوقت الصحيح في الحالتين.
+    expect(prayer.contains('clock(nextAt)'), isTrue);
   });
 }

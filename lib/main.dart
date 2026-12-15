@@ -53,6 +53,8 @@ Future<void> main() async {
   // وسط مهام تانية، وما وصلش للـprefs خالص (`tarteel_widget.xml` مش موجود)،
   // فالودجت فضل على النص الافتراضي والدوس ما لقاش سورة/آية.
   await publishWidgetPayload();
+  // ودجت المواقيت: نفس لحظة الفتح، بنفس حساب المواقيت اللي الشاشة بتستخدمه.
+  await publishWidgetPrayer();
   // الآية اللي المستخدم داس عليها في الودجت: بتتقرا **قبل** بناء الواجهة،
   // فالقيمة جاهزة والواجهة تتبني عليها من أول إطار (مفيش انتظار لمفتاح تنقّل).
   final initialWidgetVerse = await takePendingWidgetVerse();
