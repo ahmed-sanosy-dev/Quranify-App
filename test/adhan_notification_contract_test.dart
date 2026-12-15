@@ -86,4 +86,17 @@ void main() {
     expect(manifest.contains('com.tarteel.app.AdhanPlaybackService'), isTrue);
     expect(manifest.contains('foregroundServiceType="mediaPlayback"'), isTrue);
   });
+
+  test('القناة تفضل عالية الأهمية: صامتة بس مش مخفّضة', () {
+    // ١٥ ديسمبر ٢٠٢٦: تصفير الصوت ما ينفعش يبقى تصفير الأهمية. قناة
+    // IMPORTANCE_HIGH هي اللي بتخلي الكارت يطلع heads-up وبيقدر ياخد الشاشة
+    // الكاملة؛ لو نزلت LOW الإشعار بيروح الدرج بهدوء — أسوأ من النغمة.
+    final gateway =
+        _read('lib/services/notifications/notification_gateway_io.dart');
+    final create = gateway.substring(gateway.indexOf('createChannel:'));
+    final channel = create.substring(0, create.indexOf('\n      },'));
+    expect(channel.contains('importance: Importance.high'), isTrue,
+        reason: 'أهمية القناة لازم تفضل عالية');
+    expect(channel.contains('playSound: false'), isTrue);
+  });
 }
