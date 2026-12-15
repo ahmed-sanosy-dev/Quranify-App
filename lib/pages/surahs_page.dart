@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:quran_fi/components/drill_chevron.dart';
 import 'package:provider/provider.dart';
 import 'package:quran_fi/components/notification_permission_banner.dart';
 import 'package:quran_fi/components/modal_sheet_player.dart';
@@ -536,7 +537,7 @@ class _KhatmaEntryCardState extends State<_KhatmaEntryCard> {
                   ],
                 ),
               ),
-              Icon(Icons.chevron_left, color: colors.outline),
+              const DrillChevron(size: 14),
             ],
           ),
         ),

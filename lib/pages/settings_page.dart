@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:quran_fi/components/drill_chevron.dart';
 import 'package:quran_fi/consts/adhan_credits.dart';
 import 'package:quran_fi/consts/view_shapes.dart';
 import 'package:quran_fi/helper_functions.dart';
@@ -720,11 +721,7 @@ Widget settingsValueRow(
               ),
             ),
             const SizedBox(width: TarteelTokens.spaceXs),
-            Icon(
-              Icons.chevron_left,
-              size: 13,
-              color: palette.secondaryText.withValues(alpha: 0.28),
-            ),
+            const DrillChevron(),
           ],
         ),
       ),

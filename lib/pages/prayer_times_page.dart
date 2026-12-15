@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:quran_fi/components/drill_chevron.dart';
 import 'package:quran_fi/components/hijri_banner.dart';
 import 'package:quran_fi/services/adhan_scheduler.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -937,7 +938,7 @@ class _SettingRow extends StatelessWidget {
           color: colors.outline,
         ),
       ),
-      trailing: Icon(Icons.chevron_left, color: colors.outline),
+      trailing: const DrillChevron(size: 14),
       onTap: onTap,
     );
   }
