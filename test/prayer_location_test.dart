@@ -51,6 +51,15 @@ void phoneSize(WidgetTester tester) {
   addTearDown(tester.view.resetDevicePixelRatio);
 }
 
+/// صف «الموقع» بيفتح شيت «تغيير الموقع»، والفعل بيتاختار منه.
+Future<void> tapLocationAction(WidgetTester tester, String action) async {
+  await tapRow(tester, 'الموقع');
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(action));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 300));
+}
+
 /// الشاشة أطول من نافذة الاختبار الافتراضية، فالصفوف تحت محتاجة تمرير.
 Future<void> tapRow(WidgetTester tester, String label) async {
   final finder = find.text(label);
@@ -77,7 +86,8 @@ void main() {
 
   setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
 
-  test('R3-١: إذن مرفوض = مفيش إحداثيات ورسالة توجّه للقايمة اليدوية', () async {
+  test('R3-١: إذن مرفوض = مفيش إحداثيات ورسالة توجّه للقايمة اليدوية',
+      () async {
     final result = await PrayerLocation(
       source: _FakeSource(permission: PrayerLocationPermission.denied),
     ).locate();
@@ -145,13 +155,13 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    await tapRow(tester, 'موقعي');
+    await tapLocationAction(tester, 'استخدم موقع الجهاز');
 
     expect(find.textContaining('من غير إذن الموقع'), findsOneWidget);
     expect(settings.usesLocation, isFalse);
 
     // القايمة اليدوية زي ما هي: المدن + الإدخال اليدوي.
-    await tapRow(tester, 'المدينة');
+    await tapLocationAction(tester, 'اختار مدينة من القايمة');
     expect(find.text('إدخال إحداثيات يدويًا'), findsOneWidget);
     expect(find.text('القاهرة'), findsWidgets);
     expect(find.text('أسوان'), findsWidgets);
@@ -174,15 +184,13 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    await tapRow(tester, 'موقعي');
+    await tapLocationAction(tester, 'استخدم موقع الجهاز');
 
     expect(settings.usesLocation, isTrue);
     expect(settings.effectiveCity.nameAr, 'الإسكندرية');
-    // الشاشة بتعرض مصدر الإحداثيات والإحداثيات نفسها، والاسم معلومة منفصلة.
-    expect(find.text('موقع الجهاز · دقيق'), findsOneWidget);
-    expect(find.text('31.200100، 29.918700'), findsOneWidget);
-    expect(find.text('أقرب اسم مدينة في قايمة التطبيق'), findsOneWidget);
-    expect(find.textContaining('أقرب مدينة:'), findsNothing);
+    // صف الموقع بيقول الوضع الحالي، ومفيش إحداثيات خام على الشاشة.
+    expect(find.textContaining('موقع الجهاز'), findsWidgets);
+    expect(find.textContaining('31.200100'), findsNothing);
   });
 
   testWidgets('R3-١: الإدخال اليدوي للإحداثيات بيحفظ ويكمل', (tester) async {
@@ -200,8 +208,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    await tapRow(tester, 'المدينة');
-    await tester.tap(find.text('إدخال إحداثيات يدويًا'));
+    await tapLocationAction(tester, 'إدخال إحداثيات يدويًا');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
