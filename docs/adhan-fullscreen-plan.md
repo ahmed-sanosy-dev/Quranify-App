@@ -88,3 +88,26 @@
 - Full-screen intent limits (AOSP): https://source.android.com/docs/core/permissions/fsi-limits
 - Behavior changes: Apps targeting Android 14: https://developer.android.com/about/versions/14/behavior-changes-14
 - Play Console FSI requirements: https://support.google.com/googleplay/android-developer/answer/13392821
+
+## تحديث ١٥ ديسمبر ٢٠٢٦ — الحالة واللي اتعمل
+
+**اتعمل (مدفوع على `tarteel/phase-0-baseline`):**
+- `USE_FULL_SCREEN_INTENT` معلن في المانيفست.
+- `adhanNotificationDetails` في `notification_gateway_io.dart`: أهمية عالية +
+  صوت الأذان + `CATEGORY_ALARM` + `ongoing` + `autoCancel: false` +
+  `visibility public` + `fullScreenIntent: true`.
+- `FullScreenIntentGate` + سطر «شاشة الأذان» في المواقيت بحالاته التلاتة.
+- الـfallback بقى المسار الأساسي، ومكتوب بمصادره في `docs/adhan-fsi-policy.md`.
+- قنوات منفصلة: `reminder` · `downloads` (بلا صوت) · `adhan_<sound>`.
+
+**لسه مفتوح — `PendingIntent` لأزرار الأذان:**
+الطريق العملي في Flutter هو `AndroidNotificationAction` مع
+`showsUserInterface: false` + `onDidReceiveBackgroundNotificationResponse`
+(المعالج بيشتغل في background isolate من غير ما التطبيق يفتح)، مش
+`PendingIntent` خام لخدمة الصوت. القيد: المعالج لازم يوصل لخدمة الصوت
+(`audio_service`) من isolate تاني، وده محتاج قرار معماري (بث أمر للخدمة عبر
+`MethodChannel` ولا `AudioService` API). **محتاج جهاز للتحقق** لأن السلوك
+بيظهر وقت إشعار حقيقي.
+
+**و`MainActivity`:** `setShowWhenLocked(true)` + `setTurnScreenOn(true)` في
+`onCreate` — سطرين Kotlin، بيتحقق منهم على جهاز.
