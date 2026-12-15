@@ -217,6 +217,8 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Theme.of(context).colorScheme.surface,
+      // بلا isScrollControlled الشيت بيقف عند ٩/١٦ الشاشة و«حفظ» بيتقص.
+      isScrollControlled: true,
       builder: (_) => VerseActionsSheet(
         verse: verse,
         surahName: widget.surah.name,
@@ -338,6 +340,93 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
     ));
   }
 
+  /// قائمة خيارات السورة كـBottom Sheet بنفس ستايل شيت الآية.
+  ///
+  /// كانت PopupMenuButton عايمة فوق النص وبحدود فاتحة ومش متعلقة بالزرار.
+  void _showSurahMenu() {
+    final colors = Theme.of(context).colorScheme;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: colors.surface,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        void pick(String value) {
+          Navigator.of(sheetContext).pop();
+          _onMenu(value);
+        }
+
+        Widget tile(String label, IconData icon, String value) => ListTile(
+              leading: Icon(icon, color: colors.primary),
+              title: Text(
+                label,
+                style: TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  color: colors.onSurface,
+                ),
+              ),
+              onTap: () => pick(value),
+            );
+
+        return SafeArea(
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                      TarteelTokens.spaceLg,
+                      TarteelTokens.spaceMd,
+                      TarteelTokens.spaceLg,
+                      TarteelTokens.spaceSm),
+                  child: Text(
+                    'خيارات السورة',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: TarteelTokens.bodyFontFamily,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: colors.primary,
+                    ),
+                  ),
+                ),
+                tile('تكبير الخط', Icons.text_increase, 'zoomIn'),
+                tile('تصغير الخط', Icons.text_decrease, 'zoomOut'),
+                tile('نسخ نص السورة', Icons.copy_all, 'copy'),
+                tile('مشاركة السورة', Icons.share, 'share'),
+                tile(_showTranslation ? 'إخفاء الترجمة' : 'عرض الترجمة',
+                    Icons.translate, 'translation'),
+                Divider(color: colors.outlineVariant),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                      TarteelTokens.spaceLg,
+                      TarteelTokens.spaceSm,
+                      TarteelTokens.spaceLg,
+                      TarteelTokens.spaceXs),
+                  child: Text(
+                    'تكرار الآية',
+                    style: TextStyle(
+                      fontFamily: TarteelTokens.bodyFontFamily,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: colors.primary,
+                    ),
+                  ),
+                ),
+                tile('تكرار الآية ٣ مرات', Icons.repeat, 'repeat3'),
+                tile('تكرار الآية ٥ مرات', Icons.repeat, 'repeat5'),
+                tile('تكرار الآية ١٠ مرات', Icons.repeat, 'repeat10'),
+                tile('تكرار الآية بلا نهاية', Icons.all_inclusive, 'repeatAll'),
+                tile('إيقاف تكرار الآية', Icons.repeat_on, 'repeatOff'),
+                const SizedBox(height: TarteelTokens.spaceSm),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   void _onMenu(String value) {
     switch (value) {
       case 'zoomIn':
@@ -395,30 +484,10 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
             icon: Icon(_bookmarked ? Icons.bookmark : Icons.bookmark_border),
             onPressed: _toggleBookmark,
           ),
-          PopupMenuButton<String>(
+          IconButton(
             tooltip: 'خيارات السورة',
-            onSelected: _onMenu,
-            itemBuilder: (context) => [
-              PopupMenuItem(value: 'zoomIn', child: Text('تكبير الخط')),
-              PopupMenuItem(value: 'zoomOut', child: Text('تصغير الخط')),
-              PopupMenuItem(value: 'copy', child: Text('نسخ نص السورة')),
-              PopupMenuItem(value: 'share', child: Text('مشاركة السورة')),
-              PopupMenuItem(
-                value: 'translation',
-                child: Text(_showTranslation ? 'إخفاء الترجمة' : 'عرض الترجمة'),
-              ),
-              PopupMenuDivider(),
-              PopupMenuItem(
-                  value: 'repeat3', child: Text('تكرار الآية ٣ مرات')),
-              PopupMenuItem(
-                  value: 'repeat5', child: Text('تكرار الآية ٥ مرات')),
-              PopupMenuItem(
-                  value: 'repeat10', child: Text('تكرار الآية ١٠ مرات')),
-              PopupMenuItem(
-                  value: 'repeatAll', child: Text('تكرار الآية بلا نهاية')),
-              PopupMenuItem(
-                  value: 'repeatOff', child: Text('إيقاف تكرار الآية')),
-            ],
+            icon: const Icon(Icons.more_vert),
+            onPressed: _showSurahMenu,
           ),
         ],
       ),
@@ -612,15 +681,23 @@ class _VerseBlock extends StatelessWidget {
                 children: [
                   row,
                   Padding(
-                    padding: const EdgeInsets.only(top: TarteelTokens.spaceXs),
-                    child: Text(
-                      translationText,
-                      textAlign: TextAlign.start,
-                      style: TextStyle(
-                        fontFamily: TarteelTokens.bodyFontFamily,
-                        fontSize: fontSize * 0.62,
-                        height: 1.5,
-                        color: colors.onSurface.withValues(alpha: 0.72),
+                    padding: const EdgeInsets.only(
+                        top: TarteelTokens.spaceXs,
+                        left: TarteelTokens.spaceSm,
+                        right: TarteelTokens.spaceSm),
+                    // النص اللاتيني بيتعرض باتجاه LTR جوه صفحة RTL، وإلا
+                    // النقطة بتقفز لأول السطر (`.Say, He is Allah`).
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Text(
+                        translationText,
+                        textAlign: TextAlign.right,
+                        style: TextStyle(
+                          fontFamily: TarteelTokens.bodyFontFamily,
+                          fontSize: fontSize * 0.68,
+                          height: 1.55,
+                          color: colors.onSurface.withValues(alpha: 0.9),
+                        ),
                       ),
                     ),
                   ),

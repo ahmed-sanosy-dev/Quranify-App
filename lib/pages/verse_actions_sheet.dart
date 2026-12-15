@@ -198,6 +198,8 @@ class _VerseActionsSheetState extends State<VerseActionsSheet> {
               title: Text(_saved == true ? 'شيل من المحفوظ' : 'حفظ'),
               onTap: _toggleSaved,
             ),
+            // مساحة تحت آخر سطر: بلاها «حفظ» بيلزق في حد الشاشة ويبان مقصوص.
+            const SizedBox(height: TarteelTokens.spaceSm),
           ],
         ),
       ),

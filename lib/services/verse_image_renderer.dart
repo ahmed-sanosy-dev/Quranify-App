@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -54,6 +55,17 @@ class VerseImageRenderer {
       border,
     );
 
+    // نجمة ثمانية خفيفة تملأ الفراغ وراء النص بدل ما البطاقة تبقى فاضية.
+    _star(
+      canvas,
+      Offset(size.width / 2, size.height / 2),
+      size.width * 0.42,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..color = _accent.withValues(alpha: 0.07),
+    );
+
     // اسم السورة ورقم الآية فوق.
     final header = _painter(
       'سورة $surahName · الآية ${arabicDigits(verse.ayah)}',
@@ -65,21 +77,39 @@ class VerseImageRenderer {
       ),
       maxWidth: size.width - 240,
     );
-    header.paint(canvas, Offset((size.width - header.width) / 2, 140));
+    header.paint(canvas, Offset((size.width - header.width) / 2, 132));
 
-    // نص الآية في وسط البطاقة.
-    final body = _painter(
-      verse.uthmani,
-      TextStyle(
-        fontFamily: TarteelTokens.bodyFontFamily,
-        fontSize: 64,
-        height: 1.8,
-        color: _text,
-      ),
-      maxWidth: size.width - 240,
-      textAlign: TextAlign.center,
-      textDirection: TextDirection.rtl,
+    // خط رفيع تحت العنوان يفصل الرأس عن الآية.
+    final ruleY = 132 + header.height + 34;
+    canvas.drawLine(
+      Offset(size.width * 0.32, ruleY),
+      Offset(size.width * 0.68, ruleY),
+      Paint()
+        ..strokeWidth = 2
+        ..color = _accent.withValues(alpha: 0.28),
     );
+
+    // نص الآية: بطل البطاقة. بنكبر الخط لأقصى حجم يخلي النص ياخد ٤٠–٥٠٪ من
+    // ارتفاع البطاقة (الهدف ٠٫٤٦ مع مساحة للتنفّس)، وبعدين نوسّطه رأسيًا.
+    final maxTextWidth = size.width - 200;
+    var bodySize = 150.0;
+    TextPainter body;
+    while (true) {
+      body = _painter(
+        verse.uthmani,
+        TextStyle(
+          fontFamily: TarteelTokens.bodyFontFamily,
+          fontSize: bodySize,
+          height: 1.55,
+          color: _text,
+        ),
+        maxWidth: maxTextWidth,
+        textAlign: TextAlign.center,
+        textDirection: TextDirection.rtl,
+      );
+      if (body.height <= size.height * 0.46 || bodySize <= 48) break;
+      bodySize -= 4;
+    }
     body.paint(
       canvas,
       Offset((size.width - body.width) / 2, (size.height - body.height) / 2),
@@ -96,7 +126,7 @@ class VerseImageRenderer {
       maxWidth: size.width - 240,
     );
     footer.paint(
-        canvas, Offset((size.width - footer.width) / 2, size.height - 210));
+        canvas, Offset((size.width - footer.width) / 2, size.height - 196));
 
     final picture = recorder.endRecording();
     final image = await picture.toImage(width, height);
@@ -105,6 +135,22 @@ class VerseImageRenderer {
     picture.dispose();
     if (data == null) throw StateError('تعذّر تحويل البطاقة لصورة');
     return data.buffer.asUint8List();
+  }
+
+  /// نجمة ثمانية: مربعين متساويين واحد متدوّر ٤٥°.
+  void _star(Canvas canvas, Offset center, double halfSide, Paint paint) {
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    for (final angle in <double>[0, math.pi / 4]) {
+      canvas.rotate(angle);
+      canvas.drawRect(
+        Rect.fromCenter(
+            center: Offset.zero, width: halfSide * 2, height: halfSide * 2),
+        paint,
+      );
+      canvas.rotate(-angle);
+    }
+    canvas.restore();
   }
 
   TextPainter _painter(

@@ -22,6 +22,7 @@ import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/translation_repository.dart';
+import 'package:quran_fi/services/verse_image_renderer.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
@@ -88,6 +89,7 @@ void main() {
   Widget host(Widget child) => RepaintBoundary(
         key: _kShot,
         child: MaterialApp(
+          debugShowCheckedModeBanner: false,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('ar'),
@@ -150,6 +152,17 @@ void main() {
     await capture(tester, 'reading-translation');
   });
 
+  test('بطاقة مشاركة الآية ١٠٨٠×١٣٥٠', () async {
+    final surah = mushaf.surah(16)!;
+    final verse = mushaf.versesOf(surah.index).last;
+    final bytes = await const VerseImageRenderer()
+        .render(verse: verse, surahName: surah.name);
+    final dir = Directory('/tmp/review');
+    if (!dir.existsSync()) dir.createSync(recursive: true);
+    File('${dir.path}/ayah-card.png').writeAsBytesSync(bytes);
+    expect(bytes.length, greaterThan(20000));
+  });
+
   testWidgets('قائمة الآية ٣٩٠×٨٤٤', (tester) async {
     await phone(tester);
     final surah = mushaf.surah(112)!;
@@ -161,6 +174,7 @@ void main() {
             onPressed: () => showModalBottomSheet<void>(
               // نفس اللي `_openVerseActions` بتعمله في الشاشة.
               context: context,
+              isScrollControlled: true,
               backgroundColor: Theme.of(context).colorScheme.surface,
               builder: (_) => VerseActionsSheet(
                 verse: verse,
@@ -177,6 +191,10 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('افتح'));
     await settle(tester);
+    await tester.pumpAndSettle();
+    // آخر سطر لازم يبقى جوه الشاشة بمساحة تحته، مش ملزوق في الحد.
+    final saveRect = tester.getRect(find.text('حفظ'));
+    expect(saveRect.bottom, lessThan(844 - 8));
     await capture(tester, 'verse-sheet');
   });
 
@@ -205,6 +223,7 @@ void main() {
           ChangeNotifierProvider(create: (_) => ViewShapeProvider()),
         ],
         child: MaterialApp(
+          debugShowCheckedModeBanner: false,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('ar'),
@@ -224,7 +243,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     // زحزحة بسيطة لتحت عشان سطر «تشغيل آية-آية» يبان كامل مش مقصوص.
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 90));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 210));
     await settle(tester);
     await capture(tester, 'reading-settings');
   });
