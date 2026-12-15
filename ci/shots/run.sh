@@ -154,7 +154,7 @@ scroll_find() {
 go_home() {
   local i=0 xy
   ensure_app >/dev/null 2>&1
-  for i in 0 1 2 3; do
+  for i in 0 1 2 3 4 5; do
     dump gh >/dev/null 2>&1
     if [ "$(ui has "$DIR/gh.xml" "المفضلة" contains 2>/dev/null)" = "YES" ]; then
       xy="$(tap_ui gh "المفضلة" contains top)"
@@ -169,7 +169,9 @@ go_home() {
       sleep 4
       continue
     fi
-    if [ "$(ui has "$DIR/gh.xml" "رجوع" exact 2>/dev/null)" = "YES" ]; then
+    # «رجوع» في صفحة القراءة مش بيستجيب للتاب (رن 49606160510: أربع ضغطات
+    # والشجرة ما اتغيرتش)، فـBACK هو الأساس و«رجوع» محاولة واحدة بس.
+    if [ $i -eq 0 ] && [ "$(ui has "$DIR/gh.xml" "رجوع" exact 2>/dev/null)" = "YES" ]; then
       xy="$(tap_ui gh "رجوع" exact top)"
       say "  go_home_roroo=$xy"
       sleep 3
@@ -343,6 +345,87 @@ final_dump() {
   tail -60 "$DIR/say.log" 2>/dev/null > "$DIR/say_tail.txt"
 }
 trap final_dump EXIT
+
+# توسيع إشعار واحد جوه المجموعة: (١) نفتح المجموعة بسهم التوسيع الأول،
+# (٢) نفتح الإشعار نفسه بسهمه (systemui:id/expand_button اللي في نفس صفه).
+# قياس ١٩:٤٣: الدرج المفتوح بيسيب كل صف مطوي، فالأزرار مش بتبان غير بعد (٢).
+expand_row_button() { # expand_row_button <xml> <anchor> -> "x y" أو NONE
+  python3 - "$1" "$2" <<'PYX'
+import re,sys
+t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+anc=sys.argv[2]
+def box(a):
+    m=re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", a.get('bounds') or "")
+    return [int(v) for v in m.groups()] if m else None
+rows=[]; btns=[]
+for tag in re.findall(r'<node\b[^>]*>', t, re.S):
+    a=dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tag))
+    b=box(a)
+    if not b: continue
+    v=(a.get('content-desc') or a.get('text') or '')
+    rid=a.get('resource-id') or ''
+    if anc in v and b[0] < 600: rows.append(b)
+    if 'expand_button' in rid: btns.append(b)
+if not rows:
+    print("NONE"); sys.exit()
+r=rows[0]; cy=(r[1]+r[3])//2
+cand=[b for b in btns if b[1] <= cy+60 and b[3] >= cy-60 and b[0] > 700]
+cand.sort(key=lambda b: (b[3]-b[1]))
+if cand:
+    b=cand[0]
+    print("%d %d" % ((b[0]+b[2])//2, (b[1]+b[3])//2))
+else:
+    print("NONE")
+PYX
+}
+capture_shade_item() { # capture_shade_item <tag> <anchorText>
+  local tag="$1" anc="$2" grp row h1 h2
+  adb shell cmd statusbar expand-notifications >/dev/null 2>&1
+  sleep 3
+  shot shade_${tag}_collapsed
+  dump sh_${tag} >/dev/null 2>&1
+  # (١) افتح المجموعة: أول expand_button في الشجرة
+  grp="$(python3 - "$DIR/sh_${tag}.xml" <<'PYX'
+import re,sys
+t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+for tag in re.findall(r'<node\b[^>]*>', t, re.S):
+    a=dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tag))
+    if 'expand_button' in (a.get('resource-id') or ''):
+        m=re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", a.get('bounds') or "")
+        if m:
+            b=[int(v) for v in m.groups()]
+            print("%d %d" % ((b[0]+b[2])//2,(b[1]+b[3])//2)); break
+PYX
+)"
+  say "  shade_group_expand=$grp"
+  if [ -n "$grp" ] && [ "$grp" != "NONE" ]; then adb shell input tap $grp >/dev/null 2>&1; sleep 3; fi
+  dump shg_${tag} >/dev/null 2>&1
+  # (٢) افتح الإشعار نفسه
+  row="$(expand_row_button "$DIR/shg_${tag}.xml" "$anc")"
+  say "  shade_item_expand=$row (anchor=$anc)"
+  if [ -n "$row" ] && [ "$row" != "NONE" ]; then adb shell input tap $row >/dev/null 2>&1; sleep 3; fi
+  shot shade_${tag}_expanded
+  dump shx_${tag} >/dev/null 2>&1
+  h1="$(md5sum "$DIR/shade_${tag}_collapsed.png" 2>/dev/null | cut -d' ' -f1)"
+  h2="$(md5sum "$DIR/shade_${tag}_expanded.png" 2>/dev/null | cut -d' ' -f1)"
+  say "  expanded_differs=$([ "$h1" != "$h2" ] && echo YES || echo NO)"
+  say "  action_buttons=$(grep -oE 'systemui:id/action[0-9]+' "$DIR/shx_${tag}.xml" 2>/dev/null | sort -u | tr '\n' ' ')"
+  say "  action_texts=$(python3 - "$DIR/shx_${tag}.xml" <<'PYX'
+import re,sys
+t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+out=[]
+for tag in re.findall(r'<node\b[^>]*>', t, re.S):
+    a=dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tag))
+    rid=(a.get('resource-id') or '')
+    v=(a.get('content-desc') or a.get('text') or '').strip()
+    if v and ('action' in rid or 'btn' in rid or 'dismiss' in rid or 'mute' in rid or 'undo' in rid):
+        out.append(v[:30])
+print(" | ".join(out[:8]))
+PYX
+)"
+  say "  shade_item_texts:"
+  ui all "$DIR/shx_${tag}.xml" 2>/dev/null | grep -E "أذان|الفجر|كتم|إيقاف|الآن|now|hours|minutes" | head -8 | while IFS= read -r l; do say "    $l"; done
+}
 
 capture_shade() { # capture_shade <tag>
   local tag="$1" eb h1 h2
@@ -624,13 +707,33 @@ if scroll_find "مواقيت الصلاة" 12 contains; then
       ui all "$DIR/lk1.xml" 2>/dev/null | head -14 | while IFS= read -r l; do say "    $l"; done
       adb shell dumpsys audio > "$DIR/audio_adhan_fire.txt" 2>/dev/null
       say "  adhan_player_denied=$(grep -F "AudioPlaybackConfiguration" "$DIR/audio_adhan_fire.txt" | grep -F "usage=USAGE_NOTIFICATION" | head -1 | tr -d '\r' | grep -oE "piid:[0-9]+|state:[a-z]+|sampleRate=[0-9]+" | tr '\n' ' ')"
-      capture_shade adhan
+      capture_shade_item adhan "أذان الفجر"
+      adb shell dumpsys notification --noredact > "$DIR/notif_full_adhan.txt" 2>/dev/null
+      say "  adhan_title_body=$(python3 - "$DIR/notif_full_adhan.txt" <<'PYX'
+import re,sys
+t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+blocks=re.split(r"(?=NotificationRecord\()", t)
+for b in blocks:
+    if 'com.tarteel.app' in b and ('adhan_' in b or 'أذان' in b):
+        ti=re.findall(r"android\.title=String \((.*?)\)\n", b)
+        tx=re.findall(r"android\.text=String \((.*?)\)\n", b)
+        ch=re.findall(r"channel=([a-z_]+)", b)
+        if ti or tx:
+            print("channel=%s title=%r text=%r" % (ch[0] if ch else "?", ti[0] if ti else "", tx[0] if tx else ""))
+            break
+PYX
+)"
       say "  adhan_notif_channel=$(grep -oE "id=5[0-9]+ tag=null[^:]{0,60}: Notification\(channel=[a-z_]+" "$DIR/notif_adhan.txt" 2>/dev/null | head -1)"
       # (١) أزرار الإشعار: العناوين من الشجرة بعد التوسيع، والدوس مرة واحدة من الدرج.
       say "  adhan_action_titles:"
       ui all "$DIR/shx_adhan.xml" 2>/dev/null | grep -E "إيقاف|كتم|وقف|صامت" | head -6 | while IFS= read -r l; do say "    $l"; done
       AB="SKIPPED"
-      [ "$DO_ACTIONS" = "1" ] && AB="$(ui tap "$DIR/shx_adhan.xml" "إيقاف" exact bottom 2>/dev/null)"
+      if [ "$DO_ACTIONS" = "1" ]; then
+        AB="$(ui tap "$DIR/shx_adhan.xml" "إيقاف" contains bottom 2>/dev/null)"
+        [ "$AB" = "NONE" ] && AB="$(ui tap "$DIR/shx_adhan.xml" "كتم" contains bottom 2>/dev/null)"
+        adb shell dumpsys audio > "$DIR/audio_before_stop.txt" 2>/dev/null
+        say "  audio_before_stop=$(grep -F "AudioPlaybackConfiguration" "$DIR/audio_before_stop.txt" | grep -F "usage=USAGE_NOTIFICATION" | head -1 | tr -d '\r' | grep -oE "piid:[0-9]+|state:[a-z]+" | tr '\n' ' ')"
+      fi
       say "  adhan_stop_btn=$AB"
       if [ "$AB" != "NONE" ] && [ -n "$AB" ]; then
         adb shell input tap $AB >/dev/null 2>&1
@@ -642,6 +745,9 @@ if scroll_find "مواقيت الصلاة" 12 contains; then
         adb shell dumpsys audio > "$DIR/audio_after_stop.txt" 2>/dev/null
         say "  audio_after_stop=$(grep -F "AudioPlaybackConfiguration" "$DIR/audio_after_stop.txt" | grep -F "usage=USAGE_NOTIFICATION" | head -1 | tr -d '\r' | grep -oE "piid:[0-9]+|state:[a-z]+" | tr '\n' ' ')"
         say "  audio_notif_stopped_count=$(grep -F "AudioPlaybackConfiguration" "$DIR/audio_after_stop.txt" | grep -F "usage=USAGE_NOTIFICATION" | grep -c "state:stopped" 2>/dev/null)"
+        adb shell dumpsys notification --noredact > "$DIR/notif_after_stop.txt" 2>/dev/null
+        say "  notif_after_stop_tarteel_records=$(grep -c "pkg=com.tarteel.app" "$DIR/notif_after_stop.txt" 2>/dev/null)"
+        say "  notif_after_stop_adhan_present=$(grep -c "أذان الفجر" "$DIR/notif_after_stop.txt" 2>/dev/null)"
         shot after_adhan_stop
       elif [ "$DO_ACTIONS" != "1" ]; then
         say "  adhan_stop_btn=DEFERRED — الأزرار بتتقاس لما المشغّل الحقيقي يدخل (صوت قناة إشعار دلوقتي)"
@@ -1365,13 +1471,62 @@ theme_shot abbasid "عبّاسي"
 theme_shot mihrab_night "ليلة المحراب"
 F5="$(fire_next thadhan)"
 if [ "$F5" != "NONE" ]; then
-  capture_shade thadhan
+  capture_shade_item thadhan "أذان الفجر"
   say "  notif_adhan_theme1_latin_digits=$(latin_digits "$DIR/shx_thadhan.xml") arabic_digits=$(arabic_digits "$DIR/shx_thadhan.xml")"
   say "  notif_adhan_theme1_texts:"
   ui all "$DIR/shx_thadhan.xml" 2>/dev/null | head -16 | while IFS= read -r l; do say "    $l"; done
 fi
 fi
 
+say "== ٩ · آخر الإعدادات · صف الورد · هل «now» من النظام =="
+ensure_app
+tab_settings
+for i in 1 2 3 4 5 6; do adb shell input swipe 540 1900 540 800 250 >/dev/null 2>&1; done
+sleep 2
+dump setbot >/dev/null 2>&1
+shot settings_bottom
+say "  settings_bottom_tail:"
+ui all "$DIR/setbot.xml" 2>/dev/null | tail -10 | while IFS= read -r l; do say "    $l"; done
+OVERLAP="$(python3 - "$DIR/setbot.xml" <<'PYX'
+import re,sys
+t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+nodes=[]
+for tag in re.findall(r'<node\b[^>]*>', t, re.S):
+    a=dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tag))
+    m=re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", a.get('bounds') or "")
+    if not m: continue
+    b=[int(v) for v in m.groups()]
+    v=(a.get('content-desc') or a.get('text') or '').strip()
+    nodes.append((b, v, a.get('package','')))
+pill=[n for n in nodes if n[1] in ('الإعدادات','المواقيت','المصحف','القبلة') and n[0][1] > 1900]
+if not pill:
+    print("  nav_pill=NONE"); sys.exit()
+py0=min(p[0][1] for p in pill); py1=max(p[0][3] for p in pill)
+print("  nav_pill_top=%d bottom=%d" % (py0, py1))
+rows=[n for n in nodes if n[2]=='com.tarteel.app' and n[1] and n[0][1] >= py0-500 and n[0][1] <= py0+200]
+for b,v,_ in sorted(rows, key=lambda n: n[0][1])[-4:]:
+    print("  row y=%d..%d overlaps_pill=%s text=%s" % (b[1], b[3], "YES" if b[3] > py0 else "NO", v[:40]))
+PYX
+)"
+echo "$OVERLAP" | while IFS= read -r l; do say "$l"; done
+if scroll_find "تذكير الورد" 10 contains; then
+  say "  wird_row_bounds=$(ui bounds "$DIR/sc.xml" "تذكير الورد" contains)"
+  dump wird2 >/dev/null 2>&1
+  shot wird_row
+else
+  say "  wird_row=NOT_FOUND_AFTER_SCROLL"
+fi
+adb shell dumpsys notification --noredact > "$DIR/notif_full.txt" 2>/dev/null
+say "  notif_full_bytes=$(stat -c%s "$DIR/notif_full.txt" 2>/dev/null)"
+say "  notif_when_fields=$(grep -oE 'when=[0-9]+' "$DIR/notif_full.txt" | head -6 | tr '\n' ' ')"
+say "  notif_showWhen=$(grep -oE 'showWhen=[a-z]+' "$DIR/notif_full.txt" | head -6 | tr '\n' ' ')"
+say "  locale_before=$(adb shell getprop persist.sys.locale 2>/dev/null | tr -d '\r')"
+adb shell settings put system system_locales ar-EG >/dev/null 2>&1
+adb shell setprop persist.sys.locale ar-EG >/dev/null 2>&1
+adb shell "pkill -f com.android.systemui" >/dev/null 2>&1
+sleep 25
+say "  locale_after=$(adb shell getprop persist.sys.locale 2>/dev/null | tr -d '\r')"
+capture_shade_item arshade "أذان الفجر"
 final_dump
 say "== الملخص =="
 cat "$SUM" | while IFS= read -r l; do say "$l"; done
