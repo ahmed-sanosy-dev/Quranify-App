@@ -10,10 +10,21 @@ APP=com.tarteel.app
 # وقياس ١٥ ديسمبر: التطبيق ما فتحش خالص لحد ما الودجت اتضغط). فبنجيب الـlauncher
 # المحلول من الباكدج، وبنرجع للقديم كاحتياطي.
 ACT=$APP/com.ryanheise.audioservice.AudioServiceActivity
-LACT="$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER $APP 2>/dev/null | tail -1 | tr -d '\r')"
+LACT="$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER $APP 2>/dev/null | tail -1 | tr -d '\r')"
 case "$LACT" in
   */*) ACT="$LACT" ;;
 esac
+# الإقلاع الفعلي: monkey بيفتح نشاط الـLAUNCHER المحلول بنفسه، وده اللي بيشتغل
+# بعد ما MainActivity بقت هي الـlauncher. `am start -n AudioServiceActivity`
+# بقى بيفشل، و`resolve-activity` من غير `-a MAIN` بيرجع «No activity found» —
+# وده اللي خلّى كل خطوات الواجهة تفشل في رن ١٥ ديسمبر (focus_app=FAIL، home_ok=NO).
+start_app() {
+  adb shell monkey -p $APP -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  sleep 2
+  case "$ACT" in
+    */*) adb shell am start -W -n "$ACT" >/dev/null 2>&1 ;;
+  esac
+}
 # مسار الـAPK: download-artifact بيحافظ على البنية تحت أقل أب مشترك،
 # فالملف بيطلع في apk/build/... مش apk/... — بندوّر عليه بدل ما نفترض.
 APK="${APK_PATH:-}"
@@ -23,6 +34,7 @@ APK="${APK_PATH:-}"
 # (صوت قناة إشعار مش مشغّل، فالأزرار والشاشة على مسار بيتغيّر).
 DO_ACTIONS="${DO_ACTIONS:-0}"
 DO_FSI_ALLOWED="${DO_FSI_ALLOWED:-0}"
+DO_SERVICE="${DO_SERVICE:-0}"
 DIR="${EVIDENCE:-artifacts}/shots"
 mkdir -p "$DIR"
 SUM="$DIR/summary.txt"; : > "$SUM"
@@ -191,7 +203,7 @@ ensure_app() {
     f="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
     echo "$f" | grep -q "$APP" && { say "  focus_app=ok"; return 0; }
     say "  focus_app=retry$i ($(echo $f | cut -c1-80))"
-    adb shell am start -W -n "$ACT" >/dev/null 2>&1
+    start_app
     sleep 14; i=$((i+1))
   done
   say "  focus_app=FAIL"
@@ -364,6 +376,10 @@ adb shell pm grant $APP android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 adb shell cmd appops set $APP USE_FULL_SCREEN_INTENT allow >/dev/null 2>&1
 adb shell pm grant $APP android.permission.USE_FULL_SCREEN_INTENT >/dev/null 2>&1
 say "  fsi_permission=$(adb shell cmd appops get $APP USE_FULL_SCREEN_INTENT 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-70)"
+# استثناء البطارية: isIgnoringBatteryOptimizations = وجود الباكدج في deviceidle whitelist.
+say "  batt_perm_declared=$(adb shell dumpsys package $APP 2>/dev/null | grep -c "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS")"
+say "  batt_whitelist_before=$(adb shell dumpsys deviceidle whitelist 2>/dev/null | grep -c "com.tarteel.app")"
+# التغيير والقراءة التانية بعد ما التطبيق يفتح (شوف batt_inapp تحت).
 say "  notif_grant=$(adb shell dumpsys package $APP 2>/dev/null | grep -m1 "POST_NOTIFICATIONS: granted" | tr -d '\r' | cut -c1-90)"
 say "  notif=$(adb shell appops get $APP POST_NOTIFICATION 2>&1 | tr -d '\r' | tr '\n' ' ')"
 adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
@@ -397,7 +413,7 @@ adb shell "restorecon /data/data/$APP/shared_prefs/tarteel_widget.xml" >/dev/nul
 say "  upgrade_seed_appuid=$APPUID"
 say "  upgrade_seed_bytes=$(adb shell "wc -c /data/data/$APP/shared_prefs/tarteel_widget.xml 2>/dev/null" | tr -d '\r' | awk '{print $1}')"
 say "  upgrade_seed_has_text_version=$(adb shell "grep -c text_version /data/data/$APP/shared_prefs/tarteel_widget.xml 2>/dev/null" | tr -d '\r')"
-adb shell am start -W -n "$ACT" >/dev/null 2>&1
+start_app
 sleep 20
 ensure_app
 dump home >/dev/null 2>&1
@@ -410,6 +426,32 @@ adb logcat -d > "$DIR/logcat_after_launch.txt" 2>/dev/null
 say "  logs_after_launch_widget:"
 grep -iE "TarteelWidget|tarteel\.widget|home_widget|widget payload|publish widget|update ok|update failed|MissingPlugin|takePendingVerse" "$DIR/logcat_after_launch.txt" 2>/dev/null | tail -20 | cut -c1-190 | while IFS= read -r l; do say "    $l"; done
 say "  home_ok=$(ui has "$DIR/home.xml" "الفاتحة" contains 2>/dev/null)"
+# استثناء البطارية: شيت «حماية الأذان» بيقرا PowerManager.isIgnoringBatteryOptimizations
+# بنفسه، فبنقرا النص من الشجرة قبل وبعد الـwhitelist — دليل من جوه التطبيق.
+batt_inapp() { # batt_inapp <tag>
+  tab_settings
+  if scroll_find "حماية الأذان" 10 contains; then
+    say "  batt_${1}_sheet_tap=$(tap_ui sc "حماية الأذان" contains top)"
+    sleep 7
+    dump "batt_$1" >/dev/null 2>&1
+    # البنود مرتّبة بالناقص الأول وليها شارات، فبنطبع الشيت كله عشان نربط
+    # اسم كل بند بالنص اللي جنبه، وبنشوف عنوان «الأذان محمي» لو التلاتة تمام.
+    say "  batt_${1}_header=$(ui text "$DIR/batt_$1.xml" "الأذان محمي" | head -1)"
+    say "  batt_${1}_rows:"
+    ui all "$DIR/batt_$1.xml" 2>/dev/null | head -24 | while IFS= read -r l; do say "    $l"; done
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+    sleep 3
+  else
+    say "  batt_${1}_sheet=NOT_FOUND — الشيت مش موجود في الإعدادات"
+  fi
+}
+batt_inapp before
+adb shell cmd deviceidle whitelist +$APP >/dev/null 2>&1
+adb shell cmd appops set $APP REQUEST_IGNORE_BATTERY_OPTIMIZATIONS allow >/dev/null 2>&1
+sleep 3
+say "  batt_whitelist_after=$(adb shell dumpsys deviceidle whitelist 2>/dev/null | grep -c "com.tarteel.app")"
+say "  batt_appops_after=$(adb shell cmd appops get $APP REQUEST_IGNORE_BATTERY_OPTIMIZATIONS 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-60)"
+batt_inapp after
 
 # ------------------------------------------------ ١ · تذكير مناسبة هجرية
 # فحص HTTPS حقيقي: فقدان ICMP مش دليل على فشل HTTPS. بنفتح صفحة في Chrome
@@ -971,6 +1013,150 @@ if [ -n "$A3" ]; then
   say "  denied_fired=$(echo $R3 | cut -d'|' -f1)s (NONE = متوقع)"
 fi
 sum "6) POST_NOTIFICATIONS مرفوض: banner=$(ui has "$DIR/nb1.xml" "الإشعارات مقفولة" contains 2>/dev/null) | snackbar=$(ui has "$DIR/nb2.xml" "افتح الإعدادات" contains 2>/dev/null) | adhan_fired=$(echo $R3 | cut -d'|' -f1)"
+
+
+# ------------------------------------- ٧ · خدمة الأذان الأصلية (AdhanPlaybackService)
+if [ "$DO_SERVICE" = "1" ]; then
+say "== ٧ · خدمة الأذان الأصلية =="
+
+svc_state() { # svc_state <tag>
+  adb shell dumpsys activity services $APP > "$DIR/svc_$1.txt" 2>/dev/null
+  say "  svc_$1_has_service=$(grep -c "AdhanPlaybackService" "$DIR/svc_$1.txt" 2>/dev/null)"
+  say "  svc_$1_foreground=$(grep -oE "isForeground=[a-z]+" "$DIR/svc_$1.txt" 2>/dev/null | head -1)"
+}
+audio_state() { # audio_state <tag>
+  adb shell dumpsys audio > "$DIR/aud_$1.txt" 2>/dev/null
+  say "  aud_$1_alarm=$(grep -F "AudioPlaybackConfiguration" "$DIR/aud_$1.txt" | grep -F "usage=USAGE_ALARM" | head -1 | tr -d '\r' | grep -oE "piid:[0-9]+|state:[a-z]+|sampleRate=[0-9]+" | tr '\n' ' ')"
+  say "  aud_$1_alarm_count=$(grep -F "AudioPlaybackConfiguration" "$DIR/aud_$1.txt" | grep -F "usage=USAGE_ALARM" | wc -l)"
+  say "  aud_$1_stream_alarm=$(grep -E "STREAM_ALARM" "$DIR/aud_$1.txt" 2>/dev/null | head -2 | tr -d '\r' | tr '\n' ' ' | cut -c1-160)"
+}
+ringer() { # ringer <tag>
+  say "  ringer_$1_zen=$(adb shell settings get global zen_mode 2>/dev/null | tr -d '\r')"
+  say "  ringer_$1_mode=$(adb shell dumpsys audio 2>/dev/null | grep -iE "Ringer mode|ringer mode" | head -1 | tr -d '\r' | cut -c1-80)"
+}
+# يفتح الإشعار في الدرج ويطبع نص الأزرار
+shade_actions() { # shade_actions <tag>
+  capture_shade "$1"
+  say "  ${1}_action_titles:"
+  ui all "$DIR/shx_$1.xml" 2>/dev/null | grep -E "إيقاف|كتم|وقف" | head -8 | while IFS= read -r l; do say "    $l"; done
+}
+# يشغّل أذان جديد: يجيب أول ألارم، يقدّم الساعة، يستنى إشعار جديد، ويرجّع الثواني
+fire_next() { # fire_next <tag>
+  local tag="$1" A W R
+  A="$(alarms_when "a_$tag")"
+  say "  ${tag}_alarms=$(echo $A | wc -w) whens=$(echo $A | cut -c1-120)"
+  W="$(echo $A | awk '{print $1}')"
+  if [ -z "$W" ]; then echo "NONE"; return 0; fi
+  say "  ${tag}_clock_delta=$(set_clock $(( W / 1000 - 45 )))"
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+  R="$(wait_new_notif 240 "$tag")"
+  say "  ${tag}_fired=$(echo $R | cut -d'|' -f1)s"
+  echo "$(echo $R | cut -d'|' -f1)"
+}
+
+# (أ) force-stop بيلغي الألارمات؟ ده قياس قبل أي حاجة.
+adb shell am force-stop $APP >/dev/null 2>&1
+sleep 4
+say "  after_force_stop_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+say "  after_force_stop_alarms=$(alarms_when a_after_fs | wc -w)"
+say "  after_force_stop_alarm_whens=$(grep -c "com.tarteel.app" "$DIR/a_after_fs.txt" 2>/dev/null)"
+# نرجّع التطبيق ونفعّل الأذان تاني (force-stop شال الألارمات)
+start_app
+sleep 12
+ensure_app
+say "  relaunch_pid=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+say "  relaunch_alarms=$(alarms_when a_relaunch | wc -w)"
+
+# (ب) قتل العملية (kill -9 مش force-stop) + الجهاز صامت، ونشوف المنبّه بيصحّي الخدمة
+ringer before
+adb shell cmd audio set-ringer-mode silent >/dev/null 2>&1
+sleep 2
+ringer silent
+KPID2="$(adb shell pidof $APP 2>/dev/null | tr -d '\r' | awk '{print $1}')"
+say "  svc_kill_pid_before=$KPID2"
+[ -n "$KPID2" ] && adb shell "kill -9 $KPID2" >/dev/null 2>&1
+sleep 4
+say "  svc_kill_pid_after=$(adb shell pidof $APP 2>/dev/null | tr -d '\r')"
+LC2="$(adb logcat -d 2>/dev/null | wc -l)"
+F1="$(fire_next svc1)"
+say "  svc1_start_proc=$(adb logcat -d 2>/dev/null | tail -n +$((LC2 + 1)) | grep -cE "Start proc [0-9]+:com\.tarteel\.app" 2>/dev/null)"
+say "  svc1_start_service=$(adb logcat -d 2>/dev/null | tail -n +$((LC2 + 1)) | grep -cE "AdhanPlaybackService|START u0 .*AdhanAlarmReceiver|Broadcast.*AdhanAlarmReceiver" 2>/dev/null)"
+svc_state svc1
+audio_state svc1
+ringer during
+
+# (ج) أزرار الإشعار: «إيقاف» و«كتم» من غير فتح التطبيق
+if [ "$DO_ACTIONS" = "1" ] && [ "$F1" != "NONE" ]; then
+  shade_actions adhan
+  LC3="$(adb logcat -d 2>/dev/null | wc -l)"
+  ST="$(ui tap "$DIR/shx_adhan.xml" "إيقاف" exact bottom 2>/dev/null)"
+  say "  svc_stop_btn=$ST"
+  if [ "$ST" != "NONE" ] && [ -n "$ST" ]; then
+    adb shell input tap $ST >/dev/null 2>&1
+    sleep 6
+    adb logcat -d 2>/dev/null | tail -n +$((LC3 + 1)) > "$DIR/svc_after_stop_click.txt" 2>/dev/null
+    say "  svc_after_stop_main_starts=$(grep -cE "START u0 \{com\.tarteel\.app/" "$DIR/svc_after_stop_click.txt" 2>/dev/null)"
+    say "  svc_after_stop_proc_starts=$(grep -cE "Start proc [0-9]+:com\.tarteel\.app" "$DIR/svc_after_stop_click.txt" 2>/dev/null)"
+    audio_state after_stop
+    svc_state after_stop
+  fi
+fi
+
+# (د) إشعار جديد ثم سحبه من الدرج: لازم الصوت يقف والخدمة تخرج من foreground
+F2="$(fire_next svc2)"
+if [ "$F2" != "NONE" ]; then
+  adb shell cmd statusbar expand-notifications >/dev/null 2>&1
+  sleep 3
+  dump sh_svc2 >/dev/null 2>&1
+  shot shade_svc2
+  NB="$(ui bounds "$DIR/sh_svc2.xml" "أذان" contains 2>/dev/null)"
+  say "  svc2_notif_bounds=$NB"
+  if [ -n "$NB" ] && [ "$NB" != "NONE" ]; then
+    set -- $(echo "$NB" | tr -d '[]' | tr ',' ' ' | awk '{print $1, $2, $3, $4}')
+    Y=$(( ($2 + $4) / 2 ))
+    adb shell input swipe 900 $Y 120 $Y 300 >/dev/null 2>&1
+    sleep 5
+    say "  svc2_after_swipe_notif_present=$(adb shell dumpsys notification --noredact 2>/dev/null | grep -c "pkg=com.tarteel.app")"
+    audio_state after_swipe
+    svc_state after_swipe
+  else
+    say "  svc2_swipe=NOT_FOUND — الإشعار مش في الشجرة"
+  fi
+fi
+
+# (هـ) «كتم» من الإشعار: الصوت يفضل شغال بس صامت
+F3="$(fire_next svc3)"
+if [ "$DO_ACTIONS" = "1" ] && [ "$F3" != "NONE" ]; then
+  shade_actions adhan3
+  MU="$(ui tap "$DIR/shx_adhan3.xml" "كتم" exact bottom 2>/dev/null)"
+  say "  svc_mute_btn=$MU"
+  if [ "$MU" != "NONE" ] && [ -n "$MU" ]; then
+    adb shell input tap $MU >/dev/null 2>&1
+    sleep 5
+    audio_state after_mute
+    svc_state after_mute
+  fi
+fi
+
+# (و) الخدمة تقف لوحدها عند نهاية الملف
+F4="$(fire_next svc4)"
+if [ "$F4" != "NONE" ]; then
+  T=0
+  while [ $T -lt 330 ]; do
+    sleep 15; T=$((T + 15))
+    N="$(adb shell dumpsys notification --noredact 2>/dev/null | grep -c "pkg=com.tarteel.app")"
+    S="$(adb shell dumpsys activity services $APP 2>/dev/null | grep -c "AdhanPlaybackService")"
+    say "  svc4_poll_${T}s notif=$N service=$S"
+    [ "$S" = "0" ] && [ "$N" = "0" ] && break
+  done
+  audio_state after_end
+  svc_state after_end
+  sum "7) الخدمة عند النهاية: توقفت بعد ${T}s | service=$(grep -c "AdhanPlaybackService" "$DIR/svc_after_end.txt" 2>/dev/null) | notif=$(adb shell dumpsys notification --noredact 2>/dev/null | grep -c "pkg=com.tarteel.app")"
+fi
+# نرجّع الصوت للوضع العادي
+adb shell cmd audio set-ringer-mode normal >/dev/null 2>&1
+say "  ringer_restored=$(adb shell dumpsys audio 2>/dev/null | grep -iE "Ringer mode" | head -1 | tr -d '\r' | cut -c1-60)"
+fi
 
 final_dump
 say "== الملخص =="
