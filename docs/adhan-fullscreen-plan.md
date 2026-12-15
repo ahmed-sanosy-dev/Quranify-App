@@ -111,3 +111,27 @@
 
 **و`MainActivity`:** `setShowWhenLocked(true)` + `setTurnScreenOn(true)` في
 `onCreate` — سطرين Kotlin، بيتحقق منهم على جهاز.
+
+## تصميم أزرار الأذان (قرار الأب، ١٥ ديسمبر ٢٠٢٦)
+
+**المطلوب:** `AndroidNotificationAction` + `showsUserInterface: false`، والمعالج
+يبعت أمر للخدمة، والخادم ما يعملش شغل تقيل، والأمر يبقى no-op آمن لو الخدمة
+مش شغالة.
+
+**عقدة تقنية لازم تتحل قبل التنفيذ:** معالج `onDidReceiveBackgroundNotificationResponse`
+بيشتغل في **background isolate**، و`AudioHandler` بتاع `audio_service` عايش في
+الـ**main isolate**. الـ`MethodChannel` من isolate تاني بيروح للمنصة مش للـ
+main isolate، فالوصول للخدمة عبره محتاج طبقة Kotlin بتعيد البث لـDart —
+طبقة زيادة بنفس النتيجة.
+
+**البديل الأقرب لنفس القرار وبلا طبقة زيادة:** `IsolateNameServer`:
+1. الـmain isolate بيسجّل `SendPort` باسم `tarteel/adhan_commands` وقت تشغيل
+   الأذان.
+2. المعالج في الـbackground isolate بيعمل `lookupPortByName` ويبعت
+   `{'action': 'stop' | 'mute'}`.
+3. لو البورت مش موجود (الخدمة مش شغالة) → **no-op** زي ما اتطلب بالظبط.
+4. الـmain isolate بيستقبل ويستدعي إيقاف/كتم الأذان.
+
+**سؤال للأب:** نمشي بـ`IsolateNameServer` (نفس السلوك، كود أقل، ونفس الضمان
+إن الأمر ما يوصلش لنسخة حالة تانية) ولا نلتزم حرفيًا بـ`MethodChannel` +
+طبقة Kotlin؟
