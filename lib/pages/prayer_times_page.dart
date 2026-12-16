@@ -843,26 +843,17 @@ class _PrayerTimesPageState extends State<PrayerTimesPage>
                                 fontFamily: TarteelTokens.bodyFontFamily,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
-                                // القرص نفسه مصبوغ بـ`primary` بشفافية فوق
-                                // السطح، فالنص لازم يختار لون بيعدّي ٤٫٥ على
-                                // **الناتج** مش على اللون الخام. المرشّحين
-                                // بالترتيب: أغمق درجة تمييز، التمييز، النص.
-                                color: TarteelContrast.readableOn(
-                                  Color.alphaBlend(
-                                    colors.primary.withValues(
-                                      alpha: Theme.of(context).brightness ==
-                                              Brightness.dark
-                                          ? 0.14
-                                          : 0.18,
-                                    ),
-                                    colors.surface,
-                                  ),
-                                  <Color>[
-                                    context.tarteelPalette.accentDeepColor,
-                                    colors.primary,
-                                    colors.onSurface,
-                                  ],
-                                ),
+                                // القاعدة (١٦ ديسمبر ٢٠٢٦): **النص بيتلوّن
+                                // بدور من وظيفته، وعمره ما بيتلوّن بلون
+                                // الخلفية.**
+                                //
+                                // القرص ده **غسيل** تمييز (١٤–١٨٪ فوق السطح)
+                                // مش تمييز مصمت، فهو سطح عادي ملوّن قليلًا →
+                                // دوره `text.primary`. جرّبت `on.accent`
+                                // الأول: ١٫٢٦ على نيلي وعبّاسي وليلة المحراب،
+                                // و١٫٥٠ على ورق المصحف — لأنه معرّف للنص فوق
+                                // **تمييز مصمت** مش فوق غسيل.
+                                color: colors.onSurface,
                               ),
                             ),
                           ],

@@ -4,10 +4,18 @@ import 'package:flutter/material.dart';
 
 /// تباين النص: حساب النسبة، واختيار لون مقروء بدل التخمين.
 ///
-/// السبب (١٦ ديسمبر ٢٠٢٦): العدّاد التنازلي في المواقيت كان مكتوب بلون
-/// التمييز جوّه قرص **مصبوغ بنفس لون التمييز**، فالنسبة على ورق المصحف طلعت
-/// ٤٫٣٢ والمطلوب ٤٫٥ — وعلى ثيمين تانيين ٣٫٢٦ و٣٫٧٧. اللون «الصح» مش إحساس،
-/// ده أول مرشّح بيعدّي ٤٫٥ على الخلفية اللي هو قاعد عليها فعلًا.
+/// **القاعدة اللي اتولدت من العيب ده (١٦ ديسمبر ٢٠٢٦):** النص بيتلوّن بدور
+/// من **وظيفته**، وعمره ما بيتلوّن بلون الخلفية اللي هو قاعد عليها.
+///
+/// * جوّه سطح مصبوغ بالتمييز → `on.accent`.
+/// * على سطح عادي → `text.primary` أو `text.secondary`.
+///
+/// اللي حصل مرتين في يوم واحد: العدّاد التنازلي كان `primary` على قرص
+/// `primary` (٤٫٣٢ / ٣٫٢٦ / ٣٫٧٧)، وشيب الأحاديث المختار كان `surface` على
+/// نفس العيلة (١٫٠٠). الاتنين نفس الغلطة: لون من عيلة الخلفية.
+///
+/// `readableOn` **حارس مش ميكانيزم**: لو الكود اضطُر يستخدمه، يبقى فيه زوج
+/// توكنز غلط يستاهل يتصلّح مش يتخطّى — فبيطبع تحذير.
 class TarteelContrast {
   const TarteelContrast._();
 
@@ -30,13 +38,28 @@ class TarteelContrast {
     var bestRatio = ratio(best, background);
     for (final c in candidates) {
       final r = ratio(c, background);
-      if (r >= min) return c;
+      if (r >= min) {
+        if (c != candidates.first) {
+          // وصلنا هنا يعني المرشّح الأول (التوكن المقصود) ما عدّاش.
+          debugPrint('⚠️ TarteelContrast.readableOn: '
+              '${_hex(candidates.first)} مش بيعدّي $min على ${_hex(background)} '
+              '— استُخدم بديل. ده زوج توكنز محتاج يتصلّح مش يتخطّى.');
+        }
+        return c;
+      }
       if (r > bestRatio) {
         best = c;
         bestRatio = r;
       }
     }
     return best;
+  }
+
+  static String _hex(Color c) {
+    int b(double v) => (v * 255).round().clamp(0, 255);
+    return '#${b(c.r).toRadixString(16).padLeft(2, '0')}'
+        '${b(c.g).toRadixString(16).padLeft(2, '0')}'
+        '${b(c.b).toRadixString(16).padLeft(2, '0')}';
   }
 
   static double _luminance(Color c) {

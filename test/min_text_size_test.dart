@@ -23,6 +23,8 @@ import 'package:quran_fi/pages/hadith_page.dart';
 import 'package:quran_fi/pages/tasbih_page.dart';
 import 'package:quran_fi/pages/asma_allah_page.dart';
 import 'package:quran_fi/pages/mushaf_page.dart';
+import 'package:quran_fi/pages/about_page.dart';
+import 'package:quran_fi/pages/videos_page.dart';
 import 'package:quran_fi/pages/settings_page.dart';
 import 'package:quran_fi/services/download_manager.dart';
 import 'package:quran_fi/services/download_source.dart';
@@ -93,6 +95,8 @@ void main() {
     'السبحة': () => const TasbihPage(),
     'أسماء الله الحسنى': () => const AsmaAllahPage(),
     'المصحف': () => const MushafPage(),
+    'عن التطبيق': () => const AboutPage(),
+    'تلاوات مرئية': () => const VideosPage(),
   };
 
   for (final entry in surfaces.entries) {
