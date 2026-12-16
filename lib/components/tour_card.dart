@@ -31,36 +31,45 @@ class TourCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     final rows = <(IconData, String, String)>[
-      (Icons.menu_book_outlined, l10n.tourRow1Title, l10n.tourRow1Sub),
-      // السهم لازم يفضل لليمين في RTL وLTR: أيقونة chevron_right في Material
-      // بتتعكس مع اتجاه النص، فالسطر ده بيوصف سحب لليمين وسهمه بيشاور شمال.
-      (Icons.chevron_right, l10n.tourRow2Title, l10n.tourRow2Sub),
-      (Icons.check, l10n.tourRow3Title, l10n.tourRow3Sub),
+      (Icons.touch_app_outlined, l10n.tourRow1Title, l10n.tourRow1Sub),
+      // التلات أيقونات كلهم بيعيدوا **الفعل** (دوس · اسحب · اضغط مطول)،
+      // مش خليط من حاجة/اتجاه/نتيجة. الأيقونة اللي بتعاكس كلمتها أسوأ من
+      // مفيش أيقونة (مراجعة ١٦ ديسمبر ٢٠٢٦).
+      (Icons.swipe_right_alt, l10n.tourRow2Title, l10n.tourRow2Sub),
+      (Icons.pan_tool_outlined, l10n.tourRow3Title, l10n.tourRow3Sub),
     ];
 
     return Semantics(
       scopesRoute: true,
       explicitChildNodes: true,
       label: l10n.tourCardTitle,
-      child: Stack(
-        children: [
-          // التعتيم: بيغطي الشريط كمان، والضغط عليه بيخرج من الجولة.
-          Positioned.fill(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onDone,
-              child: ColoredBox(
-                color: palette.background.withValues(alpha: 0.82),
+      // الكارت بيتعرض فوق الـScaffold (في Stack الصفحة)، فمفيش `Material`
+      // فوقه. فلاتر بترسم النص اللي مالوش Material بأسلوب التصحيح: تسطير
+      // أصفر مزدوج تحت كل سطر (مقاس بالبكسل ١٦ ديسمبر: ٧٦٧٨ بكسل أصفر، كلهم
+      // جوّه الكارت، وصفر لما الكارت يتقفل). `Material` شفاف بيحل السبب،
+      // مش بيخبّي العرض.
+      child: Material(
+        type: MaterialType.transparency,
+        child: Stack(
+          children: [
+            // التعتيم: بيغطي الشريط كمان، والضغط عليه بيخرج من الجولة.
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onDone,
+                child: ColoredBox(
+                  color: palette.background.withValues(alpha: 0.82),
+                ),
               ),
             ),
-          ),
-          Positioned(
-            left: TarteelTokens.spaceSm,
-            right: TarteelTokens.spaceSm,
-            bottom: bottomInset,
-            child: _Card(rows: rows, onDone: onDone),
-          ),
-        ],
+            Positioned(
+              left: TarteelTokens.spaceSm,
+              right: TarteelTokens.spaceSm,
+              bottom: bottomInset,
+              child: _Card(rows: rows, onDone: onDone),
+            ),
+          ],
+        ),
       ),
     );
   }
