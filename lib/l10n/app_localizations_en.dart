@@ -369,7 +369,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tasbih => 'Tasbih';
 
   @override
-  String tasbihCycles(int count) {
+  String tasbihCycles(String count) {
     return 'Rounds: $count';
   }
 

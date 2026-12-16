@@ -93,7 +93,7 @@ class _TasbihPageState extends State<TasbihPage>
                   ),
                   const SizedBox(height: TarteelTokens.spaceXs),
                   Text(
-                    l10n.tasbihCycles(state.cycles),
+                    l10n.tasbihCycles(arabicDigits(state.cycles)),
                     style: TextStyle(
                       fontFamily: TarteelTokens.bodyFontFamily,
                       fontSize: 13,
@@ -280,7 +280,7 @@ class _TargetRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(TarteelTokens.radiusSm),
                 ),
                 child: Text(
-                  value == 0 ? noneLabel : '$value',
+                  value == 0 ? noneLabel : arabicDigits(value),
                   style: TextStyle(
                     fontFamily: TarteelTokens.bodyFontFamily,
                     fontWeight: FontWeight.w600,

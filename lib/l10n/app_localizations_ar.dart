@@ -367,7 +367,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tasbih => 'السبحة';
 
   @override
-  String tasbihCycles(int count) {
+  String tasbihCycles(String count) {
     return 'الدورات: $count';
   }
 

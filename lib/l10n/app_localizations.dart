@@ -759,7 +759,7 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'الدورات: {count}'**
-  String tasbihCycles(int count);
+  String tasbihCycles(String count);
 
   /// No description provided for @tasbihReset.
   ///
