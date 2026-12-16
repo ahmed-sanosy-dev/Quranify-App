@@ -1,0 +1,13 @@
+{
+  "key": "english_saheeh",
+  "title": "English Translation - Noor International Center",
+  "publisher": "Noor International Center",
+  "version": "1.1.2",
+  "direction": "ltr",
+  "language": "en",
+  "source": "https://quranenc.com/en/browse/english_saheeh",
+  "license_url": "https://quranenc.com/en/page/terms",
+  "surahs": 114,
+  "ayat": 6236,
+  "spot_checked": 20
+}

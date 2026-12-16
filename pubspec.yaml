@@ -115,6 +115,8 @@ flutter:
     - assets/azkar/
     - assets/quran/
     - assets/hadith/
+    # الترجمات: أصل محلي مضغوط + ميتا النسخة (tool/build_translation.dart).
+    - assets/translations/english_saheeh/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
