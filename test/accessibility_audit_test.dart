@@ -203,7 +203,7 @@ void main() {
 
     // شاشة الإعدادات: النقر على نص التبويب لم ينقل الشاشة، فنجرّب أيقونة التبويب.
     // ١٥ ديسمبر ٢٠٢٦: أيقونة الإعدادات في الشريط العائم بقت شرائح (tune).
-    await tester.tap(find.byIcon(Icons.tune).last);
+    await tester.tap(find.byIcon(Icons.settings).last);
     await tester.pump(const Duration(milliseconds: 800));
     await tester.pump(const Duration(milliseconds: 800));
     if (find.text(l10n.shareApp).evaluate().isEmpty) {

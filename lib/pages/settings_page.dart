@@ -861,12 +861,18 @@ Widget settingsValueRow(
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Text(
-              value,
-              style: TextStyle(
-                fontFamily: TarteelTokens.bodyFontFamily,
-                fontSize: 12,
-                color: palette.secondaryText,
+            // القيمة الطويلة (اسم ناشر أجنبي مثلًا) بتقصّر بـellipsis بدل ما
+            // الصف يفيض على ٣٩٠ عرض.
+            Flexible(
+              child: Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  fontSize: 12,
+                  color: palette.secondaryText,
+                ),
               ),
             ),
             const SizedBox(width: TarteelTokens.spaceXs),
@@ -1154,7 +1160,9 @@ Widget settingsTile(BuildContext context,
           ),
           const SizedBox(width: TarteelTokens.spaceSm),
 
-          if (child != null) child
+          // القيمة بتاخد المساحة الباقية بحد أقصى، فلو النص طويل (اسم ناشر
+          // أجنبي) بتقصّر بدل ما الصف يفيض.
+          if (child != null) Flexible(fit: FlexFit.loose, child: child)
         ],
       )),
     );

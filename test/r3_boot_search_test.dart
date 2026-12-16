@@ -87,7 +87,7 @@ void main() {
     // وكل تبويب بقى عقدة سيمانتكس واحدة باسمه، فالضغط بقى بالاسم.
     await tester.tap(find.descendant(
       of: find.byType(TarteelBottomNav),
-      matching: find.byIcon(Icons.tune),
+      matching: find.byIcon(Icons.settings),
     ));
     for (var i = 0; i < 25; i++) {
       await tester.pump(const Duration(milliseconds: 200));

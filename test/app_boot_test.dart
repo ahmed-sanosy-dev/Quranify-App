@@ -60,6 +60,6 @@ void main() {
         findsOneWidget);
     expect(find.byIcon(Icons.access_time), findsOneWidget);
     expect(find.byIcon(Icons.explore), findsOneWidget);
-    expect(find.byIcon(Icons.tune), findsOneWidget);
+    expect(find.byIcon(Icons.settings), findsOneWidget);
   });
 }

@@ -191,14 +191,17 @@ void main() {
   });
 
   group('الشريط السفلي العائم', () {
-    testWidgets('المقاسات: ٦٢ ارتفاع، ٢٢ زاوية، ١٦ من الجنبين و١٢ من تحت',
+    testWidgets(
+        'المقاسات: ٦٢ ارتفاع، ٢٢ زاوية، ١٦ من الجنبين و٢٤ من تحت بلا إيماءات',
         (tester) async {
       await _pumpNav(tester);
       final bar = tester.getRect(find.byKey(TarteelBottomNav.barKey));
       expect(bar.height, 62);
       expect(bar.left, 16);
       expect(bar.right, 390 - 16);
-      expect(bar.bottom, 844 - 12);
+      // §٢٠: الشريط على `max(12, inset) + 12`. الاختبار ده بيبني الشريط في
+      // هيكل من غير إيماءات، فالمسافة ٢٤ مش ١٢.
+      expect(bar.bottom, 844 - 24);
 
       final decoration = tester
           .widget<Container>(find.byKey(TarteelBottomNav.barKey))
