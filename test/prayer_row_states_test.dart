@@ -111,6 +111,34 @@ void main() {
         reason: 'لافتة واحدة على الصف القادم بس');
   });
 
+  testWidgets('لافتة «القادمة» على سطر الاسم وملاصقة له', (tester) async {
+    await pumpAt(tester, kTarteelThemeSet.first, DateTime(2026, 12, 10, 4));
+    final badge = tester.getRect(find.text('القادمة'));
+    final name = tester.getRect(find.text('الفجر'));
+    final gap = name.left - badge.right; // RTL: الاسم يمين اللافتة
+    // ignore: avoid_print
+    print('BADGE-RECT name=$name badge=$badge gap=${gap.toStringAsFixed(1)}dp');
+    expect(gap, greaterThanOrEqualTo(0));
+    expect(gap, lessThanOrEqualTo(24),
+        reason: 'اللافتة لازم تلزق في الاسم، مش تعوم في نص الصف');
+    // نفس سطر الاسم بالظبط: نفس النطاق الرأسي.
+    expect((badge.center.dy - name.center.dy).abs(), lessThan(2),
+        reason: 'اللافتة بتقول حاجة عن الصلاة، فلازم تبقى على سطر اسمها');
+  });
+
+  testWidgets('صف الشروق موجود بين الفجر والظهر', (tester) async {
+    await pumpAt(tester, kTarteelThemeSet.first, DateTime(2026, 12, 10, 4));
+    final sunrise = find.text('الشروق');
+    expect(sunrise, findsOneWidget, reason: 'صف الشروق ناقص من القائمة');
+    final fajrY = tester.getRect(find.text('الفجر')).center.dy;
+    final sunriseY = tester.getRect(sunrise).center.dy;
+    final dhuhrY = tester.getRect(find.text('الظهر')).center.dy;
+    expect(sunriseY, greaterThan(fajrY));
+    expect(sunriseY, lessThan(dhuhrY));
+    // مفيش مفتاح أذان للشروق: ٥ صلوات = ٥ مفاتيح.
+    expect(find.byType(Switch), findsNWidgets(5));
+  });
+
   testWidgets('المنقضي بلا أي علامة — لا صحّ ولا نقطة', (tester) async {
     await pumpAt(tester, kTarteelThemeSet.first, DateTime(2026, 12, 10, 9));
     for (final icon in <IconData>[

@@ -920,8 +920,13 @@ class _PrayerTimesPageState extends State<PrayerTimesPage>
                     // `text.muted`، القادم `accent` مع لافتة «القادمة»،
                     // والباقي `text.primary`. **المنقضي بلا أي علامة** —
                     // التطبيق ما بيعرفش هل المستخدم صلّى.
-                    for (final name in PrayerName.values)
+                    for (final name in PrayerName.values) ...[
                       _prayerRow(name, times[name]!),
+                      // §٢٢: الشروق صف كامل بين الفجر والظهر — مش صلاة، ومالوش
+                      // أذان ولا مفتاح، ولونه `--sub` لأنه فرق بنيوي.
+                      if (name == PrayerName.fajr)
+                        _sunriseRow(_settings.sunriseFor(_now)),
+                    ],
                     const Divider(height: TarteelTokens.spaceLg),
                     // صف واحد للموقع بدل تلاتة (١٥ ديسمبر ٢٠٢٦): «موقعي» و«تحديد
                     // الموقع يدويًا» و«المدينة» كانوا بيقولوا نفس الحاجة بثلاث
@@ -1023,7 +1028,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage>
       subtitleColor: isPast
           ? palette.mutedText
           : (isNext ? palette.accent : palette.secondaryText),
-      badge: isNext ? _nextBadge(palette) : null,
+      titleBadge: isNext ? _nextBadge(palette) : null,
       trailing: MergeSemantics(
         child: Semantics(
           label: 'أذان ${name.arabic}',
@@ -1034,6 +1039,20 @@ class _PrayerTimesPageState extends State<PrayerTimesPage>
           ),
         ),
       ),
+    );
+  }
+
+  /// صف الشروق (§٢٢): بلا مفتاح أذان وبلا أي علامة. شروق منقضي بيصير
+  /// `text.muted` كأي صف منقضي، وشروق لسه جاي `text.secondary` (`--sub`).
+  Widget _sunriseRow(DateTime at) {
+    final palette = context.tarteelPalette;
+    final isPast = at.isBefore(_now);
+    final color = isPast ? palette.mutedText : palette.secondaryText;
+    return SurfaceRow(
+      title: 'الشروق',
+      subtitle: _label(at),
+      titleColor: color,
+      subtitleColor: color,
     );
   }
 

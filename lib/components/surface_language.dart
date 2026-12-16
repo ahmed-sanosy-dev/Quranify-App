@@ -99,6 +99,7 @@ class SurfaceRow extends StatelessWidget {
     this.titleColor,
     this.subtitleColor,
     this.badge,
+    this.titleBadge,
   });
 
   final String title;
@@ -122,6 +123,13 @@ class SurfaceRow extends StatelessWidget {
 
   /// لافتة صغيرة جانب القيمة (زي «القادمة»). الصف ما بيعرفش معناها.
   final Widget? badge;
+
+  /// لافتة **جنب الاسم** لا جنب القيمة.
+  ///
+  /// ١٦ ديسمبر ٢٠٢٦: «القادمة» كانت جنب سويتش الأذان (فرق ٥٠px) وبعيدة عن
+  /// الاسم (~٢٢٠px)، فكانت بتتقرأ وصفًا للسويتش مش للصف. اللافتة بتقول حاجة
+  /// عن الصلاة، والسويتش بيقول حاجة عن صوت المستخدم.
+  final Widget? titleBadge;
 
   @override
   Widget build(BuildContext context) {
@@ -154,17 +162,27 @@ class SurfaceRow extends StatelessWidget {
                 // بـ١٫٤ فالعنوان + السطر بيعدّوا ٥٢ بـ٦px (مقاس على شاشة
                 // المواقيت). maxLines=1 مع ellipsis عشان القيمة الطويلة
                 // تتقصّر بدل ما تفيض.
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: TarteelTokens.bodyFontFamily,
-                    fontSize: 14,
-                    height: 1.25,
-                    fontWeight: FontWeight.w600,
-                    color: titleColor ?? palette.text,
-                  ),
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: TarteelTokens.bodyFontFamily,
+                          fontSize: 14,
+                          height: 1.25,
+                          fontWeight: FontWeight.w600,
+                          color: titleColor ?? palette.text,
+                        ),
+                      ),
+                    ),
+                    if (titleBadge != null) ...[
+                      const SizedBox(width: TarteelTokens.spaceXs),
+                      titleBadge!,
+                    ],
+                  ],
                 ),
                 // القيمة هي المعلومة، والعنوان هو التسمية: العنوان بيتقصّر
                 // بـellipsis، والقيمة بتلف سطرين قبل أي قص. قص «رابطة العالم
