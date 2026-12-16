@@ -34,24 +34,51 @@ alarms(){
 }
 open_times(){
   adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-  sleep 10
+  sleep 12
+  local a=0 t
+  while [ $a -lt 4 ]; do
+    dumpx dlg
+    if [ "$(python3 "$UX" has "$DIR/dlg.xml" "انتظار" contains 2>/dev/null)" = "YES" ]; then
+      say "  anr_tap=$(tapx dlg "انتظار" contains top)"; sleep 3; a=$((a+1)); continue
+    fi
+    if [ "$(python3 "$UX" has "$DIR/dlg.xml" "السماح" contains 2>/dev/null)" = "YES" ] || [ "$(python3 "$UX" has "$DIR/dlg.xml" "Allow" exact 2>/dev/null)" = "YES" ]; then
+      t="$(tapx dlg "السماح" contains top)"; [ "$t" = "NONE" ] && t="$(tapx dlg "Allow" exact top)"
+      say "  perm_dialog_tap=$t"; sleep 3; a=$((a+1)); continue
+    fi
+    break
+  done
   dumpx nav
-  if [ "$(python3 "$UX" has "$DIR/nav.xml" "انتظار" contains 2>/dev/null)" = "YES" ]; then say "  anr_tap=$(tapx nav "انتظار" contains top)"; sleep 3; dumpx nav; fi
-  local t i=0
+  # شيتات (تغيير الموقع / وقت الصلاة) بتغطي شريط التنقّل — نقفلها قبل أي دوسة
+  local k=0
+  while [ $k -lt 4 ]; do
+    if [ "$(python3 "$UX" has "$DIR/nav.xml" "تغيير الموقع" contains 2>/dev/null)" = "YES" ]; then
+      adb shell input keyevent 4 >/dev/null 2>&1; say "  location_sheet_closed=1"; sleep 2
+    elif [ "$(python3 "$UX" has "$DIR/nav.xml" "وقت العصر" contains 2>/dev/null)" = "YES" ] || [ "$(python3 "$UX" has "$DIR/nav.xml" "وقت الظهر" contains 2>/dev/null)" = "YES" ]; then
+      adb shell input keyevent 4 >/dev/null 2>&1; say "  time_sheet_closed=1"; sleep 2
+    elif [ "$(python3 "$UX" has "$DIR/nav.xml" "الإعدادات" contains 2>/dev/null)" = "YES" ]; then
+      break
+    else
+      adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; say "  relaunch_app=1"; sleep 8
+    fi
+    dumpx nav; k=$((k+1))
+  done
   t="$(tapx nav "الإعدادات" exact top)"
   [ "$t" = "NONE" ] && t="$(tapx nav "الإعدادات" contains top)"
   say "  settings_tab_tap=$t"
-  [ "$t" = "NONE" ] && { adb shell input tap 900 2280 >/dev/null 2>&1; say "  settings_tab_tap=coord_900_2280"; }
+  if [ "$t" = "NONE" ]; then adb shell input tap 900 2280 >/dev/null 2>&1; say "  settings_tab_tap=coord_900_2280"; fi
   sleep 6
-  while [ $i -lt 4 ]; do
-    dumpx sc
-    t="$(tapx sc "مواقيت الصلاة" contains top)"
-    [ "$t" != "NONE" ] && break
-    adb shell input swipe 540 1900 540 800 200 >/dev/null 2>&1
-    sleep 3; i=$((i+1))
-  done
+  dumpx sc
+  # لو فتحنا شيت بالغلط (وقت العصر/الظهر...) نقفله قبل أي قياس
+  if [ "$(python3 "$UX" has "$DIR/sc.xml" "وقت" contains 2>/dev/null)" = "YES" ] && [ "$(python3 "$UX" has "$DIR/sc.xml" "مواقيت الصلاة" contains 2>/dev/null)" != "YES" ]; then
+    adb shell input keyevent 4 >/dev/null 2>&1; say "  sheet_closed=1"; sleep 2; dumpx sc
+  fi
+  t="$(tapx sc "مواقيت الصلاة" contains top)"
   say "  times_row_tap=$t"
   sleep 8
+  dumpx sc2
+  if [ "$(python3 "$UX" has "$DIR/sc2.xml" "وقت العصر" contains 2>/dev/null)" = "YES" ] || [ "$(python3 "$UX" has "$DIR/sc2.xml" "وقت الظهر" contains 2>/dev/null)" = "YES" ]; then
+    adb shell input keyevent 4 >/dev/null 2>&1; say "  sheet_after_times_closed=1"; sleep 2
+  fi
 }
 report(){
   local tag="$1" w
