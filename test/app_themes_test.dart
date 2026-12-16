@@ -27,10 +27,13 @@ class _T extends PageManager {
 }
 
 const List<TarteelNavItem> _items = <TarteelNavItem>[
-  TarteelNavItem(icon: Icons.access_time, label: 'المواقيت'),
-  TarteelNavItem(icon: Icons.menu_book, label: 'المصحف'),
-  TarteelNavItem(icon: Icons.explore, label: 'القبلة'),
-  TarteelNavItem(icon: Icons.tune, label: 'الإعدادات'),
+  TarteelNavItem(
+      tab: TarteelTab.prayerTimes, icon: Icons.access_time, label: 'المواقيت'),
+  TarteelNavItem(
+      tab: TarteelTab.mushaf, icon: Icons.menu_book, label: 'المصحف'),
+  TarteelNavItem(tab: TarteelTab.qibla, icon: Icons.explore, label: 'القبلة'),
+  TarteelNavItem(
+      tab: TarteelTab.settings, icon: Icons.tune, label: 'الإعدادات'),
 ];
 
 Future<void> _pumpNav(WidgetTester tester, {int selected = 1}) async {

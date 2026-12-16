@@ -5,14 +5,32 @@ import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/themes/tarteel_shadow.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
+/// هوية التبويب — مش شكله.
+///
+/// ١٦ ديسمبر ٢٠٢٦: اختبارات الشريط كانت بتتأكد من **الأيقونة**
+/// (`find.byIcon(Icons.access_time)`)، فأي تغيير في العيلة البصرية بيكسّرها،
+/// وكانت بتفشل لما الشكل يتغيّر والتبويب ما يتغيّرش. الهوية هي التبويب نفسه:
+/// وجوده، ترتيبه، وإنه بيتنقّل. الشكل بيتغيّر من غير ما الاختبار يتحرّك.
+enum TarteelTab { prayerTimes, mushaf, qibla, settings }
+
 /// تبويب واحد في الشريط السفلي.
 class TarteelNavItem {
-  const TarteelNavItem({required this.icon, required this.label});
+  const TarteelNavItem({
+    required this.tab,
+    required this.icon,
+    required this.label,
+  });
+
+  /// الهوية الثابتة — بتفضل لما الأيقونة والاسم يتغيّروا.
+  final TarteelTab tab;
 
   final IconData icon;
 
   /// الاسم اللي بيظهر جوه الحبّة للتبويب المختار، وبيتقري لقارئ الشاشة دايمًا.
   final String label;
+
+  /// مفتاح الاختبار: التبويب بهويته، مش بشكله.
+  Key get key => ValueKey<String>('tarteel-nav-tab-${tab.name}');
 }
 
 /// هندسة الشريط كأرقام تُحسب، مش أرقام مكتوبة في كل شاشة (§٢٠).
@@ -154,6 +172,7 @@ class _NavTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.tarteelPalette;
     return Semantics(
+      key: item.key,
       container: true,
       button: true,
       selected: selected,
@@ -256,9 +275,16 @@ List<TarteelNavItem> tarteelNavItems(AppLocalizations l10n) => <TarteelNavItem>[
       // فالعيلة المصمتة هي الوحيدة اللي الأربعة فيها داخل ±٢٥٪ من الوسيط:
       // ٧٤٦ · ٩٧٢ · ١٠٦١ · ١٠٦٩.
       TarteelNavItem(
-          icon: Icons.access_time_filled, label: l10n.tabPrayerTimes),
-      TarteelNavItem(icon: Icons.menu_book, label: l10n.tabMushaf),
-      TarteelNavItem(icon: Icons.explore, label: l10n.tabQibla),
+          tab: TarteelTab.prayerTimes,
+          icon: Icons.access_time_filled,
+          label: l10n.tabPrayerTimes),
+      TarteelNavItem(
+          tab: TarteelTab.mushaf, icon: Icons.menu_book, label: l10n.tabMushaf),
+      TarteelNavItem(
+          tab: TarteelTab.qibla, icon: Icons.explore, label: l10n.tabQibla),
       // §٢٠: تبويب الإعدادات ترس، مش شرائح ضبط.
-      TarteelNavItem(icon: Icons.settings, label: l10n.tabSettings),
+      TarteelNavItem(
+          tab: TarteelTab.settings,
+          icon: Icons.settings,
+          label: l10n.tabSettings),
     ];

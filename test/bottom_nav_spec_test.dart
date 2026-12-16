@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/pages/widgets/tarteel_bottom_nav.dart';
-import 'package:quran_fi/themes/app_themes.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
@@ -20,12 +19,13 @@ void main() {
     l10n = await AppLocalizations.delegate.load(const Locale('ar'));
   });
 
-  List<TarteelNavItem> items() => <TarteelNavItem>[
-        TarteelNavItem(icon: Icons.access_time, label: l10n.tabPrayerTimes),
-        TarteelNavItem(icon: Icons.menu_book, label: l10n.tabMushaf),
-        TarteelNavItem(icon: Icons.explore, label: l10n.tabQibla),
-        TarteelNavItem(icon: Icons.settings, label: l10n.tabSettings),
-      ];
+  // المصدر الواحد: نفس القايمة اللي التطبيق بيرسمها، مش نسخة تانية مكتوبة هنا.
+  // النسخة التانية بتخلي الاختبار يعدّي والتطبيق ناقص تبويب.
+  List<TarteelNavItem> items() => tarteelNavItems(l10n);
+
+  // المفتاح بياخده من التبويب نفسه، مش من صيغة مكتوبة في الاختبار.
+  Key navKey(TarteelTab tab) =>
+      tarteelNavItems(l10n).firstWhere((i) => i.tab == tab).key;
 
   Widget host(Widget child, {double bottomInset = 24}) => MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -44,25 +44,60 @@ void main() {
       );
 
   testWidgets('أربعة تبويبات بالترتيب من اليمين', (tester) async {
+    // ١٦ ديسمبر ٢٠٢٦: كان الاختبار بيدوّر على الأيقونات
+    // (`find.byIcon(Icons.access_time)`)، فكان بيقول «الشكل ده يفضل زي ما هو»
+    // بدل «التبويب ده موجود». الهوية بقت التبويب: `TarteelTab`.
     await tester.pumpWidget(host(TarteelBottomNav(
       items: items(),
       selectedIndex: 0,
       onSelected: (_) {},
     )));
 
-    final icons = <IconData>[
-      Icons.access_time,
-      Icons.menu_book,
-      Icons.explore,
-      Icons.settings,
-    ];
-    for (final icon in icons) {
-      expect(find.byIcon(icon), findsOneWidget, reason: '$icon');
+    for (final tab in TarteelTab.values) {
+      expect(find.byKey(navKey(tab)), findsOneWidget, reason: tab.name);
     }
-    // RTL: أول تبويب على اليمين.
-    final first = tester.getCenter(find.byIcon(Icons.access_time)).dx;
-    final last = tester.getCenter(find.byIcon(Icons.settings)).dx;
+    expect(TarteelTab.values.length, 4);
+
+    // RTL: المواقيت على اليمين والإعدادات على الشمال.
+    final first =
+        tester.getCenter(find.byKey(navKey(TarteelTab.prayerTimes))).dx;
+    final last = tester.getCenter(find.byKey(navKey(TarteelTab.settings))).dx;
     expect(first, greaterThan(last));
+  });
+
+  testWidgets('التبويب بيتنقّل: الدوس على المصحف بيرجّع ١', (tester) async {
+    final tapped = <int>[];
+    await tester.pumpWidget(host(TarteelBottomNav(
+      items: items(),
+      selectedIndex: 0,
+      onSelected: tapped.add,
+    )));
+
+    await tester.tap(find.byKey(navKey(TarteelTab.mushaf)));
+    await tester.pump();
+    expect(tapped, <int>[1]);
+  });
+
+  testWidgets('الهوية مش الشكل: تبديل كل الأيقونات ما بيكسرش التبويبات',
+      (tester) async {
+    // ده الفرق بين حارس وتوقّع شكل: لو الأيقونات اتغيّرت والتبويبات زي ما هي،
+    // الاختبار لازم يفضل أخضر. لو تبويب اختفي، بيفشل — والاختبار اللي بعده
+    // بيثبت ده.
+    final swapped = <TarteelNavItem>[
+      for (final item in tarteelNavItems(l10n))
+        TarteelNavItem(
+            tab: item.tab, icon: Icons.star_border, label: item.label),
+    ];
+    await tester.pumpWidget(host(TarteelBottomNav(
+      items: swapped,
+      selectedIndex: 0,
+      onSelected: (_) {},
+    )));
+
+    for (final tab in TarteelTab.values) {
+      expect(find.byKey(navKey(tab)), findsOneWidget, reason: tab.name);
+    }
+    expect(find.byIcon(Icons.star_border), findsNWidgets(4));
   });
 
   testWidgets('المختار بس اللي بياخد لافتة', (tester) async {

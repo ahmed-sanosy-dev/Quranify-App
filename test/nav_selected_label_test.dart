@@ -30,10 +30,18 @@ void main() {
           selectedIndex: 1,
           onSelected: (_) {},
           items: const [
-            TarteelNavItem(icon: Icons.access_time, label: 'المواقيت'),
-            TarteelNavItem(icon: Icons.menu_book, label: 'المصحف'),
-            TarteelNavItem(icon: Icons.explore, label: 'القبلة'),
-            TarteelNavItem(icon: Icons.settings, label: 'الإعدادات'),
+            TarteelNavItem(
+                tab: TarteelTab.prayerTimes,
+                icon: Icons.access_time,
+                label: 'المواقيت'),
+            TarteelNavItem(
+                tab: TarteelTab.mushaf, icon: Icons.menu_book, label: 'المصحف'),
+            TarteelNavItem(
+                tab: TarteelTab.qibla, icon: Icons.explore, label: 'القبلة'),
+            TarteelNavItem(
+                tab: TarteelTab.settings,
+                icon: Icons.settings,
+                label: 'الإعدادات'),
           ],
         ),
       ),
@@ -50,6 +58,7 @@ void main() {
         .width;
 
     expect(drawn, closeTo(intrinsic, 0.5),
-        reason: 'الاسم مرسوم بعرض $drawn من $intrinsic — يعني متقطع بـellipsis');
+        reason:
+            'الاسم مرسوم بعرض $drawn من $intrinsic — يعني متقطع بـellipsis');
   });
 }
