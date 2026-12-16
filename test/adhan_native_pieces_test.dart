@@ -106,7 +106,8 @@ void main() {
     // ١٦ ديسمبر ٢٠٢٦: أندرويد ١٢+ بيعيد قولبة الإشعار، وview مخصّص من غير
     // عنوان ونص بيسيب صف فاضي — الحقول القياسية والـstyle موجودين.
     expect(service.contains('.setContentTitle(notificationTitle())'), isTrue);
-    expect(service.contains('.setContentText(remainingText())'), isTrue);
+    expect(service.contains('.setContentText('), isTrue);
+    expect(service.contains('remainingText()'), isTrue);
     expect(service.contains('DecoratedCustomViewStyle()'), isTrue);
     // الكارت للقراءة: مفيش أزرار جوّاه.
     final card = File('android/app/src/main/res/layout/adhan_card.xml')

@@ -40,9 +40,8 @@ class AdhanPlaybackService : Service() {
 
     /// اسم الصلاة اللي بيتنادى لها الأذان، لو وصّل مع بدء التشغيل.
     ///
-    /// المصمم لسه بيحدد صيغة العنوان («الأذان يُبثّ الآن» مش بتقول أي صلاة)،
-    /// فالصيغة هنا **مش** متغيّرة: المطلوب إن الاسم يبقى متاح للعنوان، وتغيير
-    /// الصيغة يبقى سطر واحد في [notificationTitle] لما النص يوصل.
+    /// اسم الصلاة اللي بيتنادى لها، والعنوان بيقوله («أذان العصر» — نص
+    /// المصمم ١٦ ديسمبر ٢٠٢٦).
     private var prayerName: String? = null
     private var resource: String = ""
 
@@ -304,11 +303,26 @@ class AdhanPlaybackService : Service() {
         )
     }
 
-    /** الوقت الباقي من الأذان في سطر الإشعار (وبيقول لو الصوت مكتوم). */
-    private fun remainingText(): String = if (muted) "مكتوم · " + countdownText() else countdownText()
+    /**
+     * عدّاد بالوحدات: «٢ د ٢٧ ث»، وتحت الدقيقة «٤٥ ث».
+     *
+     * نص المصمم (١٦ ديسمبر ٢٠٢٦): «باقي ٢:٢٧» بيتقرا كساعة، فالوحدات مكتوبة.
+     */
+    private fun wordsText(totalSeconds: Long): String {
+        val seconds = totalSeconds.coerceAtLeast(0)
+        val minutes = seconds / 60
+        val rest = seconds % 60
+        return if (minutes > 0) {
+            DailyVerseNative.arabicDigits(minutes) + " د " +
+                DailyVerseNative.arabicDigits(rest) + " ث"
+        } else {
+            DailyVerseNative.arabicDigits(rest) + " ث"
+        }
+    }
 
-    private fun countdownText(): String {
-        val current = player ?: return "الأذان يُبثّ الآن"
+    /** (الباقي، المضى) بالثواني — null لو المدة لسه مش معروفة. */
+    private fun clocks(): Pair<Long, Long>? {
+        val current = player ?: return null
         val duration = try {
             current.duration
         } catch (_: IllegalStateException) {
@@ -319,11 +333,29 @@ class AdhanPlaybackService : Service() {
         } catch (_: IllegalStateException) {
             0
         }
-        if (duration <= 0) return "الأذان يُبثّ الآن"
+        if (duration <= 0) return null
         val left = ((duration - position) / 1000).coerceAtLeast(0)
-        val minutes = DailyVerseNative.arabicDigits(left / 60)
-        val seconds = DailyVerseNative.arabicDigits(left % 60).padStart(2, '٠')
-        return "باقي " + minutes + ":" + seconds
+        val gone = (position / 1000).coerceAtLeast(0)
+        return left to gone
+    }
+
+    /** «باقي ٢ د ٢٧ ث» (وبيقول لو الصوت مكتوم). */
+    private fun remainingText(): String {
+        val clocks = clocks() ?: return if (muted) "مكتوم" else "يُبثّ الآن"
+        val text = "باقي " + wordsText(clocks.first)
+        return if (muted) "مكتوم · " + text else text
+    }
+
+    /** «مضى ٤٢ ث». */
+    private fun elapsedText(): String {
+        val clocks = clocks() ?: return ""
+        return "مضى " + wordsText(clocks.second)
+    }
+
+    /** «مدة ٣ د ٩ ث» — من مدة الصوت الحقيقية مش من رقم مكتوب. */
+    private fun totalText(): String {
+        val clocks = clocks() ?: return ""
+        return "مدة " + wordsText(clocks.first + clocks.second)
     }
 
     /** يعيد بناء الإشعار بنفس المحتوى الحالي (سطر الوقت بيتغيّر كل ١٠ ثواني). */
@@ -342,11 +374,11 @@ class AdhanPlaybackService : Service() {
     /// عنوان الإشعار والكارت. الصيغة النهائية مستنية نص المصمم؛ لما يوصل
     /// بيتغيّر السطر ده بس، والاسم جاهز في [prayerName].
     private fun notificationTitle(): String {
-        // الصيغة لسه مستنية نص المصمم: «الأذان يُبثّ الآن» مش بتقول أي صلاة.
-        // الاسم نفسه معروف وماشي مع المنبّه، فالسطر اللي بيتغيّر لما النص
-        // يوصل هو السطر اللي بيرجّع النص ده بس.
-        prayerName?.let { Log.d(TAG, "adhan notification prayer=$it") }
-        return "الأذان يُبثّ الآن"
+        // نص المصمم (١٦ ديسمبر ٢٠٢٦): «أذان العصر». الاسم بييجي مع المنبّه من
+        // الجدولة، ولو مش موجود (تشغيل من التطبيق مثلًا) بنرجع للصيغة العامة
+        // بدل «أذان » وبس.
+        val name = prayerName?.trim().orEmpty()
+        return if (name.isEmpty()) "الأذان يُبثّ الآن" else "أذان " + name
     }
 
     private fun buildNotification(): Notification {
@@ -385,7 +417,12 @@ class AdhanPlaybackService : Service() {
             setTextColor(R.id.adhan_compact_title, theme.text)
             setTextColor(R.id.adhan_compact_remaining, theme.secondaryText)
             setTextViewText(R.id.adhan_compact_title, notificationTitle())
-            setTextViewText(R.id.adhan_compact_remaining, remainingText())
+            // المضغوط: «يُبثّ الآن · باقي ٢ د ٢٧ ث» — اسم التسجيل مكانه
+            // المفصّل مش المضغوط (نص المصمم، ١٦ ديسمبر ٢٠٢٦).
+            setTextViewText(
+                R.id.adhan_compact_remaining,
+                if (muted) remainingText() else "يُبثّ الآن · " + remainingText(),
+            )
             // الضغط على جسم الكارت بيفتح التطبيق زي الكارت الكبير.
             setOnClickPendingIntent(R.id.adhan_compact_root, open)
         }
@@ -408,7 +445,9 @@ class AdhanPlaybackService : Service() {
             // مخصّص من غير عنوان ونص بيسيب صف فاضي (مقاس ١٦ ديسمبر:
             // android.title=null وandroid.text=null).
             .setContentTitle(notificationTitle())
-            .setContentText(remainingText())
+            .setContentText(
+                if (muted) remainingText() else "يُبثّ الآن · " + remainingText(),
+            )
             .setSubText("ترتيل")
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
             // المطوي = الكارت المضغوط، والمفصّل = الكارت الكامل. قبل كده
@@ -427,12 +466,14 @@ class AdhanPlaybackService : Service() {
             // شاشة القفل. لو الجهاز ورّى التكرار، الحل الصح إن الكارت
             // المخصّص يتشال أو الأفعال تتشال من الستارة، وده قرار بيتاخد
             // بقراءة جهاز مش بالتخمين.
+            // إجراءين مش تلاتة: «فتح» اتشال لأنه مكرر — الضغط على جسم
+            // الكارت بيفتح التطبيق (نص المصمم، ١٦ ديسمبر ٢٠٢٦).
             .addAction(
                 R.drawable.ic_launcher_monochrome,
-                if (muted) "فتح الصوت" else "كتم",
+                if (muted) "إلغاء الكتم" else "كتم الصوت",
                 muteIntent,
             )
-            .addAction(R.drawable.ic_launcher_monochrome, "إيقاف", stop)
+            .addAction(R.drawable.ic_launcher_monochrome, "إيقاف الأذان", stop)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             // سحب الإشعار = إيقاف الصوت. إشعار مختفي وصوت شغال = عطل.
             .setDeleteIntent(servicePendingIntent(ACTION_STOP, 3))

@@ -30,7 +30,7 @@ void main() {
     expect(layout, isNot(contains('adhan_compact_mute')));
     // الفعلين على الـbuilder، وهي اللي شاشة القفل بترسمها.
     expect(service, contains('.addAction('));
-    expect(service, contains('"إيقاف"'));
+    expect(service, contains('"إيقاف الأذان"'));
   });
 
   test('المطوي = المضغوط، والمفصّل = الكارت الكامل', () {

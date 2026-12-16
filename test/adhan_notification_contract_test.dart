@@ -64,9 +64,11 @@ void main() {
     }
     // التحكم: فعلين على الـbuilder بنفس الـPendingIntents.
     expect(service.contains('.addAction('), isTrue);
-    expect(service.contains('"إيقاف"'), isTrue);
+    // نص المصمم ١٦ ديسمبر: «إيقاف الأذان» و«كتم الصوت»/«إلغاء الكتم».
+    expect(service.contains('"إيقاف الأذان"'), isTrue);
     expect(
-        service.contains('"كتم"') || service.contains('"فتح الصوت"'), isTrue);
+        service.contains('"كتم الصوت"') && service.contains('"إلغاء الكتم"'),
+        isTrue);
     // العنوان من دالة واحدة (الصيغة النهائية مستنية نص المصمم).
     expect(service.contains('notificationTitle()'), isTrue);
     expect(service.contains('.setOngoing(true)'), isTrue);
