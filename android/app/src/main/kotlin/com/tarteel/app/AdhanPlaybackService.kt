@@ -341,7 +341,13 @@ class AdhanPlaybackService : Service() {
 
     /// عنوان الإشعار والكارت. الصيغة النهائية مستنية نص المصمم؛ لما يوصل
     /// بيتغيّر السطر ده بس، والاسم جاهز في [prayerName].
-    private fun notificationTitle(): String = "الأذان يُبثّ الآن"
+    private fun notificationTitle(): String {
+        // الصيغة لسه مستنية نص المصمم: «الأذان يُبثّ الآن» مش بتقول أي صلاة.
+        // الاسم نفسه معروف وماشي مع المنبّه، فالسطر اللي بيتغيّر لما النص
+        // يوصل هو السطر اللي بيرجّع النص ده بس.
+        prayerName?.let { Log.d(TAG, "adhan notification prayer=$it") }
+        return "الأذان يُبثّ الآن"
+    }
 
     private fun buildNotification(): Notification {
         ensureChannel()

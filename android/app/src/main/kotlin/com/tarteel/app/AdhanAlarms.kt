@@ -81,9 +81,15 @@ object AdhanAlarms {
     }
 
     /** يرجّع true لو المنبّه اتجدول فعلًا (دقيق). false = الإذن مرفوض. */
-    fun schedule(context: Context, id: Int, atMillis: Long, resource: String): Boolean {
+    fun schedule(
+        context: Context,
+        id: Int,
+        atMillis: Long,
+        resource: String,
+        prayer: String = "",
+    ): Boolean {
         val manager = context.getSystemService(AlarmManager::class.java)
-        val pending = pendingIntent(context, id, resource)
+        val pending = pendingIntent(context, id, resource, prayer)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             if (!canScheduleExact(context)) {
                 Log.w(TAG, "adhan alarm NOT scheduled id=$id at=$atMillis (no exact permission)")
@@ -121,10 +127,17 @@ object AdhanAlarms {
         manager.cancel(pendingIntent(context, id, null))
     }
 
-    private fun pendingIntent(context: Context, id: Int, resource: String?): PendingIntent {
+    private fun pendingIntent(
+        context: Context,
+        id: Int,
+        resource: String?,
+        prayer: String? = null,
+    ): PendingIntent {
         val intent = Intent(context, AdhanAlarmReceiver::class.java).apply {
             action = AdhanAlarmReceiver.ACTION_FIRE
             if (resource != null) putExtra(AdhanAlarmReceiver.EXTRA_RESOURCE, resource)
+            // اسم الصلاة بيمشي مع المنبّه لحد الإشعار.
+            if (!prayer.isNullOrEmpty()) putExtra(AdhanAlarmReceiver.EXTRA_PRAYER, prayer)
         }
         return PendingIntent.getBroadcast(
             context,

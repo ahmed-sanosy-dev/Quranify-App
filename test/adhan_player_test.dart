@@ -68,10 +68,15 @@ void main() {
     expect(player.isMuted, isFalse);
   });
 
-  test('الجدولة بتبعت المعرّف والوقت بالمللي واسم الملف', () async {
+  test('الجدولة بتبعت المعرّف والوقت بالمللي واسم الملف واسم الصلاة', () async {
     final alarms = AdhanAlarms();
     final at = DateTime(2026, 12, 15, 18, 42);
-    await alarms.schedule(id: 5107, at: at, rawResource: 'adhan_madinah');
+    await alarms.schedule(
+      id: 5107,
+      at: at,
+      rawResource: 'adhan_madinah',
+      prayer: 'المغرب',
+    );
 
     final call = calls.single;
     expect(call.method, 'schedule');
@@ -79,6 +84,8 @@ void main() {
     expect(args['id'], 5107);
     expect(args['atMillis'], at.millisecondsSinceEpoch);
     expect(args['resource'], 'adhan_madinah');
+    // اسم الصلاة لازم يمشي مع المنبّه: الإشعار بيقوله للمستخدم.
+    expect(args['prayer'], 'المغرب');
   });
 
   test('الإلغاء بيبعت المعرّف', () async {

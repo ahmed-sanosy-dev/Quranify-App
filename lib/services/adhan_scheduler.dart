@@ -89,6 +89,7 @@ class AdhanScheduler {
                 id: id,
                 at: at,
                 rawResource: settings.sound.resource,
+                prayer: name.arabic,
               );
               if (!ok) blockedByExact++;
               // إلغاء أي إشعار مجدول قديم لنفس المعرّف من نسخة سابقة.

@@ -9,6 +9,7 @@ class FakeAdhanAlarms extends AdhanAlarms {
   final List<int> scheduled = <int>[];
   final List<DateTime> scheduledAt = <DateTime>[];
   final List<String> scheduledResources = <String>[];
+  final List<String> scheduledPrayers = <String>[];
   final List<int> cancelled = <int>[];
 
   @override
@@ -19,10 +20,12 @@ class FakeAdhanAlarms extends AdhanAlarms {
     required int id,
     required DateTime at,
     required String rawResource,
+    required String prayer,
   }) async {
     scheduled.add(id);
     scheduledAt.add(at);
     scheduledResources.add(rawResource);
+    scheduledPrayers.add(prayer);
     return exact;
   }
 

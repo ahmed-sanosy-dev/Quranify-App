@@ -151,11 +151,13 @@ class SurfaceRow extends StatelessWidget {
         ],
       ),
     );
-    if (!showDivider) return row;
+    // الصف كله هدف لمس (٥٢dp) — من غيره الصف بيبان زرار ومابيتضغطش.
+    final tappable = onTap == null ? row : InkWell(onTap: onTap, child: row);
+    if (!showDivider) return tappable;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        row,
+        tappable,
         Container(height: SurfaceTokens.hairline, color: palette.lineColor),
       ],
     );

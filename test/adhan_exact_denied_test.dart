@@ -76,6 +76,7 @@ class _Alarms extends AdhanAlarms {
     required int id,
     required DateTime at,
     required String rawResource,
+    required String prayer,
   }) async {
     scheduled.add(id);
     return exact;

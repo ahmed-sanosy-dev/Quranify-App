@@ -23,9 +23,10 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val resource = intent.getStringExtra(EXTRA_RESOURCE) ?: return
-        Log.d(TAG, "adhan alarm fired resource=$resource")
+        val prayer = intent.getStringExtra(EXTRA_PRAYER) ?: ""
+        Log.d(TAG, "adhan alarm fired resource=$resource prayer=$prayer")
         try {
-            AdhanPlaybackService.start(context, resource)
+            AdhanPlaybackService.start(context, resource, prayer)
         } catch (error: Throwable) {
             // فشل بدء الخدمة (قيد بدء الخدمات من الخلفية على أندرويد ١٢+، أو
             // النظام قتلها). القناة بقت صامتة (الصوت ملك الخدمة)، فالسكوت هنا
@@ -39,6 +40,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
     companion object {
         private const val TAG = "TarteelAdhan"
         const val EXTRA_RESOURCE = "resource"
+        const val EXTRA_PRAYER = "prayer"
         const val ACTION_FIRE = "com.tarteel.app.adhan.FIRE"
     }
 }

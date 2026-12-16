@@ -80,6 +80,7 @@ class _FakeAlarms extends AdhanAlarms {
     required int id,
     required DateTime at,
     required String rawResource,
+    required String prayer,
   }) async {
     scheduled.add(id);
     return true;

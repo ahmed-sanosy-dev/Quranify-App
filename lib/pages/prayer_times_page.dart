@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:flutter/material.dart';
 import 'package:quran_fi/components/drill_chevron.dart';
+import 'package:quran_fi/components/surface_language.dart';
 import 'package:quran_fi/components/hijri_banner.dart';
 import 'package:quran_fi/services/adhan_alarms.dart';
 import 'package:quran_fi/services/adhan_scheduler.dart';
@@ -1034,29 +1035,15 @@ class _SettingRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(
-        label,
-        style: TextStyle(
-          fontFamily: TarteelTokens.bodyFontFamily,
-          fontSize: 14,
-          color: colors.onSurface,
-        ),
-      ),
-      subtitle: Text(
-        value,
-        style: TextStyle(
-          fontFamily: TarteelTokens.bodyFontFamily,
-          fontSize: 13,
-          color: colors.outline,
-        ),
-      ),
-      leading:
-          icon == null ? null : Icon(icon, size: 17, color: colors.primary),
+    // صف الإعدادات بقى من لغة الأسطح: ٥٢dp، قرص ٢٧ للأيقونة، خط فاصل ١dp.
+    // قبل كده كان ListTile بارتفاع متغيّر وأيقونة عريانة.
+    return SurfaceRow(
+      title: label,
+      subtitle: value,
+      leading: icon == null ? null : Icon(icon, size: 17),
       trailing: const DrillChevron(size: 14),
       onTap: onTap,
+      showDivider: false,
     );
   }
 }
