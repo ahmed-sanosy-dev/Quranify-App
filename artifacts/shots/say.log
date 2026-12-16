@@ -1,0 +1,62 @@
+== تحقّق النسخة المسلَّمة v1.0.10-test20 (v3) ==
+  harness_sha=5ce68ec4c0849bfc9c9a7e3e2fcc3b4fa05d6be2
+  apk_path=apk/app-x86_64-release.apk
+  apk_file_sha256=8e00eb5713a79ec4df477478f0217b515c2da03f08282fb906bf7367ca62576a
+  apk_file_bytes=55580263
+== 1) التنصيب ==
+  boot_completed_after=00s
+  dump_dg_0=ok bytes=12634 mode=plain
+  dialogs=clear_after_0
+  install=Success
+  version=versionName=1.0.10
+  version_code=versionCode=4014minSdk=24targetSdk=36
+  pm_path=/data/app/~~v0zdQ1WGdI6AP6G7LFIWCg==/com.tarteel.app-MyFBo483cpob7GMM8rgmnQ==/base.apk
+  device_apk_sha256=8e00eb5713a79ec4df477478f0217b515c2da03f08282fb906bf7367ca62576a
+  device_apk_bytes=55580263
+== 2) الفتح ==
+  resolve_activity=com.tarteel.app/.MainActivity
+  amstart_0=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Status: ok LaunchState: COLD Activity: com.google.android.permissioncontroller/com.an
+  dump_dg_0=ok bytes=5110 mode=plain
+  dialog_0_tap=Allow@540 1306
+  dump_dg_1=ok bytes=16886 mode=plain
+  dialog_1_tap=فهمت@540 1969
+  dump_dg_2=ok bytes=13076 mode=plain
+  dialogs=clear_after_2
+  amstart_0_focus=  mCurrentFocus=Window{f7ea85d u0 com.tarteel.app/com.tarteel.app.MainActivity}
+  amstart_0_resumed=    topResumedActivity=ActivityRecord{6b05416 u0 com.tarteel.app/.MainActivity t8}
+  start_app=OK
+  dump_shell0=ok bytes=13076 mode=plain
+  shot=rel_shell0.png bytes=141184
+  shell0_focus=  mCurrentFocus=Window{f7ea85d u0 com.tarteel.app/com.tarteel.app.MainActivity}
+  shell0_texts=32
+  shell0_tour_fahmt=0
+== 3) تبويب المصحف في الشريط السفلي ==
+  rel_nav_mushaf_xy=664 2192
+  dump_dg_0=ok bytes=13076 mode=plain
+  dialogs=clear_after_0
+  dump_afternav=ok bytes=13076 mode=plain
+  shot=rel_afternav.png bytes=141184
+  afternav_focus=  mCurrentFocus=Window{f7ea85d u0 com.tarteel.app/com.tarteel.app.MainActivity}
+  afternav_texts=32
+  afternav_old_surface_icons=0
+  afternav_has_surat_tabs=YES
+== 4) دوسة على أول سورة ==
+  rel_surah_row=540 1684 name=البقرة
+  dump_dg_0=FAIL
+  dialogs=clear_after_0
+  dump_page=FAIL
+  page_tree=FAIL
+  shot=rel_page.png bytes=257593
+  page_focus=  mCurrentFocus=Window{f7ea85d u0 com.tarteel.app/com.tarteel.app.MainActivity}
+  page_texts=0
+  page_basmala=NO
+    basmala_node=NONE
+  page_juz_band=NO
+    juz_node=NONE
+  page_pageno_digits:
+  page_old_surface_icons=0
+  page_old_surface_meta=0
+== 5) التشغيل ==
+  rel_play_needle=NONE xy=NONE
+  rel_audio_started=UNMEASURED_NO_PLAY_CONTROL
+== نهاية تحقّق النسخة ==
