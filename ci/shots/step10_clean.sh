@@ -34,50 +34,33 @@ alarms(){
 }
 open_times(){
   adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-  sleep 12
-  local a=0 t
-  while [ $a -lt 4 ]; do
-    dumpx dlg
-    if [ "$(python3 "$UX" has "$DIR/dlg.xml" "انتظار" contains 2>/dev/null)" = "YES" ]; then
-      say "  anr_tap=$(tapx dlg "انتظار" contains top)"; sleep 3; a=$((a+1)); continue
+  sleep 10
+  local k=0 t
+  while [ $k -lt 3 ]; do
+    dumpx nav
+    if [ "$(python3 "$UX" has "$DIR/nav.xml" "تغيير الموقع" contains 2>/dev/null)" = "YES" ] || [ "$(python3 "$UX" has "$DIR/nav.xml" "وقت العصر" contains 2>/dev/null)" = "YES" ] || [ "$(python3 "$UX" has "$DIR/nav.xml" "وقت الظهر" contains 2>/dev/null)" = "YES" ]; then
+      adb shell input keyevent 4 >/dev/null 2>&1; say "  sheet_closed=1"; sleep 2; k=$((k+1)); continue
     fi
-    if [ "$(python3 "$UX" has "$DIR/dlg.xml" "السماح" contains 2>/dev/null)" = "YES" ] || [ "$(python3 "$UX" has "$DIR/dlg.xml" "Allow" exact 2>/dev/null)" = "YES" ]; then
-      t="$(tapx dlg "السماح" contains top)"; [ "$t" = "NONE" ] && t="$(tapx dlg "Allow" exact top)"
-      say "  perm_dialog_tap=$t"; sleep 3; a=$((a+1)); continue
-    fi
-    break
+    t="$(tapx nav "المواقيت" exact top)"
+    say "  times_tab_tap=$t"
+    if [ "$t" != "NONE" ]; then break; fi
+    sleep 4; k=$((k+1))
   done
-  dumpx nav
-  # شيتات (تغيير الموقع / وقت الصلاة) بتغطي شريط التنقّل — نقفلها قبل أي دوسة
-  local k=0
-  while [ $k -lt 4 ]; do
-    if [ "$(python3 "$UX" has "$DIR/nav.xml" "تغيير الموقع" contains 2>/dev/null)" = "YES" ]; then
-      adb shell input keyevent 4 >/dev/null 2>&1; say "  location_sheet_closed=1"; sleep 2
-    elif [ "$(python3 "$UX" has "$DIR/nav.xml" "وقت العصر" contains 2>/dev/null)" = "YES" ] || [ "$(python3 "$UX" has "$DIR/nav.xml" "وقت الظهر" contains 2>/dev/null)" = "YES" ]; then
-      adb shell input keyevent 4 >/dev/null 2>&1; say "  time_sheet_closed=1"; sleep 2
-    elif [ "$(python3 "$UX" has "$DIR/nav.xml" "الإعدادات" contains 2>/dev/null)" = "YES" ]; then
-      break
-    else
-      adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; say "  relaunch_app=1"; sleep 8
-    fi
-    dumpx nav; k=$((k+1))
-  done
-  t="$(tapx nav "الإعدادات" exact top)"
-  [ "$t" = "NONE" ] && t="$(tapx nav "الإعدادات" contains top)"
-  say "  settings_tab_tap=$t"
-  if [ "$t" = "NONE" ]; then adb shell input tap 900 2280 >/dev/null 2>&1; say "  settings_tab_tap=coord_900_2280"; fi
-  sleep 6
-  dumpx sc
-  # لو فتحنا شيت بالغلط (وقت العصر/الظهر...) نقفله قبل أي قياس
-  if [ "$(python3 "$UX" has "$DIR/sc.xml" "وقت" contains 2>/dev/null)" = "YES" ] && [ "$(python3 "$UX" has "$DIR/sc.xml" "مواقيت الصلاة" contains 2>/dev/null)" != "YES" ]; then
-    adb shell input keyevent 4 >/dev/null 2>&1; say "  sheet_closed=1"; sleep 2; dumpx sc
-  fi
-  t="$(tapx sc "مواقيت الصلاة" contains top)"
-  say "  times_row_tap=$t"
   sleep 8
   dumpx sc2
-  if [ "$(python3 "$UX" has "$DIR/sc2.xml" "وقت العصر" contains 2>/dev/null)" = "YES" ] || [ "$(python3 "$UX" has "$DIR/sc2.xml" "وقت الظهر" contains 2>/dev/null)" = "YES" ]; then
-    adb shell input keyevent 4 >/dev/null 2>&1; say "  sheet_after_times_closed=1"; sleep 2
+  if [ "$(python3 "$UX" has "$DIR/sc2.xml" "مواقيت الصلاة" contains 2>/dev/null)" = "YES" ] || [ "$(python3 "$UX" has "$DIR/sc2.xml" "الصلاة الجاية" contains 2>/dev/null)" = "YES" ]; then
+    say "  times_page=OK"
+  else
+    say "  times_page=NOT_REACHED"
+    say "  nav_nodes_dump:"
+    python3 - "$DIR/nav.xml" <<'PYX' | head -14 | while IFS= read -r l; do say "    $l"; done
+import re,sys
+t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+for tag in re.findall(r'<node\b[^>]*>', t):
+    a=dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tag))
+    d=(a.get('content-desc') or a.get('text') or '').strip()
+    if d: print("%s | %s" % (a.get('bounds',''), d[:40]))
+PYX
   fi
 }
 report(){
