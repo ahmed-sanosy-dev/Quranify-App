@@ -228,14 +228,15 @@ class _RepeatButton extends StatelessWidget {
                 Icon(Icons.repeat, size: 21, color: color),
                 const SizedBox(height: 1),
                 SizedBox(
-                  height: 12,
+                  // ١٣dp مش ١٢: العدّاد بقى ١١px (قرار ١٦ ديسمبر ٢٠٢٦ — العدّاد
+                  // حالة بيقراها المستخدم، مش ديكور زي رقم الحاشية)، وصندوق
+                  // ١٢dp كان بيقصّه. الصندوق كبر مش الرقم صغر.
+                  height: 13,
                   child: Text(
                     labelFor(times),
                     style: TextStyle(
                       fontFamily: TarteelTokens.bodyFontFamily,
-                      // numeral-exempt: عدّاد تكرار (أرقام هندية أو ∞) في
-                      // صندوق ١٢dp تحت أيقونة — رقم مش نص عربي.
-                      fontSize: 10,
+                      fontSize: 11,
                       height: 1,
                       fontWeight: FontWeight.w700,
                       color: color,
