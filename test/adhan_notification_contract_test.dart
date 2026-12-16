@@ -42,36 +42,33 @@ void main() {
     expect(body.contains("'فتح'"), isTrue);
   });
 
-  test('إشعار الخدمة: كارت مخصّص بتلات أزرار، مستمر، وسحب = إيقاف', () {
+  // ١٦ ديسمبر ٢٠٢٦ (بعد قراءة شاشة القفل): الكارت مابقاش بيرسم أزرار،
+  // والتحكم كله أفعال إشعار — مجموعة واحدة في المكان اللي القفل والدرج
+  // بيقروا منه. قبل كده كان صفر أزرار على شاشة القفل والصوت شغال.
+  test('إشعار الخدمة: كارت للقراءة، تحكم من أفعال الإشعار، مستمر', () {
     final service = _read('$kKotlinDir/AdhanPlaybackService.kt');
     final card = _read('android/app/src/main/res/layout/adhan_card.xml');
-    // ١٦ ديسمبر ٢٠٢٦: MediaStyle كان بيعرض «Pause» واحدة بس في الدرج، فالكارت
-    // بقى content view مخصّص، والنص بيتحط من الكود.
-    // ١٦ ديسمبر ٢٠٢٦: كارت مضغوط للمطوي وكامل للمفصّل.
     expect(service.contains('.setCustomContentView(compact)'), isTrue);
     expect(service.contains('.setCustomBigContentView(card)'), isTrue);
     expect(service.contains('MediaStyle()'), isFalse,
         reason: 'قالب الوسائط بيعرض أزرار النقل بس');
-    expect(card.contains('adhan_card_stop'), isTrue);
-    expect(card.contains('adhan_card_mute'), isTrue);
-    expect(card.contains('adhan_card_open'), isTrue);
-    expect(service.contains('setOnClickPendingIntent(R.id.adhan_compact_stop'),
-        isTrue);
-    expect(service.contains('setOnClickPendingIntent(R.id.adhan_card_stop'),
-        isTrue);
-    expect(service.contains('setOnClickPendingIntent(R.id.adhan_compact_mute'),
-        isTrue);
-    expect(service.contains('setOnClickPendingIntent(R.id.adhan_card_mute'),
-        isTrue);
-    expect(service.contains('setOnClickPendingIntent(R.id.adhan_card_open'),
-        isTrue);
-    // النصوص في الكارت نفسه (RemoteViews)، والخدمة بتحط النص المتغيّر.
-    expect(card.contains('إيقاف الأذان'), isTrue);
-    expect(card.contains('كتم'), isTrue);
-    expect(card.contains('"فتح"'), isTrue);
+    // الكارت بيقرا: عنوان وعدّاد. مفيش زرار فيه.
+    expect(card.contains('adhan_card_title'), isTrue);
+    expect(card.contains('adhan_card_remaining'), isTrue);
+    for (final id in <String>[
+      'adhan_card_stop',
+      'adhan_card_mute',
+      'adhan_card_open',
+    ]) {
+      expect(card.contains(id), isFalse, reason: '$id لسه في الكارت');
+    }
+    // التحكم: فعلين على الـbuilder بنفس الـPendingIntents.
+    expect(service.contains('.addAction('), isTrue);
+    expect(service.contains('"إيقاف"'), isTrue);
     expect(
         service.contains('"كتم"') || service.contains('"فتح الصوت"'), isTrue);
-    expect(service.contains('"الأذان يُبثّ الآن"'), isTrue);
+    // العنوان من دالة واحدة (الصيغة النهائية مستنية نص المصمم).
+    expect(service.contains('notificationTitle()'), isTrue);
     expect(service.contains('.setOngoing(true)'), isTrue);
     expect(
         service.contains('.setDeleteIntent(servicePendingIntent(ACTION_STOP'),

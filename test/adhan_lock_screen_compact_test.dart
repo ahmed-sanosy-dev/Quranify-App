@@ -1,8 +1,8 @@
-// شاشة القفل: الإشعار المطوي لازم يعرض الكارت المضغوط بأزراره، مش صف النظام.
+// شاشة القفل: الكارت المضغوط للقراءة، والتحكم من أفعال الإشعار.
 //
-// عيب مقاس ١٦ ديسمبر: lockscreen_card=1 · lockscreen_stop_btn=0 ·
-// lockscreen_mute_btn=0 — الكارت الكبير أطول من الارتفاع المطوي فالنظام رجع
-// لقالبه العادي، والمستخدم كان لازم يفتح الإشعار عشان يوقّف الأذان.
+// تاريخ: ١٦ ديسمبر كان الكارت فيه أزرار RemoteViews، وشاشة القفل مابترسمش
+// أزرار RemoteViews — صفر عُقد «إيقاف»/«كتم» والصوت شغال. الاتجاه الجديد:
+// مجموعة تحكم واحدة (addAction) والكارت بيقرا بس.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -25,15 +25,12 @@ void main() {
         reason: 'صف واحد: النص على جنب والأزرار على الجنب التاني');
   });
 
-  test('فيه إيقاف وكتم، وكل واحد له PendingIntent', () {
-    expect(layout, contains('@+id/adhan_compact_stop'));
-    expect(layout, contains('@+id/adhan_compact_mute'));
-    expect(service,
-        contains('setOnClickPendingIntent(R.id.adhan_compact_stop, stop)'));
-    expect(
-        service,
-        contains(
-            'setOnClickPendingIntent(R.id.adhan_compact_mute, muteIntent)'));
+  test('مفيش أزرار في الكارت المضغوط — التحكم من أفعال الإشعار', () {
+    expect(layout, isNot(contains('adhan_compact_stop')));
+    expect(layout, isNot(contains('adhan_compact_mute')));
+    // الفعلين على الـbuilder، وهي اللي شاشة القفل بترسمها.
+    expect(service, contains('.addAction('));
+    expect(service, contains('"إيقاف"'));
   });
 
   test('المطوي = المضغوط، والمفصّل = الكارت الكامل', () {
@@ -41,15 +38,16 @@ void main() {
     expect(service, contains('.setCustomBigContentView(card)'));
   });
 
-  test('الكارت الكامل زي ما هو: التلات أزرار والعدّاد', () {
+  test('الكارت الكامل: العدّاد بس، ومفيش أزرار جوّاه', () {
     final full = _read('android/app/src/main/res/layout/adhan_card.xml');
+    expect(full, contains('@+id/adhan_card_remaining'));
+    expect(full, contains('@+id/adhan_card_title'));
     for (final id in <String>[
       'adhan_card_stop',
       'adhan_card_mute',
       'adhan_card_open',
-      'adhan_card_remaining',
     ]) {
-      expect(full, contains('@+id/$id'), reason: id);
+      expect(full, isNot(contains('@+id/$id')), reason: id);
     }
   });
 

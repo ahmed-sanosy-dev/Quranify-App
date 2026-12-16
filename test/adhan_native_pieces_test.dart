@@ -92,30 +92,28 @@ void main() {
     expect(cardBg.contains('android:radius="26dp"'), isTrue);
     expect(cardBg.contains('<stroke'), isTrue,
         reason: 'كريمي على سطح أبيض محتاج حد عشان يبان');
-    // أزرار الكارت بتتبع الثيم كمان، مش ألوان ثابتة من ثيم واحد.
-    expect(service.contains('cardStopBackground()'), isTrue);
-    expect(service.contains('cardGhostBackground()'), isTrue);
-    expect(service.contains('R.drawable.adhan_card_stop_parchment'), isTrue);
-    expect(
-        service.contains('setTextColor(R.id.adhan_card_stop, theme.surface)'),
-        isTrue);
+    // ١٦ ديسمبر ٢٠٢٦: الكارت مابقاش بيرسم أزرار (التحكم بقى أفعال إشعار)،
+    // فخلفيات الأزرار الخاصة بالثيم اتشالت مع الأزرار.
+    expect(service.contains('cardStopBackground()'), isFalse,
+        reason: 'خلفية زرار الإيقاف لسه في الخدمة من غير زرار');
+    expect(service.contains('R.drawable.adhan_card_stop_parchment'), isFalse);
     expect(service.contains('setTextColor(R.id.adhan_card_title, theme.text)'),
         isTrue);
-    // ١٦ ديسمبر ٢٠٢٦: addAction + كارت مخصّص = ستة أزرار لتلات أفعال.
-    // الكارت هو المصدر الوحيد للأزرار.
-    expect(service.contains('.addAction('), isFalse,
-        reason: 'الأزرار بتترسم في الكارت بس، مش مرتين');
+    // ١٦ ديسمبر ٢٠٢٦: مجموعة تحكم واحدة — أفعال الإشعار. الكارت مابقاش
+    // بيرسم أزرار، فمفيش تكرار ومفيش سطح بيقع يرسمها.
+    expect(service.contains('.addAction('), isTrue,
+        reason: 'التحكم لازم يبقى أفعال إشعار عشان شاشة القفل ترسمها');
     // ١٦ ديسمبر ٢٠٢٦: أندرويد ١٢+ بيعيد قولبة الإشعار، وview مخصّص من غير
     // عنوان ونص بيسيب صف فاضي — الحقول القياسية والـstyle موجودين.
-    expect(service.contains('.setContentTitle("الأذان يُبثّ الآن")'), isTrue);
+    expect(service.contains('.setContentTitle(notificationTitle())'), isTrue);
     expect(service.contains('.setContentText(remainingText())'), isTrue);
     expect(service.contains('DecoratedCustomViewStyle()'), isTrue);
-    // تلات أزرار في الكارت: إيقاف · كتم · فتح.
+    // الكارت للقراءة: مفيش أزرار جوّاه.
     final card = File('android/app/src/main/res/layout/adhan_card.xml')
         .readAsStringSync();
-    expect(card.contains('adhan_card_stop'), isTrue);
-    expect(card.contains('adhan_card_mute'), isTrue);
-    expect(card.contains('adhan_card_open'), isTrue);
+    expect(card.contains('adhan_card_stop'), isFalse);
+    expect(card.contains('adhan_card_mute'), isFalse);
+    expect(card.contains('adhan_card_open'), isFalse);
     // كتم بيسكت الصوت ويسيب الكارت (مش إيقاف تاني).
     expect(service.contains('"مكتوم · "'), isTrue);
     expect(service.contains('refreshNotification()\n        notifyState()'),
@@ -156,7 +154,10 @@ void main() {
   });
 
   test('المستقبِل بيبدأ الخدمة، ولو النظام منعه بيعرض مسار بديل', () {
-    expect(receiver.contains('AdhanPlaybackService.start(context, resource)'),
+    // ١٦ ديسمبر ٢٠٢٦: اسم الصلاة بيمشي مع البدء كمان.
+    expect(
+        receiver.contains(
+            'AdhanPlaybackService.start(context, resource, prayer)'),
         isTrue);
     // ١٥ ديسمبر ٢٠٢٦: قيد بدء الخدمات من الخلفية بيرمي Throwable مش Exception،
     // والقناة بقت صامتة فبلع الخطأ = أذان ضايع. بقى فيه إشعار بديل.
