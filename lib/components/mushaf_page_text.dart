@@ -10,6 +10,30 @@ import 'package:quran_fi/services/reading_settings.dart';
 /// على صفحة مصحف ده مش تمييز، ده خرم. الرسّام بيرسم مستطيل مدوّر بحشوة،
 /// والآية نفسها بتاخد لون التمييز، وشريط الهامش بيتحسب من صناديق أسطر الآية
 /// (نفس الحاجة في وضع الصفحات وفي شاشة السورة).
+/// هندسة شريط الهامش من الرسمة المقيسة (١٦ ديسمبر): ٣dp عرضًا من ١١ لـ١٤ من
+/// حرف الصفحة، جوه الهامش وبرّه عمود النص (٢٢dp)، وبيطلع ٧dp فوق أول سطر
+/// و٧dp تحت آخر سطر.
+///
+/// الرسمة بتحط الشريط على الشمال (x من حرف الشمال)، والنص العربي في §١٩٫٢
+/// كان مكتوب فيه «الهامش الأيمن» — الشريط بيتبع الرسمة المقيسة، والفرق
+/// محتاج تأكيد.
+const double kMarginBarWidth = 3;
+const double kMarginBarStart = 11;
+const double kMarginBarOverhang = 7;
+const double kMarginBarRadius = 2;
+const double kMarginBarAlpha = 0.85;
+
+Rect marginBarRect({required List<Rect> lines}) {
+  final top = lines.first.top - kMarginBarOverhang;
+  final bottom = lines.last.bottom + kMarginBarOverhang;
+  return Rect.fromLTRB(
+    kMarginBarStart,
+    top,
+    kMarginBarStart + kMarginBarWidth,
+    bottom,
+  );
+}
+
 class MushafPageText extends StatelessWidget {
   const MushafPageText({
     super.key,
@@ -123,16 +147,16 @@ class _MarksPainter extends CustomPainter {
       }
     }
     if (showMargin && lineRects.isNotEmpty) {
-      final paint = Paint()..color = accent;
-      // شريط ٣dp على حرف الصفحة الأيمن، بطول أسطر الآية.
-      final top = lineRects.first.top;
-      final bottom = lineRects.last.bottom;
+      // شريط الهامش: عرض ٣dp، بلون التمييز بشفافية ٠٫٨٥، نصف قطر ٢dp،
+      // وبيطلع وينزل ٧dp عن أسطر الآية. الحافة بتفضل على مستوى السطر مش
+      // على مستوى الحروف — الرسمة قالت كده عن قصد، وتقطيعها لكل سطر بيكلّف
+      // قياس نص لكل آية في سورة ٢٨٦ آية عشان شريط أعرج.
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromLTRB(width - 3, top, width, bottom),
-          const Radius.circular(1.5),
+          marginBarRect(lines: lineRects),
+          const Radius.circular(kMarginBarRadius),
         ),
-        paint,
+        Paint()..color = accent.withValues(alpha: kMarginBarAlpha),
       );
     }
   }

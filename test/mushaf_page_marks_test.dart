@@ -3,6 +3,7 @@
 // معناها خلفية على كلمة تانية.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quran_fi/components/mushaf_page_text.dart';
 import 'package:quran_fi/components/mushaf_verse_spans.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/services/reading_settings.dart';
@@ -69,5 +70,18 @@ void main() {
         .firstWhere((span) => span.text == verses.first.uthmani);
     expect(verseSpan.style?.color, isNull);
     expect(built.marks.verse, isNotNull);
+  });
+
+  test('شريط الهامش: ٣dp عرضًا، و٧dp فوق أول سطر وتحت آخر سطر', () {
+    final rect = marginBarRect(lines: const <Rect>[
+      Rect.fromLTWH(0, 100, 300, 30),
+      Rect.fromLTWH(0, 130, 300, 30),
+      Rect.fromLTWH(0, 160, 300, 30),
+    ]);
+    expect(rect.width, 3);
+    expect(rect.left, 11);
+    expect(rect.right, 14);
+    expect(rect.top, 100 - 7);
+    expect(rect.bottom, 190 + 7);
   });
 }
