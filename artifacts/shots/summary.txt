@@ -1,0 +1,10 @@
+صور/hijri) expanded_differs=YES action_buttons=0
+1) تذكير هجري: alarms=1 fired_after=48s
+صور/wird) expanded_differs=YES action_buttons=0
+2) تذكير الورد: alarms=1 fired_after=48s
+3) إشعار الأذان: fired_after=36s | channel= | fsi_denied=USE_FULL_SCREEN_INTENT: ignore; time=+1d
+صور/player) expanded_differs=YES action_buttons=0
+4) إشعار المشغّل: media_state=state=ERROR(7) state=NONE(0)  | audio_started=0 | pause_btn=YES | action_buttons=0 | keys=key='com.tarteel.app' 
+5ب) الودجت بعد التركيب: ayat_in_tree=NO | focus=  mCurrentFocus=Window{cb90edc u0 com.google.android.apps.nexuslaunche
+5) الويدجت: محاولة من [57,652][1023,1238] | placed_text=NO | focus=  mCurrentFocus=Window{cb90edc u0 com.google.android.apps.nexuslaunche
+5) الويدجت: FAIL — مفيش نص آية على الشاشة الرئيسية

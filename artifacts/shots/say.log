@@ -1,0 +1,1640 @@
+== البيلد ==
+  apk_sha=app_ref=ff399553cc2cdd17b973e89d610adda0219bd79c
+  harness_sha=49b5a8dd6d783c587a31409f4ea3543f5b349089
+== ٠ · تجهيز ==
+  ping_8888=PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data. 64 bytes from 8.8.8.8: icmp_seq=1 ttl=255 time=10.7 ms 64 bytes from 8.8.8.8: icmp_seq=2 ttl=255 time=12.3 ms  --- 8.8.8.8 ping statistics --- 2 packets tr
+  ping_dns=PING google.com (142.250.73.78) 56(84) bytes of data. 64 bytes from pnseaa-am-in-f14.1e100.net (142.250.73.78): icmp_seq=1 ttl=255 time=14.5 ms  --- google.com 
+  net_ok=1
+  https_curl=NO_CURL
+  https_wget=toybox: Unknown command wget (see "toybox --help")
+  dns1=
+  connectivity:
+      NetworkAgentInfo{network{100}  handle{432902426637}  ni{MOBILE[HSPA] CONNECTED extra: epc.tmobile.com} created=2026-12-16T12:21:31.630Z Score(Policies : EVER_EVALUATED&
+          NetworkRequest [ LISTEN id=13, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&VALIDATED&NOT_VCN_MANAGED Uid: 1000 RequestorUid: 1000 RequestorPkg: android Underlyi
+          NetworkRequest [ LISTEN id=38, [ Capabilities: NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED&NOT_VCN_MANAGED Uid: 1001 RequestorUid: 1001 RequestorPkg: com.android.ons U
+      NetworkAgentInfo{network{101}  handle{437197393933}  ni{WIFI CONNECTED extra: } created=2026-12-16T12:21:32.701Z Score(Policies : TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UN
+          NetworkRequest [ LISTEN id=13, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&VALIDATED&NOT_VCN_MANAGED Uid: 1000 RequestorUid: 1000 RequestorPkg: android Underlyi
+          NetworkRequest [ LISTEN id=38, [ Capabilities: NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED&NOT_VCN_MANAGED Uid: 1001 RequestorUid: 1001 RequestorPkg: com.android.ons U
+  api=34 tz=Etc/UTC
+  launcher_activity=No activity found
+  main_intent=
+  install=Success
+  fsi_permission=USE_FULL_SCREEN_INTENT: allow 
+  batt_perm_declared=2
+  batt_whitelist_before=0
+  notif_grant=        android.permission.POST_NOTIFICATIONS: granted=true, flags=[ USER_SENSITIVE_WHEN_G
+  notif=POST_NOTIFICATION: allow 
+  adb_root_whoami=root
+  upgrade_seed_appuid=10192
+  upgrade_seed_bytes=420
+  upgrade_seed_has_text_version=0
+  dump_dlg=ok bytes=13076
+  focus_app=ok
+  dump_home=ok bytes=13076
+  prefs_after_launch_bytes=2613
+  prefs_after_launch=<?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map>     <long name="tomorrow_prayer_time_sunrise" value="1797483060000" />     <long name="prayer_next_at" value="1797424738000" />     <long name="prayer_time_asr" value="1797424738000" />     <long name="tomorrow_prayer_time_asr" value="17
+  logs_after_launch_widget:
+    12-16 12:22:25.461  4933  4933 D TarteelWidget: refreshWidgets theme=mihrab_night
+    12-16 12:22:25.627  4933  4933 D TarteelWidget: refreshWidgets theme=mihrab_night
+    12-16 12:22:25.695  4933  4933 D TarteelWidget: refreshWidgets theme=mihrab_night
+    12-16 12:22:25.755  4933  4933 D TarteelWidget: refreshWidgets theme=mihrab_night
+    12-16 12:22:26.139  4933  4933 D TarteelWidget: refreshWidgets theme=mihrab_night
+    12-16 12:22:26.173  4933  4933 D TarteelWidget: refreshWidgets theme=mihrab_night
+    12-16 12:22:26.186  4933  4933 D TarteelWidget: refreshWidgets theme=mihrab_night
+    12-16 12:22:26.306  4933  4933 D TarteelWidget: refreshWidgets theme=mihrab_night
+    12-16 12:22:26.339  4933  4933 D TarteelWidget: refreshWidgets theme=mihrab_night
+    12-16 12:22:26.397  4933  4933 D TarteelWidget: refreshWidgets theme=mihrab_night
+    12-16 12:22:26.452  4933  4933 D TarteelWidget: refreshWidgets theme=mihrab_night
+    12-16 12:22:26.584  4933  4933 D TarteelWidget: refreshWidgets theme=mihrab_night
+    12-16 12:22:26.627  4933  4933 D TarteelWidget: refreshWidgets theme=mihrab_night
+    12-16 12:22:26.714  4933  4933 D TarteelWidget: refreshWidgets theme=mihrab_night
+    12-16 12:22:26.778  4933  4933 D TarteelWidget: refreshWidgets theme=mihrab_night
+    12-16 12:22:26.819  4933  4933 D TarteelWidget: refreshWidgets theme=mihrab_night
+    12-16 12:22:26.919  4933  4933 D TarteelWidget: refreshWidgets theme=mihrab_night
+    12-16 12:22:26.970  4933  4933 D TarteelWidget: refreshWidgets theme=mihrab_night
+    12-16 12:22:27.009  4933  4933 D TarteelWidget: refreshWidgets theme=mihrab_night
+    12-16 12:22:27.072  4933  4933 D TarteelWidget: refreshWidgets theme=mihrab_night
+  home_ok=YES
+  dump_dlg=ok bytes=13076
+  focus_app=ok
+  dump_gh=ok bytes=13076
+  go_home=441 202
+  dump_nav=ok bytes=7096
+  nav=ui 168 2192
+  dump_sc=ok bytes=11733
+  dump_sc=ok bytes=10824
+  dump_sc=ok bytes=10053
+  dump_sc=ok bytes=10053
+  dump_sc=ok bytes=10053
+  dump_sc=ok bytes=10053
+  dump_sc=ok bytes=10053
+  dump_sc=ok bytes=10053
+  dump_sc=ok bytes=10053
+  dump_sc=ok bytes=10053
+  batt_before_sheet=NOT_FOUND — الشيت مش موجود في الإعدادات
+  batt_whitelist_after=1
+  batt_appops_after=Error: Unknown operation string: REQUEST_IGNORE_BATTERY_OPTI
+  dump_dlg=ok bytes=10053
+  focus_app=ok
+  dump_gh=ok bytes=10053
+  go_home_tab=664 2192
+  dump_gh=ok bytes=7096
+  go_home=441 202
+  dump_nav=ok bytes=13076
+  nav=ui 168 2192
+  dump_sc=ok bytes=11733
+  dump_sc=ok bytes=10454
+  dump_sc=ok bytes=10053
+  dump_sc=ok bytes=10053
+  dump_sc=ok bytes=10053
+  dump_sc=ok bytes=10053
+  dump_sc=ok bytes=10053
+  dump_sc=ok bytes=10053
+  dump_sc=ok bytes=10053
+  dump_sc=ok bytes=10053
+  batt_after_sheet=NOT_FOUND — الشيت مش موجود في الإعدادات
+  dump_net1=ok bytes=7194
+  https_example_domain=NO
+  https_error_text=NO
+== ١ · تذكير مناسبة هجرية ==
+  dump_dlg=ok bytes=12644
+  focus_act=      topResumedActivity=ActivityRecord{9ca4f5b u0 com.google.android.apps.nexuslauncher/.NexusLaunc
+  focus_app=retry0
+  dump_dlg=ok bytes=10053
+  focus_app=ok
+  dump_gh=ok bytes=10053
+  go_home_tab=664 2192
+  dump_gh=ok bytes=13076
+  go_home=441 202
+  dump_nav=ok bytes=7096
+  nav=ui 168 2192
+  dump_sc=ok bytes=11733
+  dump_sc=ok bytes=10823
+  reminders_row=540 635
+  dump_rem=ok bytes=16817
+  reminders_page_nodes:
+    (943, 139, 1070, 265) | رجوع
+    (354, 162, 726, 241) | تذكيرات المواعيد
+    (32, 307, 1049, 375) | تذكير في وقته ما بيقطعش إنصاتك، وبيوقف لوحده وقت ما تكون بتسمع.
+    (32, 375, 1049, 611) | ورد القرآن
+    كل يوم
+    وقت وردك اليومي. افتح ترتيل واقرأ صفحتك.
+    ٨:٠٠ م
+    (880, 419, 1006, 545) | تغيير الوقت
+    (32, 611, 1049, 847) | أذكار الصباح
+    كل يوم
+    ابدأ يومك بأذكار الصباح.
+    ٦:٣٠ ص
+    (880, 656, 1006, 782) | تغيير الوقت
+    (32, 847, 1049, 1084) | أذكار المساء
+    كل يوم
+    وقت أذكار المساء.
+    ٦:٣٠ م
+    (880, 892, 1006, 1018) | تغيير الوقت
+    (32, 1084, 1049, 1320) | ورد الختمة
+    كل يوم
+    لسه صفحتك النهاردة مستنية.
+    ٩:٠٠ م
+    (880, 1128, 1006, 1254) | تغيير الوقت
+    (32, 1320, 1049, 1556) | سورة الكهف
+    الجمعة
+    يوم الجمعة: اقرأ سورة الكهف.
+    ٩:٠٠ ص
+    (880, 1364, 1006, 1490) | تغيير الوقت
+    (32, 1556, 1049, 1792) | الأيام البيض
+    ١٣ و١٤ و١٥ من كل شهر هجري
+  shot=reminders_page.png bytes=233804
+  hijri_switch_ashura=173 2136
+  dump_rem2=ok bytes=16816
+  shot=reminders_after_toggle.png bytes=233941
+  alarms_after_hijri_toggle=1 whens=1813089600000
+  clock_delta=0
+  fired=48s key=key='com.tarteel.app'
+  shot=shade_hijri_collapsed.png bytes=152581
+  dump_sh_hijri=ok bytes=51547
+  expand_button=964 677
+  shot=shade_hijri_expanded.png bytes=165436
+  dump_shx_hijri=ok bytes=50499
+  expanded_differs=YES
+  action_buttons=
+  notif_hijri keys=key='com.tarteel.app' key=0|com.tarteel.app|4270|null|10192 key=0|com.tarteel.app|4270|null|10192: 
+        NotificationRecord(0x01ffbfdf: pkg=com.tarteel.app user=UserHandle{0} id=4270 tag=null importance=4 key=0|com.tarteel.app|4270|null|10192: Notification(chan
+                actions={
+                    android.title=String (عاشوراء)
+                    android.text=String (يوم عاشوراء. صيامه يكفّر السنة الماضية.
+        NotificationRecord(0x0aee8027: pkg=com.google.android.apps.wellbeing user=UserHandle{0} id=12 tag=null importance=2 key=0|com.google.android.apps.wellbeing|
+                    android.title=String (Need time to focus?)
+                    android.text=String (Use Focus mode to pause distracting apps. Tap to set up.)
+                    android.bigText=String (Use Focus mode to pause distracting apps. Tap to set up.)
+        NotificationRecord(0x07ede176: pkg=android user=UserHandle{-1} id=2147483647 tag=ranker_group importance=2 key=-1|android|2147483647|ranker_group|1000|ranke
+== ٢ · تذكير الورد ==
+  dump_dlg=ok bytes=16816
+  focus_app=ok
+  dump_dlg=ok bytes=16816
+  focus_app=ok
+  dump_gh=ok bytes=16816
+  go_home_roroo=1006 202
+  dump_gh=ok bytes=16816
+  go_home_back=1
+  dump_gh=ok bytes=10823
+  go_home_tab=664 2192
+  dump_gh=ok bytes=7096
+  go_home=441 202
+  dump_nav=ok bytes=7096
+  nav=ui 168 2192
+  dump_st0=ok bytes=11733
+  settings_nodes:
+    (782, 42, 1017, 142) | الإعدادات
+    (623, 152, 1017, 207) | الثيم والأذان والقراءة والتنبيهات
+    (63, 270, 1017, 318) | الثيم
+    (761, 373, 983, 583) | ليلة المحراب
+    (540, 373, 761, 583) | ورق المصحف
+    (319, 373, 540, 583) | نيلي
+    (97, 373, 319, 583) | عبّاسي
+    (63, 638, 1017, 685) | الثيم المختار يُطبَّق على كل الشاشات والودجت فورًا.
+    (63, 748, 1017, 795) | الأذان
+    (108, 819, 972, 958) | صوت الأذان، أذان مكة
+    (108, 958, 972, 1095) | مواقيت الصلاة، رشيد
+    (63, 1160, 1017, 1208) | القراءة
+    (108, 1231, 972, 1370) | تشغيل آية آية
+    (108, 1370, 972, 1509) | تمييز الكلمة أثناء التلاوة
+    (108, 1509, 972, 1649) | شكل علامة المتابعة، لون الآية
+    (108, 1649, 972, 1788) | الترجمة، الإنجليزية
+    (108, 1788, 972, 1927) | القارئ الافتراضي، مشاري راشد العفاسي
+    (108, 1927, 972, 2066) | شكل قائمة السور، بطاقات بنجمة
+    (108, 2066, 972, 2205) | شكل المشغّل، غلاف وأزرار
+    (108, 2205, 972, 2337) | المتابعة للسورة اللي بعدها
+  dump_sc=ok bytes=11733
+  dump_sc=ok bytes=10960
+  wird_toggle=540 1546
+  dump_dlg=ok bytes=10645
+  dump_wird=ok bytes=10645
+    NONE
+  alarms=1 whens=1813176000000
+  clock_delta=0
+  fired=48s key=key=0
+  shot=shade_wird_collapsed.png bytes=168790
+  dump_sh_wird=ok bytes=56018
+  expand_button=964 677
+  shot=shade_wird_expanded.png bytes=170785
+  dump_shx_wird=ok bytes=56012
+  expanded_differs=YES
+  action_buttons=
+  notif_wird keys=key='com.tarteel.app' key=0|com.tarteel.app|2147483647|ranker_group|10192|ranker_group key=0|com.tarteel.app|2147483647|
+        NotificationRecord(0x0599dc20: pkg=com.tarteel.app user=UserHandle{0} id=2147483647 tag=ranker_group importance=4 key=0|com.tarteel.app|2147483647|ranker_gr
+        NotificationRecord(0x01ffbfdf: pkg=com.tarteel.app user=UserHandle{0} id=4270 tag=null importance=4 key=0|com.tarteel.app|4270|null|10192: Notification(chan
+                actions={
+                    android.title=String (عاشوراء)
+                    android.text=String (يوم عاشوراء. صيامه يكفّر السنة الماضية.
+        NotificationRecord(0x06144a7f: pkg=com.tarteel.app user=UserHandle{0} id=3101 tag=null importance=4 key=0|com.tarteel.app|3101|null|10192: Notification(chan
+                    android.title=String (ورد القرآن)
+                    android.text=String (وقت وردك اليومي. افتح ترتيل واقرأ صفحتك.)
+== ٣ · إشعار الأذان ==
+  dump_dlg=ok bytes=10645
+  focus_app=ok
+  dump_dlg=ok bytes=10645
+  focus_app=ok
+  dump_gh=ok bytes=10645
+  go_home_tab=664 2192
+  dump_gh=ok bytes=7096
+  go_home=441 202
+  dump_nav=ok bytes=13098
+  nav=ui 168 2192
+  dump_sc=ok bytes=11733
+  dump_tht0=ok bytes=11733
+  adhan_card_theme_tap=650 478
+  dump_dlg=ok bytes=11733
+  focus_app=ok
+  dump_gh=ok bytes=11733
+  go_home_tab=664 2192
+  dump_gh=ok bytes=13098
+  go_home=441 202
+  dump_nav=ok bytes=7096
+  nav=ui 168 2192
+  dump_sc=ok bytes=11733
+  prayer=540 1026
+  dump_p0=ok bytes=14149
+  shot=prayer_times_page.png bytes=159870
+  prayer_times_nodes:
+    (943, 139, 1070, 265) | رجوع
+    (375, 162, 705, 241) | مواقيت الصلاة
+    (63, 317, 1017, 443) | التاريخ الهجري: ١١ محرم ١٤٤٩ هـ، تقديري بانتظار إعلان دار الإفتاء
+    ١١ محرم ١٤٤٩ هـ — تقديري، بانتظار إعلان دار الإفتاء
+    (63, 475, 1017, 755) | الصلاة الجاية: الفجر
+    ٤:٠٤ ص · رشيد
+    باقي ٥ ساعة و٣ دقيقة
+    (63, 755, 1017, 834) | المواقيت بتوقيت القاهرة.
+    (63, 876, 1017, 1015) | الفجر
+    ٤:٠٤ ص
+    (383, 881, 540, 1007) | أذان الفجر
+    (63, 1015, 1017, 1154) | الظهر
+    ١:٠٠ م
+    (383, 1021, 540, 1147) | أذان الظهر
+    (63, 1154, 1017, 1294) | العصر
+    ٤:٣٨ م
+    (383, 1160, 540, 1286) | أذان العصر
+    (63, 1294, 1017, 1433) | المغرب
+    ٨:٠٤ م
+    (383, 1299, 540, 1425) | أذان المغرب
+    (63, 1433, 1017, 1572) | العشاء
+    ٩:٤٠ م
+  fajr_switch=461 944
+  dump_dlg=ok bytes=14142
+  fsi_state_denied=USE_FULL_SCREEN_INTENT: ignore; time=+1d0h1m54s781ms ago 
+  alarms=7 whens=1813194281000 1813262400000 1813280685000 1813367092000 1813453501000 1813539912000 1813626325000
+  clock_delta=0
+  keyguard_enable=Lock screen disabled set to false 
+  fired=36s key=key=0
+  shot=adhan_lockscreen_fsi_denied.png bytes=1178640
+  dump_lk1=ok bytes=34478
+  lockscreen_focus_denied=  mCurrentFocus=Window{5581f87 u0 NotificationShade}
+  lockscreen_texts:
+    (179, 628, 240, 671) | ترتيل
+    (891, 576, 1038, 723) | Expand
+    (179, 702, 324, 753) | أذان الفجر
+    (324, 702, 1006, 753) | يُبثّ الآن · باقي ٣ د ٩ ث
+    (179, 852, 310, 903) | ورد القرآن
+    (320, 858, 331, 901) | •
+    (341, 858, 377, 901) | 5 hours ago
+    (179, 908, 891, 961) | وقت وردك اليومي. افتح ترتيل واقرأ صفحتك.
+    (891, 800, 1038, 1018) | Expand
+    (74, 175, 485, 474) | 1:04
+    (84, 474, 300, 523) | Thu, Jun 17
+    (50, 0, 481, 128) | T-Mobile
+    (733, 44, 772, 83) | Wifi signal full.
+    (772, 35, 811, 93) | Phone signal full.
+  keyguard_state=    mShowingDream=false mDreamingLockscreen=true
+  lockscreen_card=0
+  lockscreen_stop_btn=0
+  lockscreen_mute_btn=0
+  lockscreen_visibility=
+  lockscreen_adhan_records=1
+  lockscreen_prayer_name=الفجر 
+  lockscreen_small_icon=icon=Icon(typ=RESOURCE pkg=com.tarteel.app id=0x7f0d0000) icon=Icon(typ=RESOURCE pkg=com.tarteel.app id=0x7f0700b7) 
+  keyguard_showing=  mCurrentFocus=Window{5581f87 u0 NotificationShade}
+  lk_audio_before=piid:127 state:started 
+  lockscreen_mute_tap=NONE
+  lockscreen_expand_tap=964 909
+  dump_lk3=ok bytes=38228
+  shot=lockscreen_expanded.png bytes=98686
+  lockscreen_expanded_stop=0 mute=0 fatah=1
+  lockscreen_expanded_countdown=باقي ٢ د ٥٩ ث" resource-id="com.android.systemui:id/notification_text" class="android.widget.TextView" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[324,694][1006,745]" /></node></node></node></node><node index="4" text="" resource-id="com.android.systemui:id/fake_shadow" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[42,568][1038,1295]" /></node><node index="1" text="" resource-id="com.android.systemui:id/expandableNotificationRow" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="true" password="false" selected="false" bounds="[42,792][1038,1101]"><node index="1" text="" resource-id="com.android.systemui:id/backgroundNormal" class="android.view.View" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[42,792][1038,1101]" /><node index="2" text="" resource-id="com.android.systemui:id/backgroundDimmed" class="android.view.View" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[42,792][1038,1101]" /><node index="3" text="" resource-id="com.android.systemui:id/expanded" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[42,792][1038,1101]"><node index="0" text="" resource-id="android:id/status_bar_latest_event_content" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[42,792][1038,1101]"><node index="0" text="" resource-id="android:id/notification_action_list_margin_target" class="android.widget.LinearLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[42,792][1038,1049]"><node index="0" text="" resource-id="" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[42,792][1038,1049]"><node index="0" text="" resource-id="android:id/notification_header" class="android.widget.RelativeLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[42,792][1038,939]"><node index="0" text="" resource-id="android:id/notification_top_line" class="android.view.ViewGroup" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[42,792][891,939]"><node index="0" text="ترتيل" resource-id="android:id/app_name_text" class="android.widget.TextView" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[179,844][240,887]" /><node index="1" text="•" resource-id="android:id/time_divider" class="android.widget.TextView" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[250,844][261,887]" /><node index="2" text="5 hours ago" resource-id="android:id/time" class="android.widget.TextView" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[271,844][307,887]" /></node><node NAF="true" index="1" text="" resource-id="android:id/alternate_expand_target" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[42,792][179,939]" /><node index="2" text="" resource-id="android:id/icon" class="android.widget.ImageView" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[84,834][147,897]" /><node index="3" text="" resource-id="android:id/expand_button" class="android.widget.Button" package="com.android.systemui" content-desc="Collapse" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[891,792][1038,939]"><node index="0" text="" resource-id="android:id/expand_button_pill" class="android.widget.LinearLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[933,834][996,897]"><node index="0" text="" resource-id="android:id/expand_button_icon" class="android.widget.ImageView" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[933,834][996,897]" /></node></node></node><node index="1" text="" resource-id="android:id/notification_main_column" class="android.widget.LinearLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[179,923][996,1049]"><node index="0" text="ورد القرآن" resource-id="android:id/title" class="android.widget.TextView" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[179,923][996,980]" /><node index="1" text="وقت وردك اليومي. افتح ترتيل واقرأ صفحتك." resource-id="android:id/text" class="android.widget.TextView" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[179,996][996,1049]" /></node></node></node></node></node><node index="4" text="" resource-id="com.android.systemui:id/fake_shadow" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[42,792][1038,1101]" /></node><node index="2" text="" resource-id="" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[42,1106][1038,1264]"><node index="0" text="" resource-id="com.android.systemui:id/content" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[84,1106][996,1264]"><node index="0" text="Manage" resource-id="com.android.systemui:id/manage_text" class="android.widget.Button" package="com.android.systemui" content-desc="Manage" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[84,1138][321,1264]" /><node index="1" text="Clear all" resource-id="com.android.systemui:id/dismiss_text" class="android.widget.Button" package="com.android.systemui" content-desc="Clear all notifications." checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[759,1138][996,1264]" /></node></node></node><node index="3" text="" resource-id="com.android.systemui:id/split_shade_status_bar" class="android.view.ViewGroup" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[0,0][1080,315]"><node index="0" text="1:04 " resource-id="com.android.systemui:id/clock" class="android.widget.TextView" package="com.android.systemui" content-desc="1:04 AM" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[50,0][138,126]" /><node index="1" text="Thu, Jun 17" resource-id="com.android.systemui:id/date" class="android.widget.TextView" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[159,31][481,94]" /><node index="3" text="" resource-id="com.android.systemui:id/statusIcons" class="android.widget.LinearLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[803,32][904,95]"><node index="0" text="" resource-id="com.android.systemui:id/wifi_combo" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[803,34][849,92]"><node index="0" text="" resource-id="com.android.systemui:id/wifi_group" class="android.widget.LinearLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[810,34][849,92]"><node index="0" text="" resource-id="com.android.systemui:id/wifi_combo" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[810,43][849,82]"><node index="0" text="" resource-id="com.android.systemui:id/wifi_signal" class="android.widget.ImageView" package="com.android.systemui" content-desc="Wifi signal full." checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[810,43][849,82]" /></node></node></node><node index="1" text="" resource-id="com.android.systemui:id/mobile_combo" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="Phone signal full." checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[849,34][888,92]"><node index="0" text="" resource-id="com.android.systemui:id/mobile_group" class="android.widget.LinearLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[849,34][888,92]"><node index="0" text="" resource-id="" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[849,43][888,82]"><node index="0" text="" resource-id="com.android.systemui:id/mobile_signal" class="android.widget.ImageView" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[849,43][888,82]" /></node></node></node></node><node index="4" text="" resource-id="com.android.systemui:id/batteryRemainingIcon" class="android.widget.LinearLayout" package="com.android.systemui" content-desc="Battery charging, 100 percent." checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[904,32][1027,95]"><node index="0" text="" resource-id="" class="android.widget.ImageView" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[904,46][924,80]" /><node index="1" text="100%" resource-id="com.android.systemui:id/battery_percentage_view" class="android.widget.TextView" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[924,32][1027,95]" /></node></node></node><node index="2" text="" resource-id="com.android.systemui:id/keyguard_bottom_area" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[0,0][1080,2400]"><node index="0" text="" resource-id="com.android.systemui:id/overlay_container" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[0,0][1080,2400]"><node index="0" text="" resource-id="com.android.systemui:id/lockscreen_opa" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[0,2321][1080,2400]"><node index="0" text="" resource-id="" class="android.widget.LinearLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[0,2321][1080,2347]"><node index="0" text="" resource-id="" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[0,2321][540,2347]" /><node index="1" text="" resource-id="" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[540,2321][1080,2347]" /></node></node></node></node></node><node index="5" text="" resource-id="com.android.systemui:id/keyguard_message_area_container" class="android.widget.LinearLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[0,63][1080,2400]" /></node></hierarchy>
+  lockscreen_expanded_texts:
+    (324, 694, 1006, 745) | يُبثّ الآن · باقي ٢ د ٥٩ ث
+    (179, 996, 996, 1049) | وقت وردك اليومي. افتح ترتيل واقرأ صفحتك.
+  keyguard_dismissed_focus=  mCurrentFocus=Window{cb90edc u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.
+  adhan_player_denied=
+  shot=shade_adhan_collapsed.png bytes=184317
+  dump_sh_adhan=ok bytes=59640
+  shade_group_expand=964 641
+  dump_shg_adhan=ok bytes=58151
+  shade_item_expand=NONE (anchor=الأذان يُبثّ الآن)
+  shot=shade_adhan_expanded.png bytes=169431
+  dump_shx_adhan=ok bytes=58151
+  expanded_differs=YES
+  action_buttons=
+  action_texts=كتم الصوت | إيقاف الأذان | Clear all silent notifications | Clear all notifications.
+  shade_item_texts:
+    (211, 657, 859, 708) | أذان الفجر
+    (211, 708, 859, 751) | يُبثّ الآن · باقي ٢ د ٤٩ ث
+    (147, 783, 358, 909) | كتم الصوت
+    (369, 783, 590, 909) | إيقاف الأذان
+    (341, 1030, 377, 1073) | 5 hours ago
+  shot=shade_adhan_open_a.png bytes=169431
+  shot=shade_adhan_open_b.png bytes=169218
+  shot=shade_adhan_open_c.png bytes=169561
+  open_md5=c3dc83f200339da1eb9b1b3cfa7ec059 914512da09fcadba6f7d496721c9c833 f0c5088a2cf3850bf825f286a08a33f4 
+  open_card_texts:
+    (42, 126, 529, 284) | Internet,AndroidWifi
+    (163, 179, 418, 230) | Internet
+    (550, 126, 1037, 284) | Bluetooth.
+    (671, 179, 979, 230) | Bluetooth
+    (42, 305, 529, 463) | Flashlight, Camera in use
+    (163, 358, 471, 409) | Flashlight
+    (550, 305, 1037, 463) | Do Not Disturb.
+    (671, 358, 979, 409) | Do Not Disturb
+    (211, 657, 859, 708) | أذان الفجر
+    (211, 708, 859, 751) | يُبثّ الآن · باقي ٢ د ٤٩ ث
+    (891, 568, 1038, 820) | Expand
+    (147, 783, 358, 909) | كتم الصوت
+    (369, 783, 590, 909) | إيقاف الأذان
+    (179, 1024, 310, 1075) | ورد القرآن
+    (320, 1030, 331, 1073) | •
+    (341, 1030, 377, 1073) | 5 hours ago
+    (179, 1080, 891, 1133) | وقت وردك اليومي. افتح ترتيل واقرأ صفحتك.
+    (891, 972, 1038, 1190) | Expand
+    (53, 1237, 207, 1363) | Silent
+    (901, 1237, 1027, 1363) | Clear all silent notifications
+    (179, 1420, 508, 1471) | Need time to focus?
+    (179, 1476, 891, 1529) | Use Focus mode to pause distracting apps. Tap to set up.
+    (891, 1368, 1038, 1586) | Expand
+    (179, 1643, 405, 1686) | Android System
+    (852, 1591, 1038, 1738) | Expand
+    (894, 1633, 933, 1696) | 2
+    (179, 1717, 561, 1768) | Serial console enabled
+    (561, 1717, 1006, 1768) | Performance is impacted. To disable, check bootloader.
+    (179, 1789, 840, 1840) | Configure AT Translated Set 2 keyboard
+    (840, 1789, 1006, 1840) | Tap to select language and layout
+  mute_btn_live=252 846
+  mute_card_still=1
+  mute_card_texts=android.title=String (أذان الفجر) android.text=String (مكتوم · باقي ١ د ٣٨ ث) android.title=String (ورد القرآن) android.text=String (وقت وردك اليومي. افتح ترتيل واقرأ صفحتك.) 
+  dump_shm=ok bytes=58162
+  shot=shade_adhan_after_mute.png bytes=168777
+  mute_tree_texts:
+    (211, 708, 859, 751) | مكتوم · باقي ١ د ٣٨ ث
+    (147, 783, 342, 909) | إلغاء الكتم
+    (353, 783, 574, 909) | إيقاف الأذان
+  audio_after_mute=piid:127 state:paused mutedState:none 
+  stream_alarm_after_mute=- STREAM_ALARM:    Muted: false    Muted Internally: false 
+  audio_after_mute_15s=piid:127 state:paused mutedState:none 
+  stream_alarm_after_mute_15s=- STREAM_ALARM:    Muted: false    Muted Internally: false 
+  mute_countdown=باقي ١ د ٣٨ ث
+  unmute_btn=535 1106
+  audio_after_unmute=piid:127 state:paused mutedState:none 
+  stream_alarm_after_unmute=- STREAM_ALARM:    Muted: false    Muted Internally: false 
+  unmute_countdown=باقي ١ د ٣٨ ث
+  unmute_card_texts=android.title=String (أذان الفجر) android.text=String (مكتوم · باقي ١ د ٣٨ ث) android.title=String (Need time to focus?) android.text=String (Use Focus mode to pause distracting apps. Tap to set up.) 
+  dump_shu=ok bytes=14144
+  shot=shade_adhan_after_unmute.png bytes=158790
+  unmute_tree_texts:
+    باقي ٨ ساعة و٥٣ دقيقة
+  audio_alarm_a=piid:127 u/pid:10192/4933 state:paused usage=USAGE_ALARM 
+  audio_notif_a=
+  adhan_service_log=
+  notif_texts_a=android.text=String (مكتوم · باقي ١ د ٣٨ ث) android.text=String (Use Focus mode to pause distracting apps. Tap to set up.) android.text=String (Performance is impacted. To disable, check bootloader.) 
+  notif_small_icon=icon=Icon(typ=RESOURCE pkg=com.tarteel.app id=0x7f0d0000) icon=Icon(typ=RESOURCE pkg=com.tarteel.app id=0x7f0700b7) 
+  card_prayer_name_a=الفجر 
+  notif_texts_b=android.text=String (مكتوم · باقي ١ د ٣٨ ث) android.text=String (Use Focus mode to pause distracting apps. Tap to set up.) android.text=String (Performance is impacted. To disable, check bootloader.) 
+  countdown_changed=NO
+  audio_alarm_b=piid:127 u/pid:10192/4933 state:paused usage=USAGE_ALARM 
+  adhan_when_a=when=1813176000261 adhan_when_b=when=1813176000261
+  adhan_audio_ended_after_s=60
+  adhan_records_after_end=0
+  shot=after_adhan_end.png bytes=158497
+  mute_btn=252 846
+  adhan_actions_block:
+  adhan_fields=
+  adhan_title_body=channel=? title='Configure AT Translated Set 2 keyboard' text='Tap to select language and layout'
+  adhan_notif_channel=
+  adhan_action_titles:
+    (147, 783, 358, 909) | كتم الصوت
+    (369, 783, 590, 909) | إيقاف الأذان
+  audio_before_stop=
+  adhan_stop_btn=479 846
+  after_click_main_activity_starts=0
+  after_click_app_proc_starts=0
+  after_click_focus=  mCurrentFocus=Window{6fc534f u0 com.tarteel.app/com.tarteel.app.MainActivity}
+  audio_after_stop=
+  audio_notif_stopped_count=0
+  notif_after_stop_tarteel_records=0
+  notif_after_stop_adhan_present=0
+  shot=after_adhan_stop.png bytes=159003
+  channels_by_id:
+  fullscreen=DEFERRED — الشاشة الكاملة بتتقاس لما تتبني مع المشغّل
+== ٤ · إشعار المشغّل ==
+  dump_dlg=ok bytes=14144
+  focus_app=ok
+  dump_gh=ok bytes=14144
+  go_home_roroo=1006 202
+  dump_gh=ok bytes=11733
+  go_home_tab=664 2192
+  dump_gh=ok bytes=7096
+  go_home=441 202
+  dump_h2=ok bytes=13098
+  home_nodes_for_player:
+    (546, 162, 759, 241) | المصحف
+    (378, 139, 504, 265) | المفضلة
+    (252, 139, 378, 265) | المصحف
+    (126, 139, 252, 265) | ابحث عن سورة
+    (0, 139, 126, 265) | تبديل العرض بين قائمة وشبكة
+    (357, 307, 1038, 433) | التاريخ الهجري: ١٢ محرم ١٤٤٩ هـ، تقديري بانتظار إعلان دار الإفتاء
+    ١٢ محرم ١٤٤٩ هـ — تقديري، بانتظار إعلان دار الإفتاء
+    (708, 433, 1038, 538) | آخر ما شغّلت
+    (410, 666, 670, 724) | لم تشغّل سورة بعد
+    (42, 895, 1038, 1078) | الختمة
+  net=PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data. 64 bytes from 8.8.8.8: icmp_seq=1 ttl=255 time=22.9 ms 
+  surah_row=540 1411
+  dump_dlg=ok bytes=8784
+  focus_app=ok
+  dump_s1=ok bytes=8784
+  focus_before_play=  mCurrentFocus=Window{6fc534f u0 com.tarteel.app/com.tarteel.app.MainActivity}
+  play_button=540 2063
+  dump_s2=ok bytes=8793
+  play_state='إيقاف مؤقت' box=(477, 2000, 603, 2126)
+  player_error='جرّب تاني' box=(32, 2208, 281, 2334)
+  media_session_state=state=ERROR(7) state=NONE(0) 
+  media_session_lines=5
+      Last MediaButtonReceiver: MBR {pi=PendingIntent{126f655: PendingIntentRecord{762f86a com.tarteel.app broadcastIntent}}, componentName=ComponentInfo{
+          state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=26767, actions=0, custom actions=[], active item id=-1,
+          state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=26783, actions=0, custom actions=[], active item id=-1,
+          state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=29711, actions=0, custom actions=[], active item id=-1,
+          state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=29759, actions=0, custom actions=[], active item id=-1,
+          state=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=1.0, updated=31944, actions=8192, custom actions=[], active item id=-
+  audio_started=0
+  shot=shade_player_collapsed.png bytes=127898
+  dump_sh_player=ok bytes=39892
+  expand_button=964 772
+  shot=shade_player_expanded.png bytes=118396
+  dump_shx_player=ok bytes=40218
+  expanded_differs=YES
+  action_buttons=
+  notif_player keys=key='com.tarteel.app' 
+        NotificationRecord(0x0aee8027: pkg=com.google.android.apps.wellbeing user=UserHandle{0} id=12 tag=null importance=2 key=0|com.google.android.apps.wellbeing|
+                    android.title=String (Need time to focus?)
+                    android.text=String (Use Focus mode to pause distracting apps. Tap to set up.)
+                    android.bigText=String (Use Focus mode to pause distracting apps. Tap to set up.)
+        NotificationRecord(0x07ede176: pkg=android user=UserHandle{-1} id=2147483647 tag=ranker_group importance=2 key=-1|android|2147483647|ranker_group|1000|ranke
+        NotificationRecord(0x06ba8be4: pkg=android user=UserHandle{-1} id=55 tag=null importance=2 key=-1|android|55|null|1000: Notification(channel=DEVELOPER short
+                    android.title=String (Serial console enabled)
+                    android.text=String (Performance is impacted. To disable, check bootloader.)
+    notif_      1 channel=discovery_notifications
+    notif_      1 template=String
+  shot=player_screen.png bytes=1863931
+  media_actions=0
+== ٥ · الويدجت على الشاشة الرئيسية ==
+  dump_w0=ok bytes=12629
+  shot=home_before_widget.png bytes=1366567
+  home_nodes_before:
+    (99, 292, 1023, 354) | Thu, Jun 17
+    (309, 1479, 519, 1751) | Gmail
+    (561, 1479, 771, 1751) | Photos
+    (813, 1479, 1023, 1751) | YouTube
+    (0, 128, 1080, 2337) | Home
+    (76, 1873, 249, 2068) | Phone
+    (328, 1873, 501, 2068) | Messages
+    (580, 1873, 753, 2068) | Chrome
+    (832, 1873, 1004, 2068) | ترتيل
+    (75, 2125, 1004, 2290) | Search
+    (86, 2144, 212, 2270) | Google app
+    (741, 2125, 867, 2290) | Voice search
+  dump_dlg=ok bytes=12629
+  dump_w1=ok bytes=5943
+  shot=home_longpress.png bytes=1291609
+  longpress_nodes:
+    (472, 593, 1039, 730) | Wallpaper &amp; style
+    (472, 735, 1039, 872) | Widgets
+    (472, 877, 1039, 1014) | Home settings
+  widgets_menu=755 803
+  dump_w2=ok bytes=32005
+  shot=widget_picker.png bytes=230784
+  picker_nodes:
+    (252, 1511, 771, 1568) | Android System Intelligence
+    (252, 1568, 419, 1619) | 1 shortcut
+    (252, 1746, 386, 1803) | Battery
+    (252, 1803, 393, 1854) | 1 widget
+    (252, 1981, 418, 2038) | Calendar
+    (252, 2038, 412, 2089) | 2 widgets
+    (252, 2216, 399, 2273) | Chrome
+    (252, 2273, 412, 2324) | 4 widgets
+    (42, 272, 1038, 357) | Widgets
+    (42, 420, 1038, 547) | Search
+    (57, 652, 1023, 1238) | ترتيل
+    (89, 681, 104, 717) | ☾
+    (115, 681, 918, 717) | ١٣ جمادى الآخرة ١٤٤٨
+    (918, 682, 991, 715) | ترتيل ✦
+    (89, 765, 208, 798) | الصلاة القادمة
+    (89, 798, 197, 855) | المغرب
+    (218, 801, 295, 852) | ٥:١٧ م
+    (89, 855, 282, 901) | ساعة و٥٩ دقيقة
+    (89, 901, 197, 934) | متبقي للأذان
+    (141, 982, 186, 1015) | الفجر
+    (124, 1015, 203, 1054) | ٥:٠٣ ص
+    (282, 982, 345, 1015) | الشروق
+    (272, 1015, 355, 1054) | ٦:٢٧ ص
+    (442, 982, 486, 1015) | الظهر
+    (422, 1015, 505, 1054) | ١١:٥٠ ص
+  dump_wp=ok bytes=32005
+  picker_found_at_scroll=1
+  app_in_picker=540 945
+  dump_w3=ok bytes=32005
+  shot=widget_preview.png bytes=230044
+  preview_nodes:
+    (252, 1511, 771, 1568) | Android System Intelligence
+    (252, 1568, 419, 1619) | 1 shortcut
+    (252, 1746, 386, 1803) | Battery
+    (252, 1803, 393, 1854) | 1 widget
+    (252, 1981, 418, 2038) | Calendar
+    (252, 2038, 412, 2089) | 2 widgets
+    (252, 2216, 399, 2273) | Chrome
+    (252, 2273, 412, 2324) | 4 widgets
+    (42, 272, 1038, 357) | Widgets
+    (42, 420, 1038, 547) | Search
+    (57, 652, 1023, 1238) | ترتيل
+    (89, 681, 104, 717) | ☾
+    (115, 681, 918, 717) | ١٣ جمادى الآخرة ١٤٤٨
+    (918, 682, 991, 715) | ترتيل ✦
+    (89, 765, 208, 798) | الصلاة القادمة
+    (89, 798, 197, 855) | المغرب
+    (218, 801, 295, 852) | ٥:١٧ م
+    (89, 855, 282, 901) | ساعة و٥٩ دقيقة
+    (89, 901, 197, 934) | متبقي للأذان
+    (141, 982, 186, 1015) | الفجر
+    (124, 1015, 203, 1054) | ٥:٠٣ ص
+    (282, 982, 345, 1015) | الشروق
+    (272, 1015, 355, 1054) | ٦:٢٧ ص
+    (442, 982, 486, 1015) | الظهر
+    (422, 1015, 505, 1054) | ١١:٥٠ ص
+  preview_bounds=[57,652][1023,1238]
+  add_button=NONE
+  input_usage_probe_exit=0
+  preview_center=540 945
+  drag_from=540 945
+  input_usage=Usage: input [<source>] [-d DISPLAY_ID] <command> [<arg>...]  The sources are:        touchnavigation       touchscreen       joystick       stylus       touchpad       gamepad       dpad       mouse       keyboard       trackball  -d: spec
+  dump_w4=ok bytes=4694
+  draganddrop=OK
+  dump_w4=ok bytes=4694
+  appwidget_tarteel_lines=3
+  appwidget_bound:
+      [28] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{com.tarteel.app/com.tarteel.app.TarteelPrayerWidgetProvider}}
+      [29] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{com.tarteel.app/com.tarteel.app.TarteelWidgetProvider}}
+      [30] provider ProviderId{user:0, app:10156, cmp:ComponentInfo{com.google.android.contacts/com.google.android.apps.contacts.widget.favoritecontactsgrid.FavoriteContactsGridWidgetReceiver}}
+      [31] provider ProviderId{user:0, app:10156, cmp:ComponentInfo{com.google.android.contacts/com.google.android.apps.contacts.widget.singlecontact.SingleContactWidgetProvider}}
+        provider=ProviderId{user:0, app:10192, cmp:ComponentInfo{com.tarteel.app/com.tarteel.app.TarteelPrayerWidgetProvider}}
+        host.callbacks=com.android.internal.appwidget.IAppWidgetHost$Stub$Proxy@5dfadc0
+  shot=widget_placed.png bytes=1111828
+  dump_w4=ok bytes=25669
+  shot=widget_home.png bytes=1112809
+  widget_home_texts:
+    (99, 292, 1023, 354) | Thu, Jun 17
+    (57, 537, 1023, 1123) | ترتيل
+    (976, 566, 991, 602) | ☾
+    (162, 566, 965, 602) | ١٢ محرم ١٤٤٩
+    (89, 567, 162, 600) | ترتيل ✦
+    (872, 650, 991, 683) | الصلاة القادمة
+    (908, 683, 991, 740) | الفجر
+    (785, 686, 887, 737) | ٤:٠٤ ص
+    (759, 740, 991, 786) | ٢٣ ساعة و٥٣ دقيقة
+    (883, 786, 991, 819) | متبقي للأذان
+    (893, 867, 938, 900) | الفجر
+    (877, 900, 955, 939) | ٤:٠٤ ص
+    (734, 867, 797, 900) | الشروق
+    (725, 900, 806, 939) | ٥:٥٣ ص
+    (594, 867, 638, 900) | الظهر
+    (589, 900, 643, 939) | ١:٠٠ م
+    (441, 867, 490, 900) | العصر
+    (433, 900, 499, 939) | ٤:٣٨ م
+    (286, 867, 345, 900) | المغرب
+    (285, 900, 346, 939) | ٨:٠٤ م
+  widget_home_ayat=NO
+  widget_home_android_only=NONE
+  widget_size1_bounds=NONE
+  dump_w4b=ok bytes=25667
+  shot=widget_home_2x2.png bytes=1189823
+  widget_size2_texts:
+    (99, 292, 1023, 354) | Thu, Jun 17
+    (57, 537, 771, 1123) | ترتيل
+    (724, 566, 739, 602) | ☾
+    (162, 566, 713, 602) | ١٢ محرم ١٤٤٩
+    (89, 567, 162, 600) | ترتيل ✦
+    (620, 650, 739, 683) | الصلاة القادمة
+    (656, 683, 739, 740) | الفجر
+    (533, 686, 635, 737) | ٤:٠٤ ص
+    (507, 740, 739, 786) | ٢٣ ساعة و٥٣ دقيقة
+    (631, 786, 739, 819) | متبقي للأذان
+    (662, 867, 707, 900) | الفجر
+    (646, 900, 724, 939) | ٤:٠٤ ص
+  widget_size2_bounds=NONE
+  api_level=34
+  dump_dlg=ok bytes=25667
+  focus_before_widget_tap=  mCurrentFocus=Window{cb90edc u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexu
+  warm_tap_at=
+  shot=after_widget_tap.png bytes=1189567
+  dump_w5=ok bytes=25667
+  widget_prefs_bytes=2617
+  logcat_full_bytes=8926029
+  logcat_flutter_lines=6
+  logcat_dart_widget_all:
+    12-16 12:21:53.214  4933  4958 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+    12-16 12:21:53.446  4933  4933 D FlutterGeolocator: Creating service.
+    12-16 12:21:53.447  4933  4933 D FlutterGeolocator: Binding to location service.
+    12-16 12:21:53.474  4933  4933 I System.out: flutterEngine warmed up
+    12-16 12:21:53.475  4933  4933 D FlutterGeolocator: Flutter engine connected. Connected engine count 1
+    12-16 12:21:53.479  4933  4933 D TarteelWidget: takePendingVerse none
+    12-16 12:21:53.538  4933  4933 D TarteelWidget: takePendingVerse none
+    12-16 12:25:11.666  4933  4933 D TarteelWidget: takePendingVerse none
+    06-15 20:00:20.236  4933  4933 D TarteelWidget: takePendingVerse none
+    06-15 20:00:48.529  4933  4933 D TarteelWidget: takePendingVerse none
+    06-16 20:00:17.480  4933  4933 D TarteelWidget: takePendingVerse none
+    06-16 20:01:28.468  4933  4933 I flutter : tarteel.adhan exact alarms allowed=true
+    06-17 01:06:35.715  4933  4933 D TarteelWidget: takePendingVerse none
+    06-17 01:09:30.699  4933  4933 D TarteelWidget: takePendingVerse none
+  widget_prefs=<?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map>     <long name="tomorrow_prayer_time_sunrise" value="1813200813000" />     <long name="prayer_next_at" value="1813194240000" />     <long name="prayer_time_asr" value="1813153084000" />     <long name="tomorrow_prayer_time_asr" value="1813239496000" />     
+  prefs_title=آية اليوم
+  prefs_body=إِنَّ ٱللَّهَ مَعَ ٱلَّذِينَ ٱتَّقَواْ وَّٱلَّذِينَ هُم مُّحۡسِنُونَ
+  prefs_footer=النحل · آية ١٢٨
+  prefs_surah=16 ayah=128
+  prefs_text_version=
+  prefs_body_head20=إِنَّ ٱللَّهَ مَعَ ٱ
+  widget_logcat:
+    06-17 01:09:36.716  4933  4933 D TarteelWidget: refreshWidgets theme=parchment
+    06-17 01:09:37.006  4933  4933 D TarteelWidget: refreshWidgets theme=parchment
+    06-17 01:09:37.363  4933  4933 D TarteelWidget: refreshWidgets theme=parchment
+    06-17 01:09:37.654  4933  4933 D TarteelWidget: refreshWidgets theme=parchment
+    06-17 01:09:37.947  4933  4933 D TarteelWidget: refreshWidgets theme=parchment
+    06-17 01:09:38.325  4933  4933 D TarteelWidget: refreshWidgets theme=parchment
+    06-17 01:09:38.903  4933  4933 D TarteelWidget: refreshWidgets theme=parchment
+    06-17 01:09:39.151  4933  4933 D TarteelWidget: refreshWidgets theme=parchment
+    06-17 01:09:40.111  4933  4933 D TarteelWidget: refreshWidgets theme=parchment
+    06-17 01:09:40.123  4933  4933 D TarteelWidget: refreshWidgets theme=parchment
+  widget_saved_true=0
+  widget_seeded=
+  widget_update_ok=
+  widget_pending_boot=
+  widget_nav_ready=
+  widget_click_intent=
+  widget_crash=0
+  app_start_events=12-16 12:21:52.417   548   578 I ActivityManager: Start proc 4933:com.tarteel.app/u0a192 for next-top-activity {com.tarteel.app/com.tarteel.app.MainActivity};06-17 01:04:41.002   548   561 I ActivityManager: Background started FGS: Allowed [callingPackage: com.tarteel.app; callingUid: 10192; uidState: RCVR; uidBFSL: n/a; inten;06-17 01:04:41.050   548   900 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.tarteel.app/.Adha;06-17 01:10:58.316   548   640 D ActivityManager: freezing 4933 com.tarteel.app;
+  focus_after_widget_tap=  mCurrentFocus=Window{cb90edc u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.
+  after_tap_texts:
+    (99, 292, 1023, 354) | Thu, Jun 17
+    (57, 537, 771, 1123) | ترتيل
+    (724, 566, 739, 602) | ☾
+    (162, 566, 713, 602) | ١٢ محرم ١٤٤٩
+    (89, 567, 162, 600) | ترتيل ✦
+    (620, 650, 739, 683) | الصلاة القادمة
+    (656, 683, 739, 740) | الفجر
+    (533, 686, 635, 737) | ٤:٠٤ ص
+    (507, 740, 739, 786) | ٢٣ ساعة و٥٣ دقيقة
+    (631, 786, 739, 819) | متبقي للأذان
+    (662, 867, 707, 900) | الفجر
+    (646, 900, 724, 939) | ٤:٠٤ ص
+    (545, 867, 608, 900) | الشروق
+    (536, 900, 617, 939) | ٥:٥٣ ص
+    (447, 867, 491, 900) | الظهر
+    (442, 900, 496, 939) | ١:٠٠ م
+    (336, 867, 385, 900) | العصر
+    (328, 900, 394, 939) | ٤:٣٨ م
+    (223, 867, 282, 900) | المغرب
+    (222, 900, 283, 939) | ٨:٠٤ م
+    (117, 867, 170, 900) | العشاء
+    (113, 900, 174, 939) | ٩:٤٠ م
+    (309, 1479, 519, 1751) | Gmail
+    (561, 1479, 771, 1751) | Photos
+    (813, 1479, 1023, 1751) | YouTube
+  app_pid_before_kill=4933
+  app_pid_after_kill=
+  cold_start_valid=YES
+  cold_tap_at=
+  shot=after_widget_tap_kill.png bytes=1189567
+  shot=reading_page_cold.png bytes=1189567
+  dump_w6=ok bytes=25667
+  reading_page_has_body_exact=NO
+  reading_page_has_body_head20=NO
+  reading_page_body_hits:
+    NONE
+  reading_page_body_raw=NONE
+  body_diff_len widget=68 page=4
+  body_diff_at_0 widget='إ' U+0625 page='N' U+004E
+  body_diff_at_1 widget='ِ' U+0650 page='O' U+004F
+  body_diff_at_2 widget='ن' U+0646 page='N' U+004E
+  body_diff_at_3 widget='َ' U+064E page='E' U+0045
+  logcat_final_bytes=9044117
+  chain_final[refresh_requested]_count=1
+  chain_final[refresh_requested]_first=12-16 12:21:53.448  4933  4933 D TarteelWidget: refresh requested
+  chain_final[update_called_body_len_]_count=0
+  chain_final[update_called_body_len_]_first=
+  chain_final[update_ok_len_]_count=0
+  chain_final[update_ok_len_]_first=
+  chain_final[prefs_written_by_widget]_count=0
+  chain_final[prefs_written_by_widget]_first=
+  chain_final[buildViews]_count=0
+  chain_final[buildViews]_first=
+  chain_final[launched_from_widget]_count=0
+  chain_final[launched_from_widget]_first=
+  chain_final[takePendingVerse__]_count=0
+  chain_final[takePendingVerse__]_first=
+  chain_final[widget_verse_pending(boot)_]_count=0
+  chain_final[widget_verse_pending(boot)_]_first=
+  chain_final[notifyDart_verse_]_count=0
+  chain_final[notifyDart_verse_]_first=
+  focus_after_tap_kill=  mCurrentFocus=Window{cb90edc u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.
+  after_tap_kill_texts:
+    (99, 292, 1023, 354) | Thu, Jun 17
+    (57, 537, 771, 1123) | ترتيل
+    (724, 566, 739, 602) | ☾
+    (162, 566, 713, 602) | ١٢ محرم ١٤٤٩
+    (89, 567, 162, 600) | ترتيل ✦
+    (620, 650, 739, 683) | الصلاة القادمة
+    (656, 683, 739, 740) | الفجر
+    (533, 686, 635, 737) | ٤:٠٤ ص
+    (507, 740, 739, 786) | ٢٣ ساعة و٥٣ دقيقة
+    (631, 786, 739, 819) | متبقي للأذان
+    (662, 867, 707, 900) | الفجر
+    (646, 900, 724, 939) | ٤:٠٤ ص
+    (545, 867, 608, 900) | الشروق
+    (536, 900, 617, 939) | ٥:٥٣ ص
+    (447, 867, 491, 900) | الظهر
+    (442, 900, 496, 939) | ١:٠٠ م
+    (336, 867, 385, 900) | العصر
+    (328, 900, 394, 939) | ٤:٣٨ م
+    (223, 867, 282, 900) | المغرب
+    (222, 900, 283, 939) | ٨:٠٤ م
+  home_after_place:
+    (99, 292, 1023, 354) | Thu, Jun 17
+    (57, 537, 1023, 1123) | ترتيل
+    (976, 566, 991, 602) | ☾
+    (162, 566, 965, 602) | ١٢ محرم ١٤٤٩
+    (89, 567, 162, 600) | ترتيل ✦
+    (872, 650, 991, 683) | الصلاة القادمة
+    (908, 683, 991, 740) | الفجر
+    (785, 686, 887, 737) | ٤:٠٤ ص
+    (759, 740, 991, 786) | ٢٣ ساعة و٥٣ دقيقة
+    (883, 786, 991, 819) | متبقي للأذان
+    (893, 867, 938, 900) | الفجر
+    (877, 900, 955, 939) | ٤:٠٤ ص
+    (734, 867, 797, 900) | الشروق
+    (725, 900, 806, 939) | ٥:٥٣ ص
+    (594, 867, 638, 900) | الظهر
+    (589, 900, 643, 939) | ١:٠٠ م
+    (441, 867, 490, 900) | العصر
+    (433, 900, 499, 939) | ٤:٣٨ م
+    (286, 867, 345, 900) | المغرب
+    (285, 900, 346, 939) | ٨:٠٤ م
+    (138, 867, 191, 900) | العشاء
+    (134, 900, 195, 939) | ٩:٤٠ م
+    (309, 1479, 519, 1751) | Gmail
+    (561, 1479, 771, 1751) | Photos
+    (813, 1479, 1023, 1751) | YouTube
+    (0, 128, 1080, 2337) | Home
+    (76, 1873, 249, 2068) | Phone
+    (328, 1873, 501, 2068) | Messages
+    (580, 1873, 753, 2068) | Chrome
+    (832, 1873, 1004, 2068) | Predicted app: ترتيل
+  widget_text_lines:
+    NONE
+    ANDROID_ONLY NONE
+  widget_text_found=NONE
+  widget_bounds=NONE
+  widget_center=
+  step6=SKIPPED (DO_DENIED=0)
+== ٨ · صور الثيمات ==
+  dump_dlg=ok bytes=13098
+  focus_app=ok
+  themes_cold_start_focus_ok=YES
+  dump_hp=ok bytes=25667
+  home_page_indicator=NONE
+  dump_dlg=ok bytes=25667
+  dump_th1=ok bytes=5960
+  themes_widgets_menu=755 1653
+  dump_th2=ok bytes=31235
+  themes_picker_scroll=1
+  themes_app_in_picker=540 945
+  dump_th3=ok bytes=31235
+  shot=widget_preview_2.png bytes=229922
+  themes_preview_nodes:
+    (252, 1511, 771, 1568) | Android System Intelligence
+    (252, 1568, 419, 1619) | 1 shortcut
+    (252, 1746, 386, 1803) | Battery
+    (252, 1803, 393, 1854) | 1 widget
+    (252, 1981, 418, 2038) | Calendar
+    (252, 2038, 412, 2089) | 2 widgets
+    (252, 2216, 399, 2273) | Chrome
+    (252, 2273, 412, 2324) | 4 widgets
+    (42, 272, 1038, 357) | Widgets
+    (42, 420, 1038, 547) | Search
+    (57, 652, 1023, 1238) | ترتيل
+    (89, 681, 104, 717) | ☾
+    (115, 681, 918, 717) | ١٣ جمادى الآخرة ١٤٤٨
+    (918, 682, 991, 715) | ترتيل ✦
+    (89, 765, 208, 798) | الصلاة القادمة
+    (89, 798, 197, 855) | المغرب
+    (218, 801, 295, 852) | ٥:١٧ م
+    (89, 855, 282, 901) | ساعة و٥٩ دقيقة
+  dump_th3=ok bytes=31235
+  dump_th3=ok bytes=37561
+  dump_th3=ok bytes=31235
+  dump_th3=ok bytes=37561
+  themes_preview_from=NONE
+  themes_drag_from=540 1849 to=540 1350
+  dump_th4=ok bytes=35120
+  themes_drag2=OK
+  dump_thw=ok bytes=25667
+  themes_widget_count=0
+  themes_home_after_second:
+    (99, 292, 1023, 354) | Thu, Jun 17
+    (57, 537, 771, 1123) | ترتيل
+    (724, 566, 739, 602) | ☾
+    (162, 566, 713, 602) | ١٢ محرم ١٤٤٩
+    (89, 567, 162, 600) | ترتيل ✦
+    (620, 650, 739, 683) | الصلاة القادمة
+    (654, 683, 739, 740) | الظهر
+    (562, 686, 633, 737) | ١:٠٠ م
+    (503, 740, 739, 786) | ٨ ساعات و٤٨ دقيقة
+    (631, 786, 739, 819) | متبقي للأذان
+    (662, 867, 707, 900) | الفجر
+    (646, 900, 724, 939) | ٤:٠٤ ص
+    (545, 867, 608, 900) | الشروق
+    (536, 900, 617, 939) | ٥:٥٣ ص
+    (447, 867, 491, 900) | الظهر
+    (442, 900, 496, 939) | ١:٠٠ م
+    (336, 867, 385, 900) | العصر
+    (328, 900, 394, 939) | ٤:٣٨ م
+    (223, 867, 282, 900) | المغرب
+    (222, 900, 283, 939) | ٨:٠٤ م
+  dump_dlg=ok bytes=25667
+  focus_act=      topResumedActivity=ActivityRecord{9ca4f5b u0 com.google.android.apps.nexuslauncher/.NexusLaunc
+  focus_app=retry0
+  dump_dlg=ok bytes=13098
+  focus_app=ok
+  dump_gh=ok bytes=13098
+  go_home=441 202
+  dump_nav=ok bytes=7096
+  nav=ui 168 2192
+  dump_sc=ok bytes=11733
+  theme_mihrab_night_section=OK
+  dump_tht=ok bytes=11733
+  theme_mihrab_night_card_tap=872 478
+  dump_thset_mihrab_night=ok bytes=11733
+  shot=settings_mihrab_night.png bytes=207282
+  theme_mihrab_night_refresh_log=refreshWidgets theme=mihrab_night refreshWidgets theme=mihrab_night 
+  theme_mihrab_night_settings_nodes:
+    (782, 42, 1017, 142) | الإعدادات
+    (623, 152, 1017, 207) | الثيم والأذان والقراءة والتنبيهات
+    (63, 270, 1017, 318) | الثيم
+    (761, 373, 983, 583) | ليلة المحراب
+    (540, 373, 761, 583) | ورق المصحف
+    (319, 373, 540, 583) | نيلي
+    (97, 373, 319, 583) | عبّاسي
+    (63, 638, 1017, 685) | الثيم المختار يُطبَّق على كل الشاشات والودجت فورًا.
+    (63, 748, 1017, 795) | الأذان
+    (108, 819, 972, 958) | صوت الأذان، أذان مكة
+  dump_hp=ok bytes=25667
+  home_page_indicator=NONE
+  dump_thp_mihrab_night=ok bytes=25667
+  shot=theme_prayer_mihrab_night.png bytes=1186339
+  dump_dlg=ok bytes=25667
+  focus_act=      topResumedActivity=ActivityRecord{9ca4f5b u0 com.google.android.apps.nexuslauncher/.NexusLaunc
+  focus_app=retry0
+  dump_dlg=ok bytes=11733
+  focus_app=ok
+  dump_gh=ok bytes=11733
+  go_home_tab=664 2192
+  dump_gh=ok bytes=7096
+  go_home=441 202
+  dump_nav=ok bytes=13098
+  nav=ui 168 2192
+  dump_sc=ok bytes=11733
+  times_beside_widget_tap=540 1026
+  dump_tbx=ok bytes=14144
+  shot=times_beside_widget.png bytes=159506
+  times_beside_widget_texts:
+    (63, 475, 1017, 755) | الصلاة الجاية: الظهر
+    (63, 876, 1017, 1015) | الفجر
+    (383, 881, 540, 1007) | أذان الفجر
+    (63, 1015, 1017, 1154) | الظهر
+    (383, 1021, 540, 1147) | أذان الظهر
+    (63, 1154, 1017, 1294) | العصر
+    (383, 1160, 540, 1286) | أذان العصر
+    (63, 1294, 1017, 1433) | المغرب
+    (383, 1299, 540, 1425) | أذان المغرب
+    (63, 1433, 1017, 1572) | العشاء
+    (383, 1438, 540, 1564) | أذان العشاء
+    (63, 1908, 1017, 2044) | وقت العصر
+  dump_hp=ok bytes=13929
+  home_page_indicator=NONE
+  dump_thp_mihrab_night=ok bytes=13929
+  theme_prayer_mihrab_night_all_texts:
+    (70, 727, 1010, 780) | You aren't signed in
+    (70, 801, 1010, 852) | Sign in to start using Discover
+    (277, 915, 802, 1050) | Sign in
+    (0, 0, 1080, 349) | Google Discover
+    (52, 171, 346, 298) | Google
+    (722, 176, 848, 302) | Go to Upcoming
+    (880, 160, 1027, 307) | Open account menu
+  theme_prayer_mihrab_night_nodes=0
+  theme_prayer_mihrab_night_has_shuruq=NO has_next_label=NO has_remaining_label=NO has_brand=NO
+  theme_prayer_mihrab_night_rect=NONE
+  screen=Physical size: 1080x2400  density=Physical density: 420 
+  prayer_appwidget_alloc:
+        min=(57345x12801)   minResize=(48641x12801) updatePeriodMillis=72000000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0e006f initialKeyguardLayout=#0   zombie=false
+      [27] provider ProviderId{user:0, app:10155, cmp:ComponentInfo{com.google.android.apps.youtube.music/com.google.android.apps.youtube.music.player.widget.gm3.NowPlayingWidgetProvider}}
+        min=(71681x30721)   minResize=(64001x10241) updatePeriodMillis=1800000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0e0045 initialKeyguardLayout=#0   zombie=false
+      [28] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{com.tarteel.app/com.tarteel.app.TarteelPrayerWidgetProvider}}
+        min=(64001x28161)   minResize=(64001x28161) updatePeriodMillis=1800000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0b008a initialKeyguardLayout=#0   zombie=false
+      [29] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{com.tarteel.app/com.tarteel.app.TarteelWidgetProvider}}
+        min=(64001x28161)   minResize=(64001x28161) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0b008b initialKeyguardLayout=#0   zombie=false
+      [30] provider ProviderId{user:0, app:10156, cmp:ComponentInfo{com.google.android.contacts/com.google.android.apps.contacts.widget.favoritecontactsgrid.FavoriteContactsGridWidgetReceiver}}
+  dump_th_mihrab_night=ok bytes=13929
+  shot=theme_mihrab_night.png bytes=88810
+  theme_mihrab_night_texts:
+  theme_mihrab_night_latin_digits=425 arabic_digits=0
+  theme_mihrab_night_widget_nodes=0
+  theme_mihrab_night_widget_bounds=NONE
+  theme_mihrab_night_widget_prefs=
+  dump_dlg=ok bytes=13929
+  focus_act=      topResumedActivity=ActivityRecord{9ca4f5b u0 com.google.android.apps.nexuslauncher/.NexusLaunc
+  focus_app=retry0
+  dump_dlg=ok bytes=14144
+  focus_app=ok
+  dump_gh=ok bytes=14144
+  go_home_roroo=1006 202
+  dump_gh=ok bytes=11733
+  go_home_tab=664 2192
+  dump_gh=ok bytes=13098
+  go_home=441 202
+  dump_nav=ok bytes=7096
+  nav=ui 168 2192
+  dump_sc=ok bytes=11733
+  theme_parchment_section=OK
+  dump_tht=ok bytes=11733
+  theme_parchment_card_tap=650 478
+  dump_thset_parchment=ok bytes=11733
+  shot=settings_parchment.png bytes=218604
+  theme_parchment_refresh_log=refreshWidgets theme=parchment refreshWidgets theme=parchment 
+  theme_parchment_settings_nodes:
+    (782, 42, 1017, 142) | الإعدادات
+    (623, 152, 1017, 207) | الثيم والأذان والقراءة والتنبيهات
+    (63, 270, 1017, 318) | الثيم
+    (761, 373, 983, 583) | ليلة المحراب
+    (540, 373, 761, 583) | ورق المصحف
+    (319, 373, 540, 583) | نيلي
+    (97, 373, 319, 583) | عبّاسي
+    (63, 638, 1017, 685) | الثيم المختار يُطبَّق على كل الشاشات والودجت فورًا.
+    (63, 748, 1017, 795) | الأذان
+    (108, 819, 972, 958) | صوت الأذان، أذان مكة
+  dump_hp=ok bytes=25667
+  home_page_indicator=NONE
+  dump_thp_parchment=ok bytes=25667
+  shot=theme_prayer_parchment.png bytes=1188760
+  theme_prayer_parchment_all_texts:
+    (99, 292, 1023, 354) | Thu, Jun 17
+    (57, 537, 771, 1123) | ترتيل
+    (724, 566, 739, 602) | ☾
+    (162, 566, 713, 602) | ١٢ محرم ١٤٤٩
+    (89, 567, 162, 600) | ترتيل ✦
+    (620, 650, 739, 683) | الصلاة القادمة
+    (654, 683, 739, 740) | الظهر
+    (562, 686, 633, 737) | ١:٠٠ م
+    (502, 740, 739, 786) | ٨ ساعات و٤٣ دقيقة
+    (631, 786, 739, 819) | متبقي للأذان
+    (662, 867, 707, 900) | الفجر
+    (646, 900, 724, 939) | ٤:٠٤ ص
+    (545, 867, 608, 900) | الشروق
+    (536, 900, 617, 939) | ٥:٥٣ ص
+    (447, 867, 491, 900) | الظهر
+    (442, 900, 496, 939) | ١:٠٠ م
+    (336, 867, 385, 900) | العصر
+    (328, 900, 394, 939) | ٤:٣٨ م
+    (223, 867, 282, 900) | المغرب
+    (222, 900, 283, 939) | ٨:٠٤ م
+    (117, 867, 170, 900) | العشاء
+    (113, 900, 174, 939) | ٩:٤٠ م
+    (309, 1479, 519, 1751) | Gmail
+    (561, 1479, 771, 1751) | Photos
+    (813, 1479, 1023, 1751) | YouTube
+    (0, 128, 1080, 2337) | Home
+  theme_prayer_parchment_nodes=6
+  theme_prayer_parchment_has_shuruq=YES has_next_label=YES has_remaining_label=YES has_brand=YES
+  theme_prayer_parchment_rect=57,537,771,1123 w=714 h=586
+  screen=Physical size: 1080x2400  density=Physical density: 420 
+  prayer_appwidget_alloc:
+        min=(57345x12801)   minResize=(48641x12801) updatePeriodMillis=72000000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0e006f initialKeyguardLayout=#0   zombie=false
+      [27] provider ProviderId{user:0, app:10155, cmp:ComponentInfo{com.google.android.apps.youtube.music/com.google.android.apps.youtube.music.player.widget.gm3.NowPlayingWidgetProvider}}
+        min=(71681x30721)   minResize=(64001x10241) updatePeriodMillis=1800000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0e0045 initialKeyguardLayout=#0   zombie=false
+      [28] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{com.tarteel.app/com.tarteel.app.TarteelPrayerWidgetProvider}}
+        min=(64001x28161)   minResize=(64001x28161) updatePeriodMillis=1800000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0b008a initialKeyguardLayout=#0   zombie=false
+      [29] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{com.tarteel.app/com.tarteel.app.TarteelWidgetProvider}}
+        min=(64001x28161)   minResize=(64001x28161) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0b008b initialKeyguardLayout=#0   zombie=false
+      [30] provider ProviderId{user:0, app:10156, cmp:ComponentInfo{com.google.android.contacts/com.google.android.apps.contacts.widget.favoritecontactsgrid.FavoriteContactsGridWidgetReceiver}}
+  dump_th_parchment=ok bytes=13929
+  shot=theme_parchment.png bytes=88610
+  theme_parchment_texts:
+  theme_parchment_latin_digits=425 arabic_digits=0
+  theme_parchment_widget_nodes=0
+  theme_parchment_widget_bounds=NONE
+  theme_parchment_widget_prefs=
+  dump_dlg=ok bytes=13929
+  focus_act=      topResumedActivity=ActivityRecord{9ca4f5b u0 com.google.android.apps.nexuslauncher/.NexusLaunc
+  focus_app=retry0
+  dump_dlg=ok bytes=11733
+  focus_app=ok
+  dump_gh=ok bytes=11733
+  go_home_tab=664 2192
+  dump_gh=ok bytes=7096
+  go_home=441 202
+  dump_nav=ok bytes=13098
+  nav=ui 168 2192
+  dump_sc=ok bytes=11733
+  theme_nile_section=OK
+  dump_tht=ok bytes=11733
+  theme_nile_card_tap=429 478
+  dump_thset_nile=ok bytes=11733
+  shot=settings_nile.png bytes=211529
+  theme_nile_refresh_log=refreshWidgets theme=nile refreshWidgets theme=nile 
+  theme_nile_settings_nodes:
+    (782, 42, 1017, 142) | الإعدادات
+    (623, 152, 1017, 207) | الثيم والأذان والقراءة والتنبيهات
+    (63, 270, 1017, 318) | الثيم
+    (761, 373, 983, 583) | ليلة المحراب
+    (540, 373, 761, 583) | ورق المصحف
+    (319, 373, 540, 583) | نيلي
+    (97, 373, 319, 583) | عبّاسي
+    (63, 638, 1017, 685) | الثيم المختار يُطبَّق على كل الشاشات والودجت فورًا.
+    (63, 748, 1017, 795) | الأذان
+    (108, 819, 972, 958) | صوت الأذان، أذان مكة
+  dump_hp=ok bytes=25667
+  home_page_indicator=NONE
+  dump_thp_nile=ok bytes=25667
+  shot=theme_prayer_nile.png bytes=1187341
+  theme_prayer_nile_all_texts:
+    (99, 292, 1023, 354) | Thu, Jun 17
+    (57, 537, 771, 1123) | ترتيل
+    (724, 566, 739, 602) | ☾
+    (162, 566, 713, 602) | ١٢ محرم ١٤٤٩
+    (89, 567, 162, 600) | ترتيل ✦
+    (620, 650, 739, 683) | الصلاة القادمة
+    (654, 683, 739, 740) | الظهر
+    (562, 686, 633, 737) | ١:٠٠ م
+    (504, 740, 739, 786) | ٨ ساعات و٤٢ دقيقة
+    (631, 786, 739, 819) | متبقي للأذان
+    (662, 867, 707, 900) | الفجر
+    (646, 900, 724, 939) | ٤:٠٤ ص
+    (545, 867, 608, 900) | الشروق
+    (536, 900, 617, 939) | ٥:٥٣ ص
+    (447, 867, 491, 900) | الظهر
+    (442, 900, 496, 939) | ١:٠٠ م
+    (336, 867, 385, 900) | العصر
+    (328, 900, 394, 939) | ٤:٣٨ م
+    (223, 867, 282, 900) | المغرب
+    (222, 900, 283, 939) | ٨:٠٤ م
+    (117, 867, 170, 900) | العشاء
+    (113, 900, 174, 939) | ٩:٤٠ م
+    (309, 1479, 519, 1751) | Gmail
+    (561, 1479, 771, 1751) | Photos
+    (813, 1479, 1023, 1751) | YouTube
+    (0, 128, 1080, 2337) | Home
+  theme_prayer_nile_nodes=6
+  theme_prayer_nile_has_shuruq=YES has_next_label=YES has_remaining_label=YES has_brand=YES
+  theme_prayer_nile_rect=57,537,771,1123 w=714 h=586
+  screen=Physical size: 1080x2400  density=Physical density: 420 
+  prayer_appwidget_alloc:
+        min=(57345x12801)   minResize=(48641x12801) updatePeriodMillis=72000000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0e006f initialKeyguardLayout=#0   zombie=false
+      [27] provider ProviderId{user:0, app:10155, cmp:ComponentInfo{com.google.android.apps.youtube.music/com.google.android.apps.youtube.music.player.widget.gm3.NowPlayingWidgetProvider}}
+        min=(71681x30721)   minResize=(64001x10241) updatePeriodMillis=1800000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0e0045 initialKeyguardLayout=#0   zombie=false
+      [28] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{com.tarteel.app/com.tarteel.app.TarteelPrayerWidgetProvider}}
+        min=(64001x28161)   minResize=(64001x28161) updatePeriodMillis=1800000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0b008a initialKeyguardLayout=#0   zombie=false
+      [29] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{com.tarteel.app/com.tarteel.app.TarteelWidgetProvider}}
+        min=(64001x28161)   minResize=(64001x28161) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0b008b initialKeyguardLayout=#0   zombie=false
+      [30] provider ProviderId{user:0, app:10156, cmp:ComponentInfo{com.google.android.contacts/com.google.android.apps.contacts.widget.favoritecontactsgrid.FavoriteContactsGridWidgetReceiver}}
+  dump_th_nile=ok bytes=13929
+  shot=theme_nile.png bytes=89173
+  theme_nile_texts:
+  theme_nile_latin_digits=425 arabic_digits=0
+  theme_nile_widget_nodes=0
+  theme_nile_widget_bounds=NONE
+  theme_nile_widget_prefs=
+  dump_dlg=ok bytes=13929
+  focus_act=      topResumedActivity=ActivityRecord{9ca4f5b u0 com.google.android.apps.nexuslauncher/.NexusLaunc
+  focus_app=retry0
+  dump_dlg=ok bytes=11733
+  focus_app=ok
+  dump_gh=ok bytes=11733
+  go_home_tab=664 2192
+  dump_gh=ok bytes=13098
+  go_home=441 202
+  dump_nav=ok bytes=7096
+  nav=ui 168 2192
+  dump_sc=ok bytes=11733
+  theme_abbasid_section=OK
+  dump_tht=ok bytes=11733
+  theme_abbasid_card_tap=208 478
+  dump_thset_abbasid=ok bytes=11733
+  shot=settings_abbasid.png bytes=213783
+  theme_abbasid_refresh_log=refreshWidgets theme=abbasid refreshWidgets theme=abbasid 
+  theme_abbasid_settings_nodes:
+    (782, 42, 1017, 142) | الإعدادات
+    (623, 152, 1017, 207) | الثيم والأذان والقراءة والتنبيهات
+    (63, 270, 1017, 318) | الثيم
+    (761, 373, 983, 583) | ليلة المحراب
+    (540, 373, 761, 583) | ورق المصحف
+    (319, 373, 540, 583) | نيلي
+    (97, 373, 319, 583) | عبّاسي
+    (63, 638, 1017, 685) | الثيم المختار يُطبَّق على كل الشاشات والودجت فورًا.
+    (63, 748, 1017, 795) | الأذان
+    (108, 819, 972, 958) | صوت الأذان، أذان مكة
+  dump_hp=ok bytes=13929
+  home_page_indicator=NONE
+  dump_thp_abbasid=ok bytes=13929
+  theme_prayer_abbasid_widget_missing=1 (محاولة 1)
+  dump_thp_abbasid=ok bytes=13929
+  theme_prayer_abbasid_widget_missing=1 (محاولة 2)
+  dump_thp_abbasid=ok bytes=25667
+  shot=theme_prayer_abbasid.png bytes=1187752
+  theme_prayer_abbasid_all_texts:
+    (99, 292, 1023, 354) | Thu, Jun 17
+    (57, 537, 771, 1123) | ترتيل
+    (724, 566, 739, 602) | ☾
+    (162, 566, 713, 602) | ١٢ محرم ١٤٤٩
+    (89, 567, 162, 600) | ترتيل ✦
+    (620, 650, 739, 683) | الصلاة القادمة
+    (654, 683, 739, 740) | الظهر
+    (562, 686, 633, 737) | ١:٠٠ م
+    (507, 740, 739, 786) | ٨ ساعات و٤٠ دقيقة
+    (631, 786, 739, 819) | متبقي للأذان
+    (662, 867, 707, 900) | الفجر
+    (646, 900, 724, 939) | ٤:٠٤ ص
+    (545, 867, 608, 900) | الشروق
+    (536, 900, 617, 939) | ٥:٥٣ ص
+    (447, 867, 491, 900) | الظهر
+    (442, 900, 496, 939) | ١:٠٠ م
+    (336, 867, 385, 900) | العصر
+    (328, 900, 394, 939) | ٤:٣٨ م
+    (223, 867, 282, 900) | المغرب
+    (222, 900, 283, 939) | ٨:٠٤ م
+    (117, 867, 170, 900) | العشاء
+    (113, 900, 174, 939) | ٩:٤٠ م
+    (309, 1479, 519, 1751) | Gmail
+    (561, 1479, 771, 1751) | Photos
+    (813, 1479, 1023, 1751) | YouTube
+    (0, 128, 1080, 2337) | Home
+  theme_prayer_abbasid_nodes=6
+  theme_prayer_abbasid_has_shuruq=YES has_next_label=YES has_remaining_label=YES has_brand=YES
+  theme_prayer_abbasid_rect=57,537,771,1123 w=714 h=586
+  screen=Physical size: 1080x2400  density=Physical density: 420 
+  prayer_appwidget_alloc:
+        min=(57345x12801)   minResize=(48641x12801) updatePeriodMillis=72000000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0e006f initialKeyguardLayout=#0   zombie=false
+      [27] provider ProviderId{user:0, app:10155, cmp:ComponentInfo{com.google.android.apps.youtube.music/com.google.android.apps.youtube.music.player.widget.gm3.NowPlayingWidgetProvider}}
+        min=(71681x30721)   minResize=(64001x10241) updatePeriodMillis=1800000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0e0045 initialKeyguardLayout=#0   zombie=false
+      [28] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{com.tarteel.app/com.tarteel.app.TarteelPrayerWidgetProvider}}
+        min=(64001x28161)   minResize=(64001x28161) updatePeriodMillis=1800000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0b008a initialKeyguardLayout=#0   zombie=false
+      [29] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{com.tarteel.app/com.tarteel.app.TarteelWidgetProvider}}
+        min=(64001x28161)   minResize=(64001x28161) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0b008b initialKeyguardLayout=#0   zombie=false
+      [30] provider ProviderId{user:0, app:10156, cmp:ComponentInfo{com.google.android.contacts/com.google.android.apps.contacts.widget.favoritecontactsgrid.FavoriteContactsGridWidgetReceiver}}
+  dump_th_abbasid=ok bytes=13929
+  shot=theme_abbasid.png bytes=89385
+  theme_abbasid_texts:
+  theme_abbasid_latin_digits=425 arabic_digits=0
+  theme_abbasid_widget_nodes=0
+  theme_abbasid_widget_bounds=NONE
+  theme_abbasid_widget_prefs=
+  dump_dlg=ok bytes=13929
+  focus_act=      topResumedActivity=ActivityRecord{9ca4f5b u0 com.google.android.apps.nexuslauncher/.NexusLaunc
+  focus_app=retry0
+  dump_dlg=ok bytes=11733
+  focus_app=ok
+  dump_gh=ok bytes=11733
+  go_home_tab=664 2192
+  dump_gh=ok bytes=7096
+  go_home=441 202
+  dump_nav=ok bytes=13098
+  nav=ui 168 2192
+  dump_sc=ok bytes=11733
+  theme_mihrab_night_section=OK
+  dump_tht=ok bytes=11733
+  theme_mihrab_night_card_tap=872 478
+  dump_thset_mihrab_night=ok bytes=11733
+  shot=settings_mihrab_night.png bytes=207612
+  theme_mihrab_night_refresh_log=refreshWidgets theme=mihrab_night refreshWidgets theme=mihrab_night 
+  theme_mihrab_night_settings_nodes:
+    (782, 42, 1017, 142) | الإعدادات
+    (623, 152, 1017, 207) | الثيم والأذان والقراءة والتنبيهات
+    (63, 270, 1017, 318) | الثيم
+    (761, 373, 983, 583) | ليلة المحراب
+    (540, 373, 761, 583) | ورق المصحف
+    (319, 373, 540, 583) | نيلي
+    (97, 373, 319, 583) | عبّاسي
+    (63, 638, 1017, 685) | الثيم المختار يُطبَّق على كل الشاشات والودجت فورًا.
+    (63, 748, 1017, 795) | الأذان
+    (108, 819, 972, 958) | صوت الأذان، أذان مكة
+  dump_hp=ok bytes=25667
+  home_page_indicator=NONE
+  dump_thp_mihrab_night=ok bytes=25667
+  shot=theme_prayer_mihrab_night.png bytes=1186476
+  theme_prayer_mihrab_night_all_texts:
+    (99, 292, 1023, 354) | Thu, Jun 17
+    (57, 537, 771, 1123) | ترتيل
+    (724, 566, 739, 602) | ☾
+    (162, 566, 713, 602) | ١٢ محرم ١٤٤٩
+    (89, 567, 162, 600) | ترتيل ✦
+    (620, 650, 739, 683) | الصلاة القادمة
+    (654, 683, 739, 740) | الظهر
+    (562, 686, 633, 737) | ١:٠٠ م
+    (501, 740, 739, 786) | ٨ ساعات و٣٩ دقيقة
+    (631, 786, 739, 819) | متبقي للأذان
+    (662, 867, 707, 900) | الفجر
+    (646, 900, 724, 939) | ٤:٠٤ ص
+    (545, 867, 608, 900) | الشروق
+    (536, 900, 617, 939) | ٥:٥٣ ص
+    (447, 867, 491, 900) | الظهر
+    (442, 900, 496, 939) | ١:٠٠ م
+    (336, 867, 385, 900) | العصر
+    (328, 900, 394, 939) | ٤:٣٨ م
+    (223, 867, 282, 900) | المغرب
+    (222, 900, 283, 939) | ٨:٠٤ م
+    (117, 867, 170, 900) | العشاء
+    (113, 900, 174, 939) | ٩:٤٠ م
+    (309, 1479, 519, 1751) | Gmail
+    (561, 1479, 771, 1751) | Photos
+    (813, 1479, 1023, 1751) | YouTube
+    (0, 128, 1080, 2337) | Home
+  theme_prayer_mihrab_night_nodes=6
+  theme_prayer_mihrab_night_has_shuruq=YES has_next_label=YES has_remaining_label=YES has_brand=YES
+  theme_prayer_mihrab_night_rect=57,537,771,1123 w=714 h=586
+  screen=Physical size: 1080x2400  density=Physical density: 420 
+  prayer_appwidget_alloc:
+        min=(57345x12801)   minResize=(48641x12801) updatePeriodMillis=72000000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0e006f initialKeyguardLayout=#0   zombie=false
+      [27] provider ProviderId{user:0, app:10155, cmp:ComponentInfo{com.google.android.apps.youtube.music/com.google.android.apps.youtube.music.player.widget.gm3.NowPlayingWidgetProvider}}
+        min=(71681x30721)   minResize=(64001x10241) updatePeriodMillis=1800000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0e0045 initialKeyguardLayout=#0   zombie=false
+      [28] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{com.tarteel.app/com.tarteel.app.TarteelPrayerWidgetProvider}}
+        min=(64001x28161)   minResize=(64001x28161) updatePeriodMillis=1800000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0b008a initialKeyguardLayout=#0   zombie=false
+      [29] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{com.tarteel.app/com.tarteel.app.TarteelWidgetProvider}}
+        min=(64001x28161)   minResize=(64001x28161) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0b008b initialKeyguardLayout=#0   zombie=false
+      [30] provider ProviderId{user:0, app:10156, cmp:ComponentInfo{com.google.android.contacts/com.google.android.apps.contacts.widget.favoritecontactsgrid.FavoriteContactsGridWidgetReceiver}}
+  dump_th_mihrab_night=ok bytes=13929
+  shot=theme_mihrab_night.png bytes=88763
+  theme_mihrab_night_texts:
+  theme_mihrab_night_latin_digits=425 arabic_digits=0
+  theme_mihrab_night_widget_nodes=0
+  theme_mihrab_night_widget_bounds=NONE
+  theme_mihrab_night_widget_prefs=
+  shot=shade_thadhan_collapsed.png bytes=126882
+  dump_sh_thadhan=ok bytes=39892
+  shade_group_expand=964 772
+  dump_shg_thadhan=ok bytes=40218
+  shade_item_expand=NONE (anchor=الأذان يُبثّ الآن)
+  shot=shade_thadhan_expanded.png bytes=117493
+  dump_shx_thadhan=ok bytes=40218
+  expanded_differs=YES
+  action_buttons=
+  action_texts=Clear all silent notifications | Clear all notifications.
+  shade_item_texts:
+  shot=shade_thadhan_open_a.png bytes=117493
+  shot=shade_thadhan_open_b.png bytes=117564
+  shot=shade_thadhan_open_c.png bytes=117564
+  open_md5=1f1f283079bb3cc84bfcb41b84d9a254 3bf18903b185ef94608c2cb47edec398 3bf18903b185ef94608c2cb47edec398 
+  open_card_texts:
+    (42, 126, 529, 284) | Internet,AndroidWifi
+    (163, 179, 418, 230) | Internet
+    (550, 126, 1037, 284) | Bluetooth.
+    (671, 179, 979, 230) | Bluetooth
+    (42, 305, 529, 463) | Flashlight, Camera in use
+    (163, 358, 471, 409) | Flashlight
+    (550, 305, 1037, 463) | Do Not Disturb.
+    (671, 358, 979, 409) | Do Not Disturb
+    (53, 568, 207, 694) | Silent
+    (901, 568, 1027, 694) | Clear all silent notifications
+    (179, 751, 508, 802) | Need time to focus?
+    (179, 807, 891, 860) | Use Focus mode to pause distracting apps. Tap to set up.
+    (891, 699, 1038, 917) | Expand
+    (179, 974, 405, 1017) | Android System
+    (852, 922, 1038, 1069) | Expand
+    (894, 964, 933, 1027) | 2
+    (179, 1048, 561, 1099) | Serial console enabled
+    (561, 1048, 1006, 1099) | Performance is impacted. To disable, check bootloader.
+    (179, 1120, 840, 1171) | Configure AT Translated Set 2 keyboard
+    (840, 1120, 1006, 1171) | Tap to select language and layout
+    (84, 1250, 321, 1376) | Manage
+    (759, 1250, 996, 1376) | Clear all notifications.
+    (50, 0, 138, 126) | 1:21 AM
+    (159, 31, 481, 94) | Thu, Jun 17
+    (810, 43, 849, 82) | Wifi signal full.,No internet
+    (849, 34, 888, 92) | Phone signal full.
+    (904, 32, 1027, 95) | Battery charging, 100 percent.
+    (924, 32, 1027, 95) | 100%
+  notif_adhan_theme1_latin_digits=1450 arabic_digits=0
+  notif_adhan_theme1_texts:
+    (42, 126, 529, 284) | Internet,AndroidWifi
+    (163, 179, 418, 230) | Internet
+    (550, 126, 1037, 284) | Bluetooth.
+    (671, 179, 979, 230) | Bluetooth
+    (42, 305, 529, 463) | Flashlight, Camera in use
+    (163, 358, 471, 409) | Flashlight
+    (550, 305, 1037, 463) | Do Not Disturb.
+    (671, 358, 979, 409) | Do Not Disturb
+    (53, 568, 207, 694) | Silent
+    (901, 568, 1027, 694) | Clear all silent notifications
+    (179, 751, 508, 802) | Need time to focus?
+    (179, 807, 891, 860) | Use Focus mode to pause distracting apps. Tap to set up.
+    (891, 699, 1038, 917) | Expand
+    (179, 974, 405, 1017) | Android System
+    (852, 922, 1038, 1069) | Expand
+    (894, 964, 933, 1027) | 2
+== ٩ · آخر الإعدادات · صف الورد · هل «now» من النظام ==
+  dump_dlg=ok bytes=40218
+  focus_act=      topResumedActivity=ActivityRecord{9ca4f5b u0 com.google.android.apps.nexuslauncher/.NexusLaunc
+  focus_app=retry0
+  start_fallback=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Warning: Activity not started, its 
+  dump_dlg=ok bytes=40217
+  focus_app=ok
+  dump_dlg=ok bytes=40217
+  focus_app=ok
+  dump_gh=ok bytes=40217
+  go_home_back=0
+  dump_gh=ok bytes=11733
+  go_home_tab=664 2192
+  dump_gh=ok bytes=13098
+  go_home=441 202
+  dump_nav=ok bytes=7096
+  nav=ui 168 2192
+  dump_setbot=ok bytes=10053
+  shot=settings_bottom.png bytes=128642
+  settings_bottom_tail:
+    (108, 1282, 972, 1421) | إذاعات القرآن
+    (108, 1421, 972, 1560) | تلاوات مرئية
+    (108, 1560, 972, 1697) | الودجت
+    (63, 1762, 1017, 1809) | عن التطبيق
+    (108, 1833, 972, 1972) | شارك التطبيق
+    (108, 1972, 972, 2109) | عن التطبيق
+    (788, 2114, 1035, 2271) | المواقيت
+    (540, 2114, 788, 2271) | المصحف
+    (292, 2114, 540, 2271) | القبلة
+    (45, 2114, 292, 2271) | الإعدادات
+  nav_pill_top=2114 bottom=2271
+  row y=2114..2271 overlaps_pill=YES text=المواقيت
+  row y=2114..2271 overlaps_pill=YES text=المصحف
+  row y=2114..2271 overlaps_pill=YES text=القبلة
+  row y=2114..2271 overlaps_pill=YES text=الإعدادات
+  dump_sc=ok bytes=11733
+  dump_sc=ok bytes=10499
+  wird_row_bounds=(108, 540, 972, 679)
+  dump_wird2=ok bytes=10499
+  shot=wird_row.png bytes=158816
+  notif_full_bytes=143835
+  notif_when_fields=when=1813089565889 when=1797423686024 when=0 when=1797423682714 
+  notif_showWhen=
+  locale_before=
+== ١٠ · إذن المنبّه الدقيق: مرفوض ثم مسموح ==
+  exact_denied_state=SCHEDULE_EXACT_ALARM: deny 
+  dump_dlg=ok bytes=10499
+  focus_app=ok
+  dump_dlg=ok bytes=10499
+  focus_app=ok
+  dump_gh=ok bytes=10499
+  go_home_tab=664 2192
+  dump_gh=ok bytes=7096
+  go_home=441 202
+  dump_nav=ok bytes=13098
+  nav=ui 168 2192
+  dump_sc=ok bytes=11733
+  denied_prayer_tap=540 1026
+  dump_p0d=ok bytes=12620
+  shot=prayer_times_denied.png bytes=167826
+  denied_page_texts:
+    باقي ٨ ساعة و٣٥ دقيقة
+    (63, 834, 1017, 1102) | إذن المنبّهات الدقيقة مرفوض، فالأذان مش هيرنّ في وقته.
+    (587, 944, 986, 1070) | اسمح بالمنبّهات الدقيقة
+  denied_fajr_switch=461 1212
+  dump_p0d2=ok bytes=12621
+  shot=prayer_times_denied_after_toggle.png bytes=167563
+  denied_after_toggle_texts:
+    باقي ٨ ساعة و٣٥ دقيقة
+    (63, 834, 1017, 1102) | إذن المنبّهات الدقيقة مرفوض، فالأذان مش هيرنّ في وقته.
+    (587, 944, 986, 1070) | اسمح بالمنبّهات الدقيقة
+  denied_grant_candidates:
+  denied_alarm_count=2 denied_whens=1813262400000 1843675200000 
+  denied_tarteel_alarm_lines=13
+  denied_adhan_cards=1
+  exact_allowed_state=SCHEDULE_EXACT_ALARM: allow 
+  dump_p0a=ok bytes=12621
+  allowed_fajr_toggle=461 1212
+  dump_p0a2=ok bytes=12620
+  allowed_fajr_toggle_again=461 1212
+  allowed_alarm_count=2 allowed_whens=1813262400000 1843675200000 
+  shot=prayer_times_allowed.png bytes=167786
+== الملخص ==
+== ١٣ · كارت الأذان على الثيمات ==
+  dump_dlg=ok bytes=14145
+  focus_app=ok
+  dump_gh=ok bytes=14145
+  go_home_roroo=1006 202
+  dump_gh=ok bytes=11733
+  go_home_tab=664 2192
+  dump_gh=ok bytes=13098
+  go_home=441 202
+  dump_nav=ok bytes=7096
+  nav=ui 168 2192
+  dump_sc=ok bytes=11733
+  dump_thset0=ok bytes=11733
+  theme_pick_mihrab_night=872 478
+  dump_thset1=ok bytes=11733
+  shot=theme_settings_mihrab_night.png bytes=208417
+  nav_mihrab_night_4x=artifacts/shots/nav_mihrab_night_4x.png
+  card_alarms_mihrab_night=2 whens=1813262400000 1843675200000
+  card_clock_delta_mihrab_night=0
+  card_fired_mihrab_night=48s
+  card_adhan_channel_mihrab_night=0
+  card_subtext_mihrab_night=android.subText=null 
+  card_mihrab_night=NOT_FIRED
+  dump_surahlist_mihrab_night=ok bytes=11733
+  surah_tap_mihrab_night=NONE
+  shot=surah_mihrab_night.png bytes=209274
+  surah_colour_mihrab_night=
+  dump_surahpage_mihrab_night=ok bytes=11733
+  verse_tap_mihrab_night=NONE
+  dump_versesheet_mihrab_night=ok bytes=11733
+  verse_sheet_mihrab_night:
+  share_tap_mihrab_night=NONE
+  dump_share_mihrab_night=ok bytes=11733
+  shot=share_mihrab_night.png bytes=209274
+  share_texts_mihrab_night:
+  dump_dlg=ok bytes=11733
+  focus_app=ok
+  dump_gh=ok bytes=11733
+  go_home_tab=664 2192
+  dump_gh=ok bytes=7096
+  go_home=441 202
+  dump_nav=ok bytes=13098
+  nav=ui 168 2192
+  dump_sc=ok bytes=11733
+  dump_thset0=ok bytes=11733
+  theme_pick_parchment=650 478
+  dump_thset1=ok bytes=11733
+  shot=theme_settings_parchment.png bytes=220121
+  nav_parchment_4x=artifacts/shots/nav_parchment_4x.png
+  card_alarms_parchment=2 whens=1813348800000 1843675200000
+  card_clock_delta_parchment=0
+  card_fired_parchment=NONEs
+  card_adhan_channel_parchment=0
+  card_subtext_parchment=android.subText=null 
+  card_parchment=NOT_FIRED
+  dump_surahlist_parchment=ok bytes=11733
+  surah_tap_parchment=NONE
+  shot=surah_parchment.png bytes=220822
+  surah_colour_parchment=
+  dump_surahpage_parchment=ok bytes=11733
+  verse_tap_parchment=NONE
+  dump_versesheet_parchment=ok bytes=11733
+  verse_sheet_parchment:
+  share_tap_parchment=NONE
+  dump_share_parchment=ok bytes=11733
+  shot=share_parchment.png bytes=220822
+  share_texts_parchment:
+  dump_dlg=ok bytes=11733
+  focus_app=ok
+  dump_gh=ok bytes=11733
+  go_home_tab=664 2192
+  dump_gh=ok bytes=13098
+  go_home=441 202
+  dump_nav=ok bytes=7096
+  nav=ui 168 2192
+  dump_sc=ok bytes=11733
+  dump_thset0=ok bytes=11733
+  theme_pick_nile=429 478
+  dump_thset1=ok bytes=11733
+  shot=theme_settings_nile.png bytes=213304
+  nav_nile_4x=artifacts/shots/nav_nile_4x.png
+  card_alarms_nile=2 whens=1813435200000 1843675200000
+  card_clock_delta_nile=0
+  card_fired_nile=NONEs
+  card_adhan_channel_nile=0
+  card_subtext_nile=android.subText=null 
+  card_nile=NOT_FIRED
+  dump_surahlist_nile=ok bytes=11733
+  surah_tap_nile=NONE
+  shot=surah_nile.png bytes=213615
+  surah_colour_nile=
+  dump_surahpage_nile=ok bytes=11733
+  verse_tap_nile=NONE
+  dump_versesheet_nile=ok bytes=11733
+  verse_sheet_nile:
+  share_tap_nile=NONE
+  dump_share_nile=ok bytes=11733
+  shot=share_nile.png bytes=213615
+  share_texts_nile:
+  dump_dlg=ok bytes=11733
+  focus_app=ok
+  dump_gh=ok bytes=11733
+  go_home_tab=664 2192
+  dump_gh=ok bytes=7096
+  go_home=441 202
+  dump_nav=ok bytes=13098
+  nav=ui 168 2192
+  dump_sc=ok bytes=11733
+  dump_thset0=ok bytes=11733
+  theme_pick_abbasid=208 478
+  dump_thset1=ok bytes=11733
+  shot=theme_settings_abbasid.png bytes=215534
+  nav_abbasid_4x=artifacts/shots/nav_abbasid_4x.png
+  card_alarms_abbasid=2 whens=1813521600000 1843675200000
+  card_clock_delta_abbasid=0
+  card_fired_abbasid=NONEs
+  card_adhan_channel_abbasid=0
+  card_subtext_abbasid=android.subText=null 
+  card_abbasid=NOT_FIRED
+  dump_surahlist_abbasid=ok bytes=11733
+  surah_tap_abbasid=NONE
+  shot=surah_abbasid.png bytes=215874
+  surah_colour_abbasid=
+  dump_surahpage_abbasid=ok bytes=11733
+  verse_tap_abbasid=NONE
+  dump_versesheet_abbasid=ok bytes=11733
+  verse_sheet_abbasid:
+  share_tap_abbasid=NONE
+  dump_share_abbasid=ok bytes=11733
+  shot=share_abbasid.png bytes=215874
+  share_texts_abbasid:
+== نهاية كارت الثيمات ==
+صور/hijri) expanded_differs=YES action_buttons=0
+1) تذكير هجري: alarms=1 fired_after=48s
+صور/wird) expanded_differs=YES action_buttons=0
+2) تذكير الورد: alarms=1 fired_after=48s
+3) إشعار الأذان: fired_after=36s | channel= | fsi_denied=USE_FULL_SCREEN_INTENT: ignore; time=+1d
+صور/player) expanded_differs=YES action_buttons=0
+4) إشعار المشغّل: media_state=state=ERROR(7) state=NONE(0)  | audio_started=0 | pause_btn=YES | action_buttons=0 | keys=key='com.tarteel.app' 
+5ب) الودجت بعد التركيب: ayat_in_tree=NO | focus=  mCurrentFocus=Window{cb90edc u0 com.google.android.apps.nexuslaunche
+5) الويدجت: محاولة من [57,652][1023,1238] | placed_text=NO | focus=  mCurrentFocus=Window{cb90edc u0 com.google.android.apps.nexuslaunche
+5) الويدجت: FAIL — مفيش نص آية على الشاشة الرئيسية
+== نهاية الصور ==
+== ١٠ب · منع الإذن ثم force-stop وإعادة تشغيل ==
+  relaunch_appops=SCHEDULE_EXACT_ALARM: deny 
+  dump_nav=ok bytes=13098
+  times_tab_tap=911 2192
+  dump_sc2=ok bytes=13607
+  times_page=OK
+  dump_p_denied_relaunch=ok bytes=13607
+  shot=prayer_times_denied_relaunch.png bytes=161463
+  denied_relaunch_page_texts:
+    (63, 834, 1017, 1102) | إذن المنبّهات الدقيقة مرفوض، فالأذان مش هيرنّ في وقته.
+    (587, 944, 986, 1070) | اسمح بالمنبّهات الدقيقة
+  denied_relaunch_grant_candidates:
+  denied_relaunch_alarm_count=2 denied_relaunch_whens=1813608000000 1843675200000
+  denied_relaunch_alarm_lines=2
+  denied_relaunch_exact_log=06-20 20:04:14.341 20237 20237 I flutter : tarteel.adhan exact alarms allowed=false|
+  denied_relaunch_tarteel_alarm_tags:
+          2 tag=*walarm*:com.tarteel.app/com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver
+         10 type=RTC_WAKEUP tag=*walarm*:com.tarteel.app.adhan.FIRE 
+  denied_relaunch_receivers adhan_alarm=0 scheduled_notif=2
+  denied_relaunch_adhan_cancelled=35 adhan_fire_lines=10
+== ١٠ج · pm clear ثم منع ثم أول تشغيل ==
+  dump_nav=ok bytes=13098
+  times_tab_tap=911 2192
+  dump_sc2=ok bytes=13613
+  times_page=OK
+  dump_p_denied_firstlaunch=ok bytes=13613
+  shot=prayer_times_denied_firstlaunch.png bytes=159651
+  denied_firstlaunch_page_texts:
+    (63, 834, 1017, 1102) | إذن المنبّهات الدقيقة مرفوض، فالأذان مش هيرنّ في وقته.
+    (587, 944, 986, 1070) | اسمح بالمنبّهات الدقيقة
+  denied_firstlaunch_grant_candidates:
+  denied_firstlaunch_alarm_count=0 denied_firstlaunch_whens=
+  denied_firstlaunch_alarm_lines=0
+  denied_firstlaunch_exact_log=06-20 20:04:45.716 20492 20492 I flutter : tarteel.adhan exact alarms allowed=false|
+  denied_firstlaunch_tarteel_alarm_tags:
+          8 type=RTC_WAKEUP tag=*walarm*:com.tarteel.app.adhan.FIRE 
+          2 type=RTC_WAKEUP tag=*walarm*:com.tarteel.app/com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver 
+  denied_firstlaunch_receivers adhan_alarm=0 scheduled_notif=2
+  denied_firstlaunch_adhan_cancelled=33 adhan_fire_lines=8
+== ١٠د · بعد المنح: إذن مسموح وقراءة تانية ==
+  granted_appops=SCHEDULE_EXACT_ALARM: allow 
+  dump_nav=ok bytes=15155
+  sheet_closed=1
+  dump_nav=ok bytes=15155
+  sheet_closed=1
+  dump_nav=ok bytes=15155
+  sheet_closed=1
+  dump_sc2=ok bytes=15155
+  times_page=OK
+  dump_p_granted_after_allow=ok bytes=15155
+  shot=prayer_times_granted_after_allow.png bytes=165161
+  granted_after_allow_page_texts:
+    باقي ٤ ساعة و٥٩ دقيقة
+  granted_after_allow_grant_candidates:
+  granted_after_allow_alarm_count=0 granted_after_allow_whens=
+  granted_after_allow_alarm_lines=0
+  granted_after_allow_exact_log=
+  granted_after_allow_tarteel_alarm_tags:
+          8 type=RTC_WAKEUP tag=*walarm*:com.tarteel.app.adhan.FIRE 
+          2 type=RTC_WAKEUP tag=*walarm*:com.tarteel.app/com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver 
+  granted_after_allow_receivers adhan_alarm=0 scheduled_notif=2
+  granted_after_allow_adhan_cancelled=33 adhan_fire_lines=8
+== نهاية ١٠ب/١٠ج/١٠د ==

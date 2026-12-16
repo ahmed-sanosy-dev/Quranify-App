@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <long name="tomorrow_prayer_time_sunrise" value="1797483060000" />
+    <long name="prayer_next_at" value="1797424738000" />
+    <long name="prayer_time_asr" value="1797424738000" />
+    <long name="tomorrow_prayer_time_asr" value="1797511163000" />
+    <string name="footer">النحل · آية ١٢٨</string>
+    <string name="tomorrow_prayer_time_label_sunrise">٦:٥١ ص</string>
+    <long name="prayer_time_sunrise" value="1797396624000" />
+    <string name="prayer_hijri">٧ رجب ١٤٤٨</string>
+    <string name="prayer_next_name">العصر</string>
+    <long name="prayer_time_fajr" value="1797390977000" />
+    <string name="tomorrow_prayer_time_label_fajr">٥:١٦ ص</string>
+    <string name="title">آية اليوم</string>
+    <string name="body">إِنَّ ٱللَّهَ مَعَ ٱلَّذِينَ ٱتَّقَواْ وَّٱلَّذِينَ هُم مُّحۡسِنُونَ</string>
+    <string name="prayer_time_label_dhuhr">١١:٥٤ ص</string>
+    <string name="prayer_day">2026-12-16</string>
+    <string name="prayer_time_label_fajr">٥:١٦ ص</string>
+    <string name="tomorrow_prayer_next_label">٢:٣٩ م</string>
+    <string name="tomorrow_prayer_time_label_maghrib">٤:٥٧ م</string>
+    <string name="prayer_next_label">٢:٣٨ م</string>
+    <long name="prayer_time_maghrib" value="1797433039000" />
+    <string name="prayer_time_label_asr">٢:٣٨ م</string>
+    <string name="tomorrow_prayer_time_label_asr">٢:٣٩ م</string>
+    <long name="tomorrow_prayer_time_isha" value="1797524525000" />
+    <string name="tomorrow_prayer_time_label_dhuhr">١١:٥٥ ص</string>
+    <long name="prayer_time_dhuhr" value="1797414893000" />
+    <string name="prayer_time_label_sunrise">٦:٥٠ ص</string>
+    <long name="prayer_time_isha" value="1797438101000" />
+    <string name="tomorrow_prayer_time_label_isha">٦:٢٢ م</string>
+    <long name="tomorrow_prayer_time_dhuhr" value="1797501323000" />
+    <string name="tomorrow_prayer_day">2026-12-17</string>
+    <string name="tomorrow_prayer_next_name">العصر</string>
+    <string name="prayer_time_label_isha">٦:٢١ م</string>
+    <long name="tomorrow_prayer_time_maghrib" value="1797519462000" />
+    <int name="ayah" value="128" />
+    <int name="surah" value="16" />
+    <string name="prayer_time_label_maghrib">٤:٥٧ م</string>
+    <long name="tomorrow_prayer_next_at" value="1797511163000" />
+    <string name="tomorrow_prayer_hijri">٨ رجب ١٤٤٨</string>
+    <long name="tomorrow_prayer_time_fajr" value="1797477411000" />
+</map>

@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="ayah" value="128" />
+    <string name="footer">النحل · آية ١٢٨</string>
+    <string name="title">آية اليوم</string>
+    <string name="body">إِنَّ ٱللَّهَ مَعَ ٱلَّذِينَ ٱتَّقَواْ وَّٱلَّذِينَ هُم مُّحۡسِنُونَ</string>
+    <int name="surah" value="16" />
+</map>

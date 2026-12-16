@@ -1,0 +1,60 @@
+  card_fired_nile=NONEs
+  card_adhan_channel_nile=0
+  card_subtext_nile=android.subText=null 
+  card_nile=NOT_FIRED
+  dump_surahlist_nile=ok bytes=11733
+  surah_tap_nile=NONE
+  shot=surah_nile.png bytes=213615
+  surah_colour_nile=
+  dump_surahpage_nile=ok bytes=11733
+  verse_tap_nile=NONE
+  dump_versesheet_nile=ok bytes=11733
+  verse_sheet_nile:
+  share_tap_nile=NONE
+  dump_share_nile=ok bytes=11733
+  shot=share_nile.png bytes=213615
+  share_texts_nile:
+  dump_dlg=ok bytes=11733
+  focus_app=ok
+  dump_gh=ok bytes=11733
+  go_home_tab=664 2192
+  dump_gh=ok bytes=7096
+  go_home=441 202
+  dump_nav=ok bytes=13098
+  nav=ui 168 2192
+  dump_sc=ok bytes=11733
+  dump_thset0=ok bytes=11733
+  theme_pick_abbasid=208 478
+  dump_thset1=ok bytes=11733
+  shot=theme_settings_abbasid.png bytes=215534
+  nav_abbasid_4x=artifacts/shots/nav_abbasid_4x.png
+  card_alarms_abbasid=2 whens=1813521600000 1843675200000
+  card_clock_delta_abbasid=0
+  card_fired_abbasid=NONEs
+  card_adhan_channel_abbasid=0
+  card_subtext_abbasid=android.subText=null 
+  card_abbasid=NOT_FIRED
+  dump_surahlist_abbasid=ok bytes=11733
+  surah_tap_abbasid=NONE
+  shot=surah_abbasid.png bytes=215874
+  surah_colour_abbasid=
+  dump_surahpage_abbasid=ok bytes=11733
+  verse_tap_abbasid=NONE
+  dump_versesheet_abbasid=ok bytes=11733
+  verse_sheet_abbasid:
+  share_tap_abbasid=NONE
+  dump_share_abbasid=ok bytes=11733
+  shot=share_abbasid.png bytes=215874
+  share_texts_abbasid:
+== نهاية كارت الثيمات ==
+صور/hijri) expanded_differs=YES action_buttons=0
+1) تذكير هجري: alarms=1 fired_after=48s
+صور/wird) expanded_differs=YES action_buttons=0
+2) تذكير الورد: alarms=1 fired_after=48s
+3) إشعار الأذان: fired_after=36s | channel= | fsi_denied=USE_FULL_SCREEN_INTENT: ignore; time=+1d
+صور/player) expanded_differs=YES action_buttons=0
+4) إشعار المشغّل: media_state=state=ERROR(7) state=NONE(0)  | audio_started=0 | pause_btn=YES | action_buttons=0 | keys=key='com.tarteel.app' 
+5ب) الودجت بعد التركيب: ayat_in_tree=NO | focus=  mCurrentFocus=Window{cb90edc u0 com.google.android.apps.nexuslaunche
+5) الويدجت: محاولة من [57,652][1023,1238] | placed_text=NO | focus=  mCurrentFocus=Window{cb90edc u0 com.google.android.apps.nexuslaunche
+5) الويدجت: FAIL — مفيش نص آية على الشاشة الرئيسية
+== نهاية الصور ==
