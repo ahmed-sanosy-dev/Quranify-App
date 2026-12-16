@@ -31,6 +31,8 @@ class ReadingPlayerCard extends StatelessWidget {
     required this.onPlayPause,
     required this.onPrevious,
     required this.onNext,
+    this.repeatTimes = 0,
+    this.onRepeat,
   });
 
   static const double height = 62;
@@ -69,6 +71,15 @@ class ReadingPlayerCard extends StatelessWidget {
   final VoidCallback onPlayPause;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
+
+  /// تكرار الآية الجارية: 0 = من غير تكرار، -1 = بلا نهاية.
+  ///
+  /// **الحالة بتتقرا من المشغّل الواحد، مش من الصفحة** — فلو المستخدم ضبط
+  /// «تكرار ٣» وقفل الشاشة ورجع، الزرار لسه بيقول ٣.
+  final int repeatTimes;
+
+  /// فتح اختيار التكرار. null = الزرار مش موجود.
+  final VoidCallback? onRepeat;
 
   @override
   Widget build(BuildContext context) {
@@ -111,6 +122,10 @@ class ReadingPlayerCard extends StatelessWidget {
                   tooltip: 'الآية التالية',
                   onTap: onNext,
                 ),
+                if (onRepeat != null) ...[
+                  const SizedBox(width: TarteelTokens.spaceXs),
+                  _RepeatButton(times: repeatTimes, onTap: onRepeat!),
+                ],
                 const SizedBox(width: TarteelTokens.spaceMd),
                 Expanded(
                   child: Column(
@@ -168,6 +183,72 @@ class ReadingPlayerCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// زرار التكرار: بيعرض الحالة (٣ · ٥ · ١٠ · ∞) بلون التمييز لما يكون شغّال.
+///
+/// زرار من غير ما تقرا حالته = المستخدم مش عارف إن التكرار مفعّل غير لو
+/// افتكر إنه ضبطه.
+class _RepeatButton extends StatelessWidget {
+  const _RepeatButton({required this.times, required this.onTap});
+
+  final int times;
+  final VoidCallback onTap;
+
+  /// النص اللي بيتعرض: فاضي لما التكرار مقفول، و∞ لبلا نهاية.
+  static String labelFor(int times) {
+    if (times == 0) return '';
+    if (times < 0) return '∞';
+    return arabicDigits(times);
+  }
+
+  static String tooltipFor(int times) {
+    if (times == 0) return 'تكرار الآية';
+    if (times < 0) return 'تكرار الآية بلا نهاية';
+    return 'تكرار الآية ${arabicDigits(times)} مرات';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final active = times != 0;
+    final color = active ? colors.primary : colors.onSurfaceVariant;
+    return Semantics(
+      button: true,
+      label: tooltipFor(times),
+      child: Tooltip(
+        message: tooltipFor(times),
+        child: InkResponse(
+          onTap: onTap,
+          radius: 22,
+          child: SizedBox(
+            width: 34,
+            height: 48,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.repeat, size: 21, color: color),
+                const SizedBox(height: 1),
+                SizedBox(
+                  height: 12,
+                  child: Text(
+                    labelFor(times),
+                    style: TextStyle(
+                      fontFamily: TarteelTokens.bodyFontFamily,
+                      fontSize: 10,
+                      height: 1,
+                      fontWeight: FontWeight.w700,
+                      color: color,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

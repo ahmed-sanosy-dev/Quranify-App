@@ -269,6 +269,38 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     }
   }
 
+  /// اختيار تكرار الآية من المشغّل نفسه (نفس خيارات القائمة).
+  Future<void> _pickRepeat() async {
+    final service = getIt<VersePlayerService>();
+    final current = service.repeatTimes;
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final option in <(int, String)>[
+              (0, 'من غير تكرار'),
+              (3, 'تكرار الآية ٣ مرات'),
+              (5, 'تكرار الآية ٥ مرات'),
+              (10, 'تكرار الآية ١٠ مرات'),
+              (-1, 'تكرار الآية بلا نهاية'),
+            ])
+              ListTile(
+                title: Text(option.$2),
+                trailing: option.$1 == current ? const Icon(Icons.check) : null,
+                onTap: () => Navigator.of(sheetContext).pop(option.$1),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    service.setRepeat(picked);
+    setState(() {});
+  }
+
   Future<void> _load() async {
     try {
       final pages = await MushafPages.load(mushaf: widget.mushaf);
@@ -515,6 +547,9 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
             onPlayPause: _togglePlayPause,
             onPrevious: () => _stepVerse(-1),
             onNext: () => _stepVerse(1),
+            // الحالة من المشغّل الواحد، فالزرار بيفضل صادق بعد قفل الشاشة.
+            repeatTimes: getIt<VersePlayerService>().repeatTimes,
+            onRepeat: _pickRepeat,
           );
 
     return Scaffold(
