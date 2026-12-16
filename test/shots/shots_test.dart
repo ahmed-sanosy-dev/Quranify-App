@@ -23,6 +23,11 @@ import 'package:quran_fi/models/recitator.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/notifiers/play_button_notifier.dart';
 import 'package:quran_fi/page_manager.dart';
+import 'package:quran_fi/themes/theme_provider.dart';
+import 'package:quran_fi/services/service_locator.dart';
+import 'package:quran_fi/services/reminder_settings.dart';
+import 'package:quran_fi/pages/settings_page.dart';
+import 'package:quran_fi/services/bundled_translation.dart';
 import 'package:quran_fi/pages/about_page.dart';
 import 'package:quran_fi/pages/azkar_page.dart';
 import 'package:quran_fi/pages/downloads_page.dart';
@@ -121,6 +126,8 @@ String? resolveIconFontPath() {
 }
 
 final String? kIconsPath = resolveIconFontPath();
+
+final GlobalKey _settingsKey = GlobalKey();
 
 Future<void> loadFonts() async {
   final families = <String, List<String>>{
@@ -946,6 +953,89 @@ void main() {
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('nav-prayer-times-active.png'));
   });
+
+  // شاشة الإعدادات — السطح اللي المستخدم بيختار منه الثيم.
+  //
+  // ١٦ ديسمبر ٢٠٢٦: مكانت مثبَّتة في ولا جولدن. بتتعرض لوحدها (مش جوه القشرة):
+  // الإطار بيثبّت الشكل، والشكل مش محتاج محرّك صوت.
+  //
+  // **حتمية:** أول محاولة اتصوّرت وطلعت صح بس فرقت ٢٠٦٤ بكسل (٠٫٠٧٠٪) بين
+  // تشغيل لوحده ووسط المجموعة. السبب المرجّح أنيميشن لسه شغّال وقت الرسم،
+  // فبنقفل التكات (`TickerMode`) وبنستقر بأنيميشن مقفول قبل التصوير.
+  testWidgets('settings screen', (tester) async {
+    size(tester);
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final ownHandler = !getIt.isRegistered<AudioHandler>();
+    if (ownHandler) getIt.registerSingleton<AudioHandler>(FakeAudioHandler());
+    final ownManager = !getIt.isRegistered<PageManager>();
+    if (ownManager) {
+      getIt.registerLazySingleton<PageManager>(() => _ShotPageManager());
+    }
+    final ownReminder = !getIt.isRegistered<ReminderSettings>();
+    if (ownReminder) {
+      getIt.registerLazySingleton<ReminderSettings>(() => ReminderSettings());
+    }
+    addTearDown(() {
+      if (ownReminder && getIt.isRegistered<ReminderSettings>()) {
+        getIt.unregister<ReminderSettings>();
+      }
+      if (ownManager && getIt.isRegistered<PageManager>()) {
+        getIt.unregister<PageManager>();
+      }
+      if (ownHandler && getIt.isRegistered<AudioHandler>()) {
+        getIt.unregister<AudioHandler>();
+      }
+    });
+
+    await tester.pumpWidget(host(MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider(create: (_) => ViewShapeProvider()),
+      ],
+      // الإعدادات جوه القشرة بتبقى بودي شاشة ليها Material، فبنلفّها هنا
+      // بنفس الشيء بدل ما نعدّل الصفحة عشان تست.
+      child: RepaintBoundary(
+        key: _settingsKey,
+        child: TickerMode(
+            enabled: false,
+            child: Scaffold(
+              body: SettingsPage(
+                translationsLoader: () async => <TranslationMeta>[
+                  TranslationMeta(
+                    key: 'en_saheeh',
+                    title: 'Saheeh International',
+                    publisher: 'Noor International Center',
+                    version: '1.1.2',
+                    direction: 'ltr',
+                    language: 'en',
+                    source: 'quranenc',
+                    surahs: 114,
+                    ayat: 6236,
+                  ),
+                ],
+              ),
+            )),
+      ),
+    )));
+    await settle(tester, frames: 30);
+    await tester.pump(const Duration(seconds: 1));
+    // قيمة صف «الترجمة» بتتحمّل من بيانات الحزمة بشكل غير متزامن، فأول ما
+    // تتحل بتبقى «الإنجليزية». من غير الانتظار ده الإطار بيتغيّر ٢٠٦٤ بكسل
+    // (٠٫٠٧٠٪) حسب توقيت التشغيل — والصورة كانت بتصوّر «بتتحمّل…».
+    // ٦٠ إطار حد أقصى، وبعدها التست بيفشل بدل ما يصوّر حالة تحميل.
+    var waited = 0;
+    while (find.textContaining('بتتحمّل').evaluate().isNotEmpty && waited < 60) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump();
+      waited++;
+    }
+    expect(find.textContaining('بتتحمّل'), findsNothing,
+        reason: 'شاشة الإعدادات لسه بتقول «بتتحمّل…» بعد $waited إطار — '
+            'الإطار الذهبي كان هيصوّر حالة تحميل مش الشاشة');
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('settings.png'));
+  });
 }
 
 class _FakeVideoPlatform extends VideoPlayerPlatform {
@@ -1059,4 +1149,10 @@ class _NavHost extends StatelessWidget {
           onSelected: (_) {},
         ),
       );
+}
+
+/// نسخة اختبارية لا تُشغّل مستمعات مشغّل الصوت (تحتاج قنوات منصة حقيقية).
+class _ShotPageManager extends PageManager {
+  @override
+  void init() {}
 }

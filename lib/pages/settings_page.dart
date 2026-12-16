@@ -44,7 +44,13 @@ import 'package:quran_fi/themes/theme_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({super.key, this.translationsLoader});
+
+  /// مصدر الترجمات المشحونة. الافتراضي بيقرا الأصول، والتست بيحقن قايمة
+  /// ثابتة — الصفحة كانت بتقرا `rootBundle` جوه `initState`، فقيمة صف
+  /// «الترجمة» كانت بتوصل متأخر أو ماتوصلش حسب توقيت التشغيل، والإطار
+  /// الذهبي كان بيصوّر «بتتحمّل…» بدل الشاشة.
+  final Future<List<TranslationMeta>> Function()? translationsLoader;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -95,7 +101,8 @@ class _SettingsPageState extends State<SettingsPage> {
       wordByWordEnabled = wordByWord;
     });
     _checkWordVoice();
-    final translations = await BundledTranslations().available();
+    final translations = await (widget.translationsLoader ??
+        BundledTranslations().available)();
     final stored = await _readingSettings.translationKey();
     if (!mounted) return;
     final chosen = translations.where((m) => m.key == stored).firstOrNull ??
