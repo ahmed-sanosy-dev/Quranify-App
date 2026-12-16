@@ -47,13 +47,19 @@ void main() {
     final card = _read('android/app/src/main/res/layout/adhan_card.xml');
     // ١٦ ديسمبر ٢٠٢٦: MediaStyle كان بيعرض «Pause» واحدة بس في الدرج، فالكارت
     // بقى content view مخصّص، والنص بيتحط من الكود.
-    expect(service.contains('setCustomContentView(card)'), isTrue);
+    // ١٦ ديسمبر ٢٠٢٦: كارت مضغوط للمطوي وكامل للمفصّل.
+    expect(service.contains('.setCustomContentView(compact)'), isTrue);
+    expect(service.contains('.setCustomBigContentView(card)'), isTrue);
     expect(service.contains('MediaStyle()'), isFalse,
         reason: 'قالب الوسائط بيعرض أزرار النقل بس');
     expect(card.contains('adhan_card_stop'), isTrue);
     expect(card.contains('adhan_card_mute'), isTrue);
     expect(card.contains('adhan_card_open'), isTrue);
+    expect(service.contains('setOnClickPendingIntent(R.id.adhan_compact_stop'),
+        isTrue);
     expect(service.contains('setOnClickPendingIntent(R.id.adhan_card_stop'),
+        isTrue);
+    expect(service.contains('setOnClickPendingIntent(R.id.adhan_compact_mute'),
         isTrue);
     expect(service.contains('setOnClickPendingIntent(R.id.adhan_card_mute'),
         isTrue);

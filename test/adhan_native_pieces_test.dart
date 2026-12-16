@@ -69,7 +69,11 @@ void main() {
     // ١٦ ديسمبر ٢٠٢٦: MediaStyle بيعرض زرار «Pause» واحد بس، فالمستخدم كان
     // بيشوف مشغّل ميديا بدل الكارت. الكارت بقى content view مخصّص.
     expect(service.contains('MediaStyle()'), isFalse);
-    expect(service.contains('setCustomContentView(card)'), isTrue);
+    // ١٦ ديسمبر ٢٠٢٦: المطوي = كارت مضغوط (≤٦٤dp) والمفصّل = الكارت الكامل.
+    // قبل كده الاتنين كانوا الكارت الكامل، فالنظام كان بيرجع لقالبه على شاشة
+    // القفل ويسيب «إيقاف» و«كتم» بره الشاشة.
+    expect(service.contains('.setCustomContentView(compact)'), isTrue);
+    expect(service.contains('.setCustomBigContentView(card)'), isTrue);
     // ١٥ ديسمبر ٢٠٢٦: القناة كانت IMPORTANCE_LOW، فكارت الأذان كان بينزل
     // للسحب بهدوء بدل ما يطلع في وش المستخدم. الأهمية عالية، والصوت مقفول
     // لأن المشغّل هو اللي بيشغّل الأذان.
