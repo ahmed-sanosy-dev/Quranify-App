@@ -58,6 +58,7 @@ import 'package:quran_fi/services/azkar_repository.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
 import 'package:quran_fi/themes/app_themes.dart';
+import 'package:quran_fi/pages/widgets/tarteel_bottom_nav.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:quran_fi/services/tafsir_repository.dart';
@@ -924,6 +925,27 @@ void main() {
         .add(handler.playbackState.value.copyWith(playing: false));
     await tester.pump();
   });
+
+  // شريط التنقل — الحاجة الوحيدة اللي أحمد اشتكى منها بالاسم.
+  //
+  // ١٦ ديسمبر ٢٠٢٦: المجموعة مكانت فيهاش ولا إطار للشريط، فكان حرّ في إنه
+  // يتغيّر في صمت. الاتنين دول بيثبّتوا الشريط نفسه (٦٢dp · نصف قطر ٢٢ ·
+  // أربع تبويبات · حبّة على النشط وحده) على الثيم الافتراضي.
+  testWidgets('شريط التنقل — المصحف نشط', (tester) async {
+    size(tester);
+    await tester.pumpWidget(host(const _NavHost(selected: 1)));
+    await settle(tester, frames: 6);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('nav-mushaf-active.png'));
+  });
+
+  testWidgets('شريط التنقل — المواقيت نشطة', (tester) async {
+    size(tester);
+    await tester.pumpWidget(host(const _NavHost(selected: 0)));
+    await settle(tester, frames: 6);
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('nav-prayer-times-active.png'));
+  });
 }
 
 class _FakeVideoPlatform extends VideoPlayerPlatform {
@@ -1019,4 +1041,22 @@ class _ShotGateway implements NotificationGateway {
 
   @override
   Future<void> cancelAll() async {}
+}
+
+/// الشريط لوحده على خلفية الصفحة، بنفس هندسة §٢٠.
+class _NavHost extends StatelessWidget {
+  const _NavHost({required this.selected});
+
+  final int selected;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        body: const SizedBox.expand(),
+        bottomNavigationBar: TarteelBottomNav(
+          selectedIndex: selected,
+          items: tarteelNavItems(AppLocalizations.of(context)),
+          onSelected: (_) {},
+        ),
+      );
 }
