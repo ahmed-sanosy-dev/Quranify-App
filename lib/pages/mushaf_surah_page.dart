@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:quran_fi/components/verse_cell.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/pages/tafsir_sheet.dart';
+import 'package:quran_fi/components/reading_player_card.dart';
 import 'package:quran_fi/components/verse_options_card.dart';
 import 'package:quran_fi/pages/verse_actions_sheet.dart';
 import 'package:quran_fi/services/mushaf_pages.dart';
@@ -11,7 +12,7 @@ import 'package:quran_fi/services/mushaf_position.dart';
 import 'package:quran_fi/services/ayah_audio.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/services/reading_settings.dart';
-import 'package:quran_fi/services/translation_repository.dart';
+import 'package:quran_fi/services/bundled_translation.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:quran_fi/services/verse_player.dart';
@@ -68,8 +69,10 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
 
   /// الترجمة تحت الآيات (بتتحمّل مرة وتتخزن).
   bool _showTranslation = false;
-  List<String>? _translation;
-  static const int _translationId = 20;
+
+  /// ترجمة السورة من الأصل المضمّن (نور الدولية). النص بيتعرض زي ما هو.
+  Map<int, TranslatedVerse>? _translation;
+  static final BundledTranslation _translationSource = BundledTranslation();
   final Map<int, GlobalKey> _verseKeys = <int, GlobalKey>{};
   bool _bookmarked = false;
   bool _resolvingBookmark = false;
@@ -345,29 +348,26 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
     }
     setState(() => _showTranslation = true);
     if (_translation != null) return;
+    // مضمّنة في التطبيق: مفيش شبكة، ومفيش حالة «جرّب وانت متصل».
     try {
-      final texts = await TranslationRepository().chapter(
-        translationId: _translationId,
-        surah: widget.surah.index,
-      );
+      final verses = <int, TranslatedVerse>{};
+      for (final verse in _verses) {
+        final translated =
+            await _translationSource.verse(widget.surah.index, verse.ayah);
+        if (translated != null) verses[verse.ayah] = translated;
+      }
       if (!mounted) return;
-      setState(() => _translation = texts);
+      setState(() => _translation = verses);
     } catch (_) {
       if (!mounted) return;
       setState(() => _showTranslation = false);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('تعذّر تحميل الترجمة، جرّب تاني وانت متصل'),
-        duration: Duration(seconds: 3),
-      ));
     }
   }
 
   /// ترجمة آية واحدة لو الترجمة ظاهرة ومتاحة.
   String? _translationFor(int ayah) {
     if (!_showTranslation) return null;
-    final texts = _translation;
-    if (texts == null || ayah < 1 || ayah > texts.length) return null;
-    return texts[ayah - 1];
+    return _translation?[ayah]?.text;
   }
 
   /// تكرار الآية اللي بتتقرا (أو اللي هتتشغّل بعد كده).
@@ -540,11 +540,14 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
       // (القائمة الكسولة لا تبني الآية البعيدة فلا يصلح معها ensureVisible).
       body: SingleChildScrollView(
         controller: _controller,
-        padding: const EdgeInsets.fromLTRB(
+        padding: EdgeInsets.fromLTRB(
           TarteelTokens.spaceLg,
           TarteelTokens.spaceSm,
           TarteelTokens.spaceLg,
-          TarteelTokens.spaceXl,
+          // مسافة سفلية = مسافة عادية + المشغّل العائم وقت التلاوة. من غيرها
+          // آخر سطر من ترجمة طويلة (٢:٢٨٢) بيقعد ورا المشغّل.
+          TarteelTokens.spaceXl +
+              (_playingAyah == null ? 0 : ReadingPlayerCard.height + 24),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
