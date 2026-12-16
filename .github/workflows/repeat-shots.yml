@@ -118,19 +118,19 @@ jobs:
           cores: 4
           emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none -camera-front none -dns-server 8.8.8.8
           script: bash ci/repeat/repeat.sh
-      - name: حفظ الصور على فرع evidence/shots
+      - name: حفظ الصور على فرع evidence/repeat
         if: always()
         run: |
           git config user.name "emulator-harness"
           git config user.email "emulator-harness@users.noreply.github.com"
-          git checkout -B evidence/shots
+          git checkout -B evidence/repeat
           git add -f artifacts
-          git commit -m "evidence: notif/widget shots run ${GITHUB_RUN_ID} (ref 4562e3a themes)" || echo "لا تغييرات"
-          git push -f origin evidence/shots
+          git commit -m "evidence: repeat run ${GITHUB_RUN_ID} (ref ff39955)" || echo "لا تغييرات"
+          git push -f origin evidence/repeat
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: evidence-shots
+          name: evidence-repeat
           path: artifacts
           if-no-files-found: warn
 
