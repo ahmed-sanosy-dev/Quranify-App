@@ -488,6 +488,11 @@ elif cmd == "crop":
     print("crop %s %dx%d" % (out, c.size[0], c.size[1]))
 
 PYEOF
+margin() { # margin <png> <tag>
+  python3 "$PIX" margin "$DIR/$1.png" > "$DIR/margin_$2.txt" 2>&1
+  say "  margin_$2:"
+  sed -n '1,4p' "$DIR/margin_$2.txt" | while IFS= read -r l; do say "    $l"; done
+}
 bands() { # bands <png> <xml> <tag>
   local out="$DIR/bands_$3.txt"
   python3 "$PIX" bands "$DIR/$1.png" "$DIR/$2.xml" > "$out" 2>&1
@@ -585,6 +590,19 @@ if [ -n "$V1" ] && [ "$V1" != "NONE" ]; then
   ui all "$DIR/ropt.xml" 2>/dev/null | head -8 | while IFS= read -r l; do say "    $l"; done
   adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
   sleep 2
+  # الآية اللي تحت في الصفحة: البطاقة لازم تقلب فوق مش تحت
+  VB="$(python3 "$VERSES" "$DIR/rpage.xml" tap9 2>/dev/null)"
+  say "  verse_tap_bottom_at=$VB"
+  if [ -n "$VB" ] && [ "$VB" != "NONE" ]; then
+    set -- $VB; adb shell input tap "$1" "$2" >/dev/null 2>&1
+    sleep 4
+    dump rverse_b >/dev/null 2>&1
+    shot verse_options_bottom
+    say "  verse_sheet_bottom_nodes:"
+    ui all "$DIR/rverse_b.xml" 2>/dev/null | head -20 | while IFS= read -r l; do say "    $l"; done
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+    sleep 2
+  fi
   dump rback >/dev/null 2>&1
   if [ "$(ui has "$DIR/rback.xml" "المصحف" exact 2>/dev/null)" = "YES" ]; then
     say "  back_to_reading=$(tap_ui rback "المصحف" exact bottom)"
@@ -603,16 +621,29 @@ dump rplay1 >/dev/null 2>&1
 shot reading_play_1
 bands reading_play_1 rplay1 play1
 cropzone reading_play_1 rplay1 play1
+margin reading_play_1 play1
 sleep 22
 dump rplay2 >/dev/null 2>&1
 shot reading_play_2
 bands reading_play_2 rplay2 play2
 cropzone reading_play_2 rplay2 play2
+margin reading_play_2 play2
 sleep 22
 dump rplay3 >/dev/null 2>&1
 shot reading_play_3
 bands reading_play_3 rplay3 play3
 cropzone reading_play_3 rplay3 play3
+margin reading_play_3 play3
+say "  progress_texts=$(ui all "$DIR/rplay1.xml" 2>/dev/null | grep -oE '[0-9٠-٩]+:[0-9٠-٩]+' | head -4 | tr '\n' ' ')"
+PAUSE="$(tap_ui rplay3 "إيقاف مؤقت" contains bottom)"
+[ "$PAUSE" = "NONE" ] && PAUSE="$(tap_ui rplay3 "إيقاف" exact bottom)"
+say "  pause_tap=$PAUSE"
+sleep 4
+dump rpause >/dev/null 2>&1
+shot player_paused
+say "  player_paused_texts:"
+ui all "$DIR/rpause.xml" 2>/dev/null | grep -E "تشغيل|إيقاف|0:|[٠-٩]+:[٠-٩]+" | head -8 | while IFS= read -r l; do say "    $l"; done
+say "  player_paused_progress=$(ui all "$DIR/rpause.xml" 2>/dev/null | grep -oE '[0-9٠-٩]+:[0-9٠-٩]+' | head -4 | tr '\n' ' ')"
 say "  audio_started_count=$(adb shell dumpsys audio 2>/dev/null | grep -c 'state:started')"
 say "  media_session=$(adb shell dumpsys media_session 2>/dev/null | grep -m2 -E 'state=PlaybackState|active=' | tr -d '\r' | tr '\n' ' ' | cut -c1-140)"
 
