@@ -561,6 +561,29 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     return Scaffold(
       backgroundColor: colors.surface,
       appBar: AppBar(
+        // رجوع مرئي على شكل §١٩٫١: شريحة ٣٢×٣٢ بنصف قطر ١١ جوه مساحة لمس
+        // ٤٨×٤٨. الشكل من المواصفات، ومساحة اللمس من المنصّة.
+        leading: Navigator.of(context).canPop()
+            ? SizedBox(
+                width: kMinInteractiveDimension,
+                height: kMinInteractiveDimension,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(11),
+                  onTap: () => Navigator.of(context).maybePop(),
+                  child: Center(
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(11),
+                        color: Theme.of(context).colorScheme.surface,
+                      ),
+                      child: const Icon(Icons.arrow_back, size: 20),
+                    ),
+                  ),
+                ),
+              )
+            : null,
         // R1 (١٢ ديسمبر ٢٠٢٦): العنوان كان بيتقصّ على ٣٩٠ عرض («المصحف ·
         // صفحة …») لأن الشريط فيه رجوع + ٣ أزرار. FittedBox بيصغّر النص بدل
         // ما يقصّه، فالنص الكامل يفضل مقروء.
