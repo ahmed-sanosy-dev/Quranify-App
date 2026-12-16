@@ -158,7 +158,9 @@ Future<void> writeShot(
   await tester.runAsync(() async {
     final image = await boundary.toImage(pixelRatio: 3);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    final file = File('/downloads/shots/$name');
+    // ١٦ ديسمبر ٢٠٢٦: كان `/downloads/shots/` — مسار مطلق مش موجود على CI،
+    // والاختبارات دي كانت بتقع بـ`Permission denied` أول ما المجموعة اشتغلت.
+    final file = File('${Directory.systemTemp.path}/tarteel-shots/$name');
     file.parent.createSync(recursive: true);
     file.writeAsBytesSync(bytes!.buffer.asUint8List());
   });
