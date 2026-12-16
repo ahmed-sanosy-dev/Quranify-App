@@ -3,7 +3,10 @@
 // المنقضي `text.muted` (الاسم والوقت معًا، بلا شفافية) · القادم `accent` مع
 // لافتة «القادمة» · الباقي `text.primary`. **المنقضي بلا أي علامة**: التطبيق
 // ما بيعرفش هل المستخدم صلّى، وعلامة الصح ادّعاء عن عبادة.
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/pages/prayer_times_page.dart';
@@ -36,7 +39,21 @@ class _FakeAlarms extends AdhanAlarms {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(() {
+  setUpAll(() async {
+    // الخطوط الحقيقية: اختبار المسافات (١٧dp) بيقيس عروض نص، وبدون تحميل
+    // الخط بيتقاس بخط احتياطي بيختلف بين جهاز وجهاز — والاختبار فشل على CI
+    // بسبب ده بالظبط.
+    for (final path in <String>[
+      'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+      'assets/fonts/IBMPlexSansArabic-Medium.ttf',
+      'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
+    ]) {
+      if (!File(path).existsSync()) continue;
+      final loader = FontLoader('IBMPlexSansArabic')
+        ..addFont(Future<ByteData>.value(
+            ByteData.view(File(path).readAsBytesSync().buffer)));
+      await loader.load();
+    }
     tzdata.initializeTimeZones();
     tz.setLocalLocation(tz.getLocation('Africa/Cairo'));
   });

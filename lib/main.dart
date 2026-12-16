@@ -17,6 +17,7 @@ import 'package:quran_fi/l10n/app_localizations.dart';
 
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/page_manager.dart';
+import 'package:quran_fi/services/tab_bridge.dart';
 import 'package:quran_fi/services/adhan_permission_notice.dart';
 import 'package:quran_fi/pages/mushaf_page.dart';
 import 'package:quran_fi/pages/settings_page.dart';
@@ -392,6 +393,7 @@ class _MyHomePageState extends State<MyHomePage> {
     pageManager.favoritesNotifier.removeListener(_syncFavoritesList);
 
     super.dispose();
+    getIt<TarteelTabBridge>().request.removeListener(_onTabRequest);
   }
 
   final surahPageKey = GlobalKey();
@@ -445,7 +447,22 @@ class _MyHomePageState extends State<MyHomePage> {
         }
       },
     );
+    getIt<TarteelTabBridge>().request.addListener(_onTabRequest);
   }
+
+  /// طلب تنقّل جاي من صفحة مدفوعة (زي صفحة القراءة) عن طريق [TarteelTabBridge].
+  ///
+  /// الجسر هو الطريق الوحيد: الصفحة المدفوعة مش جوه شجرة القشرة، فمفيش
+  /// طريقة تانية تنقّل من غير ما يبقى فيه مصدرين للتبويب.
+  void _onTabRequest() {
+    final bridge = getIt<TarteelTabBridge>();
+    final value = bridge.request.value;
+    if (value == null) return;
+    bridge.consume();
+    if (!mounted) return;
+    if (value != pageIndex) _selectTabIndex(value);
+  }
+
 
   /// R3: «أزل من المفضلة» جوه شاشة المفضلة كان بيحفظ الحالة ويسب الصف مكانه
   /// لحد reload، لأن `filteredSurahs` كانت لقطة مش بتتحدّث مع التغيير.
