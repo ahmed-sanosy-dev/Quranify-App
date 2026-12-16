@@ -36,7 +36,7 @@ jobs:
       - name: جلب كود التطبيق من الكوميت المثبّت
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.app_ref || 'f37558c7d5a68e1d95ad1dc91e14aaca26c45324' }}
+          ref: ${{ inputs.app_ref || 'c8bca7e2eefdf4445cf4c8840ad509a800ceeb99' }}
           path: app
       - uses: actions/setup-java@v4
         with:
@@ -133,6 +133,7 @@ jobs:
           name: evidence-shots
           path: artifacts
           if-no-files-found: warn
+
 
 
 

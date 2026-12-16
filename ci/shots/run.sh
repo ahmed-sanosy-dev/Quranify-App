@@ -675,6 +675,14 @@ fi
 # ------------------------------------------------------------- ٣ · إشعار أذان
 say "== ٣ · إشعار الأذان =="
 ensure_app
+# كارت الأذان لازم يتصوّر في الثيم الفاتح كمان: نحوّل الثيم قبل الرشقة.
+# لوب الثيمات بعد كده بيغيّر الثيم لكل واحد، فصور الودجت مش بتتأثر.
+tab_settings
+if scroll_find "الثيم" 8 contains; then
+  dump tht0 >/dev/null 2>&1
+  say "  adhan_card_theme_tap=$(tap_ui tht0 "ورق المصحف" contains top)"
+  sleep 5
+fi
 tab_settings
 if scroll_find "مواقيت الصلاة" 12 contains; then
   say "  prayer=$(tap_ui sc "مواقيت الصلاة" contains top)"
@@ -718,6 +726,22 @@ if scroll_find "مواقيت الصلاة" 12 contains; then
       adb shell dumpsys audio > "$DIR/audio_adhan_fire.txt" 2>/dev/null
       say "  adhan_player_denied=$(grep -F "AudioPlaybackConfiguration" "$DIR/audio_adhan_fire.txt" | grep -F "usage=USAGE_NOTIFICATION" | head -1 | tr -d '\r' | grep -oE "piid:[0-9]+|state:[a-z]+|sampleRate=[0-9]+" | tr '\n' ' ')"
       capture_shade_item adhan "الأذان يُبثّ الآن"
+      # «كتم» لازم يتداس والتطبيق شغّال والكارت موجود، مش بعد ما الأذان يخلص
+      MUTE="$(ui tap "$DIR/shx_adhan.xml" "كتم" contains bottom 2>/dev/null)"
+      say "  mute_btn_live=$MUTE"
+      if [ "$MUTE" != "NONE" ] && [ -n "$MUTE" ] && [ "$DO_ACTIONS" = "1" ]; then
+        adb shell input tap $MUTE >/dev/null 2>&1
+        sleep 6
+        adb shell dumpsys notification --noredact > "$DIR/notif_after_mute.txt" 2>/dev/null
+        say "  mute_card_still=$(grep -c 'channel=adhan_' "$DIR/notif_after_mute.txt" 2>/dev/null)"
+        say "  mute_card_texts=$(grep -oE 'android\.(title|text|subText)=String \([^)]*\)' "$DIR/notif_after_mute.txt" 2>/dev/null | head -4 | tr '\n' ' ')"
+        dump shm >/dev/null 2>&1
+        shot shade_adhan_after_mute
+        say "  mute_tree_texts:"
+        ui all "$DIR/shm.xml" 2>/dev/null | grep -E "مكتوم|باقي|كتم|إيقاف" | head -6 | while IFS= read -r l; do say "    $l"; done
+        adb shell dumpsys audio > "$DIR/audio_after_mute.txt" 2>/dev/null
+        say "  audio_after_mute=$(grep 'AudioPlaybackConfiguration' "$DIR/audio_after_mute.txt" | grep 'USAGE_ALARM' | head -1 | tr -d '\r' | grep -oE 'piid:[0-9]+|state:[a-z]+' | tr '\n' ' ')"
+      fi
       # (٠) الصوت لازم يطلع من خدمة التطبيق بـUSAGE_ALARM، مش من قناة الإشعار.
       adb shell dumpsys audio > "$DIR/audio_proof_a.txt" 2>/dev/null
       say "  audio_alarm_a=$(grep 'AudioPlaybackConfiguration' "$DIR/audio_proof_a.txt" | grep 'USAGE_ALARM' | head -2 | tr -d '\r' | grep -oE 'piid:[0-9]+|u/pid:[0-9]+/[0-9]+|usage=USAGE_ALARM|state:[a-z]+' | tr '\n' ' ')"
@@ -746,7 +770,7 @@ if scroll_find "مواقيت الصلاة" 12 contains; then
       # (د) «كتم»: بيعيد الأذان بعد ٥ دقايق ولا بيشيل الكارت بس؟
       MUTE="$(ui tap "$DIR/shx_adhan.xml" "كتم" contains bottom 2>/dev/null)"
       say "  mute_btn=$MUTE"
-      if [ "$MUTE" != "NONE" ] && [ -n "$MUTE" ] && [ "$DO_ACTIONS" = "1" ]; then
+      if [ "$MUTE" != "NONE" ] && [ -n "$MUTE" ] && [ "$DO_ACTIONS" = "9" ]; then
         adb shell dumpsys alarm > "$DIR/alarm_before_mute.txt" 2>/dev/null
         say "  alarms_before_mute=$(alarms_when alarm_before_mute | wc -w)"
         adb shell input tap $MUTE >/dev/null 2>&1
@@ -1828,3 +1852,4 @@ say "== الملخص =="
 cat "$SUM" | while IFS= read -r l; do say "$l"; done
 say "== نهاية الصور =="
 exit 0
+
