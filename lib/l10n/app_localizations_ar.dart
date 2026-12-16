@@ -190,7 +190,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tourRow3Title => 'اضغط مطولًا';
 
   @override
-  String get tourRow3Sub => 'تحديد عدة سور لإضافتها للمفضلة أو القائمة';
+  String get tourRow3Sub => 'اختر عدة سور لإضافتها للمفضلة أو القائمة';
 
   @override
   String get tourCardDone => 'فهمت';

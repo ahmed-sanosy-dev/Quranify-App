@@ -440,7 +440,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourRow3Sub.
   ///
   /// In ar, this message translates to:
-  /// **'تحديد عدة سور لإضافتها للمفضلة أو القائمة'**
+  /// **'اختر عدة سور لإضافتها للمفضلة أو القائمة'**
   String get tourRow3Sub;
 
   /// No description provided for @tourCardDone.

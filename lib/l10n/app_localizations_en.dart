@@ -192,7 +192,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourRow3Sub =>
-      'Select several surahs to add to favourites or the queue';
+      'Choose several surahs to add to favourites or the queue';
 
   @override
   String get tourCardDone => 'Got it';
