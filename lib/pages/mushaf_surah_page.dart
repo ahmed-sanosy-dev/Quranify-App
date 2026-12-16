@@ -13,6 +13,8 @@ import 'package:quran_fi/services/translation_repository.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:quran_fi/services/verse_player.dart';
+import 'package:quran_fi/services/word_audio.dart';
+import 'package:quran_fi/services/word_timings.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -59,6 +61,9 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
   bool _versePlaybackEnabled = true;
   VerseHighlightStyle _highlightStyle = VerseHighlightStyle.fill;
 
+  /// وضع كلمة-كلمة من الإعدادات (بيتقري مرة عند الفتح).
+  bool _wordByWord = false;
+
   /// الترجمة تحت الآيات (بتتحمّل مرة وتتخزن).
   bool _showTranslation = false;
   List<String>? _translation;
@@ -86,12 +91,15 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
     final scale = await MushafPosition.fontScale();
     final enabled = await _readingSettings.versePlaybackEnabled();
     final style = await _readingSettings.highlightStyle();
+    final wordByWord = await _readingSettings.wordByWordEnabled();
     if (!mounted) return;
     setState(() {
       _scale = scale;
       _versePlaybackEnabled = enabled;
       _highlightStyle = style;
+      _wordByWord = wordByWord;
     });
+    _versePlayer?.wordByWord = wordByWord;
     await _refreshBookmark();
   }
 
@@ -238,13 +246,28 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
     );
   }
 
+  /// توقيتات كلمات الآية للقارئ الافتراضي (وضع كلمة-كلمة بالصوت المختار).
+  Future<List<VerseWordTiming>> _resolveWordTimings(int surah, int ayah) async {
+    final reciterId = await SharedPrefs.getDefaultRecitator() ?? 92;
+    return fetchVerseWordTimings(
+      reciterId: reciterId,
+      surah: surah,
+      ayah: ayah,
+    );
+  }
+
   VersePlayer _ensureVersePlayer() {
     final existing = _versePlayer;
-    if (existing != null) return existing;
+    if (existing != null) {
+      existing.wordByWord = _wordByWord;
+      return existing;
+    }
     final player = VersePlayer(
       handler: getIt<AudioHandler>(),
       resolveUrl: _resolveAyahUrl,
-    );
+      resolveWords: (surah, ayah) => fetchAyahWords(surah: surah, ayah: ayah),
+      resolveTimings: _resolveWordTimings,
+    )..wordByWord = _wordByWord;
     player.currentAyah.addListener(_onAyahChanged);
     _versePlayer = player;
     return player;

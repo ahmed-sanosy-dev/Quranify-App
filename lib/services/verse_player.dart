@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
 
+import 'package:quran_fi/services/position_stream.dart';
 import 'package:quran_fi/services/word_audio.dart';
+import 'package:quran_fi/services/word_timings.dart';
 
 /// يشغّل التلاوة آية-آية ويعلّم على الآية اللي بتتقرا.
 ///
@@ -15,17 +17,24 @@ class VersePlayer {
     required AudioHandler handler,
     required Future<Uri?> Function(int surah, int ayah) resolveUrl,
     Future<List<VerseWordAudio>> Function(int surah, int ayah)? resolveWords,
+    Future<List<VerseWordTiming>> Function(int surah, int ayah)? resolveTimings,
   })  : _handler = handler,
         _resolveUrl = resolveUrl,
-        _resolveWords = resolveWords ?? _noWords;
+        _resolveWords = resolveWords ?? _noWords,
+        _resolveTimings = resolveTimings ?? _noTimings;
 
   static Future<List<VerseWordAudio>> _noWords(int surah, int ayah) async =>
       const <VerseWordAudio>[];
+
+  static Future<List<VerseWordTiming>> _noTimings(int surah, int ayah) async =>
+      const <VerseWordTiming>[];
 
   final AudioHandler _handler;
   final Future<Uri?> Function(int surah, int ayah) _resolveUrl;
   final Future<List<VerseWordAudio>> Function(int surah, int ayah)
       _resolveWords;
+  final Future<List<VerseWordTiming>> Function(int surah, int ayah)
+      _resolveTimings;
 
   /// الآية اللي بتتقرا دلوقتي (null = مفيش تشغيل آية-آية).
   final ValueNotifier<int?> currentAyah = ValueNotifier<int?>(null);
@@ -33,11 +42,22 @@ class VersePlayer {
   /// الكلمة اللي بتتقرا دلوقتي في وضع كلمة-كلمة (١ = أول كلمة، null = مفيش).
   final ValueNotifier<int?> currentWord = ValueNotifier<int?>(null);
 
-  /// وضع كلمة-كلمة: كل كلمة بتتقرا لوحدها وبتتعلَّم في الصفحة.
+  /// وضع كلمة-كلمة: التعليم بيتحرّك مع الكلمة اللي صوتها شغّال.
   ///
-  /// الصوت بييجي من ملفات الكلمة-كلمة اللي الخادم نفسه بيبعتها (مش تقدير وقت
-  /// جوه صوت الآية)، فالتعليم بيحصل في اللحظة اللي الكلمة صوتها بيبدأ.
+  /// المسار الأول (الأفضل): صوت الآية للقارئ المختار زي ما هو، والتعليم من
+  /// توقيتات كلمات الخادم (`segments`) — فالقارئ اللي أحمد اختاره بيفضل هو.
+  /// المسار التاني: القارئ مالوش توقيتات، فبنشغّل ملفات صوت الكلمة-كلمة
+  /// (قارئ ثابت في الخادم). اللي بيتفعّل بيتبان في الإعدادات، مش بيتخبّى.
   bool wordByWord = false;
+
+  /// توقيتات كلمات الآية اللي بتتقرا (فاضية = مفيش توقيتات، بنشغّل الصوت
+  /// الثابت للكلمة-كلمة).
+  List<VerseWordTiming> _timings = const <VerseWordTiming>[];
+  StreamSubscription<Duration>? _positionSub;
+
+  /// آخر آية اشتغلت بالصوت الثابت (توقيتات مش متاحة للقارئ).
+  bool _usedFixedWordAudio = false;
+  bool get usedFixedWordAudio => _usedFixedWordAudio;
 
   int? _surah;
   int? _lastAyah;
@@ -106,10 +126,11 @@ class VersePlayer {
     _stateSub ??= _handler.playbackState.listen(_onState);
     _mediaSub ??= _handler.mediaItem.listen(_onMediaItem);
     if (wordByWord) {
-      final ok = await _playWords(surah, ayah);
+      final ok = await _playWordMode(surah, ayah);
       if (!ok) await stop();
       return ok;
     }
+    _clearTimings();
     await _handler.customAction('clear');
     currentWord.value = null;
     final item = await _itemFor(surah, ayah, surahName);
@@ -124,6 +145,54 @@ class VersePlayer {
     return true;
   }
 
+  /// تشغيل آية في وضع كلمة-كلمة: بالتوقيتات لو متاحة، وإلا بالصوت الثابت.
+  Future<bool> _playWordMode(int surah, int ayah) async {
+    List<VerseWordTiming> timings;
+    try {
+      timings = await _resolveTimings(surah, ayah);
+    } catch (_) {
+      timings = const <VerseWordTiming>[];
+    }
+    if (timings.isEmpty) {
+      _usedFixedWordAudio = true;
+      return _playWords(surah, ayah);
+    }
+    _usedFixedWordAudio = false;
+    await _handler.customAction('clear');
+    final item = await _itemFor(surah, ayah, _surahName);
+    if (item == null) return false;
+    await _handler.addQueueItem(item);
+    await _handler.skipToQueueItem(0);
+    _timings = timings;
+    currentAyah.value = ayah;
+    currentWord.value = timings.first.word;
+    _listenPosition();
+    _handler.play();
+    return true;
+  }
+
+  /// متابعة موضع الصوت وتحويله لرقم الكلمة الجارية.
+  void _listenPosition() {
+    if (_timings.isEmpty) {
+      _positionSub?.cancel();
+      _positionSub = null;
+      return;
+    }
+    _positionSub ??= handlerPositionStream(_handler).listen(_onPosition);
+  }
+
+  void _onPosition(Duration position) {
+    if (_timings.isEmpty) return;
+    final word = wordAtPosition(_timings, position);
+    if (word != null && currentWord.value != word) currentWord.value = word;
+  }
+
+  void _clearTimings() {
+    _timings = const <VerseWordTiming>[];
+    _positionSub?.cancel();
+    _positionSub = null;
+  }
+
   /// تشغيل آية كلمة-كلمة: بنحط كل كلماتها في الطابور ورا بعض.
   ///
   /// لو الخادم مرجّعش كلمات (آية مش متاحة أو الشبكة وقعت) بنرجع لصوت الآية
@@ -135,6 +204,7 @@ class VersePlayer {
     } catch (_) {
       words = const <VerseWordAudio>[];
     }
+    _clearTimings();
     if (words.isEmpty) {
       await _handler.customAction('clear');
       currentWord.value = null;
@@ -208,7 +278,7 @@ class VersePlayer {
     try {
       final next = current + 1;
       if (wordByWord) {
-        final ok = await _playWords(surah, next);
+        final ok = await _playWordMode(surah, next);
         if (!ok) await _handler.pause();
         return;
       }
@@ -234,6 +304,7 @@ class VersePlayer {
     _surahName = '';
     currentAyah.value = null;
     currentWord.value = null;
+    _clearTimings();
     await _handler.customAction('clear');
   }
 
@@ -242,5 +313,6 @@ class VersePlayer {
     _stateSub = null;
     await _mediaSub?.cancel();
     _mediaSub = null;
+    _clearTimings();
   }
 }

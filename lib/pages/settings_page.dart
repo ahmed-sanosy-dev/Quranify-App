@@ -30,6 +30,7 @@ import 'package:quran_fi/services/reminder_scheduler.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/reading_settings.dart';
+import 'package:quran_fi/services/word_timings.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
@@ -57,6 +58,9 @@ class _SettingsPageState extends State<SettingsPage> {
   final ReadingSettings _readingSettings = const ReadingSettings();
   bool versePlaybackEnabled = true;
   bool wordByWordEnabled = false;
+
+  /// القارئ المختار عنده توقيتات كلمات؟ null = لسه بنسأل الخادم.
+  bool? _reciterHasWordTimings;
   VerseHighlightStyle verseHighlightStyle = VerseHighlightStyle.fill;
 
   @override
@@ -79,6 +83,19 @@ class _SettingsPageState extends State<SettingsPage> {
       verseHighlightStyle = style;
       wordByWordEnabled = wordByWord;
     });
+    _checkWordVoice();
+  }
+
+  /// وضع كلمة-كلمة بيتكلم بصوت مين؟ بنسأل الخادم مرة، والجواب بيظهر في صف
+  /// الإعدادات — عشان مفيش وضع بيطنّش اختيار القارئ من غير ما يقول.
+  Future<void> _checkWordVoice() async {
+    if (!wordByWordEnabled) {
+      if (mounted) setState(() => _reciterHasWordTimings = null);
+      return;
+    }
+    final has = await reciterHasWordTimings(defaultRecitatorId);
+    if (!mounted) return;
+    setState(() => _reciterHasWordTimings = has);
   }
 
   Future<void> _setVersePlayback(bool value) async {
@@ -90,7 +107,42 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _setWordByWord(bool value) async {
     await _readingSettings.setWordByWordEnabled(value);
     if (!mounted) return;
-    setState(() => wordByWordEnabled = value);
+    setState(() {
+      wordByWordEnabled = value;
+      _reciterHasWordTimings = null;
+    });
+    await _checkWordVoice();
+  }
+
+  /// سطر واحد بيقول وضع كلمة-كلمة بيتكلم بصوت مين.
+  String get _wordVoiceLabel {
+    if (!wordByWordEnabled) return 'مقفول';
+    return switch (_reciterHasWordTimings) {
+      true => 'صوت القارئ المختار',
+      false => 'صوت الكلمة-كلمة الثابت',
+      null => 'بيتأكد…',
+    };
+  }
+
+  void _showWordVoiceInfo() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('صوت كلمة-كلمة'),
+        content: const Text(
+          'لما القارئ اللي اخترته عنده توقيتات كلمات على الخادم، بيتقرا بصوته '
+          'والتعليم بيمشي مع الكلمة. القراء اللي مالهمش توقيتات كلمات بيتقرا '
+          'لهم بصوت الكلمة-كلمة الثابت بتاع الخادم، عشان التعليم يبقى على '
+          'الكلمة اللي بتتسمع فعلًا مش تخمين.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('تمام'),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _setHighlightStyle(VerseHighlightStyle style) async {
@@ -190,6 +242,7 @@ class _SettingsPageState extends State<SettingsPage> {
         onPick: (reciter) {
           changeReciter(reciter);
           Navigator.of(dialogContext).pop();
+          _checkWordVoice();
         },
       ),
     );
@@ -451,6 +504,13 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                   ),
                 )),
+          ),
+          settingsValueRow(
+            context,
+            label: 'صوت كلمة-كلمة',
+            icon: Icons.graphic_eq,
+            value: _wordVoiceLabel,
+            onTap: _showWordVoiceInfo,
           ),
           settingsValueRow(
             context,

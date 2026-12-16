@@ -9,6 +9,7 @@ import 'package:quran_fi/services/verse_player.dart';
 import 'package:quran_fi/components/mushaf_verse_spans.dart';
 import 'package:quran_fi/services/reading_settings.dart';
 import 'package:quran_fi/services/word_audio.dart';
+import 'package:quran_fi/services/word_timings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
@@ -106,6 +107,16 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     );
   }
 
+  /// توقيتات كلمات الآية للقارئ الافتراضي (وضع كلمة-كلمة بالصوت المختار).
+  Future<List<VerseWordTiming>> _resolveWordTimings(int surah, int ayah) async {
+    final reciterId = await SharedPrefs.getDefaultRecitator() ?? 92;
+    return fetchVerseWordTimings(
+      reciterId: reciterId,
+      surah: surah,
+      ayah: ayah,
+    );
+  }
+
   VersePlayer _ensureVersePlayer() {
     final existing = _versePlayer;
     if (existing != null) {
@@ -116,6 +127,7 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
       handler: getIt<AudioHandler>(),
       resolveUrl: _resolveAyahUrl,
       resolveWords: (surah, ayah) => fetchAyahWords(surah: surah, ayah: ayah),
+      resolveTimings: _resolveWordTimings,
     );
     player.wordByWord = _wordByWord;
     player.currentAyah.addListener(_onAyahChanged);
