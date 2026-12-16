@@ -1,0 +1,13 @@
+/home/runner/work/Quranify-App/Quranify-App/artifacts/shots/pix.py:43: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  px = list(crop.getdata())
+bands=10 size=1080x2400
+band0 y=139..265 x=378..504 bg=6,18,15 ink=212,207,194 ink_px=1312 coloured_px=0 ink_md5=4256e7cdab0b إيقاف التشغيل
+band1 y=139..265 x=126..252 bg=6,18,15 ink=205,201,188 ink_px=838 coloured_px=0 ink_md5=7d579b1713a8 علامة مرجعية
+band2 y=139..265 x=0..126 bg=6,18,15 ink=205,201,188 ink_px=284 coloured_px=0 ink_md5=88a04394011e خيارات السورة
+band3 y=482..637 x=63..1017 bg=6,18,15 ink=181,187,173 ink_px=7540 coloured_px=722 ink_md5=b75e643980e4 بِسْمِ ٱللَّهِ ٱلرَّحْمَٰن
+band4 y=637..792 x=63..1017 bg=6,18,15 ink=180,187,173 ink_px=6988 coloured_px=776 ink_md5=14dc78bf9253 ٱلْحَمْدُ لِلَّهِ رَبِّ ٱل
+band5 y=792..947 x=63..1017 bg=6,18,15 ink=171,183,168 ink_px=5045 coloured_px=803 ink_md5=e4ffa70a9f67 ٱلرَّحْمَٰنِ ٱلرَّحِيمِ&#1
+band6 y=947..1102 x=63..1017 bg=6,18,15 ink=171,184,169 ink_px=4996 coloured_px=805 ink_md5=eef5ad3be360 مَٰلِكِ يَوْمِ ٱلدِّينِ&#1
+band7 y=1102..1257 x=63..1017 bg=6,18,15 ink=179,186,172 ink_px=7725 coloured_px=805 ink_md5=838337c1eb32 إِيَّاكَ نَعْبُدُ وَإِيَّا
+band8 y=1257..1412 x=63..1017 bg=6,18,15 ink=182,188,174 ink_px=7613 coloured_px=759 ink_md5=e9d15471bd54 ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُس
+band9 y=1412..1742 x=63..1017 bg=6,18,15 ink=40,186,145 ink_px=16608 coloured_px=16608 ink_md5=f7075b9e23f4 صِرَٰطَ ٱلَّذِينَ أَنْعَمْ

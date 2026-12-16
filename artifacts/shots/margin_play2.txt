@@ -1,0 +1,3 @@
+size=1080x2400
+right_bar=NONE
+left_bar=NONE
