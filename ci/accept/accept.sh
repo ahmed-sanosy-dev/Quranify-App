@@ -231,6 +231,13 @@ sleep 3
 # ---------- (أ) التشغيل من القشرة
 start_app
 sleep 3
+# قبل أي قياس: التطبيق وقع ولا لسه بيقلع؟ «مفيش فوكس» و«وقع» بيبانوا زي بعض.
+adb logcat -d -b crash > "$DIR/crash.txt" 2>/dev/null
+adb logcat -d > "$DIR/logcat_boot.txt" 2>/dev/null
+say "  crash_fatal=$(grep -cE 'FATAL EXCEPTION|AndroidRuntime' "$DIR/crash.txt" 2>/dev/null)"
+say "  logcat_tarteel_errors=$(grep -iE 'FATAL|AndroidRuntime|com\.tarteel.*(Exception|Error)' "$DIR/logcat_boot.txt" 2>/dev/null | wc -l)"
+say "  crash_head:"
+grep -A6 -m2 "FATAL EXCEPTION" "$DIR/crash.txt" 2>/dev/null | head -14 | while IFS= read -r l; do say "    $l"; done
 dump shell0 >/dev/null 2>&1
 say "  shell_nav_nodes=$(ui all "$DIR/shell0.xml" 2>/dev/null | grep -cE "المواقيت|المصحف|القبلة|الإعدادات")"
 say "  shell_mushaf_tab=$(tap_ui shell0 "المصحف" contains top)"
