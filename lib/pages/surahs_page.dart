@@ -6,6 +6,7 @@ import 'package:quran_fi/components/modal_sheet_player.dart';
 import 'package:quran_fi/components/recently_played_card.dart';
 import 'package:quran_fi/components/surah_icon.dart';
 import 'package:quran_fi/components/surah_shapes.dart';
+import 'package:quran_fi/components/surface_language.dart';
 import 'package:quran_fi/components/surah_tile.dart';
 import 'package:quran_fi/consts/view_shapes.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
@@ -198,10 +199,10 @@ class _SurahsPageState extends State<SurahsPage> {
           widget.surahs.isEmpty
               ? widget.isSearching
                   ? noResults(context)
-                  : Text(
-                      "${AppLocalizations.of(context).noFavoritesYet}\n\n${AppLocalizations.of(context).noFavoritesHint}",
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 20),
+                  // لغة الأسطح: صندوق الحالة الفاضية (١٦٨dp) بنصوص التصميم
+                  // النهائية — «اسحب السورة يمينًا ثم اختر «مفضلة»».
+                  : Center(
+                      child: SurfaceStateBox.emptyFavorites(context),
                     )
               : CustomScrollView(slivers: [
                   surahsBody(),
