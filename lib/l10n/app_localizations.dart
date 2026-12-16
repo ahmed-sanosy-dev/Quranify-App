@@ -359,6 +359,60 @@ abstract class AppLocalizations {
   /// **'تعذّر فتح الرابط.'**
   String get aboutLinkFailed;
 
+  /// No description provided for @tourCardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثلاث إيماءات على هذه الشاشة'**
+  String get tourCardTitle;
+
+  /// No description provided for @tourCardSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل ما تحتاجه لبدء المراجعة'**
+  String get tourCardSubtitle;
+
+  /// No description provided for @tourRow1Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على السورة'**
+  String get tourRow1Title;
+
+  /// No description provided for @tourRow1Sub.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح من حيث توقفت'**
+  String get tourRow1Sub;
+
+  /// No description provided for @tourRow2Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب السورة يمينًا'**
+  String get tourRow2Title;
+
+  /// No description provided for @tourRow2Sub.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات: تشغيل، توزيع، مفضلة'**
+  String get tourRow2Sub;
+
+  /// No description provided for @tourRow3Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط مطولًا'**
+  String get tourRow3Title;
+
+  /// No description provided for @tourRow3Sub.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد عدة سور لحفظها أو تلاوتها'**
+  String get tourRow3Sub;
+
+  /// No description provided for @tourCardDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'فهمت'**
+  String get tourCardDone;
+
   /// No description provided for @tourListen.
   ///
   /// In ar, this message translates to:

@@ -150,6 +150,33 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aboutLinkFailed => 'تعذّر فتح الرابط.';
 
   @override
+  String get tourCardTitle => 'ثلاث إيماءات على هذه الشاشة';
+
+  @override
+  String get tourCardSubtitle => 'كل ما تحتاجه لبدء المراجعة';
+
+  @override
+  String get tourRow1Title => 'اضغط على السورة';
+
+  @override
+  String get tourRow1Sub => 'فتح من حيث توقفت';
+
+  @override
+  String get tourRow2Title => 'اسحب السورة يمينًا';
+
+  @override
+  String get tourRow2Sub => 'خيارات: تشغيل، توزيع، مفضلة';
+
+  @override
+  String get tourRow3Title => 'اضغط مطولًا';
+
+  @override
+  String get tourRow3Sub => 'تحديد عدة سور لحفظها أو تلاوتها';
+
+  @override
+  String get tourCardDone => 'فهمت';
+
+  @override
   String get tourListen => 'اضغط للاستماع إلى السورة';
 
   @override

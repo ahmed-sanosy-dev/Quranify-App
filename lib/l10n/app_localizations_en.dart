@@ -150,6 +150,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutLinkFailed => 'Couldn\'t open the link.';
 
   @override
+  String get tourCardTitle => 'Three gestures on this screen';
+
+  @override
+  String get tourCardSubtitle => 'Everything you need to start reviewing';
+
+  @override
+  String get tourRow1Title => 'Tap the surah';
+
+  @override
+  String get tourRow1Sub => 'Open from where you stopped';
+
+  @override
+  String get tourRow2Title => 'Swipe the surah right';
+
+  @override
+  String get tourRow2Sub => 'Options: play, memorise, favourite';
+
+  @override
+  String get tourRow3Title => 'Press and hold';
+
+  @override
+  String get tourRow3Sub => 'Select several surahs to save or recite';
+
+  @override
+  String get tourCardDone => 'Got it';
+
+  @override
   String get tourListen => 'Tap to listen to Surah';
 
   @override

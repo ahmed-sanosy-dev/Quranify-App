@@ -5,6 +5,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
+import 'package:quran_fi/components/tour_card.dart';
 import 'package:quran_fi/pages/widgets/tarteel_bottom_nav.dart';
 
 import 'package:provider/provider.dart';
@@ -21,7 +22,6 @@ import 'package:quran_fi/pages/settings_page.dart';
 import 'package:quran_fi/pages/prayer_times_page.dart';
 import 'package:quran_fi/pages/qibla_page.dart';
 import 'package:quran_fi/pages/surahs_page.dart';
-import 'package:quran_fi/services/in_app_tour_target.dart';
 import 'package:quran_fi/services/api.dart';
 import 'package:quran_fi/services/surah_search.dart';
 import 'package:quran_fi/services/boot.dart';
@@ -36,7 +36,6 @@ import 'package:quran_fi/services/startup_tasks.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:quran_fi/themes/theme_provider.dart';
-import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
 /// مفتاح التنقّل: الودجت بيفتح على آية معيّنة، والفتح ده مش جاي من شجرة
 /// الواجهة (مفيش `context`)، فبنستخدم المفتاح.
@@ -213,6 +212,11 @@ int debugTourSteps = -1;
 /// initState جولة تانية فوق الأولى — و«تخطي» بتقفل واحدة وتسيب التانية.
 bool _tourStartedThisRun = false;
 
+/// المستخدم قفل الكارت في الجلسة دي. من غير العلم ده، إعادة بناء MyApp
+/// (تحميل الثيم/الإعدادات) بتعمل State جديد، و`_tourStartedThisRun` بيرجع
+/// false، فالكارت يرجع يظهر بعد ما اتقفل — والحفظ في الـprefs غير متزامن.
+bool _tourDismissedThisSession = false;
+
 class MyApp extends StatefulWidget {
   const MyApp({super.key, this.initialWidgetVerse});
 
@@ -239,6 +243,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     // جولة جديدة لكل تشغيل جديد للتطبيق (وفي الاختبارات: لكل pumpWidget).
     _tourStartedThisRun = false;
+    _tourDismissedThisSession = false;
     getIt<PageManager>().init();
     getIt<PageManager>().playbackErrorNotifier.addListener(_showPlaybackError);
     getIt<PageManager>().userNoticeNotifier.addListener(_showUserNotice);
@@ -384,7 +389,6 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   void dispose() {
     pageManager.favoritesNotifier.removeListener(_syncFavoritesList);
-    _tourTimer?.cancel();
 
     super.dispose();
   }
@@ -393,135 +397,30 @@ class _MyHomePageState extends State<MyHomePage> {
   final searchIconKey = GlobalKey();
   final changeViewKey = GlobalKey();
 
-  /// R1-٣ (١١ ديسمبر ٢٠٢٦): الحلقة التعريفية كانت بتفتح بأهداف بعضها لسه
-  /// ما اترسمش (مفتاح من غير `currentContext`)، فكل تشغيل كان بيطبع في
-  /// الكونسول: `FormatException: It was not possible to obtain target
-  /// position (null)` — المصدر `tutorial_coach_mark` نفسه، مش حفظ موضع
-  /// القراءة. دلوقتي بنمرر الأهداف المرسومة بس، ولو مفيش ولا هدف بنقفل
-  /// الحلقة نهائي بدل ما نعيد المحاولة كل تشغيل.
-  /// المتحكم اللي الحلقة بتديه لبناء محتوى الخطوات؛ بنستخدمه عشان الضغط
-  /// على التعتيم يقدّم الخطوة بدل ما يبلوك.
-  TutorialCoachMarkController? _tourController;
+  /// الكارت ظاهر دلوقتي.
+  bool _tourVisible = false;
 
-  /// R3 (١١ ديسمبر ٢٠٢٦): مستخدم جديد كان بيدخل على شاشة معتّمة بلا «تخطي»
-  /// وأي ضغطة برة الهدف ممنوعة، فما كانش يقدر يوصل للإعدادات. الإصلاح:
-  ///   • «تخطي» ظاهر في كل خطوة.
-  ///   • الضغط على التعتيم يقدّم الخطوة.
-  ///   • بنستنى أول هدف يترسم بدل ما نبدأ من الخطوة التانية.
-  /// مؤقّت الانتظار قبل عرض الحلقة؛ بيتلغي مع الشاشة عشان ما يفضلش شغال
-  /// بعد ما التطبيق يقفل (اختبار r1_tour_targets كان بيفشل بسبب ده).
-  Timer? _tourTimer;
-  int _tourTicks = 0;
-
-  /// مفتاح «جاهز» = مرسوم وله حجم فعلي، مش مجرد `currentContext != null`.
-  bool _targetReady(GlobalKey key) {
-    final ctx = key.currentContext;
-    if (ctx == null) return false;
-    final box = ctx.findRenderObject();
-    return box is RenderBox &&
-        box.hasSize &&
-        box.size.width > 0 &&
-        box.size.height > 0;
-  }
-
-  int _readyTargetCount() {
-    var ready = 0;
-    for (final entry in <String, GlobalKey>{
-      'أيقونة السور': surahPageKey,
-      'شكل العرض': changeViewKey,
-      'البحث': searchIconKey,
-    }.entries) {
-      final isReady = _targetReady(entry.value);
-      if (isReady) ready++;
-    }
-    debugTourReadyCount = ready;
-    return ready;
-  }
-
-  /// R5 (١١ ديسمبر ٢٠٢٦): الانتظار بقى على الحدث مش على مؤقّت.
+  /// الجولة بقت **كارت واحد** (١٦ ديسمبر ٢٠٢٦، قرار المصمم بعد صورة الجهاز:
+  /// التلات جمل كانت بتترسم مع بعض في شاشة واحدة). فما بقاش فيه أهداف ولا
+  /// خطوات: مفيش `tutorial_coach_mark`، ولا «التالي»، ولا مؤشر خطوات، ولا سهم.
+  /// الكارت في `TourCard`، والخروج منه «فهمت» أو ضغطة على التعتيم.
   ///
-  /// قبل كده كان ١٢ محاولة × ٤٠٠ ملي = عدّاد وقت أعمى؛ لو المفاتيح ما
-  /// اترسمتش في ٥ ثواني مش هتترسم في ١٠. دلوقتي كل تِك بيسأل الشجرة عن
-  /// جاهزية المفاتيح التلاتة، وأول ما التلاتة يبقوا جاهزين الجولة تبدأ
-  /// بخطواتها التلاتة. السقف (٥ ثواني) مش عشان «نستنى أكتر» — عشان ما
-  /// نمنعش الجولة خالص لو هدف مش بيترسم أبدًا في البيئة دي.
-  void _showInAppTour() {
-    if (_tourStartedThisRun) return;
-    _tourTimer?.cancel();
-    _tourTicks = 0;
-    var lastReady = -1;
-    _tourTimer = Timer.periodic(const Duration(milliseconds: 200), (timer) {
-      if (!mounted) {
-        timer.cancel();
-        return;
-      }
-      _tourTicks++;
-      final ready = _readyTargetCount();
-      if (ready != lastReady) {
-        lastReady = ready;
-      }
-      if (ready == 3) {
-        timer.cancel();
-        _startTour();
-        return;
-      }
-      if (_tourTicks >= 25) {
-        // السقف شبكة أمان للاختبار فقط. في التطبيق الحقيقي المفاتيح التلاتة
-        // بتترسم في أقل من ثانية، فظهور السطر ده في قياس أندرويد/ويب معناه
-        // إن خطوة من التلاتة مش بترسم أبدًا — عيب حقيقي مش انتظار.
-        timer.cancel();
-        _startTour();
-      }
-    });
+  /// التعتيم بيغطي الشريط السفلي كمان (قرار المصمم): الشريط بيفضل قابل
+  /// للضغط، والضغط عليه بيخرج من الجولة زي أي ضغطة على التعتيم.
+  void _showTourCard() {
+    if (_tourStartedThisRun || _tourDismissedThisSession) return;
+    _tourStartedThisRun = true;
+    debugTourSteps = 1;
+    // الكارت جزء من شجرة الشاشة (Stack فوق الـScaffold) مش حوار: التعتيم
+    // لازم يغطي شريط التنقل، والحوار بيتقفل بـ`maybePop` اللي بيتعطّل
+    // بـ`PopScope(canPop: false)` جوه الصفحة الرئيسية.
+    setState(() => _tourVisible = true);
   }
 
-  void _startTour() {
-    if (!mounted) return;
-    final all = surahsTargetsPage(
-        context: context,
-        surahIconKey: surahPageKey,
-        changeViewKey: changeViewKey,
-        searchIconKey: searchIconKey,
-        onController: (controller) => _tourController = controller,
-        // الهدف في النص السفلي → المحتوى فوقه، وإلا تحت.
-        alignFor: (key) {
-          final box = key.currentContext?.findRenderObject();
-          if (box is! RenderBox || !box.hasSize) return ContentAlign.bottom;
-          final top = box.localToGlobal(Offset.zero).dy;
-          final height = MediaQuery.of(context).size.height;
-          return top > height * 0.45 ? ContentAlign.top : ContentAlign.bottom;
-        });
-    final targets = positionedTourTargets(attachedTourTargets(all));
-    if (targets.isEmpty) {
-      SharedPrefs.setIsFirstTime(false);
-      return;
-    }
-    debugTourSteps = targets.length;
-    _tourStartedThisRun = true;
-    TutorialCoachMark(
-      targets: targets,
-      colorShadow: TarteelTokens.dark.background,
-      paddingFocus: 10,
-      hideSkip: true,
-      // «تخطي» كان ملزوق فوق أيقونات الـAppBar في أول تشغيل (R5).
-      alignSkip: Alignment.bottomCenter,
-      opacityShadow: 0.8,
-      // زر التخطي الافتراضي للحزمة هو الوحيد القابل للضغط (هي بتلف
-      // skipWidget في IgnorePointer)، فبنعرّب نصه بدل ما نستبدله.
-      textSkip: 'تخطي',
-      textStyleSkip: TextStyle(
-        fontFamily: TarteelTokens.bodyFontFamily,
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-        color: TarteelTokens.dark.accent,
-      ),
-      onClickOverlay: (_) => _tourController?.next(),
-      onFinish: () => SharedPrefs.setIsFirstTime(false),
-      onSkip: () {
-        SharedPrefs.setIsFirstTime(false);
-        return true;
-      },
-    ).show(context: context);
+  void _dismissTourCard() {
+    _tourDismissedThisSession = true;
+    unawaited(SharedPrefs.setIsFirstTime(false));
+    if (mounted) setState(() => _tourVisible = false);
   }
 
   @override
@@ -541,7 +440,7 @@ class _MyHomePageState extends State<MyHomePage> {
           return;
         }
         if (isFirstTime) {
-          _showInAppTour();
+          _showTourCard();
         }
       },
     );
@@ -596,49 +495,62 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return ValueListenableBuilder(
-        valueListenable: pageManager.isChooseMode,
-        builder: (_, isChooseMode, __) => PopScope(
-              canPop: false,
-              onPopInvokedWithResult: (didPop, result) =>
-                  handlePop(isChooseMode),
-              child: Scaffold(
-                  backgroundColor: Theme.of(context).colorScheme.surface,
-                  // المحتوى بيعدّي تحت الشريط العائم وبيتلاشى في الستارة.
-                  extendBody: true,
-                  bottomNavigationBar: TarteelBottomNav(
-                    selectedIndex: pageIndex,
-                    onSelected: _selectTabIndex,
-                    items: <TarteelNavItem>[
-                      TarteelNavItem(
-                          icon: Icons.access_time, label: l10n.tabPrayerTimes),
-                      TarteelNavItem(
-                          icon: Icons.menu_book, label: l10n.tabMushaf),
-                      TarteelNavItem(icon: Icons.explore, label: l10n.tabQibla),
-                      // §٢٠: تبويب الإعدادات ترس، مش شرائح ضبط.
-                      TarteelNavItem(
-                          icon: Icons.settings, label: l10n.tabSettings),
-                    ],
-                  ),
-                  // المواقيت والقبلة والإعدادات عندهم ترويسة خاصة بيهم جوه
-                  // الصفحة، فمفيش AppBar خارجي إلا لتبويب المصحف.
-                  appBar: pageIndex == 1
-                      ? (isChooseMode ? chooseModeAppBar() : defaultAppBar())
-                      : null,
-                  body: pageIndex == 3
-                      ? const SettingsPage()
-                      : pageIndex == 0
-                          ? const PrayerTimesPage()
-                          : pageIndex == 2
-                              ? const QiblaPage()
-                              : SurahsPage(
-                                  surahIconKey: surahPageKey,
-                                  surahs: filteredSurahs,
-                                  isFavoritesPage: _showFavorites,
-                                  isListView: isListView,
-                                  isSearching: _isSearching,
-                                )),
-            ));
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: ValueListenableBuilder(
+              valueListenable: pageManager.isChooseMode,
+              builder: (_, isChooseMode, __) => PopScope(
+                    canPop: false,
+                    onPopInvokedWithResult: (didPop, result) =>
+                        handlePop(isChooseMode),
+                    child: Scaffold(
+                        backgroundColor: Theme.of(context).colorScheme.surface,
+                        // المحتوى بيعدّي تحت الشريط العائم وبيتلاشى في الستارة.
+                        extendBody: true,
+                        bottomNavigationBar: TarteelBottomNav(
+                          selectedIndex: pageIndex,
+                          onSelected: _selectTabIndex,
+                          items: <TarteelNavItem>[
+                            TarteelNavItem(
+                                icon: Icons.access_time,
+                                label: l10n.tabPrayerTimes),
+                            TarteelNavItem(
+                                icon: Icons.menu_book, label: l10n.tabMushaf),
+                            TarteelNavItem(
+                                icon: Icons.explore, label: l10n.tabQibla),
+                            // §٢٠: تبويب الإعدادات ترس، مش شرائح ضبط.
+                            TarteelNavItem(
+                                icon: Icons.settings, label: l10n.tabSettings),
+                          ],
+                        ),
+                        // المواقيت والقبلة والإعدادات عندهم ترويسة خاصة بيهم جوه
+                        // الصفحة، فمفيش AppBar خارجي إلا لتبويب المصحف.
+                        appBar: pageIndex == 1
+                            ? (isChooseMode
+                                ? chooseModeAppBar()
+                                : defaultAppBar())
+                            : null,
+                        body: pageIndex == 3
+                            ? const SettingsPage()
+                            : pageIndex == 0
+                                ? const PrayerTimesPage()
+                                : pageIndex == 2
+                                    ? const QiblaPage()
+                                    : SurahsPage(
+                                        surahIconKey: surahPageKey,
+                                        surahs: filteredSurahs,
+                                        isFavoritesPage: _showFavorites,
+                                        isListView: isListView,
+                                        isSearching: _isSearching,
+                                      )),
+                  )),
+        ),
+        // كارت الجولة فوق الشاشة كلها، شريط التنقل داخل التعتيم.
+        if (_tourVisible)
+          Positioned.fill(child: TourCard(onDone: _dismissTourCard)),
+      ],
+    );
   }
 
   PreferredSizeWidget? chooseModeAppBar() => AppBar(
