@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:quran_fi/components/drill_chevron.dart';
+import 'package:quran_fi/components/surface_language.dart';
 import 'package:quran_fi/consts/adhan_credits.dart';
 import 'package:quran_fi/consts/view_shapes.dart';
 import 'package:quran_fi/helper_functions.dart';
@@ -940,15 +941,9 @@ class _SectionTitle extends StatelessWidget {
         TarteelTokens.spaceLg,
         TarteelTokens.spaceXs,
       ),
-      child: Text(
-        title,
-        style: TextStyle(
-          fontFamily: TarteelTokens.headingFontFamily,
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
-          color: context.tarteelPalette.secondaryText,
-        ),
-      ),
+      // لغة الأسطح: رأس القسم ١٠٫٥/٧٠٠ خافت، من غير خط ومن غير أيقونة.
+      // كان ١٤/٧٠٠ بخط العناوين، فالعنوان الفرعي كان بينافس عنوان الصفحة.
+      child: SurfaceSectionHeader(title: title),
     );
   }
 }
