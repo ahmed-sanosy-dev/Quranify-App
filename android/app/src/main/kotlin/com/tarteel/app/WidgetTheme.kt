@@ -40,6 +40,8 @@ object WidgetTheme {
         val text: Int,
         val secondaryText: Int,
         val accent: Int,
+        /** لون الخطوط والفواصل — مسار شريط التقدّم في الودجت. */
+        val line: Int,
     )
 
     /** معرّف الثيم المحفوظ. لو مفيش (تثبيت جديد) بيرجع الافتراضي. */
@@ -60,6 +62,7 @@ object WidgetTheme {
             0xFFEDE6D8.toInt(),
             0xFF9BB0AA.toInt(),
             0xFF2FD8A8.toInt(),
+            0xFF1E443B.toInt(),
         )
         "parchment", "waraq" -> Palette(
             R.drawable.widget_background_parchment,
@@ -67,6 +70,7 @@ object WidgetTheme {
             0xFF16211D.toInt(),
             0xFF4A5A52.toInt(),
             0xFF0B6B52.toInt(),
+            0xFFDCCFB4.toInt(),
         )
         "nile", "nili" -> Palette(
             R.drawable.widget_background_nile,
@@ -74,6 +78,7 @@ object WidgetTheme {
             0xFFEDF3F8.toInt(),
             0xFF9FB4C2.toInt(),
             0xFF4E9FE0.toInt(),
+            0xFF1B3E52.toInt(),
         )
         "abbasid", "abbasi" -> Palette(
             R.drawable.widget_background_abbasid,
@@ -81,6 +86,7 @@ object WidgetTheme {
             0xFFF7F0F3.toInt(),
             0xFFB9A3AE.toInt(),
             0xFFE38AA6.toInt(),
+            0xFF432C42.toInt(),
         )
         "day" -> Palette(
             R.drawable.widget_background_day,
@@ -88,6 +94,7 @@ object WidgetTheme {
             0xFF12222E.toInt(),
             0xFF54626D.toInt(),
             0xFF1C6B66.toInt(),
+            0xFFD9D3C2.toInt(),
         )
         "night" -> Palette(
             R.drawable.widget_background,
@@ -95,6 +102,7 @@ object WidgetTheme {
             0xFFEDE6D8.toInt(),
             0xFF96A8A5.toInt(),
             0xFF6FBDB3.toInt(),
+            0xFF24343D.toInt(),
         )
         else -> forId(DEFAULT_THEME_ID)
     }

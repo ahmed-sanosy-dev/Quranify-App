@@ -327,6 +327,5 @@
         android:layoutDirection="rtl"
         android:max="100"
         android:progress="0"
-        android:progressTint="#2FD8A8"
-        android:progressBackgroundTint="#1F3A33" />
+        android:progressDrawable="@drawable/widget_progress" />
 </LinearLayout>

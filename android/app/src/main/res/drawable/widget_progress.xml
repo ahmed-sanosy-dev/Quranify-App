@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- شريط تقدّم الودجت: طبقة الخلفية شفافة عشان لون المسار يجي من الثيم
+     (setBackgroundColor على الـProgressBar)، وطبقة التقدّم بلون التمييز.
+     ١٦ ديسمبر ٢٠٢٦: المسار كان لون ثابت (31,58,51) في الأربع ثيمات، فكان
+     بيبان خط غامق على كارت كريمي. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle">
+            <solid android:color="#00000000" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape android:shape="rectangle">
+                <solid android:color="#2FD8A8" />
+            </shape>
+        </clip>
+    </item>
+</layer-list>

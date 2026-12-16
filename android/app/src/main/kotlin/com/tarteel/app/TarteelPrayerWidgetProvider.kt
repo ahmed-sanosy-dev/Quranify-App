@@ -196,6 +196,16 @@ class TarteelPrayerWidgetProvider : AppWidgetProvider() {
                 0
             }
             views.setProgressBar(R.id.prayer_widget_progress, 100, progress, false)
+            // مسار الشريط بلون «line» بتاع الثيم، والملوّن بلون التمييز.
+            // اللون في XML كان ثابت، فكان بيبان خط غامق على كارت كريمي.
+            views.setInt(R.id.prayer_widget_progress, "setBackgroundColor", theme.line)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                views.setColorInt(
+                    R.id.prayer_widget_progress,
+                    "setProgressTintList",
+                    theme.accent,
+                )
+            }
 
             val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
             if (launch != null) {
