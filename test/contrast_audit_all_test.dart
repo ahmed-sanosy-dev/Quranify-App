@@ -81,6 +81,17 @@ class _NoInitPageManager extends PageManager {
   void init() {}
 }
 
+/// هل النص فيه رقم لاتيني معروض كعدد؟
+///
+/// الاستثناءات المكتوبة (مش أرقام معدودة، ولا تتحوّل):
+/// - أرقام الإصدار: 1.0.9 و2.0
+/// - أي رمز فيه حرف لاتيني: spa5k/tafsir_api، mp3، 4K، روابط، أسماء حزم
+bool _hasLatinDigit(String text) {
+  var s = text.replaceAll(RegExp(r'\d+(?:\.\d+)+'), ' '); // 1.0.9 / 2.0
+  s = s.replaceAll(RegExp(r'[^\s]+[A-Za-z][^\s]*'), ' '); // spa5k، mp3، url
+  return RegExp(r'[0-9]').hasMatch(s);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -217,4 +228,57 @@ void main() {
       });
     }
   }
+
+  // جارد الأرقام: أي نص معروض على أي سطح لازم يكون بأرقام عربية-هندية.
+  // الاستثناء الوحيد: أرقام الإصدار (س\d+.\d+.\d+) — قرار المستخدم إنها تفضل لاتينية.
+  test('الفحص نفسه بيمسك الرقم اللاتيني وبيسيب الرموز التقنية', () {
+    expect(_hasLatinDigit('8:32'), isTrue);
+    expect(_hasLatinDigit('صفحة 12 من 604'), isTrue);
+    expect(_hasLatinDigit('spa5k/tafsir_api (MIT)'), isFalse);
+    expect(_hasLatinDigit('الإصدار 1.0.9'), isFalse);
+    expect(_hasLatinDigit('IBM Plex Sans Arabic 2.0'), isFalse);
+    expect(_hasLatinDigit('١٢٣ من ٦٠٤'), isFalse);
+  });
+
+  group('جارد الأرقام العربية-الهندية', () {
+    for (final entry in surfaces.entries) {
+      testWidgets(entry.key, (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(MultiProvider(
+          providers: [
+            ChangeNotifierProvider(create: (_) => ThemeProvider()),
+            ChangeNotifierProvider(create: (_) => ViewShapeProvider()),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('ar'),
+            theme: buildTarteelTheme(
+              palette: kDefaultTarteelTheme.palette,
+              brightness: kDefaultTarteelTheme.brightness,
+            ),
+            home: entry.value(),
+          ),
+        ));
+        for (var i = 0; i < 20; i++) {
+          await tester.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 10)));
+          await tester.pump();
+        }
+
+        final offenders = <String>[];
+        for (final w in tester.widgetList<Text>(find.byType(Text))) {
+          final text = w.data ?? w.textSpan?.toPlainText() ?? '';
+          if (_hasLatinDigit(text)) offenders.add(text);
+        }
+        expect(offenders, isEmpty,
+            reason:
+                'نصوص فيها أرقام لاتينية على سطح «${entry.key}»: $offenders');
+      });
+    }
+  });
 }
