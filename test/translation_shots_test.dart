@@ -8,6 +8,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/components/verse_options_card.dart';
 import 'package:quran_fi/pages/translation_verse_page.dart';
@@ -15,6 +16,34 @@ import 'package:quran_fi/services/bundled_translation.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/themes/app_themes.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
+
+/// تحميل خطوط التطبيق في بيئة الاختبار.
+///
+/// من غير كده الحروف بتطلع مربعات (مفيش خط محمّل)، فالصورة تثبت التخطيط بس
+/// ومش تصلح لمراجعة بصرية للنص. الخطوط من `assets/fonts` نفسه.
+Future<void> loadAppFonts() async {
+  const families = {
+    'IBMPlexSansArabic': [
+      'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+      'assets/fonts/IBMPlexSansArabic-Medium.ttf',
+      'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
+    ],
+    'Amiri': ['assets/fonts/Amiri-Regular.ttf', 'assets/fonts/Amiri-Bold.ttf'],
+    'ReemKufi': [
+      'assets/fonts/ReemKufi-Regular.ttf',
+      'assets/fonts/ReemKufi-Medium.ttf',
+      'assets/fonts/ReemKufi-Bold.ttf',
+    ],
+  };
+  for (final entry in families.entries) {
+    final loader = FontLoader(entry.key);
+    for (final path in entry.value) {
+      final bytes = File(path).readAsBytesSync();
+      loader.addFont(Future.value(ByteData.view(bytes.buffer)));
+    }
+    await loader.load();
+  }
+}
 
 void main() {
   const shotKey = Key('shot');
@@ -73,6 +102,7 @@ void main() {
   }
 
   testWidgets('بطاقة الآية بصف الترجمة — ورق المصحف', (tester) async {
+    await tester.runAsync(loadAppFonts);
     await phone(tester);
     await tester.pumpWidget(host(Scaffold(
       backgroundColor: kWaraqTheme.palette.background,
@@ -88,6 +118,7 @@ void main() {
   });
 
   testWidgets('سطح الترجمة ٥٩:٢٣ — ورق المصحف', (tester) async {
+    await tester.runAsync(loadAppFonts);
     await phone(tester);
     final raw = ayahOf(59, 23);
     await tester.pumpWidget(host(TranslationVersePage(
