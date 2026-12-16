@@ -36,7 +36,7 @@ jobs:
       - name: جلب كود التطبيق من الكوميت المثبّت
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.app_ref || '3c7b8a69393cb59b64a94db05175628a2b0339e1' }}
+          ref: ${{ inputs.app_ref || 'f37558c7d5a68e1d95ad1dc91e14aaca26c45324' }}
           path: app
       - uses: actions/setup-java@v4
         with:
