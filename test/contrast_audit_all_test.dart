@@ -18,12 +18,18 @@ import 'package:quran_fi/pages/azkar_page.dart';
 import 'package:quran_fi/pages/downloads_page.dart';
 import 'package:quran_fi/pages/khatma_page.dart';
 import 'package:quran_fi/pages/prayer_times_page.dart';
+import 'package:quran_fi/pages/radio_page.dart';
+import 'package:quran_fi/pages/hadith_page.dart';
+import 'package:quran_fi/pages/tasbih_page.dart';
+import 'package:quran_fi/pages/asma_allah_page.dart';
+import 'package:quran_fi/pages/mushaf_page.dart';
 import 'package:quran_fi/pages/settings_page.dart';
 import 'package:quran_fi/services/download_manager.dart';
 import 'package:quran_fi/services/download_source.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
+import 'package:quran_fi/services/tasbih_state.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/themes/app_themes.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
@@ -62,6 +68,9 @@ void main() {
     }
     if (!getIt.isRegistered<PageManager>()) {
       getIt.registerLazySingleton<PageManager>(() => _NoInitPageManager());
+    }
+    if (!getIt.isRegistered<TasbihState>()) {
+      getIt.registerSingleton<TasbihState>(TasbihState());
     }
     if (!getIt.isRegistered<ReminderSettings>()) {
       getIt.registerSingleton<ReminderSettings>(ReminderSettings());
@@ -112,6 +121,11 @@ void main() {
           settings: PrayerSettings(),
           now: DateTime(2026, 12, 16, 12),
         ),
+    'الإذاعة': () => const RadioPage(),
+    'الأحاديث': () => const HadithPage(),
+    'السبحة': () => const TasbihPage(),
+    'أسماء الله الحسنى': () => const AsmaAllahPage(),
+    'المصحف': () => const MushafPage(),
   };
 
   for (final theme in kTarteelThemeSet) {

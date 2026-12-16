@@ -232,7 +232,11 @@ class _HadithPageState extends State<HadithPage> {
         style: TextStyle(
           fontFamily: TarteelTokens.bodyFontFamily,
           fontSize: 11,
-          color: selected ? colors.surface : colors.onSurface,
+          // ١٦ ديسمبر ٢٠٢٦: الشيب المختار كان بياخد `colors.surface` كلون
+          // نص، وخلفيته نفس العائلة — فاسم الفلتر المختار كان مستحيل يتقري
+          // (نسبة ١٫٠٠، اتقاست بالبكسل في تدقيق التباين). الشيب المختار
+          // بيعرّف نفسه بالخلفية والعلامة، مش بقلب لون النص.
+          color: colors.onSurface,
         ),
       ),
       labelPadding: const EdgeInsets.symmetric(horizontal: 2),
