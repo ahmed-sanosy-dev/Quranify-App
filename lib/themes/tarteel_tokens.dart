@@ -183,6 +183,18 @@ class TarteelTokens {
   static const double radiusMd = 16;
   static const double radiusLg = 24;
 
+  /// ستارة (scrim) فوق محتوى: قيمتين بس، وحدة للفاتح ووحدة للغامق.
+  ///
+  /// ١٦ ديسمبر ٢٠٢٦: كانت القيمتين مكتوبتين بإيد في `verse_options_card`
+  /// (سطرين، كل واحدة مرتين). القيمتين دول هما المقاسين على الثيمين، فأي
+  /// ستارة جديدة تقرا منهم بدل ما تطلع رقم خامس.
+  static const Color scrimLight = Color(0x5716211D);
+  static const Color scrimDark = Color(0x9E030A08);
+
+  /// الستارة حسب سطوع السطح اللي فوقه.
+  static Color scrimFor(Brightness brightness) =>
+      brightness == Brightness.dark ? scrimDark : scrimLight;
+
   /// ظل البطاقات: ناعم وواسع.
   static const double shadowBlur = 18;
   static const Offset shadowOffset = Offset(0, 6);

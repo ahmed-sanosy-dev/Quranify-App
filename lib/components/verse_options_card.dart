@@ -265,7 +265,9 @@ Future<VerseOption?> showVerseOptionsCard(
 }) {
   final colors = Theme.of(context).colorScheme;
   final light = Theme.of(context).brightness == Brightness.light;
-  final scrim = light ? const Color(0x5716211D) : const Color(0x9E030A08);
+  // ستارة من التوكِنز: قيمتين بس (فاتح/غامق) بدل ما تتكتب بإيد هنا.
+  final scrim =
+      TarteelTokens.scrimFor(light ? Brightness.light : Brightness.dark);
   return showGeneralDialog<VerseOption>(
     context: context,
     barrierDismissible: true,
@@ -329,7 +331,9 @@ Future<VerseShareChoice?> showVerseShareChoiceCard(
 }) {
   final colors = Theme.of(context).colorScheme;
   final light = Theme.of(context).brightness == Brightness.light;
-  final scrim = light ? const Color(0x5716211D) : const Color(0x9E030A08);
+  // ستارة من التوكِنز: قيمتين بس (فاتح/غامق) بدل ما تتكتب بإيد هنا.
+  final scrim =
+      TarteelTokens.scrimFor(light ? Brightness.light : Brightness.dark);
   return showGeneralDialog<VerseShareChoice>(
     context: context,
     barrierDismissible: true,
