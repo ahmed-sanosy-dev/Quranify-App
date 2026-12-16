@@ -1940,7 +1940,49 @@ say "== الملخص =="
 
 # ---------------------------------------------------------------- ١٣ · كارت الأذان على الأربع ثيمات
 say "== ١٣ · كارت الأذان على الثيمات =="
+CARDCOL="$DIR/cardcol.py"
+cat > "$CARDCOL" <<'PYEOF'
+import sys, re, collections
+from PIL import Image
+xml, png = sys.argv[1], sys.argv[2]
+try:
+    s = open(xml, encoding='utf-8', errors='ignore').read()
+except Exception:
+    print('CARD_NODE=NONE (مفيش ملف شجرة)'); sys.exit(0)
+boxes = []
+for m in re.finditer(r'resource-id="com\.tarteel\.app:id/(adhan_card[a-z_]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+    boxes.append(tuple(int(x) for x in m.groups()[1:]))
+if not boxes:
+    print('CARD_NODE=NONE'); sys.exit(0)
+x0 = min(b[0] for b in boxes); y0 = min(b[1] for b in boxes)
+x1 = max(b[2] for b in boxes); y1 = max(b[3] for b in boxes)
+im = Image.open(png).convert('RGB')
+W, H = im.size
+sx, sy = W / 1080.0, H / 2400.0
+x0, x1 = int(x0 * sx), int(x1 * sx); y0, y1 = int(y0 * sy), int(y1 * sy)
+inner = im.crop((x0 + 12, y0 + 12, x1 - 12, y1 - 12))
+cnt = collections.Counter(inner.getdata())
+bg = cnt.most_common(1)[0][0]
+ink = None
+for col, n in cnt.most_common(60):
+    if sum(abs(a - b) for a, b in zip(col, bg)) > 60 and n > 200:
+        ink = col; break
+def lum(c):
+    def f(v):
+        v = v / 255.0
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2])
+cr = 0.0
+if ink:
+    l1, l2 = sorted((lum(bg), lum(ink)), reverse=True)
+    cr = (l1 + 0.05) / (l2 + 0.05)
+i = ink or (0, 0, 0)
+print('CARD_NODES=%d bbox=%d,%d-%d,%d bg=#%02X%02X%02X ink=#%02X%02X%02X contrast=%.2f:1' % (
+    len(boxes), x0, y0, x1, y1, bg[0], bg[1], bg[2], i[0], i[1], i[2], cr))
+PYEOF
 set_theme() {
+  start_app >/dev/null 2>&1
+  sleep 6
   tab_settings
   if scroll_find "الثيم" 8 contains; then
     dump thset0 >/dev/null 2>&1
@@ -1954,32 +1996,43 @@ set_theme() {
   fi
 }
 theme_card() {
-  local A
-  A="$(fire_next "thadhan_$1")"
-  say "  card_fire_$1=$A"
-  if [ "$A" != "NONE" ]; then
-    capture_shade_item "thadhan_$1" "الأذان يُبثّ الآن"
-    adb shell dumpsys notification --noredact > "$DIR/notif_card_$1.txt" 2>/dev/null
-    say "  card_texts_$1=$(grep -oE 'android\.(title|text|subText)=String \([^)]*\)' "$DIR/notif_card_$1.txt" | head -4 | tr '\n' ' ')"
-    say "  card_prayer_$1=$(grep -oE '(الفجر|الظهر|العصر|المغرب|العشاء)' "$DIR/notif_card_$1.txt" | head -2 | tr '\n' ' ')"
-    say "  card_actions_$1=$(grep -oE 'actions=[0-9]+' "$DIR/notif_card_$1.txt" | head -1)"
-    say "  card_buttons_$1=$(ui all "$DIR/shx_thadhan_$1.xml" 2>/dev/null | grep -cE 'إيقاف|كتم|فتح')"
-    say "  card_progress_$1=$(grep -c 'progress' "$DIR/notif_card_$1.txt" 2>/dev/null)"
-    adb shell input keyevent KEYCODE_SLEEP >/dev/null 2>&1
-    sleep 5
-    adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
-    sleep 4
-    dump "lkcard_$1" >/dev/null 2>&1
-    shot "lock_card_$1"
-    say "  lock_card_texts_$1:"
-    ui all "$DIR/lkcard_$1.xml" 2>/dev/null | grep -E "الأذان|باقي|إيقاف|كتم|الفجر|الظهر|العصر|المغرب|العشاء" | head -8 | while IFS= read -r l; do say "    $l"; done
-    adb shell wm dismiss-keyguard >/dev/null 2>&1
-    sleep 3
-    capture_shade_item "thstop_$1" "الأذان يُبثّ الآن" >/dev/null 2>&1
-    local st; st="$(tap_ui "shx_thstop_$1" "إيقاف الأذان" contains top)"
-    say "  card_stop_$1=$st"
-    sleep 3
-  fi
+  local A W R CH
+  # نفتح التطبيق عشان يعيد جدولة المنبّهات قبل كل ثيم (بدون force-stop)
+  start_app >/dev/null 2>&1
+  sleep 8
+  A="$(alarms_when "a_thadhan_$1")"
+  say "  card_alarms_$1=$(echo $A | wc -w) whens=$(echo $A | cut -c1-100)"
+  W="$(echo $A | awk '{print $1}')"
+  if [ -z "$W" ]; then say "  card_fire_$1=NO_ALARM"; return 0; fi
+  say "  card_clock_delta_$1=$(set_clock $(( W / 1000 - 45 )))"
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+  R="$(wait_new_notif 240 "thadhan_$1")"
+  say "  card_fired_$1=$(echo $R | cut -d'|' -f1)s"
+  adb shell dumpsys notification --noredact > "$DIR/notif_card_$1.txt" 2>/dev/null
+  CH="$(grep -c 'channel=adhan_playback' "$DIR/notif_card_$1.txt" 2>/dev/null)"
+  say "  card_adhan_channel_$1=${CH:-0}"
+  say "  card_subtext_$1=$(grep -oE 'android\.subText=(String \([^)]*\)|null)' "$DIR/notif_card_$1.txt" 2>/dev/null | head -2 | tr '\n' ' ')"
+  if [ "${CH:-0}" = "0" ]; then say "  card_$1=NOT_FIRED"; return 0; fi
+  capture_shade_item "thadhan_$1" "الأذان يُبثّ الآن"
+  say "  card_texts_$1:"
+  ui all "$DIR/shx_thadhan_$1.xml" 2>/dev/null | grep -E "أذان|باقي|مضى|مدة|تسجيل|إيقاف|كتم" | head -10 | while IFS= read -r l; do say "    $l"; done
+  say "  card_colour_$1=$(python3 "$CARDCOL" "$DIR/shx_thadhan_$1.xml" "$DIR/shade_thadhan_$1_expanded.png" 2>/dev/null)"
+  adb shell input keyevent KEYCODE_SLEEP >/dev/null 2>&1
+  sleep 5
+  adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
+  sleep 4
+  dump "lkcard_$1" >/dev/null 2>&1
+  shot "lock_card_$1"
+  say "  lock_card_texts_$1:"
+  ui all "$DIR/lkcard_$1.xml" 2>/dev/null | grep -E "الأذان|باقي|إيقاف|كتم|الفجر|الظهر|العصر|المغرب|العشاء" | head -8 | while IFS= read -r l; do say "    $l"; done
+  adb shell wm dismiss-keyguard >/dev/null 2>&1
+  sleep 3
+  capture_shade_item "thstop_$1" "الأذان يُبثّ الآن" >/dev/null 2>&1
+  local st; st="$(tap_ui "shx_thstop_$1" "إيقاف الأذان" contains top)"
+  say "  card_stop_$1=$st"
+  sleep 3
+  adb shell dumpsys audio > "$DIR/audio_after_stop_$1.txt" 2>/dev/null
+  say "  card_audio_after_stop_$1=$(grep -F 'AudioPlaybackConfiguration' "$DIR/audio_after_stop_$1.txt" 2>/dev/null | grep -cE 'state:(started|paused)')"
 }
 set_theme "ليلة المحراب" mihrab_night
 theme_card mihrab_night
