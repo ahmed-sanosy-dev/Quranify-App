@@ -6,12 +6,14 @@ import 'package:quran_fi/services/widget_prayer_payload.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+/// لحظات مطلقة (UTC) عشان الاختبار ما يعتمدش على توقيت جهاز التشغيل.
+/// الودجت بيصيغها بتوقيت القاهرة، فالتوقعات محسوبة على +٢ (ديسمبر).
 Map<PrayerName, DateTime> _times(DateTime day) => <PrayerName, DateTime>{
-      PrayerName.fajr: DateTime(day.year, day.month, day.day, 5, 3),
-      PrayerName.dhuhr: DateTime(day.year, day.month, day.day, 11, 50),
-      PrayerName.asr: DateTime(day.year, day.month, day.day, 14, 47),
-      PrayerName.maghrib: DateTime(day.year, day.month, day.day, 17, 17),
-      PrayerName.isha: DateTime(day.year, day.month, day.day, 18, 40),
+      PrayerName.fajr: DateTime.utc(day.year, day.month, day.day, 5, 3),
+      PrayerName.dhuhr: DateTime.utc(day.year, day.month, day.day, 11, 50),
+      PrayerName.asr: DateTime.utc(day.year, day.month, day.day, 14, 47),
+      PrayerName.maghrib: DateTime.utc(day.year, day.month, day.day, 17, 17),
+      PrayerName.isha: DateTime.utc(day.year, day.month, day.day, 18, 40),
     };
 
 void main() {
@@ -57,10 +59,11 @@ void main() {
     }
     // ١٥ ديسمبر ٢٠٢٦: النص الجاهز ١٢ ساعة بـص/م بيتبعت مع الحمولة، فالودجت
     // بيرسمه زي ما هو ومفيش صيغتين بيتخالفوا (كان ١٣:٣٨ جنب ١:٠٤).
-    expect(map['next_label'], '٢:٤٧ م');
-    expect(map['time_fajr_label'], '٥:٠٣ ص');
-    expect(map['time_asr_label'], '٢:٤٧ م');
-    expect(map['time_isha_label'], '٦:٤٠ م');
+    // بتوقيت القاهرة (+٢ في ديسمبر).
+    expect(map['next_label'], '٤:٤٧ م');
+    expect(map['time_fajr_label'], '٧:٠٣ ص');
+    expect(map['time_asr_label'], '٤:٤٧ م');
+    expect(map['time_isha_label'], '٨:٤٠ م');
     for (final name in PrayerName.values) {
       final label = map['time_${name.name}_label'] as String;
       expect(label, anyOf(endsWith(' ص'), endsWith(' م')),
@@ -87,7 +90,7 @@ void main() {
     final map = data.toMap();
     expect(map['tomorrow_day'], '2026-12-16');
     expect(map['tomorrow_time_sunrise'], isNotNull);
-    expect(map['tomorrow_time_fajr_label'], '٥:٠٣ ص');
+    expect(map['tomorrow_time_fajr_label'], '٧:٠٣ ص');
     expect(map['tomorrow_next_label'], isNotNull);
     // النهارده زي ما هو جنب بكرة.
     expect(map['day'], '2026-12-15');
@@ -110,11 +113,12 @@ void main() {
     expect(WidgetPrayerData.widgetLabel(fajr), '٣:٠٤ ص');
   });
 
-  test('الوقت بأرقام عربية-هندية', () {
-    // ١٢ ساعة بـص/م، أرقام عربية-هندية، مفيش ٢٤ ساعة في الودجت.
-    expect(WidgetPrayerData.clock(DateTime(2026, 12, 15, 5, 3)), '٥:٠٣ ص');
-    expect(WidgetPrayerData.clock(DateTime(2026, 12, 15, 17, 17)), '٥:١٧ م');
-    expect(WidgetPrayerData.clock(DateTime(2026, 12, 15, 0, 4)), '١٢:٠٤ ص');
-    expect(WidgetPrayerData.clock(DateTime(2026, 12, 15, 12, 0)), '١٢:٠٠ م');
+  test('الوقت بأرقام عربية-هندية وبتوقيت القاهرة', () {
+    // ١٢ ساعة بـص/م، أرقام عربية-هندية، مفيش ٢٤ ساعة، وبتوقيت القاهرة.
+    expect(WidgetPrayerData.clock(DateTime.utc(2026, 12, 15, 5, 3)), '٧:٠٣ ص');
+    expect(
+        WidgetPrayerData.clock(DateTime.utc(2026, 12, 15, 17, 17)), '٧:١٧ م');
+    expect(WidgetPrayerData.clock(DateTime.utc(2026, 12, 15, 0, 4)), '٢:٠٤ ص');
+    expect(WidgetPrayerData.clock(DateTime.utc(2026, 12, 15, 12, 0)), '٢:٠٠ م');
   });
 }
