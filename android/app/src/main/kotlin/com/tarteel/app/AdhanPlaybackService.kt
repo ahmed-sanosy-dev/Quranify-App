@@ -316,6 +316,14 @@ class AdhanPlaybackService : Service() {
             setTextViewText(R.id.adhan_card_title, "الأذان يُبثّ الآن")
             setTextViewText(R.id.adhan_card_remaining, remainingText())
             setTextViewText(R.id.adhan_card_mute, if (muted) "فتح الصوت" else "كتم")
+            // أزرار الكارت بتتبع الثيم: لون التمييز للزرار الأساسي (والنص
+            // بلون السطح)، والشكل المفرّغ للثانوي.
+            setInt(R.id.adhan_card_stop, "setBackgroundResource", cardStopBackground())
+            setInt(R.id.adhan_card_mute, "setBackgroundResource", cardGhostBackground())
+            setInt(R.id.adhan_card_open, "setBackgroundResource", cardGhostBackground())
+            setTextColor(R.id.adhan_card_stop, theme.surface)
+            setTextColor(R.id.adhan_card_mute, theme.text)
+            setTextColor(R.id.adhan_card_open, theme.text)
             setOnClickPendingIntent(R.id.adhan_card_stop, stop)
             setOnClickPendingIntent(R.id.adhan_card_mute, muteIntent)
             setOnClickPendingIntent(R.id.adhan_card_open, open)
@@ -357,6 +365,26 @@ class AdhanPlaybackService : Service() {
         "day" -> R.drawable.adhan_card_bg_day
         "night" -> R.drawable.adhan_card_bg_night
         else -> R.drawable.adhan_card_bg_mihrab
+    }
+
+    /** لون التمييز بتاع الثيم لزرار الإيقاف. */
+    private fun cardStopBackground(): Int = when (WidgetTheme.storedThemeId(this)) {
+        "parchment", "waraq" -> R.drawable.adhan_card_stop_parchment
+        "nile", "nili" -> R.drawable.adhan_card_stop_nile
+        "abbasid", "abbasi" -> R.drawable.adhan_card_stop_abbasid
+        "day" -> R.drawable.adhan_card_stop_day
+        "night" -> R.drawable.adhan_card_stop_night
+        else -> R.drawable.adhan_card_stop_mihrab
+    }
+
+    /** زرار ثانوي مفرّغ بحد بلون الثيم. */
+    private fun cardGhostBackground(): Int = when (WidgetTheme.storedThemeId(this)) {
+        "parchment", "waraq" -> R.drawable.adhan_card_ghost_parchment
+        "nile", "nili" -> R.drawable.adhan_card_ghost_nile
+        "abbasid", "abbasi" -> R.drawable.adhan_card_ghost_abbasid
+        "day" -> R.drawable.adhan_card_ghost_day
+        "night" -> R.drawable.adhan_card_ghost_night
+        else -> R.drawable.adhan_card_ghost_mihrab
     }
 
     private fun servicePendingIntent(action: String, requestCode: Int): PendingIntent {

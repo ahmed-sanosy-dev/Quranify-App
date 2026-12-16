@@ -88,6 +88,13 @@ void main() {
     expect(cardBg.contains('android:radius="26dp"'), isTrue);
     expect(cardBg.contains('<stroke'), isTrue,
         reason: 'كريمي على سطح أبيض محتاج حد عشان يبان');
+    // أزرار الكارت بتتبع الثيم كمان، مش ألوان ثابتة من ثيم واحد.
+    expect(service.contains('cardStopBackground()'), isTrue);
+    expect(service.contains('cardGhostBackground()'), isTrue);
+    expect(service.contains('R.drawable.adhan_card_stop_parchment'), isTrue);
+    expect(
+        service.contains('setTextColor(R.id.adhan_card_stop, theme.surface)'),
+        isTrue);
     expect(service.contains('setTextColor(R.id.adhan_card_title, theme.text)'),
         isTrue);
     // أزرار حقيقية جنب الكارت عشان المشغّلات اللي ما بتـinflateش content view.
