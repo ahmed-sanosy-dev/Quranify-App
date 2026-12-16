@@ -339,6 +339,14 @@ class MainActivity : AudioServiceActivity() {
                             result.error("cancel_failed", error.message, null)
                         }
                     }
+                    "cancelAll" -> {
+                        try {
+                            AdhanAlarms.cancelAll(this)
+                            result.success(true)
+                        } catch (error: Exception) {
+                            result.error("cancel_all_failed", error.message, null)
+                        }
+                    }
                     "canScheduleExact" -> result.success(AdhanAlarms.canScheduleExact(this))
                     else -> result.notImplemented()
                 }

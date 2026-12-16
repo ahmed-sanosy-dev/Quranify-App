@@ -32,6 +32,9 @@ object AdhanAlarms {
     private const val EXACT_ALARM_OP = "android:schedule_exact_alarm"
     private const val REQUEST_BASE = 8100
 
+    /** نفس `AdhanScheduler.idBase` في Dart؛ اختبار بيتأكد إن الاتنين متساويين. */
+    private const val ID_BASE = 5100
+
     /**
      * هل المنبّهات الدقيقة مسموحة فعلًا؟
      *
@@ -92,6 +95,25 @@ object AdhanAlarms {
         }
         manager.setExact(AlarmManager.RTC_WAKEUP, atMillis, pending)
         return true
+    }
+
+    /**
+     * يلغي **كل** منبّهات الأذان الممكنة (٣١ يوم × ٥ صلوات).
+     *
+     * ١٦ ديسمبر ٢٠٢٦: لما الإذن يترفض، الإلغاء بالمعرّفات اللي في الحلقة مش
+     * كفاية — منبّهات اتسجّلت في تشغيل سابق بمعرّفات مش في الحلقة الحالية
+     * بتفضل مسجّلة. المسح الكامل بيضمن إن مفيش منبّه أذان بيفضل على الجهاز
+     * من غير إذن.
+     */
+    fun cancelAll(context: Context) {
+        var cancelled = 0
+        for (day in 1..31) {
+            for (index in 0..4) {
+                cancel(context, ID_BASE + day * 10 + index)
+                cancelled++
+            }
+        }
+        Log.d(TAG, "adhan alarms cancelled=$cancelled")
     }
 
     fun cancel(context: Context, id: Int) {

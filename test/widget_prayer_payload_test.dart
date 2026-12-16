@@ -28,7 +28,8 @@ void main() {
 
   test('الصلاة الجاية هي اللي وقتها لسه جاي', () {
     final times = _times(day);
-    final next = WidgetPrayerData.nextAfter(times, DateTime(2026, 12, 15, 12));
+    final next =
+        WidgetPrayerData.nextAfter(times, DateTime.utc(2026, 12, 15, 12));
     expect(next.name, PrayerName.asr);
     expect(next.at, times[PrayerName.asr]);
   });
@@ -36,7 +37,7 @@ void main() {
   test('بعد العشاء الصلاة الجاية فجر بكرة', () {
     final times = _times(day);
     final next =
-        WidgetPrayerData.nextAfter(times, DateTime(2026, 12, 15, 23, 30));
+        WidgetPrayerData.nextAfter(times, DateTime.utc(2026, 12, 15, 23, 30));
     expect(next.name, PrayerName.fajr);
     expect(next.at.day, 16);
     expect(next.at.hour, 5);
@@ -46,7 +47,7 @@ void main() {
   test('الحمولة فيها الستة مواقيت والاسم بالعربي ومفتاح اليوم', () {
     final data = WidgetPrayerData.from(
       times: _times(day),
-      now: DateTime(2026, 12, 15, 12),
+      now: DateTime.utc(2026, 12, 15, 12),
       hijri: HijriDate.fromGregorian(day),
     );
     final map = data.toMap();
@@ -77,14 +78,14 @@ void main() {
     final tomorrowTimes = _times(day.add(const Duration(days: 1)));
     final data = WidgetPrayerData.from(
       times: _times(day),
-      now: DateTime(2026, 12, 15, 12),
+      now: DateTime.utc(2026, 12, 15, 12),
       hijri: HijriDate.fromGregorian(day),
-      sunrise: DateTime(2026, 12, 15, 6, 27),
+      sunrise: DateTime.utc(2026, 12, 15, 6, 27),
       tomorrow: WidgetPrayerData.from(
         times: tomorrowTimes,
         now: day.add(const Duration(days: 1)),
         hijri: HijriDate.fromGregorian(day.add(const Duration(days: 1))),
-        sunrise: DateTime(2026, 12, 16, 6, 28),
+        sunrise: DateTime.utc(2026, 12, 16, 6, 28),
       ),
     );
     final map = data.toMap();

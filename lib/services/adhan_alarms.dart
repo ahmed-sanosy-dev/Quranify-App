@@ -36,6 +36,12 @@ class AdhanAlarms {
     return scheduled ?? false;
   }
 
+  /// يلغي كل منبّهات الأذان الممكنة (٣١ يوم × ٥ صلوات). بيتنادى لما إذن
+  /// المنبّهات الدقيقة يترفض، عشان ما يفضلش منبّه من تشغيل سابق مسجّل.
+  Future<void> cancelAll() async {
+    await _channel.invokeMethod<bool>('cancelAll');
+  }
+
   Future<void> cancel(int id) async {
     await _channel.invokeMethod<bool>('cancel', <String, Object?>{'id': id});
   }

@@ -78,7 +78,16 @@ void main() {
     expect(service.contains('setSound(null, null)'), isTrue);
     // ١٦ ديسمبر ٢٠٢٦: الكارت كان من غير خلفية، فالنص الكريمي وقع على سطح
     // الإشعار الأبيض. الخلفية والألوان من الثيم المختار.
-    expect(service.contains('setBackgroundColor", theme.surface'), isTrue);
+    // خلفية مستديرة بحد رفيع من drawable الثيم، مش لون مربّع.
+    expect(
+        service.contains('setBackgroundResource", cardBackground()'), isTrue);
+    expect(service.contains('R.drawable.adhan_card_bg_parchment'), isTrue);
+    final cardBg =
+        File('android/app/src/main/res/drawable/adhan_card_bg_parchment.xml')
+            .readAsStringSync();
+    expect(cardBg.contains('android:radius="26dp"'), isTrue);
+    expect(cardBg.contains('<stroke'), isTrue,
+        reason: 'كريمي على سطح أبيض محتاج حد عشان يبان');
     expect(service.contains('setTextColor(R.id.adhan_card_title, theme.text)'),
         isTrue);
     // أزرار حقيقية جنب الكارت عشان المشغّلات اللي ما بتـinflateش content view.
@@ -100,6 +109,17 @@ void main() {
         reason: 'قناة التشغيل ما تتشالش أبدًا بعد إنشائها');
     expect(service.contains('deleteNotificationChannel(LEGACY_CHANNEL_ID)'),
         isTrue);
+  });
+
+  test('معرّفات الأذان متطابقة بين Dart والـnative (المسح الكامل بيعتمد عليها)',
+      () {
+    final dart = File('lib/services/adhan_scheduler.dart').readAsStringSync();
+    final kotlin =
+        File('android/app/src/main/kotlin/com/tarteel/app/AdhanAlarms.kt')
+            .readAsStringSync();
+    expect(dart.contains('idBase = 5100'), isTrue);
+    expect(kotlin.contains('ID_BASE = 5100'), isTrue);
+    expect(kotlin.contains('fun cancelAll('), isTrue);
   });
 
   test('الجدولة على AlarmManager بمُنبّه دقيق — ومفيش بديل غير دقيق', () {

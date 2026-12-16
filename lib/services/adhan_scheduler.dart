@@ -51,6 +51,12 @@ class AdhanScheduler {
         ? await alarms!.canScheduleExact()
         : true;
     blockedByExact = 0;
+    if (!exact) {
+      // الإذن مرفوض: مسح كامل لكل معرّفات الأذان الممكنة، مش بس اللي في
+      // الحلقة — منبّهات من تشغيل سابق بمعرّفات تانية كانت بتفضل مسجّلة
+      // (مقاس ١٦ ديسمبر: منبّهين لسه موجودين والإذن مرفوض).
+      await alarms?.cancelAll();
+    }
     var scheduled = 0;
     for (var offset = 0; offset < daysAhead; offset++) {
       final day = current.add(Duration(days: offset));

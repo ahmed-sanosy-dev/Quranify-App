@@ -82,6 +82,10 @@ class _Alarms extends AdhanAlarms {
   }
 
   final List<int> cancelled = <int>[];
+  int cancelAllCalls = 0;
+
+  @override
+  Future<void> cancelAll() async => cancelAllCalls++;
 
   @override
   Future<void> cancel(int id) async => cancelled.add(id);
@@ -108,8 +112,8 @@ void main() {
         AdhanScheduler(settings: settings, gateway: gateway, alarms: alarms);
 
     final count = await scheduler.sync(now: DateTime(2026, 12, 15, 1));
-    expect(alarms.cancelled, isNotEmpty,
-        reason: 'لازم يلغي أي منبّه قديم مسجّل');
+    expect(alarms.cancelAllCalls, 1,
+        reason: 'مسح كامل لكل معرّفات الأذان، مش بس اللي في الحلقة');
 
     expect(count, 0);
     expect(alarms.scheduled, isEmpty,

@@ -307,7 +307,10 @@ class AdhanPlaybackService : Service() {
         // بيقع على سطح الإشعار الأبيض ومش بيتقرا (مقاس ١٦ ديسمبر).
         val theme = WidgetTheme.current(this)
         val card = RemoteViews(packageName, R.layout.adhan_card).apply {
-            setInt(R.id.adhan_card_root, "setBackgroundColor", theme.surface)
+            // خلفية بزوايا مستديرة (٢٦dp) وحد رفيع: بلوك مربّع جوه إشعار
+            // مستدير بيبان كصورة ملزوقة، والكريمي على أبيض من غير حد بيبان
+            // كعيب رسم (ملاحظة المراجعة ١٦ ديسمبر).
+            setInt(R.id.adhan_card_root, "setBackgroundResource", cardBackground())
             setTextColor(R.id.adhan_card_title, theme.text)
             setTextColor(R.id.adhan_card_remaining, theme.secondaryText)
             setTextViewText(R.id.adhan_card_title, "الأذان يُبثّ الآن")
@@ -344,6 +347,16 @@ class AdhanPlaybackService : Service() {
             // سحب الإشعار = إيقاف الصوت. إشعار مختفي وصوت شغال = عطل.
             .setDeleteIntent(servicePendingIntent(ACTION_STOP, 3))
             .build()
+    }
+
+    /** خلفية الكارت حسب الثيم المختار (كل ثيم له drawable بزواياه وحده). */
+    private fun cardBackground(): Int = when (WidgetTheme.storedThemeId(this)) {
+        "parchment", "waraq" -> R.drawable.adhan_card_bg_parchment
+        "nile", "nili" -> R.drawable.adhan_card_bg_nile
+        "abbasid", "abbasi" -> R.drawable.adhan_card_bg_abbasid
+        "day" -> R.drawable.adhan_card_bg_day
+        "night" -> R.drawable.adhan_card_bg_night
+        else -> R.drawable.adhan_card_bg_mihrab
     }
 
     private fun servicePendingIntent(action: String, requestCode: Int): PendingIntent {
