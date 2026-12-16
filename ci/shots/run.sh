@@ -740,7 +740,12 @@ if scroll_find "مواقيت الصلاة" 12 contains; then
         say "  mute_tree_texts:"
         ui all "$DIR/shm.xml" 2>/dev/null | grep -E "مكتوم|باقي|كتم|إيقاف" | head -6 | while IFS= read -r l; do say "    $l"; done
         adb shell dumpsys audio > "$DIR/audio_after_mute.txt" 2>/dev/null
-        say "  audio_after_mute=$(grep 'AudioPlaybackConfiguration' "$DIR/audio_after_mute.txt" | grep 'USAGE_ALARM' | head -1 | tr -d '\r' | grep -oE 'piid:[0-9]+|state:[a-z]+' | tr '\n' ' ')"
+        say "  audio_after_mute=$(grep 'AudioPlaybackConfiguration' "$DIR/audio_after_mute.txt" | grep 'USAGE_ALARM' | head -1 | tr -d '\r' | grep -oE 'piid:[0-9]+|state:[a-z]+|mutedState:[a-z]+' | tr '\n' ' ')"
+        say "  stream_alarm_after_mute=$(grep -A2 '^- STREAM_ALARM' "$DIR/audio_after_mute.txt" 2>/dev/null | tr -d '\r' | tr '\n' ' ' | cut -c1-110)"
+        sleep 15
+        adb shell dumpsys audio > "$DIR/audio_after_mute2.txt" 2>/dev/null
+        say "  audio_after_mute_15s=$(grep 'AudioPlaybackConfiguration' "$DIR/audio_after_mute2.txt" | grep 'USAGE_ALARM' | head -1 | tr -d '\r' | grep -oE 'piid:[0-9]+|state:[a-z]+|mutedState:[a-z]+' | tr '\n' ' ')"
+        say "  stream_alarm_after_mute_15s=$(grep -A2 '^- STREAM_ALARM' "$DIR/audio_after_mute2.txt" 2>/dev/null | tr -d '\r' | tr '\n' ' ' | cut -c1-110)"
       fi
       # (٠) الصوت لازم يطلع من خدمة التطبيق بـUSAGE_ALARM، مش من قناة الإشعار.
       adb shell dumpsys audio > "$DIR/audio_proof_a.txt" 2>/dev/null
@@ -1852,4 +1857,5 @@ say "== الملخص =="
 cat "$SUM" | while IFS= read -r l; do say "$l"; done
 say "== نهاية الصور =="
 exit 0
+
 
