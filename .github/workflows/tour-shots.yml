@@ -1,0 +1,127 @@
+# جولة أول تشغيل (تلات خطوات + تخطي) + نافذة اختيار الترجمة.
+# البناء هنا من غير TARTEEL_SKIP_ONBOARDING — من غيره الجولة بتتخطى أصلًا
+# وكل الاختبارات بتشتغل كده، فمحدش شافها.
+name: First-run tour + translation picker
+
+on:
+  push:
+    branches: [ci/android-emulator]
+    paths:
+      - "ci/reading/tour.sh"
+      - ".github/workflows/tour-shots.yml"
+  workflow_dispatch:
+    inputs:
+      app_ref:
+        description: "كوميت التطبيق (sha كامل). سيبه فاضي لاستخدام الكوميت المثبّت."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tour-shots
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: جلب كود التطبيق من الكوميت المثبّت
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.app_ref || 'c1e2749111689e1c883ccb49afc46cc004545f0b' }}
+          path: app
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: تثبيت منصة أندرويد 37 وNDK
+        run: |
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-37.0" "build-tools;36.0.0" "ndk;30.0.14904198" > /dev/null
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.pub-cache
+          key: gradle-shots-${{ runner.os }}-${{ hashFiles('**/pubspec.lock', '**/*.gradle*') }}
+          restore-keys: gradle-shots-${{ runner.os }}-
+      - run: flutter pub get
+        working-directory: app
+      - name: بناء APK x86_64
+        working-directory: app
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.parallel=false"
+        run: |
+          echo "app_ref=$(git rev-parse HEAD)" | tee app_sha.txt
+          echo "## app_ref: $(cat app_sha.txt)" >> "$GITHUB_STEP_SUMMARY"
+          flutter build apk --release --split-per-abi --dart-define=TARTEEL_SKIP_ONBOARDING=false
+          ls -l build/app/outputs/flutter-apk/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-tour
+          path: |
+            app/build/app/outputs/flutter-apk/app-x86_64-release.apk
+            app/app_sha.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  tour:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: تنزيل الـAPK
+        uses: actions/download-artifact@v4
+        with:
+          name: apk-tour
+          path: apk
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: تفعيل KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Pillow لتحليل ألوان علامة الآية
+        run: python3 -m pip install --quiet --break-system-packages pillow
+      - name: جولة أول تشغيل ونافذة الترجمة
+        uses: ReactiveCircus/android-emulator-runner@v2
+        env:
+          APK_PATH: apk/app-x86_64-release.apk
+          EVIDENCE: artifacts
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 900
+          cores: 4
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none -camera-front none -dns-server 8.8.8.8
+          script: bash ci/reading/tour.sh
+      - name: حفظ الصور على فرع evidence/tour
+        if: always()
+        run: |
+          git config user.name "emulator-harness"
+          git config user.email "emulator-harness@users.noreply.github.com"
+          git checkout -B evidence/tour
+          git add -f artifacts
+          git commit -m "evidence: tour run ${GITHUB_RUN_ID}" || echo "لا تغييرات"
+          git push -f origin evidence/tour
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-tour
+          path: artifacts
+          if-no-files-found: warn
