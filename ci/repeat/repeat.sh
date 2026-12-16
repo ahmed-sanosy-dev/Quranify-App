@@ -126,6 +126,7 @@ pts.sort()
 print('mark_y_min=%d mark_y_max=%d mark_y_centre=%d px=%d' % (pts[0], pts[-1], pts[len(pts)//2], len(pts)))
 PYEOF
 adb wait-for-device
+python3 -m pip install --user --quiet pillow 2>/dev/null || pip3 install --user --quiet pillow 2>/dev/null; python3 -c "import PIL; print('  pillow=', PIL.__version__)"
 adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
 say "  install=$(adb install -r "$APK" 2>&1 | tail -1)"
 start_app
@@ -147,12 +148,20 @@ say "  surah_row=$(tap_ui surahlist "الفاتحة" contains top)"
 sleep 4
 dump versepage >/dev/null 2>&1
 say "  verse_nodes=$(ui all "$DIR/versepage.xml" 2>/dev/null | grep -cE "بِسْمِ|الْحَمْدُ|ٱلرَّحْمَٰن")"
-# ٢) دوسة آية → تشغيل
-say "  verse_tap=$(tap_ui versepage "بِسْمِ" contains top)"
-sleep 2
-dump sheet >/dev/null 2>&1
-say "  sheet_play=$(tap_ui sheet "تشغيل الآية" contains top)"
+# ٢) تشغيل آية-آية من زرار الـAppBar (المسار اللي اشتغل في رن القراءة)
+adb shell input tap 441 202 >/dev/null 2>&1
 sleep 6
+dump playeraa >/dev/null 2>&1
+say "  playeraa_stop=$(ui all "$DIR/playeraa.xml" 2>/dev/null | grep -c "إيقاف التشغيل")"
+say "  playeraa_repeat=$(ui all "$DIR/playeraa.xml" 2>/dev/null | grep -c "تكرار")"
+if [ "$(ui all "$DIR/playeraa.xml" 2>/dev/null | grep -c "إيقاف التشغيل")" = "0" ]; then
+  say "  playeraa_fallback=verse_sheet"
+  say "  verse_tap=$(tap_ui versepage "بِسْمِ" contains top)"
+  sleep 2
+  dump sheet >/dev/null 2>&1
+  say "  sheet_play=$(tap_ui sheet "تشغيل الآية" contains top)"
+  sleep 6
+fi
 dump player >/dev/null 2>&1
 shot player_open
 say "  player_texts:"
