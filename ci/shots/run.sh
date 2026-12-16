@@ -723,6 +723,14 @@ if scroll_find "مواقيت الصلاة" 12 contains; then
       say "  lockscreen_focus_denied=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-110)"
       say "  lockscreen_texts:"
       ui all "$DIR/lk1.xml" 2>/dev/null | head -14 | while IFS= read -r l; do say "    $l"; done
+      # قفل الشاشة: الكارت وزر «إيقاف الأذان» لازم يبانوا من غير فتح القفل.
+      say "  keyguard_state=$(adb shell dumpsys window 2>/dev/null | grep -m1 -E 'mDreamingLockscreen|mShowingLockscreen' | tr -d '\r' | cut -c1-90)"
+      say "  lockscreen_card=$(grep -c 'الأذان يُبثّ الآن' "$DIR/lk1.xml" 2>/dev/null)"
+      say "  lockscreen_stop_btn=$(grep -c 'إيقاف الأذان' "$DIR/lk1.xml" 2>/dev/null)"
+      say "  lockscreen_mute_btn=$(grep -c 'كتم' "$DIR/lk1.xml" 2>/dev/null)"
+      adb shell dumpsys notification --noredact > "$DIR/notif_lockscreen.txt" 2>/dev/null
+      say "  lockscreen_visibility=$(grep -oE 'visibility=[A-Z_]+' "$DIR/notif_lockscreen.txt" | head -3 | tr '\n' ' ')"
+      say "  lockscreen_adhan_records=$(grep -c 'channel=adhan_' "$DIR/notif_lockscreen.txt" 2>/dev/null)"
       adb shell dumpsys audio > "$DIR/audio_adhan_fire.txt" 2>/dev/null
       say "  adhan_player_denied=$(grep -F "AudioPlaybackConfiguration" "$DIR/audio_adhan_fire.txt" | grep -F "usage=USAGE_NOTIFICATION" | head -1 | tr -d '\r' | grep -oE "piid:[0-9]+|state:[a-z]+|sampleRate=[0-9]+" | tr '\n' ' ')"
       capture_shade_item adhan "الأذان يُبثّ الآن"
@@ -746,6 +754,25 @@ if scroll_find "مواقيت الصلاة" 12 contains; then
         adb shell dumpsys audio > "$DIR/audio_after_mute2.txt" 2>/dev/null
         say "  audio_after_mute_15s=$(grep 'AudioPlaybackConfiguration' "$DIR/audio_after_mute2.txt" | grep 'USAGE_ALARM' | head -1 | tr -d '\r' | grep -oE 'piid:[0-9]+|state:[a-z]+|mutedState:[a-z]+' | tr '\n' ' ')"
         say "  stream_alarm_after_mute_15s=$(grep -A2 '^- STREAM_ALARM' "$DIR/audio_after_mute2.txt" 2>/dev/null | tr -d '\r' | tr '\n' ' ' | cut -c1-110)"
+        say "  mute_countdown=$(grep -oE 'باقي [٠-٩:]+' "$DIR/notif_after_mute.txt" 2>/dev/null | head -1)"
+        # فك الكتم: الصوت لازم يرجع من نفس المكان، مش يبدأ من الأول.
+        UM="$(ui tap "$DIR/shm.xml" "فتح الصوت" contains bottom 2>/dev/null)"
+        [ "$UM" = "NONE" ] && UM="$(ui tap "$DIR/shm.xml" "فتح" contains bottom 2>/dev/null)"
+        say "  unmute_btn=$UM"
+        if [ "$UM" != "NONE" ] && [ -n "$UM" ]; then
+          adb shell input tap $UM >/dev/null 2>&1
+          sleep 6
+          adb shell dumpsys audio > "$DIR/audio_after_unmute.txt" 2>/dev/null
+          say "  audio_after_unmute=$(grep 'AudioPlaybackConfiguration' "$DIR/audio_after_unmute.txt" | grep 'USAGE_ALARM' | head -1 | tr -d '\r' | grep -oE 'piid:[0-9]+|state:[a-z]+|mutedState:[a-z]+' | tr '\n' ' ')"
+          say "  stream_alarm_after_unmute=$(grep -A2 '^- STREAM_ALARM' "$DIR/audio_after_unmute.txt" 2>/dev/null | tr -d '\r' | tr '\n' ' ' | cut -c1-110)"
+          adb shell dumpsys notification --noredact > "$DIR/notif_after_unmute.txt" 2>/dev/null
+          say "  unmute_countdown=$(grep -oE 'باقي [٠-٩:]+' "$DIR/notif_after_unmute.txt" 2>/dev/null | head -1)"
+          say "  unmute_card_texts=$(grep -oE 'android\.(title|text|subText)=String \([^)]*\)' "$DIR/notif_after_unmute.txt" 2>/dev/null | head -4 | tr '\n' ' ')"
+          dump shu >/dev/null 2>&1
+          shot shade_adhan_after_unmute
+          say "  unmute_tree_texts:"
+          ui all "$DIR/shu.xml" 2>/dev/null | grep -E "مكتوم|باقي|كتم|فتح|إيقاف" | head -6 | while IFS= read -r l; do say "    $l"; done
+        fi
       fi
       # (٠) الصوت لازم يطلع من خدمة التطبيق بـUSAGE_ALARM، مش من قناة الإشعار.
       adb shell dumpsys audio > "$DIR/audio_proof_a.txt" 2>/dev/null
