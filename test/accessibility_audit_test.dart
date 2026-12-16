@@ -96,11 +96,11 @@ Future<void> auditTraversal(WidgetTester tester, String screen) async {
 
 /// R5 (١٢ ديسمبر ٢٠٢٦): تسمية مكررة مرتين في نفس العقدة («مواقيت الصلاة،
 /// مواقيت الصلاة») مش بيمسكها `labeledTapTargetGuideline`.
-void auditNoDuplicateLabels(WidgetTester tester, String screen) {
+int auditNoDuplicateLabels(WidgetTester tester, String screen) {
   final root = tester.binding.pipelineOwner.semanticsOwner?.rootSemanticsNode;
   if (root == null) {
     print('AUDIT $screen duplicates NO-SEMANTICS');
-    return;
+    return 0;
   }
   var dup = 0;
   void walk(SemanticsNode n) {
@@ -120,6 +120,7 @@ void auditNoDuplicateLabels(WidgetTester tester, String screen) {
 
   walk(root);
   print('AUDIT $screen duplicates ${dup == 0 ? 'PASS' : 'FAIL items=$dup'}');
+  return dup;
 }
 
 /// R5 (١٢ ديسمبر ٢٠٢٦): عيب متكرر — عقدتين بنفس الحدود بالحرف، واحدة ليبل
@@ -210,7 +211,11 @@ void main() {
       print('AUDIT settings NOT-MEASURED');
     } else {
       await audit(tester, 'settings');
-      auditNoDuplicateLabels(tester, 'settings');
+      // ١٦ ديسمبر ٢٠٢٦: صفوف الإعدادات بقت `SurfaceRow`، والـText جوّاها مش
+      // مستثنى من الإتاحة زي ما كان في الصف القديم، فكل اسم كان بيتقرا مرتين.
+      // ده بقى شرط مش لوج.
+      expect(auditNoDuplicateLabels(tester, 'settings'), 0,
+          reason: 'اسم الصف بيتقرا مرتين في الإعدادات');
       auditDuplicateBounds(tester, 'settings');
       await auditTraversal(tester, 'settings');
     }

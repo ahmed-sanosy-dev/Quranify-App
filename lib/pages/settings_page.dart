@@ -739,6 +739,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 if (reminder.enabled)
                   Semantics(
                     button: true,
+                    excludeSemantics: true,
                     label: 'وقت تذكير الورد',
                     child: InkWell(
                       onTap: _pickWirdTime,
@@ -752,6 +753,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                 Semantics(
                   button: true,
+                  excludeSemantics: true,
                   label: 'التذكيرات',
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(
@@ -765,6 +767,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 Semantics(
                   button: true,
+                  excludeSemantics: true,
                   label: l10n.downloads,
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(
@@ -821,6 +824,7 @@ class _SettingsPageState extends State<SettingsPage> {
               children: [
                 Semantics(
                   button: true,
+                  excludeSemantics: true,
                   label: 'الختمة',
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(
@@ -834,6 +838,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 Semantics(
                   button: true,
+                  excludeSemantics: true,
                   label: 'الأذكار',
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(
@@ -847,6 +852,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 Semantics(
                   button: true,
+                  excludeSemantics: true,
                   label: l10n.tasbih,
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(
@@ -860,6 +866,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 Semantics(
                   button: true,
+                  excludeSemantics: true,
                   label: 'أسماء الله الحسنى',
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(
@@ -873,6 +880,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 Semantics(
                   button: true,
+                  excludeSemantics: true,
                   label: 'الأحاديث',
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(
@@ -886,6 +894,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 Semantics(
                   button: true,
+                  excludeSemantics: true,
                   label: 'إذاعات القرآن',
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(
@@ -899,6 +908,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 Semantics(
                   button: true,
+                  excludeSemantics: true,
                   label: 'تلاوات مرئية',
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(
@@ -912,6 +922,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 Semantics(
                   button: true,
+                  excludeSemantics: true,
                   label: 'الودجت',
                   child: InkWell(
                     onTap: () => showWidgetDialog(context),
@@ -939,6 +950,7 @@ class _SettingsPageState extends State<SettingsPage> {
               children: [
                 Semantics(
                   button: true,
+                  excludeSemantics: true,
                   label: l10n.shareApp,
                   child: InkWell(
                       onTap: () => _shareHandler(context),
@@ -949,6 +961,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 Semantics(
                   button: true,
+                  excludeSemantics: true,
                   label: l10n.aboutApp,
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(
@@ -1246,7 +1259,7 @@ Widget settingsTile(
   return SurfaceRow(
     title: title,
     subtitle: subtitle,
-    leading: icon == null ? null : Icon(icon, size: 16, color: palette.accent),
+    leading: icon == null ? null : Icon(icon, size: 17, color: palette.accent),
     trailing: child,
     onTap: onTap,
     drawDivider: !isLast,
