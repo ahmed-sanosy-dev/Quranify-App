@@ -4,6 +4,7 @@ import 'dart:developer' as developer;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
+import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
@@ -113,7 +114,8 @@ class LocalNotificationGateway
       final name = await FlutterTimezone.getLocalTimezone();
       tz.setLocalLocation(tz.getLocation(name.identifier));
     } catch (error) {
-      // لو تعذّر اسم المنطقة، نكمل بتوقيت الجهاز الافتراضي بدل ما نفشل.
+      // نفس معالجة المواقيت: مفيش سكوت على UTC، بنستخدم فرق الجهاز الفعلي.
+      PrayerCalculator.useDeviceOffsetTimeZone();
     }
     const settings = InitializationSettings(
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),

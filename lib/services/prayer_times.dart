@@ -314,8 +314,31 @@ class PrayerCalculator {
       final name = await FlutterTimezone.getLocalTimezone();
       tz.setLocalLocation(tz.getLocation(name.identifier));
     } catch (_) {
-      // لو تعذّر اسم المنطقة، نكمل بتوقيت الجهاز الافتراضي.
+      // لو تعذّر اسم المنطقة **منسيبش `tz.local` على UTC**.
+      //
+      // قبل كده كنا بنسكت، و`tz.local` بيفضل UTC افتراضيًا، فالمواقيت
+      // و«القادمة» بيتزحزحوا بفرق منطقة الجهاز وبلا أي رسالة للمستخدم —
+      // في تطبيق أذان ده أسوأ فشل ممكن. بنبني منطقة بفرق الجهاز الفعلي.
+      useDeviceOffsetTimeZone();
     }
+  }
+
+  /// منطقة زمنية بفرق توقيت الجهاز الحالي، بدل ما نسيب UTC.
+  ///
+  /// الفرق مقروء من `DateTime.now()` وقت النداء، فمفيش DST تاريخي — وده
+  /// كفاية لتحديد «الصلاة القادمة» على مدى يوم واحد.
+  static void useDeviceOffsetTimeZone() {
+    final offsetMs = DateTime.now().timeZoneOffset.inMilliseconds;
+    final location = tz.Location(
+      'device-offset',
+      const <int>[tz.minTime],
+      const <int>[0],
+      <tz.TimeZone>[
+        tz.TimeZone(Duration(milliseconds: offsetMs),
+            isDst: false, abbreviation: 'LOCAL'),
+      ],
+    );
+    tz.setLocalLocation(location);
   }
 
   /// يحوّل لحظة UTC من المكتبة إلى التوقيت المحلي. لو قاعدة المناطق ما
