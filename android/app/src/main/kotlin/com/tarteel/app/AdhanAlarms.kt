@@ -1,10 +1,12 @@
 package com.tarteel.app
 
 import android.app.AlarmManager
+import android.app.AppOpsManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.Process
 import android.util.Log
 
 /**
@@ -23,9 +25,49 @@ object AdhanAlarms {
     private const val TAG = "TarteelAdhan"
     private const val REQUEST_BASE = 8100
 
+    /**
+     * هل المنبّهات الدقيقة مسموحة فعلًا؟
+     *
+     * ١٦ ديسمبر ٢٠٢٦: الجهاز كان `appops SCHEDULE_EXACT_ALARM deny` والتطبيق
+     * بيقول `allowed=true`. عشان ما نعتمدش على مصدر واحد، بنسأل الاتنين:
+     * `AlarmManager.canScheduleExactAlarms()` **و** الـappop نفسه، والرفض من
+     * أي واحد معناه مرفوض. والقيمتين بيتكتبوا في الـlogcat كل مرة، فأي قياس
+     * على الجهاز يقول مين اللي قال إيه.
+     */
     fun canScheduleExact(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
-        return context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+        val byManager = context.getSystemService(AlarmManager::class.java)
+            .canScheduleExactAlarms()
+        val mode = appOpMode(context)
+        Log.d(
+            TAG,
+            "exact check byManager=" + byManager + " appop=" + mode +
+                " sdk=" + Build.VERSION.SDK_INT,
+        )
+        return byManager && mode == AppOpsManager.MODE_ALLOWED
+    }
+
+    private fun appOpMode(context: Context): Int {
+        val appOps = context.getSystemService(AppOpsManager::class.java) ?: return -1
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                appOps.unsafeCheckOpNoThrow(
+                    AppOpsManager.OPSTR_SCHEDULE_EXACT_ALARM,
+                    Process.myUid(),
+                    context.packageName,
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                appOps.checkOpNoThrow(
+                    AppOpsManager.OPSTR_SCHEDULE_EXACT_ALARM,
+                    Process.myUid(),
+                    context.packageName,
+                )
+            }
+        } catch (error: Exception) {
+            Log.w(TAG, "appop check failed", error)
+            AppOpsManager.MODE_ALLOWED
+        }
     }
 
     /** يرجّع true لو المنبّه اتجدول فعلًا (دقيق). false = الإذن مرفوض. */

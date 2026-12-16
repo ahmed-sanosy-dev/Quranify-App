@@ -83,6 +83,17 @@ void main() {
         isTrue);
     // أزرار حقيقية جنب الكارت عشان المشغّلات اللي ما بتـinflateش content view.
     expect(service.contains('.addAction(0, "إيقاف الأذان", stop)'), isTrue);
+    // ١٦ ديسمبر ٢٠٢٦: أندرويد ١٢+ بيعيد قولبة الإشعار، وview مخصّص من غير
+    // عنوان ونص بيسيب صف فاضي — الحقول القياسية والـstyle موجودين.
+    expect(service.contains('.setContentTitle("الأذان يُبثّ الآن")'), isTrue);
+    expect(service.contains('.setContentText(remainingText())'), isTrue);
+    expect(service.contains('DecoratedCustomViewStyle()'), isTrue);
+    // تلات أزرار: إيقاف · كتم · فتح.
+    expect(service.contains('.addAction(0, "فتح", open)'), isTrue);
+    // كتم بيسكت الصوت ويسيب الكارت (مش إيقاف تاني).
+    expect(service.contains('"مكتوم · "'), isTrue);
+    expect(service.contains('refreshNotification()\n        notifyState()'),
+        isTrue);
     // ١٦ ديسمبر ٢٠٢٦: القناة كانت بتتشال بعد كل أذان (mDeleted=true)،
     // فتضيع إعدادات المستخدم فيها. الحذف للقناة القديمة بس، مرة واحدة.
     expect(service.contains('deleteNotificationChannel(CHANNEL_ID)'), isFalse,

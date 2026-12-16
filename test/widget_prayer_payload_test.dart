@@ -84,6 +84,20 @@ void main() {
     expect(map['day'], '2026-12-15');
   });
 
+  test('الودجت بيعرض بتوقيت القاهرة زي الشاشة، مش بتوقيت الجهاز', () {
+    // ١٦ ديسمبر ٢٠٢٦: الجهاز على UTC والقاهرة +٣، فالودجت عرض ١:٠٤ ص والشاشة
+    // ٤:٠٤ ص لنفس اللحظة.
+    final fajr = DateTime.utc(2026, 12, 15, 1, 4);
+    expect(
+      WidgetPrayerData.widgetLabel(fajr),
+      PrayerCalculator.labelIn(fajr, zone: PrayerCalculator.egyptZone),
+    );
+    expect(WidgetPrayerData.widgetLabel(fajr),
+        isNot(PrayerCalculator.label(fajr)));
+    // ديسمبر: القاهرة +٢، فـ٠١:٠٤ UTC = ٠٣:٠٤ ص بالقاهرة.
+    expect(WidgetPrayerData.widgetLabel(fajr), '٣:٠٤ ص');
+  });
+
   test('الوقت بأرقام عربية-هندية', () {
     // ١٢ ساعة بـص/م، أرقام عربية-هندية، مفيش ٢٤ ساعة في الودجت.
     expect(WidgetPrayerData.clock(DateTime(2026, 12, 15, 5, 3)), '٥:٠٣ ص');

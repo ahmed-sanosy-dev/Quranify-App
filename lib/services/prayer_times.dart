@@ -296,13 +296,20 @@ class PrayerCalculator {
 
   static bool _timeZonesReady = false;
 
+  /// يجهّز قاعدة المناطق الزمنية مرة واحدة (متزامن ورخيص). بننده عليه من
+  /// [labelIn] نفسها، لأن الاعتماد على إن حد جهّزها قبل كده كان بيخلّي
+  /// التحويل يفشل فيسقط في صمت على توقيت الجهاز — وده بالظبط اللي خلّى
+  /// الودجت يعرض ١:٠٤ ص والشاشة ٤:٠٤ ص (١٦ ديسمبر ٢٠٢٦).
+  static void _ensureTimeZones() {
+    if (_timeZonesReady) return;
+    tzdata.initializeTimeZones();
+    _timeZonesReady = true;
+  }
+
   /// يجهّز قاعدة المناطق الزمنية مرة واحدة، ويضبط منطقة الجهاز لو الإعدادات
   /// بتسمح (في الاختبارات بيفضل UTC أو اللي الاختبار بيحدده).
   static Future<void> configureTimeZone() async {
-    if (!_timeZonesReady) {
-      tzdata.initializeTimeZones();
-      _timeZonesReady = true;
-    }
+    _ensureTimeZones();
     try {
       final name = await FlutterTimezone.getLocalTimezone();
       tz.setLocalLocation(tz.getLocation(name.identifier));
@@ -443,6 +450,7 @@ class PrayerCalculator {
   /// بنعرض الساعة الصح في المكان ده.
   static String labelIn(DateTime at, {String? zone}) {
     if (zone == null) return label(at);
+    _ensureTimeZones();
     try {
       return label(tz.TZDateTime.from(at, tz.getLocation(zone)));
     } catch (_) {

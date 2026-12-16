@@ -206,16 +206,23 @@ class AdhanPlaybackService : Service() {
         stopSelf()
     }
 
-    /** كتم: الصوت صفر والتشغيل شغال. */
+    /**
+     * كتم: الصوت صفر والأذان لسه شغال — الكارت بيفضل مكانه وبقول «مكتوم».
+     *
+     * «كتم» مش «إيقاف»: لو الكارت اختفى والجلسة قفلت، يبقى الزرارين بيعملوا
+     * نفس الحاجة باسمين (ملاحظة المراجعة ١٦ ديسمبر).
+     */
     private fun mute() {
         muted = true
         player?.setVolume(0f, 0f)
+        refreshNotification()
         notifyState()
     }
 
     private fun unmute() {
         muted = false
         player?.setVolume(1f, 1f)
+        refreshNotification()
         notifyState()
     }
 
@@ -249,8 +256,10 @@ class AdhanPlaybackService : Service() {
         )
     }
 
-    /** الوقت الباقي من الأذان في سطر الإشعار. */
-    private fun remainingText(): String {
+    /** الوقت الباقي من الأذان في سطر الإشعار (وبيقول لو الصوت مكتوم). */
+    private fun remainingText(): String = if (muted) "مكتوم · " + countdownText() else countdownText()
+
+    private fun countdownText(): String {
         val current = player ?: return "الأذان يُبثّ الآن"
         val duration = try {
             current.duration
@@ -321,6 +330,14 @@ class AdhanPlaybackService : Service() {
             // content view مخصّص لسه بتعرض إيقاف/كتم.
             .addAction(0, "إيقاف الأذان", stop)
             .addAction(0, if (muted) "فتح الصوت" else "كتم", muteIntent)
+            .addAction(0, "فتح", open)
+            // الحقول القياسية كمان: أندرويد ١٢+ بيعيد قولبة الإشعار، وview
+            // مخصّص من غير عنوان ونص بيسيب صف فاضي (مقاس ١٦ ديسمبر:
+            // android.title=null وandroid.text=null).
+            .setContentTitle("الأذان يُبثّ الآن")
+            .setContentText(remainingText())
+            .setSubText("ترتيل")
+            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
             .setCustomContentView(card)
             .setCustomBigContentView(card)
             .setPriority(NotificationCompat.PRIORITY_HIGH)

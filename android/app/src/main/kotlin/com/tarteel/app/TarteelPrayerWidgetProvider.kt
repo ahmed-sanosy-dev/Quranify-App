@@ -11,6 +11,7 @@ import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
 import java.util.Calendar
+import java.util.TimeZone
 
 /**
  * ودجت المواقيت (٤×٢): التاريخ الهجري، الصلاة الجاية ووقتها، عدّاد، ومواقيت
@@ -261,9 +262,13 @@ class TarteelPrayerWidgetProvider : AppWidgetProvider() {
             return clock(epochMs)
         }
 
-        /** وقت بأرقام عربية-هندية بنظام ١٢ ساعة: «٥:٠٣ ص». */
+        /** وقت بأرقام عربية-هندية بنظام ١٢ ساعة: «٥:٠٣ ص»، بتوقيت القاهرة. */
         private fun clock(epochMs: Long): String {
-            val calendar = Calendar.getInstance().apply { timeInMillis = epochMs }
+            // نفس توقيت الشاشة: المواقيت محسوبة لمصر وبتتعرض بتوقيت القاهرة
+            // حتى لو الجهاز في توقيت تاني (R3-١). الودجت كان بيستخدم توقيت
+            // الجهاز، فكان بيفرق ٣ ساعات عن الشاشة (مقاس ١٦ ديسمبر).
+            val calendar = Calendar.getInstance(TimeZone.getTimeZone("Africa/Cairo"))
+                .apply { timeInMillis = epochMs }
             val hour24 = calendar.get(Calendar.HOUR_OF_DAY)
             val hour12 = if (hour24 % 12 == 0) 12 else hour24 % 12
             val hour = DailyVerseNative.arabicDigits(hour12)

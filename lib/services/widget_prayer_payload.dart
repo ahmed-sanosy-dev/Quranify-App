@@ -100,22 +100,31 @@ class WidgetPrayerData {
         '${prefix}next_at': nextAt.millisecondsSinceEpoch,
         // النص الجاهز ١٢ ساعة بـص/م بأرقام عربية-هندية: الودجت بيرسمه زي ما
         // هو، فمصدر الصيغة واحد (Dart) ومفيش صيغتين بيتخالفوا.
-        '${prefix}next_label': PrayerCalculator.label(nextAt),
+        '${prefix}next_label': widgetLabel(nextAt),
         for (final name in PrayerName.values)
           '${prefix}time_${name.name}':
               times[name]?.millisecondsSinceEpoch ?? 0,
         for (final name in PrayerName.values)
           '${prefix}time_${name.name}_label': times[name] == null
               ? ''
-              : PrayerCalculator.label(times[name]!),
+              : widgetLabel(times[name]!),
         '${prefix}time_sunrise': sunrise?.millisecondsSinceEpoch ?? 0,
         '${prefix}time_sunrise_label':
-            sunrise == null ? '' : PrayerCalculator.label(sunrise!),
+            sunrise == null ? '' : widgetLabel(sunrise!),
       };
+
+  /// وقت الصلاة في الودجت، بنفس توقيت الشاشة.
+  ///
+  /// عيب (١٦ ديسمبر ٢٠٢٦، مقاس): الجهاز على UTC والقاهرة +٣، فالودجت كان
+  /// بيعرض ١:٠٤ ص والشاشة ٤:٠٤ ص لنفس اللحظة — والعدّاد صح في الاتنين، فالغلط
+  /// كان بيبان مظبوط. الصيغة بقت بتتحسب في توقيت القاهرة زي صفحة المواقيت
+  /// بالظبط، من نفس الدالة، فمفيش تنفيذ تاني.
+  static String widgetLabel(DateTime at) =>
+      PrayerCalculator.labelIn(at, zone: PrayerCalculator.egyptZone);
 
   /// الوقت بصيغة ١٢ ساعة بـص/م بأرقام عربية-هندية: «٥:٠٣ ص».
   ///
   /// ١٥ ديسمبر ٢٠٢٦: كان `HH:mm` بنظام ٢٤ ساعة، فالصف الواحد كان بيخلط
   /// ١:٠٤ مع ١٣:٣٨. القاعدة: ١٢ ساعة بـص/م في كل الخانات.
-  static String clock(DateTime at) => PrayerCalculator.label(at);
+  static String clock(DateTime at) => widgetLabel(at);
 }
