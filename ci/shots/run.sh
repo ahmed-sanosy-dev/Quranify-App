@@ -426,6 +426,12 @@ PYX
 )"
   say "  shade_item_texts:"
   ui all "$DIR/shx_${tag}.xml" 2>/dev/null | grep -E "أذان|الفجر|كتم|إيقاف|الآن|now|hours|minutes" | head -8 | while IFS= read -r l; do say "    $l"; done
+  # الكارت المخصص مش نص: العدّاد بيتقاس بالبكسل، فصورتين بينهم ١٠ ثواني
+  shot shade_${tag}_open_a
+  sleep 10
+  shot shade_${tag}_open_b
+  say "  open_card_texts:"
+  ui all "$DIR/shx_${tag}.xml" 2>/dev/null | head -30 | while IFS= read -r l; do say "    $l"; done
 }
 
 capture_shade() { # capture_shade <tag>
@@ -708,7 +714,7 @@ if scroll_find "مواقيت الصلاة" 12 contains; then
       ui all "$DIR/lk1.xml" 2>/dev/null | head -14 | while IFS= read -r l; do say "    $l"; done
       adb shell dumpsys audio > "$DIR/audio_adhan_fire.txt" 2>/dev/null
       say "  adhan_player_denied=$(grep -F "AudioPlaybackConfiguration" "$DIR/audio_adhan_fire.txt" | grep -F "usage=USAGE_NOTIFICATION" | head -1 | tr -d '\r' | grep -oE "piid:[0-9]+|state:[a-z]+|sampleRate=[0-9]+" | tr '\n' ' ')"
-      capture_shade_item adhan "أذان الفجر"
+      capture_shade_item adhan "الأذان يُبثّ الآن"
       # (٠) الصوت لازم يطلع من خدمة التطبيق بـUSAGE_ALARM، مش من قناة الإشعار.
       adb shell dumpsys audio > "$DIR/audio_proof_a.txt" 2>/dev/null
       say "  audio_alarm_a=$(grep 'AudioPlaybackConfiguration' "$DIR/audio_proof_a.txt" | grep 'USAGE_ALARM' | head -2 | tr -d '\r' | grep -oE 'piid:[0-9]+|u/pid:[0-9]+/[0-9]+|usage=USAGE_ALARM|state:[a-z]+' | tr '\n' ' ')"
@@ -1685,7 +1691,7 @@ theme_shot abbasid "عبّاسي"
 theme_shot mihrab_night "ليلة المحراب"
 F5="$(fire_next thadhan)"
 if [ "$F5" != "NONE" ]; then
-  capture_shade_item thadhan "أذان الفجر"
+  capture_shade_item thadhan "الأذان يُبثّ الآن"
   say "  notif_adhan_theme1_latin_digits=$(latin_digits "$DIR/shx_thadhan.xml") arabic_digits=$(arabic_digits "$DIR/shx_thadhan.xml")"
   say "  notif_adhan_theme1_texts:"
   ui all "$DIR/shx_thadhan.xml" 2>/dev/null | head -16 | while IFS= read -r l; do say "    $l"; done
