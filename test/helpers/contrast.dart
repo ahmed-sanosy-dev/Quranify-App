@@ -151,3 +151,47 @@ Color? _backgroundOf(Element element) {
   });
   return found;
 }
+
+/// كل نص عربي أصغر من `min` — حارس قاعدة «مفيش عربي تحت ١١px».
+///
+/// القاعدة مكتوبة في السبيك ومخالَبة في ١٤ ملف قبل ١٦ ديسمبر ٢٠٢٦؛ من غير
+/// توأم في الكود هتفضل حبر.
+int countArabicTexts(WidgetTester tester) {
+  final arabic = RegExp(r'[\u0600-\u06FF]');
+  var n = 0;
+  for (final element in tester.allElements) {
+    final w = element.widget;
+    if (w is! Text) continue;
+    final d = w.data;
+    if (d == null || !arabic.hasMatch(d)) continue;
+    final render = element.renderObject;
+    if (render == null || !render.attached || render.paintBounds.isEmpty) {
+      continue;
+    }
+    n++;
+  }
+  return n;
+}
+
+List<String> smallArabicTexts(WidgetTester tester, {double min = 11}) {
+  final out = <String>[];
+  final seen = <String>{};
+  final arabic = RegExp(r'[\u0600-\u06FF]');
+  for (final element in tester.allElements) {
+    final widget = element.widget;
+    if (widget is! Text) continue;
+    final data = widget.data;
+    if (data == null || !arabic.hasMatch(data)) continue;
+    final style = DefaultTextStyle.of(element).style.merge(widget.style);
+    final size = style.fontSize;
+    if (size == null || size >= min) continue;
+    final render = element.renderObject;
+    if (render == null || !render.attached || render.paintBounds.isEmpty) {
+      continue;
+    }
+    final label = data.length > 24 ? '${data.substring(0, 24)}…' : data;
+    if (!seen.add('$label@$size')) continue;
+    out.add('«$label» ${size.toStringAsFixed(1)}px');
+  }
+  return out;
+}
