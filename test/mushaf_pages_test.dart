@@ -1,5 +1,6 @@
 // اختبارات شاشتي المصحف: الفهرس والقارئ.
 import 'package:flutter/material.dart';
+import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/pages/mushaf_page.dart';
 import 'package:quran_fi/pages/mushaf_surah_page.dart';
@@ -27,7 +28,12 @@ void main() {
     mushaf = await const QuranRepository().load();
   });
 
+  // ١٦ ديسمبر ٢٠٢٦: المندوبين مضافين — حالة تحميل المصحف بقت من لغة
+  // الأسطح وبتحتاج تعريب. التطبيق دايمًا عنده، الهارنس هو اللي كان ناقصه.
   Widget host(Widget child) => MaterialApp(
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: buildTarteelTheme(
           palette: TarteelTokens.dark,
           brightness: Brightness.dark,
@@ -57,7 +63,8 @@ void main() {
 
   testWidgets('القارئ يعرض بسملة السورة قبل أول آية', (tester) async {
     final baqara = mushaf.surah(2)!;
-    await tester.pumpWidget(host(MushafSurahPage(mushaf: mushaf, surah: baqara)));
+    await tester
+        .pumpWidget(host(MushafSurahPage(mushaf: mushaf, surah: baqara)));
     await tester.pump();
 
     expect(find.text(baqara.basmala!), findsOneWidget);
@@ -69,7 +76,8 @@ void main() {
   testWidgets('الفاتحة بلا سطر بسملة منفصل لأن بسملتها آيتها الأولى',
       (tester) async {
     final fatiha = mushaf.surah(1)!;
-    await tester.pumpWidget(host(MushafSurahPage(mushaf: mushaf, surah: fatiha)));
+    await tester
+        .pumpWidget(host(MushafSurahPage(mushaf: mushaf, surah: fatiha)));
     await tester.pump();
 
     expect(fatiha.basmala, isNull);

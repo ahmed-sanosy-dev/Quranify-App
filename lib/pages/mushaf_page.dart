@@ -7,6 +7,8 @@ import 'package:quran_fi/pages/mushaf_surah_page.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/services/quran_search.dart';
 import 'package:quran_fi/components/modal_sheet_player.dart';
+import 'package:quran_fi/components/surface_language.dart';
+import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 /// فهرس المصحف النصي: ١١٤ سورة من نص تنزيل، مع بحث بالاسم أو داخل الآيات.
@@ -200,18 +202,25 @@ class _MushafPageState extends State<MushafPage> {
         body: Stack(
           children: [
             Positioned.fill(
+              // لغة الأسطح: التحميل والخطأ في نفس الصندوق (١٦٨dp) عشان
+              // القائمة ما تزقّش الشاشة لما توصل، والخطأ فيه زرار واحد.
+              // ده مسار فشل حقيقي: `QuranRepository.load()` بيرمي
+              // FormatException/StateError لو الأصل ناقص أو مخرّب.
               child: _error != null
                   ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(TarteelTokens.spaceLg),
-                        child: Text(
-                          'تعذّر تحميل نص المصحف',
-                          style: TextStyle(color: colors.error),
-                        ),
+                      child: SurfaceStateBox(
+                        icon: Icons.sync_problem,
+                        title: 'تعذّر تحميل نص المصحف',
+                        actionLabel:
+                            AppLocalizations.of(context).surfaceErrorRetry,
+                        onAction: () {
+                          setState(() => _error = null);
+                          _load();
+                        },
                       ),
                     )
                   : mushaf == null
-                      ? const Center(child: CircularProgressIndicator())
+                      ? Center(child: SurfaceStateBox.loading(context))
                       : Column(
                           children: [
                             Padding(
