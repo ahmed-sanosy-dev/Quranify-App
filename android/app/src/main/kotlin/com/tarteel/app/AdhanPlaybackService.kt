@@ -313,14 +313,15 @@ class AdhanPlaybackService : Service() {
      * نص المصمم (١٦ ديسمبر ٢٠٢٦): «باقي ٢:٢٧» بيتقرا كساعة، فالوحدات مكتوبة.
      */
     private fun wordsText(totalSeconds: Long): String {
-        val seconds = totalSeconds.coerceAtLeast(0)
+        val seconds = totalSeconds.coerceAtLeast(0L)
         val minutes = seconds / 60
         val rest = seconds % 60
+        // `arabicDigits` بتاخد Int، والقيم هنا Long من قسمة المدة.
         return if (minutes > 0) {
-            DailyVerseNative.arabicDigits(minutes) + " د " +
-                DailyVerseNative.arabicDigits(rest) + " ث"
+            DailyVerseNative.arabicDigits(minutes.toInt()) + " د " +
+                DailyVerseNative.arabicDigits(rest.toInt()) + " ث"
         } else {
-            DailyVerseNative.arabicDigits(rest) + " ث"
+            DailyVerseNative.arabicDigits(rest.toInt()) + " ث"
         }
     }
 
@@ -338,8 +339,10 @@ class AdhanPlaybackService : Service() {
             0
         }
         if (duration <= 0) return null
-        val left = ((duration - position) / 1000).coerceAtLeast(0)
-        val gone = (position / 1000).coerceAtLeast(0)
+        // Long من الأول: `MediaPlayer.duration` و`currentPosition` Int، والقسمة
+        // على ١٠٠٠ لازم تفضل Long عشان التوقيع Pair<Long, Long>.
+        val left = ((duration - position) / 1000).toLong().coerceAtLeast(0L)
+        val gone = (position / 1000).toLong().coerceAtLeast(0L)
         return left to gone
     }
 
