@@ -192,10 +192,13 @@ class _SettingsPageState extends State<SettingsPage> {
 
   /// قيمة صف الترجمة: اللغة · اسم المترجم/الناشر — زي ما المستخدم بيختار
   /// ترجمة، مش زي ما بيتدقق في رخصة. النسخة مكانها شاشة التفاصيل.
+  /// الصف بيقول **بأي لغة أقرأ**، مش مين الناشر (قرار ١٦ ديسمبر ٢٠٢٦).
+  /// الدار/المؤلف مكانهم شاشة المنتقي، لأنها هي اللي بتفرّق بين الإصدارات.
+  /// ومن غير سطرين: الصف ٥٢ وسطر واحد.
   String get _translationValue {
     final meta = _translationMeta;
     if (meta == null) return 'بتتحمّل…';
-    return translationRowLabel(meta);
+    return translationLanguageAr(meta.language);
   }
 
   /// اسم شكل علامة المتابعة زي ما هو في التصميم (§١٩٫٢).
@@ -715,7 +718,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     icon: Icons.menu_book_outlined,
                     subtitle: reminder.enabled
                         ? 'كل يوم الساعة ${reminder.label}'
-                        : 'متوقف · اختار وقت يناسبك',
+                        : 'متوقف · اختر وقت يناسبك',
                     onTap: () => _toggleWirdReminder(!reminder.enabled),
                     child: MergeSemantics(
                       child: SizedBox(

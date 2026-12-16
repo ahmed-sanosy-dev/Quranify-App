@@ -2,7 +2,7 @@
 //
 // المعادلة من المصمّم (١٦ ديسمبر ٢٠٢٦):
 //   L = 0.2126R + 0.7152G + 0.0722B
-//   t = clamp((L - 0.01) / 0.89, 0, 1)
+//   t = clamp((L - 0.060) / 0.874, 0, 1)
 //   alpha = 0.50 - 0.40t · blur = 44 - 20t · offsetY = 20 - 12t
 //   color = rgba(overlayInk, alpha) · shadowSm = ×0.7
 import 'dart:io';
@@ -30,10 +30,11 @@ void main() {
     final night = TarteelShadow.of(dark, ink);
     final paper = TarteelShadow.of(light, ink);
 
-    // الغامق: t≈0.056 → alpha 0.478 · blur 42.9 · y 19.3.
-    expect(night.color.a, closeTo(0.50 - 0.40 * 0.056, 0.005));
-    expect(night.blurRadius, closeTo(44 - 20 * 0.056, 0.5));
-    expect(night.offset.dy, closeTo(20 - 12 * 0.056, 0.5));
+    // الغامق: t=0 (الحد الأدنى) → alpha ٠٫٥٠ · blur ٤٤ · y ٢٠.
+    expect(TarteelShadow.tOf(dark), 0.0);
+    expect(night.color.a, closeTo(0.50, 0.001));
+    expect(night.blurRadius, 44);
+    expect(night.offset.dy, 20);
 
     // الفاتح: t=1 (الحد الأقصى) → alpha 0.10 · blur 24 · y 8 بالظبط.
     expect(TarteelShadow.tOf(light), 1.0);

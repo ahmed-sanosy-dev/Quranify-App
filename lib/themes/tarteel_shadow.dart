@@ -12,15 +12,21 @@ import 'tarteel_tokens.dart';
 /// المعادلة (نفس حروف المصمّم):
 /// ```
 /// L       = 0.2126R + 0.7152G + 0.0722B      (قنوات مفكوكة 0..1)
-/// t       = clamp((L - 0.01) / 0.89, 0, 1)
+/// t       = clamp((L - 0.060) / 0.874, 0, 1)
 /// alpha   = 0.50 - 0.40t
 /// blur    = 44   - 20t
 /// offsetY = 20   - 12t
 /// color   = rgba(overlayInk, alpha)
 /// shadowSm = نفس المعادلة × 0.7
 /// ```
-/// المرجعيات: ورق المصحف `L≈0.861` (t≈0.956) وليلة المحراب `L≈0.009`
-/// (t=0)، فالطرفين بيطلعوا من نفس السطر.
+/// المرجعيات من **خلفيات الشاشة الحقيقية** في `app_themes.dart`، مش من
+/// `bg.deep` في جدول التوكنز (الظل مش بيقع على `bg.deep`):
+///
+/// * ليلة المحراب `#06120F` → `L≈0.060` → t=0 → alpha ٠٫٥٠ · blur ٤٤ · y ٢٠
+/// * ورق المصحف  `#F4EEE0` → `L≈0.934` → t=1 → alpha ٠٫١٠ · blur ٢٤ · y ٨
+///
+/// الطرفين بيطلعوا بالظبط على ٠ و١، فالمعادلة شغالة على المدى اللي التطبيق
+/// بيستخدمه فعلًا بدل مدى نظري.
 class TarteelShadow {
   const TarteelShadow._();
 
@@ -28,9 +34,9 @@ class TarteelShadow {
   static double luminanceOf(Color color) =>
       0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b;
 
-  /// `t` في المعادلة: ٠ على أغمق خلفية، ١ على أفتحها.
+  /// `t` في المعادلة: ٠ على ليلة المحراب، ١ على ورق المصحف.
   static double tOf(Color background) =>
-      ((luminanceOf(background) - 0.01) / 0.89).clamp(0.0, 1.0);
+      ((luminanceOf(background) - 0.060) / 0.874).clamp(0.0, 1.0);
 
   /// ظل السطح على خلفية معيّنة. `small` بيضرب ألفا وblur وoffset في ٠٫٧.
   static BoxShadow of(

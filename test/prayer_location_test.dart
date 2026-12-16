@@ -161,7 +161,7 @@ void main() {
     expect(settings.usesLocation, isFalse);
 
     // القايمة اليدوية زي ما هي: المدن + الإدخال اليدوي.
-    await tapLocationAction(tester, 'اختار مدينة من القايمة');
+    await tapLocationAction(tester, 'اختر مدينة من القايمة');
     expect(find.text('إدخال إحداثيات يدويًا'), findsOneWidget);
     expect(find.text('القاهرة'), findsWidgets);
     expect(find.text('أسوان'), findsWidgets);

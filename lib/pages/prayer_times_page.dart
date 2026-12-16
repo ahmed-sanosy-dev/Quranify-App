@@ -560,7 +560,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage>
               ),
               ListTile(
                 leading: Icon(Icons.location_city, color: colors.primary),
-                title: const Text('اختار مدينة من القايمة'),
+                title: const Text('اختر مدينة من القايمة'),
                 onTap: () => run(_pickCity),
               ),
               ListTile(

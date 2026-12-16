@@ -62,7 +62,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('تغيير الموقع'), findsOneWidget);
     expect(find.text('استخدم موقع الجهاز'), findsOneWidget);
-    expect(find.text('اختار مدينة من القايمة'), findsOneWidget);
+    expect(find.text('اختر مدينة من القايمة'), findsOneWidget);
     expect(find.text('إدخال إحداثيات يدويًا'), findsOneWidget);
   });
 }
