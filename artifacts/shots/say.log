@@ -1,0 +1,106 @@
+== ٠ · تجهيز ==
+  ping_8888=PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.  --- 8.8.8.8 ping statistics --- 2 packets transmitted, 0 received, 100% packet loss, time 1015ms  
+  ping_dns=PING google.com (142.251.45.14) 56(84) bytes of data.  --- google.com ping statistics --- 1 packets transmitted, 0 received, 100% packet loss, time 0ms  
+  net_ok=0
+  https_curl=NO_CURL
+  https_wget=toybox: Unknown command wget (see "toybox --help")
+  dns1=
+  connectivity:
+      NetworkAgentInfo{network{100}  handle{432902426637}  ni{WIFI CONNECTED extra: } created=2026-12-16T09:28:36.992Z Score(Policies : TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UN
+          NetworkRequest [ LISTEN id=13, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&VALIDATED&NOT_VCN_MANAGED Uid: 1000 RequestorUid: 1000 RequestorPkg: android Underlyi
+          NetworkRequest [ LISTEN id=45, [ Capabilities: NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED&NOT_VCN_MANAGED Uid: 1001 RequestorUid: 1001 RequestorPkg: com.android.ons U
+      NetworkAgentInfo{network{101}  handle{437197393933}  ni{MOBILE[HSPA] CONNECTED extra: epc.tmobile.com} created=2026-12-16T09:28:44.447Z Score(Policies : EVER_EVALUATED&
+          NetworkRequest [ LISTEN id=13, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&VALIDATED&NOT_VCN_MANAGED Uid: 1000 RequestorUid: 1000 RequestorPkg: android Underlyi
+          NetworkRequest [ LISTEN id=45, [ Capabilities: NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED&NOT_VCN_MANAGED Uid: 1001 RequestorUid: 1001 RequestorPkg: com.android.ons U
+  api=34 tz=Etc/UTC
+  launcher_activity=No activity found
+  main_intent=
+  install=Success
+  fsi_permission=USE_FULL_SCREEN_INTENT: allow 
+  batt_perm_declared=2
+  batt_whitelist_before=0
+  notif_grant=        android.permission.POST_NOTIFICATIONS: granted=true
+  notif=POST_NOTIFICATION: allow 
+  adb_root_whoami=root
+== ١٢ · كارت الجولة ==
+  start_fallback=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Status: ok LaunchState: COLD Activi
+  dump_dlg=ok bytes=4156
+  dialog=anr tap=540 1359
+  dump_dlg=ok bytes=16874
+  focus_app=ok
+  dump_tcard=ok bytes=16874
+  shot=tour_card.png bytes=140322
+  tour_card_nodes:
+    (95, 1277, 985, 1347) | ثلاث إيماءات على هذه الشاشة
+    (637, 1463, 896, 1518) | اضغط على السورة
+    (645, 1523, 896, 1571) | فتح من حيث توقفت
+    (95, 1368, 985, 1421) | كل ما تحتاجه لبدء المراجعة
+    (622, 1602, 896, 1657) | اسحب السورة يمينًا
+    (717, 1741, 896, 1796) | اضغط مطولًا
+    (527, 1662, 896, 1710) | خيارات: تشغيل، توزيع، مفضلة
+    (494, 1802, 896, 1849) | تحديد عدة سور لحفظها أو تلاوتها
+    (95, 1901, 985, 2038) | فهمت
+    (546, 162, 759, 241) | المصحف
+    (378, 139, 504, 265) | المفضلة
+    (252, 139, 378, 265) | المصحف
+    (126, 139, 252, 265) | ابحث عن سورة
+    (0, 139, 126, 265) | تبديل العرض بين قائمة وشبكة
+    (364, 307, 1038, 433) | التاريخ الهجري: ٧ رجب ١٤٤٨ هـ، حسب إعلان دار الإفتاء المصرية
+    ٧ رجب ١٤٤٨ هـ — حسب إعلان دار الإفتاء المصرية
+    (708, 433, 1038, 538) | آخر ما شغّلت
+    (410, 666, 670, 724) | لم تشغّل سورة بعد
+    (42, 895, 1038, 1078) | الختمة
+    اقرأ القرآن كاملًا بخطة أيام
+  title_present=1
+  row1=0 row2=1 row3=0
+  fahimt=1 skip=0 next=0
+  step_counter_hits=0
+  /home/runner/work/Quranify-App/Quranify-App/artifacts/shots/pix.py:183: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  c = img.crop((x0, y0, x1, y1)); px = list(c.getdata()); n = len(px)
+navpatch_card rect=440,2160,640,2280 rgb=7,22,18
+  nav_active_label:
+    (546, 162, 759, 241) | المصحف
+    (252, 139, 378, 265) | المصحف
+    (788, 2114, 1035, 2271) | المواقيت
+    (540, 2114, 788, 2271) | المصحف
+    (292, 2114, 540, 2271) | القبلة
+    (45, 2114, 292, 2271) | الإعدادات
+  nav_label_width=المواقيت w=247 h=157 bounds=[788,2114][1035,2271] | المصحف w=248 h=157 bounds=[540,2114][788,2271] | القبلة w=248 h=157 bounds=[292,2114][540,2271] | الإعدادات w=247 h=157 bounds=[45,2114][292,2271]
+  fahimt_tap=540 1969
+  dump_tafter=ok bytes=13076
+  shot=tour_after_fahimt.png bytes=142735
+  card_gone=0
+  /home/runner/work/Quranify-App/Quranify-App/artifacts/shots/pix.py:183: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  c = img.crop((x0, y0, x1, y1)); px = list(c.getdata()); n = len(px)
+navpatch_after rect=440,2160,640,2280 rgb=13,41,33
+  nav_after_nodes:
+    (546, 162, 759, 241) | المصحف
+    (252, 139, 378, 265) | المصحف
+    (788, 2114, 1035, 2271) | المواقيت
+    (540, 2114, 788, 2271) | المصحف
+    (292, 2114, 540, 2271) | القبلة
+    (45, 2114, 292, 2271) | الإعدادات
+  nav_tap_after_dismiss=911 2192
+  dump_tuse=ok bytes=12445
+  shot=tour_after_nav_tap.png bytes=128974
+  after_nav_tap_top=(375, 162, 705, 241) | مواقيت الصلاة (63, 317, 1017, 443) | التاريخ الهجري: ٧ رجب ١٤٤٨ هـ، حسب إعلان دار الإفتاء المصرية ٧ رجب ١٤٤٨ هـ — حسب
+  app_usable=YES
+  start_fallback=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Status: ok LaunchState: COLD Activi
+  dump_dlg=ok bytes=13076
+  focus_app=ok
+  dump_trel=ok bytes=13076
+  shot=tour_relaunch.png bytes=142234
+  card_on_relaunch=0
+  fahimt_on_relaunch=0
+  relaunch_nodes:
+    (546, 162, 759, 241) | المصحف
+    (378, 139, 504, 265) | المفضلة
+    (252, 139, 378, 265) | المصحف
+    (126, 139, 252, 265) | ابحث عن سورة
+    (0, 139, 126, 265) | تبديل العرض بين قائمة وشبكة
+    (364, 307, 1038, 433) | التاريخ الهجري: ٧ رجب ١٤٤٨ هـ، حسب إعلان دار الإفتاء المصرية
+    ٧ رجب ١٤٤٨ هـ — حسب إعلان دار الإفتاء المصرية
+    (708, 433, 1038, 538) | آخر ما شغّلت
+    (410, 666, 670, 724) | لم تشغّل سورة بعد
+    (42, 895, 1038, 1078) | الختمة
+== نهاية كارت الجولة ==
