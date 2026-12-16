@@ -16,7 +16,7 @@ class VerseImageRenderer {
   const VerseImageRenderer({
     this.width = 1080,
     this.height = 1350,
-    this.palette,
+    required this.palette,
   });
 
   final int width;
@@ -25,9 +25,9 @@ class VerseImageRenderer {
   /// لوحة الثيم المختار. **كل لون في الصورة منها** — قبل كده كانت الصورة
   /// بباليت غامق ثابت، فمستخدم «ورق المصحف» أو «نيلي» كان بيشارك بوستر
   /// غامق مش شبه تطبيقه، وهي الحاجة الوحيدة اللي بتطلع بره التطبيق.
-  final TarteelPalette? palette;
+  final TarteelPalette palette;
 
-  TarteelPalette get _p => palette ?? TarteelTokens.dark;
+  TarteelPalette get _p => palette;
 
   Color get _backgroundTop => _p.surface;
   Color get _backgroundBottom => _p.background;

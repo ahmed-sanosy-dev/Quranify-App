@@ -19,7 +19,8 @@ import 'package:quran_fi/pages/about_page.dart';
 import 'package:quran_fi/pages/mushaf_surah_page.dart';
 import 'package:quran_fi/pages/prayer_times_page.dart';
 import 'package:quran_fi/pages/settings_page.dart';
-import 'package:quran_fi/pages/verse_actions_sheet.dart';
+import 'package:quran_fi/components/verse_options_card.dart';
+import 'package:quran_fi/themes/app_themes.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
@@ -158,7 +159,7 @@ void main() {
   test('بطاقة مشاركة الآية ١٠٨٠×١٣٥٠', () async {
     final surah = mushaf.surah(16)!;
     final verse = mushaf.versesOf(surah.index).last;
-    final bytes = await const VerseImageRenderer()
+    final bytes = await VerseImageRenderer(palette: kMihrabTheme.palette)
         .render(verse: verse, surahName: surah.name);
     final dir = Directory('/tmp/review');
     if (!dir.existsSync()) dir.createSync(recursive: true);
@@ -166,48 +167,36 @@ void main() {
     expect(bytes.length, greaterThan(20000));
   });
 
-  testWidgets('قائمة الآية ٣٩٠×٨٤٤', (tester) async {
+  // ١٦ ديسمبر ٢٠٢٦: كان بيصوّر `VerseActionsSheet` — كلاس ميت اتشال. السطح
+  // اللي بيشتغل فعلًا هو `VerseOptionsCard` (§١٩٫٥)، فالإطار اتوجّه ليه بدل
+  // ما يتشال: إطار لكلاس مش موجود هو نفس عيب `adhan_screen`.
+  testWidgets('بطاقة خيارات الآية ٣٩٠×٨٤٤', (tester) async {
     await phone(tester);
-    final surah = mushaf.surah(112)!;
-    final verse = mushaf.versesOf(surah.index).first;
-    final navKey = GlobalKey<NavigatorState>();
     await tester.pumpWidget(RepaintBoundary(
       key: _kShot,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        navigatorKey: navKey,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('ar'),
         theme: buildTarteelTheme(
-          palette: TarteelTokens.dark,
-          brightness: Brightness.dark,
+          palette: kDefaultTarteelTheme.palette,
+          brightness: kDefaultTarteelTheme.brightness,
         ),
-        home: const Scaffold(body: SizedBox.shrink()),
+        home: Scaffold(
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: VerseOptionsCard(onPick: (_) {}),
+            ),
+          ),
+        ),
       ),
     ));
     await settle(tester);
-    // الشيت بيتفتح مباشرة — من غير زرار وسيط بيبان في الصورة.
-    final sheetContext = navKey.currentContext!;
-    showModalBottomSheet<void>(
-      context: sheetContext,
-      backgroundColor: Theme.of(sheetContext).colorScheme.surface,
-      isScrollControlled: true,
-      builder: (_) => VerseActionsSheet(
-        verse: verse,
-        surahName: surah.name,
-        onPlay: () async {},
-        onShareImage: () async {},
-      ),
-    );
-    await settle(tester);
-    await tester.pumpAndSettle();
-
-    // آخر سطر لازم يبقى جوه الشاشة بهامش تحته، مش ملزوق في الحد.
-    final saveRect = tester.getRect(find.text('حفظ'));
-    // النص بيقف على ٨٠٩: تحته ٢٠ هامش + ١٤ حشو السطر = ٣٥ بكسل فراغ.
-    expect(saveRect.bottom, lessThan(812));
-    await capture(tester, 'verse-sheet');
+    expect(find.text('حفظ'), findsOneWidget);
+    expect(find.text('تفسير'), findsOneWidget);
+    await capture(tester, 'verse-options-card');
   });
 
   testWidgets('قائمة خيارات السورة والتكرار ٣٩٠×٨٤٤', (tester) async {

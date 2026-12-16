@@ -10,7 +10,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/services/verse_image_renderer.dart';
 import 'package:quran_fi/themes/app_themes.dart';
-import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 void main() {
   const verse = QuranVerse(
@@ -79,11 +78,5 @@ void main() {
         reason: 'الثيمين طلعوا نفس الصورة — الباليت الثابت رجع');
   });
 
-  test('من غير ثيم: الباليت القديم (توافق) مش بينكسر', () async {
-    final bytes = await const VerseImageRenderer().render(
-      verse: verse,
-      surahName: 'الإخلاص',
-    );
-    expect(bytes.length, greaterThan(20000));
-  });
+
 }
