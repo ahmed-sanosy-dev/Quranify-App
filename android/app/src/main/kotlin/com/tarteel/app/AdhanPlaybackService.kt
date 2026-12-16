@@ -189,8 +189,11 @@ class AdhanPlaybackService : Service() {
                 true
             }
             prepare()
-            setVolume(if (muted) 0f else 1f, if (muted) 0f else 1f)
             start()
+            if (muted) {
+                pause()
+                scheduleStopAtNaturalEnd()
+            }
         }
         updatePlaybackState()
         notifyState()
@@ -198,6 +201,7 @@ class AdhanPlaybackService : Service() {
 
     private fun stopPlayback() {
         ticker.removeCallbacks(tickRunnable)
+        ticker.removeCallbacks(stopWhenDone)
         releasePlayer()
         abandonFocus()
         updatePlaybackState()
@@ -207,21 +211,57 @@ class AdhanPlaybackService : Service() {
     }
 
     /**
-     * كتم: الصوت صفر والأذان لسه شغال — الكارت بيفضل مكانه وبقول «مكتوم».
+     * كتم: **الصوت بيقف فعلًا** (pause) والكارت بيفضل مكانه بيقول «مكتوم».
      *
-     * «كتم» مش «إيقاف»: لو الكارت اختفى والجلسة قفلت، يبقى الزرارين بيعملوا
-     * نفس الحاجة باسمين (ملاحظة المراجعة ١٦ ديسمبر).
+     * ١٦ ديسمبر ٢٠٢٦: كان بيعمل `setVolume(0f, 0f)` بس، والقياس على الجهاز
+     * طلّع `state:started` و`Muted: false` والأذان كمّل ١٠٠ ثانية بصوته —
+     * يعني الشاشة قالت «مكتوم» والصوت شغال. الوقف بيتشاف في الـdump، والصوت
+     * بيتحكم فيه المشغّل مش ستريم النظام.
+     *
+     * والجلسة بتتقفل في الوقت اللي كان الأذان هيخلص فيه، فالكارت ما يفضلش
+     * معلّق للأبد لو المستخدم سابه مكتوم.
      */
     private fun mute() {
         muted = true
-        player?.setVolume(0f, 0f)
+        val current = player
+        if (current != null && current.isPlaying) {
+            current.pause()
+            Log.d(TAG, "adhan muted paused=true position=" + current.currentPosition)
+        }
+        scheduleStopAtNaturalEnd()
         refreshNotification()
         notifyState()
     }
 
+    /** يقفل الجلسة عند نهاية الأذان الطبيعي لو لسه مكتوم. */
+    private fun scheduleStopAtNaturalEnd() {
+        ticker.removeCallbacks(stopWhenDone)
+        val current = player ?: return
+        val duration = try {
+            current.duration
+        } catch (_: IllegalStateException) {
+            -1
+        }
+        if (duration <= 0) return
+        val left = (duration - current.currentPosition).coerceAtLeast(0).toLong()
+        ticker.postDelayed(stopWhenDone, left)
+    }
+
+    private val stopWhenDone = Runnable {
+        if (muted) {
+            Log.d(TAG, "adhan muted until natural end, stopping")
+            stopPlayback()
+        }
+    }
+
     private fun unmute() {
         muted = false
-        player?.setVolume(1f, 1f)
+        ticker.removeCallbacks(stopWhenDone)
+        val current = player
+        if (current != null && !current.isPlaying) {
+            current.start()
+            Log.d(TAG, "adhan unmuted paused=false")
+        }
         refreshNotification()
         notifyState()
     }
@@ -337,11 +377,11 @@ class AdhanPlaybackService : Service() {
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             // الكارت مخصّص: الزراير التلاتة اللي المستخدم بيشوفها هي نفسها اللي
             // في السجل. MediaStyle كان بيعرض «Pause» واحدة بس (مقاس ١٦ ديسمبر).
-            // أزرار حقيقية كمان جنب الكارت: المشغّلات اللي ما بتـinflateش
-            // content view مخصّص لسه بتعرض إيقاف/كتم.
-            .addAction(0, "إيقاف الأذان", stop)
-            .addAction(0, if (muted) "فتح الصوت" else "كتم", muteIntent)
-            .addAction(0, "فتح", open)
+            // مفيش addAction: الكارت المخصّص بيرسم التلات أزرار، والـstyle
+            // بيرسم الـactions تحته، فالمستخدم كان بيشوف ستة أزرار لتلات
+            // أفعال (مقاس ١٦ ديسمبر). الحالة المخفّضة (مشغّل ما بيعرضش
+            // content view) لسه مقروءة: العنوان والنص متظبّطين وبيفتحوا
+            // التطبيق.
             // الحقول القياسية كمان: أندرويد ١٢+ بيعيد قولبة الإشعار، وview
             // مخصّص من غير عنوان ونص بيسيب صف فاضي (مقاس ١٦ ديسمبر:
             // android.title=null وandroid.text=null).
