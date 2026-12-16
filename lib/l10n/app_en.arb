@@ -156,5 +156,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "openSurahFailed": "Couldn't open the surah. Try again."
 }

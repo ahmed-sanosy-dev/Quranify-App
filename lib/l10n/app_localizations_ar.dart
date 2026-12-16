@@ -419,4 +419,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get aboutRecitationsBody =>
       'ملفات التلاوة الصوتية من mp3quran.net: تُنزَّل مباشرة وقت الطلب وتُستخدم داخل التطبيق، ولا تُضمَّن فيه ولا يُعاد توزيعها ولا تُعدَّل. والموقع ينشر إتاحة مواده للجميع للاستخدام الشخصي والتجاري.';
+
+  @override
+  String get openSurahFailed => 'مش قادرين نفتح السورة. جرّب تاني.';
 }

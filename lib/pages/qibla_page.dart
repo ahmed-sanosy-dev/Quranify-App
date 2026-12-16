@@ -15,7 +15,12 @@ import 'package:quran_fi/themes/tarteel_tokens.dart';
 /// اتجاه الكعبة بيتحسب من إحداثيات المدينة المختارة في مواقيت الصلاة
 /// (`PrayerSettings.city`)، فمفيش أي طلب صلاحية موقع ولا شبكة.
 class QiblaPage extends StatefulWidget {
-  const QiblaPage({super.key, this.readings, this.city});
+  const QiblaPage({super.key, this.readings, this.city, this.now});
+
+  /// للاختبار: تاريخ حساب الانحراف المغناطيسي. بدونه بياخد `DateTime.now()`،
+  /// والانحراف بيتغيّر يوم بيوم فالجولدن كان بيتغيّر معاه (٢٨ بكسل في
+  /// qibla.png بين يوم ويوم) — جولدن بيقرا الساعة مش جولدن.
+  final DateTime? now;
 
   /// للاختبار: تيار قراءات جاهز. في التطبيق بيتاخد من حسّاسات الجهاز.
   final Stream<CompassReading>? readings;
@@ -51,6 +56,7 @@ class _QiblaPageState extends State<QiblaPage> {
   double get _declination => MagneticDeclination.at(
         latitude: _city.latitude,
         longitude: _city.longitude,
+        date: widget.now,
       );
 
   /// اتجاه أعلى الجهاز من الشمال الحقيقي (بعد تصحيح الانحراف).

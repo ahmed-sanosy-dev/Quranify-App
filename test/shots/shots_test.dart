@@ -646,6 +646,9 @@ void main() {
     await tester.pumpWidget(host(QiblaPage(
       readings: controller.stream,
       city: const PrayerCity('رشيد', 31.4044, 30.4164),
+      // تاريخ ثابت: الانحراف المغناطيسي بيتغيّر يوم بيوم، فبدون تثبيت
+      // التاريخ الجولدن بيتغيّر معاه (اتقاس: ٢٨ بكسل).
+      now: DateTime(2026, 12, 16),
     )));
     controller.add(const CompassReading(heading: 100, needsCalibration: false));
     await tester.pump();

@@ -12,6 +12,9 @@ import 'package:quran_fi/consts/view_shapes.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/helper_functions.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
+import 'package:quran_fi/services/quran_repository.dart';
+import 'package:quran_fi/services/mushaf_pages.dart';
+import 'package:quran_fi/pages/mushaf_pages_page.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/components/hijri_banner.dart';
@@ -19,7 +22,6 @@ import 'package:quran_fi/pages/khatma_page.dart';
 import 'package:quran_fi/pages/prayer_times_page.dart';
 import 'package:quran_fi/services/khatma_run.dart';
 import 'package:quran_fi/page_manager.dart';
-import 'package:quran_fi/pages/surah_page.dart';
 import 'package:quran_fi/services/last_session.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
@@ -32,7 +34,11 @@ class SurahsPage extends StatefulWidget {
     required this.isFavoritesPage,
     required this.isListView,
     this.isSearching = false,
+    this.pagesLoader,
   });
+
+  /// تحميل تقسيم المصحف — حقن للاختبارات، وإلا بيحمّل من الأصل.
+  final Future<MushafPages> Function()? pagesLoader;
 
   final GlobalKey surahIconKey;
   final List<Surah> surahs;
@@ -51,19 +57,57 @@ class _SurahsPageState extends State<SurahsPage> {
   final pageManager = getIt<PageManager>();
 
   // go to surah with index surahIndex
-  void goToSurah(Surah surah) async {
+  Future<MushafPages> _loadPages() async {
+    final mushaf = await const QuranRepository().load();
+    return MushafPages.load(mushaf: mushaf);
+  }
+
+  /// فشل فتح السورة: رسالة مفهومة وزر إعادة محاولة بدل دوسة ساكتة.
+  void _showOpenFailed(Surah surah) {
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(l10n.openSurahFailed),
+        action: SnackBarAction(
+          label: l10n.retry,
+          onPressed: () => goToSurah(surah),
+        ),
+      ));
+  }
+
+  Future<void> goToSurah(Surah surah) async {
     // update current surah index
     final pageManager = getIt<PageManager>();
     pageManager.playSurah(surah);
 
-    // navigate to surah page
+    // التبويب بيفتح سطح §١٩ (المصحف بالصفحات) على أول صفحة فيها السورة،
+    // مش سطح السورة المبسّط. السبب: ٣ أسطح قراءة لنفس النص، وواحد بس
+    // مطابق للمواصفات — والمستخدم مش المفروض يدوّر عليه.
+    MushafPages pages;
+    try {
+      pages = await (widget.pagesLoader ?? _loadPages)();
+    } catch (_) {
+      // الدوسة ماينفعش تبقى ميتة: رسالة + إعادة محاولة.
+      if (!mounted) return;
+      _showOpenFailed(surah);
+      return;
+    }
+    if (!mounted) return;
+    final mushaf = pages.mushaf;
+    final firstPage = pages.pageOfVerse(surah.id, 1);
+
     Navigator.push(
       context,
       PageRouteBuilder(
         transitionDuration: TarteelTokens.motion,
         reverseTransitionDuration: TarteelTokens.motion,
         pageBuilder: (context, animation, secondaryAnimation) =>
-            const SurahPage(),
+            MushafPagesPage(
+          mushaf: mushaf,
+          pages: pages,
+          initialPage: firstPage,
+        ),
         transitionsBuilder: (context, animation, secondaryAnimation, child) =>
             FadeTransition(
                 opacity: CurvedAnimation(

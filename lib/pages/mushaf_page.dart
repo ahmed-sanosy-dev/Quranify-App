@@ -3,7 +3,7 @@ import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/pages/mushaf_pages_page.dart';
-import 'package:quran_fi/pages/mushaf_surah_page.dart';
+import 'package:quran_fi/services/mushaf_pages.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/services/quran_search.dart';
 import 'package:quran_fi/components/modal_sheet_player.dart';
@@ -18,7 +18,11 @@ class MushafPage extends StatefulWidget {
     this.repository = const QuranRepository(),
     this.initialSurah,
     this.initialAyah,
+    this.pagesLoader,
   });
+
+  /// تحميل تقسيم المصحف — حقن للاختبارات، وإلا بيحمّل من الأصل.
+  final Future<MushafPages> Function()? pagesLoader;
 
   final QuranRepository repository;
 
@@ -152,17 +156,38 @@ class _MushafPageState extends State<MushafPage> {
     });
   }
 
-  void _open(QuranMushaf mushaf, QuranSurah surah, {int? focusAyah}) {
+  Future<void> _open(QuranMushaf mushaf, QuranSurah surah,
+      {int? focusAyah}) async {
+    // نفس سطح §١٩ اللي التبويب بيفتحه — مش سطح السورة المبسّط.
+    MushafPages pages;
+    try {
+      pages = await (widget.pagesLoader ?? () => MushafPages.load(mushaf: mushaf))();
+    } catch (_) {
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+          content: Text(l10n.openSurahFailed),
+          action: SnackBarAction(
+            label: l10n.retry,
+            onPressed: () => _open(mushaf, surah, focusAyah: focusAyah),
+          ),
+        ));
+      return;
+    }
+    if (!mounted) return;
+    final page = pages.pageOfVerse(surah.index, focusAyah ?? 1);
     Navigator.push(
       context,
       PageRouteBuilder<void>(
         transitionDuration: TarteelTokens.motion,
         reverseTransitionDuration: TarteelTokens.motion,
         pageBuilder: (context, animation, secondaryAnimation) =>
-            MushafSurahPage(
+            MushafPagesPage(
           mushaf: mushaf,
-          surah: surah,
-          focusAyah: focusAyah,
+          pages: pages,
+          initialPage: page,
         ),
         transitionsBuilder: (context, animation, secondaryAnimation, child) =>
             FadeTransition(

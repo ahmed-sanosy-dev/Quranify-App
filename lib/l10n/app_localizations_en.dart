@@ -421,4 +421,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aboutRecitationsBody =>
       'Recitations are downloaded from mp3quran.net at request time. They are not bundled in the app, not redistributed and not modified. mp3quran.net publishes that its material is available to everyone for personal and commercial use.';
+
+  @override
+  String get openSurahFailed => 'Couldn\'t open the surah. Try again.';
 }

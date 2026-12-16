@@ -18,7 +18,6 @@ import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/home_widget.dart';
 import 'package:quran_fi/services/system_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
-import 'package:quran_fi/themes/tarteel_contrast.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 /// شاشة مواقيت الصلاة والأذان (م٢).

@@ -850,6 +850,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ملفات التلاوة الصوتية من mp3quran.net: تُنزَّل مباشرة وقت الطلب وتُستخدم داخل التطبيق، ولا تُضمَّن فيه ولا يُعاد توزيعها ولا تُعدَّل. والموقع ينشر إتاحة مواده للجميع للاستخدام الشخصي والتجاري.'**
   String get aboutRecitationsBody;
+
+  /// No description provided for @openSurahFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نفتح السورة. جرّب تاني.'**
+  String get openSurahFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'tarteel_theme.dart';
 import 'tarteel_tokens.dart';
 
 /// الظل بيتحسب من سطوع الخلفية — معادلة واحدة، مش جدول أرقام.
