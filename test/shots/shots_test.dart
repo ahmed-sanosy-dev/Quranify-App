@@ -558,7 +558,9 @@ void main() {
       playing: true,
       processingState: AudioProcessingState.ready,
       updatePosition: const Duration(minutes: 1, seconds: 23),
-      updateTime: DateTime.now(),
+      // وقت ثابت: `DateTime.now()` هنا بيخلّي موضع التشغيل المحسوب
+      // يتغيّر بالساعة الحقيقية — جولدن بيقرا الساعة.
+      updateTime: DateTime(2026, 12, 16, 12),
       speed: 1.0,
     ));
     final provider = ViewShapeProvider();
@@ -939,7 +941,9 @@ void main() {
       playing: true,
       processingState: AudioProcessingState.ready,
       updatePosition: const Duration(minutes: 1, seconds: 23),
-      updateTime: DateTime.now(),
+      // وقت ثابت: `DateTime.now()` هنا بيخلّي موضع التشغيل المحسوب
+      // يتغيّر بالساعة الحقيقية — جولدن بيقرا الساعة.
+      updateTime: DateTime(2026, 12, 16, 12),
       speed: 1.0,
     ));
     final provider = ViewShapeProvider();
