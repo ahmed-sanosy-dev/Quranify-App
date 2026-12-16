@@ -1,0 +1,215 @@
+import 'package:flutter/material.dart';
+
+import 'package:quran_fi/themes/tarteel_tokens.dart';
+
+/// مشغّل التلاوة داخل صفحة القراءة (مواصفات التصميم §١٩٫٤).
+///
+/// بطاقة عائمة على ارتفاع ٦٢dp، حاشية ١٦ من الجانبين، وقاعدة على ٨٤ من تحت
+/// عشان تفضل فوق شريط التنقّل. الشريط ٢dp بيمتلئ من اليمين لأن الصفحة RTL.
+/// المشغّل مابيغادرش الصفحة ولا بيفتح شاشة تانية.
+class ReadingPlayerCard extends StatelessWidget {
+  const ReadingPlayerCard({
+    super.key,
+    required this.reciterName,
+    required this.statusLine,
+    required this.playing,
+    required this.progress,
+    required this.onPlayPause,
+    required this.onPrevious,
+    required this.onNext,
+  });
+
+  static const double height = 62;
+  static const double radius = 20;
+  static const double sideInset = 16;
+  static const double bottomOffset = 84;
+  static const double playButtonSize = 42;
+
+  final String reciterName;
+
+  /// سطر الحالة: «الآية ٥ من ٣٠» · «· موقوفة» · «· متصلة».
+  final String statusLine;
+  final bool playing;
+
+  /// نسبة التقدّم ٠..١.
+  final double progress;
+  final VoidCallback onPlayPause;
+  final VoidCallback onPrevious;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      height: height,
+      decoration: BoxDecoration(
+        // سطح بـ.96 + حد بلون التمييز .14 + ظل 0 16 34.
+        color: colors.surface.withValues(alpha: 0.96),
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: colors.primary.withValues(alpha: 0.14)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x6B000000),
+            blurRadius: 34,
+            offset: Offset(0, 16),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: TarteelTokens.spaceMd,
+              vertical: 10,
+            ),
+            child: Row(
+              children: [
+                // الأزرار على الشمال، والاسم والحالة على اليمين (RTL).
+                _SideButton(
+                  icon: Icons.skip_next,
+                  tooltip: 'الآية السابقة',
+                  onTap: onPrevious,
+                ),
+                const SizedBox(width: TarteelTokens.spaceXs),
+                _PlayButton(playing: playing, onTap: onPlayPause),
+                const SizedBox(width: TarteelTokens.spaceXs),
+                _SideButton(
+                  icon: Icons.skip_previous,
+                  tooltip: 'الآية التالية',
+                  onTap: onNext,
+                ),
+                const SizedBox(width: TarteelTokens.spaceMd),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        reciterName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: TarteelTokens.bodyFontFamily,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: colors.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        statusLine,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: TarteelTokens.bodyFontFamily,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // شريط التقدّم: ٢dp، حاشية ١٢ من الجانبين، على ٧ من تحت، من اليمين.
+          Positioned(
+            left: 12,
+            right: 12,
+            bottom: 7,
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: SizedBox(
+                height: 2,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(1),
+                  child: LinearProgressIndicator(
+                    value: progress.clamp(0, 1),
+                    minHeight: 2,
+                    backgroundColor: colors.outlineVariant,
+                    valueColor: AlwaysStoppedAnimation<Color>(colors.primary),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PlayButton extends StatelessWidget {
+  const _PlayButton({required this.playing, required this.onTap});
+
+  final bool playing;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: playing ? 'إيقاف التلاوة' : 'تشغيل التلاوة',
+      child: InkResponse(
+        onTap: onTap,
+        radius: ReadingPlayerCard.playButtonSize / 2,
+        child: Container(
+          width: ReadingPlayerCard.playButtonSize,
+          height: ReadingPlayerCard.playButtonSize,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            // شغّال: دائرة ممتلئة. موقوف: شفافة بحد ١٫٥dp.
+            color: playing ? colors.primary : Colors.transparent,
+            border:
+                playing ? null : Border.all(color: colors.primary, width: 1.5),
+            boxShadow: playing
+                ? [
+                    BoxShadow(
+                      color: colors.primary.withValues(alpha: 0.35),
+                      blurRadius: 16,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Icon(
+            playing ? Icons.pause : Icons.play_arrow,
+            size: 22,
+            color: playing ? colors.onPrimary : colors.primary,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SideButton extends StatelessWidget {
+  const _SideButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Tooltip(
+      message: tooltip,
+      child: InkResponse(
+        onTap: onTap,
+        radius: 16,
+        child: SizedBox(
+          width: 32,
+          height: 32,
+          child: Icon(icon, size: 20, color: colors.onSurfaceVariant),
+        ),
+      ),
+    );
+  }
+}
