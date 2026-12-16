@@ -428,7 +428,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourRow2Sub.
   ///
   /// In ar, this message translates to:
-  /// **'خيارات: تشغيل، توزيع، مفضلة'**
+  /// **'أضفها إلى قائمة التشغيل'**
   String get tourRow2Sub;
 
   /// No description provided for @tourRow3Title.
@@ -440,7 +440,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourRow3Sub.
   ///
   /// In ar, this message translates to:
-  /// **'تحديد عدة سور أو تزيينها'**
+  /// **'تحديد عدة سور لإضافتها للمفضلة أو القائمة'**
   String get tourRow3Sub;
 
   /// No description provided for @tourCardDone.

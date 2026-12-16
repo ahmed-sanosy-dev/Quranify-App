@@ -185,13 +185,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tourRow2Title => 'Swipe the surah right';
 
   @override
-  String get tourRow2Sub => 'Options: play, memorise, favourite';
+  String get tourRow2Sub => 'Adds it to the play queue';
 
   @override
   String get tourRow3Title => 'Press and hold';
 
   @override
-  String get tourRow3Sub => 'Select several surahs to save or recite';
+  String get tourRow3Sub =>
+      'Select several surahs to add to favourites or the queue';
 
   @override
   String get tourCardDone => 'Got it';

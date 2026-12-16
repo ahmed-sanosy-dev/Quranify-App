@@ -184,13 +184,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tourRow2Title => 'اسحب السورة يمينًا';
 
   @override
-  String get tourRow2Sub => 'خيارات: تشغيل، توزيع، مفضلة';
+  String get tourRow2Sub => 'أضفها إلى قائمة التشغيل';
 
   @override
   String get tourRow3Title => 'اضغط مطولًا';
 
   @override
-  String get tourRow3Sub => 'تحديد عدة سور أو تزيينها';
+  String get tourRow3Sub => 'تحديد عدة سور لإضافتها للمفضلة أو القائمة';
 
   @override
   String get tourCardDone => 'فهمت';
