@@ -24,9 +24,12 @@ import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/notifiers/play_button_notifier.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/themes/theme_provider.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/pages/settings_page.dart';
+import '../support/app_fonts.dart';
 import 'package:quran_fi/services/bundled_translation.dart';
 import 'package:quran_fi/pages/about_page.dart';
 import 'package:quran_fi/pages/azkar_page.dart';
@@ -130,26 +133,13 @@ final String? kIconsPath = resolveIconFontPath();
 final GlobalKey _settingsKey = GlobalKey();
 
 Future<void> loadFonts() async {
-  final families = <String, List<String>>{
-    'IBMPlexSansArabic': [
-      'assets/fonts/IBMPlexSansArabic-Regular.ttf',
-      'assets/fonts/IBMPlexSansArabic-Medium.ttf',
-      'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
-    ],
-  };
-  {
-    final icons = FontLoader('MaterialIcons')
-      ..addFont(
-          File(kIconsPath!).readAsBytes().then((b) => ByteData.view(b.buffer)));
-    await icons.load();
-  }
-  for (final e in families.entries) {
-    final loader = FontLoader(e.key);
-    for (final p in e.value) {
-      loader.addFont(rootBundle.load(p));
-    }
-    await loader.load();
-  }
+  // خطوط التطبيق كلها (عناوين + نص + قرآن) من نفس البايتات على أي جهاز،
+  // عشان الجولدن ما يقيسش بخط النظام. التفاصيل في test/support/app_fonts.dart.
+  await loadAppFonts();
+  final icons = FontLoader('MaterialIcons')
+    ..addFont(
+        File(kIconsPath!).readAsBytes().then((b) => ByteData.view(b.buffer)));
+  await icons.load();
 }
 
 void size(WidgetTester tester) {
@@ -245,6 +235,8 @@ class AaTolerantComparator implements GoldenFileComparator {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  // قاعدة بيانات المناطق الزمنية — الجولدنهات بتتوقّت بجدار القاهرة.
+  tzdata.initializeTimeZones();
   goldenFileComparator = AaTolerantComparator(goldenFileComparator);
   // مفيش تخطي: مجموعة صور بتتخطى لما حاجة ناقصة = مجموعة بتقول «تمام» وهي
   // مش بتقيس. الخط الناقص عيب في البيئة، والاختبار بيفشل ويقول السبب.
@@ -701,7 +693,9 @@ void main() {
           // فالصفحة كانت بتقع على شاشة «تعذّر تجهيز المواقيت» والإطار
           // الذهبي بيصوّر حالة خطأ مش الشاشة.
           alarms: FakeAdhanAlarms()),
-      now: DateTime(2026, 12, 10, 4),
+      // جدار القاهرة مش جدار الماكينة: على رانر UTC الرقم ده كان بيدي
+      // ٦ ص قاهرة، والجولدن كان بيختلف ٣٣٩٤٨ بكسل على CI وصفر محليًا.
+      now: tz.TZDateTime(tz.getLocation('Africa/Cairo'), 2026, 12, 10, 4),
     )));
     await settle(tester, frames: 12);
     await expectLater(
