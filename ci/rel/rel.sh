@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# تحقّق النسخة المسلَّمة على الجهاز — v3.
+# تحقّق النسخة المسلَّمة على الجهاز — v4.
 # v1 فشل: دايلوج ANR بتاع اللانشر سرق الفوكس. v2 فشل: الدوس بمطابقة «يحتوي على»
 # ضرب عنوان دايلوج الإذن («Allow ترتيل to send you notifications?») بدل زرار Allow،
 # فالإذن مااتمنحش والدايلوج فضل مودال وANR رجع يطفو فوقه في لفة مابتنتهيش.
@@ -72,6 +72,16 @@ elif cmd == "nav":
          and any(v.strip() == needle for v in labels(n))]
     h.sort(key=lambda n: n["box"][1])
     print(ctr(h[0]["box"]) if h else "NONE")
+elif cmd == "name":
+    needle, ymin = sys.argv[3], int(sys.argv[4])
+    h = [n for n in ns if n["box"] and n["box"][1] >= ymin and any(needle in v for v in labels(n))]
+    h.sort(key=lambda n: n["box"][1])
+    print(ctr(h[0]["box"]) if h else "NONE")
+elif cmd == "plays":
+    pat = re.compile(r"(تشغيل|استمع|استماع|شغّل|play|آية-آية)", re.I)
+    for n in ns:
+        if n["box"] and n["clickable"] and any(pat.search(v) for v in labels(n)):
+            print("%s | %s" % (n["box"], (n["desc"] or n["text"])[:60]))
 elif cmd == "row":
     # أول صف سورة: نود فيه «آيات» أو «آية» وبيبدأ تحت ٤٠٠px
     h = [n for n in ns if n["box"] and n["box"][1] >= 400
@@ -98,17 +108,21 @@ elif cmd == "all":
 PYEOF
 
 ui() { python3 "$UX" "$@"; }
+# v3 فشل في dump صفحة المصحف (3 محاولات عادية). v4 بيجرّب --compressed كمان
+# وبيستنى 4 ثواني بين المحاولات؛ ولو فشل برضه بيسجّل الفشل وخلاص — مفيش طريقة تالتة.
 dump() {
-  local a=0 sz
+  local a=0 sz mode
   while [ $a -lt 3 ]; do
-    adb shell rm -f /sdcard/w.xml >/dev/null 2>&1
-    adb shell uiautomator dump /sdcard/w.xml >/dev/null 2>&1
-    sz="$(adb shell stat -c '%s' /sdcard/w.xml 2>/dev/null | tr -d '\r')"
-    if [ -n "${sz:-}" ] && [ "${sz:-0}" -gt 300 ]; then
-      adb shell cat /sdcard/w.xml > "$DIR/$1.xml" 2>/dev/null
-      say "  dump_$1=ok bytes=$sz"; return 0
-    fi
-    sleep 2; a=$((a+1))
+    for mode in "" "--compressed"; do
+      adb shell rm -f /sdcard/w.xml >/dev/null 2>&1
+      adb shell uiautomator dump $mode /sdcard/w.xml >/dev/null 2>&1
+      sz="$(adb shell stat -c '%s' /sdcard/w.xml 2>/dev/null | tr -d '\r')"
+      if [ -n "${sz:-}" ] && [ "${sz:-0}" -gt 300 ]; then
+        adb shell cat /sdcard/w.xml > "$DIR/$1.xml" 2>/dev/null
+        say "  dump_$1=ok bytes=$sz mode=${mode:-plain}"; return 0
+      fi
+    done
+    sleep 4; a=$((a+1))
   done
   printf '<hierarchy></hierarchy>' > "$DIR/$1.xml"; say "  dump_$1=FAIL"; return 1
 }
@@ -215,12 +229,15 @@ else
 fi
 
 say "== 4) دوسة على أول سورة =="
-SURAHXY="$(ui row "$DIR/afternav.xml")"
-say "  rel_surah_row=${SURAHXY}"
+# v3 داس أول صف فطلع على الفاتحة، وفيها البسملة هي الآية ١ نفسها فشرط
+# «البسملة سطر مستقل» مش قابل للقياس. البقرة هي الحالة اللي تفرّق.
+SURAHXY="$(ui name "$DIR/afternav.xml" "البقرة" 400)"
+say "  rel_surah_row=${SURAHXY} name=البقرة"
 if [ "$SURAHXY" != "NONE" ]; then
-  tapxy "$SURAHXY"; sleep 5
+  tapxy "$SURAHXY"; sleep 8
   dialogs
-  dump page; shot rel_page
+  if dump page; then say "  page_tree=OK"; else say "  page_tree=FAIL"; fi
+  shot rel_page
   say "  page_focus=$(focus)"
   ui all "$DIR/page.xml" > "$DIR/page_texts.txt" 2>/dev/null
   say "  page_texts=$(wc -l < "$DIR/page_texts.txt")"
@@ -237,13 +254,14 @@ fi
 
 say "== 5) التشغيل =="
 PLAY_NEEDLE=""
+ui plays "$DIR/page.xml" | head -8 | while read -r l; do say "    play_candidate=$l"; done
 for nd in "تشغيل" "استمع" "استماع" "شغّل" "play"; do
   xy="$(ui tap "$DIR/page.xml" "$nd")"
   if [ "$xy" != "NONE" ]; then PLAY_NEEDLE="$nd"; PLAY_XY="$xy"; break; fi
 done
 say "  rel_play_needle=${PLAY_NEEDLE:-NONE} xy=${PLAY_XY:-NONE}"
 if [ -n "${PLAY_NEEDLE:-}" ]; then
-  tapxy "$PLAY_XY"; sleep 9
+  tapxy "$PLAY_XY"; sleep 12
   PID="$(adb shell pidof $APP 2>/dev/null | tr -d '\r' | awk '{print $1}')"
   say "  rel_app_pid=${PID:-NONE}"
   adb shell dumpsys audio > "$DIR/audio.txt" 2>/dev/null
