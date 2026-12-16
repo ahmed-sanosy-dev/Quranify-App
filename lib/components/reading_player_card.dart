@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:quran_fi/helper/arabic_numbers.dart';
+import 'package:quran_fi/pages/widgets/tarteel_bottom_nav.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 /// سطر حالة المشغّل: «الآية ٥ من ٣٠» وزيها «· موقوفة» لما يكون واقف.
@@ -40,6 +41,22 @@ class ReadingPlayerCard extends StatelessWidget {
   /// المصمم، والقاعدة `max(12dp, insets.bottom) + 12dp` للشريط نفسه.
   static const double bottomOffset = 108;
   static const double playButtonSize = 42;
+
+  /// المسافة بين آخر المحتوى والمشغّل.
+  static const double contentGap = 12;
+
+  /// المسافة السفلية اللي محتاجها أي محتوى بيتحرّك تحت المشغّل.
+  ///
+  /// المشغّل قاعد على [bottomOffset] من تحت وارتفاعه [height]، فحرفه العلوي
+  /// على `bottomOffset + height` — والمحتوى لازم يقف قبله بـ[contentGap].
+  /// لما المشغّل مش ظاهر، المسافة بتيجي من هندسة الشريط + فراغ.
+  static double contentBottomPadding(
+    BuildContext context, {
+    required bool playerVisible,
+  }) {
+    if (playerVisible) return bottomOffset + height + contentGap;
+    return TarteelNavGeometry.contentBottomPadding(context) + contentGap + 4;
+  }
 
   final String reciterName;
 

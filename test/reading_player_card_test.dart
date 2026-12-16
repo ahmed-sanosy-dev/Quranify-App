@@ -109,4 +109,29 @@ void main() {
     expect(readingPlayerStatus(ayah: 5, total: 30, playing: false),
         'الآية ٥ من ٣٠ · موقوفة');
   });
+
+  testWidgets('المحتوى بيقف فوق المشغّل بـ١٨٢dp، وفوق الشريط بـ١١٤dp',
+      (tester) async {
+    late double withPlayer;
+    late double withoutPlayer;
+    await tester.pumpWidget(MaterialApp(
+      home: MediaQuery(
+        data: const MediaQueryData(
+          size: Size(390, 844),
+          viewPadding: EdgeInsets.only(bottom: 24),
+        ),
+        child: Builder(builder: (context) {
+          withPlayer = ReadingPlayerCard.contentBottomPadding(context,
+              playerVisible: true);
+          withoutPlayer = ReadingPlayerCard.contentBottomPadding(context,
+              playerVisible: false);
+          return const SizedBox();
+        }),
+      ),
+    ));
+    // المشغّل: ١٠٨ من تحت + ٦٢ ارتفاع + ١٢ فراغ.
+    expect(withPlayer, 182);
+    // من غير المشغّل: ٢٤ إيماءة + ١٢ + ٦٢ شريط + ١٦ فراغ.
+    expect(withoutPlayer, 114);
+  });
 }

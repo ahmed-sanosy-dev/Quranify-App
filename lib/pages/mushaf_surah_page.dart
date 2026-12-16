@@ -544,10 +544,14 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
           TarteelTokens.spaceLg,
           TarteelTokens.spaceSm,
           TarteelTokens.spaceLg,
-          // مسافة سفلية = مسافة عادية + المشغّل العائم وقت التلاوة. من غيرها
-          // آخر سطر من ترجمة طويلة (٢:٢٨٢) بيقعد ورا المشغّل.
-          TarteelTokens.spaceXl +
-              (_playingAyah == null ? 0 : ReadingPlayerCard.height + 24),
+          // المسافة السفلية من هندسة الشريط والمشغّل، مش رقم مكتوب:
+          // المشغّل قاعد على ١٠٨ من تحت وارتفاعه ٦٢، فحرفه العلوي على ٦٧٤
+          // في شاشة ٨٤٤ — أي مسافة أقل من ١٨٢ بتسيب آخر سطر وراه، وده بيحصل
+          // بالظبط في ترجمة ٢:٢٨٢.
+          ReadingPlayerCard.contentBottomPadding(
+            context,
+            playerVisible: _playingAyah != null,
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
