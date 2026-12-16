@@ -652,7 +652,7 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
             Positioned(
               left: ReadingPlayerCard.sideInset,
               right: ReadingPlayerCard.sideInset,
-              bottom: ReadingPlayerCard.bottomOffset,
+              bottom: ReadingPlayerCard.bottomOffsetFor(context),
               child: playerCard,
             ),
         ],

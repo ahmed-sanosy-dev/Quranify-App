@@ -41,12 +41,18 @@ class TarteelNavGeometry {
   const TarteelNavGeometry._();
 
   /// ارتفاع الشريط + حافة الإيماءات + مسافة أمان.
-  static double contentBottomPadding(BuildContext context) {
+  /// موضع حافة الشريط السفلية: `max(١٢dp, insets.bottom) + ١٢dp` (§١٩٫٧).
+  ///
+  /// رقم واحد مشتق بيتستخدم في الشريط وفي المشغّل اللي فوقه — بدل ما كل
+  /// واحد يحسبه بنفسه، وبدل رقم مكتوب في تالت مكان.
+  static double barBottom(BuildContext context) {
     final inset = MediaQuery.viewPaddingOf(context).bottom;
     return math.max(TarteelBottomNav.bottomGap, inset) +
-        TarteelBottomNav.bottomGap +
-        TarteelBottomNav.barHeight;
+        TarteelBottomNav.bottomGap;
   }
+
+  static double contentBottomPadding(BuildContext context) =>
+      barBottom(context) + TarteelBottomNav.barHeight;
 }
 
 /// شريط التنقل السفلي العائم (سبِك v5، القسم ١٧).

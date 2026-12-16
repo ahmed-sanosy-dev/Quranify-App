@@ -40,9 +40,19 @@ class ReadingPlayerCard extends StatelessWidget {
   static const double radius = 20;
   static const double sideInset = 16;
 
-  /// ١٠٨dp من القاع: شريط التنقّل اتنقل لـ٣٦dp (٢٤ إيماءة + ١٢) في تصحيح
-  /// المصمم، والقاعدة `max(12dp, insets.bottom) + 12dp` للشريط نفسه.
-  static const double bottomOffset = 108;
+  /// موضع المشغّل من تحت: **بيُشتق من هندسة الشريط**، مش رقم مكتوب.
+  ///
+  /// §١٩٫٧: كل شريط عائم يجلس على `max(12dp, insets.bottom) + 12dp`. المشغّل
+  /// قاعد فوق شريط التنقّل: نفس القاعدة + ارتفاع الشريط + الفاصل.
+  /// على جهاز بهامش إيماءات ٢٤dp الناتج **١٠٨** (٣٦ + ٦٢ + ١٠) — نفس الرقم
+  /// القديم؛ وعلى جهاز بهامش ١٢dp الناتج **٩٦**، والرقم المكتوب كان بيخلّي
+  /// المشغّل بعيد عن الشريط بـ١٢dp زيادة.
+  static const double gapAboveNav = 10;
+
+  static double bottomOffsetFor(BuildContext context) =>
+      TarteelNavGeometry.barBottom(context) +
+      TarteelBottomNav.barHeight +
+      gapAboveNav;
   static const double playButtonSize = 42;
 
   /// المسافة بين آخر المحتوى والمشغّل.
@@ -50,14 +60,17 @@ class ReadingPlayerCard extends StatelessWidget {
 
   /// المسافة السفلية اللي محتاجها أي محتوى بيتحرّك تحت المشغّل.
   ///
-  /// المشغّل قاعد على [bottomOffset] من تحت وارتفاعه [height]، فحرفه العلوي
-  /// على `bottomOffset + height` — والمحتوى لازم يقف قبله بـ[contentGap].
+  /// المشغّل قاعد على [bottomOffsetFor] من تحت وارتفاعه [height]، فحرفه
+  /// العلوي على `bottomOffsetFor + height` — والمحتوى لازم يقف قبله
+  /// بـ[contentGap].
   /// لما المشغّل مش ظاهر، المسافة بتيجي من هندسة الشريط + فراغ.
   static double contentBottomPadding(
     BuildContext context, {
     required bool playerVisible,
   }) {
-    if (playerVisible) return bottomOffset + height + contentGap;
+    if (playerVisible) {
+      return bottomOffsetFor(context) + height + contentGap;
+    }
     return TarteelNavGeometry.contentBottomPadding(context) + contentGap + 4;
   }
 
