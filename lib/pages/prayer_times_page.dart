@@ -1029,7 +1029,7 @@ class _SettingRow extends StatelessWidget {
       leading: icon == null ? null : Icon(icon, size: 17),
       trailing: const DrillChevron(size: 14),
       onTap: onTap,
-      showDivider: false,
+      drawDivider: false,
     );
   }
 }

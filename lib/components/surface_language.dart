@@ -31,6 +31,7 @@ class SurfaceTokens {
   static const double stateLineSize = 11;
 
   /// أنصاف الأقطار المعتمدة: محتوى · قراءة · كروم عائم.
+  static const double radiusGroup = 16;
   static const double radiusContent = 18;
   static const double radiusReading = 20;
   static const double radiusChrome = 22;
@@ -87,7 +88,7 @@ class SurfaceRow extends StatelessWidget {
     this.leading,
     this.trailing,
     this.onTap,
-    this.showDivider = true,
+    this.drawDivider = true,
   });
 
   final String title;
@@ -97,7 +98,10 @@ class SurfaceRow extends StatelessWidget {
   final Widget? leading;
   final Widget? trailing;
   final VoidCallback? onTap;
-  final bool showDivider;
+
+  /// الخط تحت الصف. **خاصية مش variant**: الصف واحد في كل التطبيق (٥٢ +
+  /// قرص ٢٧)، والخط بيتشال على آخر صف في المجموعة بس.
+  final bool drawDivider;
 
   @override
   Widget build(BuildContext context) {
@@ -167,7 +171,7 @@ class SurfaceRow extends StatelessWidget {
     );
     // الصف كله هدف لمس (٥٢dp) — من غيره الصف بيبان زرار ومابيتضغطش.
     final tappable = onTap == null ? row : InkWell(onTap: onTap, child: row);
-    if (!showDivider) return tappable;
+    if (!drawDivider) return tappable;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -203,6 +207,33 @@ class SurfaceCard extends StatelessWidget {
         ],
       ),
       child: child,
+    );
+  }
+}
+
+/// مجموعة صفوف: سطح + حد + نصف قطر ١٦، بتكدّس صفوف **مسطّحة** جوّاها.
+///
+/// ١٦ ديسمبر ٢٠٢٦ — قرار المراجعة: مفيش صف بحالتين (`flat` / `contained`).
+/// الصف واحد في كل التطبيق (٥٢ + قرص ٢٧ + خط ١)، والتجميع بيجي من الحاوية:
+/// الحدود ملك المجموعة، والفواصل ملك الصفوف. آخر صف بيتنادى بـ
+/// `drawDivider: false` فما يبقاش فيه خط مضاعف عند حافة المجموعة.
+class SurfaceGroup extends StatelessWidget {
+  const SurfaceGroup({super.key, required this.children});
+
+  /// صفوف مسطّحة. اللي مش صف (زي فاصل أو عنوان) بيتحط زي ما هو.
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.tarteelPalette;
+    return Container(
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(SurfaceTokens.radiusGroup),
+        border: Border.all(color: palette.lineColor),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(mainAxisSize: MainAxisSize.min, children: children),
     );
   }
 }

@@ -1138,18 +1138,10 @@ Widget settingsTile(BuildContext context,
         String? subtitle,
         Widget? child,
         IconData? icon}) =>
-    Container(
-      decoration: BoxDecoration(
-          // حاوية = `--surface` بحد `--hair` (قاعدة ١٦ ديسمبر ٢٠٢٦)، مش لون
-          // تراكب. `chip` بقى للطبقات جوه الحاوية بس.
-          color: Theme.of(context).colorScheme.secondary,
-          border: Border.all(color: context.hair),
-          borderRadius: BorderRadius.circular(TarteelTokens.radiusMd)),
-      // الصف ٥٠ ارتفاع في التصميم، ومينفعش يقل عن ٤٨ (أقل مسافة لمس).
-      constraints: const BoxConstraints(minHeight: 50),
+    // ١٦ ديسمبر ٢٠٢٦: مفيش صف بارتفاع ٥٠ ولا صف بحالتين. الصف ٥٢ (نفس
+    // المواقيت)، والتجميع بيجي من `SurfaceGroup` حواليه مش من كارت لكل صف.
+    Padding(
       padding: const EdgeInsets.symmetric(
-          horizontal: TarteelTokens.spaceMd, vertical: 12),
-      margin: const EdgeInsets.symmetric(
           horizontal: TarteelTokens.spaceLg, vertical: 4),
       // R5 (١٢ ديسمبر ٢٠٢٦): العنوان كان بيتقرا مرتين («مواقيت الصلاة، مواقيت
       // الصلاة») لأن Semantics(label:) برة وText(title) جوّه. النص المرئي
