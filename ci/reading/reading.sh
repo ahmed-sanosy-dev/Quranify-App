@@ -529,6 +529,24 @@ elif cmd == "disc":
               % (found, x0, y0, x1, y1, x1 - x0, y1 - y0, v, tag, found))
     if found == 0:
         print("discs=NONE (مفيش عقد أرقام صغيرة في الشجرة)")
+elif cmd == "navpatch":
+    png, tag = sys.argv[2], sys.argv[3]
+    img = Image.open(png).convert("RGB"); W, H = img.size
+    rect = (440, 2160, 640, 2280)
+    x0, y0, x1, y1 = rect[0], rect[1], min(W, rect[2]), min(H, rect[3])
+    c = img.crop((x0, y0, x1, y1)); px = list(c.getdata()); n = len(px)
+    r = sum(q[0] for q in px)//n; g = sum(q[1] for q in px)//n; b = sum(q[2] for q in px)//n
+    c.save("navpatch_%s.png" % tag)
+    print("navpatch_%s rect=%d,%d,%d,%d rgb=%d,%d,%d" % (tag, x0, y0, x1, y1, r, g, b))
+elif cmd == "crop1":
+    png = sys.argv[2]
+    x0, y0, x1, y1 = (int(v) for v in sys.argv[3:7])
+    out = sys.argv[7]
+    img = Image.open(png).convert("RGB")
+    x0 = max(0, x0); y0 = max(0, y0); x1 = min(img.size[0], x1); y1 = min(img.size[1], y1)
+    c = img.crop((x0, y0, x1, y1))
+    c.save(out)
+    print("crop1 %s %dx%d" % (out, c.size[0], c.size[1]))
 elif cmd == "crop":
     png = sys.argv[2]
     x0, y0, x1, y1 = (int(v) for v in sys.argv[3:7])
@@ -562,6 +580,13 @@ wash() { # wash <png> <xml> <tag>
   python3 "$PIX" wash "$DIR/$1.png" "$DIR/$2.xml" > "$DIR/wash_$3.txt" 2>&1
   say "  wash_$3:"
   sed -n '1,4p' "$DIR/wash_$3.txt" | while IFS= read -r l; do say "    $l"; done
+}
+crop1zone() { # crop1zone <png> <xml> <tag>  — قص ١× بدون تكبير
+  local a tag="$3" png="$1" xml="$2"
+  a="$(python3 "$PIX" area "$DIR/$xml.xml" 2>/dev/null)"
+  if [ -n "$a" ] && [ "$a" != "NONE" ]; then
+    say "  crop1_$tag=$(python3 "$PIX" crop1 "$DIR/$png.png" $a "$DIR/crop1_$tag.png" 2>&1)"
+  fi
 }
 cropzone() { # cropzone <png> <xml> <tag>
   local a tag="$3" png="$1" xml="$2"
@@ -614,10 +639,21 @@ go_home
 dump rhome >/dev/null 2>&1
 say "  home_nodes:"
 ui all "$DIR/rhome.xml" 2>/dev/null | head -18 | while IFS= read -r l; do say "    $l"; done
-say "  mushaf_icon=$(tap_ui rhome "المصحف" exact top)"
-sleep 5
+say "  mushaf_tab=$(tap_ui rhome "المصحف" exact bottom)"
+sleep 4
 dump rsura >/dev/null 2>&1
-say "  after_mushaf_icon_nodes:"
+say "  open_surah=$(tap_ui rsura "الفاتحة" contains top)"
+sleep 7
+dump rpage >/dev/null 2>&1
+if [ "$(python3 "$VERSES" "$DIR/rpage.xml" 2>/dev/null | head -1)" = "verse_nodes=0" ]; then
+  say "  mushaf_icon_retry=$(tap_ui rpage "المصحف" exact top)"
+  sleep 5
+  dump rsura2 >/dev/null 2>&1
+  say "  open_surah2=$(tap_ui rsura2 "الفاتحة" contains top)"
+  sleep 7
+  dump rpage >/dev/null 2>&1
+fi
+say "  surah_list_nodes:"
 ui all "$DIR/rsura.xml" 2>/dev/null | head -10 | while IFS= read -r l; do say "    $l"; done
 sleep 7
 dump rpage >/dev/null 2>&1
@@ -673,15 +709,19 @@ else
 fi
 
 dump rp0 >/dev/null 2>&1
-PLAY="$(tap_ui rp0 "تشغيل" exact bottom)"
-[ "$PLAY" = "NONE" ] && PLAY="$(tap_ui rp0 "استمع" contains bottom)"
+PLAY="$(tap_ui rp0 "تشغيل آية-آية" contains bottom)"
+[ "$PLAY" = "NONE" ] && PLAY="$(tap_ui rp0 "تشغيل آية" contains bottom)"
+[ "$PLAY" = "NONE" ] && PLAY="$(tap_ui rp0 "تشغيل" exact bottom)"
 say "  play_tap=$PLAY"
+sleep 6
+say "  audio_started_after_play=$(adb shell dumpsys audio 2>/dev/null | grep -c 'state:started')"
 sleep 10
 dump rplay1 >/dev/null 2>&1
 shot reading_play_1
 bands reading_play_1 rplay1 play1
 discs reading_play_1 rplay1 play1
 cropzone reading_play_1 rplay1 play1
+crop1zone reading_play_1 rplay1 play1
 margin reading_play_1 play1
 sleep 22
 dump rplay2 >/dev/null 2>&1
@@ -689,6 +729,7 @@ shot reading_play_2
 bands reading_play_2 rplay2 play2
 discs reading_play_2 rplay2 play2
 cropzone reading_play_2 rplay2 play2
+crop1zone reading_play_2 rplay2 play2
 margin reading_play_2 play2
 sleep 22
 dump rplay3 >/dev/null 2>&1
@@ -696,6 +737,7 @@ shot reading_play_3
 bands reading_play_3 rplay3 play3
 discs reading_play_3 rplay3 play3
 cropzone reading_play_3 rplay3 play3
+crop1zone reading_play_3 rplay3 play3
 margin reading_play_3 play3
 say "  progress_texts=$(ui all "$DIR/rplay1.xml" 2>/dev/null | grep -oE '[0-9٠-٩]+:[0-9٠-٩]+' | head -4 | tr '\n' ' ')"
 PAUSE="$(tap_ui rplay3 "إيقاف مؤقت" contains bottom)"
@@ -731,6 +773,7 @@ bands reading_word_1 rw1 word1
 discs reading_word_1 rw1 word1
 wash reading_word_1 rw1 word1
 cropzone reading_word_1 rw1 word1
+crop1zone reading_word_1 rw1 word1
 sleep 20
 dump rw2 >/dev/null 2>&1
 shot reading_word_2
@@ -738,6 +781,7 @@ bands reading_word_2 rw2 word2
 discs reading_word_2 rw2 word2
 wash reading_word_2 rw2 word2
 cropzone reading_word_2 rw2 word2
+crop1zone reading_word_2 rw2 word2
 say "  word_page_verses:"
 python3 "$VERSES" "$DIR/rw2.xml" 2>&1 | head -10 | while IFS= read -r l; do say "    $l"; done
 
