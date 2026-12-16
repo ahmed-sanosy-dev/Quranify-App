@@ -736,6 +736,8 @@ if scroll_find "مواقيت الصلاة" 12 contains; then
       adb shell dumpsys notification --noredact > "$DIR/notif_lockscreen.txt" 2>/dev/null
       say "  lockscreen_visibility=$(grep -oE 'visibility=[A-Z_]+' "$DIR/notif_lockscreen.txt" | head -3 | tr '\n' ' ')"
       say "  lockscreen_adhan_records=$(grep -c 'channel=adhan_' "$DIR/notif_lockscreen.txt" 2>/dev/null)"
+      say "  lockscreen_prayer_name=$(grep -oE '(الفجر|الظهر|العصر|المغرب|العشاء)' "$DIR/lk1.xml" 2>/dev/null | head -3 | tr '\n' ' ')"
+      say "  lockscreen_small_icon=$(grep -oE 'icon=Icon\([^)]*\)' "$DIR/notif_lockscreen.txt" 2>/dev/null | head -2 | tr '\n' ' ')"
       say "  keyguard_showing=$(adb shell dumpsys window 2>/dev/null | grep -m1 -E 'isKeyguardShowing|mKeyguardShowing|mCurrentFocus' | tr -d '\r' | cut -c1-110)"
       # (قفل ١) دوسة «كتم» على الكارت المطوي من غير ما نفتح القفل ولا نوسّع
       adb shell dumpsys audio > "$DIR/audio_lk_before.txt" 2>/dev/null
@@ -833,6 +835,8 @@ if scroll_find "مواقيت الصلاة" 12 contains; then
       say "  adhan_service_log=$(grep -c 'AdhanPlaybackService' "$DIR/logcat_full.txt" 2>/dev/null)"
       adb shell dumpsys notification --noredact > "$DIR/notif_proof_a.txt" 2>/dev/null
       say "  notif_texts_a=$(grep -oE 'android\.text=String \(.*\)' "$DIR/notif_proof_a.txt" | head -3 | tr '\n' ' ')"
+      say "  notif_small_icon=$(grep -oE 'icon=Icon\([^)]*\)' "$DIR/notif_proof_a.txt" | head -2 | tr '\n' ' ')"
+      say "  card_prayer_name_a=$(grep -oE '(الفجر|الظهر|العصر|المغرب|العشاء)' "$DIR/notif_proof_a.txt" | head -3 | tr '\n' ' ')"
       sleep 10
       adb shell dumpsys notification --noredact > "$DIR/notif_proof_b.txt" 2>/dev/null
       say "  notif_texts_b=$(grep -oE 'android\.text=String \(.*\)' "$DIR/notif_proof_b.txt" | head -3 | tr '\n' ' ')"
@@ -1933,6 +1937,60 @@ shot prayer_times_allowed
 
 final_dump
 say "== الملخص =="
+
+# ---------------------------------------------------------------- ١٣ · كارت الأذان على الأربع ثيمات
+say "== ١٣ · كارت الأذان على الثيمات =="
+set_theme() {
+  tab_settings
+  if scroll_find "الثيم" 8 contains; then
+    dump thset0 >/dev/null 2>&1
+    local xy; xy="$(tap_ui thset0 "$1" contains top)"
+    say "  theme_pick_$2=$xy"
+    sleep 5
+    dump thset1 >/dev/null 2>&1
+    shot "theme_settings_$2"
+  else
+    say "  theme_section_$2=NOT_FOUND"
+  fi
+}
+theme_card() {
+  local A
+  A="$(fire_next "thadhan_$1")"
+  say "  card_fire_$1=$A"
+  if [ "$A" != "NONE" ]; then
+    capture_shade_item "thadhan_$1" "الأذان يُبثّ الآن"
+    adb shell dumpsys notification --noredact > "$DIR/notif_card_$1.txt" 2>/dev/null
+    say "  card_texts_$1=$(grep -oE 'android\.(title|text|subText)=String \([^)]*\)' "$DIR/notif_card_$1.txt" | head -4 | tr '\n' ' ')"
+    say "  card_prayer_$1=$(grep -oE '(الفجر|الظهر|العصر|المغرب|العشاء)' "$DIR/notif_card_$1.txt" | head -2 | tr '\n' ' ')"
+    say "  card_actions_$1=$(grep -oE 'actions=[0-9]+' "$DIR/notif_card_$1.txt" | head -1)"
+    say "  card_buttons_$1=$(ui all "$DIR/shx_thadhan_$1.xml" 2>/dev/null | grep -cE 'إيقاف|كتم|فتح')"
+    say "  card_progress_$1=$(grep -c 'progress' "$DIR/notif_card_$1.txt" 2>/dev/null)"
+    adb shell input keyevent KEYCODE_SLEEP >/dev/null 2>&1
+    sleep 5
+    adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
+    sleep 4
+    dump "lkcard_$1" >/dev/null 2>&1
+    shot "lock_card_$1"
+    say "  lock_card_texts_$1:"
+    ui all "$DIR/lkcard_$1.xml" 2>/dev/null | grep -E "الأذان|باقي|إيقاف|كتم|الفجر|الظهر|العصر|المغرب|العشاء" | head -8 | while IFS= read -r l; do say "    $l"; done
+    adb shell wm dismiss-keyguard >/dev/null 2>&1
+    sleep 3
+    capture_shade_item "thstop_$1" "الأذان يُبثّ الآن" >/dev/null 2>&1
+    local st; st="$(tap_ui "shx_thstop_$1" "إيقاف الأذان" contains top)"
+    say "  card_stop_$1=$st"
+    sleep 3
+  fi
+}
+set_theme "ليلة المحراب" mihrab_night
+theme_card mihrab_night
+set_theme "ورق المصحف" parchment
+theme_card parchment
+set_theme "نيلي" nile
+theme_card nile
+set_theme "عبّاسي" abbasid
+theme_card abbasid
+say "== نهاية كارت الثيمات =="
+
 cat "$SUM" | while IFS= read -r l; do say "$l"; done
 say "== نهاية الصور =="
 exit 0
