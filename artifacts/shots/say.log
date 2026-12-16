@@ -1,0 +1,61 @@
+== تحقّق v1.0.11-test21 (v7، بحدود) ==
+  harness_sha=abc65db420b76fab0a5ea4b333b4812552fb31f7
+  apk_path=apk/app-x86_64-release.apk
+  apk_file_sha256=8a0b767a39175912f8b01014d54311cf695d844aba54ecce328e23914f8bf873
+  apk_file_bytes=55580263
+== 1) إخفاء دايلوجات النظام ==
+  boot_completed_after=00s
+  hide_error_dialogs=1
+== 2) التنصيب ==
+  install=Success
+  version=versionName=1.0.11
+  version_code=versionCode=4015minSdk=24targetSdk=36
+  pm_path=/data/app/~~s_L8qWtr0_jTPN4GNTm2kQ==/com.tarteel.app-2At2cr2pezyn0gtcg2Qrsw==/base.apk
+  device_apk_sha256=8a0b767a39175912f8b01014d54311cf695d844aba54ecce328e23914f8bf873
+  device_apk_bytes=55580263
+== 3) الفتح ==
+  amstart_1=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Status: ok LaunchState: COLD Activity: com.tarteel.app/.MainActiv
+  dump_d1=ok bytes=5110
+  dialog_1_tap=Allow@540 1306
+  dump_d2=ok bytes=16886
+  dialog_2_tap=فهمت@540 1969
+  dump_d3=ok bytes=13076
+  dialogs=clear_at_3
+  amstart_1_focus=  mCurrentFocus=Window{7b2c8d6 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.
+  amstart_1_resumed=    topResumedActivity=ActivityRecord{5f76ffd u0 com.tarteel.app/.MainActivity t8}
+  start_app=OK
+  dump_shell0=ok bytes=13076
+  shot=rel6_shell0.png bytes=140673
+  shell0_focus=  mCurrentFocus=Window{7b2c8d6 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.
+  shell0_texts=32
+== 4) تبويب المصحف ← البقرة ==
+  rel_nav_mushaf_xy=664 2192
+  dump_d4=ok bytes=13076
+  dialogs=clear_at_4
+  dump_afternav=ok bytes=13076
+  shot=rel6_afternav.png bytes=140673
+  afternav_focus=  mCurrentFocus=Window{7b2c8d6 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.
+  afternav_texts=32
+  rel_surah_row=540 1684 name=البقرة
+  dump_d5=FAIL
+  dialogs=clear_at_5
+== 5) القياس: كارت المشغّل والحالة المتصلة ==
+  dump_page=FAIL
+  page_tree=FAIL
+  shot=rel6_page.png bytes=291332
+  page_focus=  mCurrentFocus=Window{7b2c8d6 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.
+  page_texts=0
+  page_has_mottasela=NO
+    mottasela_node=NONE
+  page_has_مشغل=0
+  page_has_المشغل=0
+  page_has_التلاوة=0
+  page_has_قارئ=0
+  page_has_إيقاف=0
+  page_has_تشغيل=0
+  media_session=Last MediaButtonReceiver: MBR {pi=PendingIntent{e997b64: PendingIntentRecord{e4a31cd com.tarteel.app broadcastIntent}}, 
+    session_state=null
+    session_state=PlaybackState
+    session_state=ERROR
+  hide_error_dialogs_restored=0
+== نهاية تحقّق v6 ==

@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.tarteel.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.tarteel.app/.MainActivity
+TotalTime: 5499
+WaitTime: 5533
+Complete
