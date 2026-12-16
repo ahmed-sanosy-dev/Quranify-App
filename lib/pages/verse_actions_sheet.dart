@@ -47,8 +47,11 @@ Future<void> shareVerseText({
 Future<void> shareVerseAsImage({
   required QuranVerse verse,
   required String surahName,
+  TarteelPalette? palette,
 }) async {
-  final bytes = await const VerseImageRenderer().render(
+  // الصورة بألوان الثيم المختار: اللي بيشوفها بره التطبيق لازم تشبه اللي
+  // جواه.
+  final bytes = await VerseImageRenderer(palette: palette).render(
     verse: verse,
     surahName: surahName,
   );

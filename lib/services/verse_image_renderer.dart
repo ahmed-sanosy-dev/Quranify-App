@@ -13,16 +13,27 @@ import 'package:quran_fi/themes/tarteel_tokens.dart';
 /// بنرسم بالـCanvas مباشرة مش بـWidget: الرسم ده بيشتغل من غير شجرة واجهة،
 /// فبيتقدر يتاخد منه صورة في اختبار عادي بدون جهاز، والناتج ثابت.
 class VerseImageRenderer {
-  const VerseImageRenderer({this.width = 1080, this.height = 1350});
+  const VerseImageRenderer({
+    this.width = 1080,
+    this.height = 1350,
+    this.palette,
+  });
 
   final int width;
   final int height;
 
-  static const Color _backgroundTop = Color(0xFF14201F);
-  static const Color _backgroundBottom = Color(0xFF0C1413);
-  static const Color _accent = Color(0xFF6FBDB3);
-  static const Color _text = Color(0xFFEDE6D8);
-  static const Color _muted = Color(0xFF8FA6A2);
+  /// لوحة الثيم المختار. **كل لون في الصورة منها** — قبل كده كانت الصورة
+  /// بباليت غامق ثابت، فمستخدم «ورق المصحف» أو «نيلي» كان بيشارك بوستر
+  /// غامق مش شبه تطبيقه، وهي الحاجة الوحيدة اللي بتطلع بره التطبيق.
+  final TarteelPalette? palette;
+
+  TarteelPalette get _p => palette ?? TarteelTokens.dark;
+
+  Color get _backgroundTop => _p.surface;
+  Color get _backgroundBottom => _p.background;
+  Color get _accent => _p.accent;
+  Color get _text => _p.text;
+  Color get _muted => _p.secondaryText;
 
   Future<Uint8List> render({
     required QuranVerse verse,
@@ -35,7 +46,7 @@ class VerseImageRenderer {
     canvas.drawRect(
       Offset.zero & size,
       Paint()
-        ..shader = const LinearGradient(
+        ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: <Color>[_backgroundTop, _backgroundBottom],

@@ -285,7 +285,11 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
         if (choice == VerseShareChoice.text) {
           await shareVerseText(verse: verse, surahName: surahName);
         } else {
-          await shareVerseAsImage(verse: verse, surahName: surahName);
+          await shareVerseAsImage(
+            verse: verse,
+            surahName: surahName,
+            palette: context.tarteelPalette,
+          );
         }
       case VerseOption.save:
         await toggleVerseSaved(context, verse: verse);
