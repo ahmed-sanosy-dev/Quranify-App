@@ -428,8 +428,11 @@ PYX
   ui all "$DIR/shx_${tag}.xml" 2>/dev/null | grep -E "أذان|الفجر|كتم|إيقاف|الآن|now|hours|minutes" | head -8 | while IFS= read -r l; do say "    $l"; done
   # الكارت المخصص مش نص: العدّاد بيتقاس بالبكسل، فصورتين بينهم ١٠ ثواني
   shot shade_${tag}_open_a
-  sleep 10
+  sleep 30
   shot shade_${tag}_open_b
+  sleep 30
+  shot shade_${tag}_open_c
+  say "  open_md5=$(md5sum "$DIR/shade_${tag}_open_a.png" "$DIR/shade_${tag}_open_b.png" "$DIR/shade_${tag}_open_c.png" 2>/dev/null | cut -d' ' -f1 | tr '\n' ' ')"
   say "  open_card_texts:"
   ui all "$DIR/shx_${tag}.xml" 2>/dev/null | head -30 | while IFS= read -r l; do say "    $l"; done
 }
@@ -1642,7 +1645,38 @@ theme_shot() { # theme_shot <id> <nameAr>
   adb shell input swipe 900 1200 150 1200 260 >/dev/null 2>&1
   sleep 3
   dump "thp_$id" >/dev/null 2>&1
-  shot "theme_prayer_$id"
+  tn="$(ui all "$DIR/thp_$id.xml" 2>/dev/null | grep -cE "الفجر|الظهر|العصر|المغرب|العشاء")"
+  tries=0
+  while [ "${tn:-0}" -eq 0 ] && [ $tries -lt 3 ]; do
+    say "  theme_prayer_${id}_widget_missing=1 (محاولة $((tries+1)))"
+    adb shell input swipe 150 1200 900 1200 260 >/dev/null 2>&1
+    sleep 2
+    adb shell input swipe 900 1200 150 1200 260 >/dev/null 2>&1
+    sleep 3
+    dump "thp_$id" >/dev/null 2>&1
+    tn="$(ui all "$DIR/thp_$id.xml" 2>/dev/null | grep -cE "الفجر|الظهر|العصر|المغرب|العشاء")"
+    tries=$((tries+1))
+  done
+  if [ "${tn:-0}" -gt 0 ]; then
+    shot "theme_prayer_$id"
+    if [ "$id" = "mihrab_night" ] && [ ! -f "$DIR/times_beside_widget.png" ]; then
+      tab_settings
+      if scroll_find "مواقيت الصلاة" 12 contains; then
+        say "  times_beside_widget_tap=$(tap_ui sc "مواقيت الصلاة" contains top)"
+        sleep 8
+        dump tbx >/dev/null 2>&1
+        shot times_beside_widget
+        say "  times_beside_widget_texts:"
+        ui all "$DIR/tbx.xml" 2>/dev/null | grep -E "الفجر|الشروق|الظهر|العصر|المغرب|العشاء" | head -12 | while IFS= read -r l; do say "    $l"; done
+      fi
+      home_page1
+      adb shell input swipe 900 1200 150 1200 260 >/dev/null 2>&1
+      sleep 3
+      dump "thp_$id" >/dev/null 2>&1
+    fi
+  else
+    say "  theme_prayer_${id}_shot=SKIPPED (nodes=0 بعد ٣ محاولات)"
+  fi
   say "  theme_prayer_${id}_all_texts:"
   ui all "$DIR/thp_$id.xml" 2>/dev/null | head -26 | while IFS= read -r l; do say "    $l"; done
   say "  theme_prayer_${id}_nodes=$(ui all "$DIR/thp_$id.xml" 2>/dev/null | grep -cE "الفجر|الظهر|العصر|المغرب|العشاء")"
