@@ -58,6 +58,9 @@ class TranslationMeta {
 class TranslatedVerse {
   const TranslatedVerse({required this.text, this.footnotes});
 
+  /// الحواشي مفصولة: رقم العلامة ← النص.
+  Map<int, String> get notes => parseFootnotes(footnotes);
+
   final String text;
   final String? footnotes;
 
@@ -71,6 +74,71 @@ class TranslatedVerse {
   static bool isMarker(String bracketContent) =>
       RegExp(r'^\d+$').hasMatch(bracketContent);
 }
+
+/// كل الترجمات المضمّنة في التطبيق، من الأصول نفسها.
+///
+/// القائمة بتتقرا من `AssetManifest` (كل `assets/translations/*/meta.json`)،
+/// فمستحيل تعرض ترجمة مش موجودة، وإضافة ترجمة تانية = تحط مجلد وتضيفه في
+/// `pubspec`، مش تعديل قائمة في الكود.
+class BundledTranslations {
+  const BundledTranslations({AssetBundle? bundle}) : _bundle = bundle;
+
+  final AssetBundle? _bundle;
+
+  Future<List<TranslationMeta>> available() async {
+    final bundle = _bundle ?? rootBundle;
+    final manifest = await AssetManifest.loadFromAssetBundle(bundle);
+    final keys = manifest
+        .listAssets()
+        .where((key) =>
+            key.startsWith('assets/translations/') &&
+            key.endsWith('/meta.json'))
+        .toList()
+      ..sort();
+    final metas = <TranslationMeta>[];
+    for (final key in keys) {
+      final raw = await bundle.loadString(key);
+      metas.add(
+          TranslationMeta.fromJson(jsonDecode(raw) as Map<String, dynamic>));
+    }
+    return metas;
+  }
+}
+
+/// اسم اللغة بالعربي للعرض (البيانات فيها كود اللغة).
+String translationLanguageAr(String code) => switch (code) {
+      'en' => 'الإنجليزية',
+      'ar' => 'العربية',
+      'fr' => 'الفرنسية',
+      'ur' => 'الأردية',
+      _ => code,
+    };
+
+/// الحواشي من نص `f` لماب: رقم العلامة ← نص الحاشية.
+///
+/// **الفصل بالعلامة مش بالسطر.** حاشية واحدة ممكن تبقى أكتر من سطر، وسطر
+/// جديد جوه حاشية مش معناه حاشية جديدة — أي فصل بـ`\n` بيدمج/يقطع غلط.
+/// القاعدة نفسها اللي في النص: أرقام بين قوسين وبس.
+Map<int, String> parseFootnotes(String? raw) {
+  final notes = <int, String>{};
+  if (raw == null || raw.isEmpty) return notes;
+  final pattern = RegExp(r'\[(\d+)\]');
+  final matches = pattern.allMatches(raw).toList();
+  for (var i = 0; i < matches.length; i++) {
+    final start = matches[i].end;
+    final end = i + 1 < matches.length ? matches[i + 1].start : raw.length;
+    notes[int.parse(matches[i].group(1)!)] =
+        raw.substring(start, end).trim();
+  }
+  return notes;
+}
+
+/// قيمة صف الترجمة في الإعدادات: «اللغة · المترجم/الناشر».
+///
+/// النسخة مش هنا — مكانها شاشة التفاصيل و«عن التطبيق»، لأن المستخدم بيختار
+/// ترجمة باسمها مش برقم إصدارها. والاسم كله من `meta.json`.
+String translationRowLabel(TranslationMeta meta) =>
+    '${translationLanguageAr(meta.language)} · ${meta.publisher}';
 
 class BundledTranslation {
   BundledTranslation({

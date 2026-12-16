@@ -141,6 +141,12 @@ class TarteelTokens {
   /// منحنى الحركة: بدون ارتداد.
   static const Curve motionCurve = Curves.easeInOut;
 
+  /// نص الترجمة: ١٤sp بارتفاع سطر ١٫٦ (قرار المراجعة ١٦ ديسمبر ٢٠٢٦).
+  ///
+  /// الاختبارات بتقرا نفس الثابتين، فأي تغيير في المقاس مش بيبقى اختبار كدّاب.
+  static const double translationFontSize = 14;
+  static const double translationLineHeight = 1.6;
+
   /// مسافات واسعة كما في الموك-أب.
   static const double spaceXs = 8;
   static const double spaceSm = 12;

@@ -26,8 +26,7 @@ void main() {
     expect(find.textContaining('Unlicense'), findsWidgets);
     expect(find.textContaining('Public Domain Mark 1.0'), findsWidgets);
     expect(find.textContaining('mp3quran.net'), findsWidgets);
-    expect(
-        find.text('fawazahmed0/hadith-api (Unlicense)'), findsOneWidget);
+    expect(find.text('fawazahmed0/hadith-api (Unlicense)'), findsOneWidget);
   });
 
   testWidgets('روابط الدعم معروضة كأسماء قابلة للضغط', (tester) async {
@@ -90,8 +89,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('إسناد الأذكار'), findsOneWidget);
     expect(
-      find.text(
-          'Duas & Azkar with Translation and Transliteration, SAKINA DevGroup'),
-      findsOneWidget);
+        find.text(
+            'Duas & Azkar with Translation and Transliteration, SAKINA DevGroup'),
+        findsOneWidget);
   });
 }

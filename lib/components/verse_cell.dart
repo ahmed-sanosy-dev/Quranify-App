@@ -5,6 +5,8 @@ import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/services/reading_settings.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
+import 'translation_text.dart';
+
 /// خلية آية واحدة في سطح القراءة.
 ///
 /// الشكل مقصود: العمود بيطول على قد المحتوى (مفيش ارتفاع ثابت)، فالترجمة لما
@@ -119,15 +121,20 @@ class VerseCell extends StatelessWidget {
                     // النقطة بتقفز لأول السطر (`.Say, He is Allah`).
                     child: Directionality(
                       textDirection: TextDirection.ltr,
-                      child: Text(
-                        translationText,
-                        textAlign: TextAlign.right,
-                        style: TextStyle(
-                          fontFamily: TarteelTokens.bodyFontFamily,
-                          fontSize: fontSize * 0.68,
-                          height: 1.55,
-                          color: colors.onSurface.withValues(alpha: 0.9),
+                      // علامات الحواشي `[n]` بتبقى قرص جوه النص نفسه
+                      // (translationSpan)، مش رقم عريان ومش طبقة فوق النص.
+                      child: Text.rich(
+                        translationSpan(
+                          text: translationText,
+                          style: TextStyle(
+                            fontFamily: TarteelTokens.bodyFontFamily,
+                            // ١٤sp بارتفاع سطر ١٫٦ (قرار المراجعة ١٦ ديسمبر).
+                            fontSize: TarteelTokens.translationFontSize,
+                            height: TarteelTokens.translationLineHeight,
+                            color: colors.onSurface.withValues(alpha: 0.9),
+                          ),
                         ),
+                        textAlign: TextAlign.right,
                       ),
                     ),
                   ),

@@ -55,6 +55,20 @@ void main() {
     expect(offenders, isEmpty,
         reason: 'رقم النسخة بيتقرا من meta.json مش من نص مكتوب');
   });
+
+  test('قائمة الترجمات بتيجي من الأصول: واحدة بس، ومفيش ترجمة مش موجودة',
+      () async {
+    final available =
+        await BundledTranslations().available();
+    expect(available, hasLength(1));
+    expect(available.single.key, 'english_saheeh');
+    expect(available.single.language, 'en');
+  });
+
+  test('اسم اللغة للعرض بالعربي', () {
+    expect(translationLanguageAr('en'), 'الإنجليزية');
+    expect(translationLanguageAr('fr'), 'الفرنسية');
+  });
 }
 
 /// أصل محلي بدل `rootBundle` في الاختبارات.

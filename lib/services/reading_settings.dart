@@ -41,6 +41,23 @@ class ReadingSettings {
   /// مفعّل). الصوت بيفضل صوت القارئ المختار؛ التمييز بس هو اللي بيتحرّك.
   static const String wordByWordKey = 'wordByWordEnabled';
 
+  /// الترجمة المختارة — مفتاح المجلد جوه `assets/translations/`.
+  ///
+  /// الاختيار نفسه مش قائمة مكتوبة في الكود: الشاشة بتعرض اللي في الأصول،
+  /// والقيمة دي بتتخزن، ولو الترجمة اتشالت من الأصول بنرجع للافتراضي بدل ما
+  /// نعرض نص مش موجود.
+  static const String translationKeyPref = 'translationKey';
+
+  Future<String?> translationKey() async {
+    final prefs = await _prefs();
+    return prefs.getString(translationKeyPref);
+  }
+
+  Future<void> setTranslationKey(String key) async {
+    final prefs = await _prefs();
+    await prefs.setString(translationKeyPref, key);
+  }
+
   Future<bool> versePlaybackEnabled() async {
     final prefs = await _prefs();
     return prefs.getBool(versePlaybackKey) ?? true;

@@ -29,6 +29,7 @@ import 'package:quran_fi/services/reminder_plan.dart';
 import 'package:quran_fi/services/reminder_scheduler.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/services/prayer_times.dart';
+import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/services/bundled_translation.dart';
 import 'package:quran_fi/services/reading_settings.dart';
 import 'package:quran_fi/services/word_timings.dart';
@@ -66,6 +67,10 @@ class _SettingsPageState extends State<SettingsPage> {
 
   /// بيانات الترجمة المضمّنة (الناشر والنسخة) — من الأصل مش من نص مكتوب.
   TranslationMeta? _translationMeta;
+
+  /// كل الترجمات اللي في الأصول، والمختارة منها.
+  List<TranslationMeta> _translations = const [];
+  String? _translationKey;
   VerseHighlightStyle verseHighlightStyle = VerseHighlightStyle.color;
 
   @override
@@ -89,9 +94,68 @@ class _SettingsPageState extends State<SettingsPage> {
       wordByWordEnabled = wordByWord;
     });
     _checkWordVoice();
-    final meta = await BundledTranslation().meta();
+    final translations = await BundledTranslations().available();
+    final stored = await _readingSettings.translationKey();
     if (!mounted) return;
-    setState(() => _translationMeta = meta);
+    final chosen = translations.where((m) => m.key == stored).firstOrNull ??
+        translations.firstOrNull;
+    setState(() {
+      _translations = translations;
+      _translationKey = chosen?.key;
+      _translationMeta = chosen;
+    });
+  }
+
+  /// اختيار الترجمة: القائمة من الأصول، فمستحيل تعرض ترجمة مش مضمّنة.
+  Future<void> _pickTranslation() async {
+    if (_translations.isEmpty) {
+      await _loadReadingSettings();
+    }
+    if (!mounted) return;
+    final picked = await showDialog<TranslationMeta>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('الترجمة'),
+        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              for (final meta in _translations)
+                ListTile(
+                  title: Text(translationRowLabel(meta)),
+                  subtitle: Text('النسخة ${arabicDigits(meta.version)}'),
+                  trailing: meta.key == _translationKey
+                      ? const Icon(Icons.check)
+                      : null,
+                  onTap: () => Navigator.of(dialogContext).pop(meta),
+                ),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(24, 8, 24, 0),
+                child: Text(
+                  'النص مضمّن في التطبيق ويُعرض كما أصدره الناشر بلا تعديل.',
+                  style: TextStyle(fontSize: 12),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('تمام'),
+          ),
+        ],
+      ),
+    );
+    if (picked == null || !mounted) return;
+    await _readingSettings.setTranslationKey(picked.key);
+    if (!mounted) return;
+    setState(() {
+      _translationKey = picked.key;
+      _translationMeta = picked;
+    });
   }
 
   /// وضع كلمة-كلمة بيتكلم بصوت مين؟ بنسأل الخادم مرة، والجواب بيظهر في صف
@@ -122,35 +186,12 @@ class _SettingsPageState extends State<SettingsPage> {
     await _checkWordVoice();
   }
 
-  /// قيمة صف الترجمة: الناشر والنسخة من `meta.json`.
+  /// قيمة صف الترجمة: اللغة · اسم المترجم/الناشر — زي ما المستخدم بيختار
+  /// ترجمة، مش زي ما بيتدقق في رخصة. النسخة مكانها شاشة التفاصيل.
   String get _translationValue {
     final meta = _translationMeta;
     if (meta == null) return 'بتتحمّل…';
-    return '${meta.publisher} · ${meta.version}';
-  }
-
-  void _showTranslationInfo() {
-    final meta = _translationMeta;
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('الترجمة'),
-        content: Text(
-          meta == null
-              ? 'بتتحمّل بيانات الترجمة.'
-              : '${meta.title}\n\nالناشر: ${meta.publisher}\n'
-                  'النسخة: ${meta.version}\nالمصدر: ${meta.source}\n\n'
-                  'النص مضمّن في التطبيق ويُعرض كما أصدره الناشر بلا تعديل، '
-                  'والحواشي في موضعها من الآية.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('تمام'),
-          ),
-        ],
-      ),
-    );
+    return translationRowLabel(meta);
   }
 
   /// اسم شكل علامة المتابعة زي ما هو في التصميم (§١٩٫٢).
@@ -553,7 +594,7 @@ class _SettingsPageState extends State<SettingsPage> {
             label: 'الترجمة',
             icon: Icons.translate,
             value: _translationValue,
-            onTap: _showTranslationInfo,
+            onTap: _pickTranslation,
           ),
           settingsValueRow(
             context,
