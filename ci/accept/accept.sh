@@ -113,15 +113,23 @@ start_app() {
   local k=0 f
   adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
   adb shell wm dismiss-keyguard >/dev/null 2>&1
+  say "  resolve_activity=$(adb shell cmd package resolve-activity --brief $APP 2>&1 | tail -1 | tr -d '\r' | cut -c1-90)"
   while [ $k -lt 5 ]; do
-    adb shell am start -W -n "$APP/com.tarteel.app.MainActivity" >/dev/null 2>&1
+    adb shell am start -W -n "$APP/com.tarteel.app.MainActivity" > "$DIR/amstart_$k.txt" 2>&1
+    say "  amstart_${k}=$(tr '\n' ' ' < "$DIR/amstart_$k.txt" | cut -c1-140)"
     sleep 4
     f="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
     case "$f" in *"$APP"*) [ $k -gt 0 ] && say "  start_app_attempts=$((k+1))"; return 0 ;; esac
     case "$f" in *permissioncontroller*) [ $k -gt 0 ] && say "  start_app_attempts=$((k+1))"; return 0 ;; esac
     sleep 3; k=$((k+1))
   done
+  adb shell monkey -p $APP -c android.intent.category.LAUNCHER 1 > "$DIR/monkey.txt" 2>&1
+  say "  monkey=$(tr '\n' ' ' < "$DIR/monkey.txt" | cut -c1-140)"
+  sleep 5
+  f="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+  case "$f" in *"$APP"*) say "  start_app=OK_AFTER_MONKEY"; return 0 ;; esac
   say "  start_app=FAILED focus=$(echo "$f" | cut -c1-70)"
+  say "  launch_log=$(adb logcat -d 2>/dev/null | grep -iE "tarteel|ActivityManager.*tarteel" | tail -5 | tr '\n' '|' | cut -c1-200)"
   return 1
 }
 # موضع العلامة: مركز ثقل البكسلات المشبعة في منطقة الآيات
