@@ -1,0 +1,41 @@
+== التكرار على ff39955 ==
+  apk_sha=app_ref=ff399553cc2cdd17b973e89d610adda0219bd79c
+  harness_sha=9a54db6fbdd02bdb1d8741821ed2d6a908446801
+  apk_path=./apk/build/app/outputs/flutter-apk/app-x86_64-release.apk
+  install=Success
+  launch_focus=  mCurrentFocus=Window{50464d2 u0 com.google.android.apps.nexuslauncher/com.google.android
+  dump_perm=ok bytes=4156
+  perm_dialog_allow=NONE
+  dump_perm2=ok bytes=4156
+  after_perm_focus=  mCurrentFocus=Window{50464d2 u0 com.google.android.apps.nexuslauncher/com.goog
+  after_perm_allow_still=0
+  dump_surahlist=ok bytes=4156
+  surah_row=NONE
+  dump_versepage=ok bytes=4156
+  verse_nodes=0
+  dump_playeraa=ok bytes=4156
+  playeraa_stop=0
+  playeraa_repeat=0
+  playeraa_fallback=verse_sheet
+  verse_tap=NONE
+  dump_sheet=ok bytes=4156
+  sheet_play=NONE
+  dump_player=ok bytes=4156
+  shot=player_open.png bytes=130091
+  player_texts:
+  repeat_nodes=0
+  repeat_tap=NONE
+  dump_repeatmenu=ok bytes=4156
+  shot=repeat_menu.png bytes=129407
+  repeat_menu_texts:
+  pick3=NONE
+  dump_repeat_on=ok bytes=4156
+  shot=repeat_on.png bytes=129407
+  repeat_on_texts:
+  shot=mark_1.png bytes=129407
+  marker_1=mark_y_min=1218 mark_y_max=1383 mark_y_centre=1344 px=28
+  shot=mark_2.png bytes=129407
+  marker_2=mark_y_min=1218 mark_y_max=1383 mark_y_centre=1344 px=28
+  shot=mark_3.png bytes=129407
+  marker_3=mark_y_min=1218 mark_y_max=1383 mark_y_centre=1344 px=28
+== نهاية التكرار ==
