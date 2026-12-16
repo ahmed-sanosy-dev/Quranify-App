@@ -20,6 +20,7 @@ import 'package:flutter/services.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/pages/tafsir_sheet.dart';
 import 'package:quran_fi/services/khatma_run.dart';
+import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/services/mushaf_pages.dart';
 import 'package:quran_fi/services/mushaf_position.dart';
 import 'package:quran_fi/services/quran_repository.dart';
@@ -85,6 +86,7 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     // مشغّل الصوت مش مسجّل في تستات الويدجت اللي بتبني الصفحة لوحدها،
     // وفي التطبيق الحقيقي مسجّل دايمًا (service_locator).
     if (getIt.isRegistered<VersePlayerService>()) _ensureVersePlayer();
+    _listenContinuous();
   }
 
   /// وضع كلمة-كلمة من الإعدادات (بيتقري مرة عند الفتح).
@@ -156,6 +158,40 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
 
   /// حالة المشغّل داخل الصفحة (§١٩٫٤).
   bool _playing = false;
+
+  /// تقدّم السورة في التلاوة المتصلة (٠..١)، من مشغّل السورة مش من الآية.
+  double _surahProgress = 0;
+
+  /// رقم السورة اللي المشغّل الرئيسي شغّال عليها، أو null.
+  int? _continuousSurahId() {
+    if (!getIt.isRegistered<PageManager>()) return null;
+    return getIt<PageManager>().currentSurahId;
+  }
+
+  void _onSurahProgress() {
+    if (!mounted || !getIt.isRegistered<PageManager>()) return;
+    final state = getIt<PageManager>().progressNotifier.value;
+    final total = state.total.inMilliseconds;
+    final value = total <= 0
+        ? 0.0
+        : (state.current.inMilliseconds / total).clamp(0.0, 1.0).toDouble();
+    if ((value - _surahProgress).abs() < 0.005) return;
+    setState(() => _surahProgress = value);
+  }
+
+  /// بيتابع مشغّل السورة: العنصر اللي شغّال + تقدّمه.
+  void _listenContinuous() {
+    if (!getIt.isRegistered<PageManager>()) return;
+    final pm = getIt<PageManager>();
+    pm.progressNotifier.addListener(_onSurahProgress);
+    _surahSub ??= getIt<AudioHandler>().mediaItem.listen((item) {
+      if (!mounted) return;
+      // عنصر جديد ⇒ إما تلاوة متصلة بدأت أو آية-آية بدأت؛ الاتنين بيعيدوا الرسم.
+      setState(() {});
+    });
+  }
+
+  StreamSubscription<MediaItem?>? _surahSub;
   double _progress = 0;
   String _reciterName = '';
   StreamSubscription<PlaybackState>? _playbackSub;
@@ -349,6 +385,11 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     _versePlayer?.progress.removeListener(_onProgress);
     _playbackSub?.cancel();
     _playbackSub = null;
+    _surahSub?.cancel();
+    _surahSub = null;
+    if (getIt.isRegistered<PageManager>()) {
+      getIt<PageManager>().progressNotifier.removeListener(_onSurahProgress);
+    }
     // مفيش dispose للمشغّل: ملك التطبيق، والتشغيل بيكمل بعد الصفحة.
     _controller.dispose();
     super.dispose();
@@ -539,9 +580,12 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     final pages = _pages;
 
     final verses = _playingVerse;
-    final playerCard = verses == null
-        ? null
-        : ReadingPlayerCard(
+    // الحالة التانية في §١٩٫٤: تلاوة متصلة (السورة كاملة من التبويب أو من
+    // الفهرس) — المشغّل الرئيسي شغّال ومفيش آية مختارة. قبل كده كان الصوت
+    // بيمشي والشاشة ساكتة: مفيش كارت ولا علامة ولا طريقة توقف.
+    final continuousSurah = verses == null ? _continuousSurahId() : null;
+    final playerCard = verses != null
+        ? ReadingPlayerCard(
             reciterName: _reciterName,
             statusLine: readingPlayerStatus(
               ayah: verses.ayah,
@@ -556,7 +600,21 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
             // الحالة من المشغّل الواحد، فالزرار بيفضل صادق بعد قفل الشاشة.
             repeatTimes: getIt<VersePlayerService>().repeatTimes,
             onRepeat: _pickRepeat,
-          );
+          )
+        : continuousSurah == null
+            ? null
+            : ReadingPlayerCard(
+                reciterName: _reciterName,
+                statusLine:
+                    _playing ? 'تلاوة متصلة' : 'تلاوة متصلة · موقوفة',
+                playing: _playing,
+                // تقدّم السورة مش داخل الآية (§١٩٫٤).
+                progress: _surahProgress,
+                onPlayPause: _togglePlayPause,
+                onPrevious: () => getIt<AudioHandler>().skipToPrevious(),
+                onNext: () => getIt<AudioHandler>().skipToNext(),
+                // التكرار ميزة آية-آية، فمفيش زرار في الحالة المتصلة.
+              );
 
     return Scaffold(
       backgroundColor: colors.surface,
