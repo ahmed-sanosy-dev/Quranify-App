@@ -8,6 +8,7 @@ import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:quran_fi/services/verse_player.dart';
 import 'package:quran_fi/components/mushaf_page_text.dart';
 import 'package:quran_fi/components/reading_player_card.dart';
+import 'package:quran_fi/components/verse_options_card.dart';
 import 'package:quran_fi/consts/recitations.dart';
 import 'package:quran_fi/l10n/reciter_names_ar.dart';
 import 'package:quran_fi/components/mushaf_verse_spans.dart';
@@ -15,6 +16,7 @@ import 'package:quran_fi/services/reading_settings.dart';
 import 'package:quran_fi/services/word_audio.dart';
 import 'package:quran_fi/services/word_timings.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/pages/tafsir_sheet.dart';
@@ -263,18 +265,23 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
   }
 
   /// الدوس على آية في الصفحة يفتح خياراتها (تشغيل · تفسير · نسخ · مشاركة · حفظ).
-  void _openVerseActions(QuranVerse verse) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      isScrollControlled: true,
-      builder: (_) => VerseActionsSheet(
-        verse: verse,
-        surahName: _surahNameOf(verse.surah),
-        mushaf: widget.mushaf,
-        onPlay: () => _playAyah(verse.surah, verse.ayah),
-      ),
-    );
+  /// خيارات الآية: بطاقة مثبّتة تحت الآية الملموسة، مش bottom sheet (§١٩٫٥).
+  Future<void> _openVerseActions(QuranVerse verse, Rect? anchor) async {
+    final option = await showVerseOptionsCard(context, anchor: anchor);
+    if (!mounted || option == null) return;
+    final surahName = _surahNameOf(verse.surah);
+    switch (option) {
+      case VerseOption.play:
+        await _playAyah(verse.surah, verse.ayah);
+      case VerseOption.tafsir:
+        openVerseTafsirSheet(context, verse: verse, mushaf: widget.mushaf);
+      case VerseOption.copy:
+        await copyVerseToClipboard(context, verse: verse, surahName: surahName);
+      case VerseOption.share:
+        await shareVerseText(verse: verse, surahName: surahName);
+      case VerseOption.save:
+        await toggleVerseSaved(context, verse: verse);
+    }
   }
 
   Future<void> _load() async {
@@ -721,8 +728,9 @@ class _PageView extends StatefulWidget {
   final QuranMushaf? mushaf;
   final double fontScale;
 
-  /// دوسة على آية في الصفحة. null = الصفحة للقراءة بس.
-  final void Function(QuranVerse verse)? onVerseTap;
+  /// دوسة على آية في الصفحة. [Rect] هو مكان الآية على الشاشة (لتثبيت
+  /// البطاقة تحتها). null = الصفحة للقراءة بس.
+  final void Function(QuranVerse verse, Rect? anchor)? onVerseTap;
 
   /// الآية المعلَّمة (اللي بتتقرا دلوقتي) في الصفحة دي.
   final ({int surah, int ayah})? highlighted;
@@ -752,6 +760,13 @@ class _PageViewState extends State<_PageView> {
 
   /// مستمعات الدوس على الآيات: لازم تتشال مع الصفحة، وإلا بتتسرّب.
   final List<TapGestureRecognizer> _recognizers = <TapGestureRecognizer>[];
+
+  /// مفاتيح نصوص الصفحة وأماكن آياتها: البطاقة بتتثبّت من مكان الآية.
+  final Map<GlobalKey, MushafVerseMarks> _textKeys =
+      <GlobalKey, MushafVerseMarks>{};
+
+  /// مفتاح ثابت لكل مقطع صفحة، عشان نلاقي فقرة الرسم وقت الدوس.
+  final Map<String, GlobalKey> _segmentKeys = <String, GlobalKey>{};
 
   @override
   void dispose() {
@@ -1073,18 +1088,38 @@ class _PageViewState extends State<_PageView> {
       wordWashAlpha:
           Theme.of(context).brightness == Brightness.light ? 0.20 : 0.26,
     );
-    return MushafPageText(
-      // مفتاح للنص نفسه: اختبار R1-١ بيقيس حجم الخط ورسم الصفحة منه.
-      textKey: mushafVerseTextKeyFor(
-          segment.verses.first.surah, segment.verses.first.ayah),
-      spans: built.spans,
-      marks: built.marks,
-      style: baseStyle.copyWith(fontSize: fontSize),
-      textAlign: align,
-      accent: colors.primary,
-      highlightStyle: widget.highlightStyle,
-      washAlpha: Theme.of(context).brightness == Brightness.light ? 0.20 : 0.26,
+    final textKey = mushafVerseTextKeyFor(
+        segment.verses.first.surah, segment.verses.first.ayah);
+    final segmentId =
+        '${segment.verses.first.surah}:${segment.verses.first.ayah}';
+    final segmentKey = _segmentKeys.putIfAbsent(segmentId, () => GlobalKey());
+    _textKeys[segmentKey] = built.marks;
+    return KeyedSubtree(
+      key: segmentKey,
+      child: MushafPageText(
+        // مفتاح للنص نفسه: اختبار R1-١ بيقيس حجم الخط ورسم الصفحة منه.
+        textKey: textKey,
+        spans: built.spans,
+        marks: built.marks,
+        style: baseStyle.copyWith(fontSize: fontSize),
+        textAlign: align,
+        accent: colors.primary,
+        highlightStyle: widget.highlightStyle,
+        washAlpha:
+            Theme.of(context).brightness == Brightness.light ? 0.20 : 0.26,
+      ),
     );
+  }
+
+  /// أول `RenderParagraph` جوه شجرة الرسم (النص جوه رسّام العلامات).
+  RenderParagraph? _paragraphIn(RenderObject? root) {
+    if (root == null) return null;
+    if (root is RenderParagraph) return root;
+    RenderParagraph? found;
+    root.visitChildren((child) {
+      found ??= _paragraphIn(child);
+    });
+    return found;
   }
 
   /// الآيات متصلة كما في المصحف (المنطق في `mushafVerseSpans`).
@@ -1113,9 +1148,40 @@ class _PageViewState extends State<_PageView> {
   TapGestureRecognizer? _recognizerFor(QuranVerse verse) {
     final onTap = widget.onVerseTap;
     if (onTap == null) return null;
-    final recognizer = TapGestureRecognizer()..onTap = () => onTap(verse);
+    final recognizer = TapGestureRecognizer()
+      ..onTap = () => onTap(verse, _anchorFor(verse));
     _recognizers.add(recognizer);
     return recognizer;
+  }
+
+  /// مكان الآية على الشاشة من صناديق أسطرها في الفقرة المرسومة.
+  ///
+  /// من غير الحساب ده البطاقة مش هتعرف تثبت تحت الآية، وهو الفرق بين سطح
+  /// خيارات مصحفي وبين bottom sheet.
+  Rect? _anchorFor(QuranVerse verse) {
+    for (final entry in _textKeys.entries) {
+      final range = entry.value.rangeOf(verse.surah, verse.ayah);
+      if (range == null) continue;
+      final render = _paragraphIn(entry.key.currentContext?.findRenderObject());
+      if (render == null) continue;
+      final boxes = render.getBoxesForSelection(TextSelection(
+        baseOffset: range.start,
+        extentOffset: range.end,
+      ));
+      if (boxes.isEmpty) continue;
+      var rect = Rect.fromLTRB(
+        boxes.first.left,
+        boxes.first.top,
+        boxes.first.right,
+        boxes.first.bottom,
+      );
+      for (final box in boxes.skip(1)) {
+        rect = rect.expandToInclude(
+            Rect.fromLTRB(box.left, box.top, box.right, box.bottom));
+      }
+      return rect.shift(render.localToGlobal(Offset.zero));
+    }
+    return null;
   }
 }
 

@@ -20,7 +20,16 @@ import 'package:quran_fi/themes/tarteel_tokens.dart';
 /// `TextSpan` مابيدعمش حشوة ولا نصف قطر — والحشوة هي اللي بتبعد الخلفية عن
 /// الحركات فوق الحروف وتحتها.
 class MushafVerseMarks {
-  const MushafVerseMarks({this.verse, this.word});
+  const MushafVerseMarks({
+    this.verse,
+    this.word,
+    this.ranges = const <String, ({int start, int end})>{},
+  });
+
+  /// مكان كل آية في النص المتصل، مفتاحه «سورة:آية».
+  ///
+  /// بيتستعمل وقت الدوس: البطاقة بتتثبّت تحت الآية الملموسة، فمحتاجة مكانها.
+  final Map<String, ({int start, int end})> ranges;
 
   /// بداية ونهاية نص الآية المعلَّمة.
   final ({int start, int end})? verse;
@@ -29,6 +38,9 @@ class MushafVerseMarks {
   final ({int start, int end})? word;
 
   bool get isEmpty => verse == null && word == null;
+
+  ({int start, int end})? rangeOf(int surah, int ayah) =>
+      ranges['$surah:$ayah'];
 }
 
 /// نفس `mushafVerseSpans` بس بترجّع كمان أماكن الآية والكلمة للرسّام.
@@ -46,6 +58,7 @@ class MushafVerseMarks {
   final spans = <InlineSpan>[];
   ({int start, int end})? verseMark;
   ({int start, int end})? wordMark;
+  final ranges = <String, ({int start, int end})>{};
   var offset = 0;
 
   void add(InlineSpan span, int length) {
@@ -97,6 +110,7 @@ class MushafVerseMarks {
         verse.uthmani.length,
       );
     }
+    ranges['${verse.surah}:${verse.ayah}'] = (start: verseStart, end: offset);
     if (marked) verseMark = (start: verseStart, end: offset);
     final number = '\u2060\uFD3F${arabicDigits(verse.ayah)}\uFD3E ';
     add(
@@ -113,7 +127,11 @@ class MushafVerseMarks {
   }
   return (
     spans: spans,
-    marks: MushafVerseMarks(verse: verseMark, word: wordMark),
+    marks: MushafVerseMarks(
+      verse: verseMark,
+      word: wordMark,
+      ranges: ranges,
+    ),
   );
 }
 

@@ -17,6 +17,63 @@ String verseShareText({
     '${verse.uthmani} ﴿${arabicDigits(verse.ayah)}﴾\n'
     'سورة $surahName — الآية ${arabicDigits(verse.ayah)}';
 
+/// نسخ نص الآية مع رسالة تأكيد. مشترك بين قائمة الآية وبطاقة الخيارات.
+Future<void> copyVerseToClipboard(
+  BuildContext context, {
+  required QuranVerse verse,
+  required String surahName,
+}) async {
+  await Clipboard.setData(ClipboardData(
+    text: verseShareText(verse: verse, surahName: surahName),
+  ));
+  if (!context.mounted) return;
+  ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+    content: Text('اتنسخت الآية ${arabicDigits(verse.ayah)}'),
+    duration: const Duration(seconds: 2),
+  ));
+}
+
+/// مشاركة نص الآية.
+Future<void> shareVerseText({
+  required QuranVerse verse,
+  required String surahName,
+}) async {
+  await SharePlus.instance.share(
+    ShareParams(text: verseShareText(verse: verse, surahName: surahName)),
+  );
+}
+
+/// حفظ/شيل الآية مع رسالة تأكيد. بيرجّع الحالة الجديدة.
+Future<bool> toggleVerseSaved(
+  BuildContext context, {
+  required QuranVerse verse,
+  VerseFavorites favorites = const VerseFavorites(),
+}) async {
+  final added = await favorites.toggle(verse.surah, verse.ayah);
+  if (!context.mounted) return added;
+  ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+    content: Text(added
+        ? 'اتحفظت الآية ${arabicDigits(verse.ayah)}'
+        : 'شيلنا الآية ${arabicDigits(verse.ayah)} من المحفوظ'),
+    duration: const Duration(seconds: 2),
+  ));
+  return added;
+}
+
+/// ورقة التفسير لآية واحدة.
+void openVerseTafsirSheet(
+  BuildContext context, {
+  required QuranVerse verse,
+  QuranMushaf? mushaf,
+}) {
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Theme.of(context).colorScheme.surface,
+    builder: (_) => TafsirSheet(verses: <QuranVerse>[verse], mushaf: mushaf),
+  );
+}
+
 /// قائمة إجراءات الآية: الدوس على أي آية في صفحة القراءة يفتحها.
 ///
 /// الإجراءات: تشغيل الآية (لو اتوفّر `onPlay`) · تفسير · نسخ · مشاركة · حفظ.
