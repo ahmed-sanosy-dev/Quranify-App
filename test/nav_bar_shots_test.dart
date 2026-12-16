@@ -10,6 +10,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
@@ -76,13 +77,8 @@ void main() {
             bottomNavigationBar: TarteelBottomNav(
               selectedIndex: 1,
               onSelected: (_) {},
-              items: <TarteelNavItem>[
-                TarteelNavItem(
-                    icon: Icons.access_time, label: l10n.tabPrayerTimes),
-                TarteelNavItem(icon: Icons.menu_book, label: l10n.tabMushaf),
-                TarteelNavItem(icon: Icons.explore, label: l10n.tabQibla),
-                TarteelNavItem(icon: Icons.settings, label: l10n.tabSettings),
-              ],
+              // نفس القايمة اللي التطبيق بيرسمها — مش نسخة.
+              items: tarteelNavItems(l10n),
             ),
           ),
         ),
@@ -99,8 +95,12 @@ void main() {
           .runAsync(() => image.toByteData(format: ui.ImageByteFormat.png));
       final dir = Directory('/tmp/surfaces');
       if (!dir.existsSync()) dir.createSync(recursive: true);
-      File('${dir.path}/nav-${theme.id}.png')
-          .writeAsBytesSync((data as ByteData).buffer.asUint8List());
+      final bytes = (data as ByteData).buffer.asUint8List();
+      File('${dir.path}/nav-${theme.id}.png').writeAsBytesSync(bytes);
+      // بصمة الملف في اللوج: لقطة قديمة بنفس الاسم ما ينفعش تعدّي على إنها
+      // جديدة (حصلت فعلًا: اتبعت لقطة من البيلد القديم بعد ما الأيقونات اتغيّرت).
+      final digest = sha256.convert(bytes).toString().substring(0, 12);
+      debugPrint('SHOT nav-${theme.id} bytes=${bytes.length} sha256=$digest');
       image.dispose();
 
       // الشرط: اللافتة مرسومة فعلًا (خط محمّل) — وإلا اللقطة مش دليل.

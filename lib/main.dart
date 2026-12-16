@@ -511,24 +511,8 @@ class _MyHomePageState extends State<MyHomePage> {
                         bottomNavigationBar: TarteelBottomNav(
                           selectedIndex: pageIndex,
                           onSelected: _selectTabIndex,
-                          items: <TarteelNavItem>[
-                            TarteelNavItem(
-                                // عيلة واحدة للتبويبات: كلها مصمتة
-                                // (١٦ ديسمبر ٢٠٢٦). مفيش نسخة outlined
-                                // للبوصلة — `Icons.explore_outlined` هي نفس
-                                // القرص المصمت — فالعيلة المختلطة كانت
-                                // هتفضل بأوزان مختلفة. والفرق بين المختار
-                                // وغيره: لون التمييز + اللافتة + الحبّة.
-                                icon: Icons.access_time_filled,
-                                label: l10n.tabPrayerTimes),
-                            TarteelNavItem(
-                                icon: Icons.menu_book, label: l10n.tabMushaf),
-                            TarteelNavItem(
-                                icon: Icons.explore, label: l10n.tabQibla),
-                            // §٢٠: تبويب الإعدادات ترس، مش شرائح ضبط.
-                            TarteelNavItem(
-                                icon: Icons.settings, label: l10n.tabSettings),
-                          ],
+                          // مصدر واحد: `tarteelNavItems`.
+                          items: tarteelNavItems(l10n),
                         ),
                         // المواقيت والقبلة والإعدادات عندهم ترويسة خاصة بيهم جوه
                         // الصفحة، فمفيش AppBar خارجي إلا لتبويب المصحف.

@@ -27,6 +27,11 @@ import 'package:quran_fi/pages/about_page.dart';
 import 'package:quran_fi/pages/videos_page.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/pages/surahs_page.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:quran_fi/pages/tafsir_sheet.dart';
+import 'package:quran_fi/services/quran_repository.dart';
+import 'package:quran_fi/services/tafsir_repository.dart';
 import 'package:quran_fi/pages/settings_page.dart';
 import 'package:quran_fi/services/download_manager.dart';
 import 'package:quran_fi/services/download_source.dart';
@@ -53,6 +58,22 @@ class _SilentSource implements DownloadSource {
 
   @override
   Future<void> cancel({required int surahId, required int reciterId}) async {}
+}
+
+/// عميل HTTP وهمي للتفسير: بيرجّع نص ثابت بدل الشبكة.
+class _FakeTafsirClient extends http.BaseClient {
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final body = utf8.encode(jsonEncode(<String, String>{
+      'text': 'تفسير ميسّر للآية: بيان معنى الكلمات وسبب النزول باختصار، '
+          'ومعناه أن العبد يبدأ باسم الله مستعينًا به في قراءته.',
+    }));
+    return http.StreamedResponse(
+      Stream<List<int>>.value(body),
+      200,
+      headers: <String, String>{'content-type': 'application/json'},
+    );
+  }
 }
 
 class _NoInitPageManager extends PageManager {
@@ -97,6 +118,19 @@ void main() {
     'السبحة': () => const TasbihPage(),
     'أسماء الله الحسنى': () => const AsmaAllahPage(),
     'المصحف': () => const MushafPage(),
+    'التفاسير': () => Scaffold(
+          body: TafsirSheet(
+            verses: const <QuranVerse>[
+              QuranVerse(
+                surah: 1,
+                ayah: 1,
+                uthmani: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+                simple: 'بسم الله الرحمن الرحيم',
+              ),
+            ],
+            repository: TafsirRepository(client: _FakeTafsirClient()),
+          ),
+        ),
     'المصحف (قائمة السور)': () => SurahsPage(
           surahIconKey: GlobalKey(),
           surahs: getIt<PageManager>().surahs,

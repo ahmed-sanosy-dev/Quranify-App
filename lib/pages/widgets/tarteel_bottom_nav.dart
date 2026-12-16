@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/themes/tarteel_shadow.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
@@ -242,3 +243,22 @@ class _NavTab extends StatelessWidget {
     );
   }
 }
+
+/// تبويبات الشريط الأربعة — **مصدر واحد** للتطبيق واللقطات.
+///
+/// السبب (١٦ ديسمبر ٢٠٢٦): هارنس اللقطات كان بيكرّر قايمة الأيقونات بنفسه،
+/// فبعد ما الأيقونات اتوحّدت في `main.dart` اللقطة فضلت بتصوّر القايمة القديمة
+/// (ساعة بإطار رفيع) وأنا بعت الصورة على إنها من الكود الجديد. قايمة مكرّرة
+/// في الهارنس = هارنس بيصوّر نفسه مش التطبيق.
+List<TarteelNavItem> tarteelNavItems(AppLocalizations l10n) => <TarteelNavItem>[
+      // عيلة واحدة: كلها مصمتة. مفيش نسخة outlined للبوصلة
+      // (`Icons.explore_outlined` حلقة رفيعة ٦٤٦ بكسل حبر مقابل ٩٧٢ للمصمتة)،
+      // فالعيلة المصمتة هي الوحيدة اللي الأربعة فيها داخل ±٢٥٪ من الوسيط:
+      // ٧٤٦ · ٩٧٢ · ١٠٦١ · ١٠٦٩.
+      TarteelNavItem(
+          icon: Icons.access_time_filled, label: l10n.tabPrayerTimes),
+      TarteelNavItem(icon: Icons.menu_book, label: l10n.tabMushaf),
+      TarteelNavItem(icon: Icons.explore, label: l10n.tabQibla),
+      // §٢٠: تبويب الإعدادات ترس، مش شرائح ضبط.
+      TarteelNavItem(icon: Icons.settings, label: l10n.tabSettings),
+    ];
