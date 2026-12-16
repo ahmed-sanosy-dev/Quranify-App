@@ -49,7 +49,8 @@ Future<void> pumpFirstRun(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('أول تشغيل: مفيش حقل بحث، والحلقة بتبدأ من الخطوة الأولى',
+  // ١٦ ديسمبر ٢٠٢٦: الجولة بقت كارت واحد، والخروج منه «فهمت» مش «تخطي».
+  testWidgets('أول تشغيل: مفيش حقل بحث، وكارت الجولة ظاهر بمخرجه',
       (tester) async {
     await pumpFirstRun(tester);
 
@@ -57,28 +58,29 @@ void main() {
     expect(find.byType(TextField), findsNothing,
         reason: 'حقل البحث ما بيتبنيش غير لما _isSearching يبقى true');
 
-    // ٢) الحلقة ظاهرة وفيها مخرج واضح.
-    // ملاحظة: ترتيب الخطوات ما ينفعش يتأكد في بيئة الاختبار لأن قائمة السور
-    // فاضية فيها (مفيش تحميل أصول)، فهدف أيقونة السورة ما بيترسمش. الترتيب
-    // بيتأكد في التطبيق الحقيقي بالانتظار اللي في _showInAppTour.
-    expect(find.text('تخطي'), findsOneWidget,
-        reason: 'الحلقة لازم يبقى فيها «تخطي»');
+    // ٢) كارت الجولة ظاهر، ومخرجه «فهمت» — كارت واحد مش خطوات.
+    expect(find.text('ثلاث إيماءات على هذه الشاشة'), findsOneWidget,
+        reason: 'كارت الجولة مش ظاهر على أول تشغيل');
+    expect(find.text('فهمت'), findsOneWidget,
+        reason: 'الكارت لازم يبقى فيه «فهمت»');
+    expect(find.text('تخطي'), findsNothing,
+        reason: '«تخطي» اتشال: «فهمت» هي الخروج الوحيد من الكارت');
   });
 
-  testWidgets('«تخطي» بيخرج من الحلقة وشريط التنقل بيشتغل', (tester) async {
+  testWidgets('«فهمت» بيقفل الكارت وشريط التنقل بيشتغل', (tester) async {
     await pumpFirstRun(tester);
 
-    expect(find.text('تخطي'), findsOneWidget,
-        reason: 'لازم يبقى فيه مخرج واضح من الحلقة');
+    expect(find.text('فهمت'), findsOneWidget,
+        reason: 'لازم يبقى فيه مخرج واضح من الكارت');
 
-    await tester.tap(find.text('تخطي'));
+    await tester.tap(find.text('فهمت'));
     // الحلقة فيها حركة مستمرة، فـpumpAndSettle بيعلّق: بنمشي فريمات محددة.
     for (var i = 0; i < 25; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
 
-    // الحلقة اختفت، وعلم أول تشغيل اتقفل.
-    expect(find.text('تخطي'), findsNothing);
+    // الكارت اختفى، وعلم أول تشغيل اتقفل.
+    expect(find.text('فهمت'), findsNothing);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getBool('isFirstTime'), isFalse);
 
@@ -93,6 +95,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
     expect(find.byType(SettingsPage), findsOneWidget,
-        reason: 'بعد التخطي لازم المستخدم يوصل للإعدادات');
+        reason: 'بعد «فهمت» لازم المستخدم يوصل للإعدادات');
   });
 }
