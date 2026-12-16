@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- زرار «إيقاف الأذان» لثيم «mihrab»: لون التمييز بتاع الثيم، والنص بلون
-     سطح الكارت (غامق على فاتح، فاتح على غامق). -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="#2FD8A8" />
-    <corners android:radius="14dp" />
-</shape>
