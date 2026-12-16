@@ -21,6 +21,7 @@ import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/services/tasbih_state.dart';
 import 'package:quran_fi/services/tilawa_source.dart';
 import 'audio_handler.dart';
+import 'package:quran_fi/services/verse_player_service.dart';
 
 GetIt getIt = GetIt.instance;
 
@@ -34,6 +35,9 @@ Future<void> setupServiceLocator({AudioHandler? audioHandler}) async {
   // بوابة الإشعارات قبل مدير التنزيل: التنزيل بياخدها عشان يعرض إشعار
   // «خلص التنزيل»، والمسجّل كان بعد مدير التنزيل فالنداء كان هيقع.
   getIt.registerLazySingleton<NotificationGateway>(createNotificationGateway);
+  // مشغّل الآية-آية واحد للتطبيق كله: تكرار الآية يعيش بعد قفل الشاشة،
+  // وأزرار الإشعار تتحكم في نفس المشغّل.
+  getIt.registerLazySingleton<VersePlayerService>(() => VersePlayerService());
 
   getIt.registerLazySingleton<DownloadManager>(() {
     final gateway = getIt<NotificationGateway>();

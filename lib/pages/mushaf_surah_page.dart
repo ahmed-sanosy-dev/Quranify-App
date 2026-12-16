@@ -1,4 +1,3 @@
-import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:quran_fi/components/verse_cell.dart';
@@ -10,15 +9,12 @@ import 'package:quran_fi/pages/translation_verse_page.dart';
 import 'package:quran_fi/pages/verse_actions_sheet.dart';
 import 'package:quran_fi/services/mushaf_pages.dart';
 import 'package:quran_fi/services/mushaf_position.dart';
-import 'package:quran_fi/services/ayah_audio.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/services/reading_settings.dart';
 import 'package:quran_fi/services/bundled_translation.dart';
 import 'package:quran_fi/services/service_locator.dart';
-import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:quran_fi/services/verse_player.dart';
-import 'package:quran_fi/services/word_audio.dart';
-import 'package:quran_fi/services/word_timings.dart';
+import 'package:quran_fi/services/verse_player_service.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -123,7 +119,7 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
   @override
   void dispose() {
     _versePlayer?.currentAyah.removeListener(_onAyahChanged);
-    _versePlayer?.dispose();
+    // مفيش dispose للمشغّل: ملك التطبيق، والتشغيل بيكمل بعد الصفحة.
     _controller.dispose();
     super.dispose();
   }
@@ -268,40 +264,18 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
     return render.localToGlobal(Offset.zero) & render.size;
   }
 
-  /// رابط صوت آية واحدة للقارئ الافتراضي (نفس اللي التطبيق بيشغّل بيه).
-  Future<Uri?> _resolveAyahUrl(int surah, int ayah) async {
-    final reciterId = await SharedPrefs.getDefaultRecitator() ?? 92;
-    return fetchAyahAudioUrl(
-      recitationId: reciterId,
-      surah: surah,
-      ayah: ayah,
-    );
-  }
-
-  /// توقيتات كلمات الآية للقارئ الافتراضي (وضع كلمة-كلمة بالصوت المختار).
-  Future<List<VerseWordTiming>> _resolveWordTimings(int surah, int ayah) async {
-    final reciterId = await SharedPrefs.getDefaultRecitator() ?? 92;
-    return fetchVerseWordTimings(
-      reciterId: reciterId,
-      surah: surah,
-      ayah: ayah,
-    );
-  }
-
+  /// المشغّل الوحيد على مستوى التطبيق — مش واحد لكل صفحة.
+  ///
+  /// الصفحة بتضيف مستمعاتها وبتشيلها في `dispose`، لكن **مش بتعمل dispose
+  /// للمشغّل**: لو عملت، التكرار والتشغيل بيموتوا مع الصفحة، والإشعار بيبقى
+  /// بيتحكم في حاجة مش موجودة.
   VersePlayer _ensureVersePlayer() {
-    final existing = _versePlayer;
-    if (existing != null) {
-      existing.wordByWord = _wordByWord;
-      return existing;
+    final player = getIt<VersePlayerService>().player;
+    player.wordByWord = _wordByWord;
+    if (_versePlayer == null) {
+      player.currentAyah.addListener(_onAyahChanged);
+      _versePlayer = player;
     }
-    final player = VersePlayer(
-      handler: getIt<AudioHandler>(),
-      resolveUrl: _resolveAyahUrl,
-      resolveWords: (surah, ayah) => fetchAyahWords(surah: surah, ayah: ayah),
-      resolveTimings: _resolveWordTimings,
-    )..wordByWord = _wordByWord;
-    player.currentAyah.addListener(_onAyahChanged);
-    _versePlayer = player;
     return player;
   }
 
