@@ -30,6 +30,7 @@ import 'package:quran_fi/pages/khatma_page.dart';
 import 'package:quran_fi/pages/prayer_times_page.dart';
 import 'package:quran_fi/pages/tafsir_sheet.dart';
 import 'package:quran_fi/services/adhan_scheduler.dart';
+import '../helpers/fake_adhan_alarms.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/pages/asma_allah_page.dart';
 import 'package:quran_fi/pages/hadith_page.dart';
@@ -78,13 +79,38 @@ Widget host(Widget child) => MaterialApp(
       home: child,
     );
 
-const String kIconsPath =
-    '/downloads/sdk/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf';
+/// مسار خط أيقونات Flutter — بيتحل من SDK اللي بيشغّل الاختبار نفسه.
+///
+/// ١٦ ديسمبر ٢٠٢٦: كان مسارًا مطلقًا `/downloads/sdk/flutter/...` مش موجود
+/// لا على الجهاز ولا على CI، فالمجموعة كانت **بتتخطى في صمت** — ٣٨ إطار
+/// ذهبي محدش شغّلهم ولا مرة، و١٣ منهم كانوا متغيّرين.
+///
+/// المسار بيتجاب من `FLUTTER_ROOT` (بتحطه `subosito/flutter-action` على CI)،
+/// وإلا من مكان `dart` نفسه: `<sdk>/bin/cache/dart-sdk/bin/dart`.
+String? resolveIconFontPath() {
+  const leaf = 'artifacts/material_fonts/MaterialIcons-Regular.otf';
+  final root = Platform.environment['FLUTTER_ROOT'];
+  if (root != null && File('$root/bin/cache/$leaf').existsSync()) {
+    return '$root/bin/cache/$leaf';
+  }
+  // مش من مكان `dart` بمسافة ثابتة: `flutter_tester` بيقعد في
+  // `bin/cache/artifacts/engine/<platform>/`، والـdart في
+  // `bin/cache/dart-sdk/bin/`. فبنطلع من الشجرة لحد ما نلاقي الـSDK.
+  var dir = File(Platform.resolvedExecutable).parent;
+  for (var i = 0; i < 8; i++) {
+    for (final candidate in <String>[
+      '${dir.path}/bin/cache/$leaf',
+      '${dir.path}/cache/$leaf',
+    ]) {
+      if (File(candidate).existsSync()) return candidate;
+    }
+    if (dir.parent.path == dir.path) break;
+    dir = dir.parent;
+  }
+  return null;
+}
 
-
-/// أداة الصور تحتاج خط أيقونات محليًا؛ على CI (حيث لا يوجد هذا المسار) تُتخطى
-/// بدل ما تفشل المجموعة.
-final bool kShotsEnabled = File(kIconsPath).existsSync();
+final String? kIconsPath = resolveIconFontPath();
 
 Future<void> loadFonts() async {
   final families = <String, List<String>>{
@@ -94,11 +120,10 @@ Future<void> loadFonts() async {
       'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
     ],
   };
-  if (kShotsEnabled) {
+  {
     final icons = FontLoader('MaterialIcons')
-      ..addFont(File(kIconsPath)
-          .readAsBytes()
-          .then((b) => ByteData.view(b.buffer)));
+      ..addFont(
+          File(kIconsPath!).readAsBytes().then((b) => ByteData.view(b.buffer)));
     await icons.load();
   }
   for (final e in families.entries) {
@@ -119,8 +144,8 @@ void size(WidgetTester tester) {
 
 Future<void> settle(WidgetTester tester, {int frames = 40}) async {
   for (var i = 0; i < frames; i++) {
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await tester
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
     await tester.pump();
   }
 }
@@ -141,8 +166,14 @@ Future<void> writeShot(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  if (!kShotsEnabled) {
-    test('golden shots skipped: no local icon font', () {}, skip: true);
+  // مفيش تخطي: مجموعة صور بتتخطى لما حاجة ناقصة = مجموعة بتقول «تمام» وهي
+  // مش بتقيس. الخط الناقص عيب في البيئة، والاختبار بيفشل ويقول السبب.
+  if (kIconsPath == null) {
+    test('خط أيقونات Flutter مطلوب لصور الـgolden', () {
+      fail('مالقيتش MaterialIcons-Regular.otf. جرّب `flutter precache`، أو '
+          'شغّل عبر Flutter SDK اللي بيحط FLUTTER_ROOT. '
+          'المرشّحات: FLUTTER_ROOT و${Platform.resolvedExecutable}');
+    });
     return;
   }
   late List<AzkarSection> sections;
@@ -181,7 +212,8 @@ void main() {
     await provider.load();
     await tester.pumpWidget(ChangeNotifierProvider<ViewShapeProvider>.value(
       value: provider,
-      child: host(Scaffold(body: SurahsPage(
+      child: host(Scaffold(
+          body: SurahsPage(
         surahIconKey: GlobalKey(),
         surahs: [
           Surah(id: 1, title: 'Al-Fatihah', arabicTitle: 'الفاتحة'),
@@ -219,7 +251,8 @@ void main() {
     await provider.load();
     await tester.pumpWidget(ChangeNotifierProvider<ViewShapeProvider>.value(
       value: provider,
-      child: host(Scaffold(body: SurahsPage(
+      child: host(Scaffold(
+          body: SurahsPage(
         surahIconKey: GlobalKey(),
         surahs: [
           Surah(id: 1, title: 'Al-Fatihah', arabicTitle: 'الفاتحة'),
@@ -275,8 +308,8 @@ void main() {
     await tester.tap(toggle.first);
     await tester.pump();
     await settle(tester, frames: 3);
-    await expectLater(find.byType(MaterialApp),
-        matchesGoldenFile('azkar-translation.png'));
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('azkar-translation.png'));
   });
 
   testWidgets('mushaf page 42', (tester) async {
@@ -379,8 +412,8 @@ void main() {
     ));
     await tester.pump();
     await settle(tester, frames: 6);
-    await expectLater(
-        find.byType(MaterialApp), matchesGoldenFile('player-original-cover.png'));
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('player-original-cover.png'));
   });
 
   // عيب ع١ (١.٠.٣): الشريط كان واقف على ٠٠:٠٠ والتلاوة شغالة. الصورة دي
@@ -502,8 +535,7 @@ void main() {
     controller.add(const CompassReading(heading: 100, needsCalibration: false));
     await tester.pump();
     await tester.pump();
-    await expectLater(
-        find.byType(MaterialApp), matchesGoldenFile('qibla.png'));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('qibla.png'));
     await controller.close();
   });
 
@@ -533,9 +565,9 @@ void main() {
   // مصحف بالتفسير: ورقة التفسير بنص حقيقي من المصدر (١:١ إلى ١:٣).
   testWidgets('tafsir sheet with real text', (tester) async {
     size(tester);
-    final fixture = jsonDecode(
-        File('test/fixtures/tafsir_sample.json').readAsStringSync())
-        as Map<String, dynamic>;
+    final fixture =
+        jsonDecode(File('test/fixtures/tafsir_sample.json').readAsStringSync())
+            as Map<String, dynamic>;
     final client = MockClient((request) async {
       final parts = request.url.path.split('/');
       final key = '${parts[parts.length - 2]}:'
@@ -582,7 +614,13 @@ void main() {
     await settings.setEnabled(PrayerName.maghrib, true);
     await tester.pumpWidget(host(PrayerTimesPage(
       settings: settings,
-      scheduler: AdhanScheduler(settings: settings, gateway: _ShotGateway()),
+      scheduler: AdhanScheduler(
+          settings: settings,
+          gateway: _ShotGateway(),
+          // ١٦ ديسمبر ٢٠٢٦: كان ناقص، والجدولة بترمي `native != null`،
+          // فالصفحة كانت بتقع على شاشة «تعذّر تجهيز المواقيت» والإطار
+          // الذهبي بيصوّر حالة خطأ مش الشاشة.
+          alarms: FakeAdhanAlarms()),
       now: DateTime(2026, 12, 10, 4),
     )));
     await settle(tester, frames: 12);
@@ -602,12 +640,10 @@ void main() {
       await store.recordPageRead(page, now: start);
     }
     for (var page = 81; page <= 100; page++) {
-      await store.recordPageRead(
-          page, now: start.add(const Duration(days: 1)));
+      await store.recordPageRead(page, now: start.add(const Duration(days: 1)));
     }
     for (var page = 101; page <= 120; page++) {
-      await store.recordPageRead(
-          page, now: start.add(const Duration(days: 2)));
+      await store.recordPageRead(page, now: start.add(const Duration(days: 2)));
     }
     await tester.pumpWidget(host(KhatmaPage(
       store: store,
@@ -658,8 +694,8 @@ void main() {
     )));
     await tester.pump();
     await settle(tester, frames: 4);
-    await expectLater(
-        find.byType(MaterialApp), matchesGoldenFile('mushaf-page552-longest.png'));
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('mushaf-page552-longest.png'));
   });
 
   // الأقسام الجديدة في ١.٠.٩ (طلب أحمد، ١١ ديسمبر ٢٠٢٦).
@@ -667,7 +703,8 @@ void main() {
     size(tester);
     await tester.pumpWidget(host(const HadithPage()));
     await settle(tester, frames: 12);
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('hadith.png'));
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('hadith.png'));
   });
 
   testWidgets('radio section', (tester) async {
