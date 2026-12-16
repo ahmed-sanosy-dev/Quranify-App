@@ -150,6 +150,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutLinkFailed => 'Couldn\'t open the link.';
 
   @override
+  String get surfaceEmptyFavoritesTitle => 'No surahs in favourites';
+
+  @override
+  String get surfaceEmptyFavoritesLine =>
+      'Swipe a surah right, then choose “favourite”';
+
+  @override
+  String get surfaceLoadingTitle => 'Loading';
+
+  @override
+  String get surfaceErrorTitle => 'Could not prepare the surah list';
+
+  @override
+  String get surfaceErrorBody =>
+      'We could not read the surah index bundled in the app.';
+
+  @override
+  String get surfaceErrorRetry => 'Try again';
+
+  @override
   String get tourCardTitle => 'Three gestures on this screen';
 
   @override

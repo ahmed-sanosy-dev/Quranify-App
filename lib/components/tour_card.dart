@@ -32,6 +32,8 @@ class TourCard extends StatelessWidget {
 
     final rows = <(IconData, String, String)>[
       (Icons.menu_book_outlined, l10n.tourRow1Title, l10n.tourRow1Sub),
+      // السهم لازم يفضل لليمين في RTL وLTR: أيقونة chevron_right في Material
+      // بتتعكس مع اتجاه النص، فالسطر ده بيوصف سحب لليمين وسهمه بيشاور شمال.
       (Icons.chevron_right, l10n.tourRow2Title, l10n.tourRow2Sub),
       (Icons.check, l10n.tourRow3Title, l10n.tourRow3Sub),
     ];
@@ -161,7 +163,11 @@ class _Row extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 22, color: palette.accent),
+        // `Directionality` بيقفل انعكاس الأيقونة: سهم اليمين بيفضل يمين.
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Icon(icon, size: 22, color: palette.accent),
+        ),
         const SizedBox(width: TarteelTokens.spaceSm),
         Expanded(
           child: Column(

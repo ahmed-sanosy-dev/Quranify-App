@@ -167,60 +167,71 @@ class _NavTab extends StatelessWidget {
         excludeFromSemantics: true,
         onTap: onTap,
         child: ExcludeSemantics(
-          child: Center(
-            child: AnimatedContainer(
-              duration: TarteelTokens.motion,
-              curve: TarteelTokens.motionCurve,
-              height: 40,
-              padding: EdgeInsets.symmetric(
-                horizontal: selected ? 12 : 0,
-              ),
-              decoration: BoxDecoration(
-                // حبّة شفافة بلون التمييز، والاسم والأيقونة بلون التمييز —
-                // مش حبّة مصمتة، عشان التبويب المختار ما يطغاش على التلاتة.
-                // تعبئة accent.wash من جدول التوكنز v6 §١٨ (١٠٪) وحدّها ٢٢٪.
-                color: selected
-                    ? palette.accent
-                        .withValues(alpha: TarteelTokens.accentWashOpacity)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(20),
-                border: selected
-                    ? Border.all(
-                        color: palette.accent.withValues(
-                          alpha: TarteelTokens.accentWashBorderOpacity,
-                        ),
-                      )
-                    : null,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Icon(
-                    item.icon,
-                    size: selected ? 17 : 22,
-                    // §٢٠: غير المختار أيقونة ٢٢dp بلون text.muted.
-                    color: selected ? palette.accent : palette.mutedText,
-                  ),
-                  if (selected) ...<Widget>[
-                    const SizedBox(width: 5),
-                    // مرن: «الإعدادات» في ٩٠dp مساحة، فالنص بيقصر بالـellipsis
-                    // بدل ما الصف يفيض.
-                    Flexible(
-                      child: Text(
-                        item.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: TarteelTokens.bodyFontFamily,
-                          fontSize: 11.5,
-                          height: 1.2,
-                          fontWeight: FontWeight.w600,
-                          color: palette.accent,
+          // الحبّة المختارة أعرض من نصيبها: التبويبات التانية أيقونة بس
+          // (٢٢dp في مساحة ٨٩)، فالسطر اللي فيه الكلمة كاملة بياخد من الفراغ
+          // اللي جنبه بدل ما الكلمة تتقصّر لـ«...المصح».
+          //
+          // المقاس: «المصحف» عند ١١٫٥/٦٠٠ = ٦٩dp، والحبّة محتاجة
+          // ٦٩ + ١٧ أيقونة + ٥ فاصل + ٢٤ حشو = ١١٥dp. نصيب التبويب ٨٩dp
+          // بس، فمن غير ما نسمح للحبّة تخرج من نصيبها الكلمة بتتقطع دايمًا.
+          child: OverflowBox(
+            maxWidth: double.infinity,
+            alignment: Alignment.center,
+            child: Center(
+              child: AnimatedContainer(
+                duration: TarteelTokens.motion,
+                curve: TarteelTokens.motionCurve,
+                height: 40,
+                padding: EdgeInsets.symmetric(
+                  horizontal: selected ? 12 : 0,
+                ),
+                decoration: BoxDecoration(
+                  // حبّة شفافة بلون التمييز، والاسم والأيقونة بلون التمييز —
+                  // مش حبّة مصمتة، عشان التبويب المختار ما يطغاش على التلاتة.
+                  // تعبئة accent.wash من جدول التوكنز v6 §١٨ (١٠٪) وحدّها ٢٢٪.
+                  color: selected
+                      ? palette.accent
+                          .withValues(alpha: TarteelTokens.accentWashOpacity)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(20),
+                  border: selected
+                      ? Border.all(
+                          color: palette.accent.withValues(
+                            alpha: TarteelTokens.accentWashBorderOpacity,
+                          ),
+                        )
+                      : null,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Icon(
+                      item.icon,
+                      size: selected ? 17 : 22,
+                      // §٢٠: غير المختار أيقونة ٢٢dp بلون text.muted.
+                      color: selected ? palette.accent : palette.mutedText,
+                    ),
+                    if (selected) ...<Widget>[
+                      const SizedBox(width: 5),
+                      // مرن: «الإعدادات» في ٩٠dp مساحة، فالنص بيقصر بالـellipsis
+                      // بدل ما الصف يفيض.
+                      Flexible(
+                        child: Text(
+                          item.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: TarteelTokens.bodyFontFamily,
+                            fontSize: 11.5,
+                            height: 1.2,
+                            fontWeight: FontWeight.w600,
+                            color: palette.accent,
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),

@@ -1,0 +1,362 @@
+import 'package:flutter/material.dart';
+import 'package:quran_fi/l10n/app_localizations.dart';
+import 'package:quran_fi/themes/tarteel_tokens.dart';
+
+/// لغة الأسطح: القطع اللي بتتبني منها الأربعتاشر شاشة.
+///
+/// ١٦ ديسمبر ٢٠٢٦ — من ألواح التصميم، والمقاسات دي محسوبة من الألواح:
+///   • رأس صفحة: عنوان ١٩/٧٠٠، سطر تحت ١١ خافت، من غير مدينة ومن غير عدّاد.
+///   • صف: ارتفاع ٥٢، قرص ٢٧، خط فاصل ١dp.
+///   • كارت محتوى: نصف قطر ١٨، سطح + خط فاصل + ظل الثيم.
+///   • رأس قسم: ١٠٫٥/٧٠٠ خافت، من غير خط ومن غير أيقونة.
+///   • حالات فاضية/تحميل/خطأ: صندوق واحد ١٦٨ لكل التلاتة — الهدف إن القائمة
+///     لما توصل ما تزقّش الشاشة.
+///
+/// أنصاف الأقطار تلات قيم بس: ١٨ كارت محتوى، ٢٠ كارت قراءة، ٢٢ كروم عائم.
+/// أي سطح جديد بيقع في واحدة منهم، ومفيش قيمة رابعة.
+///
+/// كل القطع بتقرا من الثيم (`context.tarteelPalette`) — مفيش لون مكتوب بإيد.
+class SurfaceTokens {
+  const SurfaceTokens._();
+
+  static const double pageTitleSize = 19;
+  static const double pageSubtitleSize = 11;
+  static const double rowHeight = 52;
+  static const double rowDisc = 27;
+  static const double hairline = 1;
+  static const double sectionHeaderSize = 10.5;
+  static const double stateBoxHeight = 168;
+  static const double stateIconTile = 44;
+  static const double stateTitleSize = 13.5;
+  static const double stateLineSize = 11;
+
+  /// أنصاف الأقطار المعتمدة: محتوى · قراءة · كروم عائم.
+  static const double radiusContent = 18;
+  static const double radiusReading = 20;
+  static const double radiusChrome = 22;
+}
+
+/// رأس صفحة: عنوان وسطر تحت، على اليمين في RTL.
+class SurfacePageHeader extends StatelessWidget {
+  const SurfacePageHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+  });
+
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.tarteelPalette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            fontFamily: TarteelTokens.bodyFontFamily,
+            fontSize: SurfaceTokens.pageTitleSize,
+            fontWeight: FontWeight.w700,
+            color: palette.text,
+          ),
+        ),
+        if (subtitle != null) ...[
+          const SizedBox(height: 2),
+          Text(
+            subtitle!,
+            style: TextStyle(
+              fontFamily: TarteelTokens.bodyFontFamily,
+              fontSize: SurfaceTokens.pageSubtitleSize,
+              color: palette.secondaryText,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// صف: قرص + عنوان + سطر تحت، وخط فاصل تحته.
+class SurfaceRow extends StatelessWidget {
+  const SurfaceRow({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.leading,
+    this.trailing,
+    this.onTap,
+    this.showDivider = true,
+  });
+
+  final String title;
+  final String? subtitle;
+
+  /// محتوى القرص (رقم أو أيقونة). القرص نفسه بيتعمل هنا بمقاسه الثابت.
+  final Widget? leading;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final bool showDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.tarteelPalette;
+    final row = SizedBox(
+      height: SurfaceTokens.rowHeight,
+      child: Row(
+        children: [
+          if (leading != null) ...[
+            Container(
+              width: SurfaceTokens.rowDisc,
+              height: SurfaceTokens.rowDisc,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: palette.accent.withValues(
+                  alpha: TarteelTokens.accentWashOpacity,
+                ),
+              ),
+              child: leading,
+            ),
+            const SizedBox(width: TarteelTokens.spaceSm),
+          ],
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.bodyFontFamily,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: palette.text,
+                  ),
+                ),
+                if (subtitle != null)
+                  Text(
+                    subtitle!,
+                    style: TextStyle(
+                      fontFamily: TarteelTokens.bodyFontFamily,
+                      fontSize: 11,
+                      color: palette.secondaryText,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (trailing != null) trailing!,
+        ],
+      ),
+    );
+    if (!showDivider) return row;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        row,
+        Container(height: SurfaceTokens.hairline, color: palette.lineColor),
+      ],
+    );
+  }
+}
+
+/// كارت محتوى: سطح + خط فاصل + ظل الثيم، بنصف قطر ١٨.
+class SurfaceCard extends StatelessWidget {
+  const SurfaceCard({super.key, required this.child, this.padding});
+
+  final Widget child;
+  final EdgeInsetsGeometry? padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.tarteelPalette;
+    return Container(
+      padding: padding ?? const EdgeInsets.all(TarteelTokens.spaceMd),
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(SurfaceTokens.radiusContent),
+        border: Border.all(color: palette.lineColor),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: TarteelTokens.shadowOpacity),
+            blurRadius: TarteelTokens.shadowBlur,
+            offset: TarteelTokens.shadowOffset,
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+}
+
+/// رأس قسم: ١٠٫٥/٧٠٠ خافت، من غير خط ومن غير أيقونة.
+class SurfaceSectionHeader extends StatelessWidget {
+  const SurfaceSectionHeader({super.key, required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.tarteelPalette;
+    return Text(
+      title,
+      style: TextStyle(
+        fontFamily: TarteelTokens.bodyFontFamily,
+        fontSize: SurfaceTokens.sectionHeaderSize,
+        fontWeight: FontWeight.w700,
+        color: palette.secondaryText,
+        letterSpacing: 0.2,
+      ),
+    );
+  }
+}
+
+/// الحالات التلاتة في صندوق واحد بارتفاع ١٦٨.
+///
+/// السبب: القائمة لما توصل بعد التحميل ما تزقّش الشاشة. التحميل بياخد نفس
+/// المساحة بالظبط، والصندوق نفسه في التلات حالات.
+class SurfaceStateBox extends StatelessWidget {
+  const SurfaceStateBox({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.line,
+    this.actionLabel,
+    this.onAction,
+    this.loading = false,
+  });
+
+  /// حالة المفضلة الفاضية — النصوص النهائية من التصميم.
+  factory SurfaceStateBox.emptyFavorites(BuildContext context, {Key? key}) {
+    final l10n = AppLocalizations.of(context);
+    return SurfaceStateBox(
+      key: key,
+      icon: Icons.bookmark_border,
+      title: l10n.surfaceEmptyFavoritesTitle,
+      line: l10n.surfaceEmptyFavoritesLine,
+    );
+  }
+
+  /// حالة التحميل: نفس الصندوق ونفس الارتفاع، سبينر مش ساعة.
+  factory SurfaceStateBox.loading(BuildContext context, {Key? key}) {
+    final l10n = AppLocalizations.of(context);
+    return SurfaceStateBox(
+      key: key,
+      icon: Icons.hourglass_empty,
+      title: l10n.surfaceLoadingTitle,
+      loading: true,
+    );
+  }
+
+  /// حالة الخطأ: السبب بكلام المستخدم، زرار واحد، والزرار **جوّه** الصندوق
+  /// فما بيكبّرش.
+  factory SurfaceStateBox.error(BuildContext context,
+      {Key? key, required VoidCallback onRetry}) {
+    final l10n = AppLocalizations.of(context);
+    return SurfaceStateBox(
+      key: key,
+      icon: Icons.sync_problem,
+      title: l10n.surfaceErrorTitle,
+      line: l10n.surfaceErrorBody,
+      actionLabel: l10n.surfaceErrorRetry,
+      onAction: onRetry,
+    );
+  }
+
+  final IconData icon;
+  final String title;
+  final String? line;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.tarteelPalette;
+    return SizedBox(
+      height: SurfaceTokens.stateBoxHeight,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: SurfaceTokens.stateIconTile,
+              height: SurfaceTokens.stateIconTile,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(TarteelTokens.radiusSm),
+                color: palette.accent.withValues(
+                  alpha: TarteelTokens.accentWashOpacity,
+                ),
+              ),
+              child: loading
+                  ? SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: palette.accent,
+                      ),
+                    )
+                  : Icon(icon, size: 20, color: palette.accent),
+            ),
+            const SizedBox(height: TarteelTokens.spaceXs),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: TarteelTokens.bodyFontFamily,
+                fontSize: SurfaceTokens.stateTitleSize,
+                fontWeight: FontWeight.w700,
+                color: palette.text,
+              ),
+            ),
+            if (line != null) ...[
+              const SizedBox(height: 2),
+              Text(
+                line!,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  fontSize: SurfaceTokens.stateLineSize,
+                  color: palette.secondaryText,
+                ),
+              ),
+            ],
+            if (actionLabel != null) ...[
+              const SizedBox(height: TarteelTokens.spaceXs),
+              FilledButton(
+                onPressed: onAction,
+                style: FilledButton.styleFrom(
+                  backgroundColor: palette.accent,
+                  foregroundColor: palette.onAccentColor,
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: TarteelTokens.spaceLg),
+                  minimumSize: const Size(0, 36),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(TarteelTokens.radiusSm),
+                  ),
+                ),
+                child: Text(
+                  actionLabel!,
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.bodyFontFamily,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: palette.onAccentColor,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

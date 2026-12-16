@@ -359,6 +359,42 @@ abstract class AppLocalizations {
   /// **'تعذّر فتح الرابط.'**
   String get aboutLinkFailed;
 
+  /// No description provided for @surfaceEmptyFavoritesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد سور في المفضلة'**
+  String get surfaceEmptyFavoritesTitle;
+
+  /// No description provided for @surfaceEmptyFavoritesLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب السورة يمينًا ثم اختر «مفضلة»'**
+  String get surfaceEmptyFavoritesLine;
+
+  /// No description provided for @surfaceLoadingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار التحميل'**
+  String get surfaceLoadingTitle;
+
+  /// No description provided for @surfaceErrorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تجهيز قائمة السور'**
+  String get surfaceErrorTitle;
+
+  /// No description provided for @surfaceErrorBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نستطع قراءة فهرس السور المضمَّن في التطبيق.'**
+  String get surfaceErrorBody;
+
+  /// No description provided for @surfaceErrorRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة'**
+  String get surfaceErrorRetry;
+
   /// No description provided for @tourCardTitle.
   ///
   /// In ar, this message translates to:
@@ -380,7 +416,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourRow1Sub.
   ///
   /// In ar, this message translates to:
-  /// **'فتح من حيث توقفت'**
+  /// **'افتح من حيث توقفت'**
   String get tourRow1Sub;
 
   /// No description provided for @tourRow2Title.
@@ -404,7 +440,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourRow3Sub.
   ///
   /// In ar, this message translates to:
-  /// **'تحديد عدة سور لحفظها أو تلاوتها'**
+  /// **'تحديد عدة سور أو تزيينها'**
   String get tourRow3Sub;
 
   /// No description provided for @tourCardDone.

@@ -150,6 +150,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aboutLinkFailed => 'تعذّر فتح الرابط.';
 
   @override
+  String get surfaceEmptyFavoritesTitle => 'لا توجد سور في المفضلة';
+
+  @override
+  String get surfaceEmptyFavoritesLine => 'اسحب السورة يمينًا ثم اختر «مفضلة»';
+
+  @override
+  String get surfaceLoadingTitle => 'جار التحميل';
+
+  @override
+  String get surfaceErrorTitle => 'تعذّر تجهيز قائمة السور';
+
+  @override
+  String get surfaceErrorBody =>
+      'لم نستطع قراءة فهرس السور المضمَّن في التطبيق.';
+
+  @override
+  String get surfaceErrorRetry => 'إعادة المحاولة';
+
+  @override
   String get tourCardTitle => 'ثلاث إيماءات على هذه الشاشة';
 
   @override
@@ -159,7 +178,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tourRow1Title => 'اضغط على السورة';
 
   @override
-  String get tourRow1Sub => 'فتح من حيث توقفت';
+  String get tourRow1Sub => 'افتح من حيث توقفت';
 
   @override
   String get tourRow2Title => 'اسحب السورة يمينًا';
@@ -171,7 +190,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tourRow3Title => 'اضغط مطولًا';
 
   @override
-  String get tourRow3Sub => 'تحديد عدة سور لحفظها أو تلاوتها';
+  String get tourRow3Sub => 'تحديد عدة سور أو تزيينها';
 
   @override
   String get tourCardDone => 'فهمت';
