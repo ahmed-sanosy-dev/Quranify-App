@@ -18,6 +18,11 @@ List<TargetFocus> surahsTargetsPage(
           keyTarget: keyTarget,
           radius: 10,
           shape: ShapeLightFocus.Circle,
+          // ضغطة على التعتيم تقدّم الخطوة. من غير العلم ده
+          // (`enableOverlayTab` افتراضه false في الحزمة) الضغط على التعتيم
+          // مابيعملش حاجة، ومفيش زرار «التالي» في كارت الخطوة — فالمستخدم
+          // بيشوف الخطوة الأولى بس، والباقي بيوصله بالـ«تخطي» أو مش بيوصله.
+          enableOverlayTab: true,
           contents: [
             TargetContent(
               // R5 (١٢ ديسمبر ٢٠٢٦): المحتوى كان دايمًا تحت الهدف. لو الهدف

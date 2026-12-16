@@ -4,6 +4,8 @@
 // الخامس (index == 4) في الشبكة فقط. القائمة (list) هي الافتراضي، والقائمة
 // lazy فالعنصر الخامس ما بيتبنيش على شاشة موبايل — فالمفتاح عمره ما اترسم،
 // والجولة كانت بتبدأ بخطوتين من ٣.
+import 'dart:io';
+
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -120,5 +122,37 @@ void main() {
     expect(debugTourSteps, -1,
         reason: 'الجولة ظهرت تاني رغم إن أول تشغيل اتعلّم');
     expect(find.text('تخطي'), findsNothing);
+  });
+
+  test('كل هدف في الجولة بيمكّن الضغط على التعتيم', () {
+    // الحزمة: `enableOverlayTab` افتراضه false، ولما يكون false الـInkWell
+    // بتاع التعتيم `onTap: null` — يعني ضغط التعتيم مابيعملش حاجة. وكارت
+    // الخطوة عندنا فيه «تخطي» بس ومفيش «التالي»، فمن غير العلم ده المستخدم
+    // بيشوف الخطوة الأولى بس.
+    //
+    // القياس على الشجرة نفسها لأن ضغط التعتيم في بيئة الاختبار ما وصلش
+    // للـoverlay (جرّبته على نقطتين و٣ ضغطات)، فالحسم النهائي صورة جهاز.
+    final source =
+        File('lib/services/in_app_tour_target.dart').readAsStringSync();
+    expect(source.contains('enableOverlayTab: true'), isTrue,
+        reason: 'الهدف لازم يمكّن ضغط التعتيم، وإلا الخطوات ٢ و٣ مش بتوصل');
+    expect(
+        RegExp(r'positionedTourTargets[\s\S]*enableOverlayTab: target\.enableOverlayTab')
+            .hasMatch(source),
+        isTrue,
+        reason: 'إعادة بناء الهدف لازم تنقل العلم، وإلا بيتشال في الطريق');
+    final pkg =
+        File('${Platform.environment['HOME']}/.pub-cache/hosted/pub.dev/'
+                'tutorial_coach_mark-1.3.0/lib/src/target/target_focus.dart')
+            .existsSync();
+    // لو الحزمة مش موجودة (بيئة تانية) الاختبار مش بيدّعي حاجة عنها.
+    if (pkg) {
+      final target =
+          File('${Platform.environment['HOME']}/.pub-cache/hosted/pub.dev/'
+                  'tutorial_coach_mark-1.3.0/lib/src/target/target_focus.dart')
+              .readAsStringSync();
+      expect(target.contains('this.enableOverlayTab = false'), isTrue,
+          reason: 'الافتراضي في الحزمة false — ده أصل العيب');
+    }
   });
 }
