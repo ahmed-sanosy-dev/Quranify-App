@@ -44,7 +44,8 @@ void main() {
           reason: 'الإسناد لازم يتعرض كامل، مش سطر واحد بنقاط');
       expect(text.overflow, isNot(TextOverflow.ellipsis));
     }
-    expect(find.textContaining(arabicDigits(version)), findsWidgets,
-        reason: 'رقم النسخة بأرقام عربية-هندية زي باقي الشاشة');
+    expect(find.textContaining(version), findsWidgets,
+        reason: 'رقم النسخة لاتيني على كل سطح — معرّف مش عدد');
+    expect(find.textContaining(arabicDigits(version)), findsNothing);
   });
 }

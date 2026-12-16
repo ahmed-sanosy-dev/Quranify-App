@@ -1,0 +1,142 @@
+import 'package:flutter/material.dart';
+
+import 'package:quran_fi/components/translation_text.dart';
+import 'package:quran_fi/helper/arabic_numbers.dart';
+import 'package:quran_fi/pages/widgets/tarteel_bottom_nav.dart';
+import 'package:quran_fi/services/bundled_translation.dart';
+import 'package:quran_fi/services/quran_repository.dart';
+import 'package:quran_fi/themes/tarteel_tokens.dart';
+
+/// سطح ترجمة آية واحدة (قرار المراجعة ١٦ ديسمبر ٢٠٢٦ — البند ج).
+///
+/// الترتيب من فوق لتحت: العربية، بعدها الترجمة، بعدها حواشي الآية، بعدها
+/// الإسناد. سطح واحد بيتسحب بطوله — مش بلوك جوّه بطاقة، عشان الآية الطويلة
+/// زي ٢:٢٨٢ وأسوأ حالة ٥٩:٢٣ (٨ حواشي و٧٧٧ حرف) يبقوا مقروئين كاملين.
+///
+/// الحواشي بتتطوى تمامًا لو الآية مالهاش حواشي — ٤٦٢٣ آية كده، يعني الحالة
+/// الشائعة مش استثناء. مفيش خط فاصل ولا مساحة محجوزة في الحالة دي.
+class TranslationVersePage extends StatelessWidget {
+  const TranslationVersePage({
+    super.key,
+    required this.verse,
+    required this.translated,
+    required this.meta,
+    this.surahName,
+  });
+
+  final QuranVerse verse;
+  final TranslatedVerse translated;
+  final TranslationMeta meta;
+  final String? surahName;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final notes = translated.notes;
+
+    return Scaffold(
+      backgroundColor: colors.surface,
+      appBar: AppBar(
+        centerTitle: true,
+        title: Text(
+          '${surahName ?? 'سورة ${arabicDigits(verse.surah)}'} · '
+          'الآية ${arabicDigits(verse.ayah)}',
+        ),
+      ),
+      body: ListView(
+        padding: EdgeInsets.only(
+          top: TarteelTokens.spaceLg,
+          left: TarteelTokens.spaceLg,
+          right: TarteelTokens.spaceLg,
+          bottom: TarteelNavGeometry.contentBottomPadding(context),
+        ),
+        children: [
+          // العربية أولًا: الآية اللي بيتقرا معناها.
+          Text(
+            verse.uthmani,
+            textAlign: TextAlign.justify,
+            textDirection: TextDirection.rtl,
+            style: TextStyle(
+              fontFamily: TarteelTokens.bodyFontFamily,
+              fontSize: 24,
+              height: 1.95,
+              color: colors.onSurface,
+            ),
+          ),
+          const SizedBox(height: TarteelTokens.spaceLg),
+          // الترجمة باتجاهها هي، جوه صفحة RTL.
+          Directionality(
+            textDirection: meta.isRtl ? TextDirection.rtl : TextDirection.ltr,
+            child: Text.rich(
+              translationSpan(
+                text: translated.text,
+                style: TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  fontSize: TarteelTokens.translationFontSize,
+                  height: TarteelTokens.translationLineHeight,
+                  color: colors.onSurface.withValues(alpha: 0.9),
+                ),
+              ),
+            ),
+          ),
+          if (notes.isNotEmpty) ...[
+            const SizedBox(height: TarteelTokens.spaceLg),
+            Text(
+              'الحواشي',
+              style: TextStyle(
+                fontFamily: TarteelTokens.headingFontFamily,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: colors.onSurface,
+              ),
+            ),
+            const SizedBox(height: TarteelTokens.spaceXs),
+            for (final entry in notes.entries)
+              Padding(
+                padding: const EdgeInsets.only(bottom: TarteelTokens.spaceXs),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // نفس القرص اللي في النص، فالمستخدم بيربط الرقم بالحاشية.
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4, left: 6),
+                      child: TranslationMarker(number: entry.key),
+                    ),
+                    Expanded(
+                      child: Directionality(
+                        textDirection:
+                            meta.isRtl ? TextDirection.rtl : TextDirection.ltr,
+                        child: Text(
+                          entry.value,
+                          style: TextStyle(
+                            fontFamily: TarteelTokens.bodyFontFamily,
+                            fontSize: 13,
+                            height: 1.6,
+                            color: colors.onSurface.withValues(alpha: 0.85),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+          const SizedBox(height: TarteelTokens.spaceLg),
+          // الإسناد: العنوان والنسخة من meta.json — العنوان فيه الناشر جواه
+          // فمش بنكرره. ورقم النسخة لاتيني (قرار ١٦ ديسمبر ٢٠٢٦): النسخة
+          // معرّف مش عدد، ورقم بيتغيّر شكله بين الشاشات بيبقى نسختين.
+          Text(
+            '${meta.title} · ${meta.version}',
+            textDirection: TextDirection.ltr,
+            style: TextStyle(
+              fontFamily: TarteelTokens.bodyFontFamily,
+              fontSize: 12,
+              height: 1.6,
+              color: colors.onSurface.withValues(alpha: 0.6),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

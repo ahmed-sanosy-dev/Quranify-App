@@ -29,7 +29,6 @@ import 'package:quran_fi/services/reminder_plan.dart';
 import 'package:quran_fi/services/reminder_scheduler.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/services/prayer_times.dart';
-import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/services/bundled_translation.dart';
 import 'package:quran_fi/services/reading_settings.dart';
 import 'package:quran_fi/services/word_timings.dart';
@@ -125,7 +124,7 @@ class _SettingsPageState extends State<SettingsPage> {
               for (final meta in _translations)
                 ListTile(
                   title: Text(translationRowLabel(meta)),
-                  subtitle: Text('النسخة ${arabicDigits(meta.version)}'),
+                  subtitle: Text('النسخة ${meta.version}'),
                   trailing: meta.key == _translationKey
                       ? const Icon(Icons.check)
                       : null,

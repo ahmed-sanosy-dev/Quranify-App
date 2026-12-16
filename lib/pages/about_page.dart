@@ -231,7 +231,7 @@ class AboutPage extends StatelessWidget {
                   children: [
                     Text(
                       'ترجمة معاني القرآن الكريم إلى الإنجليزية — '
-                      '${meta.publisher}، النسخة ${arabicDigitsText(meta.version)}، '
+                      '${meta.publisher}، النسخة ${meta.version}، '
                       'عبر QuranEnc.com. النص يُعرض كما أصدره الناشر بلا تعديل، '
                       'والحواشي في موضعها من الآية.',
                       textDirection: TextDirection.rtl,
