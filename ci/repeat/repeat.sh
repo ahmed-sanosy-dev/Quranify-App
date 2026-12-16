@@ -130,6 +130,15 @@ adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
 say "  install=$(adb install -r "$APK" 2>&1 | tail -1)"
 start_app
 say "  launch_focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-90)"
+# أول تشغيل بيسأل عن إذن الإشعارات — لازم يتقفل قبل أي ضغطة
+dump perm >/dev/null 2>&1
+say "  perm_dialog_allow=$(tap_ui perm "Allow" exact top)"
+sleep 2
+dump perm2 >/dev/null 2>&1
+say "  after_perm_focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-80)"
+say "  after_perm_allow_still=$(ui all "$DIR/perm2.xml" 2>/dev/null | grep -c "Allow")"
+start_app
+sleep 3
 # ١) صفحة السورة من أيقونة المصحف في الشريط العلوي
 adb shell input tap 315 202 >/dev/null 2>&1
 sleep 3
