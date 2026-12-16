@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- كارت الأذان اللي بيتعرض في الدرج أثناء التشغيل.
-     مش MediaStyle: قالب الوسائط بيعرض زرار «Pause» واحد بس، فالمستخدم كان
-     بيشوف مشغّل ميديا بدل الكارت (مقاس ١٦ ديسمبر). الكارت ده فيه الزراير
-     التلاتة بنفس اللي في السجل: إيقاف الأذان (كبير)، كتم، فتح. -->
+<!-- كارت الأذان في الدرج وشاشة القفل أثناء التشغيل: اللي بيتقرا بس.
+     الزراير اتشالت من الكارت (١٦ ديسمبر ٢٠٢٦): أزرار RemoteViews مش أفعال
+     إشعار، فشاشة القفل كانت بتعرض صفر أزرار والصوت شغال. التحكم بقى
+     `addAction` على الـbuilder — مجموعة واحدة في المكان اللي السطحين
+     (القفل والدرج) بيقروا منه، فمفيش تكرار ومفيش سطح بيقع يرسمها. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/adhan_card_root"
     android:layout_width="match_parent"
@@ -35,54 +36,4 @@
         android:textColor="#9BB0AA"
         android:textSize="13sp" />
 
-    <TextView
-        android:id="@+id/adhan_card_stop"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:background="@drawable/adhan_card_stop_mihrab"
-        android:gravity="center"
-        android:includeFontPadding="false"
-        android:paddingTop="12dp"
-        android:paddingBottom="12dp"
-        android:text="إيقاف الأذان"
-        android:textColor="#0C211B"
-        android:textSize="15sp"
-        android:textStyle="bold" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/adhan_card_mute"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="@drawable/adhan_card_ghost_mihrab"
-            android:gravity="center"
-            android:includeFontPadding="false"
-            android:paddingTop="10dp"
-            android:paddingBottom="10dp"
-            android:text="كتم"
-            android:textColor="#FFFCF4"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/adhan_card_open"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:background="@drawable/adhan_card_ghost_mihrab"
-            android:gravity="center"
-            android:includeFontPadding="false"
-            android:paddingTop="10dp"
-            android:paddingBottom="10dp"
-            android:text="فتح"
-            android:textColor="#FFFCF4"
-            android:textSize="14sp" />
-    </LinearLayout>
 </LinearLayout>

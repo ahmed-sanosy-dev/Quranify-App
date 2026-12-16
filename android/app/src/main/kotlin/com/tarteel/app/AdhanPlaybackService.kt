@@ -37,6 +37,13 @@ class AdhanPlaybackService : Service() {
     private var player: MediaPlayer? = null
     private var session: MediaSessionCompat? = null
     private var muted = false
+
+    /// اسم الصلاة اللي بيتنادى لها الأذان، لو وصّل مع بدء التشغيل.
+    ///
+    /// المصمم لسه بيحدد صيغة العنوان («الأذان يُبثّ الآن» مش بتقول أي صلاة)،
+    /// فالصيغة هنا **مش** متغيّرة: المطلوب إن الاسم يبقى متاح للعنوان، وتغيير
+    /// الصيغة يبقى سطر واحد في [notificationTitle] لما النص يوصل.
+    private var prayerName: String? = null
     private var resource: String = ""
 
     /** تحديث سطر «باقي …» كل ١٠ ثواني (سبِك: الإشعار بيتحدّث أثناء الأذان). */
@@ -143,6 +150,7 @@ class AdhanPlaybackService : Service() {
                 return START_STICKY
             }
         }
+        intent?.getStringExtra(EXTRA_PRAYER)?.let { prayerName = it }
         val requested = intent?.getStringExtra(EXTRA_RESOURCE)
         if (requested == null && player == null && resource.isEmpty()) {
             // النظام بعت الخدمة تاني (START_STICKY) بعد ما العمل خلص: مفيش
@@ -331,6 +339,10 @@ class AdhanPlaybackService : Service() {
         sendBroadcast(intent)
     }
 
+    /// عنوان الإشعار والكارت. الصيغة النهائية مستنية نص المصمم؛ لما يوصل
+    /// بيتغيّر السطر ده بس، والاسم جاهز في [prayerName].
+    private fun notificationTitle(): String = "الأذان يُبثّ الآن"
+
     private fun buildNotification(): Notification {
         ensureChannel()
         val stop = servicePendingIntent(ACTION_STOP, 1)
@@ -353,38 +365,21 @@ class AdhanPlaybackService : Service() {
             setInt(R.id.adhan_card_root, "setBackgroundResource", cardBackground())
             setTextColor(R.id.adhan_card_title, theme.text)
             setTextColor(R.id.adhan_card_remaining, theme.secondaryText)
-            setTextViewText(R.id.adhan_card_title, "الأذان يُبثّ الآن")
+            setTextViewText(R.id.adhan_card_title, notificationTitle())
             setTextViewText(R.id.adhan_card_remaining, remainingText())
-            setTextViewText(R.id.adhan_card_mute, if (muted) "فتح الصوت" else "كتم")
-            // أزرار الكارت بتتبع الثيم: لون التمييز للزرار الأساسي (والنص
-            // بلون السطح)، والشكل المفرّغ للثانوي.
-            setInt(R.id.adhan_card_stop, "setBackgroundResource", cardStopBackground())
-            setInt(R.id.adhan_card_mute, "setBackgroundResource", cardGhostBackground())
-            setInt(R.id.adhan_card_open, "setBackgroundResource", cardGhostBackground())
-            setTextColor(R.id.adhan_card_stop, theme.surface)
-            setTextColor(R.id.adhan_card_mute, theme.text)
-            setTextColor(R.id.adhan_card_open, theme.text)
-            setOnClickPendingIntent(R.id.adhan_card_stop, stop)
-            setOnClickPendingIntent(R.id.adhan_card_mute, muteIntent)
-            setOnClickPendingIntent(R.id.adhan_card_open, open)
+            // الزراير مش هنا: التحكم كله من أفعال الإشعار (addAction) عشان
+            // السطحين يبقوا من نفس المصدر.
+            setOnClickPendingIntent(R.id.adhan_card_root, open)
         }
-        // الحالة المطويّة: كارت صف واحد بارتفاع ٦٤dp فيه «إيقاف» و«كتم».
-        // من غيره النظام بيرجع لصف عادي على شاشة القفل، والمستخدم بيلاقي نفسه
-        // مضطر يفتح الإشعار عشان يوقّف صوت الأذان (مقاس ١٦ ديسمبر:
-        // lockscreen_stop_btn=0 وlockscreen_mute_btn=0).
+        // الحالة المطويّة: كارت صف واحد بارتفاع ٦٤dp — العنوان والعدّاد بس.
+        // من غيره النظام بيرجع لصف عادي على شاشة القفل (مقاس ١٦ ديسمبر).
+        // التحكم مش هنا: أفعال الإشعار تحت هي اللي بتظهر على السطحين.
         val compact = RemoteViews(packageName, R.layout.adhan_card_compact).apply {
             setInt(R.id.adhan_compact_root, "setBackgroundResource", cardBackground())
             setTextColor(R.id.adhan_compact_title, theme.text)
             setTextColor(R.id.adhan_compact_remaining, theme.secondaryText)
-            setTextViewText(R.id.adhan_compact_title, "الأذان يُبثّ الآن")
+            setTextViewText(R.id.adhan_compact_title, notificationTitle())
             setTextViewText(R.id.adhan_compact_remaining, remainingText())
-            setInt(R.id.adhan_compact_stop, "setBackgroundResource", cardStopBackground())
-            setInt(R.id.adhan_compact_mute, "setBackgroundResource", cardGhostBackground())
-            setTextColor(R.id.adhan_compact_stop, theme.surface)
-            setTextColor(R.id.adhan_compact_mute, theme.text)
-            setTextViewText(R.id.adhan_compact_mute, if (muted) "فتح الصوت" else "كتم")
-            setOnClickPendingIntent(R.id.adhan_compact_stop, stop)
-            setOnClickPendingIntent(R.id.adhan_compact_mute, muteIntent)
             // الضغط على جسم الكارت بيفتح التطبيق زي الكارت الكبير.
             setOnClickPendingIntent(R.id.adhan_compact_root, open)
         }
@@ -396,17 +391,17 @@ class AdhanPlaybackService : Service() {
             .setOnlyAlertOnce(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
-            // الكارت مخصّص: الزراير التلاتة اللي المستخدم بيشوفها هي نفسها اللي
-            // في السجل. MediaStyle كان بيعرض «Pause» واحدة بس (مقاس ١٦ ديسمبر).
-            // (سابقًا: مفيش addAction عشان الكارت المخصّص كان بيرسم التلات
-            // أزرار والـstyle بيرسم الـactions تحته. اتغيّر ١٦ ديسمبر: من غير
-            // أفعال على الـbuilder، شاشة القفل مالهاش أي زرار.)
+            // الكارت مخصّص للقراءة بس (عنوان + عدّاد)، والتحكم كله من
+            // `addAction` تحت: مجموعة واحدة في المكان اللي شاشة القفل والدرج
+            // بيقروا منه. قبل كده الزراير كانت جوّه الكارت، وشاشة القفل
+            // مابترسمش أزرار RemoteViews، فكان أذان شغال بلا أي زرار
+            // (مقاس ١٦ ديسمبر: صفر عُقد «إيقاف»/«كتم»).
             // الحالة المخفّضة (مشغّل ما بيعرضش content view) لسه مقروءة:
             // العنوان والنص متظبّطين وبيفتحوا التطبيق.
             // الحقول القياسية كمان: أندرويد ١٢+ بيعيد قولبة الإشعار، وview
             // مخصّص من غير عنوان ونص بيسيب صف فاضي (مقاس ١٦ ديسمبر:
             // android.title=null وandroid.text=null).
-            .setContentTitle("الأذان يُبثّ الآن")
+            .setContentTitle(notificationTitle())
             .setContentText(remainingText())
             .setSubText("ترتيل")
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
@@ -448,25 +443,6 @@ class AdhanPlaybackService : Service() {
         else -> R.drawable.adhan_card_bg_mihrab
     }
 
-    /** لون التمييز بتاع الثيم لزرار الإيقاف. */
-    private fun cardStopBackground(): Int = when (WidgetTheme.storedThemeId(this)) {
-        "parchment", "waraq" -> R.drawable.adhan_card_stop_parchment
-        "nile", "nili" -> R.drawable.adhan_card_stop_nile
-        "abbasid", "abbasi" -> R.drawable.adhan_card_stop_abbasid
-        "day" -> R.drawable.adhan_card_stop_day
-        "night" -> R.drawable.adhan_card_stop_night
-        else -> R.drawable.adhan_card_stop_mihrab
-    }
-
-    /** زرار ثانوي مفرّغ بحد بلون الثيم. */
-    private fun cardGhostBackground(): Int = when (WidgetTheme.storedThemeId(this)) {
-        "parchment", "waraq" -> R.drawable.adhan_card_ghost_parchment
-        "nile", "nili" -> R.drawable.adhan_card_ghost_nile
-        "abbasid", "abbasi" -> R.drawable.adhan_card_ghost_abbasid
-        "day" -> R.drawable.adhan_card_ghost_day
-        "night" -> R.drawable.adhan_card_ghost_night
-        else -> R.drawable.adhan_card_ghost_mihrab
-    }
 
     private fun servicePendingIntent(action: String, requestCode: Int): PendingIntent {
         val intent = Intent(this, AdhanPlaybackService::class.java).setAction(action)
@@ -536,13 +512,15 @@ class AdhanPlaybackService : Service() {
         const val ACTION_UNMUTE = "com.tarteel.app.adhan.UNMUTE"
         const val ACTION_STATE = "com.tarteel.app.adhan.STATE"
         const val EXTRA_RESOURCE = "resource"
+        const val EXTRA_PRAYER = "prayer"
         const val EXTRA_PLAYING = "playing"
         const val EXTRA_MUTED = "muted"
 
         /** يبدأ التشغيل من المستقبِل أو من التطبيق. */
-        fun start(context: Context, resource: String) {
+        fun start(context: Context, resource: String, prayer: String? = null) {
             val intent = Intent(context, AdhanPlaybackService::class.java)
                 .putExtra(EXTRA_RESOURCE, resource)
+                .putExtra(EXTRA_PRAYER, prayer)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)
             } else {

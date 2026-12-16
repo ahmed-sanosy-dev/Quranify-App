@@ -3,8 +3,9 @@
      عيب مقاس ١٦ ديسمبر: شاشة القفل كانت بتعرض صف النظام العادي
      (lockscreen_card=1, lockscreen_stop_btn=0, lockscreen_mute_btn=0)، لأن
      الكارت الكبير أطول من الارتفاع المطوي فالنظام بيرجع للقالب العادي.
-     الكارت ده صف واحد بارتفاع ٦٤dp: اللي بيتقرا + أوضح طريقة توقّفه.
-     الحالة المفصّلة (التلات أزرار والعدّاد) لسه في adhan_card.xml ومابتتغيّرش.
+     الكارت ده صف واحد بارتفاع ٦٤dp: اللي بيتقرا بس (العنوان والعدّاد).
+     الزراير اتشالت ١٦ ديسمبر ٢٠٢٦: التحكم بقى أفعال إشعار على الـbuilder،
+     وهي اللي شاشة القفل بترسمها.
      كل العناصر من المجموعة المسموحة في RemoteViews (LinearLayout/TextView). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/adhan_compact_root"
@@ -49,36 +50,4 @@
             android:textSize="12sp" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/adhan_compact_stop"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:background="@drawable/adhan_card_stop_mihrab"
-        android:gravity="center"
-        android:includeFontPadding="false"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="10dp"
-        android:text="إيقاف"
-        android:textColor="#0C211B"
-        android:textSize="13sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/adhan_compact_mute"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:background="@drawable/adhan_card_ghost_mihrab"
-        android:gravity="center"
-        android:includeFontPadding="false"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="10dp"
-        android:text="كتم"
-        android:textColor="#FFFCF4"
-        android:textSize="13sp" />
 </LinearLayout>
