@@ -295,11 +295,11 @@ void main() {
     ));
     await settle(tester);
     await tester.scrollUntilVisible(
-      find.text('تشغيل آية-آية'),
+      find.text('تشغيل آية آية'),
       250,
       scrollable: find.byType(Scrollable).first,
     );
-    // زحزحة بسيطة لتحت عشان سطر «تشغيل آية-آية» يبان كامل مش مقصوص.
+    // زحزحة بسيطة لتحت عشان سطر «تشغيل آية آية» يبان كامل مش مقصوص.
     await tester.drag(find.byType(Scrollable).first, const Offset(0, 210));
     await settle(tester);
     await capture(tester, 'reading-settings');
