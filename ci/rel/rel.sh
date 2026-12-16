@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 # تحقّق النسخة المسلَّمة على الجهاز — مفيش صور هنا، تحقّق بس.
 # 1) نصّب نفس الـAPK اللي في الـrelease (x86_64، بدون -g) ونسجّل بصمته على الجهاز.
-# 2) نفتح التطبيق ونتأكد إن الفوكس على com.tarteel.app/MainActivity.
+# 2) نفتح التطبيق ونتأكد إن الفوكس على com.tarteel.app/MainActivity — بعد ما نقفل
+#    أي دايلوج نظام (ANR بتاع اللانشر) وأي إذن إشعارات وأي جولة تعريفية («فهمت»).
+#    رن 49833396790 فشل هنا: دايلوج «Pixel Launcher isn't responding» سرق الفوكس
+#    والتطبيق كان مفتوح وراه — فالحل مش إعادة محاولة عمياء، الحل نقفل الدايلوج.
 # 3) تبويب «المصحف» في الشريط السفلي ← دوسة على أول سورة ← لازم صفحة المصحف (§19):
 #    بيل الجزء + رقم الصفحة + البسملة سطر مستقل. ونسجّل لو ظهر سطح السورة القديم.
-# 4) ندوس تشغيل ونسجّل هل الصوت بدأ من عملية التطبيق فعلاً (piid state:started على pid التطبيق).
+# 4) ندوس تشغيل ونسجّل هل الصوت بدأ من عملية التطبيق فعلاً (state:started على pid التطبيق).
 set +e
 APP=com.tarteel.app
 DIR="${EVIDENCE:-artifacts}/shots"
@@ -94,6 +97,7 @@ dump() {
 }
 shot() { adb exec-out screencap -p > "$DIR/$1.png" 2>/dev/null; say "  shot=$1.png bytes=$(stat -c%s "$DIR/$1.png" 2>/dev/null)"; }
 focus() { adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-120; }
+resumed() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 mResumedActivity | tr -d '\r' | cut -c1-110; }
 tapxy() { set -- $1; adb shell input tap "$1" "$2" >/dev/null 2>&1; }
 
 wait_boot() {
@@ -106,52 +110,54 @@ wait_boot() {
   say "  boot_completed=TIMEOUT"; return 1
 }
 
+# أي دايلوج نظام واقف فوق التطبيق: ANR بتاع اللانشر · إذن الإشعارات · الجولة التعريفية.
+# كل واحد منها بيسرق الفوكس من التطبيق، ولازم يتقفل قبل أي قياس تنقّل.
+dialogs() {
+  local i=0 xy
+  while [ $i -lt 10 ]; do
+    dump "dg_$i" >/dev/null 2>&1
+    xy="$(ui tap "$DIR/dg_$i.xml" "Wait")"
+    [ "$xy" = "NONE" ] && xy="$(ui tap "$DIR/dg_$i.xml" "انتظار")"
+    [ "$xy" = "NONE" ] && xy="$(ui tap "$DIR/dg_$i.xml" "Close app")"
+    [ "$xy" = "NONE" ] && xy="$(ui tap "$DIR/dg_$i.xml" "السماح")"
+    [ "$xy" = "NONE" ] && xy="$(ui tap "$DIR/dg_$i.xml" "Allow")"
+    [ "$xy" = "NONE" ] && xy="$(ui tap "$DIR/dg_$i.xml" "فهمت")"
+    [ "$xy" = "NONE" ] && xy="$(ui tap "$DIR/dg_$i.xml" "تخطي")"
+    [ "$xy" = "NONE" ] && xy="$(ui tap "$DIR/dg_$i.xml" "التالي")"
+    if [ "$xy" = "NONE" ]; then say "  dialogs=clear_after_${i}"; return 0; fi
+    say "  dialog_${i}_tap=${xy}"
+    tapxy "$xy"; sleep 3; i=$((i+1))
+  done
+  say "  dialogs=still_dirty"
+}
+
 start_app() {
-  local k=0
+  local k=0 f
   adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
   adb shell wm dismiss-keyguard >/dev/null 2>&1
   say "  resolve_activity=$(adb shell cmd package resolve-activity --brief $APP 2>&1 | tail -1 | tr -d '\r' | cut -c1-90)"
-  while [ $k -lt 5 ]; do
+  while [ $k -lt 6 ]; do
     adb shell am start -W -n "$APP/com.tarteel.app.MainActivity" > "$DIR/amstart_$k.txt" 2>&1
     say "  amstart_${k}=$(tr '\n' ' ' < "$DIR/amstart_$k.txt" | cut -c1-140)"
     sleep 5
+    dialogs
+    sleep 2
     f="$(focus)"
     say "  amstart_${k}_focus=${f}"
+    say "  amstart_${k}_resumed=$(resumed)"
     case "$f" in
       *com.tarteel.app*) say "  start_app=OK"; return 0;;
     esac
-    # ممكن الفوكس على دايلوج صلاحية — نسجّله ونسمح لو لقيناه
-    if [ $k -lt 2 ]; then
-      dump "perm_$k" >/dev/null 2>&1
-      local xy
-      xy="$(ui tap "$DIR/perm_$k.xml" "السماح")"
-      [ "$xy" = "NONE" ] && xy="$(ui tap "$DIR/perm_$k.xml" "Allow")"
-      say "  perm_${k}_allow=${xy}"
-      [ "$xy" != "NONE" ] && { tapxy "$xy"; sleep 3; f="$(focus)"; say "  perm_${k}_focus=${f}"; }
-      case "$f" in *com.tarteel.app*) say "  start_app=OK"; return 0;; esac
-    fi
     k=$((k+1))
   done
   say "  start_app=FAILED focus=$(focus)"
   return 1
 }
 
-# لو النسخة بتفتح على تعريف/جولة، نمشيها لحد ما الشاشة الرئيسية تظهر
-clear_intro() {
-  local i=0 xy
-  while [ $i -lt 6 ]; do
-    dump "intro_$i" >/dev/null 2>&1
-    xy="$(ui tap "$DIR/intro_$i.xml" "تخطي")"
-    [ "$xy" = "NONE" ] && xy="$(ui tap "$DIR/intro_$i.xml" "التالي")"
-    [ "$xy" = "NONE" ] && xy="$(ui tap "$DIR/intro_$i.xml" "ابدأ")"
-    [ "$xy" = "NONE" ] && { say "  intro=none_left"; return 0; }
-    say "  intro_${i}_tap=${xy}"
-    tapxy "$xy"; sleep 2; i=$((i+1))
-  done
-}
-
 say "== 1) التنصيب =="
 wait_boot
+sleep 15
+dialogs
 if [ -n "${APK:-}" ] && [ -f "$APK" ]; then
   adb install -r "$APK" > "$DIR/install.txt" 2>&1
   say "  install=$(tail -1 "$DIR/install.txt" | tr -d '\r')"
@@ -161,28 +167,29 @@ say "  version_code=$(adb shell dumpsys package $APP 2>/dev/null | grep -m1 vers
 PKG_PATH="$(adb shell pm path $APP 2>/dev/null | tr -d '\r' | head -1 | sed 's/^package://')"
 say "  pm_path=${PKG_PATH:-NONE}"
 if [ -n "${PKG_PATH:-}" ]; then
-  adb pull "$PKG_PATH" "$DIR/installed_base.apk" >/dev/null 2>&1
-  say "  device_apk_sha256=$(sha256sum "$DIR/installed_base.apk" 2>/dev/null | cut -d' ' -f1)"
-  say "  device_apk_bytes=$(stat -c%s "$DIR/installed_base.apk" 2>/dev/null)"
+  adb pull "$PKG_PATH" /tmp/installed_base.apk >/dev/null 2>&1
+  say "  device_apk_sha256=$(sha256sum /tmp/installed_base.apk 2>/dev/null | cut -d' ' -f1)"
+  say "  device_apk_bytes=$(stat -c%s /tmp/installed_base.apk 2>/dev/null)"
 fi
 
 say "== 2) الفتح =="
 start_app
-clear_intro
 dump shell0; shot rel_shell0
 say "  shell0_focus=$(focus)"
 say "  shell0_texts=$(ui all "$DIR/shell0.xml" | wc -l)"
+ui all "$DIR/shell0.xml" > "$DIR/shell0_texts.txt" 2>/dev/null
 
 say "== 3) تبويب المصحف في الشريط السفلي =="
 NAVXY="$(ui nav "$DIR/shell0.xml" "المصحف" 2100)"
 say "  rel_nav_mushaf_xy=${NAVXY}"
 if [ "$NAVXY" != "NONE" ]; then
   tapxy "$NAVXY"; sleep 4
+  dialogs
   dump afternav; shot rel_afternav
   say "  afternav_focus=$(focus)"
   say "  afternav_texts=$(ui all "$DIR/afternav.xml" | wc -l)"
   ui all "$DIR/afternav.xml" > "$DIR/afternav_texts.txt" 2>/dev/null
-  say "  afternav_old_surah_surface=$(ui count "$DIR/afternav.xml" "آيات")"
+  say "  afternav_old_surface_icons=$(ui count "$DIR/afternav.xml" "خيارات السورة")"
   say "  afternav_has_surat_tabs=$(ui has "$DIR/afternav.xml" "السور")"
 else
   say "  rel_path=NAV_TAB_NOT_FOUND"
@@ -193,6 +200,7 @@ SURAHXY="$(ui tap "$DIR/afternav.xml" "آيات")"
 say "  rel_surah_row=${SURAHXY}"
 if [ "$SURAHXY" != "NONE" ]; then
   tapxy "$SURAHXY"; sleep 5
+  dialogs
   dump page; shot rel_page
   say "  page_focus=$(focus)"
   ui all "$DIR/page.xml" > "$DIR/page_texts.txt" 2>/dev/null
