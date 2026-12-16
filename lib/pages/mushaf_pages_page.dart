@@ -1,5 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
+import 'package:audio_service/audio_service.dart';
+import 'package:quran_fi/pages/verse_actions_sheet.dart';
+import 'package:quran_fi/services/ayah_audio.dart';
+import 'package:quran_fi/services/shared_prefs.dart';
+import 'package:quran_fi/services/verse_player.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
@@ -63,6 +69,105 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
       _load();
     }
     _restore();
+  }
+
+  int get _totalPages => widget.pages?.pages.length ?? 604;
+
+  VersePlayer? _versePlayer;
+
+  /// الآية اللي بتتقرا دلوقتي: بتعلَّم في الصفحة وبتتابع لو المستخدم قلّب.
+  ({int surah, int ayah})? _playingVerse;
+
+  /// رابط صوت آية واحدة للقارئ الافتراضي (نفس اللي شاشة السورة بتستخدمه).
+  Future<Uri?> _resolveAyahUrl(int surah, int ayah) async {
+    final reciterId = await SharedPrefs.getDefaultRecitator() ?? 92;
+    return fetchAyahAudioUrl(
+      recitationId: reciterId,
+      surah: surah,
+      ayah: ayah,
+    );
+  }
+
+  VersePlayer _ensureVersePlayer() {
+    final existing = _versePlayer;
+    if (existing != null) return existing;
+    final player = VersePlayer(
+      handler: getIt<AudioHandler>(),
+      resolveUrl: _resolveAyahUrl,
+    );
+    player.currentAyah.addListener(_onAyahChanged);
+    _versePlayer = player;
+    return player;
+  }
+
+  void _onAyahChanged() {
+    final ayah = _versePlayer?.currentAyah.value;
+    final surah = _versePlayer?.currentSurah;
+    if (!mounted) return;
+    setState(() {
+      _playingVerse =
+          (ayah == null || surah == null) ? null : (surah: surah, ayah: ayah);
+    });
+    if (_playingVerse != null) _revealVerse(_playingVerse!);
+  }
+
+  /// يقلّب على صفحة الآية اللي بتتقرا (المتابعة).
+  void _revealVerse(({int surah, int ayah}) verse) {
+    final target = widget.pages?.pageOfVerse(verse.surah, verse.ayah);
+    if (target == null || target == _current) return;
+    if (target >= 1 && target <= _totalPages) {
+      _goTo(target);
+    }
+  }
+
+  Future<void> _playAyah(int surah, int ayah) async {
+    final player = _ensureVersePlayer();
+    final page = widget.pages?.pageOfVerse(surah, ayah);
+    var lastAyah = ayah;
+    if (page != null) {
+      for (final data in widget.pages!.pages) {
+        if (data.index == page && data.verses.isNotEmpty) {
+          lastAyah = data.verses.last.ayah;
+          break;
+        }
+      }
+    }
+    final ok = await player.playFrom(
+      surah: surah,
+      ayah: ayah,
+      lastAyah: lastAyah,
+      surahName: _surahNameOf(surah),
+    );
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content:
+            Text('الآية دي مش متاحة للقارئ ده، جرّب قارئ تاني من الإعدادات'),
+        duration: Duration(seconds: 3),
+      ));
+    }
+  }
+
+  String _surahNameOf(int surah) {
+    final list = widget.mushaf.surahs;
+    for (final item in list) {
+      if (item.index == surah) return item.name;
+    }
+    return 'سورة ${arabicDigits(surah)}';
+  }
+
+  /// الدوس على آية في الصفحة يفتح خياراتها (تشغيل · تفسير · نسخ · مشاركة · حفظ).
+  void _openVerseActions(QuranVerse verse) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      isScrollControlled: true,
+      builder: (_) => VerseActionsSheet(
+        verse: verse,
+        surahName: _surahNameOf(verse.surah),
+        mushaf: widget.mushaf,
+        onPlay: () => _playAyah(verse.surah, verse.ayah),
+      ),
+    );
   }
 
   Future<void> _load() async {
@@ -361,6 +466,8 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
                           surahName: pages.surahNameOfPage(index + 1),
                           mushaf: pages.mushaf,
                           fontScale: _scale,
+                          onVerseTap: _openVerseActions,
+                          highlighted: _playingVerse,
                         ),
                       ),
                     ),
@@ -451,12 +558,14 @@ class _Segment {
   final String? basmala;
 }
 
-class _PageView extends StatelessWidget {
+class _PageView extends StatefulWidget {
   const _PageView({
     required this.page,
     this.surahName,
     this.mushaf,
     this.fontScale = 1,
+    this.onVerseTap,
+    this.highlighted,
   });
 
   final MushafPageData page;
@@ -464,8 +573,39 @@ class _PageView extends StatelessWidget {
   final QuranMushaf? mushaf;
   final double fontScale;
 
+  /// دوسة على آية في الصفحة. null = الصفحة للقراءة بس.
+  final void Function(QuranVerse verse)? onVerseTap;
+
+  /// الآية المعلَّمة (اللي بتتقرا دلوقتي) في الصفحة دي.
+  final ({int surah, int ayah})? highlighted;
+
   static const double _minFontSize = 11;
   static const double _maxFontSize = 26;
+
+  @override
+  State<_PageView> createState() => _PageViewState();
+}
+
+class _PageViewState extends State<_PageView> {
+  static const double _minFontSize = _PageView._minFontSize;
+  static const double _maxFontSize = _PageView._maxFontSize;
+
+  // الجسد تحت مكتوب على أسماء الحقول دي؛ الجetters بتحافظ عليه زي ما هو.
+  MushafPageData get page => widget.page;
+  String? get surahName => widget.surahName;
+  QuranMushaf? get mushaf => widget.mushaf;
+  double get fontScale => widget.fontScale;
+
+  /// مستمعات الدوس على الآيات: لازم تتشال مع الصفحة، وإلا بتتسرّب.
+  final List<TapGestureRecognizer> _recognizers = <TapGestureRecognizer>[];
+
+  @override
+  void dispose() {
+    for (final recognizer in _recognizers) {
+      recognizer.dispose();
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -761,7 +901,8 @@ class _PageView extends StatelessWidget {
         );
       }
       total += measure(
-        TextSpan(children: _spans(segment, colors, fontSize)),
+        TextSpan(
+            children: _spans(segment, colors, fontSize, interactive: false)),
         baseStyle.copyWith(fontSize: fontSize),
         align,
       );
@@ -770,13 +911,32 @@ class _PageView extends StatelessWidget {
   }
 
   /// الآيات متصلة كما في المصحف، وبين كل آية والتالية رقمها بالأرقام العربية.
+  ///
+  /// [interactive] = false وقت قياس الارتفاع: المستمعات بتتعمل للعرض بس،
+  /// ومفيش داعي نعملها ونشيلها في كل قياس.
   List<InlineSpan> _spans(
-      _Segment segment, ColorScheme colors, double fontSize) {
+    _Segment segment,
+    ColorScheme colors,
+    double fontSize, {
+    bool interactive = true,
+  }) {
     final spans = <InlineSpan>[];
     for (final verse in segment.verses) {
+      final marked = widget.highlighted != null &&
+          widget.highlighted!.surah == verse.surah &&
+          widget.highlighted!.ayah == verse.ayah;
       // بلا مسافة قبل الرقم: رقم الآية يلزم آخر كلمة بدل ما ينزل سطر لوحده
       // (كان بيحصل في أطول صفحة، ٥٥٢).
-      spans.add(TextSpan(text: verse.uthmani));
+      spans.add(TextSpan(
+        text: verse.uthmani,
+        // علامة المتابعة: خلفية بلون بسيط على الآية اللي بتتقرا.
+        style: marked
+            ? TextStyle(
+                backgroundColor: colors.primary.withValues(alpha: 0.18),
+              )
+            : null,
+        recognizer: interactive ? _recognizerFor(verse) : null,
+      ));
       spans.add(TextSpan(
         text: '\u2060\uFD3F${arabicDigits(verse.ayah)}\uFD3E ',
         style: TextStyle(
@@ -787,6 +947,15 @@ class _PageView extends StatelessWidget {
       ));
     }
     return spans;
+  }
+
+  /// مستمع دوسة لآية واحدة (لو الصفحة بتفتح خيارات). بيتشال مع الصفحة.
+  TapGestureRecognizer? _recognizerFor(QuranVerse verse) {
+    final onTap = widget.onVerseTap;
+    if (onTap == null) return null;
+    final recognizer = TapGestureRecognizer()..onTap = () => onTap(verse);
+    _recognizers.add(recognizer);
+    return recognizer;
   }
 }
 
