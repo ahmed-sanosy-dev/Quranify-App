@@ -551,6 +551,11 @@ class PrayerSettings extends ChangeNotifier {
   /// هل المواقيت محسوبة على موقع الجهاز؟
   bool get usesLocation => latitude != null && longitude != null;
 
+  /// هل المستخدم اختار المدينة بنفسه؟ `false` معناه إن دي قيمة افتراضية
+  /// (أول تشغيل أو بعد رفض إذن الموقع) — والشاشة لازم تقول «افتراضي» مش
+  /// «يدوي»، لأن الاتنين مش نفس الحكاية.
+  bool cityWasChosen = false;
+
   /// المدينة المعروضة في الشاشة: أقرب مدينة للموقع لو «موقعي» متحدد، وإلا
   /// المدينة المختارة.
   PrayerCity get effectiveCity =>
@@ -569,7 +574,10 @@ class PrayerSettings extends ChangeNotifier {
     final cityName = prefs.getString(cityKey);
     if (cityName != null) {
       for (final preset in PrayerCity.presets) {
-        if (preset.nameAr == cityName) city = preset;
+        if (preset.nameAr == cityName) {
+          city = preset;
+          cityWasChosen = true;
+        }
       }
     }
     method = PrayerMethod.values.firstWhere(
@@ -637,6 +645,8 @@ class PrayerSettings extends ChangeNotifier {
 
   Future<void> setCity(PrayerCity value) async {
     city = value;
+    // المستخدم اختار بنفسه: من هنا الشاشة تقول «يدوي» مش «افتراضي».
+    cityWasChosen = true;
     notifyListeners();
     await _save();
   }

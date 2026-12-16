@@ -72,6 +72,12 @@ class _PrayerTimesPageState extends State<PrayerTimesPage>
           : null);
   bool _ready = false;
 
+  /// فشل تجهيز الشاشة (قراءة الإعدادات، إذن المنبّهات، حماية البطارية،
+  /// جدولة التنبيهات). قبل كده أي استثناء في أي واحدة منهم كان بيسيب
+  /// `_ready` على false، فالشاشة تقعد على سبينر بيلف للأبد — المستخدم
+  /// بيستنى وهو المفروض يعرف إن فيه حاجة غلط.
+  bool _initFailed = false;
+
   /// حالة إذن «الشاشة الكاملة»: null يعني لسه ما سألناش النظام.
   bool? _fullScreenOk;
 
@@ -182,7 +188,15 @@ class _PrayerTimesPageState extends State<PrayerTimesPage>
         // منصة مش أندرويد: نرجع لبوابة الإشعارات.
       }
     }
-    return await _gateway?.canScheduleExact() ?? true;
+    try {
+      return await _gateway?.canScheduleExact() ?? true;
+    } catch (error) {
+      // قناة المنصة دي هي أكتر حاجة بتفشل على أجهزة الشركات. فشلها مش عيب
+      // في الصفحة: بيتعامل زي الرفض، فيظهر سطر الإذن الموجود بدل ما الشاشة
+      // كلها تقع.
+      debugPrint('tarteel.adhan exact alarms check threw: $error');
+      return false;
+    }
   }
 
   Future<void> _recheckExactAlarms() async {
@@ -194,7 +208,20 @@ class _PrayerTimesPageState extends State<PrayerTimesPage>
   }
 
   Future<void> _init() async {
-    await _settings.load();
+    if (_initFailed) setState(() => _initFailed = false);
+    // كل خطوة في التجهيز محميّة على حدة: فشل واحدة مش معناه إن الشاشة
+    // تفضل على السبينر، ومش معناه إن الباقي مايشتغلش.
+    var failed = false;
+    try {
+      await _settings.load();
+    } catch (error) {
+      debugPrint('tarteel.prayer init failed at load: $error');
+      failed = true;
+    }
+    // حالة الخطأ بتظهر فورًا: الخطوات اللي بعدها (إذن المنبّهات، حماية
+    // البطارية، الجدولة) مش هتمنع المستخدم من إنه يعرف إن فيه مشكلة —
+    // وواحدة منهم ممكن تعلّق، والانتظار مش رسالة.
+    if (failed && mounted) setState(() => _initFailed = true);
     final exact = await _exactAllowed();
     // سطر في الـlogcat يقول القيمة اللي اتقاس عليها القرار. `debugPrint` مش
     // `developer.log`: التانية مش بتوصل logcat في الـrelease، وده اللي خلّى
@@ -206,12 +233,23 @@ class _PrayerTimesPageState extends State<PrayerTimesPage>
         _ready = true;
       });
     }
-    await _loadPowerState();
+    try {
+      await _loadPowerState();
+    } catch (error) {
+      debugPrint('tarteel.prayer init failed at power state: $error');
+      failed = true;
+    }
     // R3-٢ (١١ ديسمبر ٢٠٢٦): الجدولة كانت بتتحدّث بس من _toggle و_pickFromList
     // وأزرار الصوت، فلو الأذان مضبوط من قبل وفتح المستخدم التطبيق بعد يومين
     // مفيش حاجة بتعيد جدولة الأيام الجديدة — التنبيهات بتخلص وتموت. بنعيد
     // الجدولة عند كل فتح، وبنسجّل سطر في الكونسول يثبت إن ده بيحصل.
-    await _sync(reason: 'فتح الشاشة');
+    try {
+      await _sync(reason: 'فتح الشاشة');
+    } catch (error) {
+      debugPrint('tarteel.prayer init failed at sync: $error');
+      failed = true;
+    }
+    if (mounted) setState(() => _initFailed = failed);
   }
 
   /// R3-٢: طلب إذن المنبّهات الدقيقة ثم إعادة الجدولة على المسار الدقيق.
@@ -468,12 +506,20 @@ class _PrayerTimesPageState extends State<PrayerTimesPage>
     ));
   }
 
-  /// وصف الوضع الحالي للموقع في سطر واحد: اسم المكان + مصدره.
+  /// وصف الوضع الحالي للموقع في سطر واحد: اسم المكان + **مين اختاره**.
+  ///
+  /// تلات حالات، مش اتنين: الجهاز، أو التطبيق (افتراضي)، أو المستخدم.
+  /// قبل كده الافتراضي كان بيتكتب «يدوي»، فمستخدم رفض إذن الموقع كان بيقرا
+  /// «رشيد · يدوي» ويحسب إنه هو اللي اختار رشيد — ومواقيته بتتحسب على
+  /// مدينة ما اختارهاش.
   String get _locationValue {
     if (_settings.usesLocation) {
       return 'موقع الجهاز · ${_settings.coordinates.placeLabel}';
     }
-    return '${_settings.city.nameAr} · يدوي';
+    if (_settings.cityWasChosen) {
+      return '${_settings.city.nameAr} · يدوي';
+    }
+    return '${_settings.city.nameAr} · افتراضي';
   }
 
   /// الأفعال المتاحة للموقع: موقع الجهاز، أو مدينة من القايمة، أو إحداثيات.
@@ -714,90 +760,250 @@ class _PrayerTimesPageState extends State<PrayerTimesPage>
     return Scaffold(
       backgroundColor: colors.surface,
       appBar: AppBar(title: const Text('مواقيت الصلاة')),
-      body: !_ready
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(
-                TarteelTokens.spaceLg,
-                TarteelTokens.spaceMd,
-                TarteelTokens.spaceLg,
-                // مساحة الشريط العائم: آخر كارت («آخر مواقيت محفوظة») كان
-                // بيتقطع تحته.
-                TarteelTokens.navScrimHeight,
-              ),
-              children: [
-                // التاريخ الهجري (طلب أحمد، ١٠ ديسمبر ٢٠٢٦).
-                HijriBanner(date: _now),
-                const SizedBox(height: TarteelTokens.spaceSm),
-                if (next != null)
-                  Container(
-                    padding: const EdgeInsets.all(TarteelTokens.spaceMd),
-                    decoration: BoxDecoration(
-                      // الثيم الورقي الفاتح بيشيل تمييز أفتح من الغوامق،
-                      // فشدّة التمييز والحد بتزيد عليه بس (أرقام المصمم في
-                      // مراجعة الرندرات، ١٥ ديسمبر ٢٠٢٦: ٠٫١٤/٠٫٣٠ غامق،
-                      // ٠٫١٨/٠٫٣٨ فاتح).
-                      color: Color.alphaBlend(
-                        colors.primary.withValues(
-                          alpha: Theme.of(context).brightness == Brightness.dark
-                              ? 0.14
-                              : 0.18,
+      body: _initFailed
+          ? _PrayerInitError(onRetry: _init)
+          : !_ready
+              ? const Center(child: CircularProgressIndicator())
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    TarteelTokens.spaceLg,
+                    TarteelTokens.spaceMd,
+                    TarteelTokens.spaceLg,
+                    // مساحة الشريط العائم: آخر كارت («آخر مواقيت محفوظة») كان
+                    // بيتقطع تحته.
+                    TarteelTokens.navScrimHeight,
+                  ),
+                  children: [
+                    // التاريخ الهجري (طلب أحمد، ١٠ ديسمبر ٢٠٢٦).
+                    HijriBanner(date: _now),
+                    const SizedBox(height: TarteelTokens.spaceSm),
+                    if (next != null)
+                      Container(
+                        padding: const EdgeInsets.all(TarteelTokens.spaceMd),
+                        decoration: BoxDecoration(
+                          // الثيم الورقي الفاتح بيشيل تمييز أفتح من الغوامق،
+                          // فشدّة التمييز والحد بتزيد عليه بس (أرقام المصمم في
+                          // مراجعة الرندرات، ١٥ ديسمبر ٢٠٢٦: ٠٫١٤/٠٫٣٠ غامق،
+                          // ٠٫١٨/٠٫٣٨ فاتح).
+                          color: Color.alphaBlend(
+                            colors.primary.withValues(
+                              alpha: Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? 0.14
+                                  : 0.18,
+                            ),
+                            colors.surface,
+                          ),
+                          borderRadius:
+                              BorderRadius.circular(TarteelTokens.radiusMd),
+                          border: Border.all(
+                            color: colors.primary.withValues(
+                              alpha: Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? 0.30
+                                  : 0.38,
+                            ),
+                          ),
                         ),
-                        colors.surface,
-                      ),
-                      borderRadius:
-                          BorderRadius.circular(TarteelTokens.radiusMd),
-                      border: Border.all(
-                        color: colors.primary.withValues(
-                          alpha: Theme.of(context).brightness == Brightness.dark
-                              ? 0.30
-                              : 0.38,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'الصلاة الجاية: ${next.name.arabic}',
+                              style: TextStyle(
+                                fontFamily: TarteelTokens.headingFontFamily,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: colors.onSurface,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${_label(next.at)} · ${_settings.effectiveCity.nameAr}',
+                              style: TextStyle(
+                                fontFamily: TarteelTokens.bodyFontFamily,
+                                fontSize: 13,
+                                color: colors.outline,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            // R3-٤: العدّاد التنازلي للصلاة الجاية.
+                            Text(
+                              'باقي ${countdownLabel(next.at.difference(_now))}',
+                              style: TextStyle(
+                                fontFamily: TarteelTokens.bodyFontFamily,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: colors.primary,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'الصلاة الجاية: ${next.name.arabic}',
+                    // لو توقيت الجهاز مش توقيت مصر، المواقيت المعروضة محسوبة
+                    // بتوقيت القاهرة. السطر بيقول الحقيقة في جملة واحدة بدل ما
+                    // يشرح للمستخدم ليه جهازه مختلف (مراجعة ١٥ ديسمبر ٢٠٢٦).
+                    if (_deviceZone != null && !_deviceZone!.contains('Cairo'))
+                      Padding(
+                        padding:
+                            const EdgeInsets.only(top: TarteelTokens.spaceSm),
+                        child: Text(
+                          'المواقيت بتوقيت القاهرة.',
+                          style: TextStyle(
+                            fontFamily: TarteelTokens.bodyFontFamily,
+                            fontSize: 12,
+                            height: 1.5,
+                            color: colors.outline,
+                          ),
+                        ),
+                      ),
+                    if (!_exactOk)
+                      Container(
+                        margin:
+                            const EdgeInsets.only(top: TarteelTokens.spaceSm),
+                        padding: const EdgeInsets.all(TarteelTokens.spaceSm),
+                        decoration: BoxDecoration(
+                          color: Color.alphaBlend(
+                            colors.error.withValues(alpha: 0.10),
+                            colors.surface,
+                          ),
+                          borderRadius:
+                              BorderRadius.circular(TarteelTokens.radiusMd),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              // ١٥ ديسمبر ٢٠٢٦: كان مكتوب «الأذان لسه مجدول» لأن
+                              // الكود كان بينزل صامت لمنبّه غير دقيق. بقى مفيش
+                              // جدولة غير دقيقة، فالسطر بيقول الحقيقة.
+                              'إذن المنبّهات الدقيقة مرفوض، فالأذان مش هيرنّ في '
+                              'وقته.',
+                              style: TextStyle(
+                                fontFamily: TarteelTokens.bodyFontFamily,
+                                fontSize: 12,
+                                height: 1.5,
+                                color: colors.onSurface,
+                              ),
+                            ),
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: TextButton(
+                                onPressed: _askExactAlarms,
+                                child: const Text('اسمح بالمنبّهات الدقيقة'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: TarteelTokens.spaceMd),
+                    for (final name in PrayerName.values)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          name.arabic,
                           style: TextStyle(
                             fontFamily: TarteelTokens.headingFontFamily,
                             fontSize: 16,
-                            fontWeight: FontWeight.w600,
                             color: colors.onSurface,
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${_label(next.at)} · ${_settings.effectiveCity.nameAr}',
+                        subtitle: Text(
+                          _label(times[name]!),
                           style: TextStyle(
                             fontFamily: TarteelTokens.bodyFontFamily,
                             fontSize: 13,
                             color: colors.outline,
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        // R3-٤: العدّاد التنازلي للصلاة الجاية.
-                        Text(
-                          'باقي ${countdownLabel(next.at.difference(_now))}',
-                          style: TextStyle(
-                            fontFamily: TarteelTokens.bodyFontFamily,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: colors.primary,
+                        // FR-24: مفتاح الأذان لكل صلاة كان عقدة بدون اسم في
+                        // شجرة الإتاحة (قياس labeledTapTargetGuideline: ٥ عقد).
+                        trailing: MergeSemantics(
+                          child: Semantics(
+                            label: 'أذان ${name.arabic}',
+                            toggled: _settings.enabled.contains(name),
+                            child: Switch(
+                              value: _settings.enabled.contains(name),
+                              onChanged: (value) => _toggle(name, value),
+                            ),
                           ),
                         ),
+                      ),
+                    const Divider(height: TarteelTokens.spaceLg),
+                    // صف واحد للموقع بدل تلاتة (١٥ ديسمبر ٢٠٢٦): «موقعي» و«تحديد
+                    // الموقع يدويًا» و«المدينة» كانوا بيقولوا نفس الحاجة بثلاث
+                    // صيغ. دلوقتي سطر واحد بيقول الوضع الحالي، والدوس بيفتح
+                    // الأفعال المتاحة.
+                    _SettingRow(
+                      label: 'الموقع',
+                      icon: Icons.place_outlined,
+                      value: _locationValue,
+                      onTap: () {
+                        if (!_locating) _showLocationActions();
+                      },
+                    ),
+                    _SettingRow(
+                      label: 'طريقة الحساب',
+                      icon: Icons.calculate_outlined,
+                      value: _settings.method.arabic,
+                      onTap: () => _pickFromList<PrayerMethod>(
+                        title: 'طريقة الحساب',
+                        values: PrayerMethod.values,
+                        label: (method) => method.arabic,
+                        selected: _settings.method,
+                        onPick: _settings.setMethod,
+                      ),
+                    ),
+                    _SettingRow(
+                      label: 'وقت العصر',
+                      icon: Icons.wb_twilight,
+                      value: _settings.madhab.arabic,
+                      onTap: () => _pickFromList<AsrMadhab>(
+                        title: 'وقت العصر',
+                        values: AsrMadhab.values,
+                        label: (madhab) => madhab.arabic,
+                        selected: _settings.madhab,
+                        onPick: _settings.setMadhab,
+                      ),
+                    ),
+                    _SettingRow(
+                      label: 'شاشة الأذان',
+                      icon: Icons.fullscreen,
+                      value: _adhanProtectionSummary,
+                      onTap: () {
+                        _showAdhanProtectionSheet();
+                      },
+                    ),
+                    const SizedBox(height: TarteelTokens.spaceMd),
+                    Text(
+                      'صوت التنبيه',
+                      style: TextStyle(
+                        fontFamily: TarteelTokens.headingFontFamily,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: colors.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: TarteelTokens.spaceXs),
+                    Wrap(
+                      spacing: TarteelTokens.spaceXs,
+                      children: [
+                        for (final sound in PrayerSound.values)
+                          ChoiceChip(
+                            label: Text(sound.arabic),
+                            selected: _settings.sound == sound,
+                            onSelected: (_) async {
+                              await _settings.setSound(sound);
+                              await _sync();
+                            },
+                          ),
                       ],
                     ),
-                  ),
-                // لو توقيت الجهاز مش توقيت مصر، المواقيت المعروضة محسوبة
-                // بتوقيت القاهرة. السطر بيقول الحقيقة في جملة واحدة بدل ما
-                // يشرح للمستخدم ليه جهازه مختلف (مراجعة ١٥ ديسمبر ٢٠٢٦).
-                if (_deviceZone != null && !_deviceZone!.contains('Cairo'))
-                  Padding(
-                    padding: const EdgeInsets.only(top: TarteelTokens.spaceSm),
-                    child: Text(
-                      'المواقيت بتوقيت القاهرة.',
+                    const SizedBox(height: TarteelTokens.spaceMd),
+                    Text(
+                      'المواقيت تُحسب على الجهاز بلا إنترنت. أصوات الأذان '
+                      'تسجيلات حقيقية بترخيص مفتوح، ومصادرها وتراخيصها مكتوبة '
+                      'في «عن التطبيق».',
                       style: TextStyle(
                         fontFamily: TarteelTokens.bodyFontFamily,
                         fontSize: 12,
@@ -805,162 +1011,8 @@ class _PrayerTimesPageState extends State<PrayerTimesPage>
                         color: colors.outline,
                       ),
                     ),
-                  ),
-                if (!_exactOk)
-                  Container(
-                    margin: const EdgeInsets.only(top: TarteelTokens.spaceSm),
-                    padding: const EdgeInsets.all(TarteelTokens.spaceSm),
-                    decoration: BoxDecoration(
-                      color: Color.alphaBlend(
-                        colors.error.withValues(alpha: 0.10),
-                        colors.surface,
-                      ),
-                      borderRadius:
-                          BorderRadius.circular(TarteelTokens.radiusMd),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          // ١٥ ديسمبر ٢٠٢٦: كان مكتوب «الأذان لسه مجدول» لأن
-                          // الكود كان بينزل صامت لمنبّه غير دقيق. بقى مفيش
-                          // جدولة غير دقيقة، فالسطر بيقول الحقيقة.
-                          'إذن المنبّهات الدقيقة مرفوض، فالأذان مش هيرنّ في '
-                          'وقته.',
-                          style: TextStyle(
-                            fontFamily: TarteelTokens.bodyFontFamily,
-                            fontSize: 12,
-                            height: 1.5,
-                            color: colors.onSurface,
-                          ),
-                        ),
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: TextButton(
-                            onPressed: _askExactAlarms,
-                            child: const Text('اسمح بالمنبّهات الدقيقة'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                const SizedBox(height: TarteelTokens.spaceMd),
-                for (final name in PrayerName.values)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      name.arabic,
-                      style: TextStyle(
-                        fontFamily: TarteelTokens.headingFontFamily,
-                        fontSize: 16,
-                        color: colors.onSurface,
-                      ),
-                    ),
-                    subtitle: Text(
-                      _label(times[name]!),
-                      style: TextStyle(
-                        fontFamily: TarteelTokens.bodyFontFamily,
-                        fontSize: 13,
-                        color: colors.outline,
-                      ),
-                    ),
-                    // FR-24: مفتاح الأذان لكل صلاة كان عقدة بدون اسم في
-                    // شجرة الإتاحة (قياس labeledTapTargetGuideline: ٥ عقد).
-                    trailing: MergeSemantics(
-                      child: Semantics(
-                        label: 'أذان ${name.arabic}',
-                        toggled: _settings.enabled.contains(name),
-                        child: Switch(
-                          value: _settings.enabled.contains(name),
-                          onChanged: (value) => _toggle(name, value),
-                        ),
-                      ),
-                    ),
-                  ),
-                const Divider(height: TarteelTokens.spaceLg),
-                // صف واحد للموقع بدل تلاتة (١٥ ديسمبر ٢٠٢٦): «موقعي» و«تحديد
-                // الموقع يدويًا» و«المدينة» كانوا بيقولوا نفس الحاجة بثلاث
-                // صيغ. دلوقتي سطر واحد بيقول الوضع الحالي، والدوس بيفتح
-                // الأفعال المتاحة.
-                _SettingRow(
-                  label: 'الموقع',
-                  icon: Icons.place_outlined,
-                  value: _locationValue,
-                  onTap: () {
-                    if (!_locating) _showLocationActions();
-                  },
-                ),
-                _SettingRow(
-                  label: 'طريقة الحساب',
-                  icon: Icons.calculate_outlined,
-                  value: _settings.method.arabic,
-                  onTap: () => _pickFromList<PrayerMethod>(
-                    title: 'طريقة الحساب',
-                    values: PrayerMethod.values,
-                    label: (method) => method.arabic,
-                    selected: _settings.method,
-                    onPick: _settings.setMethod,
-                  ),
-                ),
-                _SettingRow(
-                  label: 'وقت العصر',
-                  icon: Icons.wb_twilight,
-                  value: _settings.madhab.arabic,
-                  onTap: () => _pickFromList<AsrMadhab>(
-                    title: 'وقت العصر',
-                    values: AsrMadhab.values,
-                    label: (madhab) => madhab.arabic,
-                    selected: _settings.madhab,
-                    onPick: _settings.setMadhab,
-                  ),
-                ),
-                _SettingRow(
-                  label: 'شاشة الأذان',
-                  icon: Icons.fullscreen,
-                  value: _adhanProtectionSummary,
-                  onTap: () {
-                    _showAdhanProtectionSheet();
-                  },
-                ),
-                const SizedBox(height: TarteelTokens.spaceMd),
-                Text(
-                  'صوت التنبيه',
-                  style: TextStyle(
-                    fontFamily: TarteelTokens.headingFontFamily,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: colors.onSurface,
-                  ),
-                ),
-                const SizedBox(height: TarteelTokens.spaceXs),
-                Wrap(
-                  spacing: TarteelTokens.spaceXs,
-                  children: [
-                    for (final sound in PrayerSound.values)
-                      ChoiceChip(
-                        label: Text(sound.arabic),
-                        selected: _settings.sound == sound,
-                        onSelected: (_) async {
-                          await _settings.setSound(sound);
-                          await _sync();
-                        },
-                      ),
                   ],
                 ),
-                const SizedBox(height: TarteelTokens.spaceMd),
-                Text(
-                  'المواقيت تُحسب على الجهاز بلا إنترنت. أصوات الأذان '
-                  'تسجيلات حقيقية بترخيص مفتوح، ومصادرها وتراخيصها مكتوبة '
-                  'في «عن التطبيق».',
-                  style: TextStyle(
-                    fontFamily: TarteelTokens.bodyFontFamily,
-                    fontSize: 12,
-                    height: 1.5,
-                    color: colors.outline,
-                  ),
-                ),
-              ],
-            ),
     );
   }
 }
@@ -1001,9 +1053,8 @@ class _SettingRow extends StatelessWidget {
           color: colors.outline,
         ),
       ),
-      leading: icon == null
-          ? null
-          : Icon(icon, size: 17, color: colors.primary),
+      leading:
+          icon == null ? null : Icon(icon, size: 17, color: colors.primary),
       trailing: const DrillChevron(size: 14),
       onTap: onTap,
     );
@@ -1066,6 +1117,62 @@ class _ProtectionBadge extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// نص حالة فشل التجهيز — في مكان واحد عشان التصميم لما يحدد الصيغة
+/// النهائية يتغيّر هنا بس.
+const String kPrayerInitErrorTitle = 'تعذّر تجهيز المواقيت';
+const String kPrayerInitErrorBody =
+    'حصلت مشكلة وإحنا بنجهّز الشاشة. جرّب تاني.';
+const String kPrayerInitRetry = 'إعادة المحاولة';
+
+class _PrayerInitError extends StatelessWidget {
+  const _PrayerInitError({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(TarteelTokens.spaceLg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.error_outline, size: 32, color: colors.error),
+            const SizedBox(height: TarteelTokens.spaceSm),
+            Text(
+              kPrayerInitErrorTitle,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: TarteelTokens.headingFontFamily,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: colors.onSurface,
+              ),
+            ),
+            const SizedBox(height: TarteelTokens.spaceXs),
+            Text(
+              kPrayerInitErrorBody,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: TarteelTokens.bodyFontFamily,
+                fontSize: 13,
+                height: 1.6,
+                color: colors.outline,
+              ),
+            ),
+            const SizedBox(height: TarteelTokens.spaceMd),
+            FilledButton(
+              onPressed: onRetry,
+              child: const Text(kPrayerInitRetry),
+            ),
+          ],
+        ),
       ),
     );
   }
