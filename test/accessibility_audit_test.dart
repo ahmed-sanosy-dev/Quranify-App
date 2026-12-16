@@ -18,6 +18,7 @@ import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/themes/theme_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'helpers/contrast.dart';
 import 'helpers/fake_audio_handler.dart';
 
 class _TestPageManager extends PageManager {
@@ -29,7 +30,6 @@ Future<void> audit(WidgetTester tester, String screen) async {
   final guidelines = <String, AccessibilityGuideline>{
     'tap-target-48': androidTapTargetGuideline,
     'labeled': labeledTapTargetGuideline,
-    'contrast': textContrastGuideline,
   };
   for (final entry in guidelines.entries) {
     try {
@@ -41,6 +41,25 @@ Future<void> audit(WidgetTester tester, String screen) async {
       print('AUDIT $screen ${entry.key} FAIL items=$items');
       print(text.split('\n').take(14).join('\n'));
     }
+  }
+
+  // التباين: مقاس من ستايل النص مش من البكسل.
+  //
+  // `textContrastGuideline` بتاع flutter_test بياخد لون النص من أكثر بكسل
+  // متكرر جوه مستطيله. على نص عربي ١١px/٧٠٠ مفيش بكسل بيوصل للتغطية
+  // الكاملة، فبيقرا ~٤٠٪ من اللون ويطلع نسبة غلط: رأس قسم «الثيم» على ليلة
+  // المحراب ستايله `#9bb0aa` (٨٫٣٤:١) والفحص طلع ٢٫١٨. فحص بيفشل غلط
+  // أخطر من مفيش فحص. التفاصيل في `test/helpers/contrast.dart`.
+  final findings = measureContrast(
+    tester,
+    Theme.of(tester.element(find.byType(Scaffold).first))
+        .scaffoldBackgroundColor,
+  );
+  final bad = findings.where((f) => !f.pass).toList();
+  print(
+      'AUDIT $screen contrast ${bad.isEmpty ? 'PASS' : 'FAIL items=${bad.length}'}');
+  for (final f in bad.take(5)) {
+    print('  $f');
   }
 }
 

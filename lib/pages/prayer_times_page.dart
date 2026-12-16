@@ -18,6 +18,7 @@ import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/home_widget.dart';
 import 'package:quran_fi/services/system_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
+import 'package:quran_fi/themes/tarteel_contrast.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 /// شاشة مواقيت الصلاة والأذان (م٢).
@@ -829,13 +830,39 @@ class _PrayerTimesPageState extends State<PrayerTimesPage>
                             ),
                             const SizedBox(height: 2),
                             // R3-٤: العدّاد التنازلي للصلاة الجاية.
+                            //
+                            // ١٦ ديسمبر ٢٠٢٦: النص جوّه قرص مصبوغ بلون التمييز
+                            // نفسه، فـ`primary` على خلفية `primary` مش تباين.
+                            // على ورق المصحف كانت ٤٫٣٢ والمطلوب ٤٫٥. القاعدة:
+                            // نص فوق غسيل التمييز = `accentDeep` (أغمق درجة
+                            // في نفس العائلة)، وبيفضل صح على الثيمات الغامقة
+                            // لأن `accentDeepColor` بترجع `accent` لو مش معرّف.
                             Text(
                               'باقي ${countdownLabel(next.at.difference(_now))}',
                               style: TextStyle(
                                 fontFamily: TarteelTokens.bodyFontFamily,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
-                                color: colors.primary,
+                                // القرص نفسه مصبوغ بـ`primary` بشفافية فوق
+                                // السطح، فالنص لازم يختار لون بيعدّي ٤٫٥ على
+                                // **الناتج** مش على اللون الخام. المرشّحين
+                                // بالترتيب: أغمق درجة تمييز، التمييز، النص.
+                                color: TarteelContrast.readableOn(
+                                  Color.alphaBlend(
+                                    colors.primary.withValues(
+                                      alpha: Theme.of(context).brightness ==
+                                              Brightness.dark
+                                          ? 0.14
+                                          : 0.18,
+                                    ),
+                                    colors.surface,
+                                  ),
+                                  <Color>[
+                                    context.tarteelPalette.accentDeepColor,
+                                    colors.primary,
+                                    colors.onSurface,
+                                  ],
+                                ),
                               ),
                             ),
                           ],
