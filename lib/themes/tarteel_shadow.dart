@@ -55,11 +55,24 @@ class TarteelShadow {
 }
 
 extension TarteelShadowX on BuildContext {
+  /// لون الظل: أسود دايمًا، مش `overlayInk`.
+  ///
+  /// **اتقاس بالبكسل (١٦ ديسمبر ٢٠٢٦):** على ليلة المحراب، الشريط تحته كان
+  /// `#828887` على خلفية `#06120f` — يعني الظل **أفتح** من اللي بيقع عليه
+  /// بـ~٥٠ مرة في السطوع. السبب إن `overlayInk` أبيض على الثيمات الغامقة،
+  /// فالظل طلع هالة بيضا مش ظل. على ورق المصحف كان `#dedacd` على `#f4eee0`
+  /// (أغمق ✓).
+  ///
+  /// الظل بيعتّم، فلوّنه أسود. نفس الألفا والـblur والـoffset بتاعة المعادلة،
+  /// اللي اتغيّر هو الحبر بس. وعلى الغامق الظل الأسود شبه مش باين — وده صح:
+  /// الثيم الغامق بياخد ارتفاعه من سطوع السطح مش من الظل.
+  static const Color shadowInk = Color(0xFF000000);
+
   /// ظل الأسطح العائمة (كارت الجولة، خيارات الآية، المشغّل، شريط التنقل).
   BoxShadow get tarteelShadow =>
-      TarteelShadow.of(tarteelPalette.background, overlayInk);
+      TarteelShadow.of(tarteelPalette.background, shadowInk);
 
   /// نفس الظل مصغّر (×٠٫٧) للحاويات الصغيرة.
   BoxShadow get tarteelShadowSm =>
-      TarteelShadow.of(tarteelPalette.background, overlayInk, small: true);
+      TarteelShadow.of(tarteelPalette.background, shadowInk, small: true);
 }
