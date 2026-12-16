@@ -427,6 +427,23 @@ void main() {
         find.byType(MaterialApp), matchesGoldenFile('mushaf-player.png'));
   });
 
+  // سطح «فتحت سورة من التبويب»: بعد التجميع التبويب بيفتح MushafPagesPage
+  // على أول صفحة فيها السورة (البقرة = ٢)، مش سطح السورة المبسّط.
+  testWidgets('mushaf opened from the tab', (tester) async {
+    size(tester);
+    final firstPage = mushafPages.pageOfVerse(2, 1);
+    expect(firstPage, 2, reason: 'أول صفحة في البقرة لازم تكون ٢');
+    await tester.pumpWidget(host(MushafPagesPage(
+      mushaf: mushaf,
+      pages: mushafPages,
+      initialPage: firstPage,
+    )));
+    await tester.pump();
+    await settle(tester, frames: 6);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('mushaf-from-tab.png'));
+  });
+
   testWidgets('mushaf page 42', (tester) async {
     size(tester);
     await tester.pumpWidget(host(MushafPagesPage(
