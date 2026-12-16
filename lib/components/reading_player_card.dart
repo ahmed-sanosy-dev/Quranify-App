@@ -233,6 +233,8 @@ class _RepeatButton extends StatelessWidget {
                     labelFor(times),
                     style: TextStyle(
                       fontFamily: TarteelTokens.bodyFontFamily,
+                      // numeral-exempt: عدّاد تكرار (أرقام هندية أو ∞) في
+                      // صندوق ١٢dp تحت أيقونة — رقم مش نص عربي.
                       fontSize: 10,
                       height: 1,
                       fontWeight: FontWeight.w700,

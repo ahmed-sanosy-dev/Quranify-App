@@ -23,6 +23,8 @@ class TranslationMarker extends StatelessWidget {
   /// واحد: الحشوة الجانبية بتقع على الناحية الغلط حسب اتجاه الصف، فسابت
   /// القرص ملزوق في «❶And owner…».
   static const double gap = 6;
+  /// numeral-exempt: رقم الحاشية جوّه قرص ١٢dp — استثناء السبيك الصريح
+  /// (الأرقام الصغيرة في قرص الحاشية مسموحة، ورقم الآية مش حاشية فمش مشمول).
   static const double digitSize = 8;
   static const double raise = 4;
 
