@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:quran_fi/services/notification_permission.dart';
 import 'package:quran_fi/helper_functions.dart';
+import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 
 import 'package:quran_fi/models/surah.dart';
@@ -558,7 +559,7 @@ class _MyHomePageState extends State<MyHomePage> {
                 showSnackBar(
                     context,
                     AppLocalizations.of(context)
-                        .addedToPlaylist(chosenSurahsCount));
+                        .addedToPlaylist(arabicDigits(chosenSurahsCount)));
               },
               icon: const Icon(Icons.playlist_add)),
           IconButton(

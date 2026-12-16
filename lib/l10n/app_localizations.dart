@@ -201,7 +201,7 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'أُضيفت {count} سورة إلى قائمة التشغيل'**
-  String addedToPlaylist(int count);
+  String addedToPlaylist(String count);
 
   /// No description provided for @surahAlreadyInPlaylist.
   ///
@@ -668,8 +668,8 @@ abstract class AppLocalizations {
   /// No description provided for @downloadsCount.
   ///
   /// In ar, this message translates to:
-  /// **'{count, plural, =0{لا سور في القائمة} one{سورة واحدة في القائمة} two{سورتان في القائمة} few{{count} سور في القائمة} many{{count} سورة في القائمة} other{{count} سورة في القائمة}}'**
-  String downloadsCount(int count);
+  /// **'{count, plural, =0{لا سور في القائمة} one{سورة واحدة في القائمة} two{سورتان في القائمة} few{{n} سور في القائمة} many{{n} سورة في القائمة} other{{n} سورة في القائمة}}'**
+  String downloadsCount(int count, String n);
 
   /// No description provided for @downloadQueued.
   ///
@@ -741,7 +741,7 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'سورة رقم {number}'**
-  String downloadSurahTitle(int number);
+  String downloadSurahTitle(String number);
 
   /// No description provided for @downloadProgress.
   ///

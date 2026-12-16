@@ -63,7 +63,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noFavoritesHint => 'أضف السور إلى المفضلة لتجدها هنا';
 
   @override
-  String addedToPlaylist(int count) {
+  String addedToPlaylist(String count) {
     return 'أُضيفت $count سورة إلى قائمة التشغيل';
   }
 
@@ -306,13 +306,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get downloadsEmpty => 'لا تنزيلات بعد';
 
   @override
-  String downloadsCount(int count) {
+  String downloadsCount(int count, String n) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count سورة في القائمة',
-      many: '$count سورة في القائمة',
-      few: '$count سور في القائمة',
+      other: '$n سورة في القائمة',
+      many: '$n سورة في القائمة',
+      few: '$n سور في القائمة',
       two: 'سورتان في القائمة',
       one: 'سورة واحدة في القائمة',
       zero: 'لا سور في القائمة',
@@ -354,7 +354,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deleteAllDownloads => 'حذف كل التنزيلات';
 
   @override
-  String downloadSurahTitle(int number) {
+  String downloadSurahTitle(String number) {
     return 'سورة رقم $number';
   }
 

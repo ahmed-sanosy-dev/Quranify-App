@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/page_manager.dart';
@@ -13,7 +14,7 @@ void addSurahToPlaylist(BuildContext context, Surah surah) async {
 
   final String text = alreadyInPlaylist
       ? l10n.surahAlreadyInPlaylist
-      : l10n.addedToPlaylist(1);
+      : l10n.addedToPlaylist(arabicDigits(1));
 
   if (context.mounted) showSnackBar(context, text);
 }

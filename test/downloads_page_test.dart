@@ -78,7 +78,9 @@ void main() {
     // النص اتغيّر في l10n إلى صيغة «سور في القائمة» (جمع عربي صحيح) بعد ما
     // اتكتب الاختبار؛ التوقّع هنا بقى مطابق للنص الحالي. الكلمة نفسها قرار
     // منتج مش إصلاح.
-    expect(find.text('5 سور في القائمة'), findsOneWidget);
+    // ١٦ ديسمبر ٢٠٢٦: كان الاختبار ده بيثبّت العيب نفسه — «5» لاتينية.
+    // الرقم بقى بيوصل منسّق من l10n.digits، فالمتوقع «٥».
+    expect(find.text('٥ سور في القائمة'), findsOneWidget);
     expect(find.text('جارٍ التنزيل'), findsOneWidget);
     expect(find.text('تم التنزيل'), findsOneWidget);
     expect(find.text('موقوف'), findsOneWidget);

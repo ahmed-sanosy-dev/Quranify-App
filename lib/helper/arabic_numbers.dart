@@ -1,7 +1,20 @@
+import 'package:quran_fi/l10n/app_localizations.dart';
+
 // أرقام عربية هندية (٠-٩) وقاعدة جمع «آية» لواجهة المصحف.
 //
 // سبب الملف (١٠ ديسمبر ٢٠٢٦): واجهة المصحف كانت تعرض أرقامًا لاتينية، والجمع
 // كان «7 آية» بدل «٧ آيات».
+
+/// أرقام الواجهة حسب لغة النص.
+///
+/// ١٦ ديسمبر ٢٠٢٦: طبقة اللغة كانت بتحط الرقم خام (`$count`)، فالسطح العربي
+/// بيطلع «الدورات: 0». والصياغة في طبقة اللغة نفسها مش بتحل: `NumberFormat`
+/// للعربي في `intl` بيرجّع أرقام لاتينية. فالتنسيق بيحصل عند العرض حسب اللغة:
+/// عربي-هندي في العربية، لاتيني في الإنجليزية.
+extension LocalizedDigits on AppLocalizations {
+  String digits(Object value) =>
+      localeName.startsWith('ar') ? arabicDigits(value) : value.toString();
+}
 
 const List<String> _arabicIndic = <String>[
   '٠',

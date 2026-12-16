@@ -28,7 +28,7 @@
   "@addedToPlaylist": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -109,18 +109,21 @@
   "downloads": "التنزيلات",
   "downloadsAndroidOnly": "التنزيل متاح على أندرويد فقط. المتصفح لا يحفظ تلاوات للاستماع بدون إنترنت.",
   "downloadsEmpty": "لا تنزيلات بعد",
-  "downloadsCount": "{count, plural, =0{لا سور في القائمة} one{سورة واحدة في القائمة} two{سورتان في القائمة} few{{count} سور في القائمة} many{{count} سورة في القائمة} other{{count} سورة في القائمة}}",
+  "downloadsCount": "{count, plural, =0{لا سور في القائمة} one{سورة واحدة في القائمة} two{سورتان في القائمة} few{{n} سور في القائمة} many{{n} سورة في القائمة} other{{n} سورة في القائمة}}",
   "@downloadsCount": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "n": {
+        "type": "String"
       }
     }
   },
   "@downloadSurahTitle": {
     "placeholders": {
       "number": {
-        "type": "int"
+        "type": "String"
       }
     }
   },

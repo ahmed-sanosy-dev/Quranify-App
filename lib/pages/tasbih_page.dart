@@ -93,7 +93,7 @@ class _TasbihPageState extends State<TasbihPage>
                   ),
                   const SizedBox(height: TarteelTokens.spaceXs),
                   Text(
-                    l10n.tasbihCycles(arabicDigits(state.cycles)),
+                    l10n.tasbihCycles(l10n.digits(state.cycles)),
                     style: TextStyle(
                       fontFamily: TarteelTokens.bodyFontFamily,
                       fontSize: 13,

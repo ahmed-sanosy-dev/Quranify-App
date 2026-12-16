@@ -21,7 +21,7 @@
   "@addedToPlaylist": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -102,7 +102,17 @@
   "downloads": "Downloads",
   "downloadsAndroidOnly": "Downloads are Android only. The browser build does not keep recitations for offline listening.",
   "downloadsEmpty": "No downloads yet",
-  "downloadsCount": "{count, plural, =0{No surahs in the list} =1{One surah in the list} other{{count} surahs in the list}}",
+  "downloadsCount": "{count, plural, =0{No surahs in the list} =1{One surah in the list} other{{n} surahs in the list}}",
+  "@downloadsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "downloadQueued": "Waiting",
   "downloadRunning": "Downloading",
   "downloadPaused": "Paused",
@@ -117,6 +127,13 @@
   "downloadProgress": "{done} of {total}",
   "tasbih": "Tasbih",
   "tasbihCycles": "Rounds: {count}",
+  "@tasbihCycles": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "tasbihReset": "Reset",
   "tasbihResetAll": "Reset all",
   "tasbihTargetNone": "No limit",
@@ -132,5 +149,12 @@
   "aboutAzkarSectionsBody": "The adhkar texts, transliterations and translations come from the «Duas & Azkar with Translation and Transliteration, SAKINA DevGroup» project under CC BY 4.0 and are shown unmodified. Section titles are translated into Arabic for meaning, with the original section name kept beneath each one. Repository: github.com/SakinaDevGroup/dua-azkar-translation-transliteration",
   "aboutRecitationsTitle": "Recitations credit",
   "aboutRecitationsBody": "Recitations are downloaded from mp3quran.net at request time. They are not bundled in the app, not redistributed and not modified. mp3quran.net publishes that its material is available to everyone for personal and commercial use.",
-  "downloadSurahTitle": "Surah {number}"
+  "downloadSurahTitle": "Surah {number}",
+  "@downloadSurahTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  }
 }
