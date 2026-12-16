@@ -5,6 +5,7 @@ import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/pages/widgets/tarteel_bottom_nav.dart';
 import 'package:quran_fi/services/bundled_translation.dart';
 import 'package:quran_fi/services/quran_repository.dart';
+import 'package:quran_fi/services/reading_settings.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 /// سطح ترجمة آية واحدة (قرار المراجعة ١٦ ديسمبر ٢٠٢٦ — البند ج).
@@ -28,6 +29,30 @@ class TranslationVersePage extends StatelessWidget {
   final TranslatedVerse translated;
   final TranslationMeta meta;
   final String? surahName;
+
+  /// فتح السطح لآية: بيقرا الترجمة المختارة من الأصول وبعدها بيدفع الصفحة.
+  static Future<void> open(
+    BuildContext context, {
+    required QuranVerse verse,
+    String? surahName,
+  }) async {
+    final source = BundledTranslation(
+      key: (await const ReadingSettings().translationKey()) ?? 'english_saheeh',
+    );
+    final translated = await source.verse(verse.surah, verse.ayah);
+    final meta = await source.meta();
+    if (!context.mounted || translated == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TranslationVersePage(
+          verse: verse,
+          translated: translated,
+          meta: meta,
+          surahName: surahName,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:quran_fi/services/bundled_translation.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 /// خيارات الآية كبطاقة مثبّتة على الآية نفسها (مواصفات التصميم §١٩٫٥).
@@ -7,7 +8,7 @@ import 'package:quran_fi/themes/tarteel_tokens.dart';
 /// مش bottom sheet: مفيش مقبض سحب ولا امتداد من حافة الشاشة. البطاقة بتتثبّت
 /// ١٨dp تحت الآية الملموسة، والتعتييم بيخفت حوالين الآية وبيسيبها بألوانها
 /// الكاملة — فالسطح بيتقري كأنه ضوء على الآية مش طبقة فوقها.
-enum VerseOption { play, tafsir, copy, share, save }
+enum VerseOption { play, tafsir, copy, share, save, translate }
 
 /// نوع المشاركة: نص أو صورة. «مشاركة» في البطاقة بتفتح اختيار من الاتنين،
 /// فالبطاقة تفضل خمسة عناصر بعرض مقروء.
@@ -19,7 +20,17 @@ class VerseOptionsCard extends StatelessWidget {
     required this.onPick,
   });
 
-  static const double height = 70;
+  /// صف العناصر الخمسة لوحده (٦٤dp للعنصر).
+  static const double rowHeight = 70;
+
+  /// صف قيمة الترجمة تحتهم: أيقونة الكرة الأرضية · «الترجمة» · القيمة · سهم.
+  ///
+  /// **صف قيمة مش عنصر سادس مربّع:** الخمسة أفعال من غير قيمة، والترجمة
+  /// بتحمل قيمة (الترجمة المختارة) فمكانها صف كامل العرض. قرار ١٦ ديسمبر
+  /// ٢٠٢٦ — وارتفاع البطاقة بقى ١٤٢.
+  static const double valueRowHeight = 72;
+
+  static const double height = rowHeight + valueRowHeight;
   static const double radius = 20;
   static const double sideInset = 16;
   static const double anchorGap = 18;
@@ -59,16 +70,95 @@ class VerseOptionsCard extends StatelessWidget {
       ),
       child: Directionality(
         textDirection: TextDirection.rtl,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        child: Column(
           children: [
-            for (final item in items)
-              _OptionItem(
-                item: item,
-                accent: item.option == VerseOption.play,
-                onTap: () => onPick(item.option),
+            SizedBox(
+              height: rowHeight,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  for (final item in items)
+                    _OptionItem(
+                      item: item,
+                      accent: item.option == VerseOption.play,
+                      onTap: () => onPick(item.option),
+                    ),
+                ],
               ),
+            ),
+            // نفس فاصل الشعر المستخدم في التطبيق كله، مش خط جديد.
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: Theme.of(context).dividerColor,
+            ),
+            Expanded(
+              child: _TranslationValueRow(
+                onTap: () => onPick(VerseOption.translate),
+              ),
+            ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// صف الترجمة: القيمة بتتقري من `meta.json` مباشرة، فالصف مستحيل يقول
+/// ترجمة مش مضمّنة في التطبيق.
+class _TranslationValueRow extends StatelessWidget {
+  const _TranslationValueRow({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: 'الترجمة',
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding:
+              const EdgeInsets.symmetric(horizontal: TarteelTokens.spaceMd),
+          child: Row(
+            children: [
+              Icon(Icons.public, size: 18, color: colors.onSurfaceVariant),
+              const SizedBox(width: TarteelTokens.spaceXs),
+              Text(
+                'الترجمة',
+                style: TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: colors.onSurface,
+                ),
+              ),
+              const SizedBox(width: TarteelTokens.spaceSm),
+              Expanded(
+                child: FutureBuilder<TranslationMeta>(
+                  future: BundledTranslation().meta(),
+                  builder: (context, snapshot) {
+                    final meta = snapshot.data;
+                    return Text(
+                      meta == null ? '' : translationRowLabel(meta),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.left,
+                      style: TextStyle(
+                        fontFamily: TarteelTokens.bodyFontFamily,
+                        fontSize: 11.5,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    );
+                  },
+                ),
+              ),
+              Icon(Icons.chevron_left,
+                  size: 18, color: colors.onSurfaceVariant),
+            ],
+          ),
         ),
       ),
     );
@@ -301,7 +391,7 @@ class _ShareChoiceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Container(
-      height: VerseOptionsCard.height,
+      height: VerseOptionsCard.rowHeight,
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(VerseOptionsCard.radius),

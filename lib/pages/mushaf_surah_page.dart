@@ -6,6 +6,7 @@ import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/pages/tafsir_sheet.dart';
 import 'package:quran_fi/components/reading_player_card.dart';
 import 'package:quran_fi/components/verse_options_card.dart';
+import 'package:quran_fi/pages/translation_verse_page.dart';
 import 'package:quran_fi/pages/verse_actions_sheet.dart';
 import 'package:quran_fi/services/mushaf_pages.dart';
 import 'package:quran_fi/services/mushaf_position.dart';
@@ -250,6 +251,9 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
         }
       case VerseOption.save:
         await toggleVerseSaved(context, verse: verse);
+      case VerseOption.translate:
+        await TranslationVersePage.open(context,
+            verse: verse, surahName: widget.surah.name);
     }
   }
 

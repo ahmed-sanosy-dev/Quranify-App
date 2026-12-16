@@ -9,6 +9,7 @@ import 'package:quran_fi/services/verse_player.dart';
 import 'package:quran_fi/components/mushaf_page_text.dart';
 import 'package:quran_fi/components/reading_player_card.dart';
 import 'package:quran_fi/components/verse_options_card.dart';
+import 'package:quran_fi/pages/translation_verse_page.dart';
 import 'package:quran_fi/consts/recitations.dart';
 import 'package:quran_fi/l10n/reciter_names_ar.dart';
 import 'package:quran_fi/components/mushaf_verse_spans.dart';
@@ -288,6 +289,9 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
         }
       case VerseOption.save:
         await toggleVerseSaved(context, verse: verse);
+      case VerseOption.translate:
+        await TranslationVersePage.open(context,
+            verse: verse, surahName: surahName);
     }
   }
 
