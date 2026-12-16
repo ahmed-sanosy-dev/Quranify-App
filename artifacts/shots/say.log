@@ -1,0 +1,73 @@
+== اختبار القبول: المشغّل المشترك على a423427 ==
+  apk_sha=app_ref=a423427df9da21d372f2837967ed4584dd97d819
+  harness_sha=3733364d72c0c5d2715255af597dd3ea7a07f2fd
+  apk_path=./apk/build/app/outputs/flutter-apk/app-x86_64-release.apk
+  boot_completed_after=00s
+  install=Success
+  resolve_activity=com.tarteel.app/.MainActivity
+  amstart_0=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Status: ok LaunchState: COLD Activity: com.tarteel.app/.MainActivity TotalTime: 4561 
+  launch_focus=  mCurrentFocus=Window{5e2529e u0 com.google.android.permissioncontroller/com.android.perm
+  dump_perm=ok bytes=5110
+  perm_dialog_allow=540 1306
+  dump_perm2=ok bytes=13076
+  after_perm_focus=  mCurrentFocus=Window{eb4aa9f u0 com.tarteel.app/com.tarteel.app.MainActivity}
+  after_perm_allow_still=0
+  resolve_activity=com.tarteel.app/.MainActivity
+  amstart_0=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Warning: Activity not started, intent has been delivered to currently running top-mos
+  resolve_activity=com.tarteel.app/.MainActivity
+  amstart_0=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Warning: Activity not started, intent has been delivered to currently running top-mos
+  crash_fatal=0
+  logcat_tarteel_errors=11
+  crash_head:
+  dump_shell0=ok bytes=13076
+  shell_nav_nodes=6
+  shell_nav_mushaf_xy=NONE
+  shell_mushaf_tab=NONE
+  dump_shellplayer=ok bytes=13076
+  shot=shell_player.png bytes=141031
+  shell_play_texts:
+    (126, 139, 252, 265) | ابحث عن سورة
+    (410, 666, 670, 724) | لم تشغّل سورة بعد
+    الفاتحة
+    مدنية · ٢٨٦ آية
+    مدنية · ٢٠٠ آية
+    مدنية · ١٧٦ آية
+  shell_play_tap=NONE
+  shell_audio_started=0
+  dump_surahlist=ok bytes=8919
+  surah_row=540 704
+  dump_pageA=ok bytes=8782
+  shot=page_from_shell.png bytes=184448
+  pathA_bands=bg=#06120F void_blocks=1 0:3.00 100:3.19 200:4.20 300:1.37 400:0.06 500:7.61 600:3.30 700:3.95 800:5.11 900:1.31 1000:4.20 1100:7.37 1200:1.52 1300:6.60 1400:10.16 1500:5.20 1600:1.80 1700:0.00 1800:0.00 1900:0.00 2000:0.00 2100:0.00 2200:0.00 2300:2.62
+  pathA_tree=texts=15 invisible=0
+  pathA_card_nodes=0
+  pathA_card_texts:
+  pathA_nav_nodes=0
+  pathA_nav_tap=NONE
+  dump_afternav=ok bytes=8782
+  shot=after_nav_tap.png bytes=184448
+  pathA_left_page=0
+  pathA_afternav_bands=bg=#06120F void_blocks=1 0:3.00 100:3.19 200:4.20 300:1.37 400:0.06 500:7.61 600:3.30 700:3.95 800:5.11 900:1.31 1000:4.20 1100:7.37 1200:1.52 1300:6.60 1400:10.16 1500:5.20 1600:1.80 1700:0.00 1800:0.00 1900:0.00 2000:0.00 2100:0.00 2200:0.00 2300:2.62
+  dump_surahlist2=ok bytes=7230
+  surah_row2=540 1581
+  dump_pageB0=ok bytes=8782
+  pageB0_sheet=0
+  verse_tap=540 559
+  dump_sheet=ok bytes=5791
+  sheet_play=926 779
+  dump_pageB=ok bytes=8785
+  shot=page_from_page.png bytes=183521
+  pathB_bands=bg=#06120F void_blocks=1 0:3.00 100:3.28 200:4.32 300:1.37 400:0.00 500:6.37 600:0.82 700:6.83 800:0.93 900:4.64 1000:4.79 1100:0.78 1200:7.76 1300:6.71 1400:1.05 1500:10.55 1600:6.45 1700:0.01 1800:0.00 1900:0.00 2000:0.00 2100:0.00 2200:0.00 2300:2.62
+  pathB_tree=texts=15 invisible=0
+  pathB_card_nodes=0
+  pathB_nav_nodes=0
+  resolve_activity=com.tarteel.app/.MainActivity
+  amstart_0=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Warning: Activity not started, intent has been delivered to currently running top-mos
+  open_azkar=NOT_FOUND_IN_SETTINGS
+  resolve_activity=com.tarteel.app/.MainActivity
+  amstart_0=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Warning: Activity not started, intent has been delivered to currently running top-mos
+  open_tasbih=NOT_FOUND_IN_SETTINGS
+  resolve_activity=com.tarteel.app/.MainActivity
+  amstart_0=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Warning: Activity not started, intent has been delivered to currently running top-mos
+  open_downloads=NOT_FOUND_IN_SETTINGS
+== نهاية القبول ==
