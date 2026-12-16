@@ -6,6 +6,7 @@ import 'package:quran_fi/pages/verse_actions_sheet.dart';
 import 'package:quran_fi/services/ayah_audio.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:quran_fi/services/verse_player.dart';
+import 'package:quran_fi/components/mushaf_page_text.dart';
 import 'package:quran_fi/components/mushaf_verse_spans.dart';
 import 'package:quran_fi/services/reading_settings.dart';
 import 'package:quran_fi/services/word_audio.dart';
@@ -906,17 +907,7 @@ class _PageViewState extends State<_PageView> {
                 color: colors.onSurface,
               ),
             ),
-          Text.rich(
-            // مفتاح للنص نفسه: اختبار R1-١ بيقيس حجم الخط ورسم الصفحة منه.
-            key: mushafVerseTextKeyFor(
-                segment.verses.first.surah, segment.verses.first.ayah),
-            TextSpan(
-              children: _spans(segment, colors, fontSize),
-              style: baseStyle.copyWith(fontSize: fontSize),
-            ),
-            textAlign: align,
-            textDirection: TextDirection.rtl,
-          ),
+          _verseText(segment, colors, fontSize, baseStyle, align),
         ],
       ],
     );
@@ -971,6 +962,39 @@ class _PageViewState extends State<_PageView> {
       );
     }
     return total;
+  }
+
+  /// نص الآيات مع العلامات اللي وراه (رسّام للتمييز وشريط الهامش).
+  Widget _verseText(
+    _Segment segment,
+    ColorScheme colors,
+    double fontSize,
+    TextStyle baseStyle,
+    TextAlign align,
+  ) {
+    final built = buildMushafVerseText(
+      verses: segment.verses,
+      colors: colors,
+      fontSize: fontSize,
+      recognizerFor: _recognizerFor,
+      highlighted: widget.highlighted,
+      highlightedWord: widget.highlightedWord,
+      style: widget.highlightStyle,
+      wordWashAlpha:
+          Theme.of(context).brightness == Brightness.light ? 0.20 : 0.26,
+    );
+    return MushafPageText(
+      // مفتاح للنص نفسه: اختبار R1-١ بيقيس حجم الخط ورسم الصفحة منه.
+      textKey: mushafVerseTextKeyFor(
+          segment.verses.first.surah, segment.verses.first.ayah),
+      spans: built.spans,
+      marks: built.marks,
+      style: baseStyle.copyWith(fontSize: fontSize),
+      textAlign: align,
+      accent: colors.primary,
+      highlightStyle: widget.highlightStyle,
+      washAlpha: Theme.of(context).brightness == Brightness.light ? 0.20 : 0.26,
+    );
   }
 
   /// الآيات متصلة كما في المصحف (المنطق في `mushafVerseSpans`).

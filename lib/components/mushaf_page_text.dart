@@ -1,0 +1,149 @@
+import 'package:flutter/material.dart';
+
+import 'package:quran_fi/components/mushaf_verse_spans.dart';
+import 'package:quran_fi/services/reading_settings.dart';
+
+/// نص صفحة المصحف مع العلامات اللي وراه.
+///
+/// ليه رسّام ومش `TextStyle.backgroundColor`: الحركات في النص العثماني بتطلع
+/// فوق الحروف وبتنزل تحتها، وخلفية مربوطة على صندوق النص بتلمسها أو تقصّها —
+/// على صفحة مصحف ده مش تمييز، ده خرم. الرسّام بيرسم مستطيل مدوّر بحشوة،
+/// والآية نفسها بتاخد لون التمييز، وشريط الهامش بيتحسب من صناديق أسطر الآية
+/// (نفس الحاجة في وضع الصفحات وفي شاشة السورة).
+class MushafPageText extends StatelessWidget {
+  const MushafPageText({
+    super.key,
+    required this.spans,
+    required this.marks,
+    required this.style,
+    required this.textAlign,
+    required this.accent,
+    required this.highlightStyle,
+    required this.washAlpha,
+    this.textKey,
+  });
+
+  final List<InlineSpan> spans;
+  final MushafVerseMarks marks;
+  final TextStyle style;
+  final TextAlign textAlign;
+  final Color accent;
+  final VerseHighlightStyle highlightStyle;
+  final double washAlpha;
+
+  /// مفتاح النص نفسه (الاختبارات القديمة بتقيس النص من المفتاح ده).
+  final Key? textKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Text.rich(
+      key: textKey,
+      TextSpan(children: spans, style: style),
+      textAlign: textAlign,
+      textDirection: TextDirection.rtl,
+    );
+    if (marks.isEmpty) return text;
+    return LayoutBuilder(builder: (context, constraints) {
+      final width = constraints.maxWidth;
+      final painter = TextPainter(
+        text: TextSpan(children: spans, style: style),
+        textAlign: textAlign,
+        textDirection: TextDirection.rtl,
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout(maxWidth: width);
+      final rects = _rectsFor(painter);
+      return CustomPaint(
+        painter: _MarksPainter(
+          wordRects: rects.word,
+          lineRects: rects.lines,
+          accent: accent,
+          washAlpha: washAlpha,
+          showWash: highlightStyle != VerseHighlightStyle.margin,
+          showMargin: highlightStyle == VerseHighlightStyle.margin ||
+              highlightStyle == VerseHighlightStyle.both,
+          width: width,
+        ),
+        child: text,
+      );
+    });
+  }
+
+  ({List<Rect> word, List<Rect> lines}) _rectsFor(TextPainter painter) {
+    List<Rect> boxesFor(({int start, int end})? range) {
+      if (range == null || range.end <= range.start) return const <Rect>[];
+      final boxes = painter.getBoxesForSelection(TextSelection(
+        baseOffset: range.start,
+        extentOffset: range.end,
+      ));
+      return boxes
+          .map((box) => Rect.fromLTRB(box.left, box.top, box.right, box.bottom))
+          .toList();
+    }
+
+    return (word: boxesFor(marks.word), lines: boxesFor(marks.verse));
+  }
+}
+
+class _MarksPainter extends CustomPainter {
+  _MarksPainter({
+    required this.wordRects,
+    required this.lineRects,
+    required this.accent,
+    required this.washAlpha,
+    required this.showWash,
+    required this.showMargin,
+    required this.width,
+  });
+
+  final List<Rect> wordRects;
+  final List<Rect> lineRects;
+  final Color accent;
+  final double washAlpha;
+  final bool showWash;
+  final bool showMargin;
+  final double width;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (showWash) {
+      final paint = Paint()..color = accent.withValues(alpha: washAlpha);
+      for (final rect in wordRects) {
+        // الحشوة: ٤dp أفقي زي §١٩٫٣، و٢dp رأسي عشان الحركات اللي فوق الحرف
+        // وتحت النازل ما تلمسش حدود الخلفية.
+        final padded = Rect.fromLTRB(
+          rect.left - 4,
+          rect.top - 2,
+          rect.right + 4,
+          rect.bottom + 2,
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(padded, const Radius.circular(6)),
+          paint,
+        );
+      }
+    }
+    if (showMargin && lineRects.isNotEmpty) {
+      final paint = Paint()..color = accent;
+      // شريط ٣dp على حرف الصفحة الأيمن، بطول أسطر الآية.
+      final top = lineRects.first.top;
+      final bottom = lineRects.last.bottom;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTRB(width - 3, top, width, bottom),
+          const Radius.circular(1.5),
+        ),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_MarksPainter old) =>
+      old.wordRects != wordRects ||
+      old.lineRects != lineRects ||
+      old.accent != accent ||
+      old.washAlpha != washAlpha ||
+      old.showWash != showWash ||
+      old.showMargin != showMargin ||
+      old.width != width;
+}

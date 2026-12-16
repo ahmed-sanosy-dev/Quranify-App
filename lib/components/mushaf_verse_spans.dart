@@ -14,6 +14,109 @@ import 'package:quran_fi/themes/tarteel_tokens.dart';
 /// [interactive] = false وقت قياس الارتفاع: المستمعات بتتعمل للعرض بس.
 /// [highlighted] = الآية اللي بتتقرا، و[highlightedWord] = رقم الكلمة جواها
 /// (١ = أول كلمة) في وضع كلمة-كلمة.
+/// مكان الآية والكلمة الجارية داخل النص المتصل (بالفهرس على النص كله).
+///
+/// الرسّام بياخد الأماكن دي ويرسم بيها خلفية الكلمة وشريط الهامش، لأن
+/// `TextSpan` مابيدعمش حشوة ولا نصف قطر — والحشوة هي اللي بتبعد الخلفية عن
+/// الحركات فوق الحروف وتحتها.
+class MushafVerseMarks {
+  const MushafVerseMarks({this.verse, this.word});
+
+  /// بداية ونهاية نص الآية المعلَّمة.
+  final ({int start, int end})? verse;
+
+  /// بداية ونهاية الكلمة الجارية جوه الآية.
+  final ({int start, int end})? word;
+
+  bool get isEmpty => verse == null && word == null;
+}
+
+/// نفس `mushafVerseSpans` بس بترجّع كمان أماكن الآية والكلمة للرسّام.
+({List<InlineSpan> spans, MushafVerseMarks marks}) buildMushafVerseText({
+  required List<QuranVerse> verses,
+  required ColorScheme colors,
+  required double fontSize,
+  bool interactive = true,
+  TapGestureRecognizer? Function(QuranVerse verse)? recognizerFor,
+  ({int surah, int ayah})? highlighted,
+  int? highlightedWord,
+  VerseHighlightStyle style = VerseHighlightStyle.color,
+  double wordWashAlpha = 0.26,
+}) {
+  final spans = <InlineSpan>[];
+  ({int start, int end})? verseMark;
+  ({int start, int end})? wordMark;
+  var offset = 0;
+
+  void add(InlineSpan span, int length) {
+    spans.add(span);
+    offset += length;
+  }
+
+  for (final verse in verses) {
+    final marked = highlighted != null &&
+        highlighted.surah == verse.surah &&
+        highlighted.ayah == verse.ayah;
+    final markedWord = marked ? highlightedWord : null;
+    final words =
+        markedWord == null ? const <String>[] : verse.uthmani.split(' ');
+    final verseStart = offset;
+    final marker = style == VerseHighlightStyle.margin
+        ? null
+        : TextStyle(color: colors.primary);
+    if (markedWord != null && markedWord >= 1 && markedWord <= words.length) {
+      final current = TextStyle(
+        backgroundColor: colors.primary.withValues(alpha: wordWashAlpha),
+        color: colors.onSurface,
+        fontWeight: FontWeight.w700,
+      );
+      for (var i = 0; i < words.length; i++) {
+        final last = i == words.length - 1;
+        final text = last ? words[i] : '${words[i]} ';
+        final start = offset;
+        add(
+          TextSpan(
+            text: text,
+            style: i == markedWord - 1 ? current : marker,
+            recognizer:
+                interactive && i == 0 ? recognizerFor?.call(verse) : null,
+          ),
+          text.length,
+        );
+        if (i == markedWord - 1) {
+          wordMark = (start: start, end: start + words[i].length);
+        }
+      }
+    } else {
+      add(
+        TextSpan(
+          text: verse.uthmani,
+          style: marked ? marker : null,
+          recognizer: interactive ? recognizerFor?.call(verse) : null,
+        ),
+        verse.uthmani.length,
+      );
+    }
+    if (marked) verseMark = (start: verseStart, end: offset);
+    final number = '\u2060\uFD3F${arabicDigits(verse.ayah)}\uFD3E ';
+    add(
+      TextSpan(
+        text: number,
+        style: TextStyle(
+          fontFamily: TarteelTokens.bodyFontFamily,
+          fontSize: fontSize * 0.72,
+          color: colors.primary,
+        ),
+      ),
+      number.length,
+    );
+  }
+  return (
+    spans: spans,
+    marks: MushafVerseMarks(verse: verseMark, word: wordMark),
+  );
+}
+
 List<InlineSpan> mushafVerseSpans({
   required List<QuranVerse> verses,
   required ColorScheme colors,
