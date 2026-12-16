@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:quran_fi/themes/tarteel_shadow.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 /// تبويب واحد في الشريط السفلي.
@@ -114,13 +115,8 @@ class TarteelBottomNav extends StatelessWidget {
                 border: Border.all(
                   color: palette.text.withValues(alpha: isDark ? 0.06 : 0.08),
                 ),
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.10),
-                    blurRadius: 24,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
+                // ظل الشريط من نفس معادلة الثيم (١٦ ديسمبر ٢٠٢٦).
+                boxShadow: <BoxShadow>[context.tarteelShadow],
               ),
               child: Row(
                 children: <Widget>[

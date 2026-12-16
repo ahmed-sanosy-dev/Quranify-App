@@ -10,6 +10,7 @@ import 'package:quran_fi/components/surface_language.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/themes/app_themes.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
+import 'package:quran_fi/themes/tarteel_shadow.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 Future<void> pumpIn(WidgetTester tester, Widget child) async {
@@ -77,7 +78,10 @@ void main() {
         tester.getSize(find.byWidget(divider)).height, SurfaceTokens.hairline);
   });
 
-  testWidgets('الكارت: نصف قطر ١٨ وظل', (tester) async {
+  testWidgets('الكارت: نصف قطر ١٦ وظل من المعادلة', (tester) async {
+    // ١٦ ديسمبر ٢٠٢٦: ١٨ اتشال من التطبيق. الحاوية جوّه الصفحة = ١٦،
+    // والعائم فوق المحتوى = ٢٠، وشريط التنقل = ٢٢. والظل بقى محسوب من
+    // سطوع خلفية الثيم مش رقم مكتوب.
     await pumpIn(
       tester,
       const SurfaceCard(child: SizedBox(height: 40, width: 100)),
@@ -86,8 +90,14 @@ void main() {
     final decoration = box.decoration! as BoxDecoration;
     expect((decoration.borderRadius! as BorderRadius).topLeft.x,
         SurfaceTokens.radiusContent);
+    expect(SurfaceTokens.radiusContent, 16);
     expect(decoration.boxShadow, isNotNull);
-    expect(decoration.boxShadow!.first.blurRadius, TarteelTokens.shadowBlur);
+    final ctx = tester.element(find.byType(SurfaceCard));
+    final expected =
+        TarteelShadow.of(ctx.tarteelPalette.background, ctx.overlayInk);
+    expect(decoration.boxShadow!.first.blurRadius, expected.blurRadius);
+    expect(decoration.boxShadow!.first.offset, expected.offset);
+    expect(decoration.boxShadow!.first.color, expected.color);
   });
 
   testWidgets('رأس القسم في الإعدادات من نفس القطعة', (tester) async {

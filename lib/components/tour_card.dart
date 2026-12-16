@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:quran_fi/themes/tarteel_shadow.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
+import 'surface_language.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 /// كارت الجولة الواحد على أول تشغيل.
@@ -91,13 +93,9 @@ class _Card extends StatelessWidget {
       padding: const EdgeInsets.all(TarteelTokens.spaceLg),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(TarteelTokens.navRadius),
+        borderRadius: BorderRadius.circular(SurfaceTokens.radiusReading),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: TarteelTokens.shadowOpacity),
-            blurRadius: TarteelTokens.shadowBlur,
-            offset: TarteelTokens.shadowOffset,
-          ),
+          context.tarteelShadow,
         ],
       ),
       child: Column(

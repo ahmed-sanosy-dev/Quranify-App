@@ -183,6 +183,9 @@ class TarteelTokens {
   static const double radiusMd = 16;
   static const double radiusLg = 24;
 
+  // الظل ما بقاش ثابت (١٦ ديسمبر ٢٠٢٦): بيتحسب من سطوع الخلفية في
+  // `TarteelShadow`، فالثيم الجديد بياخد ظله لوحده.
+
   /// ستارة (scrim) فوق محتوى: قيمتين بس، وحدة للفاتح ووحدة للغامق.
   ///
   /// ١٦ ديسمبر ٢٠٢٦: كانت القيمتين مكتوبتين بإيد في `verse_options_card`

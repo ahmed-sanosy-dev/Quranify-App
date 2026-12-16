@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
+import 'package:quran_fi/themes/tarteel_shadow.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 /// لغة الأسطح: القطع اللي بتتبني منها الأربعتاشر شاشة.
@@ -30,9 +31,15 @@ class SurfaceTokens {
   static const double stateTitleSize = 13.5;
   static const double stateLineSize = 11;
 
-  /// أنصاف الأقطار المعتمدة: محتوى · قراءة · كروم عائم.
+  /// أنصاف الأقطار بالوظيفة، مش بالحجم (قرار المراجعة ١٦ ديسمبر ٢٠٢٦):
+  ///
+  /// * **١٦** — أي حاوية جوّه الصفحة: `SurfaceGroup`، بطاقات الثيم،
+  ///   بطاقات المحتوى. ١٨ اتشال من التطبيق كله.
+  /// * **٢٠** — أي سطح عائم فوق المحتوى: كارت الجولة، بطاقة خيارات الآية،
+  ///   كارت المشغّل.
+  /// * **٢٢** — شريط التنقل بس.
   static const double radiusGroup = 16;
-  static const double radiusContent = 18;
+  static const double radiusContent = 16;
   static const double radiusReading = 20;
   static const double radiusChrome = 22;
 }
@@ -165,7 +172,9 @@ class SurfaceRow extends StatelessWidget {
               ],
             ),
           ),
-          if (trailing != null) trailing!,
+          // القيمة الطويلة (اسم قارئ، اسم ناشر) بتاخد المتاح وتقصّر بـ
+          // ellipsis بدل ما تزقّ الصف برة ٣٩٠.
+          if (trailing != null) Flexible(child: trailing!),
         ],
       ),
     );
@@ -182,7 +191,7 @@ class SurfaceRow extends StatelessWidget {
   }
 }
 
-/// كارت محتوى: سطح + خط فاصل + ظل الثيم، بنصف قطر ١٨.
+/// كارت محتوى: سطح + خط فاصل + ظل الثيم، بنصف قطر ١٦ (حاوية جوّه الصفحة).
 class SurfaceCard extends StatelessWidget {
   const SurfaceCard({super.key, required this.child, this.padding});
 
@@ -198,13 +207,8 @@ class SurfaceCard extends StatelessWidget {
         color: palette.surface,
         borderRadius: BorderRadius.circular(SurfaceTokens.radiusContent),
         border: Border.all(color: palette.lineColor),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: TarteelTokens.shadowOpacity),
-            blurRadius: TarteelTokens.shadowBlur,
-            offset: TarteelTokens.shadowOffset,
-          ),
-        ],
+        // الظل من المعادلة على خلفية الثيم، مش رقم مكتوب.
+        boxShadow: <BoxShadow>[context.tarteelShadow],
       ),
       child: child,
     );
@@ -218,10 +222,13 @@ class SurfaceCard extends StatelessWidget {
 /// الحدود ملك المجموعة، والفواصل ملك الصفوف. آخر صف بيتنادى بـ
 /// `drawDivider: false` فما يبقاش فيه خط مضاعف عند حافة المجموعة.
 class SurfaceGroup extends StatelessWidget {
-  const SurfaceGroup({super.key, required this.children});
+  const SurfaceGroup({super.key, required this.children, this.padding});
 
   /// صفوف مسطّحة. اللي مش صف (زي فاصل أو عنوان) بيتحط زي ما هو.
   final List<Widget> children;
+
+  /// بادينج جوّه الحاوية (مش برّاها): الصفوف والفواصل بيتقاصّوا من الحد.
+  final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) {
@@ -233,7 +240,10 @@ class SurfaceGroup extends StatelessWidget {
         border: Border.all(color: palette.lineColor),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Column(mainAxisSize: MainAxisSize.min, children: children),
+      child: Padding(
+        padding: padding ?? EdgeInsets.zero,
+        child: Column(mainAxisSize: MainAxisSize.min, children: children),
+      ),
     );
   }
 }

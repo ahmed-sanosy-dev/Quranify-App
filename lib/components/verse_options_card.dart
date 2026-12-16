@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:quran_fi/services/bundled_translation.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
+import 'package:quran_fi/themes/tarteel_shadow.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 /// خيارات الآية كبطاقة مثبّتة على الآية نفسها (مواصفات التصميم §١٩٫٥).
@@ -61,13 +62,7 @@ class VerseOptionsCard extends StatelessWidget {
         color: colors.surface,
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: colors.primary.withValues(alpha: 0.18)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x80000000),
-            blurRadius: 44,
-            offset: Offset(0, 20),
-          ),
-        ],
+        boxShadow: <BoxShadow>[context.tarteelShadow],
       ),
       child: Directionality(
         textDirection: TextDirection.rtl,
@@ -397,13 +392,7 @@ class _ShareChoiceCard extends StatelessWidget {
         color: colors.surface,
         borderRadius: BorderRadius.circular(VerseOptionsCard.radius),
         border: Border.all(color: colors.primary.withValues(alpha: 0.18)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x80000000),
-            blurRadius: 44,
-            offset: Offset(0, 20),
-          ),
-        ],
+        boxShadow: <BoxShadow>[context.tarteelShadow],
       ),
       child: Directionality(
         textDirection: TextDirection.rtl,

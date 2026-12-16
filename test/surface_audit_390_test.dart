@@ -18,13 +18,16 @@ import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/themes/theme_provider.dart';
 import 'package:quran_fi/pages/azkar_page.dart';
+import 'package:quran_fi/pages/widgets/tarteel_bottom_nav.dart';
 import 'package:quran_fi/pages/downloads_page.dart';
 import 'package:quran_fi/pages/khatma_page.dart';
 import 'package:quran_fi/pages/prayer_times_page.dart';
+import 'package:quran_fi/pages/settings_page.dart';
 import 'package:quran_fi/services/download_manager.dart';
 import 'package:quran_fi/services/download_source.dart';
 import 'package:quran_fi/services/khatma_run.dart';
 import 'package:quran_fi/services/prayer_times.dart';
+import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
@@ -102,7 +105,15 @@ void main() {
     }
   });
 
-  setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    // صفحة الإعدادات بتقرا `ReminderSettings` من GetIt في `build`. من غير
+    // التسجيل ده الرسم بيرمي استثناء، والفحص كان بيسجّله كفشل **أو** —
+    // قبل تعديل الشريط — كان بيتخطى سطح الإعدادات بالكامل في صمت.
+    if (!getIt.isRegistered<ReminderSettings>()) {
+      getIt.registerSingleton<ReminderSettings>(ReminderSettings());
+    }
+  });
 
   Future<void> phone(WidgetTester tester) async {
     tester.view.physicalSize = kPhone390;
@@ -278,12 +289,30 @@ void main() {
     await capture(tester, '390-home');
 
     // تبويب الإعدادات: أزحم سطح في التطبيق.
-    final settingsTab = find.text('الإعدادات');
-    if (settingsTab.evaluate().isNotEmpty) {
-      await tester.tap(settingsTab.first);
-      await settle(tester);
-      await capture(tester, '390-settings');
-    }
+    //
+    // بنضغط الأيقونة مش النص: الشريط بيعرض اسم التبويب **المختار** بس،
+    // فـ«الإعدادات» مش موجود في الشجرة قبل الضغط — والفحص كان بيتخطى
+    // السطح ده في صمت.
+    final settingsIcon = find.descendant(
+      of: find.byType(TarteelBottomNav),
+      matching: find.byIcon(Icons.settings),
+    );
+    expect(settingsIcon, findsOneWidget,
+        reason: 'أيقونة تبويب الإعدادات مش موجودة');
+    await tester.tap(settingsIcon);
+    await settle(tester);
+    await capture(tester, '390-settings');
+
+    // آخر الصفحة: لازم يبان حد المجموعة الأخير وآخر صف من غير فاصل.
+    final settingsScroll = find.descendant(
+      of: find.byType(SettingsPage),
+      matching: find.byType(Scrollable),
+    );
+    expect(settingsScroll, findsWidgets,
+        reason: 'صفحة الإعدادات مش قابلة للتمرير');
+    await tester.drag(settingsScroll.first, const Offset(0, -900));
+    await settle(tester);
+    await capture(tester, '390-settings-bottom');
   });
 }
 

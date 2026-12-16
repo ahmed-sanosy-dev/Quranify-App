@@ -1,0 +1,59 @@
+import 'package:flutter/material.dart';
+
+import 'tarteel_theme.dart';
+import 'tarteel_tokens.dart';
+
+/// الظل بيتحسب من سطوع الخلفية — معادلة واحدة، مش جدول أرقام.
+///
+/// **قرار المراجعة (١٦ ديسمبر ٢٠٢٦):** المصمّم مايديش جدول ظلال لكل ثيم،
+/// يدّي معادلة، والكود ينفّذ نفس المعادلة. السبب إن التطبيق بيفتح ثيم جديد
+/// من غير ما حد يفتكر يضيف صف في الجدول.
+///
+/// المعادلة (نفس حروف المصمّم):
+/// ```
+/// L       = 0.2126R + 0.7152G + 0.0722B      (قنوات مفكوكة 0..1)
+/// t       = clamp((L - 0.01) / 0.89, 0, 1)
+/// alpha   = 0.50 - 0.40t
+/// blur    = 44   - 20t
+/// offsetY = 20   - 12t
+/// color   = rgba(overlayInk, alpha)
+/// shadowSm = نفس المعادلة × 0.7
+/// ```
+/// المرجعيات: ورق المصحف `L≈0.861` (t≈0.956) وليلة المحراب `L≈0.009`
+/// (t=0)، فالطرفين بيطلعوا من نفس السطر.
+class TarteelShadow {
+  const TarteelShadow._();
+
+  /// سطوع نسبي بمعاملات WCAG (نفس معاملات المصمّم).
+  static double luminanceOf(Color color) =>
+      0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b;
+
+  /// `t` في المعادلة: ٠ على أغمق خلفية، ١ على أفتحها.
+  static double tOf(Color background) =>
+      ((luminanceOf(background) - 0.01) / 0.89).clamp(0.0, 1.0);
+
+  /// ظل السطح على خلفية معيّنة. `small` بيضرب ألفا وblur وoffset في ٠٫٧.
+  static BoxShadow of(
+    Color background,
+    Color ink, {
+    bool small = false,
+  }) {
+    final t = tOf(background);
+    final k = small ? 0.7 : 1.0;
+    return BoxShadow(
+      color: ink.withValues(alpha: (0.50 - 0.40 * t) * k),
+      blurRadius: (44 - 20 * t) * k,
+      offset: Offset(0, (20 - 12 * t) * k),
+    );
+  }
+}
+
+extension TarteelShadowX on BuildContext {
+  /// ظل الأسطح العائمة (كارت الجولة، خيارات الآية، المشغّل، شريط التنقل).
+  BoxShadow get tarteelShadow =>
+      TarteelShadow.of(tarteelPalette.background, overlayInk);
+
+  /// نفس الظل مصغّر (×٠٫٧) للحاويات الصغيرة.
+  BoxShadow get tarteelShadowSm =>
+      TarteelShadow.of(tarteelPalette.background, overlayInk, small: true);
+}

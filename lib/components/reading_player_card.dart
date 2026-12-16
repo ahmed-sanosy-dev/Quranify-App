@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/pages/widgets/tarteel_bottom_nav.dart';
+import 'package:quran_fi/themes/tarteel_shadow.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 /// سطر حالة المشغّل: «الآية ٥ من ٣٠» وزيها «· موقوفة» لما يكون واقف.
@@ -91,13 +92,7 @@ class ReadingPlayerCard extends StatelessWidget {
         color: colors.surface.withValues(alpha: 0.96),
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: colors.primary.withValues(alpha: 0.14)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x6B000000),
-            blurRadius: 34,
-            offset: Offset(0, 16),
-          ),
-        ],
+        boxShadow: <BoxShadow>[context.tarteelShadow],
       ),
       child: Stack(
         children: [
