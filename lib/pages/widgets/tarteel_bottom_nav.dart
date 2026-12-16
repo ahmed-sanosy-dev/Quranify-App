@@ -186,17 +186,23 @@ class _NavTab extends StatelessWidget {
                   // مش حبّة مصمتة، عشان التبويب المختار ما يطغاش على التلاتة.
                   // تعبئة accent.wash من جدول التوكنز v6 §١٨ (١٠٪) وحدّها ٢٢٪.
                   color: selected
-                      ? palette.accent
-                          .withValues(alpha: TarteelTokens.accentWashOpacity)
+                      ? palette.accent.withValues(
+                          alpha: TarteelTokens.navPillWashOpacity,
+                        )
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(20),
-                  border: selected
-                      ? Border.all(
-                          color: palette.accent.withValues(
-                            alpha: TarteelTokens.accentWashBorderOpacity,
-                          ),
-                        )
-                      : null,
+                  // مفيش حدّ على الحبّة (قرار المراجعة ١٦ ديسمبر ٢٠٢٦).
+                  //
+                  // السبب مقيس على إطار الإعدادات عند y=760: كان فيه تلات
+                  // مستطيلات متداخلة كل واحد بإطاره — الصفحة، الشريط، والحبّة
+                  // — وأصغر عنصر في التركيب (الحبّة) شايل أغمق حدّ
+                  // (#B6CFC2 فوق تعبئة #DEE7DC) بينما حدّ الشريط أفتح
+                  // (#DAE4D9). يعني اللي المفروض يهمس هو اللي بيزعّق،
+                  // والتبويب المختار بيتقرا «زرار جوّه شريط».
+                  //
+                  // حدّ واحد في التركيب، وهو حدّ الشريط. الاختيار بيبان من:
+                  // تعبئة غسيل التمييز + أيقونة ونص بلون التمييز + الحبّة
+                  // أعرض من نصيب التبويبات التانية.
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,

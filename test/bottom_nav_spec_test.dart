@@ -77,6 +77,34 @@ void main() {
     expect(find.text(l10n.tabSettings), findsNothing);
   });
 
+  testWidgets('التبويب المختار: غسيل بدون حدّ — حدّ واحد في التركيب',
+      (tester) async {
+    // ١٦ ديسمبر ٢٠٢٦: كان للحبّة حدّ `accent @ 22%` فوق حدّ الشريط، فأصغر عنصر
+    // في التركيب شايل أغمق حدّ — بيتقرا «زرار جوّه شريط» مش «تبويب مختار».
+    // حدّ واحد في التركيب، وهو حدّ الشريط. الاختيار = تعبئة + لون التمييز +
+    // عرض أكبر.
+    await tester.pumpWidget(host(TarteelBottomNav(
+      items: items(),
+      selectedIndex: 1,
+      onSelected: (_) {},
+    )));
+
+    final pills = tester
+        .widgetList<AnimatedContainer>(find.byType(AnimatedContainer))
+        .map((c) => c.decoration)
+        .whereType<BoxDecoration>()
+        .where((d) => d.color != null && d.color!.a > 0)
+        .toList();
+    expect(pills.length, 1, reason: 'مفيش حبّة واحدة للتبويب المختار');
+
+    final pill = pills.single;
+    expect(pill.border, isNull,
+        reason: 'الحبّة لسه فيها حدّ — المفروض حدّ واحد في التركيب');
+    expect(pill.color, isNotNull);
+    expect(pill.color!.a, greaterThan(0),
+        reason: 'الحبّة بقت من غير حدّ ومن غير تعبئة — الاختيار مش هيبان');
+  });
+
   testWidgets('الشريط ٦٢dp وعلى ٣٦dp فوق منطقة الإيماءات', (tester) async {
     await tester.pumpWidget(host(TarteelBottomNav(
       items: items(),
