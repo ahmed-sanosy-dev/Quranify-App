@@ -49,9 +49,11 @@ void main() {
         reason: 'رسالة المفضلة مالهاش معنى في بحث');
   });
 
+  // ١٦ ديسمبر ٢٠٢٦: رسالة المفضلة بقت صندوق الحالة من لغة الأسطح
+  // («لا توجد سور في المفضلة» + «اسحب السورة يمينًا ثم اختر «مفضلة»»).
   testWidgets('مفضلة فاضية من غير بحث بيعرض رسالة المفضلة', (tester) async {
     await pump(tester, isFavoritesPage: true, isSearching: false);
-    expect(find.textContaining('لا مفضلة بعد'), findsOneWidget);
+    expect(find.text('لا توجد سور في المفضلة'), findsOneWidget);
     expect(find.text('مفيش نتايج'), findsNothing);
   });
 
