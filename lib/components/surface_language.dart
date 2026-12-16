@@ -126,11 +126,18 @@ class SurfaceRow extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // ارتفاع السطر مثبّت: الصف ٥٢dp بس، والنص الافتراضي بيرتفع
+                // بـ١٫٤ فالعنوان + السطر بيعدّوا ٥٢ بـ٦px (مقاس على شاشة
+                // المواقيت). maxLines=1 مع ellipsis عشان القيمة الطويلة
+                // تتقصّر بدل ما تفيض.
                 Text(
                   title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: TarteelTokens.bodyFontFamily,
                     fontSize: 14,
+                    height: 1.25,
                     fontWeight: FontWeight.w600,
                     color: palette.text,
                   ),
@@ -138,9 +145,12 @@ class SurfaceRow extends StatelessWidget {
                 if (subtitle != null)
                   Text(
                     subtitle!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontFamily: TarteelTokens.bodyFontFamily,
                       fontSize: 11,
+                      height: 1.25,
                       color: palette.secondaryText,
                     ),
                   ),

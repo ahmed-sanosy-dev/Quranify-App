@@ -898,27 +898,13 @@ class _PrayerTimesPageState extends State<PrayerTimesPage>
                         ),
                       ),
                     const SizedBox(height: TarteelTokens.spaceMd),
+                    // صفوف الصلوات من لغة الأسطح: ٥٢dp وخط فاصل ١dp، بدل
+                    // ListTile بارتفاع متغيّر. الحالة (فايتة/قادمة) هتتضاف
+                    // على نفس الصف لما §٢٢ توصل — مش هندسة تانية.
                     for (final name in PrayerName.values)
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(
-                          name.arabic,
-                          style: TextStyle(
-                            fontFamily: TarteelTokens.headingFontFamily,
-                            fontSize: 16,
-                            color: colors.onSurface,
-                          ),
-                        ),
-                        subtitle: Text(
-                          _label(times[name]!),
-                          style: TextStyle(
-                            fontFamily: TarteelTokens.bodyFontFamily,
-                            fontSize: 13,
-                            color: colors.outline,
-                          ),
-                        ),
-                        // FR-24: مفتاح الأذان لكل صلاة كان عقدة بدون اسم في
-                        // شجرة الإتاحة (قياس labeledTapTargetGuideline: ٥ عقد).
+                      SurfaceRow(
+                        title: name.arabic,
+                        subtitle: _label(times[name]!),
                         trailing: MergeSemantics(
                           child: Semantics(
                             label: 'أذان ${name.arabic}',
