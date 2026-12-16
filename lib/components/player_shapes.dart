@@ -6,6 +6,7 @@ import 'package:quran_fi/notifiers/play_button_notifier.dart';
 import 'package:quran_fi/notifiers/repeat_mode_notifer.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/services/service_locator.dart';
+import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 /// أشكال بطاقة المشغّل الثلاثة الجديدة (قرار أحمد 9 ديسمبر 2026).
@@ -126,10 +127,13 @@ class PlayerProgress extends StatelessWidget {
     final hours = d.inHours;
     final minutes = d.inMinutes.remainder(60);
     final seconds = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    // ١٦ ديسمبر ٢٠٢٦: كان بيطلع أرقام لاتينية والنص ده بيتعرض تحت شريط
+    // التقدّم وفي «س من ص» مباشرة. كل رقم المستخدم بيعدّه عربي-هندي.
     if (hours > 0) {
-      return '$hours:${minutes.toString().padLeft(2, '0')}:$seconds';
+      return arabicDigits(
+          '$hours:${minutes.toString().padLeft(2, '0')}:$seconds');
     }
-    return '$minutes:$seconds';
+    return arabicDigits('$minutes:$seconds');
   }
 
   @override
