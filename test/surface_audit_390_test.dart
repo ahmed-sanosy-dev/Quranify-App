@@ -60,14 +60,43 @@ void main() {
   setUpAll(() async {
     tzdata.initializeTimeZones();
     tz.setLocalLocation(tz.getLocation('Africa/Cairo'));
-    // الخط العربي مش مربوط في الريبو (TarteelTokens بيعلن عائلة مش موجودة في
-    // pubspec)، فاختبارات Flutter بترسم مربعات. لو فيه خط على الجهاز بنحمّله
-    // للصور بس — الاختبار نفسه ما بيعتمدش عليه.
-    final font = File('/tmp/f1.ttf');
-    if (font.existsSync()) {
-      final loader = FontLoader('IBMPlexSansArabic')
+    // الخطوط من `assets/fonts` نفسها، وخط أيقونات Material من SDK فلاتر.
+    //
+    // مهم لفحص التسطير: من غير خط حقيقي الحروف بتطلع مربعات، والتسطير
+    // الأصفر مابيترسمش — فالفحص بيعدّي وهو مش قايس حاجة (اتجرّب: الفحص عدّى
+    // على نسخة الكارت المكسورة قبل تحميل الخطوط).
+    const families = <String, List<String>>{
+      'IBMPlexSansArabic': <String>[
+        'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+        'assets/fonts/IBMPlexSansArabic-Medium.ttf',
+        'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
+      ],
+      'Amiri': <String>[
+        'assets/fonts/Amiri-Regular.ttf',
+        'assets/fonts/Amiri-Bold.ttf',
+      ],
+      'ReemKufi': <String>[
+        'assets/fonts/ReemKufi-Regular.ttf',
+        'assets/fonts/ReemKufi-Medium.ttf',
+        'assets/fonts/ReemKufi-Bold.ttf',
+      ],
+    };
+    for (final entry in families.entries) {
+      final loader = FontLoader(entry.key);
+      for (final path in entry.value) {
+        if (!File(path).existsSync()) continue;
+        loader.addFont(Future<ByteData>.value(
+          ByteData.view(File(path).readAsBytesSync().buffer),
+        ));
+      }
+      await loader.load();
+    }
+    const iconFont =
+        '/home/sandbox/dev/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf';
+    if (File(iconFont).existsSync()) {
+      final loader = FontLoader('MaterialIcons')
         ..addFont(Future<ByteData>.value(
-          ByteData.view(font.readAsBytesSync().buffer),
+          ByteData.view(File(iconFont).readAsBytesSync().buffer),
         ));
       await loader.load();
     }
@@ -90,6 +119,39 @@ void main() {
     }
   }
 
+  /// يعدّ البكسلات الصفرا في الصورة ويرمي لو لقى ولا واحد.
+  ///
+  /// النص اللي مالوش `Material` فوقه فلاتر بترسمه بأسلوب التصحيح: تسطير
+  /// **أصفر مزدوج** تحت السطر. ده سلوك فلاتر، مش ستايل — ظهر في كارت الجولة
+  /// (٧٦٧٨ بكسل أصفر) لأنه كان بيتعرض في Stack فوق الـScaffold. الفحص هنا
+  /// بيمنع العيلة كلها، ورسالة الفشل بتقول السطح وفين بالظبط.
+  Future<void> expectNoDebugUnderline(ui.Image image, String name) async {
+    final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+    if (data == null) return;
+    final bytes = data.buffer.asUint8List();
+    final width = image.width;
+    final height = image.height;
+    var count = 0;
+    var minY = height;
+    var maxY = 0;
+    for (var y = 0; y < height; y++) {
+      for (var x = 0; x < width; x++) {
+        final i = (y * width + x) * 4;
+        final r = bytes[i];
+        final g = bytes[i + 1];
+        final b = bytes[i + 2];
+        if (r > 200 && g > 180 && b < 90) {
+          count++;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (count == 0) return;
+    fail('$name: $count بكسل أصفر (تسطير تصحيح) بين y=$minY وy=$maxY — '
+        'نص بره Material. حط Material(type: transparency) حوالين الطبقة.');
+  }
+
   /// يحفظ صورة السطح ويرمي لو فيه overflow اترصد أثناء الرسم.
   Future<void> capture(WidgetTester tester, String name) async {
     final exception = tester.takeException();
@@ -102,6 +164,7 @@ void main() {
     if (repaint == null) return;
     await tester.runAsync(() async {
       final image = await repaint.toImage(pixelRatio: 2);
+      await expectNoDebugUnderline(image, name);
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
       image.dispose();
       if (data == null) return;
@@ -169,6 +232,30 @@ void main() {
         KhatmaPage(store: KhatmaRunsStore(), now: DateTime(2026, 12, 10, 9))));
     await settle(tester);
     await capture(tester, '390-khatma');
+  });
+
+  // كارت الجولة: السطح اللي كشف العيب (٧٦٧٨ بكسل أصفر) لأنه بيتعرض في Stack
+  // فوق الـScaffold، فمفيش Material فوقه.
+  testWidgets('كارت الجولة ٣٩٠×٨٤٤: صفر تسطير تصحيح', (tester) async {
+    await phone(tester);
+    SharedPreferences.setMockInitialValues(
+        <String, Object>{'isFirstTime': true});
+    if (getIt.isRegistered<AudioHandler>()) getIt.unregister<AudioHandler>();
+    getIt.registerSingleton<AudioHandler>(FakeAudioHandler());
+    if (getIt.isRegistered<PageManager>()) getIt.unregister<PageManager>();
+    getIt.registerLazySingleton<PageManager>(() => PageManager());
+    await tester.pumpWidget(RepaintBoundary(
+      child: MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => ThemeProvider()),
+          ChangeNotifierProvider(create: (_) => ViewShapeProvider()),
+        ],
+        child: const MyApp(),
+      ),
+    ));
+    await settle(tester);
+    expect(find.text('فهمت'), findsOneWidget, reason: 'كارت الجولة مش ظاهر');
+    await capture(tester, '390-tour-card');
   });
 
   testWidgets('التطبيق كامل: الرئيسية ثم الإعدادات ٣٩٠×٨٤٤', (tester) async {
