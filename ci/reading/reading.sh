@@ -335,7 +335,7 @@ for tag in re.findall(r"<node\b[^>]*>", t, re.S):
     v = (a.get("text") or a.get("content-desc") or "").strip()
     b = box(a)
     if not b: continue
-    if len(re.findall(r"[\u0600-\u06FF]", v)) >= 8 and (b[3] - b[1]) > 12:
+    if len(re.findall(r"[\u0600-\u06FF]", v)) >= 25 and (b[3] - b[1]) > 20:
         rows.append((b, v, a.get("clickable") == "true"))
 rows.sort(key=lambda r: (r[0][1], -r[0][0]))
 if len(sys.argv) > 2 and sys.argv[2].startswith("tap"):
@@ -369,7 +369,7 @@ def bands_from_xml(xmlp):
         v = (a.get("text") or a.get("content-desc") or "").strip()
         b = box(a)
         if not b: continue
-        if len(re.findall(r"[\u0600-\u06FF]", v)) >= 8 and (b[3] - b[1]) > 12:
+        if len(re.findall(r"[\u0600-\u06FF]", v)) >= 25 and (b[3] - b[1]) > 20:
             rows.append((b, v))
     rows.sort(key=lambda r: (r[0][1], -r[0][0]))
     return rows
@@ -506,13 +506,12 @@ wash() { # wash <png> <xml> <tag>
   sed -n '1,4p' "$DIR/wash_$3.txt" | while IFS= read -r l; do say "    $l"; done
 }
 cropzone() { # cropzone <png> <xml> <tag>
-  local a
-  a="$(python3 "$PIX" area "$DIR/$2.xml" 2>/dev/null)"
+  local a tag="$3" png="$1" xml="$2"
+  a="$(python3 "$PIX" area "$DIR/$xml.xml" 2>/dev/null)"
   if [ -n "$a" ] && [ "$a" != "NONE" ]; then
-    set -- $a
-    say "  crop_$3=$(python3 "$PIX" crop "$DIR/$1.png" "$1" "$2" "$3" "$4" "$DIR/crop_$3.png" 2>&1)"
+    say "  crop_$tag=$(python3 "$PIX" crop "$DIR/$png.png" $a "$DIR/crop_$tag.png" 2>&1)"
   else
-    say "  crop_$3=SKIPPED (مفيش منطقة آيات)"
+    say "  crop_$tag=SKIPPED (مفيش منطقة آيات)"
   fi
 }
 
@@ -544,10 +543,9 @@ toggle_candidate() { # toggle_candidate <needle>
   done
   echo NONE
 }
-say "  toggle_ayah=$(toggle_candidate "آية بآية")"
-say "  toggle_ayah2=$(toggle_candidate "آية-آية")"
-say "  toggle_ayah3=$(toggle_candidate "تحديد الآية")"
-say "  toggle_follow=$(toggle_candidate "تتبع التلاوة")"
+say "  toggle_ayah=$(toggle_candidate "تشغيل آية آية")"
+say "  toggle_ayah2=$(toggle_candidate "آية آية")"
+say "  toggle_follow=$(toggle_candidate "شكل علامة المتابعة")"
 sleep 3
 dump rst_after >/dev/null 2>&1
 shot settings_reading_after
@@ -559,7 +557,12 @@ dump rhome >/dev/null 2>&1
 say "  home_nodes:"
 ui all "$DIR/rhome.xml" 2>/dev/null | head -18 | while IFS= read -r l; do say "    $l"; done
 say "  mushaf_tab=$(tap_ui rhome "المصحف" exact bottom)"
-sleep 6
+sleep 5
+dump rsura >/dev/null 2>&1
+say "  surah_list_nodes:"
+ui all "$DIR/rsura.xml" 2>/dev/null | head -10 | while IFS= read -r l; do say "    $l"; done
+say "  surah_tap=$(tap_ui rsura "الفاتحة" contains top)"
+sleep 7
 dump rpage >/dev/null 2>&1
 shot reading_page
 say "  reading_page_head:"
@@ -648,9 +651,8 @@ say "  audio_started_count=$(adb shell dumpsys audio 2>/dev/null | grep -c 'stat
 say "  media_session=$(adb shell dumpsys media_session 2>/dev/null | grep -m2 -E 'state=PlaybackState|active=' | tr -d '\r' | tr '\n' ' ' | cut -c1-140)"
 
 tab_settings
-say "  word_toggle=$(toggle_candidate "كلمة بكلمة")"
-say "  word_toggle2=$(toggle_candidate "كلمة-كلمة")"
-say "  word_toggle3=$(toggle_candidate "تمييز الكلمة")"
+say "  word_toggle=$(toggle_candidate "تمييز الكلمة أثناء التلاوة")"
+say "  word_toggle2=$(toggle_candidate "تمييز الكلمة")"
 sleep 3
 dump rst_word >/dev/null 2>&1
 shot settings_word
@@ -659,7 +661,10 @@ ui all "$DIR/rst_word.xml" 2>/dev/null | grep -E "كلمة|آية|تلاوة|ق�
 go_home
 dump rp2 >/dev/null 2>&1
 say "  back_mushaf=$(tap_ui rp2 "المصحف" exact bottom)"
-sleep 6
+sleep 4
+dump rp2b >/dev/null 2>&1
+say "  reopen_surah=$(tap_ui rp2b "الفاتحة" contains top)"
+sleep 7
 dump rw1 >/dev/null 2>&1
 shot reading_word_1
 bands reading_word_1 rw1 word1
