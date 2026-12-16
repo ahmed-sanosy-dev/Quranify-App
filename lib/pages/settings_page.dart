@@ -123,12 +123,15 @@ class _SettingsPageState extends State<SettingsPage> {
           child: ListView(
             shrinkWrap: true,
             children: [
+              // صفوف اختيار من لغة الأسطح: ٥٢dp وخط فاصل، والاختيار علامة
+              // على الشمال (نفس شكل أي صف اختيار في التطبيق).
               for (final meta in _translations)
-                ListTile(
-                  title: Text(translationRowLabel(meta)),
-                  subtitle: Text('النسخة ${meta.version}'),
+                SurfaceRow(
+                  title: translationRowLabel(meta),
+                  subtitle: 'النسخة ${meta.version}',
                   trailing: meta.key == _translationKey
-                      ? const Icon(Icons.check)
+                      ? Icon(Icons.check,
+                          color: Theme.of(context).colorScheme.primary)
                       : null,
                   onTap: () => Navigator.of(dialogContext).pop(meta),
                 ),
@@ -363,13 +366,10 @@ class _SettingsPageState extends State<SettingsPage> {
               child: ListView(
                 shrinkWrap: true,
                 children: [
+                  // صفوف اختيار من لغة الأسطح.
                   for (final value in values)
-                    ListTile(
-                      title: Text(
-                        label(value),
-                        style: const TextStyle(
-                            fontFamily: TarteelTokens.bodyFontFamily),
-                      ),
+                    SurfaceRow(
+                      title: label(value),
                       trailing: value == selected
                           ? Icon(Icons.check,
                               color:
