@@ -6,6 +6,9 @@ import 'package:quran_fi/pages/verse_actions_sheet.dart';
 import 'package:quran_fi/services/ayah_audio.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:quran_fi/services/verse_player.dart';
+import 'package:quran_fi/components/mushaf_verse_spans.dart';
+import 'package:quran_fi/services/reading_settings.dart';
+import 'package:quran_fi/services/word_audio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
@@ -69,6 +72,14 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
       _load();
     }
     _restore();
+    _loadReadingMode();
+  }
+
+  /// وضع كلمة-كلمة من الإعدادات (بيتقري مرة عند الفتح).
+  Future<void> _loadReadingMode() async {
+    final wordByWord = await _readingSettings.wordByWordEnabled();
+    if (!mounted) return;
+    setState(() => _wordByWord = wordByWord);
   }
 
   int get _totalPages => widget.pages?.pages.length ?? 604;
@@ -77,6 +88,13 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
 
   /// الآية اللي بتتقرا دلوقتي: بتعلَّم في الصفحة وبتتابع لو المستخدم قلّب.
   ({int surah, int ayah})? _playingVerse;
+
+  /// الكلمة اللي بتتقرا دلوقتي في وضع كلمة-كلمة (١ = أول كلمة).
+  int? _playingWord;
+
+  /// إعدادات القراءة: وضع كلمة-كلمة بيتقري مرة عند فتح الصفحة.
+  final ReadingSettings _readingSettings = const ReadingSettings();
+  bool _wordByWord = false;
 
   /// رابط صوت آية واحدة للقارئ الافتراضي (نفس اللي شاشة السورة بتستخدمه).
   Future<Uri?> _resolveAyahUrl(int surah, int ayah) async {
@@ -90,14 +108,27 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
 
   VersePlayer _ensureVersePlayer() {
     final existing = _versePlayer;
-    if (existing != null) return existing;
+    if (existing != null) {
+      existing.wordByWord = _wordByWord;
+      return existing;
+    }
     final player = VersePlayer(
       handler: getIt<AudioHandler>(),
       resolveUrl: _resolveAyahUrl,
+      resolveWords: (surah, ayah) => fetchAyahWords(surah: surah, ayah: ayah),
     );
+    player.wordByWord = _wordByWord;
     player.currentAyah.addListener(_onAyahChanged);
+    player.currentWord.addListener(_onWordChanged);
     _versePlayer = player;
     return player;
+  }
+
+  /// الكلمة اللي بتتقرا: بتتعلَّم لوحدها جوه الآية المعلَّمة.
+  void _onWordChanged() {
+    final word = _versePlayer?.currentWord.value;
+    if (!mounted) return;
+    setState(() => _playingWord = word);
   }
 
   void _onAyahChanged() {
@@ -107,6 +138,7 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     setState(() {
       _playingVerse =
           (ayah == null || surah == null) ? null : (surah: surah, ayah: ayah);
+      if (_playingVerse == null) _playingWord = null;
     });
     if (_playingVerse != null) _revealVerse(_playingVerse!);
   }
@@ -206,6 +238,10 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
   @override
   void dispose() {
     _dwellTimer?.cancel();
+    // المستمعات بتتشال مع الصفحة، وإلا بتفضل شغالة على مشغّل اتقفل.
+    _versePlayer?.currentAyah.removeListener(_onAyahChanged);
+    _versePlayer?.currentWord.removeListener(_onWordChanged);
+    _versePlayer?.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -468,6 +504,7 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
                           fontScale: _scale,
                           onVerseTap: _openVerseActions,
                           highlighted: _playingVerse,
+                          highlightedWord: _playingWord,
                         ),
                       ),
                     ),
@@ -566,6 +603,7 @@ class _PageView extends StatefulWidget {
     this.fontScale = 1,
     this.onVerseTap,
     this.highlighted,
+    this.highlightedWord,
   });
 
   final MushafPageData page;
@@ -578,6 +616,9 @@ class _PageView extends StatefulWidget {
 
   /// الآية المعلَّمة (اللي بتتقرا دلوقتي) في الصفحة دي.
   final ({int surah, int ayah})? highlighted;
+
+  /// الكلمة المعلَّمة جوه الآية دي في وضع كلمة-كلمة (١ = أول كلمة).
+  final int? highlightedWord;
 
   static const double _minFontSize = 11;
   static const double _maxFontSize = 26;
@@ -910,43 +951,22 @@ class _PageViewState extends State<_PageView> {
     return total;
   }
 
-  /// الآيات متصلة كما في المصحف، وبين كل آية والتالية رقمها بالأرقام العربية.
-  ///
-  /// [interactive] = false وقت قياس الارتفاع: المستمعات بتتعمل للعرض بس،
-  /// ومفيش داعي نعملها ونشيلها في كل قياس.
+  /// الآيات متصلة كما في المصحف (المنطق في `mushafVerseSpans`).
   List<InlineSpan> _spans(
     _Segment segment,
     ColorScheme colors,
     double fontSize, {
     bool interactive = true,
   }) {
-    final spans = <InlineSpan>[];
-    for (final verse in segment.verses) {
-      final marked = widget.highlighted != null &&
-          widget.highlighted!.surah == verse.surah &&
-          widget.highlighted!.ayah == verse.ayah;
-      // بلا مسافة قبل الرقم: رقم الآية يلزم آخر كلمة بدل ما ينزل سطر لوحده
-      // (كان بيحصل في أطول صفحة، ٥٥٢).
-      spans.add(TextSpan(
-        text: verse.uthmani,
-        // علامة المتابعة: خلفية بلون بسيط على الآية اللي بتتقرا.
-        style: marked
-            ? TextStyle(
-                backgroundColor: colors.primary.withValues(alpha: 0.18),
-              )
-            : null,
-        recognizer: interactive ? _recognizerFor(verse) : null,
-      ));
-      spans.add(TextSpan(
-        text: '\u2060\uFD3F${arabicDigits(verse.ayah)}\uFD3E ',
-        style: TextStyle(
-          fontFamily: TarteelTokens.bodyFontFamily,
-          fontSize: fontSize * 0.72,
-          color: colors.primary,
-        ),
-      ));
-    }
-    return spans;
+    return mushafVerseSpans(
+      verses: segment.verses,
+      colors: colors,
+      fontSize: fontSize,
+      interactive: interactive,
+      recognizerFor: interactive ? _recognizerFor : null,
+      highlighted: widget.highlighted,
+      highlightedWord: widget.highlightedWord,
+    );
   }
 
   /// مستمع دوسة لآية واحدة (لو الصفحة بتفتح خيارات). بيتشال مع الصفحة.

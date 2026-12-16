@@ -1,0 +1,124 @@
+// وضع كلمة-كلمة في مشغّل الآيات: كل كلمة عنصر لوحده في الطابور، والتعليم
+// بيتحرّك مع الكلمة اللي صوتها شغّال. قبل كده المشغّل كان بيعرف الآية بس.
+import 'package:audio_service/audio_service.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:quran_fi/services/verse_player.dart';
+import 'package:quran_fi/services/word_audio.dart';
+
+import 'helpers/fake_audio_handler.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late FakeAudioHandler handler;
+  late Map<int, List<VerseWordAudio>> wordsByAyah;
+
+  Future<Uri?> resolver(int surah, int ayah) async =>
+      Uri.parse('https://example.test/$surah$ayah.mp3');
+
+  Future<List<VerseWordAudio>> resolveWords(int surah, int ayah) async =>
+      wordsByAyah[ayah] ?? const <VerseWordAudio>[];
+
+  List<VerseWordAudio> words(int ayah, int count) =>
+      List<VerseWordAudio>.generate(
+        count,
+        (i) => VerseWordAudio(
+          position: i + 1,
+          text: 'كلمة${i + 1}',
+          uri: Uri.parse('https://example.test/w$ayah${i + 1}.mp3'),
+        ),
+      );
+
+  setUp(() {
+    handler = FakeAudioHandler();
+    wordsByAyah = <int, List<VerseWordAudio>>{2: words(2, 3), 3: words(3, 2)};
+  });
+
+  test('معرّف عنصر الكلمة بيتقرا ويرجع سورة وآية وكلمة', () {
+    expect(VersePlayer.wordItemId(2, 255, 7), 'word:2:255:7');
+    expect(VersePlayer.parseWordItemId('word:2:255:7'),
+        (surah: 2, ayah: 255, word: 7));
+    expect(VersePlayer.parseWordItemId('verse:2:255'), isNull);
+    expect(VersePlayer.parseWordItemId('word:2:255'), isNull);
+  });
+
+  test('الوضع بيحط كل كلمات الآية في الطابور وبيعلّم أول كلمة', () async {
+    final player = VersePlayer(
+      handler: handler,
+      resolveUrl: resolver,
+      resolveWords: resolveWords,
+    )..wordByWord = true;
+
+    final ok = await player.playFrom(
+        surah: 2, ayah: 2, lastAyah: 3, surahName: 'البقرة');
+
+    expect(ok, isTrue);
+    expect(handler.queue.value.map((item) => item.id),
+        <String>['word:2:2:1', 'word:2:2:2', 'word:2:2:3']);
+    expect(handler.queue.value.first.extras?['url'],
+        'https://example.test/w21.mp3');
+    expect(player.currentAyah.value, 2);
+    expect(player.currentWord.value, 1);
+  });
+
+  test('لما المشغّل ينتقل لكلمة تانية العلَم بيتحرّك', () async {
+    final player = VersePlayer(
+      handler: handler,
+      resolveUrl: resolver,
+      resolveWords: resolveWords,
+    )..wordByWord = true;
+    await player.playFrom(surah: 2, ayah: 2, lastAyah: 3, surahName: 'البقرة');
+
+    handler.mediaItem.add(handler.queue.value[2]);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(player.currentWord.value, 3);
+    expect(player.currentAyah.value, 2);
+  });
+
+  test('نهاية كلمات الآية بتودّي للآية اللي بعدها بكلماتها', () async {
+    final player = VersePlayer(
+      handler: handler,
+      resolveUrl: resolver,
+      resolveWords: resolveWords,
+    )..wordByWord = true;
+    await player.playFrom(surah: 2, ayah: 2, lastAyah: 3, surahName: 'البقرة');
+
+    handler.playbackState
+        .add(PlaybackState(processingState: AudioProcessingState.completed));
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+
+    expect(player.currentAyah.value, 3);
+    expect(handler.queue.value.map((item) => item.id),
+        <String>['word:2:3:1', 'word:2:3:2']);
+  });
+
+  test('لو مفيش كلمات للآية بيرجع لصوت الآية كاملة', () async {
+    wordsByAyah = <int, List<VerseWordAudio>>{};
+    final player = VersePlayer(
+      handler: handler,
+      resolveUrl: resolver,
+      resolveWords: resolveWords,
+    )..wordByWord = true;
+
+    final ok = await player.playFrom(
+        surah: 2, ayah: 2, lastAyah: 3, surahName: 'البقرة');
+
+    expect(ok, isTrue);
+    expect(handler.queue.value.single.id, 'verse:2:2');
+    expect(player.currentWord.value, isNull);
+    expect(player.currentAyah.value, 2);
+  });
+
+  test('الوضع المقفول بيفضل يشغّل الآية كاملة', () async {
+    final player = VersePlayer(
+      handler: handler,
+      resolveUrl: resolver,
+      resolveWords: resolveWords,
+    );
+    await player.playFrom(surah: 2, ayah: 2, lastAyah: 3, surahName: 'البقرة');
+
+    expect(handler.queue.value.single.id, 'verse:2:2');
+    expect(player.currentWord.value, isNull);
+  });
+}

@@ -56,6 +56,7 @@ class _SettingsPageState extends State<SettingsPage> {
   /// إعدادات القراءة: تشغيل آية-آية وشكل التعليم.
   final ReadingSettings _readingSettings = const ReadingSettings();
   bool versePlaybackEnabled = true;
+  bool wordByWordEnabled = false;
   VerseHighlightStyle verseHighlightStyle = VerseHighlightStyle.fill;
 
   @override
@@ -71,10 +72,12 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _loadReadingSettings() async {
     final enabled = await _readingSettings.versePlaybackEnabled();
     final style = await _readingSettings.highlightStyle();
+    final wordByWord = await _readingSettings.wordByWordEnabled();
     if (!mounted) return;
     setState(() {
       versePlaybackEnabled = enabled;
       verseHighlightStyle = style;
+      wordByWordEnabled = wordByWord;
     });
   }
 
@@ -82,6 +85,12 @@ class _SettingsPageState extends State<SettingsPage> {
     await _readingSettings.setVersePlaybackEnabled(value);
     if (!mounted) return;
     setState(() => versePlaybackEnabled = value);
+  }
+
+  Future<void> _setWordByWord(bool value) async {
+    await _readingSettings.setWordByWordEnabled(value);
+    if (!mounted) return;
+    setState(() => wordByWordEnabled = value);
   }
 
   Future<void> _setHighlightStyle(VerseHighlightStyle style) async {
@@ -409,6 +418,34 @@ class _SettingsPageState extends State<SettingsPage> {
                           activeTrackColor:
                               Theme.of(context).colorScheme.primary,
                           onChanged: _setVersePlayback,
+                        ),
+                      ),
+                    ),
+                  ),
+                )),
+          ),
+          Semantics(
+            container: true,
+            excludeSemantics: true,
+            toggled: wordByWordEnabled,
+            label: 'تشغيل كلمة-كلمة',
+            onTap: () => _setWordByWord(!wordByWordEnabled),
+            child: settingsTile(context,
+                title: 'تشغيل كلمة-كلمة',
+                icon: Icons.spellcheck,
+                child: MergeSemantics(
+                  child: SizedBox(
+                    height: 32,
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      child: Semantics(
+                        label: 'تشغيل كلمة-كلمة',
+                        toggled: wordByWordEnabled,
+                        child: CupertinoSwitch(
+                          value: wordByWordEnabled,
+                          activeTrackColor:
+                              Theme.of(context).colorScheme.primary,
+                          onChanged: _setWordByWord,
                         ),
                       ),
                     ),

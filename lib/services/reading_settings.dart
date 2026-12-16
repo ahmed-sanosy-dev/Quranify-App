@@ -21,6 +21,12 @@ class ReadingSettings {
   static const String versePlaybackKey = 'versePlaybackEnabled';
   static const String highlightKey = 'verseHighlightStyle';
 
+  /// وضع كلمة-كلمة: كل كلمة بتتقرا لوحدها وبتتعلَّم في الصفحة.
+  ///
+  /// الافتراضي مقفول: الصوت بيبقى آية كاملة زي ما هو، وده اللي أحمد متعوّد
+  /// عليه. اللي عايز المتابعة كلمة كلمة بيفتحه من الإعدادات.
+  static const String wordByWordKey = 'wordByWordEnabled';
+
   Future<bool> versePlaybackEnabled() async {
     final prefs = await _prefs();
     return prefs.getBool(versePlaybackKey) ?? true;
@@ -29,6 +35,16 @@ class ReadingSettings {
   Future<void> setVersePlaybackEnabled(bool value) async {
     final prefs = await _prefs();
     await prefs.setBool(versePlaybackKey, value);
+  }
+
+  Future<bool> wordByWordEnabled() async {
+    final prefs = await _prefs();
+    return prefs.getBool(wordByWordKey) ?? false;
+  }
+
+  Future<void> setWordByWordEnabled(bool value) async {
+    final prefs = await _prefs();
+    await prefs.setBool(wordByWordKey, value);
   }
 
   Future<VerseHighlightStyle> highlightStyle() async {
