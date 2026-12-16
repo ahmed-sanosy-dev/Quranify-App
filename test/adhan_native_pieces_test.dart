@@ -120,7 +120,11 @@ void main() {
     // فتضيع إعدادات المستخدم فيها. الحذف للقناة القديمة بس، مرة واحدة.
     expect(service.contains('deleteNotificationChannel(CHANNEL_ID)'), isFalse,
         reason: 'قناة التشغيل ما تتشالش أبدًا بعد إنشائها');
-    expect(service.contains('deleteNotificationChannel(LEGACY_CHANNEL_ID)'),
+    expect(service.contains('LEGACY_CHANNEL_IDS'), isTrue);
+    // الظهور على شاشة القفل: الكارت وزرار الإيقاف متاحين من غير فتح القفل.
+    expect(
+        service
+            .contains('lockscreenVisibility = Notification.VISIBILITY_PUBLIC'),
         isTrue);
   });
 

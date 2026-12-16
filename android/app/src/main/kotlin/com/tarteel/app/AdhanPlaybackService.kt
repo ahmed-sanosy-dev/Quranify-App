@@ -446,7 +446,7 @@ class AdhanPlaybackService : Service() {
         // أبدًا** بعد كده — إعدادات المستخدم فيها (الصوت، الاهتزاز، الأهمية،
         // الظهور على شاشة القفل) بتضيع مع الحذف، فكانت بتترجع للافتراضي كل
         // أذان (مقاس ١٦ ديسمبر: mDeleted=true بعد نهاية الأذان).
-        manager.deleteNotificationChannel(LEGACY_CHANNEL_ID)
+        for (legacy in LEGACY_CHANNEL_IDS) manager.deleteNotificationChannel(legacy)
         val channel = NotificationChannel(
             CHANNEL_ID,
             "تشغيل الأذان",
@@ -456,6 +456,10 @@ class AdhanPlaybackService : Service() {
         ).apply {
             description = "إشعار التحكم في الأذان أثناء تشغيله"
             setSound(null, null)
+            // الأذان حدث عام على تليفون صاحبه، ومفيش فيه حاجة خاصة تتخبّى:
+            // الظهور على شاشة القفل معناه إن زرار «إيقاف الأذان» متاح من غير
+            // ما المستخدم يفتح القفل (ملاحظة المراجعة ١٦ ديسمبر).
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
         manager.createNotificationChannel(channel)
     }
@@ -472,10 +476,14 @@ class AdhanPlaybackService : Service() {
 
     companion object {
         private const val TAG = "TarteelAdhan"
-        private const val CHANNEL_ID = "adhan_playback_v2"
+        private const val CHANNEL_ID = "adhan_playback_v3"
 
-        /** قناة الإصدار السابق (أهمية منخفضة): بتتشال عند أول إنشاء. */
-        private const val LEGACY_CHANNEL_ID = "adhan_playback"
+        /**
+         * قنوات الإصدارات السابقة: `adhan_playback` (أهمية منخفضة) و
+         * `adhan_playback_v2` (من غير ظهور على شاشة القفل). بتتشال مرة واحدة
+         * عند الترقية، وبعد كده القناة الحالية ما تتشالش أبدًا.
+         */
+        private val LEGACY_CHANNEL_IDS = listOf("adhan_playback", "adhan_playback_v2")
         private const val NOTIFICATION_ID = 7301
 
         /** كل ١٠ ثواني: سطر الوقت الباقي بيتحدّث من غير ما الصوت يتأثر. */
