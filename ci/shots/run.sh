@@ -737,6 +737,49 @@ if scroll_find "مواقيت الصلاة" 12 contains; then
       say "  lockscreen_visibility=$(grep -oE 'visibility=[A-Z_]+' "$DIR/notif_lockscreen.txt" | head -3 | tr '\n' ' ')"
       say "  lockscreen_adhan_records=$(grep -c 'channel=adhan_' "$DIR/notif_lockscreen.txt" 2>/dev/null)"
       say "  keyguard_showing=$(adb shell dumpsys window 2>/dev/null | grep -m1 -E 'isKeyguardShowing|mKeyguardShowing|mCurrentFocus' | tr -d '\r' | cut -c1-110)"
+      # (قفل ١) دوسة «كتم» على الكارت المطوي من غير ما نفتح القفل ولا نوسّع
+      adb shell dumpsys audio > "$DIR/audio_lk_before.txt" 2>/dev/null
+      say "  lk_audio_before=$(grep 'AudioPlaybackConfiguration' "$DIR/audio_lk_before.txt" | grep 'USAGE_ALARM' | head -1 | tr -d '\r' | grep -oE 'piid:[0-9]+|state:[a-z]+' | tr '\n' ' ')"
+      LKM="$(ui tap "$DIR/lk1.xml" "كتم" exact bottom)"
+      [ "$LKM" = "NONE" ] && LKM="$(ui tap "$DIR/lk1.xml" "كتم" contains bottom)"
+      say "  lockscreen_mute_tap=$LKM"
+      if [ "$LKM" != "NONE" ] && [ -n "$LKM" ]; then
+        adb shell input tap $LKM >/dev/null 2>&1
+        sleep 6
+        adb shell dumpsys audio > "$DIR/audio_lk_mute.txt" 2>/dev/null
+        say "  lockscreen_audio_mute=$(grep 'AudioPlaybackConfiguration' "$DIR/audio_lk_mute.txt" | grep 'USAGE_ALARM' | head -1 | tr -d '\r' | grep -oE 'piid:[0-9]+|state:[a-z]+' | tr '\n' ' ')"
+        adb shell dumpsys notification --noredact > "$DIR/notif_lk_mute.txt" 2>/dev/null
+        say "  lockscreen_mute_countdown=$(grep -o 'باقي[^)]*' "$DIR/notif_lk_mute.txt" 2>/dev/null | head -1)"
+        dump lk2 >/dev/null 2>&1
+        shot lockscreen_after_mute
+        say "  lockscreen_after_mute_texts:"
+        ui all "$DIR/lk2.xml" 2>/dev/null | grep -E "مكتوم|باقي|فتح|كتم|إيقاف" | head -8 | while IFS= read -r l; do say "    $l"; done
+        LKU="$(ui tap "$DIR/lk2.xml" "فتح الصوت" contains bottom)"
+        [ "$LKU" = "NONE" ] && LKU="$(ui tap "$DIR/lk2.xml" "فتح" exact bottom)"
+        say "  lockscreen_unmute_tap=$LKU"
+        if [ "$LKU" != "NONE" ] && [ -n "$LKU" ]; then
+          adb shell input tap $LKU >/dev/null 2>&1
+          sleep 6
+          adb shell dumpsys audio > "$DIR/audio_lk_unmute.txt" 2>/dev/null
+          say "  lockscreen_audio_unmute=$(grep 'AudioPlaybackConfiguration' "$DIR/audio_lk_unmute.txt" | grep 'USAGE_ALARM' | head -1 | tr -d '\r' | grep -oE 'piid:[0-9]+|state:[a-z]+' | tr '\n' ' ')"
+          adb shell dumpsys notification --noredact > "$DIR/notif_lk_unmute.txt" 2>/dev/null
+          say "  lockscreen_unmute_countdown=$(grep -o 'باقي[^)]*' "$DIR/notif_lk_unmute.txt" 2>/dev/null | head -1)"
+        fi
+      fi
+      # (قفل ٢) توسيع الكارت الكامل على شاشة القفل: ٣ أزرار + العدّاد
+      EXP="$(ui tap "$DIR/lk1.xml" "Expand" contains bottom)"
+      [ "$EXP" = "NONE" ] && EXP="$(ui tap "$DIR/lk1.xml" "توسيع" contains bottom)"
+      say "  lockscreen_expand_tap=$EXP"
+      if [ "$EXP" != "NONE" ] && [ -n "$EXP" ]; then
+        adb shell input tap $EXP >/dev/null 2>&1
+        sleep 4
+        dump lk3 >/dev/null 2>&1
+        shot lockscreen_expanded
+        say "  lockscreen_expanded_stop=$(grep -c 'إيقاف الأذان' "$DIR/lk3.xml" 2>/dev/null) mute=$(grep -c 'كتم' "$DIR/lk3.xml" 2>/dev/null) fatah=$(grep -c 'فتح' "$DIR/lk3.xml" 2>/dev/null)"
+        say "  lockscreen_expanded_countdown=$(grep -o 'باقي[^)]*' "$DIR/lk3.xml" 2>/dev/null | head -1)"
+        say "  lockscreen_expanded_texts:"
+        ui all "$DIR/lk3.xml" 2>/dev/null | grep -E "الأذان|باقي|إيقاف|كتم|فتح" | head -10 | while IFS= read -r l; do say "    $l"; done
+      fi
       adb shell wm dismiss-keyguard >/dev/null 2>&1
       sleep 3
       say "  keyguard_dismissed_focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-110)"
