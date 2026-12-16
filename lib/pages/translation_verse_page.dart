@@ -161,10 +161,13 @@ class TranslationVersePage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // نفس القرص اللي في النص، فالمستخدم بيربط الرقم بالحاشية.
+                    // الفراغ بينه وبين النص `SizedBox` جوه الصف، مش حشوة
+                    // جانبية — الحشوة بتقع على الناحية الغلط حسب اتجاه الصف.
                     Padding(
-                      padding: const EdgeInsets.only(top: 4, left: 6),
+                      padding: const EdgeInsets.only(top: 4),
                       child: TranslationMarker(number: i + 1),
                     ),
+                    const SizedBox(width: TranslationMarker.gap),
                     Expanded(
                       child: Directionality(
                         textDirection:

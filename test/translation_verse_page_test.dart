@@ -141,4 +141,44 @@ void main() {
     // مفيش أقراص خالص: لا في النص ولا في البلوك.
     expect(find.byType(TranslationMarker), findsNothing);
   });
+
+  testWidgets('في قائمة الحواشي: فراغ حقيقي بين القرص وأول كلمة',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 3000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final raw = ayahOf(59, 23);
+    await tester.pumpWidget(wrap(TranslationVersePage(
+      verse: QuranVerse(
+        surah: 59,
+        ayah: 23,
+        uthmani: uthmaniOf(59, 23),
+        simple: 'هو الله الذي لا اله الا هو',
+      ),
+      translated: TranslatedVerse(
+        text: raw['t'] as String,
+        footnotes: raw['f'] as String?,
+      ),
+      meta: meta,
+      surahName: 'الحشر',
+    )));
+    await tester.pumpAndSettle();
+
+    // أول حاشية: القرص اللي جنبها والفراغ بينه وبين النص.
+    final firstNote = find.textContaining('And owner of everything');
+    final noteRect = tester.getRect(firstNote);
+    final discs = find.byType(TranslationMarker);
+    // ٨ أقراص في النص + ٨ في البلوك؛ اللي جنب أول حاشية هو التاسع.
+    final discRect = tester.getRect(discs.at(8));
+
+    // المسافة بين حد القرص الأقرب للنص وبداية النص.
+    final gap = noteRect.left > discRect.right
+        ? noteRect.left - discRect.right
+        : discRect.left - noteRect.right;
+    expect(gap, greaterThanOrEqualTo(4),
+        reason: 'الفراغ بين القرص وأول كلمة لازم يبان (كان صفر)');
+    expect(TranslationMarker.gap, 6);
+  });
 }

@@ -16,6 +16,13 @@ class TranslationMarker extends StatelessWidget {
   final int number;
 
   static const double discSize = 12;
+
+  /// الفراغ بين القرص وأول كلمة في الحاشية — نص قطر القرص.
+  ///
+  /// الفراغ بيتحط كـ`SizedBox` بين القرص والنص في الصف، مش حشوة على جانب
+  /// واحد: الحشوة الجانبية بتقع على الناحية الغلط حسب اتجاه الصف، فسابت
+  /// القرص ملزوق في «❶And owner…».
+  static const double gap = 6;
   static const double digitSize = 8;
   static const double raise = 4;
 
