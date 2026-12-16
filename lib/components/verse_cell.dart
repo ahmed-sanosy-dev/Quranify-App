@@ -7,6 +7,9 @@ import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 import 'translation_text.dart';
 
+/// قطر قرص رقم الآية — الرقم بيتقاس عليه (`verseNumberDisc * 0.63`).
+const double verseNumberDisc = 30;
+
 /// خلية آية واحدة في سطح القراءة.
 ///
 /// الشكل مقصود: العمود بيطول على قد المحتوى (مفيش ارتفاع ثابت)، فالترجمة لما
@@ -62,19 +65,30 @@ class VerseCell extends StatelessWidget {
         ),
         const SizedBox(width: TarteelTokens.spaceSm),
         // رقم الآية في نهاية الآية نفسها كما في المصحف، فلا يبقى سطر فارغ.
+        //
+        // **قاعدة (١٦ ديسمبر ٢٠٢٦): رقم جوّه قرص بيتقاس على قطره، مش على
+        // رقم في السبيك اتحسب لقرص تاني.** كان ٣٠dp والرقم ١١sp، فطول الحرف
+        // ٦٫٥dp = ٢٢٪ من القطر — حلقة كبيرة فاضية وجوّاها شرطة (مقاس على
+        // جهاز: قطر ٢٩٫٧dp وارتفاع الرقم ٦٫٤٨dp). الهدف ٤٥–٥٠٪.
+        // ٣٠ × ٠٫٧٤ = ٢٢٫٢sp، وارتفاع الحرف مقاس ١٣٫٤dp = ٤٧٪ من القرص.
         Container(
-          width: 30,
-          height: 30,
+          width: verseNumberDisc,
+          height: verseNumberDisc,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: colors.primary.withValues(alpha: 0.55)),
+            // سمك صريح ١dp: الافتراضي كان بيرسم أقل من dp على كثافات عالية
+            // (مقاس على جهاز: ٠٫٧٦dp) وبينزل لـ١px عند ١× فيختفي.
+            border: Border.all(
+              color: colors.primary.withValues(alpha: 0.55),
+              width: 1,
+            ),
           ),
           child: Text(
             arabicDigits(verse.ayah),
             style: TextStyle(
               fontFamily: TarteelTokens.bodyFontFamily,
-              fontSize: 11,
+              fontSize: verseNumberDisc * 0.74,
               fontWeight: FontWeight.w600,
               color: colors.primary,
             ),

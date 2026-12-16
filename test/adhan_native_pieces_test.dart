@@ -65,6 +65,14 @@ void main() {
     expect(service.contains('stopForeground(STOP_FOREGROUND_REMOVE)'), isTrue);
   });
 
+  test('الإشعار مابيحطش subText — اسم التطبيق بيتطبع مرة واحدة في الهيدر', () {
+    // ١٦ ديسمبر ٢٠٢٦، مقاس بـ`dumpsys notification --noredact` على f1178285:
+    // كارت الأذان كان `android.subText = «ترتيل»`، فالهيدر على شاشة القفل
+    // بيطبع «ترتيل • ترتيل • now». إشعار الورد `subText = null` فبيطلع نضيف.
+    expect(service.contains('.setSubText('), isFalse,
+        reason: 'subText رجع لكارت الأذان — الاسم هيتطبع مرتين');
+  });
+
   test('الإشعار كارت مخصّص على قناة عالية صامتة', () {
     // ١٦ ديسمبر ٢٠٢٦: MediaStyle بيعرض زرار «Pause» واحد بس، فالمستخدم كان
     // بيشوف مشغّل ميديا بدل الكارت. الكارت بقى content view مخصّص.

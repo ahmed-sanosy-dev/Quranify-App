@@ -472,7 +472,13 @@ class AdhanPlaybackService : Service() {
             .setContentText(
                 if (muted) remainingText() else "يُبثّ الآن · " + remainingText(),
             )
-            .setSubText("ترتيل")
+            // مفيش subText (١٦ ديسمبر ٢٠٢٦). الهيدر بيطبع اسم التطبيق أصلاً،
+            // فـ`android.subText = «ترتيل»` كان بيطلع «ترتيل • ترتيل • now»
+            // في هيدر شاشة القفل — نفس الاسم مرتين على أظهر سطح في الجهاز.
+            // اتقاس بـ`dumpsys notification --noredact` على f1178285:
+            // كارت الأذان (id=7301) subText=«ترتيل»، وإشعار الورد subText=null
+            // فبيطلع نضيف. لو احتجنا نحط حاجة هنا بعدين، تكون معلومة حقيقية
+            // (اسم المؤذن مش موجود في الإشعار، فالفراغ أصدق من اسم وهمي).
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
             // المطوي = الكارت المضغوط، والمفصّل = الكارت الكامل. قبل كده
             // الاتنين كانوا الكارت الكامل، فالمطوي كان أطول من المسموح

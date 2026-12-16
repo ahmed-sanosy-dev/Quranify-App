@@ -616,6 +616,9 @@ class _SurahRow extends StatelessWidget {
   }
 }
 
+/// قطر شارة رقم السورة — الرقم بيتقاس عليه.
+const double _badgeDisc = 38;
+
 class _AyahBadge extends StatelessWidget {
   const _AyahBadge({required this.text});
 
@@ -624,9 +627,11 @@ class _AyahBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    // نفس قاعدة القرص (١٦ ديسمبر ٢٠٢٦): الرقم بيتقاس على قطر القرص.
+    // كان ٣٨dp والرقم ١٣sp = ٢٤٪ من القطر، زي قرص رقم الآية بالحرف.
     return Container(
-      width: 38,
-      height: 38,
+      width: _badgeDisc,
+      height: _badgeDisc,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
@@ -636,7 +641,7 @@ class _AyahBadge extends StatelessWidget {
         text,
         style: TextStyle(
           fontFamily: TarteelTokens.bodyFontFamily,
-          fontSize: 13,
+          fontSize: _badgeDisc * 0.74,
           fontWeight: FontWeight.w600,
           color: colors.primary,
         ),
