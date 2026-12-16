@@ -95,9 +95,9 @@ class VerseCell extends StatelessWidget {
         decoration: markedMargin
             ? BoxDecoration(
                 // نفس شريط رسّام الصفحات: ٣dp بلون التمييز بشفافية ٠٫٨٥،
-                // على الشمال زي الرسمة المقيسة.
+                // على اليمين لأن الصفحة RTL والقراءة بتبدأ من اليمين.
                 border: Border(
-                  left: BorderSide(
+                  right: BorderSide(
                     color: colors.primary.withValues(alpha: 0.85),
                     width: 3,
                   ),

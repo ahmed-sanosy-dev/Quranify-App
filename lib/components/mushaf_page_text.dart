@@ -10,26 +10,25 @@ import 'package:quran_fi/services/reading_settings.dart';
 /// على صفحة مصحف ده مش تمييز، ده خرم. الرسّام بيرسم مستطيل مدوّر بحشوة،
 /// والآية نفسها بتاخد لون التمييز، وشريط الهامش بيتحسب من صناديق أسطر الآية
 /// (نفس الحاجة في وضع الصفحات وفي شاشة السورة).
-/// هندسة شريط الهامش من الرسمة المقيسة (١٦ ديسمبر): ٣dp عرضًا من ١١ لـ١٤ من
-/// حرف الصفحة، جوه الهامش وبرّه عمود النص (٢٢dp)، وبيطلع ٧dp فوق أول سطر
-/// و٧dp تحت آخر سطر.
+/// هندسة شريط الهامش (§١٩٫٢ + قرار المراجعة ١٦ ديسمبر): ٣dp عرضًا، حرفه
+/// الأيمن على ١١dp من حرف الصفحة (يعني من ١٤ لـ١١ من اليمين)، جوه الهامش
+/// وبرّه عمود النص (٢٢dp)، وبيطلع ٧dp فوق أول سطر و٧dp تحت آخر سطر.
 ///
-/// الرسمة بتحط الشريط على الشمال (x من حرف الشمال)، والنص العربي في §١٩٫٢
-/// كان مكتوب فيه «الهامش الأيمن» — الشريط بيتبع الرسمة المقيسة، والفرق
-/// محتاج تأكيد.
+/// على اليمين مش الشمال: الصفحة RTL والعين بتبدأ كل سطر من اليمين، فالشريط
+/// بيقف جنب أول كلمة في كل سطر من أسطر الآية. الرسمات كانت معكوسة، واتصلحت.
 const double kMarginBarWidth = 3;
-const double kMarginBarStart = 11;
+const double kMarginBarEnd = 11;
 const double kMarginBarOverhang = 7;
 const double kMarginBarRadius = 2;
 const double kMarginBarAlpha = 0.85;
 
-Rect marginBarRect({required List<Rect> lines}) {
+Rect marginBarRect({required List<Rect> lines, required double pageWidth}) {
   final top = lines.first.top - kMarginBarOverhang;
   final bottom = lines.last.bottom + kMarginBarOverhang;
   return Rect.fromLTRB(
-    kMarginBarStart,
+    pageWidth - kMarginBarEnd - kMarginBarWidth,
     top,
-    kMarginBarStart + kMarginBarWidth,
+    pageWidth - kMarginBarEnd,
     bottom,
   );
 }
@@ -153,7 +152,7 @@ class _MarksPainter extends CustomPainter {
       // قياس نص لكل آية في سورة ٢٨٦ آية عشان شريط أعرج.
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          marginBarRect(lines: lineRects),
+          marginBarRect(lines: lineRects, pageWidth: width),
           const Radius.circular(kMarginBarRadius),
         ),
         Paint()..color = accent.withValues(alpha: kMarginBarAlpha),

@@ -72,15 +72,20 @@ void main() {
     expect(built.marks.verse, isNotNull);
   });
 
-  test('شريط الهامش: ٣dp عرضًا، و٧dp فوق أول سطر وتحت آخر سطر', () {
-    final rect = marginBarRect(lines: const <Rect>[
-      Rect.fromLTWH(0, 100, 300, 30),
-      Rect.fromLTWH(0, 130, 300, 30),
-      Rect.fromLTWH(0, 160, 300, 30),
-    ]);
+  test('شريط الهامش: ٣dp على اليمين، و٧dp فوق أول سطر وتحت آخر سطر', () {
+    const pageWidth = 390.0;
+    final rect = marginBarRect(
+      lines: const <Rect>[
+        Rect.fromLTWH(0, 100, 300, 30),
+        Rect.fromLTWH(0, 130, 300, 30),
+        Rect.fromLTWH(0, 160, 300, 30),
+      ],
+      pageWidth: pageWidth,
+    );
     expect(rect.width, 3);
-    expect(rect.left, 11);
-    expect(rect.right, 14);
+    // الحرف الأيمن للشريط على ١١dp من حرف الصفحة.
+    expect(pageWidth - rect.right, 11);
+    expect(pageWidth - rect.left, 14);
     expect(rect.top, 100 - 7);
     expect(rect.bottom, 190 + 7);
   });
