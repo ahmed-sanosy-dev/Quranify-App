@@ -368,6 +368,27 @@ class AdhanPlaybackService : Service() {
             setOnClickPendingIntent(R.id.adhan_card_mute, muteIntent)
             setOnClickPendingIntent(R.id.adhan_card_open, open)
         }
+        // الحالة المطويّة: كارت صف واحد بارتفاع ٦٤dp فيه «إيقاف» و«كتم».
+        // من غيره النظام بيرجع لصف عادي على شاشة القفل، والمستخدم بيلاقي نفسه
+        // مضطر يفتح الإشعار عشان يوقّف صوت الأذان (مقاس ١٦ ديسمبر:
+        // lockscreen_stop_btn=0 وlockscreen_mute_btn=0).
+        val compact = RemoteViews(packageName, R.layout.adhan_card_compact).apply {
+            setInt(R.id.adhan_compact_root, "setBackgroundResource", cardBackground())
+            setTextColor(R.id.adhan_compact_title, theme.text)
+            setTextColor(R.id.adhan_compact_remaining, theme.secondaryText)
+            setTextViewText(R.id.adhan_compact_title, "الأذان يُبثّ الآن")
+            setTextViewText(R.id.adhan_compact_remaining, remainingText())
+            setInt(R.id.adhan_compact_stop, "setBackgroundResource", cardStopBackground())
+            setInt(R.id.adhan_compact_mute, "setBackgroundResource", cardGhostBackground())
+            setTextColor(R.id.adhan_compact_stop, theme.surface)
+            setTextColor(R.id.adhan_compact_mute, theme.text)
+            setTextViewText(R.id.adhan_compact_mute, if (muted) "فتح الصوت" else "كتم")
+            setOnClickPendingIntent(R.id.adhan_compact_stop, stop)
+            setOnClickPendingIntent(R.id.adhan_compact_mute, muteIntent)
+            // الضغط على جسم الكارت بيفتح التطبيق زي الكارت الكبير.
+            setOnClickPendingIntent(R.id.adhan_compact_root, open)
+        }
+
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentIntent(open)
@@ -389,7 +410,10 @@ class AdhanPlaybackService : Service() {
             .setContentText(remainingText())
             .setSubText("ترتيل")
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
-            .setCustomContentView(card)
+            // المطوي = الكارت المضغوط، والمفصّل = الكارت الكامل. قبل كده
+            // الاتنين كانوا الكارت الكامل، فالمطوي كان أطول من المسموح
+            // والنظام بيرجع لقالبه.
+            .setCustomContentView(compact)
             .setCustomBigContentView(card)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             // سحب الإشعار = إيقاف الصوت. إشعار مختفي وصوت شغال = عطل.
