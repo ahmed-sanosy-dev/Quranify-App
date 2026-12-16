@@ -1126,7 +1126,7 @@ class _ProtectionBadge extends StatelessWidget {
 /// النهائية يتغيّر هنا بس.
 const String kPrayerInitErrorTitle = 'تعذّر تجهيز المواقيت';
 const String kPrayerInitErrorBody =
-    'حصلت مشكلة وإحنا بنجهّز الشاشة. جرّب تاني.';
+    'حدث خطأ أثناء تجهيز المواقيت. أعد المحاولة.';
 const String kPrayerInitRetry = 'إعادة المحاولة';
 
 class _PrayerInitError extends StatelessWidget {
