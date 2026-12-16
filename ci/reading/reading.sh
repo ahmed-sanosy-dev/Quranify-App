@@ -335,10 +335,9 @@ for tag in re.findall(r"<node\b[^>]*>", t, re.S):
     v = (a.get("text") or a.get("content-desc") or "").strip()
     b = box(a)
     if not b: continue
-    ar = len(re.findall(r"[\u0600-\u06FF]", v))
-    if ar >= 12 and (b[3] - b[1]) > 18:
+    if len(re.findall(r"[\u0600-\u06FF]", v)) >= 8 and (b[3] - b[1]) > 12:
         rows.append((b, v, a.get("clickable") == "true"))
-rows.sort(key=lambda r: r[0][1])
+rows.sort(key=lambda r: (r[0][1], -r[0][0]))
 if len(sys.argv) > 2 and sys.argv[2].startswith("tap"):
     i = int(sys.argv[2][3:])
     if i < len(rows):
@@ -351,43 +350,165 @@ else:
     for i, (b, v, c) in enumerate(rows):
         print("  v%d %s clk=%s %s" % (i, b, c, v[:46].replace("\n", " ")))
 PYEOF
-BANDS="$DIR/bands.py"
-cat > "$BANDS" <<'PYEOF'
+PIX="$DIR/pix.py"
+cat > "$PIX" <<'PYEOF'
 import sys, re, hashlib
 try:
     from PIL import Image
 except Exception as e:
-    print("BANDS_ERROR: pillow مش متاح (%s)" % e); sys.exit(0)
-png, xmlp = sys.argv[1], sys.argv[2]
-img = Image.open(png).convert("RGB"); W, H = img.size
-t = open(xmlp, encoding="utf-8", errors="replace").read()
-def box(a):
-    m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", a.get("bounds") or "")
-    return [int(v) for v in m.groups()] if m else None
-rows = []
-for tag in re.findall(r"<node\b[^>]*>", t, re.S):
-    a = dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tag))
-    v = (a.get("text") or a.get("content-desc") or "").strip()
-    b = box(a)
-    if not b: continue
-    if len(re.findall(r"[\u0600-\u06FF]", v)) >= 12 and (b[3] - b[1]) > 18:
-        rows.append((b, v))
-rows.sort(key=lambda r: r[0][1])
-if not rows:
-    print("BANDS_NONE (مفيش عقد نص عربي طويل)"); sys.exit(0)
-for i, (b, v) in enumerate(rows):
-    x0, y0, x1, y1 = max(0, b[0]), max(0, b[1]), min(W, b[2]), min(H, b[3])
-    if x1 <= x0 or y1 <= y0: continue
-    crop = img.crop((x0, y0, x1, y1)); px = list(crop.getdata()); n = len(px)
-    r = sum(p[0] for p in px) // n; g = sum(p[1] for p in px) // n; bl = sum(p[2] for p in px) // n
-    h = hashlib.md5(crop.tobytes()).hexdigest()[:12]
-    print("band%d y=%d..%d rgb=%d,%d,%d md5=%s %s" % (i, y0, y1, r, g, bl, h, v[:30].replace("\n", " ")))
+    print("PIX_ERROR: pillow مش متاح (%s)" % e); sys.exit(0)
+
+def bands_from_xml(xmlp):
+    t = open(xmlp, encoding="utf-8", errors="replace").read()
+    def box(a):
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", a.get("bounds") or "")
+        return [int(v) for v in m.groups()] if m else None
+    rows = []
+    for tag in re.findall(r"<node\b[^>]*>", t, re.S):
+        a = dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tag))
+        v = (a.get("text") or a.get("content-desc") or "").strip()
+        b = box(a)
+        if not b: continue
+        if len(re.findall(r"[\u0600-\u06FF]", v)) >= 8 and (b[3] - b[1]) > 12:
+            rows.append((b, v))
+    rows.sort(key=lambda r: (r[0][1], -r[0][0]))
+    return rows
+
+def dist(p, q):
+    return abs(p[0]-q[0]) + abs(p[1]-q[1]) + abs(p[2]-q[2])
+
+def modal_colour(px):
+    from collections import Counter
+    c = Counter(px)
+    return c.most_common(1)[0][0]
+
+cmd = sys.argv[1]
+if cmd == "bands":
+    png, xmlp = sys.argv[2], sys.argv[3]
+    img = Image.open(png).convert("RGB"); W, H = img.size
+    rows = bands_from_xml(xmlp)
+    if not rows:
+        print("BANDS_NONE (مفيش عقد نص عربي في الشجرة)"); sys.exit(0)
+    print("bands=%d size=%dx%d" % (len(rows), W, H))
+    for i, (b, v) in enumerate(rows):
+        x0, y0, x1, y1 = max(0, b[0]), max(0, b[1]), min(W, b[2]), min(H, b[3])
+        if x1 <= x0 or y1 <= y0: continue
+        crop = img.crop((x0, y0, x1, y1))
+        px = list(crop.getdata())
+        bg = modal_colour(px)
+        ink = [p for p in px if dist(p, bg) > 90]
+        coloured = [p for p in ink if (max(p) - min(p)) > 45]
+        if ink:
+            ir = sum(p[0] for p in ink)//len(ink); ig = sum(p[1] for p in ink)//len(ink); ib = sum(p[2] for p in ink)//len(ink)
+        else:
+            ir = ig = ib = -1
+        mask = bytearray(len(px))
+        for j, p in enumerate(px):
+            mask[j] = 1 if dist(p, bg) > 90 else 0
+        h = hashlib.md5(bytes(mask)).hexdigest()[:12]
+        print("band%d y=%d..%d x=%d..%d bg=%d,%d,%d ink=%d,%d,%d ink_px=%d coloured_px=%d ink_md5=%s %s"
+              % (i, y0, y1, x0, x1, bg[0], bg[1], bg[2], ir, ig, ib, len(ink), len(coloured), h, v[:26].replace("\n", " ")))
+elif cmd == "wash":
+    png, xmlp = sys.argv[2], sys.argv[3]
+    img = Image.open(png).convert("RGB"); W, H = img.size
+    rows = bands_from_xml(xmlp)
+    if not rows:
+        print("WASH_NONE (مفيش آيات في الشجرة)"); sys.exit(0)
+    ty0 = min(r[0][1] for r in rows) - 20; ty1 = max(r[0][3] for r in rows) + 20
+    ty0 = max(0, ty0); ty1 = min(H, ty1)
+    area = img.crop((0, ty0, W, ty1)); apx = list(area.getdata()); aw = W
+    bg = modal_colour(apx)
+    tint = bytearray(len(apx))
+    for j, p in enumerate(apx):
+        d = dist(p, bg)
+        tint[j] = 1 if 10 <= d <= 80 else 0
+    rows_cnt = []
+    for yy in range(ty1 - ty0):
+        row = tint[yy*aw:(yy+1)*aw]
+        rows_cnt.append(sum(row))
+    thr = max(4, int(0.02 * aw))
+    best = None; cur = None
+    for yy, c in enumerate(rows_cnt):
+        if c >= thr:
+            if cur is None: cur = [yy, yy]
+            else: cur[1] = yy
+        else:
+            if cur is not None:
+                if best is None or (cur[1]-cur[0]) > (best[1]-best[0]): best = cur
+                cur = None
+    if cur is not None and (best is None or (cur[1]-cur[0]) > (best[1]-best[0])): best = cur
+    if not best:
+        print("WASH_NONE (مفيش مستطيل تلوين في منطقة النص) · bg=%d,%d,%d" % bg); sys.exit(0)
+    wy0 = ty0 + best[0]; wy1 = ty0 + best[1]
+    cols = []
+    for xx in range(aw):
+        cnt = 0
+        for yy in range(best[0], best[1]+1):
+            if tint[yy*aw+xx]: cnt += 1
+        cols.append(cnt)
+    xs = [xx for xx, c in enumerate(cols) if c >= 2]
+    wx0, wx1 = (min(xs), max(xs)) if xs else (0, aw-1)
+    print("wash_bbox x=%d..%d y=%d..%d bg=%d,%d,%d" % (wx0, wx1, wy0, wy1, bg[0], bg[1], bg[2]))
+    pad = 30
+    bx0, by0, bx1, by1 = max(0, wx0-pad), max(0, wy0-pad), min(W, wx1+pad), min(H, wy1+pad)
+    box = img.crop((bx0, by0, bx1, by1)); bpx = list(box.getdata()); bw = bx1-bx0
+    ink_ys = []
+    for yy in range(by1-by0):
+        for xx in range(bw):
+            if dist(bpx[yy*bw+xx], bg) > 90:
+                ink_ys.append(by0+yy); break
+    ink_ys2 = []
+    for yy in range(by1-by0-1, -1, -1):
+        for xx in range(bw):
+            if dist(bpx[yy*bw+xx], bg) > 90:
+                ink_ys2.append(by0+yy); break
+    if ink_ys and ink_ys2:
+        top = min(ink_ys); bot = max(ink_ys2)
+        print("ink_in_zone y=%d..%d · wash y=%d..%d · above=%d below=%d"
+              % (top, bot, wy0, wy1, wy0-top, bot-wy1))
+    else:
+        print("ink_in_zone=NONE")
+elif cmd == "area":
+    xmlp = sys.argv[2]
+    rows = bands_from_xml(xmlp)
+    if not rows:
+        print("NONE"); sys.exit(0)
+    x0 = min(r[0][0] for r in rows); y0 = min(r[0][1] for r in rows)
+    x1 = max(r[0][2] for r in rows); y1 = max(r[0][3] for r in rows)
+    print("%d %d %d %d" % (x0, max(0, y0-16), x1, y1+16))
+elif cmd == "crop":
+    png = sys.argv[2]
+    x0, y0, x1, y1 = (int(v) for v in sys.argv[3:7])
+    out = sys.argv[7]
+    img = Image.open(png).convert("RGB")
+    x0 = max(0, x0); y0 = max(0, y0); x1 = min(img.size[0], x1); y1 = min(img.size[1], y1)
+    c = img.crop((x0, y0, x1, y1))
+    c = c.resize((c.size[0]*2, c.size[1]*2), Image.LANCZOS)
+    c.save(out)
+    print("crop %s %dx%d" % (out, c.size[0], c.size[1]))
+
 PYEOF
 bands() { # bands <png> <xml> <tag>
   local out="$DIR/bands_$3.txt"
-  python3 "$BANDS" "$DIR/$1.png" "$DIR/$2.xml" > "$out" 2>&1
+  python3 "$PIX" bands "$DIR/$1.png" "$DIR/$2.xml" > "$out" 2>&1
   say "  bands_$3:"
-  sed -n '1,12p' "$out" | while IFS= read -r l; do say "    $l"; done
+  sed -n '1,14p' "$out" | while IFS= read -r l; do say "    $l"; done
+  say "  marked_$3=$(sed -n '2,200p' "$out" | grep -oE 'band[0-9]+|coloured_px=[0-9]+' | paste - - 2>/dev/null | sort -t= -k2 -nr | head -1 | tr '\n' ' ')"
+}
+wash() { # wash <png> <xml> <tag>
+  python3 "$PIX" wash "$DIR/$1.png" "$DIR/$2.xml" > "$DIR/wash_$3.txt" 2>&1
+  say "  wash_$3:"
+  sed -n '1,4p' "$DIR/wash_$3.txt" | while IFS= read -r l; do say "    $l"; done
+}
+cropzone() { # cropzone <png> <xml> <tag>
+  local a
+  a="$(python3 "$PIX" area "$DIR/$2.xml" 2>/dev/null)"
+  if [ -n "$a" ] && [ "$a" != "NONE" ]; then
+    set -- $a
+    say "  crop_$3=$(python3 "$PIX" crop "$DIR/$1.png" "$1" "$2" "$3" "$4" "$DIR/crop_$3.png" 2>&1)"
+  else
+    say "  crop_$3=SKIPPED (مفيش منطقة آيات)"
+  fi
 }
 
 say "== ١١ · صفحة القراءة =="
@@ -396,7 +517,6 @@ sleep 18
 ensure_app
 adb shell wm dismiss-keyguard >/dev/null 2>&1
 
-# (أ) مسح إعدادات القراءة: بنسجّل كل نص فيه «آية» أو «كلمة» أو «تلاوة» على ١٢ شاشة
 say "  -- إعدادات القراءة --"
 tab_settings
 for s in 1 2 3 4 5 6 7 8 9 10 11 12; do
@@ -421,9 +541,7 @@ toggle_candidate() { # toggle_candidate <needle>
 }
 say "  toggle_ayah=$(toggle_candidate "آية بآية")"
 say "  toggle_ayah2=$(toggle_candidate "آية-آية")"
-say "  toggle_word=$(toggle_candidate "كلمة بكلمة")"
-say "  toggle_word2=$(toggle_candidate "كلمة-كلمة")"
-say "  toggle_word3=$(toggle_candidate "تظليل الكلمات")"
+say "  toggle_ayah3=$(toggle_candidate "تحديد الآية")"
 say "  toggle_follow=$(toggle_candidate "تتبع التلاوة")"
 sleep 3
 dump rst_after >/dev/null 2>&1
@@ -431,13 +549,11 @@ shot settings_reading_after
 say "  settings_after_toggles:"
 ui all "$DIR/rst_after.xml" 2>/dev/null | grep -E "آية|كلمة|تلاوة" | head -10 | while IFS= read -r l; do say "    $l"; done
 
-# (ب) صفحة القراءة نفسها
 go_home
 dump rhome >/dev/null 2>&1
 say "  home_nodes:"
 ui all "$DIR/rhome.xml" 2>/dev/null | head -18 | while IFS= read -r l; do say "    $l"; done
-PAGENAV="$(tap_ui rhome "المصحف" exact bottom)"
-say "  mushaf_tab=$PAGENAV"
+say "  mushaf_tab=$(tap_ui rhome "المصحف" exact bottom)"
 sleep 6
 dump rpage >/dev/null 2>&1
 shot reading_page
@@ -445,10 +561,10 @@ say "  reading_page_head:"
 ui all "$DIR/rpage.xml" 2>/dev/null | head -26 | while IFS= read -r l; do say "    $l"; done
 say "  reading_page_verses:"
 python3 "$VERSES" "$DIR/rpage.xml" 2>&1 | head -14 | while IFS= read -r l; do say "    $l"; done
-say "  reading_page_play_candidates:"
-ui all "$DIR/rpage.xml" 2>/dev/null | grep -E "تشغيل|استمع|ابدأ|تلاوة|قائمة التشغيل|الصفحة|جزء" | head -8 | while IFS= read -r l; do say "    $l"; done
+say "  reading_page_controls:"
+ui all "$DIR/rpage.xml" 2>/dev/null | grep -E "تشغيل|استمع|ابدأ|تلاوة|قائمة التشغيل|صفحة|جزء|إيقاف" | head -8 | while IFS= read -r l; do say "    $l"; done
+cropzone reading_page rpage page
 
-# (ج) دوسة على آية: الخيارات الخمسة
 V1="$(python3 "$VERSES" "$DIR/rpage.xml" tap1 2>/dev/null)"
 say "  verse_tap_at=$V1"
 if [ -n "$V1" ] && [ "$V1" != "NONE" ]; then
@@ -458,21 +574,8 @@ if [ -n "$V1" ] && [ "$V1" != "NONE" ]; then
   shot verse_options
   say "  verse_sheet_nodes:"
   ui all "$DIR/rverse.xml" 2>/dev/null | head -24 | while IFS= read -r l; do say "    $l"; done
-  say "  verse_sheet_clickable_count=$(python3 - "$DIR/rverse.xml" <<'PYX'
-import re,sys
-t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
-n=0
-for tag in re.findall(r'<node\b[^>]*>', t, re.S):
-    a=dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tag))
-    v=(a.get('text') or a.get('content-desc') or '').strip()
-    if a.get('clickable')=='true' and v and len(v)<30: n+=1
-print(n)
-PYX
-)"
-  # كل خيار لازم يكون على الشاشة وقابل للضغط: نسجّل حدود الخيارات
   say "  verse_sheet_options:"
-  ui all "$DIR/rverse.xml" 2>/dev/null | grep -E "تشغيل الآية|تفسير|نسخ|مشاركة|حفظ" | head -8 | while IFS= read -r l; do say "    $l"; done
-  # نجرب خيار واحد غير مدمّر (تفسير) ونتأكد إنه فتح حاجة، وبعدها BACK
+  ui all "$DIR/rverse.xml" 2>/dev/null | grep -E "تشغيل الآية|تفسير|نسخ|مشاركة|حفظ|استماع" | head -8 | while IFS= read -r l; do say "    $l"; done
   OPT="$(tap_ui rverse "تفسير" contains top)"
   say "  option_tapped=$OPT"
   sleep 4
@@ -482,65 +585,81 @@ PYX
   ui all "$DIR/ropt.xml" 2>/dev/null | head -8 | while IFS= read -r l; do say "    $l"; done
   adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
   sleep 2
+  dump rback >/dev/null 2>&1
+  if [ "$(ui has "$DIR/rback.xml" "المصحف" exact 2>/dev/null)" = "YES" ]; then
+    say "  back_to_reading=$(tap_ui rback "المصحف" exact bottom)"
+    sleep 4
+  fi
 else
   say "  verse_tap=SKIPPED (مفيش عقد آية في الشجرة)"
 fi
 
-# (د) تشغيل التلاوة من صفحة القراءة + إطارات لعلامة الآية
-PLAY="$(tap_ui rpage "تشغيل" exact bottom)"
-[ "$PLAY" = "NONE" ] && PLAY="$(tap_ui rpage "استمع" contains bottom)"
+dump rp0 >/dev/null 2>&1
+PLAY="$(tap_ui rp0 "تشغيل" exact bottom)"
+[ "$PLAY" = "NONE" ] && PLAY="$(tap_ui rp0 "استمع" contains bottom)"
 say "  play_tap=$PLAY"
-sleep 8
+sleep 10
 dump rplay1 >/dev/null 2>&1
 shot reading_play_1
 bands reading_play_1 rplay1 play1
-sleep 20
+cropzone reading_play_1 rplay1 play1
+sleep 22
 dump rplay2 >/dev/null 2>&1
 shot reading_play_2
 bands reading_play_2 rplay2 play2
-sleep 20
+cropzone reading_play_2 rplay2 play2
+sleep 22
 dump rplay3 >/dev/null 2>&1
 shot reading_play_3
 bands reading_play_3 rplay3 play3
-say "  audio_playing=$(adb shell dumpsys audio 2>/dev/null | grep -c 'state:started')"
+cropzone reading_play_3 rplay3 play3
+say "  audio_started_count=$(adb shell dumpsys audio 2>/dev/null | grep -c 'state:started')"
 say "  media_session=$(adb shell dumpsys media_session 2>/dev/null | grep -m2 -E 'state=PlaybackState|active=' | tr -d '\r' | tr '\n' ' ' | cut -c1-140)"
 
-# (هـ) كلمة بكلمة: نشغّلها ونعيد الإطارات
 tab_settings
-say "  word_toggle_retry=$(toggle_candidate "كلمة بكلمة")"
-say "  word_toggle_retry2=$(toggle_candidate "كلمة-كلمة")"
-sleep 2
+say "  word_toggle=$(toggle_candidate "كلمة بكلمة")"
+say "  word_toggle2=$(toggle_candidate "كلمة-كلمة")"
+say "  word_toggle3=$(toggle_candidate "تمييز الكلمة")"
+sleep 3
+dump rst_word >/dev/null 2>&1
+shot settings_word
+say "  settings_word_rows:"
+ui all "$DIR/rst_word.xml" 2>/dev/null | grep -E "كلمة|آية|تلاوة|قارئ" | head -10 | while IFS= read -r l; do say "    $l"; done
 go_home
 dump rp2 >/dev/null 2>&1
-tap_ui rp2 "المصحف" exact bottom >/dev/null 2>&1
-sleep 5
+say "  back_mushaf=$(tap_ui rp2 "المصحف" exact bottom)"
+sleep 6
 dump rw1 >/dev/null 2>&1
 shot reading_word_1
 bands reading_word_1 rw1 word1
-sleep 18
+wash reading_word_1 rw1 word1
+cropzone reading_word_1 rw1 word1
+sleep 20
 dump rw2 >/dev/null 2>&1
 shot reading_word_2
 bands reading_word_2 rw2 word2
+wash reading_word_2 rw2 word2
+cropzone reading_word_2 rw2 word2
 say "  word_page_verses:"
 python3 "$VERSES" "$DIR/rw2.xml" 2>&1 | head -10 | while IFS= read -r l; do say "    $l"; done
 
-# (و) المتابعة: نقلب الصفحة مع التلاوة
 say "  -- المتابعة --"
 dump rfb >/dev/null 2>&1
-PAGE_BEFORE="$(ui all "$DIR/rfb.xml" 2>/dev/null | grep -oE "صفحة [٠-٩]+|جزء [٠-٩]+|آية [٠-٩]+" | head -2 | tr '\n' ' ')"
+PAGE_BEFORE="$(ui all "$DIR/rfb.xml" 2>/dev/null | grep -oE "صفحة [٠-٩]+|جزء [٠-٩]+|آية [٠-٩]+|سورة [^ ]+" | head -3 | tr '\n' ' ')"
 say "  page_before=$PAGE_BEFORE"
 shot follow_before
 for k in 1 2 3 4 5 6 7 8 9 10 11 12; do
   sleep 20
   dump rfn >/dev/null 2>&1
-  PAGE_NOW="$(ui all "$DIR/rfn.xml" 2>/dev/null | grep -oE "صفحة [٠-٩]+|جزء [٠-٩]+|آية [٠-٩]+" | head -2 | tr '\n' ' ')"
+  PAGE_NOW="$(ui all "$DIR/rfn.xml" 2>/dev/null | grep -oE "صفحة [٠-٩]+|جزء [٠-٩]+|آية [٠-٩]+|سورة [^ ]+" | head -3 | tr '\n' ' ')"
   say "  follow_iter=$k page_now=$PAGE_NOW"
-  if [ "$PAGE_NOW" != "$PAGE_BEFORE" ] && [ -n "$PAGE_NOW" ]; then
+  if [ -n "$PAGE_NOW" ] && [ "$PAGE_NOW" != "$PAGE_BEFORE" ]; then
     say "  follow_changed=YES"
     shot follow_after
     bands follow_after rfn follow
+    cropzone follow_after rfn follow
     break
   fi
 done
-say "  follow_end_page=$(ui all "$DIR/rfn.xml" 2>/dev/null | grep -oE "صفحة [٠-٩]+|جزء [٠-٩]+|آية [٠-٩]+" | head -2 | tr '\n' ' ')"
+say "  follow_end_page=$(ui all "$DIR/rfn.xml" 2>/dev/null | grep -oE "صفحة [0-9٠-٩]+|جزء [0-9٠-٩]+|آية [0-9٠-٩]+|سورة [^ ]+" | head -3 | tr '\n' ' ')"
 say "== نهاية قياسات القراءة =="
