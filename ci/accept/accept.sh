@@ -9,7 +9,7 @@ mkdir -p "$DIR"
 APK_SHA="$(find . -name 'app_sha.txt' 2>/dev/null | head -1 | xargs cat 2>/dev/null | tr -d '\r\n')"
 HARNESS_SHA="$(git rev-parse HEAD 2>/dev/null | tr -d '\r\n')"
 say() { echo "$*"; echo "$*" >> "$DIR/say.log"; }
-say "== اختبار القبول: المشغّل + الشريط على 1a74954 =="
+say "== اختبار القبول: المشغّل المشترك على a423427 =="
 say "  apk_sha=${APK_SHA:-UNKNOWN}"
 say "  harness_sha=${HARNESS_SHA:-UNKNOWN}"
 say "  apk_path=${APK:-NONE}"
@@ -97,9 +97,32 @@ tap_ui() {
   xy="$(python3 "$UX" tap "$DIR/$1.xml" "$2" "${3:-contains}" "${4:-top}" 2>/dev/null)"
   if [ -n "$xy" ] && [ "$xy" != "NONE" ]; then set -- $xy; adb shell input tap "$1" "$2" >/dev/null 2>&1; echo "$1 $2"; else echo NONE; fi
 }
+# الجهاز لازم يكون خلص إقلاع قبل أي am start — الرن #4 و#6 فشلوا هنا
+# (launch_focus فضل nexuslauncher وكل النودز فاضية).
+wait_boot() {
+  local i=0
+  while [ $i -lt 60 ]; do
+    b="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
+    [ "$b" = "1" ] && { say "  boot_completed_after=${i}0s"; return 0; }
+    sleep 10; i=$((i+1))
+  done
+  say "  boot_completed=TIMEOUT"
+  return 1
+}
 start_app() {
-  adb shell am start -W -n "$APP/com.tarteel.app.MainActivity" >/dev/null 2>&1
-  sleep 4
+  local k=0 f
+  adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
+  adb shell wm dismiss-keyguard >/dev/null 2>&1
+  while [ $k -lt 5 ]; do
+    adb shell am start -W -n "$APP/com.tarteel.app.MainActivity" >/dev/null 2>&1
+    sleep 4
+    f="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+    case "$f" in *"$APP"*) [ $k -gt 0 ] && say "  start_app_attempts=$((k+1))"; return 0 ;; esac
+    case "$f" in *permissioncontroller*) [ $k -gt 0 ] && say "  start_app_attempts=$((k+1))"; return 0 ;; esac
+    sleep 3; k=$((k+1))
+  done
+  say "  start_app=FAILED focus=$(echo "$f" | cut -c1-70)"
+  return 1
 }
 # موضع العلامة: مركز ثقل البكسلات المشبعة في منطقة الآيات
 MARK="$DIR/mark.py"
@@ -190,6 +213,7 @@ print('texts=%d invisible=%d%s' % (len(nodes), len(inv),
 PYEOF
 }
 adb wait-for-device
+wait_boot
 python3 -m pip install --user --quiet pillow 2>/dev/null || pip3 install --user --quiet pillow 2>/dev/null; python3 -c "import PIL; print('  pillow=', PIL.__version__)"
 adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
 say "  install=$(adb install -r "$APK" 2>&1 | tail -1)"
@@ -276,4 +300,30 @@ if nav and text:
 else:
     print('gap=NOT_MEASURED nav=%d texts=%d' % (len(nav), len(text)))
 PYEOF
+
+# ---------- (د) شاشات من الإعدادات: بتبان من نفس التطبيق؟
+for pair in "الأذكار:azkar" "التسبيح:tasbih" "التنزيلات:downloads"; do
+  label="${pair%%:*}"; tag="${pair##*:}"
+  start_app >/dev/null 2>&1
+  sleep 4
+  tab_settings >/dev/null 2>&1
+  sleep 2
+  if scroll_find "$label" 8 contains; then
+    dump "set_$tag" >/dev/null 2>&1
+    xy="$(tap_ui "set_$tag" "$label" contains top)"
+    say "  open_${tag}=$xy"
+    sleep 4
+    dump "scr_$tag" >/dev/null 2>&1
+    shot "screen_$tag"
+    say "  bands_${tag}=$(bands_report "$DIR/screen_$tag.png")"
+    say "  tree_${tag}=$(tree_vs_pixels "$DIR/scr_$tag.xml" "$DIR/screen_$tag.png")"
+    say "  texts_${tag}:"
+    ui all "$DIR/scr_$tag.xml" 2>/dev/null | head -8 | while IFS= read -r l; do say "    $l"; done
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+    sleep 2
+  else
+    say "  open_${tag}=NOT_FOUND_IN_SETTINGS"
+  fi
+done
+
 say "== نهاية القبول =="
