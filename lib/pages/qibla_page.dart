@@ -108,7 +108,10 @@ class _QiblaPageState extends State<QiblaPage> {
     if (Qibla.isAligned(deviation)) return 'على القبلة';
     final rounded = deviation.round();
     final side = rounded > 0 ? 'يمين' : 'يسار';
-    return '${rounded.abs()}° $side';
+    // ١٦ ديسمبر ٢٠٢٦: كان الرقم خام فبيطلع «43° يمين» — نفس عيلة الأرقام
+    // الخام في l10n، لكن هنا في الويدجت. «١٢°» في التوثيق فوق كانت عربية
+    // والكود بيطلع لاتيني.
+    return '${arabicDigits(rounded.abs())}° $side';
   }
 
   @override

@@ -35,11 +35,11 @@ void main() {
     expect(find.textContaining('١٣٨°'), findsOneWidget);
     // R3-٤: بعد تصحيح الانحراف المغناطيسي (~+٤٫٩° في رشيد):
     // ١٣٧٫٦٣ − (٩٠ + ٤٫٨٩) = ٤٢٫٧٤ → ٤٣° يمين.
-    expect(find.text('43° يمين'), findsOneWidget);
+    expect(find.text('٤٣° يمين'), findsOneWidget);
     expect(find.text('لف الجهاز في اتجاه السهم'), findsOneWidget);
 
-    controller.add(
-        const CompassReading(heading: 137.63, needsCalibration: false));
+    controller
+        .add(const CompassReading(heading: 137.63, needsCalibration: false));
     await tester.pump();
     await tester.pump();
     expect(find.text('على القبلة'), findsOneWidget);
@@ -51,13 +51,13 @@ void main() {
     controller.add(const CompassReading(heading: 100, needsCalibration: false));
     await tester.pump();
     await tester.pump();
-    expect(find.text('33° يمين'), findsOneWidget);
+    expect(find.text('٣٣° يمين'), findsOneWidget);
 
     // R3-١: الانحراف السالب «يسار» مش «شمال» (قراءة ٢٠٠° في رشيد = −٦٢٫٣٧).
     controller.add(const CompassReading(heading: 200, needsCalibration: false));
     await tester.pump();
     await tester.pump();
-    expect(find.text('67° يسار'), findsOneWidget);
+    expect(find.text('٦٧° يسار'), findsOneWidget);
 
     await controller.close();
   });
