@@ -53,6 +53,12 @@ SUM="$DIR/summary.txt"; : > "$SUM"
 say() { echo "$*"; echo "$*" >> "$DIR/say.log"; echo "$*" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 sum() { echo "$*" >> "$SUM"; echo "$*"; echo "$*" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 
+# بصمة البيلد والهارنس في أول التقرير — عشان أي رقم يبقى معروف هو على إيه
+APK_SHA="$(find . -name 'app_sha.txt' 2>/dev/null | head -1 | xargs cat 2>/dev/null | tr -d '\r\n')"
+HARNESS_SHA="$(git rev-parse HEAD 2>/dev/null | tr -d '\r\n')"
+say "== البيلد =="
+say "  apk_sha=${APK_SHA:-UNKNOWN}"
+say "  harness_sha=${HARNESS_SHA:-UNKNOWN}"
 UX="$DIR/uix.py"
 cat > "$UX" <<'PYEOF'
 import re, sys
@@ -1980,6 +1986,97 @@ i = ink or (0, 0, 0)
 print('CARD_NODES=%d bbox=%d,%d-%d,%d bg=#%02X%02X%02X ink=#%02X%02X%02X contrast=%.2f:1' % (
     len(boxes), x0, y0, x1, y1, bg[0], bg[1], bg[2], i[0], i[1], i[2], cr))
 PYEOF
+nav_shot() { # nav_shot <themeTag>
+  local t="$1" y0 y1
+  y0=2240; y1=2400
+  adb exec-out screencap -p > "$DIR/nav_$t.png" 2>/dev/null
+  python3 - "$DIR/nav_$t.png" "$DIR/nav_${t}_4x.png" "$y0" "$y1" <<'PYEOF'
+import sys
+from PIL import Image
+src, out, y0, y1 = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
+im = Image.open(src).convert('RGB')
+c = im.crop((0, y0, im.size[0], y1))
+c.resize((c.size[0]*4, c.size[1]*4), Image.LANCZOS).save(out)
+print('nav4x=%dx%d' % (c.size[0]*4, c.size[1]*4))
+PYEOF
+  say "  nav_${t}_4x=$DIR/nav_${t}_4x.png"
+}
+SUCOL="$DIR/surahcol.py"
+cat > "$SUCOL" <<'PYEOF'
+import sys, collections
+from PIL import Image
+im = Image.open(sys.argv[1]).convert('RGB')
+W, H = im.size
+cnt = collections.Counter(im.getdata())
+bg = cnt.most_common(1)[0][0]
+def lum(c):
+    def f(v):
+        v = v / 255.0
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2])
+def cr(a, b):
+    l1, l2 = sorted((lum(a), lum(b)), reverse=True)
+    return (l1 + 0.05) / (l2 + 0.05)
+def far(c):
+    return sum(abs(a - b) for a, b in zip(c, bg)) > 90
+def sat(c):
+    return max(c) - min(c) > 45
+normal = collections.Counter(); marked = collections.Counter()
+for c, n in cnt.most_common(600):
+    if not far(c) or n < 40:
+        continue
+    (marked if sat(c) else normal)[c] += n
+ncol = normal.most_common(1)[0][0] if normal else None
+mcol = marked.most_common(1)[0][0] if marked else None
+out = ['bg=#%02X%02X%02X' % bg]
+if ncol:
+    out.append('text=#%02X%02X%02X cr=%.2f:1' % (ncol[0], ncol[1], ncol[2], cr(ncol, bg)))
+if mcol:
+    out.append('marked=#%02X%02X%02X cr=%.2f:1' % (mcol[0], mcol[1], mcol[2], cr(mcol, bg)))
+# لون القرص/الحلقة: أكتر لون مشبع في الشريط الشمال (الأقراص)
+strip = collections.Counter()
+for x in range(int(W * 0.04), int(W * 0.17)):
+    for y in range(int(H * 0.18), int(H * 0.72)):
+        c = im.getpixel((x, y))
+        if far(c) and sat(c):
+            strip[c] += 1
+if strip:
+    rc = strip.most_common(1)[0][0]
+    out.append('disc=#%02X%02X%02X cr=%.2f:1' % (rc[0], rc[1], rc[2], cr(rc, bg)))
+print(' '.join(out))
+PYEOF
+surah_page() { # surah_page <themeTag>
+  local t="$1" xy
+  start_app >/dev/null 2>&1
+  sleep 6
+  adb shell input tap 315 202 >/dev/null 2>&1
+  sleep 3
+  dump "surahlist_$t" >/dev/null 2>&1
+  xy="$(tap_ui "surahlist_$t" "الفاتحة" contains top)"
+  say "  surah_tap_$t=$xy"
+  sleep 4
+  shot "surah_$t"
+  say "  surah_colour_$t=$(python3 "$SUCOL" "$DIR/surah_$t.png" 2>/dev/null)"
+  # خيارات الآية: مشاركة (صورة) — بنضغط الآية الأولى
+  dump "surahpage_$t" >/dev/null 2>&1
+  local vy; vy="$(tap_ui "surahpage_$t" "بِسْمِ" contains top)"
+  say "  verse_tap_$t=$vy"
+  sleep 2
+  dump "versesheet_$t" >/dev/null 2>&1
+  say "  verse_sheet_$t:"
+  ui all "$DIR/versesheet_$t.xml" 2>/dev/null | grep -E "تشغيل الآية|تفسير|نسخ|مشاركة|حفظ" | head -6 | while IFS= read -r l; do say "    $l"; done
+  local sh; sh="$(tap_ui "versesheet_$t" "مشاركة" contains top)"
+  say "  share_tap_$t=$sh"
+  sleep 4
+  dump "share_$t" >/dev/null 2>&1
+  shot "share_$t"
+  say "  share_texts_$t:"
+  ui all "$DIR/share_$t.xml" 2>/dev/null | grep -E "مشاركة|صورة|نسخ|حفظ|واتساب|تنزيل|إلغاء" | head -8 | while IFS= read -r l; do say "    $l"; done
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+  sleep 1
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+  sleep 2
+}
 set_theme() {
   start_app >/dev/null 2>&1
   sleep 6
@@ -1991,6 +2088,7 @@ set_theme() {
     sleep 5
     dump thset1 >/dev/null 2>&1
     shot "theme_settings_$2"
+    nav_shot "$2"
   else
     say "  theme_section_$2=NOT_FOUND"
   fi
@@ -2033,15 +2131,24 @@ theme_card() {
   sleep 3
   adb shell dumpsys audio > "$DIR/audio_after_stop_$1.txt" 2>/dev/null
   say "  card_audio_after_stop_$1=$(grep -F 'AudioPlaybackConfiguration' "$DIR/audio_after_stop_$1.txt" 2>/dev/null | grep -cE 'state:(started|paused)')"
+  # الكارت نفسه اختفى؟ سجل إشعارات + شجرة الدرج بعد الوقف
+  adb shell dumpsys notification --noredact > "$DIR/notif_after_stop_$1.txt" 2>/dev/null
+  say "  card_gone_$1=$(grep -c 'channel=adhan_playback' "$DIR/notif_after_stop_$1.txt" 2>/dev/null)"
+  capture_shade_item "thgone_$1" "ورد القرآن" >/dev/null 2>&1
+  say "  card_gone_nodes_$1=$(grep -c 'com.tarteel.app:id/adhan_card' "$DIR/shx_thgone_$1.xml" 2>/dev/null)"
 }
 set_theme "ليلة المحراب" mihrab_night
 theme_card mihrab_night
+surah_page mihrab_night
 set_theme "ورق المصحف" parchment
 theme_card parchment
+surah_page parchment
 set_theme "نيلي" nile
 theme_card nile
+surah_page nile
 set_theme "عبّاسي" abbasid
 theme_card abbasid
+surah_page abbasid
 say "== نهاية كارت الثيمات =="
 
 cat "$SUM" | while IFS= read -r l; do say "$l"; done
