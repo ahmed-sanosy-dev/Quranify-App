@@ -58,7 +58,9 @@ void main() {
             of: find.byType(TarteelBottomNav),
             matching: find.text(l10n.tabMushaf)),
         findsOneWidget);
-    expect(find.byIcon(Icons.access_time), findsOneWidget);
+    // ١٦ ديسمبر ٢٠٢٦: الأيقونات بقت عيلة واحدة مصمتة، فالساعة
+    //  مش .
+    expect(find.byIcon(Icons.access_time_filled), findsOneWidget);
     expect(find.byIcon(Icons.explore), findsOneWidget);
     expect(find.byIcon(Icons.settings), findsOneWidget);
   });
