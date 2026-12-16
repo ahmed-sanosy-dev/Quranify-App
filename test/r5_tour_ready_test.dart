@@ -14,6 +14,7 @@ import 'package:quran_fi/services/notifications/notification_gateway_stub.dart';
 import 'package:quran_fi/services/reminder_scheduler.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
+import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/themes/theme_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -88,5 +89,36 @@ void main() {
     }
     expect(find.text('تخطي'), findsNothing,
         reason: 'الضغط على «تخطي» لازم يقفل الجولة');
+  });
+
+  testWidgets('«تخطي» بيعلّم أول تشغيل، فالجولة مش بترجع تاني', (tester) async {
+    await boot(tester, const Size(390, 844));
+    expect(debugTourSteps, 3);
+    await tester.tap(find.text('تخطي'));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    final firstTime = await tester.runAsync(() => SharedPrefs.getIsFirstTime());
+    expect(firstTime, isFalse,
+        reason: 'بعد «تخطي» أول تشغيل بيتعلّم — وإلا الجولة هتظهر كل مرة');
+
+    // تشغيل تاني بنفس التفضيلات: الجولة مش بتبدأ.
+    debugTourSteps = -1;
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider(create: (_) => ViewShapeProvider()),
+      ],
+      child: const MyApp(),
+    ));
+    for (var i = 0; i < 14; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(debugTourSteps, -1,
+        reason: 'الجولة ظهرت تاني رغم إن أول تشغيل اتعلّم');
+    expect(find.text('تخطي'), findsNothing);
   });
 }
