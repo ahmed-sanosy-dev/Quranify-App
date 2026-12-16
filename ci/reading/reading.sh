@@ -369,7 +369,7 @@ def bands_from_xml(xmlp):
         v = (a.get("text") or a.get("content-desc") or "").strip()
         b = box(a)
         if not b: continue
-        if len(re.findall(r"[\u0600-\u06FF]", v)) >= 25 and (b[3] - b[1]) > 20:
+        if len(re.findall(r"[\u0600-\u06FF]", v)) >= 8 and (b[3] - b[1]) > 12:
             rows.append((b, v))
     rows.sort(key=lambda r: (r[0][1], -r[0][0]))
     return rows
@@ -476,6 +476,59 @@ elif cmd == "area":
     x0 = min(r[0][0] for r in rows); y0 = min(r[0][1] for r in rows)
     x1 = max(r[0][2] for r in rows); y1 = max(r[0][3] for r in rows)
     print("%d %d %d %d" % (x0, max(0, y0-16), x1, y1+16))
+elif cmd == "margin":
+    png = sys.argv[2]
+    img = Image.open(png).convert("RGB"); W, H = img.size
+    def scan(x_from, x_to):
+        hits = []
+        for x in range(x_from, x_to):
+            ys = []
+            for y in range(0, H, 2):
+                q = img.getpixel((x, y))
+                if (max(q) - min(q)) > 30 and max(q) > 60:
+                    ys.append(y)
+            if len(ys) > 8:
+                hits.append((x, len(ys), min(ys), max(ys)))
+        return hits
+    right = scan(max(0, W - 60), W)
+    left = scan(0, min(60, W))
+    def rep(tag, hits):
+        if not hits:
+            print("%s_bar=NONE" % tag); return
+        xs = [h[0] for h in hits]
+        ys0 = min(h[2] for h in hits); ys1 = max(h[3] for h in hits)
+        px = sum(h[1] for h in hits)
+        print("%s_bar x=%d..%d (من الحافة اليمين %d..%d) y=%d..%d px=%d"
+              % (tag, min(xs), max(xs), W - 1 - max(xs), W - 1 - min(xs), ys0, ys1, px))
+    print("size=%dx%d" % (W, H))
+    rep("right", right)
+    rep("left", left)
+elif cmd == "disc":
+    png, xmlp, tag = sys.argv[2], sys.argv[3], sys.argv[4]
+    img = Image.open(png).convert("RGB"); W, H = img.size
+    t = open(xmlp, encoding="utf-8", errors="replace").read()
+    found = 0
+    for tnode in re.findall(r"<node\b[^>]*>", t, re.S):
+        a = dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tnode))
+        v = (a.get("text") or a.get("content-desc") or "").strip()
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", a.get("bounds") or "")
+        if not m: continue
+        digits = re.findall(r"[\u0660-\u0669\u06F0-\u06F9]", v)
+        if not digits or len(digits) > 3 or len(v) > 4: continue
+        x0, y0, x1, y1 = (int(z) for z in m.groups())
+        if (x1 - x0) > 90 or (y1 - y0) > 90: continue
+        found += 1
+        pad = 10
+        cx0, cy0 = max(0, x0 - pad), max(0, y0 - pad)
+        cx1, cy1 = min(W, x1 + pad), min(H, y1 + pad)
+        c = img.crop((cx0, cy0, cx1, cy1))
+        c.save("disc_%s_%d_1x.png" % (tag, found))
+        c3 = c.resize((c.size[0] * 3, c.size[1] * 3), Image.LANCZOS)
+        c3.save("disc_%s_%d_3x.png" % (tag, found))
+        print("disc%d bbox=%d,%d,%d,%d w=%d h=%d text=%s files=disc_%s_%d_1x.png/3x"
+              % (found, x0, y0, x1, y1, x1 - x0, y1 - y0, v, tag, found))
+    if found == 0:
+        print("discs=NONE (مفيش عقد أرقام صغيرة في الشجرة)")
 elif cmd == "crop":
     png = sys.argv[2]
     x0, y0, x1, y1 = (int(v) for v in sys.argv[3:7])
@@ -499,6 +552,11 @@ bands() { # bands <png> <xml> <tag>
   say "  bands_$3:"
   sed -n '1,14p' "$out" | while IFS= read -r l; do say "    $l"; done
   say "  marked_$3=$(sed -n '2,200p' "$out" | grep -oE 'band[0-9]+|coloured_px=[0-9]+' | paste - - 2>/dev/null | sort -t= -k2 -nr | head -1 | tr '\n' ' ')"
+}
+discs() { # discs <png> <xml> <tag>
+  python3 "$PIX" disc "$DIR/$1.png" "$DIR/$2.xml" "$3" > "$DIR/disc_$3.txt" 2>&1
+  say "  discs_$3:"
+  sed -n '1,6p' "$DIR/disc_$3.txt" | while IFS= read -r l; do say "    $l"; done
 }
 wash() { # wash <png> <xml> <tag>
   python3 "$PIX" wash "$DIR/$1.png" "$DIR/$2.xml" > "$DIR/wash_$3.txt" 2>&1
@@ -556,12 +614,11 @@ go_home
 dump rhome >/dev/null 2>&1
 say "  home_nodes:"
 ui all "$DIR/rhome.xml" 2>/dev/null | head -18 | while IFS= read -r l; do say "    $l"; done
-say "  mushaf_tab=$(tap_ui rhome "المصحف" exact bottom)"
+say "  mushaf_icon=$(tap_ui rhome "المصحف" exact top)"
 sleep 5
 dump rsura >/dev/null 2>&1
-say "  surah_list_nodes:"
+say "  after_mushaf_icon_nodes:"
 ui all "$DIR/rsura.xml" 2>/dev/null | head -10 | while IFS= read -r l; do say "    $l"; done
-say "  surah_tap=$(tap_ui rsura "الفاتحة" contains top)"
 sleep 7
 dump rpage >/dev/null 2>&1
 shot reading_page
@@ -623,18 +680,21 @@ sleep 10
 dump rplay1 >/dev/null 2>&1
 shot reading_play_1
 bands reading_play_1 rplay1 play1
+discs reading_play_1 rplay1 play1
 cropzone reading_play_1 rplay1 play1
 margin reading_play_1 play1
 sleep 22
 dump rplay2 >/dev/null 2>&1
 shot reading_play_2
 bands reading_play_2 rplay2 play2
+discs reading_play_2 rplay2 play2
 cropzone reading_play_2 rplay2 play2
 margin reading_play_2 play2
 sleep 22
 dump rplay3 >/dev/null 2>&1
 shot reading_play_3
 bands reading_play_3 rplay3 play3
+discs reading_play_3 rplay3 play3
 cropzone reading_play_3 rplay3 play3
 margin reading_play_3 play3
 say "  progress_texts=$(ui all "$DIR/rplay1.xml" 2>/dev/null | grep -oE '[0-9٠-٩]+:[0-9٠-٩]+' | head -4 | tr '\n' ' ')"
@@ -668,12 +728,14 @@ sleep 7
 dump rw1 >/dev/null 2>&1
 shot reading_word_1
 bands reading_word_1 rw1 word1
+discs reading_word_1 rw1 word1
 wash reading_word_1 rw1 word1
 cropzone reading_word_1 rw1 word1
 sleep 20
 dump rw2 >/dev/null 2>&1
 shot reading_word_2
 bands reading_word_2 rw2 word2
+discs reading_word_2 rw2 word2
 wash reading_word_2 rw2 word2
 cropzone reading_word_2 rw2 word2
 say "  word_page_verses:"
