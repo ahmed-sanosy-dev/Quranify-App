@@ -29,6 +29,7 @@ import 'package:quran_fi/services/reminder_plan.dart';
 import 'package:quran_fi/services/reminder_scheduler.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/services/prayer_times.dart';
+import 'package:quran_fi/services/bundled_translation.dart';
 import 'package:quran_fi/services/reading_settings.dart';
 import 'package:quran_fi/services/word_timings.dart';
 import 'package:quran_fi/services/service_locator.dart';
@@ -62,6 +63,9 @@ class _SettingsPageState extends State<SettingsPage> {
 
   /// القارئ المختار عنده توقيتات كلمات؟ null = لسه بنسأل الخادم.
   bool? _reciterHasWordTimings;
+
+  /// بيانات الترجمة المضمّنة (الناشر والنسخة) — من الأصل مش من نص مكتوب.
+  TranslationMeta? _translationMeta;
   VerseHighlightStyle verseHighlightStyle = VerseHighlightStyle.color;
 
   @override
@@ -85,6 +89,9 @@ class _SettingsPageState extends State<SettingsPage> {
       wordByWordEnabled = wordByWord;
     });
     _checkWordVoice();
+    final meta = await BundledTranslation().meta();
+    if (!mounted) return;
+    setState(() => _translationMeta = meta);
   }
 
   /// وضع كلمة-كلمة بيتكلم بصوت مين؟ بنسأل الخادم مرة، والجواب بيظهر في صف
@@ -113,6 +120,37 @@ class _SettingsPageState extends State<SettingsPage> {
       _reciterHasWordTimings = null;
     });
     await _checkWordVoice();
+  }
+
+  /// قيمة صف الترجمة: الناشر والنسخة من `meta.json`.
+  String get _translationValue {
+    final meta = _translationMeta;
+    if (meta == null) return 'بتتحمّل…';
+    return '${meta.publisher} · ${meta.version}';
+  }
+
+  void _showTranslationInfo() {
+    final meta = _translationMeta;
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('الترجمة'),
+        content: Text(
+          meta == null
+              ? 'بتتحمّل بيانات الترجمة.'
+              : '${meta.title}\n\nالناشر: ${meta.publisher}\n'
+                  'النسخة: ${meta.version}\nالمصدر: ${meta.source}\n\n'
+                  'النص مضمّن في التطبيق ويُعرض كما أصدره الناشر بلا تعديل، '
+                  'والحواشي في موضعها من الآية.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('تمام'),
+          ),
+        ],
+      ),
+    );
   }
 
   /// اسم شكل علامة المتابعة زي ما هو في التصميم (§١٩٫٢).
@@ -509,6 +547,13 @@ class _SettingsPageState extends State<SettingsPage> {
               label: _highlightStyleName,
               onPick: _setHighlightStyle,
             ),
+          ),
+          settingsValueRow(
+            context,
+            label: 'الترجمة',
+            icon: Icons.translate,
+            value: _translationValue,
+            onTap: _showTranslationInfo,
           ),
           settingsValueRow(
             context,

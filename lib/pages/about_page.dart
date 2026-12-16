@@ -4,6 +4,7 @@ import 'package:quran_fi/consts/quran_text_source.dart';
 import 'package:quran_fi/consts/tasbih_adhkar.dart';
 import 'package:quran_fi/helper/bidi.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
+import 'package:quran_fi/services/bundled_translation.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -206,6 +207,47 @@ class AboutPage extends StatelessWidget {
                 icon: Icons.description_outlined,
               ),
             ],
+            // إسناد الترجمة: الناشر والمصدر والنسخة. النسخة بتتقري من
+            // `meta.json` اللي السكربت بيولّده وقت البناء — مش مكتوبة هنا،
+            // وإلا الإسناد هيقول رقم قديم بعد أول تحديث.
+            const SizedBox(height: TarteelTokens.spaceLg),
+            Text(
+              'الترجمة',
+              style: TextStyle(
+                fontFamily: TarteelTokens.headingFontFamily,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: TarteelTokens.spaceSm),
+            FutureBuilder<TranslationMeta>(
+              future: _translationMeta(),
+              builder: (context, snapshot) {
+                final meta = snapshot.data;
+                if (meta == null) return const SizedBox.shrink();
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'ترجمة معاني القرآن الكريم إلى الإنجليزية — '
+                      '${meta.publisher}، النسخة ${arabicDigitsText(meta.version)}، '
+                      'عبر QuranEnc.com. النص يُعرض كما أصدره الناشر بلا تعديل، '
+                      'والحواشي في موضعها من الآية.',
+                      textDirection: TextDirection.rtl,
+                      style: TextStyle(
+                        fontFamily: TarteelTokens.bodyFontFamily,
+                        fontSize: 14,
+                        height: 1.7,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: TarteelTokens.spaceXs),
+                    _AboutLinkTile(label: 'quranenc.com', url: meta.source),
+                  ],
+                );
+              },
+            ),
             // إسناد التفسير (مصحف بالتفسير): المصدر والرخصة كما يعلنها GitHub.
             const SizedBox(height: TarteelTokens.spaceLg),
             Text(
@@ -485,4 +527,18 @@ class _LicenseBlockState extends State<_LicenseBlock> {
       ),
     );
   }
+}
+
+/// بيانات الترجمة المضمّنة (الناشر والنسخة) — من الأصل، مش من نص مكتوب.
+Future<TranslationMeta> _translationMeta() => BundledTranslation().meta();
+
+/// أرقام النسخة بأرقام عربية-هندية زي باقي التطبيق («١٫١٫٢»).
+String arabicDigitsText(String value) {
+  const western = <String>['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+  const eastern = <String>['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  var out = value;
+  for (var i = 0; i < western.length; i++) {
+    out = out.replaceAll(western[i], eastern[i]);
+  }
+  return out;
 }
