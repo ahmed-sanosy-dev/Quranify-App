@@ -94,6 +94,10 @@ report(){
   local lg
   lg="$(adb logcat -d 2>/dev/null | grep -i 'exact alarms allowed' | tail -2 | tr '\n' '|' | cut -c1-200)"
   say "  ${tag}_exact_log=$lg"
+  say "  ${tag}_tarteel_alarm_tags:"
+  grep -E "tag=.*tarteel" "$DIR/a_$tag.txt" 2>/dev/null | sed 's/^ *//' | sort | uniq -c | head -6 | while IFS= read -r l; do say "    $l"; done
+  say "  ${tag}_receivers adhan_alarm=$(grep -c 'AdhanAlarmReceiver' "$DIR/a_$tag.txt" 2>/dev/null) scheduled_notif=$(grep -c 'ScheduledNotificationReceiver' "$DIR/a_$tag.txt" 2>/dev/null)"
+  say "  ${tag}_adhan_cancelled=$(grep -c 'Reason=alarm_cancelled' "$DIR/a_$tag.txt" 2>/dev/null) adhan_fire_lines=$(grep -c 'tarteel.app.adhan.FIRE' "$DIR/a_$tag.txt" 2>/dev/null)"
 }
 say "== ١٠ب · منع الإذن ثم force-stop وإعادة تشغيل =="
 adb logcat -c >/dev/null 2>&1
