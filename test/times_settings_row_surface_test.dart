@@ -9,6 +9,19 @@ import 'package:quran_fi/pages/prayer_times_page.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// يحط قطعة في شاشة عربية على ٣٩٠×٨٤٤ بنفس الثيم الافتراضي.
+Future<void> pumpIn(WidgetTester tester, Widget child) async {
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await tester.pumpWidget(MaterialApp(
+    locale: const Locale('ar'),
+    home: Scaffold(body: child),
+  ));
+  await tester.pump();
+}
+
 void main() {
   testWidgets('صفوف إعدادات المواقيت: ٥٢dp وقرص ٢٧', (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
@@ -44,6 +57,31 @@ void main() {
     );
     expect(disc, findsOneWidget, reason: 'الصف مالوش قرص ٢٧');
     expect(tester.getSize(disc).width, SurfaceTokens.rowDisc);
+  });
+
+  // ليه القيمة مش بتتقصّر في سطر واحد: «رابطة العالم الإسلامي» عشرين حرف،
+  // ولو اتقصّت عند «الإسلا…» المستخدم مش عارف هو على أي طريقة حساب. فالعنوان
+  // بيتقصّر والقيمة بتلف سطرين (مراجعة ١٦ ديسمبر ٢٠٢٦).
+  testWidgets('قيمة طويلة في الصف بتلف سطرين مش بتتقصّر في سطر',
+      (tester) async {
+    await pumpIn(
+      tester,
+      const SurfaceRow(
+        title: 'طريقة الحساب',
+        subtitle: 'رابطة العالم الإسلامي',
+      ),
+    );
+    final value = tester.widget<Text>(find.text('رابطة العالم الإسلامي'));
+    expect(value.maxLines, 2, reason: 'القيمة بتتقصّر في سطر واحد');
+
+    // وقيمة أطول من مساحة الصف بتلف، مش بتتقصّر.
+    const long = 'رابطة العالم الإسلامي — الطريقة المعتمدة في مصر والسودان';
+    await pumpIn(
+      tester,
+      const SurfaceRow(title: 'طريقة الحساب', subtitle: long),
+    );
+    expect(tester.getSize(find.text(long)).height, greaterThan(14),
+        reason: 'القيمة الطويلة لسه في سطر واحد متقصّر');
   });
 
   testWidgets('صفوف الصلوات الخمس: ٥٢dp ومفتاح الأذان جوّاهم', (tester) async {

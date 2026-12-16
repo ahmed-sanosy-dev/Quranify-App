@@ -142,10 +142,14 @@ class SurfaceRow extends StatelessWidget {
                     color: palette.text,
                   ),
                 ),
+                // القيمة هي المعلومة، والعنوان هو التسمية: العنوان بيتقصّر
+                // بـellipsis، والقيمة بتلف سطرين قبل أي قص. قص «رابطة العالم
+                // الإسلامي» عند «الإسلا…» بيسيب المستخدم مش عارف هو على أي
+                // طريقة حساب (مراجعة ١٦ ديسمبر ٢٠٢٦).
                 if (subtitle != null)
                   Text(
                     subtitle!,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontFamily: TarteelTokens.bodyFontFamily,
