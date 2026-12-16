@@ -112,7 +112,7 @@ void main() {
             contains('fontSize: 14,\n          fontWeight: FontWeight.w700')));
   });
 
-  testWidgets('رأس القسم: ١٠٫٥/٧٠٠', (tester) async {
+  testWidgets('رأس القسم: ١١/٧٠٠ (مفيش عربي تحت ١١)', (tester) async {
     await pumpIn(tester, const SurfaceSectionHeader(title: 'القراءة'));
     final text = tester.widget<Text>(find.text('القراءة'));
     expect(text.style?.fontSize, SurfaceTokens.sectionHeaderSize);

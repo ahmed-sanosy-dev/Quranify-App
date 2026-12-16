@@ -25,7 +25,7 @@ class SurfaceTokens {
   static const double rowHeight = 52;
   static const double rowDisc = 27;
   static const double hairline = 1;
-  static const double sectionHeaderSize = 10.5;
+  static const double sectionHeaderSize = 11;
   static const double stateBoxHeight = 168;
   static const double stateIconTile = 44;
   static const double stateTitleSize = 13.5;

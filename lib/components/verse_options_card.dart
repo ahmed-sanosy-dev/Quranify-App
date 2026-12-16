@@ -193,7 +193,7 @@ class _OptionItem extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: TarteelTokens.bodyFontFamily,
-                  fontSize: 10.5,
+                  fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: color,
                 ),
@@ -450,7 +450,7 @@ class _ShareItem extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: TarteelTokens.bodyFontFamily,
-                  fontSize: 10.5,
+                  fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: colors.onSurfaceVariant,
                 ),
