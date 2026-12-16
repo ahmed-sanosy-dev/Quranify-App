@@ -58,6 +58,9 @@ void main() {
       final l10n = await AppLocalizations.delegate.load(const Locale('ar'));
       await tester.pumpWidget(RepaintBoundary(
         child: MaterialApp(
+          // بانر الديبج بيتقفل في هارنس اللقطات: إطار فيه شريط أحمر مايل
+          // مينفعش يتحكم بيه على شكل.
+          debugShowCheckedModeBanner: false,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('ar'),
