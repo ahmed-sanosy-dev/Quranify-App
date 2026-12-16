@@ -17,8 +17,8 @@ String readingPlayerStatus({
 
 /// مشغّل التلاوة داخل صفحة القراءة (مواصفات التصميم §١٩٫٤).
 ///
-/// بطاقة عائمة على ارتفاع ٦٢dp، حاشية ١٦ من الجانبين، وقاعدة على ٨٤ من تحت
-/// عشان تفضل فوق شريط التنقّل. الشريط ٢dp بيمتلئ من اليمين لأن الصفحة RTL.
+/// بطاقة عائمة على ارتفاع ٦٢dp، حاشية ١٦ من الجانبين، وقاعدة على ١٠٨ من
+/// تحت عشان تفضل فوق شريط التنقّل (اللي بقى ٣٦dp فوق منطقة الإيماءات). الشريط ٢dp بيمتلئ من اليمين لأن الصفحة RTL.
 /// المشغّل مابيغادرش الصفحة ولا بيفتح شاشة تانية.
 class ReadingPlayerCard extends StatelessWidget {
   const ReadingPlayerCard({
@@ -35,7 +35,10 @@ class ReadingPlayerCard extends StatelessWidget {
   static const double height = 62;
   static const double radius = 20;
   static const double sideInset = 16;
-  static const double bottomOffset = 84;
+
+  /// ١٠٨dp من القاع: شريط التنقّل اتنقل لـ٣٦dp (٢٤ إيماءة + ١٢) في تصحيح
+  /// المصمم، والقاعدة `max(12dp, insets.bottom) + 12dp` للشريط نفسه.
+  static const double bottomOffset = 108;
   static const double playButtonSize = 42;
 
   final String reciterName;

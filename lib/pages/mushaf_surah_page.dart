@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:quran_fi/components/verse_cell.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/pages/tafsir_sheet.dart';
+import 'package:quran_fi/components/verse_options_card.dart';
 import 'package:quran_fi/pages/verse_actions_sheet.dart';
 import 'package:quran_fi/services/mushaf_pages.dart';
 import 'package:quran_fi/services/mushaf_position.dart';
@@ -222,19 +223,38 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
 
   /// الدوس على آية يفتح إجراءاتها (تفسير · نسخ · مشاركة · حفظ، وتشغيل الآية
   /// لما الصوت يبقى متوصل).
-  void _openVerseActions(QuranVerse verse) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      // بلا isScrollControlled الشيت بيقف عند ٩/١٦ الشاشة و«حفظ» بيتقص.
-      isScrollControlled: true,
-      builder: (_) => VerseActionsSheet(
-        verse: verse,
-        surahName: widget.surah.name,
-        mushaf: widget.mushaf,
-        onPlay: () => _playAyah(verse.ayah),
-      ),
-    );
+  /// خيارات الآية: نفس بطاقة الصفحات المثبّتة على الآية (§١٩٫٥) — سلوك
+  /// واحد للسطحين، مش قائمة في شاشة وبطاقة في شاشة.
+  Future<void> _openVerseActions(QuranVerse verse) async {
+    final anchor = _anchorFor(verse.ayah);
+    final option = await showVerseOptionsCard(context, anchor: anchor);
+    if (!mounted || option == null) return;
+    switch (option) {
+      case VerseOption.play:
+        await _playAyah(verse.ayah);
+      case VerseOption.tafsir:
+        openVerseTafsirSheet(context, verse: verse, mushaf: widget.mushaf);
+      case VerseOption.copy:
+        await copyVerseToClipboard(context,
+            verse: verse, surahName: widget.surah.name);
+      case VerseOption.share:
+        final choice = await showVerseShareChoiceCard(context, anchor: anchor);
+        if (!mounted || choice == null) return;
+        if (choice == VerseShareChoice.text) {
+          await shareVerseText(verse: verse, surahName: widget.surah.name);
+        } else {
+          await shareVerseAsImage(verse: verse, surahName: widget.surah.name);
+        }
+      case VerseOption.save:
+        await toggleVerseSaved(context, verse: verse);
+    }
+  }
+
+  /// مكان خلية الآية على الشاشة (البطاقة بتتثبّت تحتها).
+  Rect? _anchorFor(int ayah) {
+    final render = _verseKeys[ayah]?.currentContext?.findRenderObject();
+    if (render is! RenderBox || !render.hasSize) return null;
+    return render.localToGlobal(Offset.zero) & render.size;
   }
 
   /// رابط صوت آية واحدة للقارئ الافتراضي (نفس اللي التطبيق بيشغّل بيه).

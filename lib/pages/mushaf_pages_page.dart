@@ -278,7 +278,14 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
       case VerseOption.copy:
         await copyVerseToClipboard(context, verse: verse, surahName: surahName);
       case VerseOption.share:
-        await shareVerseText(verse: verse, surahName: surahName);
+        // «مشاركة» بتفتح اختيار نص/صورة في نفس لغة البطاقة.
+        final choice = await showVerseShareChoiceCard(context, anchor: anchor);
+        if (!mounted || choice == null) return;
+        if (choice == VerseShareChoice.text) {
+          await shareVerseText(verse: verse, surahName: surahName);
+        } else {
+          await shareVerseAsImage(verse: verse, surahName: surahName);
+        }
       case VerseOption.save:
         await toggleVerseSaved(context, verse: verse);
     }

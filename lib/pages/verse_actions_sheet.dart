@@ -43,6 +43,27 @@ Future<void> shareVerseText({
   );
 }
 
+/// مشاركة الآية كصورة PNG.
+Future<void> shareVerseAsImage({
+  required QuranVerse verse,
+  required String surahName,
+}) async {
+  final bytes = await const VerseImageRenderer().render(
+    verse: verse,
+    surahName: surahName,
+  );
+  await SharePlus.instance.share(ShareParams(
+    files: <XFile>[
+      XFile.fromData(
+        bytes,
+        mimeType: 'image/png',
+        name: 'ayah-${verse.surah}-${verse.ayah}.png',
+      ),
+    ],
+    text: 'سورة $surahName — الآية ${arabicDigits(verse.ayah)}',
+  ));
+}
+
 /// حفظ/شيل الآية مع رسالة تأكيد. بيرجّع الحالة الجديدة.
 Future<bool> toggleVerseSaved(
   BuildContext context, {

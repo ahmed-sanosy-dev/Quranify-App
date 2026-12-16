@@ -99,4 +99,35 @@ void main() {
     final card = tester.getRect(find.byType(VerseOptionsCard));
     expect(card.bottom, lessThanOrEqualTo(700));
   });
+
+  testWidgets('«مشاركة» بتفتح اختيار نص/صورة في نفس لغة البطاقة',
+      (tester) async {
+    VerseShareChoice? picked;
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: ElevatedButton(
+              onPressed: () async {
+                picked = await showVerseShareChoiceCard(
+                  context,
+                  anchor: const Rect.fromLTWH(40, 300, 300, 40),
+                );
+              },
+              child: const Text('مشاركة'),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('مشاركة'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مشاركة كنص'), findsOneWidget);
+    expect(find.text('مشاركة كصورة'), findsOneWidget);
+
+    await tester.tap(find.text('مشاركة كصورة'));
+    await tester.pumpAndSettle();
+    expect(picked, VerseShareChoice.image);
+  });
 }

@@ -9,6 +9,10 @@ import 'package:quran_fi/themes/tarteel_tokens.dart';
 /// الكاملة — فالسطح بيتقري كأنه ضوء على الآية مش طبقة فوقها.
 enum VerseOption { play, tafsir, copy, share, save }
 
+/// نوع المشاركة: نص أو صورة. «مشاركة» في البطاقة بتفتح اختيار من الاتنين،
+/// فالبطاقة تفضل خمسة عناصر بعرض مقروء.
+enum VerseShareChoice { text, image }
+
 class VerseOptionsCard extends StatelessWidget {
   const VerseOptionsCard({
     super.key,
@@ -226,4 +230,155 @@ Future<VerseOption?> showVerseOptionsCard(
       );
     },
   );
+}
+
+/// بطاقة اختيار نوع المشاركة: «مشاركة كنص» · «مشاركة كصورة».
+///
+/// نفس لغة البطاقة العائمة (نصف قطر ٢٠، حد بلون التمييز .١٨، ظل 20/44) عشان
+/// تبان جزء من نفس السطح مش ورقة تانية من تحت.
+Future<VerseShareChoice?> showVerseShareChoiceCard(
+  BuildContext context, {
+  required Rect? anchor,
+}) {
+  final colors = Theme.of(context).colorScheme;
+  final light = Theme.of(context).brightness == Brightness.light;
+  final scrim = light ? const Color(0x5716211D) : const Color(0x9E030A08);
+  return showGeneralDialog<VerseShareChoice>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: 'إغلاق',
+    barrierColor: Colors.transparent,
+    transitionDuration: TarteelTokens.motion,
+    pageBuilder: (dialogContext, _, __) {
+      final media = MediaQuery.of(dialogContext);
+      final size = media.size;
+      var top =
+          (anchor?.bottom ?? size.height / 2) + VerseOptionsCard.anchorGap;
+      if (top + VerseOptionsCard.height > size.height - media.padding.bottom) {
+        top = (anchor?.top ?? size.height / 2) -
+            VerseOptionsCard.anchorGap -
+            VerseOptionsCard.height;
+      }
+      top = top.clamp(media.padding.top + 8,
+          size.height - media.padding.bottom - VerseOptionsCard.height - 8);
+      return Material(
+        type: MaterialType.transparency,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                onTap: () => Navigator.of(dialogContext).pop(),
+                child: CustomPaint(
+                  painter: _ScrimPainter(
+                    scrim: scrim,
+                    cutOut: anchor,
+                    border: colors.primary.withValues(alpha: 0.22),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: VerseOptionsCard.sideInset,
+              width: size.width - VerseOptionsCard.sideInset * 2,
+              top: top,
+              child: _ShareChoiceCard(
+                onPick: (choice) => Navigator.of(dialogContext).pop(choice),
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+class _ShareChoiceCard extends StatelessWidget {
+  const _ShareChoiceCard({required this.onPick});
+
+  final void Function(VerseShareChoice choice) onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      height: VerseOptionsCard.height,
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(VerseOptionsCard.radius),
+        border: Border.all(color: colors.primary.withValues(alpha: 0.18)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x80000000),
+            blurRadius: 44,
+            offset: Offset(0, 20),
+          ),
+        ],
+      ),
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            _ShareItem(
+              label: 'مشاركة كنص',
+              icon: Icons.short_text,
+              onTap: () => onPick(VerseShareChoice.text),
+            ),
+            _ShareItem(
+              label: 'مشاركة كصورة',
+              icon: Icons.image_outlined,
+              onTap: () => onPick(VerseShareChoice.image),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ShareItem extends StatelessWidget {
+  const _ShareItem({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: label,
+      child: InkResponse(
+        onTap: onTap,
+        radius: 28,
+        child: SizedBox(
+          width: 120,
+          height: 48,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 20, color: colors.onSurfaceVariant),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: TarteelTokens.bodyFontFamily,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w600,
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
