@@ -1,13 +1,9 @@
 #!/usr/bin/env bash
-# تحقّق النسخة المسلَّمة على الجهاز — مفيش صور هنا، تحقّق بس.
-# 1) نصّب نفس الـAPK اللي في الـrelease (x86_64، بدون -g) ونسجّل بصمته على الجهاز.
-# 2) نفتح التطبيق ونتأكد إن الفوكس على com.tarteel.app/MainActivity — بعد ما نقفل
-#    أي دايلوج نظام (ANR بتاع اللانشر) وأي إذن إشعارات وأي جولة تعريفية («فهمت»).
-#    رن 49833396790 فشل هنا: دايلوج «Pixel Launcher isn't responding» سرق الفوكس
-#    والتطبيق كان مفتوح وراه — فالحل مش إعادة محاولة عمياء، الحل نقفل الدايلوج.
-# 3) تبويب «المصحف» في الشريط السفلي ← دوسة على أول سورة ← لازم صفحة المصحف (§19):
-#    بيل الجزء + رقم الصفحة + البسملة سطر مستقل. ونسجّل لو ظهر سطح السورة القديم.
-# 4) ندوس تشغيل ونسجّل هل الصوت بدأ من عملية التطبيق فعلاً (state:started على pid التطبيق).
+# تحقّق النسخة المسلَّمة على الجهاز — v3.
+# v1 فشل: دايلوج ANR بتاع اللانشر سرق الفوكس. v2 فشل: الدوس بمطابقة «يحتوي على»
+# ضرب عنوان دايلوج الإذن («Allow ترتيل to send you notifications?») بدل زرار Allow،
+# فالإذن مااتمنحش والدايلوج فضل مودال وANR رجع يطفو فوقه في لفة مابتنتهيش.
+# v3: مطابقة exact · الزرار القابل للدوس قبل أي نود · الإذن قبل ANR · وtopResumedActivity.
 set +e
 APP=com.tarteel.app
 DIR="${EVIDENCE:-artifacts}/shots"
@@ -16,7 +12,7 @@ APK="${APK_PATH:-apk/app-x86_64-release.apk}"
 [ -f "$APK" ] || APK="$(find . -name 'app-x86_64-release.apk' 2>/dev/null | head -1)"
 HARNESS_SHA="$(git rev-parse HEAD 2>/dev/null | tr -d '\r\n')"
 say() { echo "$*"; echo "$*" >> "$DIR/say.log"; }
-say "== تحقّق النسخة المسلَّمة v1.0.10-test20 =="
+say "== تحقّق النسخة المسلَّمة v1.0.10-test20 (v3) =="
 say "  harness_sha=${HARNESS_SHA:-UNKNOWN}"
 say "  apk_path=${APK:-NONE}"
 if [ -n "${APK:-}" ] && [ -f "$APK" ]; then
@@ -43,35 +39,56 @@ def nodes(path):
     return out
 cmd, path = sys.argv[1], sys.argv[2]
 ns = nodes(path)
-def hits(needle, match="contains"):
-    r = [n for n in ns if n["box"] and (any(v == needle for v in (n["desc"], n["text"])) if match == "exact"
-                                        else any(needle in v for v in (n["desc"], n["text"])))]
-    r.sort(key=lambda n: n["box"][1]); return r
+def labels(n): return [v for v in (n["desc"], n["text"]) if v]
+def sel(needle, exact, only_clickable):
+    r = []
+    for n in ns:
+        if not n["box"]:
+            continue
+        ok = any((v == needle) if exact else (needle in v) for v in labels(n))
+        if ok and (n["clickable"] or not only_clickable):
+            r.append(n)
+    r.sort(key=lambda n: n["box"][1])
+    return r
 def ctr(b): return "%d %d" % ((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
+def pick(needle):
+    # exact → exact+clickable → clickable-contains. العنوان مش قابل للدوس، فبيسقط.
+    for ex, cl in ((True, False), (True, True), (False, True)):
+        h = sel(needle, ex, cl)
+        if h:
+            return ctr(h[0]["box"])
+    return "NONE"
 if cmd == "has":
-    print("YES" if hits(sys.argv[3]) else "NO")
+    print("YES" if sel(sys.argv[3], False, False) else "NO")
 elif cmd == "count":
-    print(len(hits(sys.argv[3])))
+    print(len(sel(sys.argv[3], False, False)))
 elif cmd == "tap":
-    h = hits(sys.argv[3])
-    print(ctr(h[0]["box"]) if h else "NONE")
+    print(pick(sys.argv[3]))
+elif cmd == "tapon":
+    print(pick(sys.argv[3]))
 elif cmd == "nav":
     needle, ymin = sys.argv[3], int(sys.argv[4])
     h = [n for n in ns if n["box"] and n["box"][1] >= ymin
-         and any(v.strip() == needle for v in (n["desc"], n["text"]))]
+         and any(v.strip() == needle for v in labels(n))]
+    h.sort(key=lambda n: n["box"][1])
+    print(ctr(h[0]["box"]) if h else "NONE")
+elif cmd == "row":
+    # أول صف سورة: نود فيه «آيات» أو «آية» وبيبدأ تحت ٤٠٠px
+    h = [n for n in ns if n["box"] and n["box"][1] >= 400
+         and any(("آيات" in v or "آية" in v) for v in labels(n))]
     h.sort(key=lambda n: n["box"][1])
     print(ctr(h[0]["box"]) if h else "NONE")
 elif cmd == "digit":
     for n in ns:
-        for v in (n["desc"], n["text"]):
+        for v in labels(n):
             s = (v or "").strip()
             if s and re.fullmatch(r"[\u0660-\u0669]{1,3}", s):
                 print("%s | %s" % (s, n["box"]))
 elif cmd == "text":
     got = False
     for n in ns:
-        for v in (n["desc"], n["text"]):
-            if v and sys.argv[3] in v:
+        for v in labels(n):
+            if sys.argv[3] in v:
                 print("%r box=%s" % (v[:200], n["box"])); got = True
     if not got: print("NONE")
 elif cmd == "all":
@@ -97,7 +114,7 @@ dump() {
 }
 shot() { adb exec-out screencap -p > "$DIR/$1.png" 2>/dev/null; say "  shot=$1.png bytes=$(stat -c%s "$DIR/$1.png" 2>/dev/null)"; }
 focus() { adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-120; }
-resumed() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 mResumedActivity | tr -d '\r' | cut -c1-110; }
+resumed() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E "topResumedActivity|mResumedActivity" | tr -d '\r' | cut -c1-120; }
 tapxy() { set -- $1; adb shell input tap "$1" "$2" >/dev/null 2>&1; }
 
 wait_boot() {
@@ -110,22 +127,23 @@ wait_boot() {
   say "  boot_completed=TIMEOUT"; return 1
 }
 
-# أي دايلوج نظام واقف فوق التطبيق: ANR بتاع اللانشر · إذن الإشعارات · الجولة التعريفية.
-# كل واحد منها بيسرق الفوكس من التطبيق، ولازم يتقفل قبل أي قياس تنقّل.
+# دايلوجات فوق التطبيق: الإذن أولًا (هو المودال)، بعدين ANR بتاع اللانشر، بعدين الجولة.
+# كل دوسة بمطابقة exact على الزرار، ومفيش دوس على نود مش قابل للدوس.
+# لو الشجرة مابتتغيّرش ٣ لفات ورا بعض، بنخرج بـdialogs=no_progress بدل لفة مفتوحة.
 dialogs() {
-  local i=0 xy
-  while [ $i -lt 10 ]; do
+  local i=0 xy prev="" cur stall=0
+  while [ $i -lt 12 ]; do
     dump "dg_$i" >/dev/null 2>&1
-    xy="$(ui tap "$DIR/dg_$i.xml" "Wait")"
-    [ "$xy" = "NONE" ] && xy="$(ui tap "$DIR/dg_$i.xml" "انتظار")"
-    [ "$xy" = "NONE" ] && xy="$(ui tap "$DIR/dg_$i.xml" "Close app")"
-    [ "$xy" = "NONE" ] && xy="$(ui tap "$DIR/dg_$i.xml" "السماح")"
-    [ "$xy" = "NONE" ] && xy="$(ui tap "$DIR/dg_$i.xml" "Allow")"
-    [ "$xy" = "NONE" ] && xy="$(ui tap "$DIR/dg_$i.xml" "فهمت")"
-    [ "$xy" = "NONE" ] && xy="$(ui tap "$DIR/dg_$i.xml" "تخطي")"
-    [ "$xy" = "NONE" ] && xy="$(ui tap "$DIR/dg_$i.xml" "التالي")"
+    cur="$(md5sum "$DIR/dg_$i.xml" 2>/dev/null | cut -d' ' -f1)"
+    if [ "$cur" = "$prev" ]; then stall=$((stall+1)); else stall=0; fi
+    prev="$cur"
+    if [ $stall -ge 3 ]; then say "  dialogs=no_progress_after_${i}"; return 0; fi
+    xy="NONE"
+    for nd in "Allow" "السماح" "Wait" "انتظار" "Close app" "فهمت" "تخطي" "التالي" "إغلاق التطبيق"; do
+      xy="$(ui tap "$DIR/dg_$i.xml" "$nd")"
+      [ "$xy" != "NONE" ] && { say "  dialog_${i}_tap=${nd}@${xy}"; break; }
+    done
     if [ "$xy" = "NONE" ]; then say "  dialogs=clear_after_${i}"; return 0; fi
-    say "  dialog_${i}_tap=${xy}"
     tapxy "$xy"; sleep 3; i=$((i+1))
   done
   say "  dialogs=still_dirty"
@@ -177,6 +195,7 @@ start_app
 dump shell0; shot rel_shell0
 say "  shell0_focus=$(focus)"
 say "  shell0_texts=$(ui all "$DIR/shell0.xml" | wc -l)"
+say "  shell0_tour_fahmt=$(ui count "$DIR/shell0.xml" "فهمت")"
 ui all "$DIR/shell0.xml" > "$DIR/shell0_texts.txt" 2>/dev/null
 
 say "== 3) تبويب المصحف في الشريط السفلي =="
@@ -196,7 +215,7 @@ else
 fi
 
 say "== 4) دوسة على أول سورة =="
-SURAHXY="$(ui tap "$DIR/afternav.xml" "آيات")"
+SURAHXY="$(ui row "$DIR/afternav.xml")"
 say "  rel_surah_row=${SURAHXY}"
 if [ "$SURAHXY" != "NONE" ]; then
   tapxy "$SURAHXY"; sleep 5
