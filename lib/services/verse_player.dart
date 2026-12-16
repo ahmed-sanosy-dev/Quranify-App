@@ -42,6 +42,9 @@ class VersePlayer {
   /// الكلمة اللي بتتقرا دلوقتي في وضع كلمة-كلمة (١ = أول كلمة، null = مفيش).
   final ValueNotifier<int?> currentWord = ValueNotifier<int?>(null);
 
+  /// تقدّم الآية الجارية ٠..١ (بيتحسب من توقيتات الكلمات لما تكون معروفة).
+  final ValueNotifier<double> progress = ValueNotifier<double>(0);
+
   /// وضع كلمة-كلمة: التعليم بيتحرّك مع الكلمة اللي صوتها شغّال.
   ///
   /// المسار الأول (الأفضل): صوت الآية للقارئ المختار زي ما هو، والتعليم من
@@ -185,6 +188,11 @@ class VersePlayer {
     if (_timings.isEmpty) return;
     final word = wordAtPosition(_timings, position);
     if (word != null && currentWord.value != word) currentWord.value = word;
+    final end = _timings.last.endMs;
+    if (end > 0) {
+      final value = (position.inMilliseconds / end).clamp(0.0, 1.0);
+      if ((progress.value - value).abs() > 0.01) progress.value = value;
+    }
   }
 
   void _clearTimings() {
@@ -304,6 +312,7 @@ class VersePlayer {
     _surahName = '';
     currentAyah.value = null;
     currentWord.value = null;
+    progress.value = 0;
     _clearTimings();
     await _handler.customAction('clear');
   }

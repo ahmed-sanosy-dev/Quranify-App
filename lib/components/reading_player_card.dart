@@ -1,6 +1,19 @@
 import 'package:flutter/material.dart';
 
+import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
+
+/// سطر حالة المشغّل: «الآية ٥ من ٣٠» وزيها «· موقوفة» لما يكون واقف.
+///
+/// الأرقام عربية-هندية زي باقي التطبيق، والعدد من بيانات السورة مش من نص.
+String readingPlayerStatus({
+  required int ayah,
+  required int total,
+  required bool playing,
+}) {
+  final base = 'الآية ${arabicDigits(ayah)} من ${arabicDigits(total)}';
+  return playing ? base : '$base · موقوفة';
+}
 
 /// مشغّل التلاوة داخل صفحة القراءة (مواصفات التصميم §١٩٫٤).
 ///

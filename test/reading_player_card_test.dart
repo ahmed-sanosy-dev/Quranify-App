@@ -102,4 +102,11 @@ void main() {
     expect(prev, 1);
     expect(next, 1);
   });
+
+  test('سطر الحالة بأرقام عربية-هندية وبيقول «موقوفة» وقت الوقف', () {
+    expect(readingPlayerStatus(ayah: 5, total: 30, playing: true),
+        'الآية ٥ من ٣٠');
+    expect(readingPlayerStatus(ayah: 5, total: 30, playing: false),
+        'الآية ٥ من ٣٠ · موقوفة');
+  });
 }

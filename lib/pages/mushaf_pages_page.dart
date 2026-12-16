@@ -7,6 +7,9 @@ import 'package:quran_fi/services/ayah_audio.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:quran_fi/services/verse_player.dart';
 import 'package:quran_fi/components/mushaf_page_text.dart';
+import 'package:quran_fi/components/reading_player_card.dart';
+import 'package:quran_fi/consts/recitations.dart';
+import 'package:quran_fi/l10n/reciter_names_ar.dart';
 import 'package:quran_fi/components/mushaf_verse_spans.dart';
 import 'package:quran_fi/services/reading_settings.dart';
 import 'package:quran_fi/services/word_audio.dart';
@@ -81,11 +84,57 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
   Future<void> _loadReadingMode() async {
     final wordByWord = await _readingSettings.wordByWordEnabled();
     final style = await _readingSettings.highlightStyle();
+    final reciterId = await SharedPrefs.getDefaultRecitator() ?? 7;
+    final reciter = recitations.firstWhere(
+      (item) => item['id'] == reciterId,
+      orElse: () => recitations.first,
+    );
     if (!mounted) return;
     setState(() {
       _wordByWord = wordByWord;
       _highlightStyle = style;
+      _reciterName = reciterNameAr(reciter['reciter_name'] as String);
     });
+  }
+
+  /// حالة التشغيل من المعالج: البطاقة بتتغيّر بين شغّال وموقوف.
+  void _listenPlayback() {
+    _playbackSub ??= getIt<AudioHandler>().playbackState.listen((state) {
+      if (!mounted) return;
+      if (state.playing == _playing) return;
+      setState(() => _playing = state.playing);
+    });
+  }
+
+  void _onProgress() {
+    final value = _versePlayer?.progress.value ?? 0;
+    if (!mounted || (value - _progress).abs() < 0.01) return;
+    setState(() => _progress = value);
+  }
+
+  /// عدد آيات السورة من بيانات السورة (مش من نص ولا من رقم ثابت).
+  int _ayahCountOf(int surah) {
+    final data = widget.pages?.mushaf.surah(surah);
+    return data?.ayahCount ?? 0;
+  }
+
+  /// الآية السابقة/التالية جوه السورة.
+  void _stepVerse(int delta) {
+    final current = _playingVerse;
+    if (current == null) return;
+    final target = current.ayah + delta;
+    final total = _ayahCountOf(current.surah);
+    if (target < 1 || (total > 0 && target > total)) return;
+    _playAyah(current.surah, target);
+  }
+
+  Future<void> _togglePlayPause() async {
+    final handler = getIt<AudioHandler>();
+    if (_playing) {
+      await handler.pause();
+    } else {
+      handler.play();
+    }
   }
 
   int get _totalPages => widget.pages?.pages.length ?? 604;
@@ -97,6 +146,12 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
 
   /// الكلمة اللي بتتقرا دلوقتي في وضع كلمة-كلمة (١ = أول كلمة).
   int? _playingWord;
+
+  /// حالة المشغّل داخل الصفحة (§١٩٫٤).
+  bool _playing = false;
+  double _progress = 0;
+  String _reciterName = '';
+  StreamSubscription<PlaybackState>? _playbackSub;
 
   /// إعدادات القراءة: وضع كلمة-كلمة بيتقري مرة عند فتح الصفحة.
   final ReadingSettings _readingSettings = const ReadingSettings();
@@ -138,6 +193,8 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     player.wordByWord = _wordByWord;
     player.currentAyah.addListener(_onAyahChanged);
     player.currentWord.addListener(_onWordChanged);
+    player.progress.addListener(_onProgress);
+    _listenPlayback();
     _versePlayer = player;
     return player;
   }
@@ -259,6 +316,9 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     // المستمعات بتتشال مع الصفحة، وإلا بتفضل شغالة على مشغّل اتقفل.
     _versePlayer?.currentAyah.removeListener(_onAyahChanged);
     _versePlayer?.currentWord.removeListener(_onWordChanged);
+    _versePlayer?.progress.removeListener(_onProgress);
+    _playbackSub?.cancel();
+    _playbackSub = null;
     _versePlayer?.dispose();
     _controller.dispose();
     super.dispose();
@@ -448,6 +508,23 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     final colors = Theme.of(context).colorScheme;
     final pages = _pages;
 
+    final verses = _playingVerse;
+    final playerCard = verses == null
+        ? null
+        : ReadingPlayerCard(
+            reciterName: _reciterName,
+            statusLine: readingPlayerStatus(
+              ayah: verses.ayah,
+              total: _ayahCountOf(verses.surah),
+              playing: _playing,
+            ),
+            playing: _playing,
+            progress: _progress,
+            onPlayPause: _togglePlayPause,
+            onPrevious: () => _stepVerse(-1),
+            onNext: () => _stepVerse(1),
+          );
+
     return Scaffold(
       backgroundColor: colors.surface,
       appBar: AppBar(
@@ -492,8 +569,10 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
           ],
         ],
       ),
-      body: _error != null
-          ? Center(
+      body: Stack(
+        children: [
+          if (_error != null)
+            Center(
               child: Padding(
                 padding: const EdgeInsets.all(TarteelTokens.spaceLg),
                 child: Text(
@@ -502,38 +581,49 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
                 ),
               ),
             )
-          : pages == null
-              ? const Center(child: CircularProgressIndicator())
-              : Column(
-                  children: [
-                    Expanded(
-                      child: PageView.builder(
-                        controller: _controller,
-                        itemCount: pages.pages.length,
-                        onPageChanged: (index) {
-                          setState(() => _current = index + 1);
-                          _startDwell(index + 1);
-                          _onPageSettled(index + 1);
-                        },
-                        itemBuilder: (context, index) => _PageView(
-                          page: pages.pages[index],
-                          surahName: pages.surahNameOfPage(index + 1),
-                          mushaf: pages.mushaf,
-                          fontScale: _scale,
-                          onVerseTap: _openVerseActions,
-                          highlighted: _playingVerse,
-                          highlightedWord: _playingWord,
-                          highlightStyle: _highlightStyle,
-                        ),
-                      ),
+          else if (pages == null)
+            const Center(child: CircularProgressIndicator())
+          else
+            Column(
+              children: [
+                Expanded(
+                  child: PageView.builder(
+                    controller: _controller,
+                    itemCount: pages.pages.length,
+                    onPageChanged: (index) {
+                      setState(() => _current = index + 1);
+                      _startDwell(index + 1);
+                      _onPageSettled(index + 1);
+                    },
+                    itemBuilder: (context, index) => _PageView(
+                      page: pages.pages[index],
+                      surahName: pages.surahNameOfPage(index + 1),
+                      mushaf: pages.mushaf,
+                      fontScale: _scale,
+                      onVerseTap: _openVerseActions,
+                      highlighted: _playingVerse,
+                      highlightedWord: _playingWord,
+                      highlightStyle: _highlightStyle,
                     ),
-                    _BottomBar(
-                      page: pages.page(_current),
-                      onPageTap: _pickPage,
-                      onJuzTap: _pickJuz,
-                    ),
-                  ],
+                  ),
                 ),
+                _BottomBar(
+                  page: pages.page(_current),
+                  onPageTap: _pickPage,
+                  onJuzTap: _pickJuz,
+                ),
+              ],
+            ),
+          // مشغّل التلاوة داخل الصفحة: بيظهر وقت التلاوة بس، ومابيغادرهاش.
+          if (playerCard != null)
+            Positioned(
+              left: ReadingPlayerCard.sideInset,
+              right: ReadingPlayerCard.sideInset,
+              bottom: ReadingPlayerCard.bottomOffset,
+              child: playerCard,
+            ),
+        ],
+      ),
     );
   }
 }
