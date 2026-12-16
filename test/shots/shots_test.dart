@@ -57,13 +57,22 @@ import 'package:quran_fi/services/azkar_progress.dart';
 import 'package:quran_fi/services/azkar_repository.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
-import 'package:quran_fi/themes/tarteel_tokens.dart';
+import 'package:quran_fi/themes/app_themes.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:quran_fi/services/tafsir_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/fake_audio_handler.dart';
+
+/// الثيم اللي المجموعة بتصوّره: **الافتراضي اللي التطبيق بيشحنه**.
+///
+/// ١٦ ديسمبر ٢٠٢٦: كانت بتصوّر `TarteelTokens.dark` — لوحة «ليلي» القديمة —
+/// بينما الافتراضي «ليلة المحراب». يعني ٣٣ جولدن بيثبّتوا ثيم مش اللي
+/// المستخدم الجديد بيشوفه، وأي إصلاح في الثيم الحقيقي ما كانش بيوصلهم.
+/// المصدر الوحيد المسموح: `kDefaultTarteelTheme`. في `shots_theme_source_test`
+/// حارس بيفشل لو اتغيّر.
+final TarteelThemeSpec shotsTheme = kDefaultTarteelTheme;
 
 const Size kLogical = Size(390, 844);
 
@@ -73,8 +82,8 @@ Widget host(Widget child) => MaterialApp(
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('ar'),
       theme: buildTarteelTheme(
-        palette: TarteelTokens.dark,
-        brightness: Brightness.dark,
+        palette: shotsTheme.palette,
+        brightness: shotsTheme.brightness,
       ),
       home: child,
     );
