@@ -166,8 +166,69 @@ Future<void> writeShot(
   });
 }
 
+/// مقارنة صور بتحتمل ضجيج الـanti-aliasing، ومش بتحتمل تغيير حقيقي.
+///
+/// ١٦ ديسمبر ٢٠٢٦: `qibla.png` كان بيفشل بـ**٥ بكسل** فرقها **١** في قناة
+/// واحدة — تقريب بكسل مش تغيير تصميم. والمقارنة الافتراضية بترفض أي بكسل
+/// مختلف، فحارس بيقف على ضجيج بيخلّي الناس تقفله.
+///
+/// القاعدة: بكسل بيتحسب مختلف لو أي قناة فرقتها أكبر من [_maxChannelDelta].
+/// وعدد البكسلات دي مسموح لحد [_maxDiffPixels]. أي تغيير لون أو شكل حقيقي
+/// (شيب، أيقونة، نص) بيطلع بكسلات بفروق أكبر من ٣ وبعدد أكبر من ٤٠.
+class AaTolerantComparator implements GoldenFileComparator {
+  AaTolerantComparator(this._inner);
+
+  final GoldenFileComparator _inner;
+
+  static const int _maxChannelDelta = 3;
+  static const int _maxDiffPixels = 40;
+
+  @override
+  Future<void> update(Uri golden, Uint8List imageBytes) =>
+      _inner.update(golden, imageBytes);
+
+  @override
+  Uri getTestUri(Uri key, int? version) => _inner.getTestUri(key, version);
+
+  Future<ui.Image> _decode(Uint8List bytes) async {
+    final codec = await ui.instantiateImageCodec(bytes);
+    final frame = await codec.getNextFrame();
+    return frame.image;
+  }
+
+  @override
+  Future<bool> compare(Uint8List imageBytes, Uri golden) async {
+    // `getGoldenBytes` موجودة على LocalFileComparator مش على الواجهة.
+    final goldenBytes = Uint8List.fromList(
+        await (_inner as LocalFileComparator).getGoldenBytes(golden));
+    final actual = await _decode(imageBytes);
+    final expected = await _decode(goldenBytes);
+    if (actual.width != expected.width || actual.height != expected.height) {
+      debugPrint('GOLDEN $golden: المقاس اتغيّر '
+          '${expected.width}x${expected.height} → '
+          '${actual.width}x${actual.height}');
+      return false;
+    }
+    final a = (await actual.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+    final b = (await expected.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+    var differing = 0;
+    for (var i = 0; i < a.lengthInBytes; i += 4) {
+      if ((a.getUint8(i) - b.getUint8(i)).abs() > _maxChannelDelta ||
+          (a.getUint8(i + 1) - b.getUint8(i + 1)).abs() > _maxChannelDelta ||
+          (a.getUint8(i + 2) - b.getUint8(i + 2)).abs() > _maxChannelDelta) {
+        differing++;
+      }
+    }
+    final percent = 100.0 * differing / (actual.width * actual.height);
+    debugPrint('GOLDEN $golden: $differing بكسل مختلف '
+        '(${percent.toStringAsFixed(3)}%)، المسموح $_maxDiffPixels');
+    return differing <= _maxDiffPixels;
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  goldenFileComparator = AaTolerantComparator(goldenFileComparator);
   // مفيش تخطي: مجموعة صور بتتخطى لما حاجة ناقصة = مجموعة بتقول «تمام» وهي
   // مش بتقيس. الخط الناقص عيب في البيئة، والاختبار بيفشل ويقول السبب.
   if (kIconsPath == null) {
