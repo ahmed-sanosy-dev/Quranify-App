@@ -93,8 +93,9 @@ void main() {
     expect(SurfaceTokens.radiusContent, 16);
     expect(decoration.boxShadow, isNotNull);
     final ctx = tester.element(find.byType(SurfaceCard));
-    final expected =
-        TarteelShadow.of(ctx.tarteelPalette.background, ctx.overlayInk);
+    // الحبر أسود: الظل بيعتّم، و أبيض على الغامق كان بيعمل هالة.
+    final expected = TarteelShadow.of(
+        ctx.tarteelPalette.background, TarteelShadowX.shadowInk);
     expect(decoration.boxShadow!.first.blurRadius, expected.blurRadius);
     expect(decoration.boxShadow!.first.offset, expected.offset);
     expect(decoration.boxShadow!.first.color, expected.color);
