@@ -23,6 +23,13 @@ import android.util.Log
 object AdhanAlarms {
 
     private const val TAG = "TarteelAdhan"
+
+    /**
+     * اسم الـappop للمنبّهات الدقيقة. مكتوب كنص لأن ثابت `AppOpsManager`
+     * المقابل مش موجود في كل إصدارات الـSDK (`Unresolved reference` في
+     * ترجمة CI ١٦ ديسمبر).
+     */
+    private const val EXACT_ALARM_OP = "android:schedule_exact_alarm"
     private const val REQUEST_BASE = 8100
 
     /**
@@ -52,14 +59,14 @@ object AdhanAlarms {
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 appOps.unsafeCheckOpNoThrow(
-                    AppOpsManager.OPSTR_SCHEDULE_EXACT_ALARM,
+                    EXACT_ALARM_OP,
                     Process.myUid(),
                     context.packageName,
                 )
             } else {
                 @Suppress("DEPRECATION")
                 appOps.checkOpNoThrow(
-                    AppOpsManager.OPSTR_SCHEDULE_EXACT_ALARM,
+                    EXACT_ALARM_OP,
                     Process.myUid(),
                     context.packageName,
                 )

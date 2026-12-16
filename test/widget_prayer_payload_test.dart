@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/services/hijri_date.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/widget_prayer_payload.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
 
 Map<PrayerName, DateTime> _times(DateTime day) => <PrayerName, DateTime>{
       PrayerName.fajr: DateTime(day.year, day.month, day.day, 5, 3),
@@ -13,6 +15,13 @@ Map<PrayerName, DateTime> _times(DateTime day) => <PrayerName, DateTime>{
     };
 
 void main() {
+  // الودجت بيصيغ بتوقيت القاهرة، فالاختبار بيشتغل في نفس التوقيت عشان
+  // التوقعات تكون على اللحظات نفسها (اختبار التوقيت بيعمل العكس بنفسه).
+  setUpAll(() {
+    tzdata.initializeTimeZones();
+    tz.setLocalLocation(tz.getLocation('Africa/Cairo'));
+  });
+
   final day = DateTime(2026, 12, 15);
 
   test('الصلاة الجاية هي اللي وقتها لسه جاي', () {
@@ -87,6 +96,9 @@ void main() {
   test('الودجت بيعرض بتوقيت القاهرة زي الشاشة، مش بتوقيت الجهاز', () {
     // ١٦ ديسمبر ٢٠٢٦: الجهاز على UTC والقاهرة +٣، فالودجت عرض ١:٠٤ ص والشاشة
     // ٤:٠٤ ص لنفس اللحظة.
+    // جهاز في UTC: الشاشة بتعرض بتوقيت القاهرة، والودجت لازم يقول نفس الحاجة.
+    tz.setLocalLocation(tz.getLocation('UTC'));
+    addTearDown(() => tz.setLocalLocation(tz.getLocation('Africa/Cairo')));
     final fajr = DateTime.utc(2026, 12, 15, 1, 4);
     expect(
       WidgetPrayerData.widgetLabel(fajr),
