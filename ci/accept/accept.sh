@@ -194,8 +194,8 @@ W, H = im.size
 sx, sy = W/1080.0, H/2400.0
 bg = collections.Counter(im.getdata()).most_common(1)[0][0]
 nodes = []
-for m in re.finditer(r'text="([^"]+)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
-    t = m.group(1).strip()
+for m in re.finditer(r'(?:text|content-desc)="([^"]+)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+    t = m.group(1).strip().split('&#10;')[0]
     if not t: continue
     x0, y0, x1, y1 = (int(m.group(i)) for i in (2,3,4,5))
     x0, x1 = int(x0*sx), int(x1*sx); y0, y1 = int(y0*sy), int(y1*sy)
@@ -240,7 +240,21 @@ say "  crash_head:"
 grep -A6 -m2 "FATAL EXCEPTION" "$DIR/crash.txt" 2>/dev/null | head -14 | while IFS= read -r l; do say "    $l"; done
 dump shell0 >/dev/null 2>&1
 say "  shell_nav_nodes=$(ui all "$DIR/shell0.xml" 2>/dev/null | grep -cE "المواقيت|المصحف|القبلة|الإعدادات")"
-say "  shell_mushaf_tab=$(tap_ui shell0 "المصحف" contains top)"
+NAVXY="$(python3 - "$DIR/shell0.xml" <<'PYEOF'
+import sys, re
+s=open(sys.argv[1],encoding='utf-8',errors='ignore').read()
+for m in re.finditer(r'(?:text|content-desc)="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+    if m.group(1).strip()=='المصحف':
+        x0,y0,x1,y1=(int(m.group(i)) for i in (2,3,4,5))
+        if y0>2100:
+            print((x0+x1)//2,(y0+y1)//2); break
+else:
+    print('NONE')
+PYEOF
+)"
+say "  shell_nav_mushaf_xy=$NAVXY"
+if [ "$NAVXY" != "NONE" ]; then set -- $NAVXY; adb shell input tap "$1" "$2" >/dev/null 2>&1; fi
+say "  shell_mushaf_tab=$NAVXY"
 sleep 5
 dump shellplayer >/dev/null 2>&1
 shot shell_player
@@ -276,7 +290,10 @@ sleep 3
 dump surahlist2 >/dev/null 2>&1
 say "  surah_row2=$(tap_ui surahlist2 "الفاتحة" contains top)"
 sleep 4
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+sleep 2
 dump pageB0 >/dev/null 2>&1
+say "  pageB0_sheet=$(ui all "$DIR/pageB0.xml" 2>/dev/null | grep -c "إغلاق")"
 say "  verse_tap=$(tap_ui pageB0 "بِسْمِ" contains top)"
 sleep 2
 dump sheet >/dev/null 2>&1
@@ -315,7 +332,7 @@ for pair in "الأذكار:azkar" "التسبيح:tasbih" "التنزيلات:d
   sleep 4
   tab_settings >/dev/null 2>&1
   sleep 2
-  if scroll_find "$label" 8 contains; then
+  if scroll_find "$label" 20 contains; then
     dump "set_$tag" >/dev/null 2>&1
     xy="$(tap_ui "set_$tag" "$label" contains top)"
     say "  open_${tag}=$xy"
