@@ -199,13 +199,15 @@ class TarteelPrayerWidgetProvider : AppWidgetProvider() {
             // مسار الشريط بلون «line» بتاع الثيم، والملوّن بلون التمييز.
             // اللون في XML كان ثابت، فكان بيبان خط غامق على كارت كريمي.
             views.setInt(R.id.prayer_widget_progress, "setBackgroundColor", theme.line)
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                views.setColorInt(
-                    R.id.prayer_widget_progress,
-                    "setProgressTintList",
-                    theme.accent,
-                )
-            }
+            // الملوّن بيتلوّن بلون التمييز. `setProgressTintList` بتاخد
+            // ColorStateList مش int، و`setColorInt` في RemoteViews بتاخد لونين
+            // (نهار/ليل) — فالتنفيذ عبر `setColorStateList` (API عام، والـ
+            // ProgressBar معلّم عليها @RemotableViewMethod).
+            views.setColorStateList(
+                R.id.prayer_widget_progress,
+                "setProgressTintList",
+                android.content.res.ColorStateList.valueOf(theme.accent),
+            )
 
             val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
             if (launch != null) {
