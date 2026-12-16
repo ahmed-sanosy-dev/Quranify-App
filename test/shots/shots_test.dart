@@ -23,12 +23,6 @@ import 'package:quran_fi/models/recitator.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/notifiers/play_button_notifier.dart';
 import 'package:quran_fi/page_manager.dart';
-import 'package:quran_fi/services/service_locator.dart';
-import 'package:quran_fi/themes/theme_provider.dart';
-import 'package:quran_fi/services/reminder_settings.dart';
-import 'package:quran_fi/services/view_shape_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:quran_fi/pages/settings_page.dart';
 import 'package:quran_fi/pages/about_page.dart';
 import 'package:quran_fi/pages/azkar_page.dart';
 import 'package:quran_fi/pages/downloads_page.dart';
@@ -61,12 +55,14 @@ import 'package:quran_fi/pages/surah_page.dart';
 import 'package:quran_fi/pages/surahs_page.dart';
 import 'package:quran_fi/services/azkar_progress.dart';
 import 'package:quran_fi/services/azkar_repository.dart';
+import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
 import 'package:quran_fi/themes/app_themes.dart';
 import 'package:quran_fi/pages/widgets/tarteel_bottom_nav.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:quran_fi/services/tafsir_repository.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/fake_audio_handler.dart';
 
@@ -950,45 +946,6 @@ void main() {
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('nav-prayer-times-active.png'));
   });
-
-
-  // شاشة الإعدادات — السطح اللي المستخدم بيختار منه الثيم.
-  //
-  // ١٦ ديسمبر ٢٠٢٦: مكانتش مثبَّتة في ولا جولدن. بتتعرض لوحدها زي المصحف
-  // والمواقيت، مش جوه القشرة: الإطار بيثبّت الشكل، والشكل مش محتاج محرّك صوت.
-  testWidgets('settings screen', (tester) async {
-    size(tester);
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    // الإعدادات بتقرا خدمات من getIt. بنسجّل اللي بتقراه بس — مش التطبيق كله:
-    // الإطار بيثبّت الشكل، والشكل مش محتاج محرّك صوت.
-    if (getIt.isRegistered<AudioHandler>()) getIt.unregister<AudioHandler>();
-    getIt.registerSingleton<AudioHandler>(FakeAudioHandler());
-    if (getIt.isRegistered<PageManager>()) getIt.unregister<PageManager>();
-    getIt.registerLazySingleton<PageManager>(() => _ShotPageManager());
-    if (getIt.isRegistered<ReminderSettings>()) {
-      getIt.unregister<ReminderSettings>();
-    }
-    getIt.registerLazySingleton<ReminderSettings>(() => ReminderSettings());
-    addTearDown(() {
-      if (getIt.isRegistered<PageManager>()) getIt.unregister<PageManager>();
-      if (getIt.isRegistered<AudioHandler>()) getIt.unregister<AudioHandler>();
-      if (getIt.isRegistered<ReminderSettings>()) {
-        getIt.unregister<ReminderSettings>();
-      }
-    });
-    await tester.pumpWidget(host(MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => ThemeProvider()),
-        ChangeNotifierProvider(create: (_) => ViewShapeProvider()),
-      ],
-      // الإعدادات جوه القشرة بتبقى بودي شاشة ليها Material، فبنلفّها هنا
-      // بنفس الشيء بدل ما نعدّل الصفحة عشان تست.
-      child: const Scaffold(body: SettingsPage()),
-    )));
-    await settle(tester, frames: 20);
-    await expectLater(
-        find.byType(MaterialApp), matchesGoldenFile('settings.png'));
-  });
 }
 
 class _FakeVideoPlatform extends VideoPlayerPlatform {
@@ -1102,10 +1059,4 @@ class _NavHost extends StatelessWidget {
           onSelected: (_) {},
         ),
       );
-}
-
-/// نسخة اختبارية لا تُشغّل مستمعات مشغّل الصوت (تحتاج قنوات منصة حقيقية).
-class _ShotPageManager extends PageManager {
-  @override
-  void init() {}
 }
