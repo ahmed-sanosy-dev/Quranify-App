@@ -24,10 +24,7 @@ import 'package:quran_fi/services/mushaf_pages.dart';
 import 'package:quran_fi/services/mushaf_position.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/services/service_locator.dart';
-import 'package:quran_fi/services/tab_bridge.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
-import 'package:quran_fi/pages/widgets/tarteel_bottom_nav.dart';
-import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// المصحف بالصفحات: ٦٠٤ صفحة، قلب بالصفحة، وقفز بالصفحة أو بالجزء.
@@ -85,7 +82,9 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     // مصدر واحد للآية الحالية: الصفحة بتشترك في المشغّل المشترك من أول
     // ما تفتح، مش بس لما التشغيل يبدأ منها. من غير السطر ده، التشغيل من
     // القشرة بيسيب الكارت مخفي لأن المستمعين ما اتوصلوش أصلًا.
-    _ensureVersePlayer();
+    // مشغّل الصوت مش مسجّل في تستات الويدجت اللي بتبني الصفحة لوحدها،
+    // وفي التطبيق الحقيقي مسجّل دايمًا (service_locator).
+    if (getIt.isRegistered<VersePlayerService>()) _ensureVersePlayer();
   }
 
   /// وضع كلمة-كلمة من الإعدادات (بيتقري مرة عند الفتح).
@@ -534,14 +533,6 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     }
   }
 
-  /// تنقّل من شريط الصفحة: المصحف = رجوع للقشرة، والباقي طلب للجسر.
-  void _onNavSelected(int index) {
-    if (index != TarteelTab.mushaf.index) {
-      getIt<TarteelTabBridge>().ask(index);
-    }
-    Navigator.of(context).maybePop();
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -610,13 +601,6 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
             ),
           ],
         ],
-      ),
-      // شريط التنقل نفسه اللي في القشرة، مش نسخة (§٢٠). الصفحة روت مدفوع
-      // فوق القشرة، فبتعرض الشريط بنفسها وبتنقّل عن طريق الجسر الواحد.
-      bottomNavigationBar: TarteelBottomNav(
-        selectedIndex: TarteelTab.mushaf.index,
-        items: tarteelNavItems(AppLocalizations.of(context)),
-        onSelected: _onNavSelected,
       ),
       body: Stack(
         children: [

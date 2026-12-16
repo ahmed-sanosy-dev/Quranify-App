@@ -22,7 +22,6 @@ import 'package:quran_fi/services/tasbih_state.dart';
 import 'package:quran_fi/services/tilawa_source.dart';
 import 'audio_handler.dart';
 import 'package:quran_fi/services/verse_player_service.dart';
-import 'package:quran_fi/services/tab_bridge.dart';
 
 GetIt getIt = GetIt.instance;
 
@@ -39,7 +38,6 @@ Future<void> setupServiceLocator({AudioHandler? audioHandler}) async {
   // مشغّل الآية-آية واحد للتطبيق كله: تكرار الآية يعيش بعد قفل الشاشة،
   // وأزرار الإشعار تتحكم في نفس المشغّل.
   getIt.registerLazySingleton<VersePlayerService>(() => VersePlayerService());
-  getIt.registerLazySingleton<TarteelTabBridge>(() => TarteelTabBridge());
 
   getIt.registerLazySingleton<DownloadManager>(() {
     final gateway = getIt<NotificationGateway>();
