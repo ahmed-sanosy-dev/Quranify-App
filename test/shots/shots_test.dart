@@ -27,6 +27,8 @@ import 'package:quran_fi/themes/theme_provider.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:quran_fi/services/service_locator.dart';
+import 'package:quran_fi/services/verse_player.dart';
+import 'package:quran_fi/services/verse_player_service.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/pages/settings_page.dart';
 import '../support/app_fonts.dart';
@@ -187,8 +189,10 @@ class AaTolerantComparator implements GoldenFileComparator {
 
   final GoldenFileComparator _inner;
 
-  static const int _maxChannelDelta = 3;
-  static const int _maxDiffPixels = 40;
+  // صفر تسامح: الجولدن بيقول «تمام» على اللي شايفه بالظبط. اتقاس إن ١ بكسل
+  // كان بيعدّي و٤١ بيقع، يعني الجارد كان بيعدّي تغيير مش شايفه.
+  static const int _maxChannelDelta = 0;
+  static const int _maxDiffPixels = 0;
 
   @override
   Future<void> update(Uri golden, Uint8List imageBytes) =>
@@ -382,6 +386,45 @@ void main() {
     await settle(tester, frames: 3);
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('azkar-translation.png'));
+  });
+
+  // صفحة المصحف كاملة والمشغّل ظاهر فيها — أقرب حاجة لفريم المصمّم،
+  // بدل هارنس `PlayerProgress` المعزول اللي بيرسم صفر نصوص.
+  testWidgets('mushaf page with the player running', (tester) async {
+    size(tester);
+    final handler = FakeAudioHandler();
+    final player = VersePlayer(
+      handler: handler,
+      resolveUrl: (s, a) async => Uri.parse('https://example.invalid/ayah.mp3'),
+    )..wordByWord = false;
+    if (getIt.isRegistered<VersePlayerService>()) {
+      getIt.unregister<VersePlayerService>();
+    }
+    getIt.registerSingleton<VersePlayerService>(
+        VersePlayerService(handler: handler, player: player));
+    addTearDown(() {
+      if (getIt.isRegistered<VersePlayerService>()) {
+        getIt.unregister<VersePlayerService>();
+      }
+    });
+
+    await tester.pumpWidget(host(MushafPagesPage(
+      mushaf: mushaf,
+      pages: mushafPages,
+      initialPage: 42,
+    )));
+    await tester.pump();
+    await settle(tester, frames: 4);
+
+    await tester.runAsync(() => player.playFrom(
+        surah: 2, ayah: 255, lastAyah: 255, surahName: 'البقرة'));
+    player.progress.value = 0.42;
+    handler.playbackState.add(PlaybackState(
+        playing: true, processingState: AudioProcessingState.ready));
+    await settle(tester, frames: 8);
+
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('mushaf-player.png'));
   });
 
   testWidgets('mushaf page 42', (tester) async {
