@@ -1,5 +1,6 @@
 import 'package:quran_fi/services/adhan_alarms.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
+import 'package:quran_fi/consts/adhan_credits.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 
 /// يجدول تنبيه الأذان للصلوات المفعّلة (م٢).
@@ -90,6 +91,18 @@ class AdhanScheduler {
                 at: at,
                 rawResource: settings.sound.resource,
                 prayer: name.arabic,
+                // اسم التسجيل من جدول الإسناد نفسه، مش نص تاني مكتوب هنا.
+                recording: kAdhanCredits
+                    .firstWhere(
+                      (credit) => credit.resource == settings.sound.resource,
+                      orElse: () => const AdhanCredit(
+                        title: '',
+                        body: '',
+                        linkLabel: '',
+                        url: '',
+                      ),
+                    )
+                    .creditLine,
               );
               if (!ok) blockedByExact++;
               // إلغاء أي إشعار مجدول قديم لنفس المعرّف من نسخة سابقة.

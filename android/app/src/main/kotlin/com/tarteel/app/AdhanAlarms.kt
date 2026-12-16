@@ -87,9 +87,10 @@ object AdhanAlarms {
         atMillis: Long,
         resource: String,
         prayer: String = "",
+        recording: String = "",
     ): Boolean {
         val manager = context.getSystemService(AlarmManager::class.java)
-        val pending = pendingIntent(context, id, resource, prayer)
+        val pending = pendingIntent(context, id, resource, prayer, recording)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             if (!canScheduleExact(context)) {
                 Log.w(TAG, "adhan alarm NOT scheduled id=$id at=$atMillis (no exact permission)")
@@ -132,12 +133,16 @@ object AdhanAlarms {
         id: Int,
         resource: String?,
         prayer: String? = null,
+        recording: String? = null,
     ): PendingIntent {
         val intent = Intent(context, AdhanAlarmReceiver::class.java).apply {
             action = AdhanAlarmReceiver.ACTION_FIRE
             if (resource != null) putExtra(AdhanAlarmReceiver.EXTRA_RESOURCE, resource)
             // اسم الصلاة بيمشي مع المنبّه لحد الإشعار.
             if (!prayer.isNullOrEmpty()) putExtra(AdhanAlarmReceiver.EXTRA_PRAYER, prayer)
+            if (!recording.isNullOrEmpty()) {
+                putExtra(AdhanAlarmReceiver.EXTRA_RECORDING, recording)
+            }
         }
         return PendingIntent.getBroadcast(
             context,

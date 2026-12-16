@@ -319,6 +319,7 @@ class MainActivity : AudioServiceActivity() {
                         val atMillis = call.argument<Long>("atMillis") ?: 0L
                         val resource = call.argument<String>("resource") ?: ""
                         val prayer = call.argument<String>("prayer") ?: ""
+                        val recording = call.argument<String>("recording") ?: ""
                         if (id <= 0 || atMillis <= 0L || resource.isEmpty()) {
                             result.error("bad_args", "id/atMillis/resource ناقصين", null)
                         } else {
@@ -326,6 +327,7 @@ class MainActivity : AudioServiceActivity() {
                                 result.success(
                                     AdhanAlarms.schedule(
                                         this, id, atMillis, resource, prayer,
+                                        recording,
                                     ),
                                 )
                             } catch (error: Exception) {

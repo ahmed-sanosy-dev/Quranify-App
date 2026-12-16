@@ -28,14 +28,18 @@ class AdhanAlarms {
     required DateTime at,
     required String rawResource,
     required String prayer,
+    String? recording,
   }) async {
-    final scheduled = await _channel.invokeMethod<bool>('schedule', <String, Object?>{
+    final scheduled =
+        await _channel.invokeMethod<bool>('schedule', <String, Object?>{
       'id': id,
       'atMillis': at.millisecondsSinceEpoch,
       'resource': rawResource,
       // اسم الصلاة بيوصل مع المنبّه لحد الإشعار: إشعار من غير اسم صلاة
       // مش عارف هو بيأذّن لأي صلاة (١٦ ديسمبر ٢٠٢٦).
       'prayer': prayer,
+      // اسم التسجيل بيتعرض في الكارت المفصّل («تسجيل الحرم المكي»).
+      if (recording != null) 'recording': recording,
     });
     return scheduled ?? false;
   }

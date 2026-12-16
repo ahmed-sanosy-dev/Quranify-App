@@ -21,6 +21,7 @@ class FakeAdhanAlarms extends AdhanAlarms {
     required DateTime at,
     required String rawResource,
     required String prayer,
+    String? recording,
   }) async {
     scheduled.add(id);
     scheduledAt.add(at);

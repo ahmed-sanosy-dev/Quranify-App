@@ -155,10 +155,10 @@ void main() {
   });
 
   test('المستقبِل بيبدأ الخدمة، ولو النظام منعه بيعرض مسار بديل', () {
-    // ١٦ ديسمبر ٢٠٢٦: اسم الصلاة بيمشي مع البدء كمان.
+    // ١٦ ديسمبر ٢٠٢٦: اسم الصلاة واسم التسجيل بيمشوا مع البدء كمان.
     expect(
         receiver.contains(
-            'AdhanPlaybackService.start(context, resource, prayer)'),
+            'AdhanPlaybackService.start(context, resource, prayer, recording)'),
         isTrue);
     // ١٥ ديسمبر ٢٠٢٦: قيد بدء الخدمات من الخلفية بيرمي Throwable مش Exception،
     // والقناة بقت صامتة فبلع الخطأ = أذان ضايع. بقى فيه إشعار بديل.

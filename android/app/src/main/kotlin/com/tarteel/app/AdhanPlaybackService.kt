@@ -43,6 +43,9 @@ class AdhanPlaybackService : Service() {
     /// اسم الصلاة اللي بيتنادى لها، والعنوان بيقوله («أذان العصر» — نص
     /// المصمم ١٦ ديسمبر ٢٠٢٦).
     private var prayerName: String? = null
+
+    /// اسم التسجيل المعروض في الكارت المفصّل («تسجيل الحرم المكي»).
+    private var recordingName: String? = null
     private var resource: String = ""
 
     /** تحديث سطر «باقي …» كل ١٠ ثواني (سبِك: الإشعار بيتحدّث أثناء الأذان). */
@@ -150,6 +153,7 @@ class AdhanPlaybackService : Service() {
             }
         }
         intent?.getStringExtra(EXTRA_PRAYER)?.let { prayerName = it }
+        intent?.getStringExtra(EXTRA_RECORDING)?.let { recordingName = it }
         val requested = intent?.getStringExtra(EXTRA_RESOURCE)
         if (requested == null && player == null && resource.isEmpty()) {
             // النظام بعت الخدمة تاني (START_STICKY) بعد ما العمل خلص: مفيش
@@ -404,7 +408,24 @@ class AdhanPlaybackService : Service() {
             setTextColor(R.id.adhan_card_title, theme.text)
             setTextColor(R.id.adhan_card_remaining, theme.secondaryText)
             setTextViewText(R.id.adhan_card_title, notificationTitle())
-            setTextViewText(R.id.adhan_card_remaining, remainingText())
+            // المفصّل: «يُبثّ الآن · تسجيل الحرم المكي · مدة ٣ د ٩ ث».
+            val head = mutableListOf("يُبثّ الآن")
+            recordingName?.takeIf { it.isNotBlank() }?.let { head.add(it) }
+            totalText().takeIf { it.isNotEmpty() }?.let { head.add(it) }
+            setTextViewText(
+                R.id.adhan_card_remaining,
+                if (muted) "مكتوم · " + head.joinToString(" · ")
+                else head.joinToString(" · "),
+            )
+            // شريط التقدّم من elapsed/(elapsed+remaining) — الإجمالي مجموع
+            // الاتنين، مش رقم مكتوب في مكان تالت (نص المصمم، ١٦ ديسمبر).
+            clocks()?.let { (left, gone) ->
+                val total = (left + gone).coerceAtLeast(1)
+                val percent = ((gone * 100) / total).toInt().coerceIn(0, 100)
+                setProgressBar(R.id.adhan_card_progress, 100, percent, false)
+            }
+            setTextViewText(R.id.adhan_card_elapsed, elapsedText())
+            setTextViewText(R.id.adhan_card_left, remainingText())
             // الزراير مش هنا: التحكم كله من أفعال الإشعار (addAction) عشان
             // السطحين يبقوا من نفس المصدر.
             setOnClickPendingIntent(R.id.adhan_card_root, open)
@@ -560,14 +581,21 @@ class AdhanPlaybackService : Service() {
         const val ACTION_STATE = "com.tarteel.app.adhan.STATE"
         const val EXTRA_RESOURCE = "resource"
         const val EXTRA_PRAYER = "prayer"
+        const val EXTRA_RECORDING = "recording"
         const val EXTRA_PLAYING = "playing"
         const val EXTRA_MUTED = "muted"
 
         /** يبدأ التشغيل من المستقبِل أو من التطبيق. */
-        fun start(context: Context, resource: String, prayer: String? = null) {
+        fun start(
+            context: Context,
+            resource: String,
+            prayer: String? = null,
+            recording: String? = null,
+        ) {
             val intent = Intent(context, AdhanPlaybackService::class.java)
                 .putExtra(EXTRA_RESOURCE, resource)
                 .putExtra(EXTRA_PRAYER, prayer)
+                .putExtra(EXTRA_RECORDING, recording)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)
             } else {
