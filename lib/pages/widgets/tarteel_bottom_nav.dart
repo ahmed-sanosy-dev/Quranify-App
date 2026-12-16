@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
@@ -9,6 +11,22 @@ class TarteelNavItem {
 
   /// الاسم اللي بيظهر جوه الحبّة للتبويب المختار، وبيتقري لقارئ الشاشة دايمًا.
   final String label;
+}
+
+/// هندسة الشريط كأرقام تُحسب، مش أرقام مكتوبة في كل شاشة (§٢٠).
+///
+/// أي محتوى قابل للتمرير لازم ياخد مسافة سفلية من هنا، وإلا آخر صف بيقعد
+/// تحت الشريط العائم.
+class TarteelNavGeometry {
+  const TarteelNavGeometry._();
+
+  /// ارتفاع الشريط + حافة الإيماءات + مسافة أمان.
+  static double contentBottomPadding(BuildContext context) {
+    final inset = MediaQuery.viewPaddingOf(context).bottom;
+    return math.max(TarteelBottomNav.bottomGap, inset) +
+        TarteelBottomNav.bottomGap +
+        TarteelBottomNav.barHeight;
+  }
 }
 
 /// شريط التنقل السفلي العائم (سبِك v5، القسم ١٧).
@@ -55,6 +73,10 @@ class TarteelBottomNav extends StatelessWidget {
     // الحافة السفلية للنظام (شريط الإيماءات): الشريط بيقعد فوقها والستارة
     // بتمتد تحتها.
     final systemInset = MediaQuery.viewPaddingOf(context).bottom;
+    // §٢٠: الشريط على ٣٦dp فوق منطقة الإيماءات. القاعدة `max(12, inset) + 12`
+    // مش `12 + inset`، عشان الجهاز اللي مالوش إيماءات (inset صفر) ما يلزقش
+    // الشريط في الحرف.
+    final barBottom = math.max(bottomGap, systemInset) + bottomGap;
     return SizedBox(
       height: scrimHeight + systemInset,
       child: Stack(
@@ -82,7 +104,7 @@ class TarteelBottomNav extends StatelessWidget {
           Positioned(
             left: sideMargin,
             right: sideMargin,
-            bottom: bottomGap + systemInset,
+            bottom: barBottom,
             height: barHeight,
             child: Container(
               key: barKey,
@@ -176,9 +198,8 @@ class _NavTab extends StatelessWidget {
                   Icon(
                     item.icon,
                     size: selected ? 17 : 22,
-                    color: selected
-                        ? palette.accent
-                        : palette.secondaryText.withValues(alpha: 0.55),
+                    // §٢٠: غير المختار أيقونة ٢٢dp بلون text.muted.
+                    color: selected ? palette.accent : palette.mutedText,
                   ),
                   if (selected) ...<Widget>[
                     const SizedBox(width: 5),

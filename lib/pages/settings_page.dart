@@ -35,6 +35,7 @@ import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/themes/app_themes.dart';
+import 'package:quran_fi/pages/widgets/tarteel_bottom_nav.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:quran_fi/themes/theme_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -351,7 +352,11 @@ class _SettingsPageState extends State<SettingsPage> {
     //
     // المسافة السفلية = ارتفاع الشريط العائم، وإلا آخر صف بيتغطى بيه.
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: TarteelTokens.navScrimHeight),
+      // §٢٠: آخر صف لازم يقف كامل فوق الشريط العائم. المسافة = ارتفاع الشريط
+      // + حافة الإيماءات + مسافة، مش رقم مكتوب، عشان تظبط على أي جهاز.
+      padding: EdgeInsets.only(
+        bottom: TarteelNavGeometry.contentBottomPadding(context),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

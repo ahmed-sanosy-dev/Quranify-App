@@ -251,8 +251,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     try {
       final settings = getIt<PrayerSettings>();
       await settings.load();
-      final gateway =
-          getIt.isRegistered<NotificationGateway>() ? getIt<NotificationGateway>() : null;
+      final gateway = getIt.isRegistered<NotificationGateway>()
+          ? getIt<NotificationGateway>()
+          : null;
       final show = await AdhanPermissionNotice.shouldShow(
         settings: settings,
         gateway: gateway,
@@ -614,7 +615,9 @@ class _MyHomePageState extends State<MyHomePage> {
                       TarteelNavItem(
                           icon: Icons.menu_book, label: l10n.tabMushaf),
                       TarteelNavItem(icon: Icons.explore, label: l10n.tabQibla),
-                      TarteelNavItem(icon: Icons.tune, label: l10n.tabSettings),
+                      // §٢٠: تبويب الإعدادات ترس، مش شرائح ضبط.
+                      TarteelNavItem(
+                          icon: Icons.settings, label: l10n.tabSettings),
                     ],
                   ),
                   // المواقيت والقبلة والإعدادات عندهم ترويسة خاصة بيهم جوه
