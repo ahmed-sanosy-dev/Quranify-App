@@ -96,6 +96,9 @@ class SurfaceRow extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.drawDivider = true,
+    this.titleColor,
+    this.subtitleColor,
+    this.badge,
   });
 
   final String title;
@@ -109,6 +112,16 @@ class SurfaceRow extends StatelessWidget {
   /// الخط تحت الصف. **خاصية مش variant**: الصف واحد في كل التطبيق (٥٢ +
   /// قرص ٢٧)، والخط بيتشال على آخر صف في المجموعة بس.
   final bool drawDivider;
+
+  /// ألوان النص لما الصف بيحمل حالة (§٢٢: منقضي/قادم/عادي).
+  ///
+  /// `null` = الدور الافتراضي (`text.primary` للعنوان و`text.secondary`
+  /// للقيمة). الصف هو نفسه، والحالة هي اللي بتلوّنه — مش نسخة تانية منه.
+  final Color? titleColor;
+  final Color? subtitleColor;
+
+  /// لافتة صغيرة جانب القيمة (زي «القادمة»). الصف ما بيعرفش معناها.
+  final Widget? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -150,7 +163,7 @@ class SurfaceRow extends StatelessWidget {
                     fontSize: 14,
                     height: 1.25,
                     fontWeight: FontWeight.w600,
-                    color: palette.text,
+                    color: titleColor ?? palette.text,
                   ),
                 ),
                 // القيمة هي المعلومة، والعنوان هو التسمية: العنوان بيتقصّر
@@ -166,12 +179,16 @@ class SurfaceRow extends StatelessWidget {
                       fontFamily: TarteelTokens.bodyFontFamily,
                       fontSize: 11,
                       height: 1.25,
-                      color: palette.secondaryText,
+                      color: subtitleColor ?? palette.secondaryText,
                     ),
                   ),
               ],
             ),
           ),
+          if (badge != null) ...[
+            badge!,
+            const SizedBox(width: TarteelTokens.spaceXs),
+          ],
           // القيمة الطويلة (اسم قارئ، اسم ناشر) بتاخد المتاح وتقصّر بـ
           // ellipsis بدل ما تزقّ الصف برة ٣٩٠.
           if (trailing != null) Flexible(child: trailing!),

@@ -916,24 +916,12 @@ class _PrayerTimesPageState extends State<PrayerTimesPage>
                         ),
                       ),
                     const SizedBox(height: TarteelTokens.spaceMd),
-                    // صفوف الصلوات من لغة الأسطح: ٥٢dp وخط فاصل ١dp، بدل
-                    // ListTile بارتفاع متغيّر. الحالة (فايتة/قادمة) هتتضاف
-                    // على نفس الصف لما §٢٢ توصل — مش هندسة تانية.
+                    // §٢٢ «حالات صف الصلاة — ثلاث، لا اثنتان»: المنقضي
+                    // `text.muted`، القادم `accent` مع لافتة «القادمة»،
+                    // والباقي `text.primary`. **المنقضي بلا أي علامة** —
+                    // التطبيق ما بيعرفش هل المستخدم صلّى.
                     for (final name in PrayerName.values)
-                      SurfaceRow(
-                        title: name.arabic,
-                        subtitle: _label(times[name]!),
-                        trailing: MergeSemantics(
-                          child: Semantics(
-                            label: 'أذان ${name.arabic}',
-                            toggled: _settings.enabled.contains(name),
-                            child: Switch(
-                              value: _settings.enabled.contains(name),
-                              onChanged: (value) => _toggle(name, value),
-                            ),
-                          ),
-                        ),
-                      ),
+                      _prayerRow(name, times[name]!),
                     const Divider(height: TarteelTokens.spaceLg),
                     // صف واحد للموقع بدل تلاتة (١٥ ديسمبر ٢٠٢٦): «موقعي» و«تحديد
                     // الموقع يدويًا» و«المدينة» كانوا بيقولوا نفس الحاجة بثلاث
@@ -1020,6 +1008,53 @@ class _PrayerTimesPageState extends State<PrayerTimesPage>
                 ),
     );
   }
+
+  /// صف صلاة بحالته (§٢٢). الحالة بتلوّن الصف نفسه، ومفيش علامة على المنقضي.
+  Widget _prayerRow(PrayerName name, DateTime at) {
+    final palette = context.tarteelPalette;
+    final isPast = at.isBefore(_now);
+    final next = _settings.nextPrayer(_now);
+    final isNext = !isPast && next?.name == name;
+    return SurfaceRow(
+      title: name.arabic,
+      subtitle: _label(at),
+      titleColor:
+          isPast ? palette.mutedText : (isNext ? palette.accent : palette.text),
+      subtitleColor: isPast
+          ? palette.mutedText
+          : (isNext ? palette.accent : palette.secondaryText),
+      badge: isNext ? _nextBadge(palette) : null,
+      trailing: MergeSemantics(
+        child: Semantics(
+          label: 'أذان ${name.arabic}',
+          toggled: _settings.enabled.contains(name),
+          child: Switch(
+            value: _settings.enabled.contains(name),
+            onChanged: (value) => _toggle(name, value),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _nextBadge(TarteelPalette palette) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color:
+              palette.accent.withValues(alpha: TarteelTokens.accentWashOpacity),
+          borderRadius: BorderRadius.circular(TarteelTokens.radiusSm),
+          border: Border.all(color: palette.accent.withValues(alpha: 0.22)),
+        ),
+        child: Text(
+          'القادمة',
+          style: TextStyle(
+            fontFamily: TarteelTokens.bodyFontFamily,
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: palette.accent,
+          ),
+        ),
+      );
 }
 
 class _SettingRow extends StatelessWidget {
