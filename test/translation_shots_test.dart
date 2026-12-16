@@ -92,6 +92,22 @@ void main() {
     File('assets/translations/english_saheeh/text.json').readAsStringSync(),
   ) as Map<String, dynamic>;
 
+  /// النص العثماني من `assets/quran/quran-uthmani.txt` نفسه — مش آية مكتوبة
+  /// بإيدي. (كان في الصورة الأولى نص ناقص لأني كتبت نص تجريبي، والقص كان
+  /// في بيانات الاختبار مش في التطبيق.)
+  String uthmaniOf(int surah, int ayah) {
+    for (final line
+        in File('assets/quran/quran-uthmani.txt').readAsLinesSync()) {
+      final parts = line.split('|');
+      if (parts.length >= 3 &&
+          int.tryParse(parts[0]) == surah &&
+          int.tryParse(parts[1]) == ayah) {
+        return parts[2];
+      }
+    }
+    throw StateError('آية مش موجودة: $surah:$ayah');
+  }
+
   Map<String, dynamic> ayahOf(int surah, int ayah) {
     final s = (textJson['surahs'] as List)
             .firstWhere((item) => (item as Map<String, dynamic>)['s'] == surah)
@@ -122,11 +138,11 @@ void main() {
     await phone(tester);
     final raw = ayahOf(59, 23);
     await tester.pumpWidget(host(TranslationVersePage(
-      verse: const QuranVerse(
+      // النص الكامل من ملف القرآن نفسه (١٧٩ حرف) — مش آية مكتوبة بإيدي.
+      verse: QuranVerse(
         surah: 59,
         ayah: 23,
-        uthmani:
-            'هُوَ اللَّهُ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْمَلِكُ الْقُدُّوسُ السَّلَامُ',
+        uthmani: uthmaniOf(59, 23),
         simple: 'هو الله الذي لا اله الا هو',
       ),
       translated: TranslatedVerse(

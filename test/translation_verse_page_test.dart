@@ -29,6 +29,19 @@ void main() {
         as Map<String, dynamic>;
   }
 
+  String uthmaniOf(int surah, int ayah) {
+    for (final line
+        in File('assets/quran/quran-uthmani.txt').readAsLinesSync()) {
+      final parts = line.split('|');
+      if (parts.length >= 3 &&
+          int.tryParse(parts[0]) == surah &&
+          int.tryParse(parts[1]) == ayah) {
+        return parts[2];
+      }
+    }
+    throw StateError('آية مش موجودة: $surah:$ayah');
+  }
+
   Widget wrap(Widget child) => MaterialApp(
         home: Directionality(textDirection: TextDirection.rtl, child: child),
       );
@@ -41,10 +54,10 @@ void main() {
 
     final raw = ayahOf(59, 23);
     await tester.pumpWidget(wrap(TranslationVersePage(
-      verse: const QuranVerse(
+      verse: QuranVerse(
         surah: 59,
         ayah: 23,
-        uthmani: 'هُوَ اللَّهُ الَّذِي لَا إِلَهَ إِلَّا هُوَ',
+        uthmani: uthmaniOf(59, 23),
         simple: 'هو الله الذي لا اله الا هو',
       ),
       translated: TranslatedVerse(
@@ -56,6 +69,19 @@ void main() {
     )));
     await tester.pumpAndSettle();
 
+    // الآية كاملة: النص العثماني كله موجود في الشجرة، مش مقطوع.
+    final full = uthmaniOf(59, 23);
+    final arabic = find.byWidgetPredicate((widget) =>
+        widget is Text &&
+        widget.textSpan != null &&
+        widget.textSpan!.toPlainText().contains(full));
+    expect(arabic, findsOneWidget,
+        reason: 'الآية تتعرض كاملة — نص ناقص في المصحف أسوأ عطل ممكن');
+    // وبتاخد أكتر من سطرين: ١٧٩ حرف في ٢٤sp مش هتخلص في سطرين.
+    expect(tester.getSize(arabic).height, greaterThan(3 * 24 * 1.95),
+        reason: 'الارتفاع يكفي الآية كلها، مش سطرين مقطوعين');
+    // رقم الآية في قرص بإطار في آخر النص.
+    expect(find.text('٢٣'), findsOneWidget);
     // ٨ حواشي: ٨ أقراص في البلوك + ٨ أقراص جوه النص نفسه.
     expect(find.byType(TranslationMarker), findsNWidgets(16));
     expect(find.textContaining('Refer to footnote in 2:129.'), findsOneWidget);

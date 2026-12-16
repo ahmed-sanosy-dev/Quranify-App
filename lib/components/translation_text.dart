@@ -51,6 +51,12 @@ class TranslationMarker extends StatelessWidget {
 /// نص الترجمة كسبان: النص زي ما أصدره الناشر، وكل `[12]` فيه بيبقى قرص
 /// علامة. أي قوس تاني (`[i.e., stars]`) بيفضل نص عادي — القاعدة: أرقام بس.
 ///
+/// **ترقيم العلامة محلي للآية:** القرص بيعرض ترتيب العلامة جوه الآية
+/// (١، ٢، ٣…) مش رقمها العام في المصحف. السبب مقاس: الأرقام العامة
+/// (1658، 1659…) أربع خانات في قرص ١٢dp بتطلع كتلة مش رقم، وكل الأقراص
+/// بتبقى شكلها واحد — والعلامة اللي مش بتتقري ولا بتتميّز عن اللي جنبها
+/// بتبقى نقطة، مش علامة.
+///
 /// **الالتصاق بالكلمة:** اتقاس على عروض من ٨٠ لـ٢٠٠dp إن القرص مابيتقذفش
 /// لوحده في أول سطر — Flutter بيحفظ الـinline placeholder مع الكلمة اللي
 /// قبله، فمش محتاجين أي لاصق زيادة (جرّبت `U+2060` وشيلته: النتيجة نفسها).
@@ -61,8 +67,12 @@ InlineSpan translationSpan({
 }) {
   final spans = <InlineSpan>[];
   final pattern = RegExp(r'\[(\d+)\]');
+  // الترقيم المحلي: أول علامة في الآية ١، اللي بعدها ٢… بنفس ترتيب النص،
+  // فنفس الرقم بيتستخدم في قائمة الحواشي تحت الآية.
+  var local = 0;
   var last = 0;
   for (final match in pattern.allMatches(text)) {
+    local++;
     if (match.start > last) {
       spans
           .add(TextSpan(text: text.substring(last, match.start), style: style));
@@ -74,7 +84,7 @@ InlineSpan translationSpan({
           padding: const EdgeInsets.symmetric(horizontal: 2),
           child: Transform.translate(
             offset: const Offset(0, -TranslationMarker.raise),
-            child: TranslationMarker(number: int.parse(match.group(1)!)),
+            child: TranslationMarker(number: local),
           ),
         ),
       ),

@@ -58,6 +58,12 @@ class TranslationVersePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final notes = translated.notes;
+    // الحواشي بترتيب ظهور علاماتها في النص، فترقيمها المحلي (١، ٢، ٣…) هو
+    // نفسه اللي جوه الأقراص في الترجمة فوق.
+    final ordered = [
+      for (final number in translated.markerNumbers)
+        if (notes.containsKey(number)) number,
+    ];
 
     return Scaffold(
       backgroundColor: colors.surface,
@@ -76,17 +82,49 @@ class TranslationVersePage extends StatelessWidget {
           bottom: TarteelNavGeometry.contentBottomPadding(context),
         ),
         children: [
-          // العربية أولًا: الآية اللي بيتقرا معناها.
-          Text(
-            verse.uthmani,
+          // العربية أولًا: الآية اللي بيتقرا معناها — كاملة، ورقمها في قرص
+          // بإطار في آخرها (قاعدة الشكل: دايرة بإطار = رقم آية، قرص مليان =
+          // علامة حاشية).
+          Text.rich(
+            TextSpan(
+              style: TextStyle(
+                fontFamily: TarteelTokens.bodyFontFamily,
+                fontSize: 24,
+                height: 1.95,
+                color: colors.onSurface,
+              ),
+              children: [
+                TextSpan(text: verse.uthmani),
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.middle,
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.only(right: TarteelTokens.spaceXs),
+                    child: Container(
+                      width: 30,
+                      height: 30,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                            color: colors.primary.withValues(alpha: 0.55)),
+                      ),
+                      child: Text(
+                        arabicDigits(verse.ayah),
+                        style: TextStyle(
+                          fontFamily: TarteelTokens.bodyFontFamily,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: colors.primary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
             textAlign: TextAlign.justify,
             textDirection: TextDirection.rtl,
-            style: TextStyle(
-              fontFamily: TarteelTokens.bodyFontFamily,
-              fontSize: 24,
-              height: 1.95,
-              color: colors.onSurface,
-            ),
           ),
           const SizedBox(height: TarteelTokens.spaceLg),
           // الترجمة باتجاهها هي، جوه صفحة RTL.
@@ -116,7 +154,7 @@ class TranslationVersePage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: TarteelTokens.spaceXs),
-            for (final entry in notes.entries)
+            for (var i = 0; i < ordered.length; i++)
               Padding(
                 padding: const EdgeInsets.only(bottom: TarteelTokens.spaceXs),
                 child: Row(
@@ -125,14 +163,14 @@ class TranslationVersePage extends StatelessWidget {
                     // نفس القرص اللي في النص، فالمستخدم بيربط الرقم بالحاشية.
                     Padding(
                       padding: const EdgeInsets.only(top: 4, left: 6),
-                      child: TranslationMarker(number: entry.key),
+                      child: TranslationMarker(number: i + 1),
                     ),
                     Expanded(
                       child: Directionality(
                         textDirection:
                             meta.isRtl ? TextDirection.rtl : TextDirection.ltr,
                         child: Text(
-                          entry.value,
+                          notes[ordered[i]]!,
                           style: TextStyle(
                             fontFamily: TarteelTokens.bodyFontFamily,
                             fontSize: 13,
