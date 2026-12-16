@@ -79,8 +79,12 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
   /// وضع كلمة-كلمة من الإعدادات (بيتقري مرة عند الفتح).
   Future<void> _loadReadingMode() async {
     final wordByWord = await _readingSettings.wordByWordEnabled();
+    final style = await _readingSettings.highlightStyle();
     if (!mounted) return;
-    setState(() => _wordByWord = wordByWord);
+    setState(() {
+      _wordByWord = wordByWord;
+      _highlightStyle = style;
+    });
   }
 
   int get _totalPages => widget.pages?.pages.length ?? 604;
@@ -95,7 +99,8 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
 
   /// إعدادات القراءة: وضع كلمة-كلمة بيتقري مرة عند فتح الصفحة.
   final ReadingSettings _readingSettings = const ReadingSettings();
-  bool _wordByWord = false;
+  bool _wordByWord = true;
+  VerseHighlightStyle _highlightStyle = VerseHighlightStyle.color;
 
   /// رابط صوت آية واحدة للقارئ الافتراضي (نفس اللي شاشة السورة بتستخدمه).
   Future<Uri?> _resolveAyahUrl(int surah, int ayah) async {
@@ -517,6 +522,7 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
                           onVerseTap: _openVerseActions,
                           highlighted: _playingVerse,
                           highlightedWord: _playingWord,
+                          highlightStyle: _highlightStyle,
                         ),
                       ),
                     ),
@@ -616,6 +622,7 @@ class _PageView extends StatefulWidget {
     this.onVerseTap,
     this.highlighted,
     this.highlightedWord,
+    this.highlightStyle = VerseHighlightStyle.color,
   });
 
   final MushafPageData page;
@@ -631,6 +638,9 @@ class _PageView extends StatefulWidget {
 
   /// الكلمة المعلَّمة جوه الآية دي في وضع كلمة-كلمة (١ = أول كلمة).
   final int? highlightedWord;
+
+  /// شكل علامة المتابعة من الإعدادات.
+  final VerseHighlightStyle highlightStyle;
 
   static const double _minFontSize = 11;
   static const double _maxFontSize = 26;
@@ -978,6 +988,10 @@ class _PageViewState extends State<_PageView> {
       recognizerFor: interactive ? _recognizerFor : null,
       highlighted: widget.highlighted,
       highlightedWord: widget.highlightedWord,
+      style: widget.highlightStyle,
+      // «ورق المصحف» نهارية: التصميم بيخفّف شفافية تمييز الكلمة لـ٠٫٢٠.
+      wordWashAlpha:
+          Theme.of(context).brightness == Brightness.light ? 0.20 : 0.26,
     );
   }
 

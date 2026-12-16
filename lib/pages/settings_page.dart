@@ -61,7 +61,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   /// القارئ المختار عنده توقيتات كلمات؟ null = لسه بنسأل الخادم.
   bool? _reciterHasWordTimings;
-  VerseHighlightStyle verseHighlightStyle = VerseHighlightStyle.fill;
+  VerseHighlightStyle verseHighlightStyle = VerseHighlightStyle.color;
 
   @override
   void initState() {
@@ -114,35 +114,21 @@ class _SettingsPageState extends State<SettingsPage> {
     await _checkWordVoice();
   }
 
-  /// سطر واحد بيقول وضع كلمة-كلمة بيتكلم بصوت مين.
-  String get _wordVoiceLabel {
-    if (!wordByWordEnabled) return 'مقفول';
-    return switch (_reciterHasWordTimings) {
-      true => 'صوت القارئ المختار',
-      false => 'صوت الكلمة-كلمة الثابت',
-      null => 'بيتأكد…',
-    };
-  }
+  /// اسم شكل علامة المتابعة زي ما هو في التصميم (§١٩٫٢).
+  String _highlightStyleName(VerseHighlightStyle style) => switch (style) {
+        VerseHighlightStyle.color => 'لون الآية',
+        VerseHighlightStyle.margin => 'هامش',
+        VerseHighlightStyle.both => 'الاثنان',
+      };
 
-  void _showWordVoiceInfo() {
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('صوت كلمة-كلمة'),
-        content: const Text(
-          'لما القارئ اللي اخترته عنده توقيتات كلمات على الخادم، بيتقرا بصوته '
-          'والتعليم بيمشي مع الكلمة. القراء اللي مالهمش توقيتات كلمات بيتقرا '
-          'لهم بصوت الكلمة-كلمة الثابت بتاع الخادم، عشان التعليم يبقى على '
-          'الكلمة اللي بتتسمع فعلًا مش تخمين.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('تمام'),
-          ),
-        ],
-      ),
-    );
+  /// سطر تحت صف تمييز الكلمة **بس** لما القارئ المختار مالوش توقيتات كلمات
+  /// على الخادم، ساعتها التمييز بيمشي مع صوت الكلمة-كلمة الثابت — وده لازم
+  /// يبان بدل ما يكتشفه أحمد في نص التلاوة.
+  String? get _wordVoiceNote {
+    if (!wordByWordEnabled) return null;
+    if (_reciterHasWordTimings != false) return null;
+    return 'القارئ ده مالوش توقيتات كلمات، فالتمييز بيمشي مع صوت الكلمة-كلمة '
+        'الثابت';
   }
 
   Future<void> _setHighlightStyle(VerseHighlightStyle style) async {
@@ -454,17 +440,17 @@ class _SettingsPageState extends State<SettingsPage> {
             container: true,
             excludeSemantics: true,
             toggled: versePlaybackEnabled,
-            label: 'تشغيل آية-آية',
+            label: 'تشغيل آية آية',
             onTap: () => _setVersePlayback(!versePlaybackEnabled),
             child: settingsTile(context,
-                title: 'تشغيل آية-آية',
+                title: 'تشغيل آية آية',
                 child: MergeSemantics(
                   child: SizedBox(
                     height: 32,
                     child: FittedBox(
                       fit: BoxFit.contain,
                       child: Semantics(
-                        label: 'تشغيل آية-آية',
+                        label: 'تشغيل آية آية',
                         toggled: versePlaybackEnabled,
                         child: CupertinoSwitch(
                           value: versePlaybackEnabled,
@@ -481,18 +467,19 @@ class _SettingsPageState extends State<SettingsPage> {
             container: true,
             excludeSemantics: true,
             toggled: wordByWordEnabled,
-            label: 'تشغيل كلمة-كلمة',
+            label: 'تمييز الكلمة أثناء التلاوة',
             onTap: () => _setWordByWord(!wordByWordEnabled),
             child: settingsTile(context,
-                title: 'تشغيل كلمة-كلمة',
+                title: 'تمييز الكلمة أثناء التلاوة',
                 icon: Icons.spellcheck,
+                subtitle: _wordVoiceNote,
                 child: MergeSemantics(
                   child: SizedBox(
                     height: 32,
                     child: FittedBox(
                       fit: BoxFit.contain,
                       child: Semantics(
-                        label: 'تشغيل كلمة-كلمة',
+                        label: 'تمييز الكلمة أثناء التلاوة',
                         toggled: wordByWordEnabled,
                         child: CupertinoSwitch(
                           value: wordByWordEnabled,
@@ -507,25 +494,14 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           settingsValueRow(
             context,
-            label: 'صوت كلمة-كلمة',
-            icon: Icons.graphic_eq,
-            value: _wordVoiceLabel,
-            onTap: _showWordVoiceInfo,
-          ),
-          settingsValueRow(
-            context,
-            label: 'شكل تعليم الآية',
+            label: 'شكل علامة المتابعة',
             icon: Icons.highlight_alt,
-            value: verseHighlightStyle == VerseHighlightStyle.fill
-                ? 'خلفية'
-                : 'خط تحت',
+            value: _highlightStyleName(verseHighlightStyle),
             onTap: () => _openShapePicker<VerseHighlightStyle>(
-              title: 'شكل تعليم الآية',
+              title: 'شكل علامة المتابعة',
               values: VerseHighlightStyle.values,
               selected: verseHighlightStyle,
-              label: (style) => style == VerseHighlightStyle.fill
-                  ? 'خلفية بلون التطبيق'
-                  : 'خط تحت الآية',
+              label: _highlightStyleName,
               onPick: _setHighlightStyle,
             ),
           ),
@@ -1065,7 +1041,10 @@ class _ThemePreviewCard extends StatelessWidget {
 /// العنوان، وبعدين العنوان، وفي الآخر واحدة من تلاتة: قيمة وسهم، سهم لوحده،
 /// أو مفتاح لوحده. ممنوع أيقونة في مكان السهم، وممنوع صف من غير أي حاجة في آخره.
 Widget settingsTile(BuildContext context,
-        {required String title, Widget? child, IconData? icon}) =>
+        {required String title,
+        String? subtitle,
+        Widget? child,
+        IconData? icon}) =>
     Container(
       decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.secondary,
@@ -1092,13 +1071,34 @@ Widget settingsTile(BuildContext context,
           // dark mode
           Expanded(
             child: ExcludeSemantics(
-              child: Text(
-                title,
-                style: TextStyle(
-                  fontFamily: TarteelTokens.bodyFontFamily,
-                  fontWeight: FontWeight.w600,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontFamily: TarteelTokens.bodyFontFamily,
+                      fontWeight: FontWeight.w600,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
+                  // سطر توضيحي اختياري (مش صف جديد): بيظهر لما الإعداد
+                  // محتاج يقول حاجة عن سلوكه، زي صوت وضع تمييز الكلمة.
+                  if (subtitle != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        subtitle,
+                        style: TextStyle(
+                          fontFamily: TarteelTokens.bodyFontFamily,
+                          fontSize: 11.5,
+                          height: 1.35,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ),

@@ -1,13 +1,27 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// شكل تعليم الآية اللي بتتقرا.
+/// شكل علامة المتابعة (الآية اللي بتتقرا) — مواصفات التصميم §١٩٫٢.
 enum VerseHighlightStyle {
-  /// خلفية بلون التطبيق (الافتراضي).
-  fill,
+  /// لون الآية نفسها بلون التمييز، ومن غير أي عنصر زيادة (الافتراضي).
+  color,
 
-  /// خط تحت الآية بس.
-  underline,
+  /// شريط ٣dp في الهامش الأيمن بطول أسطر الآية.
+  margin,
+
+  /// الاتنين مع بعض.
+  both,
 }
+
+/// شكل علامة المتابعة المخزَّن في الإعدادات.
+///
+/// التخزين القديم كان `fill` و`underline`؛ `fill` هو نفسه «لون الآية» في
+/// التصميم الجديد، و`underline` اتشال من التصميم فبيرجع للافتراضي بدل ما
+/// نعرض شكل مش موجود.
+VerseHighlightStyle verseHighlightStyleFrom(String? raw) => switch (raw) {
+      'margin' => VerseHighlightStyle.margin,
+      'both' => VerseHighlightStyle.both,
+      _ => VerseHighlightStyle.color,
+    };
 
 /// إعدادات القراءة: تشغيل آية-آية وشكل التعليم.
 ///
@@ -23,8 +37,8 @@ class ReadingSettings {
 
   /// وضع كلمة-كلمة: كل كلمة بتتقرا لوحدها وبتتعلَّم في الصفحة.
   ///
-  /// الافتراضي مقفول: الصوت بيبقى آية كاملة زي ما هو، وده اللي أحمد متعوّد
-  /// عليه. اللي عايز المتابعة كلمة كلمة بيفتحه من الإعدادات.
+  /// الافتراضي مفتوح زي مواصفات التصميم §١٩٫٦ («تمييز الكلمة أثناء التلاوة»
+  /// مفعّل). الصوت بيفضل صوت القارئ المختار؛ التمييز بس هو اللي بيتحرّك.
   static const String wordByWordKey = 'wordByWordEnabled';
 
   Future<bool> versePlaybackEnabled() async {
@@ -39,7 +53,7 @@ class ReadingSettings {
 
   Future<bool> wordByWordEnabled() async {
     final prefs = await _prefs();
-    return prefs.getBool(wordByWordKey) ?? false;
+    return prefs.getBool(wordByWordKey) ?? true;
   }
 
   Future<void> setWordByWordEnabled(bool value) async {
@@ -49,10 +63,7 @@ class ReadingSettings {
 
   Future<VerseHighlightStyle> highlightStyle() async {
     final prefs = await _prefs();
-    final raw = prefs.getString(highlightKey);
-    return raw == VerseHighlightStyle.underline.name
-        ? VerseHighlightStyle.underline
-        : VerseHighlightStyle.fill;
+    return verseHighlightStyleFrom(prefs.getString(highlightKey));
   }
 
   Future<void> setHighlightStyle(VerseHighlightStyle style) async {

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/services/quran_repository.dart';
+import 'package:quran_fi/services/reading_settings.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 /// نص آيات الصفحة زي المصحف: متصل، ورقم كل آية بالأرقام العربية في آخرها.
@@ -21,6 +22,8 @@ List<InlineSpan> mushafVerseSpans({
   TapGestureRecognizer? Function(QuranVerse verse)? recognizerFor,
   ({int surah, int ayah})? highlighted,
   int? highlightedWord,
+  VerseHighlightStyle style = VerseHighlightStyle.color,
+  double wordWashAlpha = 0.26,
 }) {
   final spans = <InlineSpan>[];
   for (final verse in verses) {
@@ -30,14 +33,18 @@ List<InlineSpan> mushafVerseSpans({
     final markedWord = marked ? highlightedWord : null;
     final words =
         markedWord == null ? const <String>[] : verse.uthmani.split(' ');
+    // علامة المتابعة (§١٩٫٢): نص الآية بلون التمييز، من غير خلفية ولا إطار.
+    // وتمييز الكلمة (§١٩٫٣): خلفية بلون التمييز بشفافية + وزن عريض، والنص
+    // بيرجع للون الصفحة عشان ما ي dissolve جوه الخلفية.
+    final marker = style == VerseHighlightStyle.margin
+        ? null
+        : TextStyle(color: colors.primary);
     if (markedWord != null && markedWord >= 1 && markedWord <= words.length) {
-      // وضع كلمة-كلمة: الكلمة اللي بتتقرا بتاخد لون أقوى، وباقي الآية بيفضل
-      // معلَّم بخلفية أهدى عشان المستخدم يشوف مكانه.
-      final rest = TextStyle(
-        backgroundColor: colors.primary.withValues(alpha: 0.12),
-      );
+      final rest = marker;
       final current = TextStyle(
-        backgroundColor: colors.primary.withValues(alpha: 0.42),
+        backgroundColor: colors.primary.withValues(alpha: wordWashAlpha),
+        color: colors.onSurface,
+        fontWeight: FontWeight.w700,
       );
       for (var i = 0; i < words.length; i++) {
         final last = i == words.length - 1;
@@ -51,12 +58,7 @@ List<InlineSpan> mushafVerseSpans({
     } else {
       spans.add(TextSpan(
         text: verse.uthmani,
-        // علامة المتابعة: خلفية بلون بسيط على الآية اللي بتتقرا.
-        style: marked
-            ? TextStyle(
-                backgroundColor: colors.primary.withValues(alpha: 0.18),
-              )
-            : null,
+        style: marked ? marker : null,
         recognizer: interactive ? recognizerFor?.call(verse) : null,
       ));
     }

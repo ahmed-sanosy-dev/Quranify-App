@@ -1,6 +1,7 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:quran_fi/components/verse_cell.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/pages/tafsir_sheet.dart';
 import 'package:quran_fi/pages/verse_actions_sheet.dart';
@@ -59,7 +60,7 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
   int? _playingAyah;
   final ReadingSettings _readingSettings = const ReadingSettings();
   bool _versePlaybackEnabled = true;
-  VerseHighlightStyle _highlightStyle = VerseHighlightStyle.fill;
+  VerseHighlightStyle _highlightStyle = VerseHighlightStyle.color;
 
   /// وضع كلمة-كلمة من الإعدادات (بيتقري مرة عند الفتح).
   bool _wordByWord = false;
@@ -547,7 +548,7 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
             for (final verse in verses)
               KeyedSubtree(
                 key: verse.ayah == widget.focusAyah ? _focusKey : null,
-                child: _VerseBlock(
+                child: VerseCell(
                   verse: verse,
                   fontSize: fontSize,
                   key: _verseKeys.putIfAbsent(verse.ayah, () => GlobalKey()),
@@ -607,126 +608,6 @@ class _SurahHeader extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _VerseBlock extends StatelessWidget {
-  const _VerseBlock({
-    super.key,
-    required this.verse,
-    this.fontSize = 22,
-    this.highlighted = false,
-    this.highlightStyle = VerseHighlightStyle.fill,
-    this.translation,
-    this.onTap,
-  });
-
-  final QuranVerse verse;
-  final double fontSize;
-  final bool highlighted;
-  final VerseHighlightStyle highlightStyle;
-
-  /// ترجمة الآية اللي بتتعرض تحتها (null = مفيش).
-  final String? translation;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final row = Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(
-          child: Text(
-            verse.uthmani,
-            textAlign: TextAlign.justify,
-            textDirection: TextDirection.rtl,
-            style: TextStyle(
-              fontFamily: TarteelTokens.bodyFontFamily,
-              fontSize: fontSize,
-              height: 1.95,
-              color: colors.onSurface,
-            ),
-          ),
-        ),
-        const SizedBox(width: TarteelTokens.spaceSm),
-        // رقم الآية في نهاية الآية نفسها كما في المصحف، فلا يبقى سطر فارغ.
-        Container(
-          width: 30,
-          height: 30,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: colors.primary.withValues(alpha: 0.55)),
-          ),
-          child: Text(
-            arabicDigits(verse.ayah),
-            style: TextStyle(
-              fontFamily: TarteelTokens.bodyFontFamily,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: colors.primary,
-            ),
-          ),
-        ),
-      ],
-    );
-    final translationText = translation;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: TarteelTokens.spaceMd),
-        padding: highlighted
-            ? const EdgeInsets.all(TarteelTokens.spaceSm)
-            : EdgeInsets.zero,
-        decoration: highlighted
-            ? BoxDecoration(
-                color: highlightStyle == VerseHighlightStyle.fill
-                    ? Color.alphaBlend(
-                        colors.primary.withValues(alpha: 0.16),
-                        colors.surface,
-                      )
-                    : null,
-                borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
-                border: highlightStyle == VerseHighlightStyle.underline
-                    ? Border(
-                        bottom: BorderSide(color: colors.primary, width: 2),
-                      )
-                    : null,
-              )
-            : null,
-        child: translationText == null
-            ? row
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  row,
-                  Padding(
-                    padding: const EdgeInsets.only(
-                        top: TarteelTokens.spaceXs,
-                        left: TarteelTokens.spaceSm,
-                        right: TarteelTokens.spaceSm),
-                    // النص اللاتيني بيتعرض باتجاه LTR جوه صفحة RTL، وإلا
-                    // النقطة بتقفز لأول السطر (`.Say, He is Allah`).
-                    child: Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: Text(
-                        translationText,
-                        textAlign: TextAlign.right,
-                        style: TextStyle(
-                          fontFamily: TarteelTokens.bodyFontFamily,
-                          fontSize: fontSize * 0.68,
-                          height: 1.55,
-                          color: colors.onSurface.withValues(alpha: 0.9),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
       ),
     );
   }
