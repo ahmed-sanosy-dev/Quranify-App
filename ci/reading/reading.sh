@@ -639,19 +639,24 @@ go_home
 dump rhome >/dev/null 2>&1
 say "  home_nodes:"
 ui all "$DIR/rhome.xml" 2>/dev/null | head -18 | while IFS= read -r l; do say "    $l"; done
-say "  mushaf_tab=$(tap_ui rhome "المصحف" exact bottom)"
-sleep 4
+say "  mushaf_icon=$(tap_ui rhome "المصحف" exact top)"
+sleep 6
 dump rsura >/dev/null 2>&1
+say "  mushaf_icon_nodes:"
+ui all "$DIR/rsura.xml" 2>/dev/null | head -10 | while IFS= read -r l; do say "    $l"; done
 say "  open_surah=$(tap_ui rsura "الفاتحة" contains top)"
-sleep 7
+sleep 8
 dump rpage >/dev/null 2>&1
-if [ "$(python3 "$VERSES" "$DIR/rpage.xml" 2>/dev/null | head -1)" = "verse_nodes=0" ]; then
-  say "  mushaf_icon_retry=$(tap_ui rpage "المصحف" exact top)"
-  sleep 5
-  dump rsura2 >/dev/null 2>&1
-  say "  open_surah2=$(tap_ui rsura2 "الفاتحة" contains top)"
-  sleep 7
+VN="$(python3 "$VERSES" "$DIR/rpage.xml" 2>/dev/null | head -1)"
+say "  first_try=$VN"
+if [ "$VN" = "verse_nodes=0" ]; then
+  say "  pages_tab=$(tap_ui rsura "صفحات" contains top)"
+  sleep 6
+  dump rpage2 >/dev/null 2>&1
+  say "  open_surah_retry=$(tap_ui rpage2 "الفاتحة" contains top)"
+  sleep 8
   dump rpage >/dev/null 2>&1
+  say "  second_try=$(python3 "$VERSES" "$DIR/rpage.xml" 2>/dev/null | head -1)"
 fi
 say "  surah_list_nodes:"
 ui all "$DIR/rsura.xml" 2>/dev/null | head -10 | while IFS= read -r l; do say "    $l"; done
