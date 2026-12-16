@@ -209,7 +209,9 @@ class MainActivity : AudioServiceActivity() {
                                 TarteelPrayerWidgetProvider.KEY_NEXT_LABEL,
                                 call.argument<String>("next_label"),
                             )
-                            for (key in listOf("fajr", "dhuhr", "asr", "maghrib", "isha")) {
+                            // الشروق كمان: خانة سادسة في الودجت. من غيره كانت
+                            // بتفضل `--:--` (مقاس ١٦ ديسمبر في شجرة الإتاحة).
+                            for (key in listOf("fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha")) {
                                 editor.putLong(
                                     TarteelPrayerWidgetProvider.KEY_TIME_PREFIX + key,
                                     call.argument<Long>("time_" + key) ?: 0L,

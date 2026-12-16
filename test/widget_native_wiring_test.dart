@@ -22,7 +22,10 @@ void main() {
     final manifest = _read('android/app/src/main/AndroidManifest.xml');
     expect(manifest, contains('android:name="com.tarteel.app.MainActivity"'),
         reason: 'من غير كده قناة tarteel/widget مش موجودة أصلًا');
-    expect(manifest, isNot(contains('android:name="com.ryanheise.audioservice.AudioServiceActivity"')),
+    expect(
+        manifest,
+        isNot(contains(
+            'android:name="com.ryanheise.audioservice.AudioServiceActivity"')),
         reason: 'الـactivity لازم تكون MainActivity عشان تسجّل القناة');
     // لازم تفضل شايلة شاشة البداية والـintent الرئيسي زي ما كانت.
     expect(manifest, contains('android.intent.action.MAIN'));
@@ -61,8 +64,8 @@ void main() {
   });
 
   test('الودجت بيحسب آية اليوم ويكتب الـprefs بنفسه', () {
-    final provider =
-        _read('android/app/src/main/kotlin/com/tarteel/app/TarteelWidgetProvider.kt');
+    final provider = _read(
+        'android/app/src/main/kotlin/com/tarteel/app/TarteelWidgetProvider.kt');
     expect(provider, contains('DailyVerseNative.choose('));
     expect(provider, contains('choice.needsWrite'));
     expect(provider, contains('prefs.edit()'),
@@ -80,11 +83,11 @@ void main() {
     expect(bridge, contains("invokeMethod<void>('refresh')"));
     expect(bridge, isNot(contains("invokeMethod<void>('update'")),
         reason: 'مفيش نص آية بيتكتب من Dart — مصدر واحد للنص في الـnative');
-    final generated =
-        _read('android/app/src/main/kotlin/com/tarteel/app/DailyVerseNative.kt');
+    final generated = _read(
+        'android/app/src/main/kotlin/com/tarteel/app/DailyVerseNative.kt');
     expect(generated, contains('TEXT_VERSION'));
-    final provider =
-        _read('android/app/src/main/kotlin/com/tarteel/app/TarteelWidgetProvider.kt');
+    final provider = _read(
+        'android/app/src/main/kotlin/com/tarteel/app/TarteelWidgetProvider.kt');
     expect(provider, contains('KEY_TEXT_VERSION'),
         reason: 'من غير البصمة المحفوظ القديم ما بيتجددش أبدًا');
   });
@@ -103,8 +106,8 @@ void main() {
           reason: '$path لسه بيستخدم واجهة تحديث تانية');
     }
     // النص الافتراضي من strings.xml بيتقرا جوه فرع الجدول الفاضي بس.
-    final generated =
-        _read('android/app/src/main/kotlin/com/tarteel/app/DailyVerseNative.kt');
+    final generated = _read(
+        'android/app/src/main/kotlin/com/tarteel/app/DailyVerseNative.kt');
     final emptyBranch = generated.indexOf('if (table.isEmpty())');
     expect(emptyBranch, greaterThan(0));
     final defaultUse = generated.indexOf('Payload(defaultTitle, defaultBody');
@@ -115,10 +118,21 @@ void main() {
   });
 
   test('جدول الـnative متولّد من مصدر Dart', () {
-    final generated =
-        _read('android/app/src/main/kotlin/com/tarteel/app/DailyVerseNative.kt');
+    final generated = _read(
+        'android/app/src/main/kotlin/com/tarteel/app/DailyVerseNative.kt');
     expect(generated, contains('ملف مولَّد'));
     expect(generated, contains('tool/sync_daily_verses.dart'));
     expect(_read('tool/sync_daily_verses.dart'), contains('renderKotlin'));
+  });
+
+  test('الشروق بيتحفظ مع باقي المواقيت (مش `--:--` في الودجت)', () {
+    final activity =
+        File('android/app/src/main/kotlin/com/tarteel/app/MainActivity.kt')
+            .readAsStringSync();
+    final loop = RegExp(r'listOf\("fajr", "sunrise", "dhuhr"')
+        .allMatches(activity)
+        .length;
+    expect(loop, greaterThanOrEqualTo(2),
+        reason: 'النهارده وبكرة الاتنين لازم يشيلوا الشروق');
   });
 }

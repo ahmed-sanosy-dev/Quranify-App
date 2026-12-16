@@ -11,6 +11,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_background"
+    android:layoutDirection="rtl"
     android:orientation="vertical"
     android:paddingStart="12dp"
     android:paddingTop="11dp"
@@ -111,31 +112,23 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="match_parent"
+        <TextView
+            android:id="@+id/prayer_widget_countdown"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:includeFontPadding="false"
+            android:text="ساعة و٥٩ دقيقة"
+            android:textColor="#2FD8A8"
+            android:textSize="13sp" />
 
-            <TextView
-                android:id="@+id/prayer_widget_remaining_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:text="متبقي للأذان"
-                android:textColor="#9BB0AA"
-                android:textSize="9sp" />
-
-            <TextView
-                android:id="@+id/prayer_widget_countdown"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:includeFontPadding="false"
-                android:text="ساعة و٥٩ دقيقة"
-                android:textColor="#2FD8A8"
-                android:textSize="13sp" />
-        </LinearLayout>
+        <TextView
+            android:id="@+id/prayer_widget_remaining_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:text="متبقي للأذان"
+            android:textColor="#9BB0AA"
+            android:textSize="9sp" />
     </LinearLayout>
 
     <LinearLayout

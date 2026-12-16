@@ -1,12 +1,11 @@
 import 'dart:async';
 
-import 'dart:developer' as dev;
-
 import 'package:flutter/foundation.dart';
 
 import 'package:flutter/material.dart';
 import 'package:quran_fi/components/drill_chevron.dart';
 import 'package:quran_fi/components/hijri_banner.dart';
+import 'package:quran_fi/services/adhan_alarms.dart';
 import 'package:quran_fi/services/adhan_scheduler.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
@@ -170,8 +169,24 @@ class _PrayerTimesPageState extends State<PrayerTimesPage>
     if (state == AppLifecycleState.resumed) unawaited(_recheckExactAlarms());
   }
 
+  /// إذن المنبّهات الدقيقة من نفس المصدر اللي الـscheduler بيستخدمه
+  /// (`AdhanAlarms`). لو الاتنين اختلفوا، الشاشة بتقول حاجة والجدولة بتعمل
+  /// حاجة تانية — وده اللي حصل في قياس ١٦ ديسمبر.
+  Future<bool> _exactAllowed() async {
+    final alarms =
+        getIt.isRegistered<AdhanAlarms>() ? getIt<AdhanAlarms>() : null;
+    if (alarms != null) {
+      try {
+        return await alarms.canScheduleExact();
+      } catch (_) {
+        // منصة مش أندرويد: نرجع لبوابة الإشعارات.
+      }
+    }
+    return await _gateway?.canScheduleExact() ?? true;
+  }
+
   Future<void> _recheckExactAlarms() async {
-    final exact = await _gateway?.canScheduleExact() ?? true;
+    final exact = await _exactAllowed();
     if (!mounted) return;
     final changed = exact != _exactOk;
     setState(() => _exactOk = exact);
@@ -180,10 +195,11 @@ class _PrayerTimesPageState extends State<PrayerTimesPage>
 
   Future<void> _init() async {
     await _settings.load();
-    final exact = await _gateway?.canScheduleExact() ?? true;
-    // سطر في الكونسول يقول القيمة اللي اتقاس عليها القرار، عشان أي dump
-    // على الجهاز يوضّح ليه الكارت ظاهر أو مخفي.
-    dev.log('exact alarms allowed=$exact', name: 'tarteel.adhan');
+    final exact = await _exactAllowed();
+    // سطر في الـlogcat يقول القيمة اللي اتقاس عليها القرار. `debugPrint` مش
+    // `developer.log`: التانية مش بتوصل logcat في الـrelease، وده اللي خلّى
+    // السطر ما يظهرش في قياس ١٦ ديسمبر.
+    debugPrint('tarteel.adhan exact alarms allowed=$exact');
     if (mounted) {
       setState(() {
         _exactOk = exact;

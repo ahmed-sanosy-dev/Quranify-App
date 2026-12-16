@@ -76,6 +76,13 @@ void main() {
     expect(service.contains('NotificationManager.IMPORTANCE_HIGH'), isTrue);
     expect(service.contains('NotificationManager.IMPORTANCE_LOW'), isFalse);
     expect(service.contains('setSound(null, null)'), isTrue);
+    // ١٦ ديسمبر ٢٠٢٦: الكارت كان من غير خلفية، فالنص الكريمي وقع على سطح
+    // الإشعار الأبيض. الخلفية والألوان من الثيم المختار.
+    expect(service.contains('setBackgroundColor", theme.surface'), isTrue);
+    expect(service.contains('setTextColor(R.id.adhan_card_title, theme.text)'),
+        isTrue);
+    // أزرار حقيقية جنب الكارت عشان المشغّلات اللي ما بتـinflateش content view.
+    expect(service.contains('.addAction(0, "إيقاف الأذان", stop)'), isTrue);
     // ١٦ ديسمبر ٢٠٢٦: القناة كانت بتتشال بعد كل أذان (mDeleted=true)،
     // فتضيع إعدادات المستخدم فيها. الحذف للقناة القديمة بس، مرة واحدة.
     expect(service.contains('deleteNotificationChannel(CHANNEL_ID)'), isFalse,

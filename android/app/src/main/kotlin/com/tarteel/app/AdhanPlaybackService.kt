@@ -294,7 +294,13 @@ class AdhanPlaybackService : Service() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        // ألوان الكارت من الثيم المختار: من غير خلفية صريحة، النص الكريمي كان
+        // بيقع على سطح الإشعار الأبيض ومش بيتقرا (مقاس ١٦ ديسمبر).
+        val theme = WidgetTheme.current(this)
         val card = RemoteViews(packageName, R.layout.adhan_card).apply {
+            setInt(R.id.adhan_card_root, "setBackgroundColor", theme.surface)
+            setTextColor(R.id.adhan_card_title, theme.text)
+            setTextColor(R.id.adhan_card_remaining, theme.secondaryText)
             setTextViewText(R.id.adhan_card_title, "الأذان يُبثّ الآن")
             setTextViewText(R.id.adhan_card_remaining, remainingText())
             setTextViewText(R.id.adhan_card_mute, if (muted) "فتح الصوت" else "كتم")
@@ -311,6 +317,10 @@ class AdhanPlaybackService : Service() {
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             // الكارت مخصّص: الزراير التلاتة اللي المستخدم بيشوفها هي نفسها اللي
             // في السجل. MediaStyle كان بيعرض «Pause» واحدة بس (مقاس ١٦ ديسمبر).
+            // أزرار حقيقية كمان جنب الكارت: المشغّلات اللي ما بتـinflateش
+            // content view مخصّص لسه بتعرض إيقاف/كتم.
+            .addAction(0, "إيقاف الأذان", stop)
+            .addAction(0, if (muted) "فتح الصوت" else "كتم", muteIntent)
             .setCustomContentView(card)
             .setCustomBigContentView(card)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
