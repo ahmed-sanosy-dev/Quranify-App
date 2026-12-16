@@ -1171,7 +1171,10 @@ class _ProtectionBadge extends StatelessWidget {
 /// النهائية يتغيّر هنا بس.
 const String kPrayerInitErrorTitle = 'تعذّر تجهيز المواقيت';
 const String kPrayerInitErrorBody =
-    'حدث خطأ أثناء تجهيز المواقيت. أعد المحاولة.';
+    // §٢٦ سطر ٩٢٧: النص يسمّي اللي فشل فعلًا (التجهيز) لا الشبكة ولا الموقع،
+    // ويقول للمستخدم إن المعروض ما زال صالحًا — الخطأ لا يمحو بيانات صحيحة.
+    'لم يكتمل التجهيز: خدمة في النظام لم تستجب عند بدء التشغيل. '
+    'المواقيت أدناه محفوظة، وهي صحيحة لهذا اليوم.';
 const String kPrayerInitRetry = 'إعادة المحاولة';
 
 class _PrayerInitError extends StatelessWidget {

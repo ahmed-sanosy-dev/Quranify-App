@@ -14,6 +14,14 @@ import 'package:quran_fi/l10n/app_localizations.dart';
 extension LocalizedDigits on AppLocalizations {
   String digits(Object value) =>
       localeName.startsWith('ar') ? arabicDigits(value) : value.toString();
+
+  /// عدد بكسور: الفاصلة العشرية عربية `٫` (U+066B) في العربية، لاتينية في
+  /// الإنجليزية. §٣ سطر ٧٧: «٤٫٩» لا «٤.٩» — النقطة في العربي بتفصل جمل.
+  String decimal(num value, {int fractionDigits = 1}) {
+    final text = value.toStringAsFixed(fractionDigits);
+    if (!localeName.startsWith('ar')) return text;
+    return arabicDigits(text).replaceAll('.', '\u066B');
+  }
 }
 
 const List<String> _arabicIndic = <String>[
