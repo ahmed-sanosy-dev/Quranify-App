@@ -513,7 +513,13 @@ class _MyHomePageState extends State<MyHomePage> {
                           onSelected: _selectTabIndex,
                           items: <TarteelNavItem>[
                             TarteelNavItem(
-                                icon: Icons.access_time,
+                                // عيلة واحدة للتبويبات: كلها مصمتة
+                                // (١٦ ديسمبر ٢٠٢٦). مفيش نسخة outlined
+                                // للبوصلة — `Icons.explore_outlined` هي نفس
+                                // القرص المصمت — فالعيلة المختلطة كانت
+                                // هتفضل بأوزان مختلفة. والفرق بين المختار
+                                // وغيره: لون التمييز + اللافتة + الحبّة.
+                                icon: Icons.access_time_filled,
                                 label: l10n.tabPrayerTimes),
                             TarteelNavItem(
                                 icon: Icons.menu_book, label: l10n.tabMushaf),

@@ -25,6 +25,8 @@ import 'package:quran_fi/pages/asma_allah_page.dart';
 import 'package:quran_fi/pages/mushaf_page.dart';
 import 'package:quran_fi/pages/about_page.dart';
 import 'package:quran_fi/pages/videos_page.dart';
+import 'package:quran_fi/models/surah.dart';
+import 'package:quran_fi/pages/surahs_page.dart';
 import 'package:quran_fi/pages/settings_page.dart';
 import 'package:quran_fi/services/download_manager.dart';
 import 'package:quran_fi/services/download_source.dart';
@@ -95,6 +97,19 @@ void main() {
     'السبحة': () => const TasbihPage(),
     'أسماء الله الحسنى': () => const AsmaAllahPage(),
     'المصحف': () => const MushafPage(),
+    'المصحف (قائمة السور)': () => SurahsPage(
+          surahIconKey: GlobalKey(),
+          surahs: getIt<PageManager>().surahs,
+          isFavoritesPage: false,
+          isListView: true,
+        ),
+    'البحث (صفر نتيجة)': () => SurahsPage(
+          surahIconKey: GlobalKey(),
+          surahs: const <Surah>[],
+          isFavoritesPage: false,
+          isListView: true,
+          isSearching: true,
+        ),
     'عن التطبيق': () => const AboutPage(),
     'تلاوات مرئية': () => const VideosPage(),
   };
