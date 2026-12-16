@@ -1,0 +1,137 @@
+== تحقّق النسخة المسلَّمة v1.0.10-test20 (v5) ==
+  harness_sha=8635055d343cc6eb5a9cee97fd5733b7710c01ef
+  apk_path=apk/app-x86_64-release.apk
+  apk_file_sha256=8e00eb5713a79ec4df477478f0217b515c2da03f08282fb906bf7367ca62576a
+  apk_file_bytes=55580263
+== 1) التنصيب ==
+  boot_completed_after=00s
+  dump_dg_0=ok bytes=4156 mode=plain
+  dialog_0_tap=Wait@540 1359
+  dump_dg_1=ok bytes=5945 mode=plain
+  dialogs=clear_after_1
+  install=Success
+  version=versionName=1.0.10
+  version_code=versionCode=4014minSdk=24targetSdk=36
+  pm_path=/data/app/~~SyMmpMof4SAqDEOkpB1DNQ==/com.tarteel.app-AgFJmKYscfcSRVQEKVCgAQ==/base.apk
+  device_apk_sha256=8e00eb5713a79ec4df477478f0217b515c2da03f08282fb906bf7367ca62576a
+  device_apk_bytes=55580263
+== 2) الفتح ==
+  resolve_activity=com.tarteel.app/.MainActivity
+  amstart_0=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Status: ok LaunchState: COLD Activity: com.google.android.permissioncontroller/com.an
+  dump_dg_0=ok bytes=4156 mode=plain
+  dialog_0_tap=Wait@540 1359
+  dump_dg_1=ok bytes=440 mode=plain
+  dialogs=clear_after_1
+  amstart_0_focus=  mCurrentFocus=Window{1542e1f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLaunc
+  amstart_0_resumed=    topResumedActivity=ActivityRecord{9ccddd4 u0 com.google.android.permissioncontroller/com.android.permissioncontrolle
+  amstart_1=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Warning: Activity not started, intent has been delivered to currently running top-mos
+  dump_dg_0=ok bytes=4156 mode=plain
+  dialog_0_tap=Wait@540 1359
+  dump_dg_1=ok bytes=5110 mode=plain
+  dialog_1_tap=Allow@540 1306
+  dump_dg_2=ok bytes=5110 mode=plain
+  dialog_2_tap=Allow@540 1306
+  dump_dg_3=ok bytes=4156 mode=plain
+  dialog_3_tap=Wait@540 1359
+  dump_dg_4=ok bytes=413 mode=plain
+  dialogs=clear_after_4
+  amstart_1_focus=  mCurrentFocus=Window{1542e1f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLaunc
+  amstart_1_resumed=    topResumedActivity=ActivityRecord{2ddf5eb u0 com.tarteel.app/.MainActivity t8}
+  amstart_2=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Warning: Activity not started, intent has been delivered to currently running top-mos
+  dump_dg_0=ok bytes=4156 mode=plain
+  dialog_0_tap=Wait@540 1359
+  dump_dg_1=ok bytes=16886 mode=plain
+  dialog_1_tap=فهمت@540 1969
+  dump_dg_2=ok bytes=4156 mode=plain
+  dialog_2_tap=Wait@540 1359
+  dump_dg_3=ok bytes=16886 mode=plain
+  dialog_3_tap=فهمت@540 1969
+  dump_dg_4=ok bytes=4156 mode=plain
+  dialog_4_tap=Wait@540 1359
+  dump_dg_5=ok bytes=16886 mode=plain
+  dialog_5_tap=فهمت@540 1969
+  dump_dg_6=ok bytes=4156 mode=plain
+  dialog_6_tap=Wait@540 1359
+  dump_dg_7=ok bytes=4156 mode=plain
+  dialog_7_tap=Wait@540 1359
+  dump_dg_8=ok bytes=16886 mode=plain
+  dialog_8_tap=فهمت@540 1969
+  dump_dg_9=ok bytes=4156 mode=plain
+  dialog_9_tap=Wait@540 1359
+  dump_dg_10=ok bytes=16886 mode=plain
+  dialog_10_tap=فهمت@540 1969
+  dump_dg_11=ok bytes=4156 mode=plain
+  dialog_11_tap=Wait@540 1359
+  dialogs=still_dirty
+  amstart_2_focus=  mCurrentFocus=Window{1542e1f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLaunc
+  amstart_2_resumed=    topResumedActivity=ActivityRecord{2ddf5eb u0 com.tarteel.app/.MainActivity t8}
+  amstart_3=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Warning: Activity not started, intent has been delivered to currently running top-mos
+  dump_dg_0=ok bytes=4156 mode=plain
+  dialog_0_tap=Wait@540 1359
+  dump_dg_1=ok bytes=13076 mode=plain
+  dialogs=clear_after_1
+  amstart_3_focus=  mCurrentFocus=Window{1542e1f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLaunc
+  amstart_3_resumed=    topResumedActivity=ActivityRecord{2ddf5eb u0 com.tarteel.app/.MainActivity t8}
+  amstart_4=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Warning: Activity not started, intent has been delivered to currently running top-mos
+  dump_dg_0=ok bytes=4156 mode=plain
+  dialog_0_tap=Wait@540 1359
+  dump_dg_1=ok bytes=13076 mode=plain
+  dialogs=clear_after_1
+  amstart_4_focus=  mCurrentFocus=Window{1542e1f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLaunc
+  amstart_4_resumed=    topResumedActivity=ActivityRecord{2ddf5eb u0 com.tarteel.app/.MainActivity t8}
+  amstart_5=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Warning: Activity not started, intent has been delivered to currently running top-mos
+  dump_dg_0=ok bytes=4156 mode=plain
+  dialog_0_tap=Wait@540 1359
+  dump_dg_1=ok bytes=13076 mode=plain
+  dialogs=clear_after_1
+  amstart_5_focus=  mCurrentFocus=Window{1542e1f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLaunc
+  amstart_5_resumed=    topResumedActivity=ActivityRecord{2ddf5eb u0 com.tarteel.app/.MainActivity t8}
+  start_app=FAILED focus=  mCurrentFocus=Window{1542e1f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLaunc
+  dump_shell0=ok bytes=4156 mode=plain
+  shot=rel_shell0.png bytes=134934
+  shell0_focus=  mCurrentFocus=Window{1542e1f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLaunc
+  shell0_texts=3
+  shell0_tour_fahmt=0
+== 3) تبويب المصحف في الشريط السفلي ==
+  rel_nav_mushaf_xy=NONE
+  rel_path=NAV_TAB_NOT_FOUND
+== 4) دوسة على أول سورة ==
+  rel_surah_row= name=البقرة
+  dump_dg_0=ok bytes=4156 mode=plain
+  dialog_0_tap=Wait@540 1359
+  dump_dg_1=ok bytes=13076 mode=plain
+  dialogs=clear_after_1
+  dump_page=ok bytes=4156 mode=plain
+  page_tree=OK
+  shot=rel_page.png bytes=134934
+  page_focus=  mCurrentFocus=Window{1542e1f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLaunc
+  page_texts=3
+  page_basmala=NO
+    basmala_node=NONE
+  page_juz_band=NO
+    juz_node=NONE
+  page_pageno_digits:
+  page_old_surface_icons=0
+  page_old_surface_meta=0
+== 5) (أ) بعد فتح السورة مباشرة — من غير أي دوسة زيادة ==
+  A_app_pid=5043
+  A_audio_bytes=19147
+  A_started_lines=0
+  A_audio_line=NONE
+  A_audio_started=0
+  A_media_session=media-session com.tarteel.app/media-session (userId=0)
+    A_session_state=null
+    A_session_state=PlaybackState
+    A_session_state=ERROR
+  A_page_tree=OK
+  A_play_candidates=0
+  shot=rel_A_page.png bytes=134934
+== 6) (ب) مسار الآية ==
+  dump_sheet=ok bytes=4156 mode=plain
+  sheet_tree=OK
+  shot=rel_B_sheet.png bytes=134934
+  sheet_texts=3
+  sheet_has_tashgheel=NO
+  B_play_xy=NONE
+  B_play=NOT_FOUND
+== نهاية تحقّق النسخة ==
