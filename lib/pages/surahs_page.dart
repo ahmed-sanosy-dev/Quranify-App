@@ -547,6 +547,16 @@ class _KhatmaEntryCardState extends State<_KhatmaEntryCard> {
   }
 }
 
+/// موضع الوقوف «د:ثث» بأرقام عربية-هندية.
+///
+/// ١٦ ديسمبر ٢٠٢٦: كان `'$minutes:$seconds'` بأرقام لاتينية، والجولدن كشفها
+/// (`8:32` في `home-resume.png`). كل رقم المستخدم بيعدّه عربي-هندي.
+String sessionClockLabel(Duration duration) {
+  final minutes = duration.inMinutes;
+  final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+  return arabicDigits('$minutes:$seconds');
+}
+
 /// بطاقة «كمّل من حيث وقفت»: آخر سورة وموضع الوقوف بعد إعادة فتح التطبيق.
 class _ResumeCard extends StatelessWidget {
   const _ResumeCard({required this.session, required this.onTap});
@@ -554,11 +564,7 @@ class _ResumeCard extends StatelessWidget {
   final LastSession session;
   final VoidCallback onTap;
 
-  static String _clock(Duration duration) {
-    final minutes = duration.inMinutes;
-    final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return '$minutes:$seconds';
-  }
+  static String _clock(Duration duration) => sessionClockLabel(duration);
 
   @override
   Widget build(BuildContext context) {
