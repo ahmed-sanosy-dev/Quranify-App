@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:quran_fi/services/bundled_translation.dart';
+import 'package:quran_fi/themes/tarteel_theme.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 /// خيارات الآية كبطاقة مثبّتة على الآية نفسها (مواصفات التصميم §١٩٫٥).
@@ -87,11 +88,7 @@ class VerseOptionsCard extends StatelessWidget {
               ),
             ),
             // نفس فاصل الشعر المستخدم في التطبيق كله، مش خط جديد.
-            Divider(
-              height: 1,
-              thickness: 1,
-              color: Theme.of(context).dividerColor,
-            ),
+            Divider(height: 1, thickness: 1, color: context.hair),
             Expanded(
               child: _TranslationValueRow(
                 onTap: () => onPick(VerseOption.translate),

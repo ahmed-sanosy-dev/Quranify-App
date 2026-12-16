@@ -37,6 +37,7 @@ import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/themes/app_themes.dart';
 import 'package:quran_fi/pages/widgets/tarteel_bottom_nav.dart';
+import 'package:quran_fi/themes/tarteel_theme.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:quran_fi/themes/theme_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -969,6 +970,7 @@ class _ThemeCards extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: context.tarteelPalette.surface,
+        border: Border.all(color: context.hair),
         borderRadius: BorderRadius.circular(TarteelTokens.radiusMd),
       ),
       child: Row(
@@ -1143,7 +1145,10 @@ Widget settingsTile(BuildContext context,
         IconData? icon}) =>
     Container(
       decoration: BoxDecoration(
+          // حاوية = `--surface` بحد `--hair` (قاعدة ١٦ ديسمبر ٢٠٢٦)، مش لون
+          // تراكب. `chip` بقى للطبقات جوه الحاوية بس.
           color: Theme.of(context).colorScheme.secondary,
+          border: Border.all(color: context.hair),
           borderRadius: BorderRadius.circular(TarteelTokens.radiusMd)),
       // الصف ٥٠ ارتفاع في التصميم، ومينفعش يقل عن ٤٨ (أقل مسافة لمس).
       constraints: const BoxConstraints(minHeight: 50),
