@@ -80,11 +80,16 @@ class PlaybackSpeedSettings extends ChangeNotifier {
     await _save();
   }
 
-  /// اختيار المستخدم من الواجهة: القيمة تتغيّر والإعداد يتفعّل، لأن اختيار
-  /// سرعة معناه إنه عايز يسمع بيها.
+  /// اختيار المستخدم من الواجهة.
+  ///
+  /// اختيار سرعة غير ١ معناه إنه عايز يسمع بيها ⇒ يتفعّل.
+  /// **واختيار «١×» معناه إنه مش عايز تسريع ⇒ إطفاء**، مش «تفعيل بسرعة ١».
+  /// من غير التفريق ده، المستخدم اللي اختار ١× بيفضل الإعداد مفعّل ومفيش
+  /// طريقة في الواجهة تقفله تاني (`setEnabled(false)` مكانش بيتنادى من
+  /// أي مكان في `lib/`).
   Future<void> choose(PlaybackSpeed value) async {
     speed = value;
-    enabled = true;
+    enabled = value.value != 1.0;
     notifyListeners();
     await _save();
   }
