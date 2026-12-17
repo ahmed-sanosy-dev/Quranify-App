@@ -20,6 +20,12 @@ void main() {
   setUpAll(loadAppFonts);
 
   Future<void> pumpNav(WidgetTester tester, int selected) async {
+    // لازم سطح ٣٩٠×٨٤٤ فعلي: الافتراضي في التست ٨٠٠×٦٠٠، والسطح الافتراضي
+    // بيدي خانة ١٥٣٫٦dp بدل ٧١٫٦ — قياس على سطح غلط = رقم غلط.
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(MaterialApp(
       theme: buildTarteelTheme(
           palette: TarteelTokens.dark, brightness: Brightness.dark),
@@ -109,8 +115,9 @@ void main() {
     print(
         'WIDEST_ITEM ${widestItem.key.name} tab_item_width=${widestItem.value.toStringAsFixed(1)}dp '
         'budget=${budget.toStringAsFixed(1)}dp slack=${(budget - widestItem.value).toStringAsFixed(1)}dp');
-    // الحبّة بتخرج من نصيبها بالتصميم (OverflowBox)، فالبوابة مش
-    // «الحبّة ≤ النصيب» — البوابة إنها **متلمسش أيقونة جارها** ومفيش قص.
+    // الحبّة بتخرج من نصيبها بالتصميم (OverflowBox) — البوابة مش «الحبّة ≤
+    // النصيب»، البوابة إنها **متلمسش جارها**. الفاصل الأفقي بيتقاس من
+    // الـRenderBox بتاع الاتنين في اتجاه RTL.
     final items = tarteelNavItems(l10n);
     for (int i = 0; i < items.length; i++) {
       final item = items[i];
@@ -120,24 +127,35 @@ void main() {
               of: find.byKey(item.key),
               matching: find.byType(AnimatedContainer))
           .first);
+      final double labelLeft = tester.getTopLeft(find.text(item.label)).dx;
+      final double labelRight = tester.getBottomRight(find.text(item.label)).dx;
       double? nearest;
+      String nearestName = '';
       for (int j = 0; j < items.length; j++) {
         if (j == i) continue;
         final icon = tester.getRect(find
             .descendant(
                 of: find.byKey(items[j].key), matching: find.byType(Icon))
             .first);
-        final double gap = icon.left >= pill.right
-            ? icon.left - pill.right
-            : (pill.left >= icon.right ? pill.left - icon.right : -1);
-        if (nearest == null || gap < nearest) nearest = gap;
+        // RTL: الجار اللي على الشمال بيبدأ عند icon.left، واللي على اليمين
+        // بينتهي عند icon.right. الفاصل = الفرق الموجب في أي اتجاه.
+        final double gap = icon.left >= labelRight
+            ? icon.left - labelRight
+            : labelLeft - icon.right;
+        if (nearest == null || gap < nearest) {
+          nearest = gap;
+          nearestName = items[j].tab.name;
+        }
+        // ignore: avoid_print
+        print('RECTS ${item.tab.name} pill=${pill.left.toStringAsFixed(1)}..${pill.right.toStringAsFixed(1)} '
+            'label=${labelLeft.toStringAsFixed(1)}..${labelRight.toStringAsFixed(1)} '
+            'neighbor=${items[j].tab.name} icon=${icon.left.toStringAsFixed(1)}..${icon.right.toStringAsFixed(1)}');
       }
       // ignore: avoid_print
-      print(
-          'COLLISION ${item.tab.name} pill=${pill.width.toStringAsFixed(1)}dp '
-          'nearest_icon_gap=${nearest!.toStringAsFixed(1)}dp');
-      expect(nearest, greaterThanOrEqualTo(0),
-          reason: 'حبّة ${item.tab.name} داخلة على أيقونة جارها');
+      print('GAP ${item.tab.name} label→nearest_icon($nearestName)=${nearest!.toStringAsFixed(1)}dp');
+      // البوابة: الفاصل ≥ ٤dp — سالب = تصادم.
+      expect(nearest, greaterThanOrEqualTo(4),
+          reason: 'لافتة ${item.tab.name} فاصلها ${nearest}dp عن جارها');
     }
     final longest = widths.entries.reduce((a, b) => a.value >= b.value ? a : b);
     // ignore: avoid_print
