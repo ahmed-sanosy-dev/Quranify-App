@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:quran_fi/services/stall_detector.dart';
 import 'package:flutter/material.dart';
 import 'package:quran_fi/consts/recitations.dart';
 import 'package:quran_fi/consts/surahs.dart';
@@ -58,6 +59,11 @@ class PageManager {
   final currentSurahArabicTitleNotifier = ValueNotifier<String>('');
   final playlistNotifier = ValueNotifier<List<String>>([]);
   final progressNotifier = ProgressNotifier();
+
+  /// «التشغيل واقف»: الموضع والبَفَر مش بيتقدّموا. **إشارة عرض بس** —
+  /// مفيش إيقاف ولا تغيير حالة (١٧ ديسمبر ٢٠٢٦).
+  final ValueNotifier<bool> stalledNotifier = ValueNotifier<bool>(false);
+  final StallDetector _stall = StallDetector();
   final isFirstSongNotifier = ValueNotifier<bool>(true);
   final playButtonNotifier = PlayButtonNotifier();
   final isLastSongNotifier = ValueNotifier<bool>(true);
@@ -647,6 +653,18 @@ class PageManager {
   void _listenToCurrentPosition() {
     handlerPositionStream(_audioHandler).listen((Duration position) {
       _saveCurrentPosition(position);
+      // ١٧ ديسمبر ٢٠٢٦: نفس التيار بيغذّي كاشف الوقفة — الموضع والبَفَر
+      // والحالة من نفس المصدر اللي الشريط بيقرا منه.
+      final playing =
+          _audioHandler.playbackState.value.playing &&
+              _audioHandler.playbackState.value.processingState !=
+                  AudioProcessingState.completed;
+      final stalled = _stall.tick(
+        position: position,
+        buffered: _audioHandler.playbackState.value.bufferedPosition,
+        playing: playing,
+      );
+      if (stalledNotifier.value != stalled) stalledNotifier.value = stalled;
       final oldState = progressNotifier.value;
       // D2: الشريط ما يعرضش موضع أكبر من المدة الحقيقية.
       final total = oldState.total;
@@ -1041,10 +1059,9 @@ class PageManager {
         timer.cancel();
         return;
       }
-      if (progressNotifier.value.total > Duration.zero) {
-        timer.cancel();
-        return;
-      }
+      // ١٧ ديسمبر ٢٠٢٦: كان هنا `if (total > 0) cancel` — يعني أول ما المدة
+      // تتعرف المراقب بيقف، فالبَفَر الواقف بيفضل «شغال» للأبد. الوقفة بقت
+      // في `StallDetector` (إشارة عرض بس، مش إيقاف تشغيل).
       final idle = DateTime.now().difference(_lastProgressAt);
       if (idle < const Duration(seconds: 10)) return;
       timer.cancel();

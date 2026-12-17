@@ -4,6 +4,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:quran_fi/services/position_stream.dart';
+import 'package:quran_fi/services/stall_detector.dart';
 import 'package:quran_fi/services/word_audio.dart';
 import 'package:quran_fi/services/word_timings.dart';
 
@@ -38,6 +39,11 @@ class VersePlayer {
 
   /// الآية اللي بتتقرا دلوقتي (null = مفيش تشغيل آية-آية).
   final ValueNotifier<int?> currentAyah = ValueNotifier<int?>(null);
+
+  /// «التشغيل واقف» في وضع الآية/الكلمة — إشارة عرض بس، مفيش إيقاف
+  /// (١٧ ديسمبر ٢٠٢٦). المسار ده كان من غير أي مهلة خالص.
+  final ValueNotifier<bool> stalledNotifier = ValueNotifier<bool>(false);
+  final StallDetector _stall = StallDetector();
 
   /// الكلمة اللي بتتقرا دلوقتي في وضع كلمة-كلمة (١ = أول كلمة، null = مفيش).
   final ValueNotifier<int?> currentWord = ValueNotifier<int?>(null);
@@ -185,6 +191,9 @@ class VersePlayer {
   }
 
   void _onPosition(Duration position) {
+    // ١٧ ديسمبر ٢٠٢٦: كشف الوقفة قبل أي `return` — التيار بيبعت كل ٢٠٠ms
+    // حتى لو الموضع ثابت، فده المكان الوحيد اللي بيشوف السكون.
+    _tickStall(position);
     if (_timings.isEmpty) return;
     final word = wordAtPosition(_timings, position);
     if (word != null && currentWord.value != word) currentWord.value = word;
@@ -193,6 +202,20 @@ class VersePlayer {
       final value = (position.inMilliseconds / end).clamp(0.0, 1.0);
       if ((progress.value - value).abs() > 0.01) progress.value = value;
     }
+  }
+
+  void _tickStall(Duration position) {
+    // `valueOrNull`: التيار ممكن مايكونش اتبعتش فيه حالة لسه (مشغّل وهمي في
+    // الاختبارات)، و`.value` بيرمي وقتها. من غير حالة = مش شغّال = مش واقف.
+    final state = _handler.playbackState.valueOrNull;
+    final stalled = _stall.tick(
+      position: position,
+      buffered: state?.bufferedPosition ?? Duration.zero,
+      playing: state != null &&
+          state.playing &&
+          state.processingState != AudioProcessingState.completed,
+    );
+    if (stalledNotifier.value != stalled) stalledNotifier.value = stalled;
   }
 
   void _clearTimings() {

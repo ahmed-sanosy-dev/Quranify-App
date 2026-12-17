@@ -7,6 +7,7 @@ import 'package:flutter/gestures.dart';
 import 'package:quran_fi/pages/verse_actions_sheet.dart';
 import 'package:quran_fi/services/verse_player.dart';
 import 'package:quran_fi/services/verse_player_service.dart';
+import 'package:quran_fi/components/connection_stalled_notice.dart';
 import 'package:quran_fi/components/mushaf_page_text.dart';
 import 'package:quran_fi/components/reading_player_card.dart';
 import 'package:quran_fi/components/verse_options_card.dart';
@@ -307,6 +308,17 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     if (target >= 1 && target <= _totalPages) {
       _goTo(target);
     }
+  }
+
+  /// «جرّب تاني» من سطر الوقفة: بيعيد تشغيل نفس الآية في وضع الآية-آية،
+  /// أو بيكمّل من نفس الموضع في التلاوة المتصلة. **مش بيوقف حاجة.**
+  void _retryStalled() {
+    final verse = _playingVerse;
+    if (verse != null) {
+      unawaited(_playAyah(verse.surah, verse.ayah));
+      return;
+    }
+    if (getIt.isRegistered<PageManager>()) getIt<PageManager>().play();
   }
 
   Future<void> _playAyah(int surah, int ayah) async {
@@ -661,6 +673,14 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     // الفهرس) — المشغّل الرئيسي شغّال ومفيش آية مختارة. قبل كده كان الصوت
     // بيمشي والشاشة ساكتة: مفيش كارت ولا علامة ولا طريقة توقف.
     final continuousSurah = verses == null ? _continuousSurahId() : null;
+    // إشارة الوقفة من المشغّل اللي شغّال فعلًا: الآية-آية ليه مشغّله،
+    // والتلاوة المتصلة ليها PageManager.
+    final ValueListenable<bool> stalledSignal =
+        verses != null && _versePlayer != null
+            ? _versePlayer!.stalledNotifier
+            : (getIt.isRegistered<PageManager>()
+                ? getIt<PageManager>().stalledNotifier
+                : const AlwaysStoppedAnimation<bool>(false));
     final playerCard = verses != null
         ? ReadingPlayerCard(
             reciterName: _reciterName,
@@ -825,7 +845,22 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
               left: ReadingPlayerCard.sideInset,
               right: ReadingPlayerCard.sideInset,
               bottom: ReadingPlayerCard.bottomOffsetFor(context),
-              child: playerCard,
+              // ١٧ ديسمبر ٢٠٢٦: «الاتصال واقف» سطر فوق كارت المشغّل، مش
+              // فوقه بالمعنى اللي بيغطي — الكارت نفسه عايم، والسطر بيقف
+              // فوقه في نفس العمود فمش بيغطي محتواه.
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ValueListenableBuilder<bool>(
+                    valueListenable: stalledSignal,
+                    builder: (context, stalled, _) => ConnectionStalledNotice(
+                      visible: stalled,
+                      onRetry: _retryStalled,
+                    ),
+                  ),
+                  playerCard,
+                ],
+              ),
             ),
         ],
       ),

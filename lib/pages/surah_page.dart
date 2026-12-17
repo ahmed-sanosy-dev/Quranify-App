@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:quran_fi/components/neu_box.dart';
+import 'package:quran_fi/components/connection_stalled_notice.dart';
 import 'package:quran_fi/components/player_shapes.dart';
 import 'package:quran_fi/consts/view_shapes.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
@@ -494,6 +495,18 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                                   ],
                                 ),
                                 const SizedBox(height: 4),
+                                // ١٧ ديسمبر ٢٠٢٦: «الاتصال واقف» — سطر في
+                                // تخطيط المشغّل، مش فوق المحتوى، والصوت ما
+                                // بيتوقفش.
+                                ValueListenableBuilder<bool>(
+                                  valueListenable:
+                                      pageManager.stalledNotifier,
+                                  builder: (context, stalled, _) =>
+                                      ConnectionStalledNotice(
+                                    visible: stalled,
+                                    onRetry: pageManager.play,
+                                  ),
+                                ),
                                 ProgressBar(
                                   timeLabelLocation: TimeLabelLocation.none,
                                   // الباكدج **بيرسم** نصوص الأوقات بالـCanvas
