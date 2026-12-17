@@ -694,6 +694,19 @@ else
   say "  RESULT=NOT_MEASURED settings_did_not_open"; shot settings_fail; restore; exit 0
 fi
 say "  speed_row_paused=$(attr "$DIR/s1.xml" "سرعة التلاوة")"
+SPX="$(findxy "$DIR/s1.xml" "سرعة التلاوة")"
+say "  speed_row_xy=${SPX}"
+if [ "$SPX" != "NONE" ]; then
+  tapxy "$SPX"; sleep 4
+  dumpx speed_sheet 4
+  say "  speed_sheet_labels=$(alllabels "$DIR/speed_sheet.xml" | cut -c1-400)"
+  shot speed_sheet
+  say "  speed_row_after_tap=$(attr "$DIR/speed_sheet.xml" "سرعة التلاوة")"
+  adb_ shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
+  dumpx speed_back 4
+  say "  speed_row_after_back=$(attr "$DIR/speed_back.xml" "سرعة التلاوة")"
+  cp "$DIR/speed_back.xml" "$DIR/s1.xml"
+fi
 say "  toggle_ayah_by_ayah=$(attr "$DIR/s1.xml" "تشغيل آية آية")"
 say "  toggle_word=$(attr "$DIR/s1.xml" "تمييز الكلمة أثناء التلاوة")"
 say "  marker_row=$(attr "$DIR/s1.xml" "شكل علامة المتابعة")"
@@ -828,5 +841,18 @@ if [ "$REP" != "NONE" ]; then
 else
   say "  repeat_control=NOT_FOUND (شجرة + دوسة مطوّلة)"
 fi
+say "== 8) سرعة التلاوة أثناء التشغيل =="
+adb_ shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
+dumpx sp0 4
+SPNAV="$(python3 "$DIR/uix.py" nav "$DIR/sp0.xml" "الإعدادات" 2100)"
+say "  settings_nav_playing_xy=${SPNAV}"
+if tap_verified "$SPNAV" sp is_settings; then
+  say "  speed_row_playing=$(attr "$DIR/sp_ok.xml" "سرعة التلاوة")"
+  say "  toggle_ayah_playing=$(attr "$DIR/sp_ok.xml" "تشغيل آية آية")"
+  shot settings_playing
+else
+  say "  settings_playing=NOT_OPEN"
+fi
+say "  ms_state_after_settings=$(mstate)"
 restore
 say "== نهاية ${VLABEL} =="
