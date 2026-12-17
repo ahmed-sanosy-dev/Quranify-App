@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.tarteel.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity
+TotalTime: 2042
+WaitTime: 2053
+Complete
