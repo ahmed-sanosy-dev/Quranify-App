@@ -39,8 +39,15 @@ class BeadRingPainter extends CustomPainter {
   static double beadDiameterFor({required double radius, required int total}) {
     if (total <= 0) return 0;
     final double spacing = 2 * math.pi * radius / total;
-    return (spacing * 0.78).clamp(2.0, 12.0);
+    // الحد الأدنى ٤٫٥dp: تحته الحبّة بتبقى نقطة مش حبّة.
+    return (spacing * 0.78).clamp(4.5, 12.0);
   }
+
+  /// **حد التحوّل: لحد ٩٩ حبّة، وفوق كده قوس.**
+  ///
+  /// ٩٩٩ حبّة على دايرة ٢٠٠dp = ٠٫٥٩dp للحبّة — مستحيل تبان حبّات. بدل ما
+  /// نكدب على المستخدم بحبّات متداخلة، الشكل بيتغيّر بصراحة عند ١٠٠.
+  static bool usesBeads(int target) => target <= 99;
 
   /// قاعدة الحجم القديمة (اللي في `tasbih_page`): ثابتة على ٣ مستويات.
   /// سايبها للشاشة القديمة عشان اللي في إيد المستخدم ما يتغيّرش تحته،

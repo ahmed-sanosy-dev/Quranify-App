@@ -68,7 +68,6 @@ class SbStrings {
       'مصحف ومواقيت وأذكار في تطبيق واحد. يعمل بلا إنترنت بعد التنزيل.';
   static const String aboutVersionPrefix = 'الإصدار';
   static const String aboutLicenses = 'التراخيص';
-  static const String aboutLicensesValue = 'OFL · Apache · ISC';
   static const String aboutFonts = 'الخطوط';
   static const String aboutPrivacy = 'سياسة الخصوصية';
   static const String aboutContact = 'تواصل معنا';
@@ -143,6 +142,7 @@ class SbStrings {
   static const String homeRecent = 'آخر ما شغّلت';
   static const String homeFavorites = 'المفضلة';
   static const String homeVerseOfDay = 'آية اليوم';
+  static const String khatmaTitle = 'الختمة';
   static const String homeLoadingSubtitle = 'جارٍ تجهيز صفحتك…';
   static const String homeEmptyTitle = 'لم تشغّل سورة بعد';
   static const String homeEmptyHint =
@@ -199,6 +199,9 @@ class SbStrings {
   static const String ok = 'تمام';
   static const String hadithAllTopics = 'الكل';
   static const String aboutSupport = 'دعم التطوير';
+  static const String aboutSupportDevValue = 'إنستجرام · @adsy_dev';
+  static const String aboutSupportPersonalValue = 'إنستجرام · @ahmed_al_sanosy';
+  static const String aboutArchiveValue = 'قناة عبد الكبير الحديدي · أرشيف الإنترنت';
   static const String aboutSupportPersonal = 'دعم شخصي';
   static const String aboutArchive = 'أرشيف التلاوات المرئية';
   static const String aboutLicencesTitle = 'التراخيص والإسناد';

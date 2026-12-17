@@ -288,7 +288,8 @@ class _CounterRing extends StatelessWidget {
                 // **الخرز هو التقدّم** — مفيش قوس فوقه، عشان ما يبقوش تقدّمين
                 // لنفس الحاجة. الحبّة الحالية مكبّرة وملوّنة، واللي خلصت
                 // مملوءة، والباقي مطفي — نفس رسّام الشاشة القديمة.
-                SizedBox(
+                if (BeadRingPainter.usesBeads(target > 0 ? target : 33))
+                  SizedBox(
                   width: 200,
                   height: 200,
                   child: CustomPaint(
@@ -302,7 +303,33 @@ class _CounterRing extends StatelessWidget {
                       onAccent: palette.surface,
                     ),
                   ),
-                ),
+                )
+                else ...<Widget>[
+                  // فوق ٩٩: قوس تقدّم ناعم — الحبّات مش ممكنة على المقاس ده.
+                  SizedBox(
+                    width: 200,
+                    height: 200,
+                    child: CircularProgressIndicator(
+                      value: 1,
+                      strokeWidth: 14,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        palette.secondaryText.withValues(alpha: 0.18),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 200,
+                    height: 200,
+                    child: CircularProgressIndicator(
+                      value: target <= 0
+                          ? 0
+                          : (count / target).clamp(0.0, 1.0).toDouble(),
+                      strokeWidth: 14,
+                      strokeCap: StrokeCap.round,
+                      valueColor: AlwaysStoppedAnimation<Color>(palette.accent),
+                    ),
+                  ),
+                ],
                 Container(
                   width: 172,
                   height: 172,

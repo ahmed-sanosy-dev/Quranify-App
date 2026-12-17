@@ -120,6 +120,19 @@ void main() {
     expect(wird.surahName, 'الكهف');
   });
 
+  test('جمع الأيام بالعربي صح (١ · ٢ · ٣–١٠ · ١١+)', () {
+    expect(KhatmaWird.arabicDays(1), 'يوم واحد');
+    expect(KhatmaWird.arabicDays(2), 'يومان');
+    expect(KhatmaWird.arabicDays(3), '٣ أيام');
+    expect(KhatmaWird.arabicDays(10), '١٠ أيام');
+    expect(KhatmaWird.arabicDays(11), '١١ يومًا');
+    expect(KhatmaWird.arabicDays(30), '٣٠ يومًا');
+    // السطر الكامل للبطاقة.
+    final KhatmaRun run = activeRun(now);
+    final KhatmaWird wird = KhatmaWird.of(run, now)!;
+    expect(wird.cardRemaining, 'متبقي ٢١٠ صفحة · ٣٠ يومًا');
+  });
+
   test('surahOfPage من فهرس تنزيل الحقيقي (٦٠٤ صفحة)', () async {
     final KhatmaDivisions divisions = await KhatmaDivisions.load();
     expect(divisions.pageStarts.length, 604);

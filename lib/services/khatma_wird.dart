@@ -16,6 +16,9 @@ class KhatmaWird {
     required this.pages,
     required this.percent,
     this.surahName,
+    this.firstPage = 0,
+    this.remainingPages = 0,
+    this.daysLeft = 0,
   });
 
   /// ورد النهاردة بالصفحات (`KhatmaRun.todayTarget`).
@@ -26,6 +29,15 @@ class KhatmaWird {
 
   /// اسم السورة اللي الورد بيبدأ منها، لو معروف.
   final String? surahName;
+
+  /// أول صفحة في ورد النهاردة (`KhatmaRun.nextUnreadPage`).
+  final int firstPage;
+
+  /// الصفحات الباقية في الختمة.
+  final int remainingPages;
+
+  /// الأيام الباقية بما فيها النهاردة.
+  final int daysLeft;
 
   /// السطر زي ما الفريم كتبه: «ورد اليوم ٧ صفحات · الكهف».
   String get line {
@@ -41,6 +53,22 @@ class KhatmaWird {
   String get surahsCardLine => 'ورد النهاردة: ${arabicDigits(pages)} صفحة · '
       '${arabicDigits(percent)}٪';
 
+  /// سطر البطاقة: «من صفحة ٣٤١ · ٧ صفحات النهاردة».
+  String get cardPages =>
+      'من صفحة ${arabicDigits(firstPage)} · ${arabicDigits(pages)} صفحات النهاردة';
+
+  /// سطر البطاقة التاني: «متبقي ٢١٠ صفحة · ٨ أيام».
+  String get cardRemaining =>
+      'متبقي ${arabicDigits(remainingPages)} صفحة · ${arabicDays(daysLeft)}';
+
+  /// جمع الأيام بالعربي: ١ يوم · ٢ يومان · ٣–١٠ أيام · ١١+ يومًا.
+  static String arabicDays(int days) {
+    if (days == 1) return 'يوم واحد';
+    if (days == 2) return 'يومان';
+    final String n = arabicDigits(days);
+    return days <= 10 ? '$n أيام' : '$n يومًا';
+  }
+
   /// من خطة شغالة. `run == null` معناها مفيش خطة — والنتيجة `null`.
   static KhatmaWird? of(
     KhatmaRun? run,
@@ -54,6 +82,9 @@ class KhatmaWird {
       pages: pages,
       percent: (run.fraction * 100).round(),
       surahName: surahName,
+      firstPage: run.nextUnreadPage,
+      remainingPages: run.remainingPages,
+      daysLeft: run.daysLeft(now),
     );
   }
 

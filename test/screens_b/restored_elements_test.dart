@@ -15,6 +15,8 @@ import 'package:quran_fi/pages/screens_b/radio_screen.dart';
 import 'package:quran_fi/pages/screens_b/tasbih_screen.dart';
 import 'package:quran_fi/pages/screens_b/videos_screen.dart';
 import 'package:quran_fi/services/hadith_repository.dart';
+import 'package:quran_fi/services/khatma_run.dart';
+import 'package:quran_fi/services/khatma_wird.dart';
 import 'package:quran_fi/consts/tasbih_adhkar.dart';
 
 import 'sb_harness.dart';
@@ -23,8 +25,15 @@ void main() {
   setUpAll(loadSbFonts);
 
   // ── الخرز: العدد = الهدف، والقطر بيتغيّر مع العدد ──
-  test('عدد الحبّات = الهدف (٣٣ · ٩٩ · ٩٩٩) والقطر بيتحسب', () {
-    for (final int target in <int>[33, 99, 999]) {
+  test('الشكل بيتغيّر عند ١٠٠: خرز لحد ٩٩ وقوس بعدها — مش تحوّل صامت', () {
+    expect(BeadRingPainter.usesBeads(33), isTrue);
+    expect(BeadRingPainter.usesBeads(99), isTrue);
+    expect(BeadRingPainter.usesBeads(100), isFalse);
+    expect(BeadRingPainter.usesBeads(999), isFalse);
+  });
+
+  test('عدد الحبّات = الهدف، ومفيش حبّة أصغر من ٤٫٥dp', () {
+    for (final int target in <int>[33, 99]) {
       final BeadRingPainter painter = BeadRingPainter(
         total: target,
         count: 0,
@@ -37,7 +46,7 @@ void main() {
       // نصف القطر الفعلي في الشاشة: ٢٠٠/٢ − ٦ = ٩٤.
       final double d =
           BeadRingPainter.beadDiameterFor(radius: 94, total: target);
-      expect(d, greaterThanOrEqualTo(2.0));
+      expect(d, greaterThanOrEqualTo(4.5));
       expect(d, lessThanOrEqualTo(12.0));
       // ignore: avoid_print
       print('BEAD total=$target diameter=${d.toStringAsFixed(2)}');
@@ -45,9 +54,10 @@ void main() {
     // ٣٣ أكبر من ٩٩ أكبر من ٩٩٩ — القاعدة بتصغّر مع العدد.
     final double d33 = BeadRingPainter.beadDiameterFor(radius: 94, total: 33);
     final double d99 = BeadRingPainter.beadDiameterFor(radius: 94, total: 99);
+    // حتى لو اتحسبت لـ٩٩٩، مبتنزلش تحت ٤٫٥ — والتحوّل للقوس بيحصل قبلها.
     final double d999 = BeadRingPainter.beadDiameterFor(radius: 94, total: 999);
     expect(d33, greaterThan(d99));
-    expect(d99, greaterThan(d999));
+    expect(d999, 4.5);
   });
 
   testWidgets('التسبيح: الخرز بيرسم بعدد الهدف، وعدّاد الدورات ظاهر', (
@@ -127,6 +137,51 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(SbStrings.aboutLicencesTitle), findsOneWidget);
     expect(find.text('نص القرآن'), findsOneWidget);
+  });
+
+  testWidgets('«عن التطبيق»: مفيش URL خام في سطر، والسطر التراخيص محسوب', (
+    WidgetTester tester,
+  ) async {
+    sizeSb(tester);
+    await tester.pumpWidget(sbHost(const AboutScreenB()));
+    await settleSb(tester);
+
+    expect(find.textContaining('http'), findsNothing,
+        reason: 'الرابط بيتفتح بالدوس، مش بيتعرض في السطر');
+    expect(find.text(SbStrings.aboutSupportDevValue), findsOneWidget);
+    expect(find.text(SbStrings.aboutSupportPersonalValue), findsOneWidget);
+    expect(find.text(SbStrings.aboutArchiveValue), findsOneWidget);
+    // السطر بيتحسب من قايمة الصفحة: عدد المصادر + أول تلات تراخيص.
+    expect(find.text(LicensesScreenB.summary), findsOneWidget);
+    expect(LicensesScreenB.summary, contains('CC BY'));
+    expect(LicensesScreenB.summary, isNot(contains('Apache')),
+        reason: 'Apache مش في قايمة التراخيص — مايظهرش في السطر');
+  });
+
+  testWidgets('الرئيسية: بطاقة «الختمة» بتظهر من الخطة مع السطر', (
+    WidgetTester tester,
+  ) async {
+    sizeSb(tester);
+    final DateTime now = DateTime.now();
+    final KhatmaRun run = KhatmaRun(
+      id: 'run-1',
+      startedAtMs: now.millisecondsSinceEpoch,
+      totalDays: 30,
+      readPages: Set<int>.from(List<int>.generate(394, (int i) => i + 1)),
+    );
+    final KhatmaWird wird = KhatmaWird.of(run, now, surahName: 'الكهف')!;
+    await tester.pumpWidget(
+      sbHost(HomeShellB(load: () async => SbHomeData(wird: wird))),
+    );
+    await settleSb(tester);
+
+    expect(find.byKey(const ValueKey<String>('sb-home-khatma')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('sb-home-wird')), findsOneWidget);
+    expect(find.text(wird.cardPages), findsOneWidget);
+    expect(find.text(wird.cardRemaining), findsOneWidget);
+    // الأرقام من الخطة: أول صفحة ٣٩٥، والباقي ٢١٠.
+    expect(wird.firstPage, 395);
+    expect(wird.remainingPages, 210);
   });
 
   testWidgets('الأحاديث: سطر المصدر والترخيص تحت كل حديث', (

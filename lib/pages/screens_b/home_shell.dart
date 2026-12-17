@@ -281,11 +281,56 @@ class _HomeSections extends StatelessWidget {
             ],
           ),
         ],
+        // بطاقة «الختمة» — الفريم فيه سطر «ورد اليوم»، والسطر مش بديل عن
+        // البطاقة: البطاقة فيها مدى الصفحات والباقي.
+        if (data.wird != null) ...<Widget>[
+          const SizedBox(height: 14),
+          _KhatmaCard(wird: data.wird!),
+        ],
         if (data.verse != null) ...<Widget>[
           const SizedBox(height: 18),
           _VerseCard(verse: data.verse!),
         ],
       ],
+    );
+  }
+}
+
+/// بطاقة «الختمة»: مدى الصفحات والباقي من نفس `KhatmaWird` اللي بيغذّي
+/// سطر «ورد اليوم» — رقم واحد، مكان واحد.
+class _KhatmaCard extends StatelessWidget {
+  const _KhatmaCard({required this.wird});
+
+  final KhatmaWird wird;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.tarteelPalette;
+    return Container(
+      key: const ValueKey<String>('sb-home-khatma'),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(kSbCardRadius),
+        border: Border.all(color: palette.lineColor),
+      ),
+      child: Row(
+        children: <Widget>[
+          Icon(Icons.flag_outlined, size: 18, color: palette.accent),
+          const SizedBox(width: TarteelTokens.spaceSm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(SbStrings.khatmaTitle, style: sbSectionLabel(context)),
+                const SizedBox(height: 3),
+                Text(wird.cardPages, style: sbCaption(context)),
+                Text(wird.cardRemaining, style: sbCaption(context)),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

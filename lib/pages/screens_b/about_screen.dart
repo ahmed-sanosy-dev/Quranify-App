@@ -11,10 +11,14 @@ import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 /// صف واحد في «عن التطبيق»: اسم + قيمة + سهم.
 class SbAboutRow {
-  const SbAboutRow({required this.title, this.value});
+  const SbAboutRow({required this.title, this.value, this.url});
 
   final String title;
   final String? value;
+
+  /// رابط خارجي — **اللافتة في `value` نص مفهوم، والرابط هنا**. ممنوع
+  /// نعرض URL خام في سطر.
+  final String? url;
 }
 
 /// محتوى الشاشة: الإصدار + الصفوف.
@@ -73,7 +77,8 @@ class AboutScreenBState extends State<AboutScreenB>
   static List<SbAboutRow> defaultRows() => <SbAboutRow>[
         SbAboutRow(
           title: SbStrings.aboutLicenses,
-          value: SbStrings.aboutLicensesValue,
+          // **مش نص مكتوب بالإيد:** بيتحسب من نفس قايمة الصفحة.
+          value: LicensesScreenB.summary,
         ),
         SbAboutRow(
           title: SbStrings.aboutFonts,
@@ -83,15 +88,18 @@ class AboutScreenBState extends State<AboutScreenB>
         // روابط الدعم — كانت في `about_page` واتشالت مع التصميم الجديد.
         SbAboutRow(
           title: SbStrings.aboutSupport,
-          value: kSupportDevUrl,
+          value: SbStrings.aboutSupportDevValue,
+          url: kSupportDevUrl,
         ),
         SbAboutRow(
           title: SbStrings.aboutSupportPersonal,
-          value: kSupportPersonalUrl,
+          value: SbStrings.aboutSupportPersonalValue,
+          url: kSupportPersonalUrl,
         ),
         SbAboutRow(
           title: SbStrings.aboutArchive,
-          value: tilawaVideoSourceUrl,
+          value: SbStrings.aboutArchiveValue,
+          url: tilawaVideoSourceUrl,
         ),
         SbAboutRow(title: SbStrings.aboutPrivacy),
         SbAboutRow(title: SbStrings.aboutContact),
@@ -138,10 +146,8 @@ class AboutScreenBState extends State<AboutScreenB>
     if (row.title == SbStrings.aboutFonts) return widget.onOpenFonts;
     if (row.title == SbStrings.aboutPrivacy) return widget.onOpenPrivacy;
     if (row.title == SbStrings.aboutContact) return widget.onOpenContact;
-    final String? value = row.value;
-    if (value != null && value.startsWith('http')) {
-      return () => _openUrl(context, value);
-    }
+    final String? url = row.url;
+    if (url != null) return () => _openUrl(context, url);
     return null;
   }
 
