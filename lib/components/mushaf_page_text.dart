@@ -66,8 +66,13 @@ class MushafPageText extends StatelessWidget {
   @visibleForTesting
   static List<Rect>? debugLastVerseRects;
 
+  /// عدّاد بناء للاختبار: كام مرة اتبنى نص الآية.
+  @visibleForTesting
+  static int debugBuilds = 0;
+
   @override
   Widget build(BuildContext context) {
+    debugBuilds++;
     final text = Text.rich(
       key: textKey,
       TextSpan(children: spans, style: style),

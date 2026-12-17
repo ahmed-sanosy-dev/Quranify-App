@@ -2,6 +2,7 @@ import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:audio_service/audio_service.dart';
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:quran_fi/pages/verse_actions_sheet.dart';
 import 'package:quran_fi/services/verse_player.dart';
@@ -32,6 +33,17 @@ import 'package:share_plus/share_plus.dart';
 ///
 /// التقسيم يأتي من `assets/quran/divisions.json` (انظر `MushafPages`)، فحدود
 /// الصفحات ليست اجتهادًا: كل صفحة تبدأ من الآية المسجّلة لها في الأصل.
+/// عدّادات بناء للاختبار فقط (١٧ ديسمبر ٢٠٢٦).
+///
+/// الغرض: إثبات إن تغيير الكلمة بيعيد بناء **الآية** مش **الصفحة**. الرقمين
+/// مطلوبين مع بعض: «الآية اتبنت» لوحدها مش دليل، و«الصفحة اتبنت صفر» لوحدها
+/// ممكن تكون الصفحة مش بتتبني أصلًا.
+@visibleForTesting
+int debugMushafShellBuilds = 0;
+
+@visibleForTesting
+int debugMushafPageViewBuilds = 0;
+
 class MushafPagesPage extends StatefulWidget {
   const MushafPagesPage({
     super.key,
@@ -48,6 +60,13 @@ class MushafPagesPage extends StatefulWidget {
   /// صفحة مبدئية صريحة (الختمة مثلًا). لو null نفتح آخر صفحة وقف عليها
   /// المستخدم — عيب R1-١ كان إن الشاشة تفتح صفحة ١ دايمًا.
   final int? initialPage;
+
+  /// آخر حالة اتبنت — منفذ للاختبار بس (١٧ ديسمبر ٢٠٢٦).
+  ///
+  /// نوعه خاص عن قصد: التست بيوصله بالاستنتاج ويستخدم
+  /// `debugSetPlayingWord`، مش بيسمّي النوع.
+  @visibleForTesting
+  static State<MushafPagesPage>? debugState;
 
   @override
   State<MushafPagesPage> createState() => _MushafPagesPageState();
@@ -68,8 +87,26 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
   static const Duration kDwell = Duration(seconds: 5);
 
   @override
+  /// بيحاكي وصول كلمة جديدة من المشغّل، بنفس المسار اللي `_onWordChanged`
+  /// بيمشيه — عشان التست يقيس الكود الحقيقي مش نسخة منه.
+  @visibleForTesting
+  void debugSetPlayingWord(int? word) {
+    _playingWord.value = word;
+  }
+
+  /// بيحاكي `_onAyahChanged` — نفس اللي بيحصل لما المشغّل يعلن آية جديدة.
+  @visibleForTesting
+  void debugSetPlayingVerse(({int surah, int ayah})? verse) {
+    setState(() {
+      _playingVerse = verse;
+      if (verse == null) _playingWord.value = null;
+    });
+  }
+
+  @override
   void initState() {
     super.initState();
+    MushafPagesPage.debugState = this;
     _current = widget.initialPage ?? 1;
     _controller = PageController(initialPage: _current - 1);
     _startDwell(_current);
@@ -170,7 +207,12 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
   ({int surah, int ayah})? _playingVerse;
 
   /// الكلمة اللي بتتقرا دلوقتي في وضع كلمة-كلمة (١ = أول كلمة).
-  int? _playingWord;
+  ///
+  /// ١٧ ديسمبر ٢٠٢٦: كانت `int?` مع `setState` على مستوى الصفحة، فكل كلمة
+  /// كانت بتعيد بناء صفحة المصحف كلها. بقت `ValueNotifier` و`_verseText`
+  /// بيلف الآية المعلَّمة بس في `ValueListenableBuilder` — **الآية تفضل
+  /// `Text.rich` واحدة**، اللي بيتغيّر هو مين بيتبني مش النص.
+  final ValueNotifier<int?> _playingWord = ValueNotifier<int?>(null);
 
   /// حالة المشغّل داخل الصفحة (§١٩٫٤).
   bool _playing = false;
@@ -241,7 +283,9 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
   void _onWordChanged() {
     final word = _versePlayer?.currentWord.value;
     if (!mounted) return;
-    setState(() => _playingWord = word);
+    // مفيش setState: اللي بيعيد الرسم هو الـValueListenableBuilder في
+    // `_verseText`، مش الصفحة.
+    _playingWord.value = word;
   }
 
   void _onAyahChanged() {
@@ -251,7 +295,7 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     setState(() {
       _playingVerse =
           (ayah == null || surah == null) ? null : (surah: surah, ayah: ayah);
-      if (_playingVerse == null) _playingWord = null;
+      if (_playingVerse == null) _playingWord.value = null;
     });
     if (_playingVerse != null) _revealVerse(_playingVerse!);
   }
@@ -417,6 +461,8 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     _playbackSub = null;
     _surahSub?.cancel();
     _surahSub = null;
+    if (MushafPagesPage.debugState == this) MushafPagesPage.debugState = null;
+    _playingWord.dispose();
     if (getIt.isRegistered<PageManager>()) {
       getIt<PageManager>().progressNotifier.removeListener(_onSurahProgress);
     }
@@ -606,6 +652,7 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
 
   @override
   Widget build(BuildContext context) {
+    debugMushafShellBuilds++;
     final colors = Theme.of(context).colorScheme;
     final pages = _pages;
 
@@ -759,7 +806,7 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
                       fontScale: _scale,
                       onVerseTap: _openVerseActions,
                       highlighted: _playingVerse,
-                      highlightedWord: _playingWord,
+                      playingWord: _playingWord,
                       highlightStyle: _highlightStyle,
                     ),
                     ),
@@ -870,7 +917,7 @@ class _PageView extends StatefulWidget {
     this.fontScale = 1,
     this.onVerseTap,
     this.highlighted,
-    this.highlightedWord,
+    this.playingWord,
     this.highlightStyle = VerseHighlightStyle.color,
   });
 
@@ -887,7 +934,9 @@ class _PageView extends StatefulWidget {
   final ({int surah, int ayah})? highlighted;
 
   /// الكلمة المعلَّمة جوه الآية دي في وضع كلمة-كلمة (١ = أول كلمة).
-  final int? highlightedWord;
+  ///
+  /// notifier مش قيمة: التغيّر بيوصل للآية نفسها بس بدل ما الصفحة كلها تتبني.
+  final ValueListenable<int?>? playingWord;
 
   /// شكل علامة المتابعة من الإعدادات.
   final VerseHighlightStyle highlightStyle;
@@ -929,6 +978,7 @@ class _PageViewState extends State<_PageView> {
 
   @override
   Widget build(BuildContext context) {
+    debugMushafPageViewBuilds++;
     final colors = Theme.of(context).colorScheme;
     final baseStyle = TextStyle(
       fontFamily: TarteelTokens.bodyFontFamily,
@@ -1228,23 +1278,52 @@ class _PageViewState extends State<_PageView> {
     TextStyle baseStyle,
     TextAlign align,
   ) {
-    final built = buildMushafVerseText(
-      verses: segment.verses,
-      colors: colors,
-      fontSize: fontSize,
-      recognizerFor: _recognizerFor,
-      highlighted: widget.highlighted,
-      highlightedWord: widget.highlightedWord,
-      style: widget.highlightStyle,
-      wordWashAlpha:
-          Theme.of(context).brightness == Brightness.light ? 0.20 : 0.26,
+    Widget withWord(int? highlightedWord) {
+      final built = buildMushafVerseText(
+        verses: segment.verses,
+        colors: colors,
+        fontSize: fontSize,
+        recognizerFor: _recognizerFor,
+        highlighted: widget.highlighted,
+        highlightedWord: highlightedWord,
+        style: widget.highlightStyle,
+        wordWashAlpha:
+            Theme.of(context).brightness == Brightness.light ? 0.20 : 0.26,
+      );
+      final textKey = mushafVerseTextKeyFor(
+          segment.verses.first.surah, segment.verses.first.ayah);
+      final segmentId =
+          '${segment.verses.first.surah}:${segment.verses.first.ayah}';
+      final segmentKey = _segmentKeys.putIfAbsent(segmentId, () => GlobalKey());
+      _textKeys[segmentKey] = built.marks;
+      return _segmentText(
+          segmentKey, textKey, built, baseStyle, align, colors, fontSize);
+    }
+
+    final word = widget.playingWord;
+    // الجزء اللي فيه الآية المعلَّمة بس هو اللي بيتبني مع كل كلمة. باقي
+    // الأجزاء في الصفحة ثابتة — وإلا كل كلمة كانت هتعيد بناء الصفحة كلها
+    // من طريق تاني (٣ أجزاء = ٣ rebuilds لكل كلمة).
+    final highlighted = widget.highlighted;
+    final isHighlightedSegment = highlighted != null &&
+        segment.verses.any((v) =>
+            v.surah == highlighted.surah && v.ayah == highlighted.ayah);
+    if (word == null || !isHighlightedSegment) return withWord(word?.value);
+    return ValueListenableBuilder<int?>(
+      valueListenable: word,
+      builder: (context, current, _) => withWord(current),
     );
-    final textKey = mushafVerseTextKeyFor(
-        segment.verses.first.surah, segment.verses.first.ayah);
-    final segmentId =
-        '${segment.verses.first.surah}:${segment.verses.first.ayah}';
-    final segmentKey = _segmentKeys.putIfAbsent(segmentId, () => GlobalKey());
-    _textKeys[segmentKey] = built.marks;
+  }
+
+  Widget _segmentText(
+    GlobalKey segmentKey,
+    Key textKey,
+    ({List<InlineSpan> spans, MushafVerseMarks marks}) built,
+    TextStyle baseStyle,
+    TextAlign align,
+    ColorScheme colors,
+    double fontSize,
+  ) {
     return KeyedSubtree(
       key: segmentKey,
       child: MushafPageText(
@@ -1287,7 +1366,7 @@ class _PageViewState extends State<_PageView> {
       interactive: interactive,
       recognizerFor: interactive ? _recognizerFor : null,
       highlighted: widget.highlighted,
-      highlightedWord: widget.highlightedWord,
+      highlightedWord: widget.playingWord?.value,
       style: widget.highlightStyle,
       // «ورق المصحف» نهارية: التصميم بيخفّف شفافية تمييز الكلمة لـ٠٫٢٠.
       wordWashAlpha:
