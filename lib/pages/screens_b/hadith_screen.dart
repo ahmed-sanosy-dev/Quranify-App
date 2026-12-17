@@ -29,6 +29,9 @@ class _HadithScreenBState extends State<HadithScreenB>
   final TextEditingController _controller = TextEditingController();
   String _query = '';
 
+  /// الباب المختار — `null` = «الكل». الفلتر ده كان في الشاشة القديمة.
+  String? _collectionId;
+
   @override
   Future<HadithLibrary> loadData() =>
       widget.load?.call() ?? const HadithRepository().load();
@@ -45,13 +48,41 @@ class _HadithScreenBState extends State<HadithScreenB>
   List<HadithItem> get _visible {
     final HadithLibrary? library = sbValue;
     if (library == null) return const <HadithItem>[];
-    if (_query.trim().isEmpty) return library.items;
-    return library.search(_query);
+    return library.search(_query, collectionId: _collectionId);
   }
 
   void _clearSearch() {
     _controller.clear();
     setState(() => _query = '');
+  }
+
+  /// نافذة «مصدر الأحاديث» — كانت في الشاشة القديمة واتشالت.
+  /// النص ده شرط ترخيص (Unlicense + مصدر البيانات)، مش محتوى اختياري.
+  Future<void> _showSource(BuildContext context) {
+    return showDialog<void>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: Text(
+          SbStrings.hadithSourceTitle,
+          style: TextStyle(fontFamily: TarteelTokens.headingFontFamily),
+        ),
+        content: Text(
+          '${SbStrings.hadithSourceLine(HadithRepository.sourceName, HadithRepository.licence)}'
+          '\n${SbStrings.hadithSourceNote}',
+          style: TextStyle(
+            fontFamily: TarteelTokens.bodyFontFamily,
+            fontSize: 13,
+            height: 1.7,
+          ),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text(SbStrings.ok),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -76,6 +107,13 @@ class _HadithScreenBState extends State<HadithScreenB>
             : SbStrings.hadithLabel(items.length, topics),
       },
       onBack: widget.onBack ?? () => Navigator.of(context).maybePop(),
+      actions: <Widget>[
+        SbIconButton(
+          icon: Icons.info_outline,
+          tooltip: SbStrings.hadithSource,
+          onPressed: () => _showSource(context),
+        ),
+      ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -89,6 +127,32 @@ class _HadithScreenBState extends State<HadithScreenB>
                 controller: _controller,
                 onChanged: (String value) => setState(() => _query = value),
                 onClear: _clearSearch,
+              ),
+            ),
+          if (sbPhase == SbPhase.ready && library != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: SizedBox(
+                height: kSbMinTapTarget,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: TarteelTokens.spaceMd,
+                  ),
+                  children: <Widget>[
+                    _TopicChip(
+                      label: SbStrings.hadithAllTopics,
+                      selected: _collectionId == null,
+                      onTap: () => setState(() => _collectionId = null),
+                    ),
+                    for (final HadithCollection c in library.collections)
+                      _TopicChip(
+                        label: c.name,
+                        selected: _collectionId == c.id,
+                        onTap: () => setState(() => _collectionId = c.id),
+                      ),
+                  ],
+                ),
               ),
             ),
           Expanded(
@@ -149,6 +213,55 @@ class _HadithScreenBState extends State<HadithScreenB>
   }
 }
 
+/// شريحة باب: «الكل» + أسماء المجموعات — الفلتر اللي كان في الشاشة القديمة.
+class _TopicChip extends StatelessWidget {
+  const _TopicChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.tarteelPalette;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 8),
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: kSbMinTapTarget),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              color: selected ? palette.accent : palette.surface,
+              borderRadius: BorderRadius.circular(kSbCardRadius),
+              border: Border.all(
+                color: selected ? palette.accent : palette.lineColor,
+              ),
+            ),
+            child: Text(
+              label,
+              style: sbCaption(context).copyWith(
+                fontWeight: FontWeight.w700,
+                color: selected ? palette.background : palette.text,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _HadithCard extends StatelessWidget {
   const _HadithCard({required this.item, required this.collectionName});
 
@@ -196,9 +309,19 @@ class _HadithCard extends StatelessWidget {
           Row(
             children: <Widget>[
               Expanded(
-                child: Text(
-                  SbStrings.hadithNumber(item.number),
-                  style: sbCaption(context),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      SbStrings.hadithNumber(item.number),
+                      style: sbCaption(context),
+                    ),
+                    // سطر المصدر والترخيص تحت كل حديث — شرط ترخيص.
+                    Text(
+                      SbStrings.hadithSourceOnly(HadithRepository.sourceName),
+                      style: sbCaption(context).copyWith(fontSize: 10.5),
+                    ),
+                  ],
                 ),
               ),
               ConstrainedBox(

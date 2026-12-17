@@ -178,6 +178,13 @@ class _AsmaCell extends StatelessWidget {
                   style: sbBody(context, size: 14),
                 ),
                 const SizedBox(height: TarteelTokens.spaceSm),
+                // «الاسم رقم ٣ من ٩٩» — كان في تفصيل الشاشة القديمة واتشال.
+                Text(
+                  SbStrings.asmaNumber(item.number),
+                  key: const ValueKey<String>('sb-asma-number'),
+                  style: sbCaption(context),
+                ),
+                const SizedBox(height: TarteelTokens.spaceSm),
                 Text(
                   SbStrings.asmaMeaning,
                   style: sbSectionLabel(context),

@@ -64,7 +64,14 @@ void main() {
     expect(find.text(SbStrings.hadithEmptyTitle), findsOneWidget);
     expect(find.text(SbStrings.hadithEmptyAction), findsOneWidget);
     expect(smallTapTargets(tester), isEmpty);
-    expect(latinDigitTexts(tester), isEmpty);
+    expect(
+      latinDigitTexts(
+        tester,
+        // اسم المستودع معرّف، مش رقم بيعدّه المستخدم.
+        except: <String>{SbStrings.hadithSourceOnly(HadithRepository.sourceName)},
+      ),
+      isEmpty,
+    );
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/hadith_empty.png'),
@@ -88,7 +95,14 @@ void main() {
     expect(find.text(SbStrings.hadithErrorTitle), findsOneWidget);
     expect(find.text(SbStrings.hadithErrorSecondary), findsOneWidget);
     expect(smallTapTargets(tester), isEmpty);
-    expect(latinDigitTexts(tester), isEmpty);
+    expect(
+      latinDigitTexts(
+        tester,
+        // اسم المستودع معرّف، مش رقم بيعدّه المستخدم.
+        except: <String>{SbStrings.hadithSourceOnly(HadithRepository.sourceName)},
+      ),
+      isEmpty,
+    );
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/hadith_error.png'),
@@ -122,7 +136,14 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.textContaining('هَاجَرَ إِلَيْهِ'), findsOneWidget);
     expect(smallTapTargets(tester), isEmpty);
-    expect(latinDigitTexts(tester), isEmpty);
+    expect(
+      latinDigitTexts(
+        tester,
+        // اسم المستودع معرّف، مش رقم بيعدّه المستخدم.
+        except: <String>{SbStrings.hadithSourceOnly(HadithRepository.sourceName)},
+      ),
+      isEmpty,
+    );
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/hadith_longtext.png'),
@@ -139,7 +160,14 @@ void main() {
     expect(find.text('حديثان · صحيح البخاري'), findsOneWidget);
     expect(find.text('حديث ١'), findsOneWidget);
     expect(find.text('حديث ٢'), findsOneWidget);
-    expect(latinDigitTexts(tester), isEmpty);
+    expect(
+      latinDigitTexts(
+        tester,
+        // اسم المستودع معرّف، مش رقم بيعدّه المستخدم.
+        except: <String>{SbStrings.hadithSourceOnly(HadithRepository.sourceName)},
+      ),
+      isEmpty,
+    );
     expect(smallTapTargets(tester), isEmpty);
     await expectLater(
       find.byType(MaterialApp),

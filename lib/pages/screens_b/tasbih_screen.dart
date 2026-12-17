@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:quran_fi/consts/tasbih_adhkar.dart';
+import 'package:quran_fi/components/bead_ring_painter.dart';
 import 'package:quran_fi/l10n/screens_b_ar.dart';
 import 'package:quran_fi/pages/screens_b/sb_common.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
@@ -12,12 +13,16 @@ class SbTasbihData {
     this.dhikrIndex = 0,
     this.count = 0,
     this.target = 33,
+    this.cycles = 0,
   });
 
   final List<TasbihDhikr> adhkar;
   final int dhikrIndex;
   final int count;
   final int target;
+
+  /// عدد الدورات الكاملة — عدّاد موجود في الشاشة القديمة واتشال في التصميم.
+  final int cycles;
 }
 
 /// التسبيح — تصميم `tasbih_*` (٦ فريمات).
@@ -132,6 +137,7 @@ class _TasbihScreenBState extends State<TasbihScreenB>
             data: data!,
             count: _count,
             target: _target,
+
             dhikrIndex: _dhikrIndex,
             onTap: _tap,
             onReset: _reset,
@@ -182,7 +188,17 @@ class _TasbihBody extends StatelessWidget {
           _CounterRing(
             count: count,
             target: target,
+            cycles: data.cycles,
             onTap: onTap,
+          ),
+          const SizedBox(height: TarteelTokens.spaceXs),
+          // عدّاد الدورات رجع: كان في الشاشة القديمة تحت الذكر، وهنا تحت
+          // الحلقة عشان ما يزاحمش الرقم جوه الدايرة.
+          Text(
+            SbStrings.tasbihCycles(data.cycles),
+            key: const ValueKey<String>('sb-tasbih-cycles'),
+            textAlign: TextAlign.center,
+            style: sbCaption(context),
           ),
           const SizedBox(height: TarteelTokens.spaceMd),
           Padding(
@@ -241,18 +257,18 @@ class _CounterRing extends StatelessWidget {
   const _CounterRing({
     required this.count,
     required this.target,
+    required this.cycles,
     required this.onTap,
   });
 
   final int count;
   final int target;
+  final int cycles;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.tarteelPalette;
-    final double progress =
-        target <= 0 ? 0 : (count / target).clamp(0.0, 1.0).toDouble();
     return Center(
       child: Semantics(
         button: true,
@@ -269,25 +285,22 @@ class _CounterRing extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: <Widget>[
+                // **الخرز هو التقدّم** — مفيش قوس فوقه، عشان ما يبقوش تقدّمين
+                // لنفس الحاجة. الحبّة الحالية مكبّرة وملوّنة، واللي خلصت
+                // مملوءة، والباقي مطفي — نفس رسّام الشاشة القديمة.
                 SizedBox(
                   width: 200,
                   height: 200,
-                  child: CircularProgressIndicator(
-                    value: 1,
-                    strokeWidth: 14,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      palette.secondaryText.withValues(alpha: 0.18),
+                  child: CustomPaint(
+                    painter: BeadRingPainter(
+                      total: target > 0 ? target : 33,
+                      count: count,
+                      pop: 1,
+                      inset: 6,
+                      accent: palette.accent,
+                      dim: palette.secondaryText.withValues(alpha: 0.45),
+                      onAccent: palette.surface,
                     ),
-                  ),
-                ),
-                SizedBox(
-                  width: 200,
-                  height: 200,
-                  child: CircularProgressIndicator(
-                    value: progress,
-                    strokeWidth: 14,
-                    strokeCap: StrokeCap.round,
-                    valueColor: AlwaysStoppedAnimation<Color>(palette.accent),
                   ),
                 ),
                 Container(

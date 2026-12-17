@@ -78,6 +78,7 @@ class HomeShellB extends StatefulWidget {
     this.selectedIndex = 1,
     this.onSelected,
     this.onSearch,
+    this.onLongPressSurah,
     this.onOpenSurah,
     this.onOpenMushaf,
     this.onPlayRecent,
@@ -96,6 +97,10 @@ class HomeShellB extends StatefulWidget {
   final VoidCallback? onSearch;
 
   final ValueChanged<Surah>? onOpenSurah;
+
+  /// الضغط المطوّل = اختيار السور (choose mode). كان شغّال في الشاشة
+  /// القديمة في ٣ مواضع واتشال مع التصميم الجديد.
+  final ValueChanged<Surah>? onLongPressSurah;
   final VoidCallback? onOpenMushaf;
   final ValueChanged<SbRecentPlay>? onPlayRecent;
 
@@ -207,6 +212,7 @@ class _HomeShellBState extends State<HomeShellB>
                     data: data,
                     onOpenSurah: widget.onOpenSurah,
                     onPlayRecent: widget.onPlayRecent,
+                    onLongPressSurah: widget.onLongPressSurah,
                   ),
                 ],
             },
@@ -222,11 +228,13 @@ class _HomeSections extends StatelessWidget {
     required this.data,
     required this.onOpenSurah,
     required this.onPlayRecent,
+    this.onLongPressSurah,
   });
 
   final SbHomeData data;
   final ValueChanged<Surah>? onOpenSurah;
   final ValueChanged<SbRecentPlay>? onPlayRecent;
+  final ValueChanged<Surah>? onLongPressSurah;
 
   @override
   Widget build(BuildContext context) {
@@ -266,6 +274,9 @@ class _HomeSections extends StatelessWidget {
                   onTap: onOpenSurah == null
                       ? null
                       : () => onOpenSurah!(surah),
+                  onLongPress: onLongPressSurah == null
+                      ? null
+                      : () => onLongPressSurah!(surah),
                 ),
             ],
           ),
@@ -354,10 +365,12 @@ class _FavoriteChip extends StatelessWidget {
     super.key,
     required this.label,
     required this.onTap,
+    this.onLongPress,
   });
 
   final String label;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -372,6 +385,7 @@ class _FavoriteChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         child: InkWell(
           onTap: onTap,
+          onLongPress: onLongPress,
           borderRadius: BorderRadius.circular(20),
           child: Container(
             constraints: const BoxConstraints(

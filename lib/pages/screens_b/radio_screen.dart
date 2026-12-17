@@ -23,6 +23,7 @@ class RadioScreenB extends StatefulWidget {
     super.key,
     this.load,
     this.onPlay,
+    this.onStop,
     this.onOtherStation,
     this.onBack,
     this.nowPlayingId,
@@ -34,6 +35,9 @@ class RadioScreenB extends StatefulWidget {
   /// تشغيل محطة. لو null بنستخدم `PageManager` المسجّل، ولو مش مسجّل الصف
   /// بيظهر خامل بلون باهت (مش نص رمادي).
   final Future<void> Function(RadioStation station)? onPlay;
+
+  /// إغلاق البث — كان في الشاشة القديمة واتشال.
+  final Future<void> Function()? onStop;
 
   /// «محطة أخرى» في حالة الخطأ — الوجهة مش شغل الشاشة.
   final VoidCallback? onOtherStation;
@@ -49,6 +53,38 @@ class RadioScreenB extends StatefulWidget {
 
 class _RadioScreenBState extends State<RadioScreenB>
     with SbLoadMixin<RadioScreenB, List<RadioStation>> {
+  final TextEditingController _controller = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _clearSearch() {
+    _controller.clear();
+    setState(() => _query = '');
+  }
+
+  /// المحطات بعد البحث بالاسم — البحث كان في الشاشة القديمة واتشال.
+  List<RadioStation> _visible(List<RadioStation> all) {
+    final String needle = _query.trim();
+    if (needle.isEmpty) return all;
+    return all
+        .where((RadioStation s) => s.name.contains(needle))
+        .toList(growable: false);
+  }
+
+  Future<void> _stop() async {
+    final Future<void> Function()? handler = widget.onStop ??
+        (GetIt.I.isRegistered<PageManager>()
+            ? () async => GetIt.I<PageManager>().stop()
+            : null);
+    if (handler == null) return;
+    await handler();
+  }
+
   @override
   Future<List<RadioStation>> loadData() =>
       widget.load?.call() ?? Future<List<RadioStation>>.value(radioStations);
@@ -93,7 +129,39 @@ class _RadioScreenBState extends State<RadioScreenB>
         SbPhase.ready => SbStrings.stationsLabel(stations.length),
       },
       onBack: widget.onBack ?? () => Navigator.of(context).maybePop(),
-      child: switch (sbPhase) {
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (sbPhase != SbPhase.loading && sbPhase != SbPhase.error)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: TarteelTokens.spaceMd,
+              ),
+              child: SbSearchField(
+                hint: SbStrings.radioSearchHint,
+                controller: _controller,
+                onChanged: (String value) => setState(() => _query = value),
+                onClear: _clearSearch,
+              ),
+            ),
+          if (sbPhase == SbPhase.ready && widget.nowPlayingId != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                TarteelTokens.spaceMd,
+                TarteelTokens.spaceXs,
+                TarteelTokens.spaceMd,
+                0,
+              ),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: SbGhostButton(
+                  label: SbStrings.radioStop,
+                  onPressed: _stop,
+                ),
+              ),
+            ),
+          Expanded(
+            child: switch (sbPhase) {
         SbPhase.loading => const SbLoadingView(
             rows: 3,
             rowHeight: kSbStationRowHeight,
@@ -118,11 +186,14 @@ class _RadioScreenBState extends State<RadioScreenB>
             ),
           ),
         SbPhase.ready => _StationList(
-            stations: stations,
+            stations: _visible(stations),
             nowPlayingId: widget.nowPlayingId,
             onPlay: _play,
           ),
-      },
+            },
+          ),
+        ],
+      ),
     );
   }
 }

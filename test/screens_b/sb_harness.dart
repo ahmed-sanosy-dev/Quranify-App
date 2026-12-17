@@ -93,12 +93,22 @@ final RegExp _latinDigit = RegExp(r'[0-9]');
 ///
 /// بيمشي على `Text` كلها (بما فيها اللي جوه أزرار) ويستثني اللي جوه
 /// `Semantics` مش — النص اللي بيتقرا بالعين أو بقارئ الشاشة لازم يكون عربي.
-List<String> latinDigitTexts(WidgetTester tester) {
+/// نصوص فيها أرقام لاتينية.
+///
+/// `except` للإعفاءات **المُسمّاة**: اسم مستودع زي `fawazahmed0/hadith-api`
+/// أو نسخة ترخيص زي `Public Domain Mark 1.0` مش رقم بيعدّه المستخدم — ده
+/// معرّف. القاعدة (كل رقم بيتعدّ عربي-هندي) بتفضل شغالة على كل حاجة تانية،
+/// والإعفاء لازم يكون بنصه بالحرف عشان ما يتوسّعش بالغلط.
+List<String> latinDigitTexts(
+  WidgetTester tester, {
+  Set<String> except = const <String>{},
+}) {
   final List<String> bad = <String>[];
   for (final Element element in find.byType(Text).evaluate()) {
     final Text text = element.widget as Text;
     final String? data = text.data ?? text.textSpan?.toPlainText();
     if (data == null) continue;
+    if (except.contains(data)) continue;
     if (_latinDigit.hasMatch(data)) bad.add(data);
   }
   return bad;

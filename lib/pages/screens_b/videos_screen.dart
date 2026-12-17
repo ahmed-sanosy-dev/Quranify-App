@@ -17,6 +17,7 @@ class VideosScreenB extends StatefulWidget {
     this.load,
     this.onOpen,
     this.onOpenMushaf,
+    this.onStop,
     this.onDownload,
     this.onBack,
   });
@@ -26,6 +27,9 @@ class VideosScreenB extends StatefulWidget {
 
   /// فتح المقطع (المشغّل مش شغل الشاشة دي).
   final ValueChanged<TilawaVideo>? onOpen;
+
+  /// إيقاف التشغيل — كان في الشاشة القديمة («إيقاف»).
+  final VoidCallback? onStop;
 
   /// «افتح المصحف» في الحالة الفاضية.
   final VoidCallback? onOpenMushaf;
@@ -41,6 +45,29 @@ class VideosScreenB extends StatefulWidget {
 
 class _VideosScreenBState extends State<VideosScreenB>
     with SbLoadMixin<VideosScreenB, List<TilawaVideo>> {
+  final TextEditingController _controller = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _clearSearch() {
+    _controller.clear();
+    setState(() => _query = '');
+  }
+
+  /// البحث بالاسم — كان في الشاشة القديمة واتشال (والنص موجود ومش مستخدم).
+  List<TilawaVideo> _visible(List<TilawaVideo> all) {
+    final String needle = _query.trim();
+    if (needle.isEmpty) return all;
+    return all
+        .where((TilawaVideo v) => v.surahName.contains(needle))
+        .toList(growable: false);
+  }
+
   @override
   Future<List<TilawaVideo>> loadData() =>
       widget.load?.call() ?? Future<List<TilawaVideo>>.value(tilawaVideos);
@@ -60,7 +87,39 @@ class _VideosScreenBState extends State<VideosScreenB>
         SbPhase.ready => SbStrings.videosLabel(videos.length),
       },
       onBack: widget.onBack ?? () => Navigator.of(context).maybePop(),
-      child: switch (sbPhase) {
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (sbPhase != SbPhase.loading && sbPhase != SbPhase.error)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: TarteelTokens.spaceMd,
+              ),
+              child: SbSearchField(
+                hint: SbStrings.videosSearchHint,
+                controller: _controller,
+                onChanged: (String value) => setState(() => _query = value),
+                onClear: _clearSearch,
+              ),
+            ),
+          if (sbPhase == SbPhase.ready && widget.onStop != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                TarteelTokens.spaceMd,
+                TarteelTokens.spaceXs,
+                TarteelTokens.spaceMd,
+                0,
+              ),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: SbGhostButton(
+                  label: SbStrings.videosStop,
+                  onPressed: widget.onStop,
+                ),
+              ),
+            ),
+          Expanded(
+            child: switch (sbPhase) {
         SbPhase.loading => const SbLoadingView(rows: 3, rowHeight: 88),
         SbPhase.error => SbErrorView(
             title: SbStrings.videosErrorTitle,
@@ -82,18 +141,18 @@ class _VideosScreenBState extends State<VideosScreenB>
               onPressed: widget.onOpenMushaf,
             ),
           ),
-        SbPhase.ready => ListView.separated(
+            SbPhase.ready => ListView.separated(
             padding: const EdgeInsets.fromLTRB(
               TarteelTokens.spaceMd,
               TarteelTokens.spaceSm,
               TarteelTokens.spaceMd,
               TarteelTokens.spaceXl,
             ),
-            itemCount: videos.length,
+            itemCount: _visible(videos).length,
             separatorBuilder: (_, __) =>
                 const SizedBox(height: 10),
             itemBuilder: (BuildContext context, int index) {
-              final TilawaVideo video = videos[index];
+              final TilawaVideo video = _visible(videos)[index];
               return _VideoCard(
                 video: video,
                 onTap: widget.onOpen == null
@@ -102,7 +161,10 @@ class _VideosScreenBState extends State<VideosScreenB>
               );
             },
           ),
-      },
+            },
+          ),
+        ],
+      ),
     );
   }
 }
@@ -159,6 +221,16 @@ class _VideoCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: sbCaption(context),
+                      ),
+                      const SizedBox(height: 3),
+                      // المصدر والترخيص — شرط ترخيص (Public Domain Mark
+                      // 1.0)، وكان في الشاشة القديمة واتشال.
+                      Text(
+                        SbStrings.hadithSourceOnly(tilawaVideoSourceName),
+                        key: const ValueKey<String>('sb-video-source'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: sbCaption(context).copyWith(fontSize: 10),
                       ),
                     ],
                   ),

@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+
 import 'package:quran_fi/consts/app_fonts.dart';
+import 'package:quran_fi/consts/quran_text_source.dart';
+import 'package:quran_fi/consts/video_lectures.dart';
+import 'package:quran_fi/pages/screens_b/licenses_screen.dart';
 import 'package:quran_fi/l10n/screens_b_ar.dart';
 import 'package:quran_fi/pages/screens_b/sb_common.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
@@ -75,6 +80,19 @@ class AboutScreenBState extends State<AboutScreenB>
           // من المصدر الوحيد، مش نص مكتوب بالإيد.
           value: appFontsLabel,
         ),
+        // روابط الدعم — كانت في `about_page` واتشالت مع التصميم الجديد.
+        SbAboutRow(
+          title: SbStrings.aboutSupport,
+          value: kSupportDevUrl,
+        ),
+        SbAboutRow(
+          title: SbStrings.aboutSupportPersonal,
+          value: kSupportPersonalUrl,
+        ),
+        SbAboutRow(
+          title: SbStrings.aboutArchive,
+          value: tilawaVideoSourceUrl,
+        ),
         SbAboutRow(title: SbStrings.aboutPrivacy),
         SbAboutRow(title: SbStrings.aboutContact),
       ];
@@ -91,11 +109,39 @@ class AboutScreenBState extends State<AboutScreenB>
   @override
   bool isEmptyData(SbAboutContent value) => value.rows.isEmpty;
 
+  /// بيفتح رابط خارجي، ولو فشل بيقول للمستخدم.
+  Future<void> _openUrl(BuildContext context, String url) async {
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    try {
+      final bool opened = await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!opened) {
+        messenger.showSnackBar(SnackBar(content: Text(SbStrings.aboutLinkFailed)));
+      }
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(SbStrings.aboutLinkFailed)));
+    }
+  }
+
   VoidCallback? _actionFor(SbAboutRow row) {
-    if (row.title == SbStrings.aboutLicenses) return widget.onOpenLicenses;
+    if (row.title == SbStrings.aboutLicenses) {
+      // الفريم فيه صف «التراخيص» — والصف بيفتح صفحة فيها النصوص فعلًا.
+      return widget.onOpenLicenses ??
+          () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const LicensesScreenB(),
+                ),
+              );
+    }
     if (row.title == SbStrings.aboutFonts) return widget.onOpenFonts;
     if (row.title == SbStrings.aboutPrivacy) return widget.onOpenPrivacy;
     if (row.title == SbStrings.aboutContact) return widget.onOpenContact;
+    final String? value = row.value;
+    if (value != null && value.startsWith('http')) {
+      return () => _openUrl(context, value);
+    }
     return null;
   }
 

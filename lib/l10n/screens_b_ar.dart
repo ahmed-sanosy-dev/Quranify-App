@@ -188,6 +188,38 @@ class SbStrings {
   /// رقم الحديث داخل مجموعته: «حديث ٥».
   static String hadithNumber(int number) => 'حديث ${arabicDigits(number)}';
 
+  /// «الدورات: ٣» — كان في الشاشة القديمة واتشال مع الخرز.
+  static String tasbihCycles(int cycles) => 'الدورات: ${arabicDigits(cycles)}';
+
+  /// «إغلاق البث» — كان في الشاشة القديمة، وبدونه مفيش طريقة توقف البث.
+  static const String radioStop = 'إغلاق البث';
+  static const String videosStop = 'إيقاف التشغيل';
+  static const String hadithSource = 'المصدر';
+  static const String hadithSourceTitle = 'مصدر الأحاديث';
+  static const String ok = 'تمام';
+  static const String hadithAllTopics = 'الكل';
+  static const String aboutSupport = 'دعم التطوير';
+  static const String aboutSupportPersonal = 'دعم شخصي';
+  static const String aboutArchive = 'أرشيف التلاوات المرئية';
+  static const String aboutLicencesTitle = 'التراخيص والإسناد';
+  static const String aboutLibLicences = 'تراخيص المكتبات مفتوحة المصدر';
+  static const String aboutLicencesSubtitle = 'مصادر البيانات وشروط ترخيصها';
+  static const String aboutLegalese = '© ٢٠٢٦ ترتيل · MIT';
+  static const String aboutLinkFailed = 'مش قادر أفتح الرابط دلوقتي';
+
+  static const String hadithSourceNote =
+      'الملف مخزّن مع التطبيق، فالقسم يعمل بدون إنترنت.';
+  /// سطر المصدر في الكارت: الاسم بس. **الترخيص بيتعرض في نافذة «المصدر»
+  /// وفي صفحة التراخيص** — نسخة الترخيص زي «1.0» رقم لاتيني، وقاعدة
+  /// التطبيق إن كل رقم المستخدم بيقراه عربي-هندي، فمينفعش يتحوّل هنا.
+  static String hadithSourceOnly(String source) => 'المصدر: $source';
+
+  static String hadithSourceLine(String source, String licence) =>
+      'المصدر: $source — $licence';
+
+  static String asmaNumber(int number) =>
+      'الاسم رقم ${arabicDigits(number)} من ${arabicDigits(99)}';
+
   /// رقم بأرقام عربية هندية — الطريق الوحيد لعرض أي عدد.
   static String number(Object value) => arabicDigits(value);
 

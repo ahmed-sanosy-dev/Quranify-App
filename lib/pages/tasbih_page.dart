@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:quran_fi/consts/tasbih_adhkar.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/services/service_locator.dart';
+import 'package:quran_fi/components/bead_ring_painter.dart';
 import 'package:quran_fi/services/tasbih_state.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
@@ -114,14 +115,17 @@ class _TasbihPageState extends State<TasbihPage>
                             width: ringSize,
                             height: ringSize,
                             child: CustomPaint(
-                              painter: _BeadRingPainter(
+                              painter: BeadRingPainter(
                                 total: state.target > 0 ? state.target : 33,
                                 count: state.count,
                                 pop: 1 - _pop.value,
                                 accent: scheme.primary,
                                 dim: scheme.secondary,
                                 onAccent: scheme.onPrimary,
-                                text: scheme.onSurface,
+                                // نفس مقاسات الشاشة القديمة بالظبط.
+                                beadDiameter:
+                                    BeadRingPainter.legacyBeadDiameter(
+                                        state.target > 0 ? state.target : 33),
                               ),
                               child: Center(
                                 child: Column(
@@ -303,138 +307,3 @@ class _TargetRow extends StatelessWidget {
   }
 }
 
-/// يرسم السبحة: خيط دائري وخرز له مادة (تدرّج شعاعي، لمعة، ظل داخلي،
-/// ظل خارجي)، وخرزة إمام أكبر عند نقطة البداية، وإضاءة واحدة لكل الخرز من
-/// أعلى اليسار. الاتجاه RTL: الخرز يتقدّم للشمال مع كل لمسة.
-class _BeadRingPainter extends CustomPainter {
-  _BeadRingPainter({
-    required this.total,
-    required this.count,
-    required this.pop,
-    required this.accent,
-    required this.dim,
-    required this.onAccent,
-    required this.text,
-  });
-
-  final int total;
-  final int count;
-  final double pop;
-  final Color accent;
-  final Color dim;
-  final Color onAccent;
-  final Color text;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
-    final radius = size.width / 2 - 20;
-    final baseBead = total > 60 ? 4.4 : (total > 40 ? 5.6 : 8.0);
-    final currentIndex = count >= total ? total - 1 : count;
-
-    canvas.drawCircle(
-      center.translate(0, 8),
-      radius,
-      Paint()
-        ..color = Colors.black.withValues(alpha: 0.28)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18),
-    );
-
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
-        ..color = dim.withValues(alpha: 0.85),
-    );
-
-    for (var i = 0; i < total; i++) {
-      final angle = -math.pi / 2 - (2 * math.pi * i / total);
-      final pos =
-          center + Offset(math.cos(angle) * radius, math.sin(angle) * radius);
-      final isDone = i < count;
-      final isCurrent = i == currentIndex;
-      final isImam = i == 0;
-      final popT = pop.clamp(0.0, 1.0);
-      final scale = isCurrent ? 1 + 0.45 * popT : 1.0;
-      final r = baseBead * (isImam ? 1.35 : 1.0) * scale;
-      final base = isDone || isCurrent ? accent : dim;
-      final light =
-          Color.lerp(base, Colors.white, isDone || isCurrent ? 0.55 : 0.35)!;
-      final dark = Color.lerp(base, Colors.black, 0.45)!;
-
-      canvas.drawCircle(
-        pos.translate(0.9, 1.8),
-        r,
-        Paint()
-          ..color = Colors.black.withValues(alpha: 0.45)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.45),
-      );
-
-      final rect = Rect.fromCircle(center: pos, radius: r);
-      canvas.drawCircle(
-        pos,
-        r,
-        Paint()
-          ..shader = RadialGradient(
-            center: const Alignment(-0.45, -0.5),
-            radius: 1.15,
-            colors: <Color>[light, base, dark],
-            stops: const <double>[0.0, 0.55, 1.0],
-          ).createShader(rect),
-      );
-
-      canvas.drawCircle(
-        pos.translate(r * 0.14, r * 0.16),
-        r * 0.82,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = r * 0.4
-          ..color = dark.withValues(alpha: 0.5)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.4),
-      );
-
-      final specR = r * (isCurrent ? 0.28 + 0.12 * popT : 0.22);
-      canvas.drawCircle(
-        pos.translate(-r * 0.34, -r * 0.4),
-        specR,
-        Paint()
-          ..shader = RadialGradient(
-            colors: <Color>[
-              Colors.white.withValues(alpha: isCurrent ? 0.9 : 0.65),
-              Colors.white.withValues(alpha: 0.0),
-            ],
-          ).createShader(Rect.fromCircle(center: Offset.zero, radius: specR)),
-      );
-
-      if (isImam) {
-        canvas.drawCircle(
-          pos,
-          r + 3,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.4
-            ..color = onAccent.withValues(alpha: 0.5),
-        );
-      }
-    }
-
-    final imamPos = center + Offset(0, -radius);
-    final tassel = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..color = dim;
-    for (var k = -1; k <= 1; k++) {
-      canvas.drawLine(
-        imamPos.translate(k * 2.4, baseBead * 1.6),
-        imamPos.translate(k * 5.0, baseBead * 1.6 + 14),
-        tassel,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_BeadRingPainter old) =>
-      old.count != count || old.pop != pop || old.total != total;
-}
