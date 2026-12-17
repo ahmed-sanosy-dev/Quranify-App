@@ -131,6 +131,13 @@ const String kLegacyAdhanChannelId = 'adhan';
 ///
 /// `adhan_makkah` ← `adhan_makkah`، و`tone_soft` ← `adhan_soft`، فالمعرّف
 /// نفسه بيقول الصوت، ومفيش مسار بيغيّر صوت قناة موجودة.
+/// اسم أيقونة الإشعار الصغيرة (drawable). مصدر واحد للاسم، بيستخدمه
+/// `audio_service` و`flutter_local_notifications` و`keep.xml` والبوابة.
+///
+/// ١٧ ديسمبر ٢٠٢٦: كان `ic_launcher_monochrome` — طبقة `<monochrome>` جوه
+/// adaptive icon، مش أيقونة إشعار؛ بتطلع شريحة مسطحة في 24dp.
+const String kNotificationIconName = 'ic_stat_tarteel';
+
 String adhanChannelIdFor(String? soundResource) {
   if (soundResource == null || soundResource.isEmpty) {
     return '${kAdhanChannelIdPrefix}default';

@@ -17,6 +17,17 @@ fi
 
 # الأسماء الأصلية للموارد (من PrayerSound) — لازم تتطابق مع res/raw وkeep.xml.
 NAMES=(adhan_makkah adhan_madinah adhan_classic adhan_fajr tone_soft tone_chime tone_alert)
+
+# ١٧ ديسمبر ٢٠٢٦ — نفس العيلة، وأخطر: أيقونات أزرار إشعار المشغّل.
+# `audio_service` بيقراها بالاسم في getResourceId('drawable/audio_service_stop')،
+# فالـrelease build بيشيلها، فبيرجع ٠ و createCustomAction بيرمي
+# «You must specify an icon resource id to build a CustomAction» —
+# والاستثناء بيضرب جوه onMethodCall، فـ PlaybackState عمرها ما بتوصل للنظام
+# ومفيش إشعار خالص. اتأكدنا على APK 1.0.12: `strings resources.arsc` كان
+# فاضي من كل الأسماء دي.
+CONTROL_ICONS=(ic_stat_tarteel audio_service_stop audio_service_pause audio_service_play_arrow
+  audio_service_skip_next audio_service_skip_previous audio_service_fast_forward
+  audio_service_fast_rewind)
 # أقل حجم معقول للأصوات السبعة (٥٫٩٨ ميجا مقاسة على test10).
 MIN_BYTES=5980000
 
@@ -27,6 +38,14 @@ arsc=$(unzip -p "$APK" resources.arsc | strings)
 for name in "${NAMES[@]}"; do
   if ! grep -qw "$name" <<<"$arsc"; then
     echo "MISSING from resources.arsc: $name"
+    fail=1
+  fi
+done
+
+# ١-ب) أيقونات كنترولات الإشعار — نفس الفحص، ونفس سبب الفشل.
+for name in "${CONTROL_ICONS[@]}"; do
+  if ! grep -qw "$name" <<<"$arsc"; then
+    echo "MISSING from resources.arsc: $name (media notification control icon stripped)"
     fail=1
   fi
 done
@@ -50,6 +69,6 @@ if [ "$total" -lt "$MIN_BYTES" ]; then
 fi
 
 if [ "$fail" -eq 0 ]; then
-  echo "OK: all ${#NAMES[@]} notification sounds are inside the APK"
+  echo "OK: all ${#NAMES[@]} notification sounds and ${#CONTROL_ICONS[@]} control icons are inside the APK"
 fi
 exit "$fail"

@@ -32,6 +32,27 @@ void main() {
     expect(settings.appliedSpeed, 1.25);
   });
 
+  // ١٧ ديسمبر ٢٠٢٦: «١×» كانت بتفعّل الإعداد بسرعة ١ — يعني المستخدم يختار
+  // ١× ويبقى الإعداد مفعّل، ومفيش طريقة في الواجهة تقفله (setEnabled مكانش
+  // بيتنادى من أي مكان). اختيار ١× بقى إطفاء.
+  test('اختيار «١×» بيعني إطفاء، مش تفعيل بسرعة ١', () async {
+    final settings = PlaybackSpeedSettings();
+    await settings.load();
+    await settings.choose(PlaybackSpeed.x15);
+    expect(settings.enabled, isTrue);
+
+    await settings.choose(PlaybackSpeed.x1);
+
+    expect(settings.enabled, isFalse,
+        reason: '«١×» اختيار «مش عايز تسريع» — لازم يقفل الإعداد');
+    expect(settings.speed, PlaybackSpeed.x1);
+    expect(settings.appliedSpeed, 1);
+    // ومحفوظ: إعادة القراءة من نفس التخزين ترجّع نفس الحالة.
+    final PlaybackSpeedSettings reread = PlaybackSpeedSettings();
+    await reread.load();
+    expect(reread.enabled, isFalse);
+  });
+
   test('إيقاف الإعداد بيرجّع السرعة الطبيعية وبيحفظ الاختيار', () async {
     final settings = PlaybackSpeedSettings();
     await settings.load();

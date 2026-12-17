@@ -180,6 +180,15 @@ class _NavTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.tarteelPalette;
+    // ١٧ ديسمبر ٢٠٢٦ — قرار أحمد: **كل تبويب بيعرض اسمه دايمًا**، والتمييز
+    // بين المختار والباقي باللون والخلفية مش بإنه الوحيد اللي عنده كلمة.
+    //
+    // اللي قبله: اللافتة كانت بتظهر للمختار بس، والباقي أيقونات عريانة —
+    // وده الشكل اللي أحمد وصفه «حاسسها غريبة». ومع خمسة تبويبات بقى أوضح.
+    //
+    // التخطيط بقى عمودي (أيقونة فوق واسم تحت) لأن الأفقي مش بيدخل:
+    // أيقونة ٢٢ + فاصل ٥ + أوسع لافتة ٤٢٫٨ = ٦٩٫٨dp في خانة ٧١٫٦dp،
+    // يعني صفر حشوة. العمودي بيسيب ٤٢٫٨dp كأوسع عرض والميزانية ٧١٫٦.
     return Semantics(
       key: item.key,
       container: true,
@@ -192,77 +201,46 @@ class _NavTab extends StatelessWidget {
         excludeFromSemantics: true,
         onTap: onTap,
         child: ExcludeSemantics(
-          // الحبّة المختارة أعرض من نصيبها: التبويبات التانية أيقونة بس
-          // (٢٢dp في مساحة ٨٩)، فالسطر اللي فيه الكلمة كاملة بياخد من الفراغ
-          // اللي جنبه بدل ما الكلمة تتقصّر لـ«...المصح».
-          //
-          // المقاس: «المصحف» عند ١١٫٥/٦٠٠ = ٦٩dp، والحبّة محتاجة
-          // ٦٩ + ١٧ أيقونة + ٥ فاصل + ٢٤ حشو = ١١٥dp. نصيب التبويب ٨٩dp
-          // بس، فمن غير ما نسمح للحبّة تخرج من نصيبها الكلمة بتتقطع دايمًا.
-          child: OverflowBox(
-            maxWidth: double.infinity,
-            alignment: Alignment.center,
-            child: Center(
-              child: AnimatedContainer(
-                duration: TarteelTokens.motion,
-                curve: TarteelTokens.motionCurve,
-                height: 40,
-                padding: EdgeInsets.symmetric(
-                  horizontal: selected ? 12 : 0,
-                ),
-                decoration: BoxDecoration(
-                  // حبّة شفافة بلون التمييز، والاسم والأيقونة بلون التمييز —
-                  // مش حبّة مصمتة، عشان التبويب المختار ما يطغاش على التلاتة.
-                  // تعبئة accent.wash من جدول التوكنز v6 §١٨ (١٠٪) وحدّها ٢٢٪.
-                  color: selected
-                      ? palette.accent.withValues(
-                          alpha: TarteelTokens.navPillWashOpacity,
-                        )
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(20),
-                  // مفيش حدّ على الحبّة (قرار المراجعة ١٦ ديسمبر ٢٠٢٦).
-                  //
-                  // السبب مقيس على إطار الإعدادات عند y=760: كان فيه تلات
-                  // مستطيلات متداخلة كل واحد بإطاره — الصفحة، الشريط، والحبّة
-                  // — وأصغر عنصر في التركيب (الحبّة) شايل أغمق حدّ
-                  // (#B6CFC2 فوق تعبئة #DEE7DC) بينما حدّ الشريط أفتح
-                  // (#DAE4D9). يعني اللي المفروض يهمس هو اللي بيزعّق،
-                  // والتبويب المختار بيتقرا «زرار جوّه شريط».
-                  //
-                  // حدّ واحد في التركيب، وهو حدّ الشريط. الاختيار بيبان من:
-                  // تعبئة غسيل التمييز + أيقونة ونص بلون التمييز + الحبّة
-                  // أعرض من نصيب التبويبات التانية.
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Icon(
-                      item.icon,
-                      size: selected ? 17 : 22,
-                      // §٢٠: غير المختار أيقونة ٢٢dp بلون text.muted.
+          child: Center(
+            child: AnimatedContainer(
+              duration: TarteelTokens.motion,
+              curve: TarteelTokens.motionCurve,
+              height: 50,
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+              decoration: BoxDecoration(
+                // حبّة شفافة بلون التمييز للمختار بس — التمييز لون مش كلمة.
+                color: selected
+                    ? palette.accent.withValues(
+                        alpha: TarteelTokens.navPillWashOpacity,
+                      )
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Icon(
+                    item.icon,
+                    size: 20,
+                    // §٢٠: غير المختار أيقونة بلون text.muted، والمختار بلون التمييز.
+                    color: selected ? palette.accent : palette.mutedText,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    item.label,
+                    maxLines: 1,
+                    // مفيش ellipsis: البوابة إن الاسم بيدخل كامل (تست بيقيسه)،
+                    // مش إنه بيتقصّر بهدوء.
+                    style: TextStyle(
+                      fontFamily: TarteelTokens.bodyFontFamily,
+                      fontSize: 11,
+                      height: 1.45,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                       color: selected ? palette.accent : palette.mutedText,
                     ),
-                    if (selected) ...<Widget>[
-                      const SizedBox(width: 5),
-                      // مرن: «الإعدادات» في ٩٠dp مساحة، فالنص بيقصر بالـellipsis
-                      // بدل ما الصف يفيض.
-                      Flexible(
-                        child: Text(
-                          item.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontFamily: TarteelTokens.bodyFontFamily,
-                            fontSize: 11.5,
-                            height: 1.2,
-                            fontWeight: FontWeight.w600,
-                            color: palette.accent,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -272,7 +250,7 @@ class _NavTab extends StatelessWidget {
   }
 }
 
-/// تبويبات الشريط الأربعة — **مصدر واحد** للتطبيق واللقطات.
+/// تبويبات الشريط الخمسة — **مصدر واحد** للتطبيق واللقطات.
 ///
 /// السبب (١٦ ديسمبر ٢٠٢٦): هارنس اللقطات كان بيكرّر قايمة الأيقونات بنفسه،
 /// فبعد ما الأيقونات اتوحّدت في `main.dart` اللقطة فضلت بتصوّر القايمة القديمة

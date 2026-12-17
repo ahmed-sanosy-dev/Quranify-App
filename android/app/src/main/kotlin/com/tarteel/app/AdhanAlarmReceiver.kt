@@ -96,7 +96,7 @@ object AdhanFallbackNotification {
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setContentTitle("حان وقت الأذان")
             .setContentText("اضغط لتشغيل الأذان")
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setSmallIcon(R.drawable.ic_stat_tarteel)
             .setContentIntent(open)
             .setOngoing(true)
             .setCategory(NotificationCompat.CATEGORY_ALARM)

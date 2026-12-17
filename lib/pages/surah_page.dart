@@ -376,25 +376,31 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                           ),
 
                           // surah and recitator name
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ValueListenableBuilder(
-                                  valueListenable: pageManager
-                                      .currentSurahArabicTitleNotifier,
-                                  builder: (_, surah, __) {
-                                    return Text(
-                                      surah,
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 20),
-                                    );
-                                  }),
-                              ValueListenableBuilder(
-                                  valueListenable: pageManager.currentRecitator,
-                                  builder: (_, recitator, __) =>
-                                      Text(reciterNameAr(recitator.name))),
-                            ],
+                          // ١٧ ديسمبر ٢٠٢٦: الصف كان بيفيض ١٨px عند ٣٩٠dp
+                          // لما يبقى فيه اسم سورة حقيقي (النساء) + اسم القارئ.
+                          // العمود بقى مرن وبيلف بدل ما يدفع القلب بره الصف.
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                ValueListenableBuilder(
+                                    valueListenable: pageManager
+                                        .currentSurahArabicTitleNotifier,
+                                    builder: (_, surah, __) {
+                                      return Text(
+                                        surah,
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 20),
+                                      );
+                                    }),
+                                ValueListenableBuilder(
+                                    valueListenable:
+                                        pageManager.currentRecitator,
+                                    builder: (_, recitator, __) =>
+                                        Text(reciterNameAr(recitator.name))),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -429,8 +435,11 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                         Duration clampTo(Duration d) => d < Duration.zero
                             ? Duration.zero
                             : (d > value.total ? value.total : d);
+                        // ١٧ ديسمبر ٢٠٢٦: كان بيكتب «0:00» بأرقام لاتينية على
+                        // شاشة عربية بالكامل. المصدر الواحد للنص الزمني هو
+                        // `PlayerProgress.clockLabel` (عربي-هندي) — مش نسخة تانية.
                         String clock(Duration d) =>
-                            '${d.inMinutes}:${d.inSeconds.remainder(60).toString().padLeft(2, '0')}';
+                            PlayerProgress.clockLabel(d);
                         return Semantics(
                             slider: true,
                             label: 'شريط التقدّم',
@@ -446,15 +455,62 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                             onDecrease: () =>
                                 pageManager.seek(clampTo(value.current - step)),
                             child: ExcludeSemantics(
-                                child: ProgressBar(
-                              thumbColor:
-                                  Theme.of(context).colorScheme.onPrimary,
-                              progressBarColor:
-                                  Theme.of(context).colorScheme.onPrimary,
-                              progress: value.current,
-                              buffered: value.buffered,
-                              total: value.total,
-                              onSeek: pageManager.seek,
+                                // ١٧ ديسمبر ٢٠٢٦: الباكدج بيرسم «0:00» بأرقام
+                                // لاتينية ومفيش عنده خطّاف لتغيير النص
+                                // (`timeLabelBuilder` مش موجود في 2.0.3).
+                                // فأرقامه بتتقفل، والسطر بيتكتب عندنا بـ
+                                // `PlayerProgress.clockLabel` العربي-هندي.
+                                child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: <Widget>[
+                                    SizedBox(
+                                        width: 64,
+                                        child: Text(clock(value.current),
+                                            style: TextStyle(
+                                              fontFamily:
+                                                  TarteelTokens.bodyFontFamily,
+                                              fontSize: 11,
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurface
+                                                  .withValues(alpha: 0.7),
+                                            ))),
+                                    SizedBox(
+                                        width: 64,
+                                        child: Text(clock(value.total),
+                                            style: TextStyle(
+                                              fontFamily:
+                                                  TarteelTokens.bodyFontFamily,
+                                              fontSize: 11,
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurface
+                                                  .withValues(alpha: 0.7),
+                                            ))),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                ProgressBar(
+                                  timeLabelLocation: TimeLabelLocation.none,
+                                  // الباكدج **بيرسم** نصوص الأوقات بالـCanvas
+                                  // دايمًا؛ `none` بيقلّل الارتفاع بس، فالنص
+                                  // بيتقص ويطلع «...». فبيتقفل بالشفافية.
+                                  timeLabelTextStyle: const TextStyle(
+                                      color: Colors.transparent),
+                                  thumbColor:
+                                      Theme.of(context).colorScheme.onPrimary,
+                                  progressBarColor:
+                                      Theme.of(context).colorScheme.onPrimary,
+                                  progress: value.current,
+                                  buffered: value.buffered,
+                                  total: value.total,
+                                  onSeek: pageManager.seek,
+                                ),
+                              ],
                             )));
                       }),
                 ],
@@ -463,6 +519,36 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
               const SizedBox(
                 height: 25,
               ),
+
+              // حالة التشغيل: سطر مستقل فوق الأزرار، مش جوه عمود زر التشغيل.
+              ValueListenableBuilder(
+                  valueListenable: pageManager.playButtonNotifier,
+                  builder: (_, value, __) {
+                    final l10n = AppLocalizations.of(context);
+                    final label = switch (value) {
+                      ButtonState.loading => l10n.statusLoading,
+                      ButtonState.playing => l10n.statusPlaying,
+                      ButtonState.paused => l10n.statusPaused,
+                    };
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: ExcludeSemantics(
+                        child: Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: TarteelTokens.bodyFontFamily,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurface
+                                .withValues(alpha: 0.85),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
 
               // playback controls
               Row(
@@ -486,69 +572,30 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                       }),
 
                   // skip previous
-                  Semantics(
-                    button: true,
-                    container: true,
-                    excludeSemantics: true,
+                  // R5 (١٢ ديسمبر ٢٠٢٦): الفعل على العقدة نفسها مش على
+                  // GestureDetector الداخلي. ١٧ ديسمبر: هدف ٤٨×٤٨.
+                  _playerControl(
                     label: 'السورة السابقة',
-                    // R5 (١٢ ديسمبر ٢٠٢٦): الفعل كان على GestureDetector
-                    // الداخلي، وexcludeSemantics كان بيشيله — فالعقدة طلعت
-                    // clickable=false على أندرويد. الفعل بقى على العقدة.
                     onTap: pageManager.previous,
-                    child: GestureDetector(
-                        excludeFromSemantics: true,
-                        onTap: pageManager.previous,
-                        child: const Icon(Icons.skip_previous)),
+                    icon: Icons.skip_previous,
                   ),
 
                   // play pause
                   ValueListenableBuilder(
                       valueListenable: pageManager.playButtonNotifier,
                       builder: (_, value, __) {
-                        // FR-19: حالة التشغيل مكتوبة بالعربي فوق زر التشغيل.
-                        final l10n = AppLocalizations.of(context);
-                        final label = switch (value) {
-                          ButtonState.loading => l10n.statusLoading,
-                          ButtonState.playing => l10n.statusPlaying,
-                          ButtonState.paused => l10n.statusPaused,
-                        };
-                        return Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            // R5: كلمة الحالة صفة، واللي محتاجه قارئ الشاشة
-                            // فعل على الزرار («إيقاف مؤقت»/«تشغيل»). النص
-                            // المرئي زي ما هو، لكنه خارج شجرة الإتاحة عشان
-                            // ما يتدمجش في اسم السورة.
-                            ExcludeSemantics(
-                              child: Text(
-                                label,
-                                style: TextStyle(
-                                  fontFamily: TarteelTokens.bodyFontFamily,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurface
-                                      .withValues(alpha: 0.85),
-                                ),
-                              ),
-                            ),
-                            playPauseButton(value),
-                          ],
-                        );
+                        // ١٧ ديسمبر ٢٠٢٦: كلمة الحالة كانت جوه عمود زر
+                        // التشغيل، فبتزقّه ١٦dp تحت زراير السابق/التالي —
+                        // صف أزرار بزرار نازل. بقت سطر مستقل فوق الصف،
+                        // والأزرار الخمسة على خط واحد.
+                        return playPauseButton(value);
                       }),
 
                   // skip forward
-                  Semantics(
-                    button: true,
-                    container: true,
-                    excludeSemantics: true,
+                  _playerControl(
                     label: 'السورة التالية',
                     onTap: pageManager.next,
-                    child: GestureDetector(
-                        excludeFromSemantics: true,
-                        onTap: pageManager.next,
-                        child: const Icon(Icons.skip_next)),
+                    icon: Icons.skip_next,
                   ),
 
                   // repeat icon
@@ -593,22 +640,45 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
       );
 
   /// زر التشغيل/الإيقاف حسب حالة المشغّل (FR-19).
+  /// زر تحكّم في المشغّل: هدف لمس ٤٨×٤٨ وعقدة سيمانتكس واحدة باسمه.
+  ///
+  /// ١٧ ديسمبر ٢٠٢٦: تدقيق الإتاحة طلع ٣ عناصر ٢٤×٢٤ (السابق · التالي ·
+  /// التشغيل) وواحد منهم **من غير اسم** — عنصر بيتداس ومش مقروء لقارئ
+  /// الشاشة. السبب إن الأيقونة كانت هي حجم العقدة، والـ`IconButton` جوه صف
+  /// مضغوط اتصغّر. القياس في `a11y_player_mushaf_audit_test`.
+  Widget _playerControl({
+    required String label,
+    required VoidCallback onTap,
+    required IconData icon,
+  }) =>
+      Semantics(
+        button: true,
+        container: true,
+        excludeSemantics: true,
+        label: label,
+        onTap: onTap,
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: onTap,
+            child: Center(child: Icon(icon)),
+          ),
+        ),
+      );
+
   Widget playPauseButton(ButtonState value) {
     switch (value) {
       case ButtonState.loading:
         return const Center(child: CircularProgressIndicator());
       case ButtonState.paused:
-        return IconButton(
-          tooltip: 'تشغيل',
-          icon: const Icon(Icons.play_arrow),
-          onPressed: pageManager.play,
-        );
+        return _playerControl(
+            label: 'تشغيل', onTap: pageManager.play, icon: Icons.play_arrow);
       case ButtonState.playing:
-        return IconButton(
-          tooltip: 'إيقاف مؤقت',
-          onPressed: pageManager.pause,
-          icon: const Icon(Icons.pause),
-        );
+        return _playerControl(
+            label: 'إيقاف مؤقت', onTap: pageManager.pause, icon: Icons.pause);
     }
   }
 }

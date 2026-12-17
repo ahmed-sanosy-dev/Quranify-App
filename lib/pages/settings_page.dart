@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:quran_fi/components/drill_chevron.dart';
+import 'package:quran_fi/components/notification_permission_banner.dart';
+import 'package:quran_fi/components/playback_speed_sheet.dart';
 import 'package:quran_fi/components/surface_language.dart';
 import 'package:quran_fi/consts/adhan_credits.dart';
 import 'package:quran_fi/consts/view_shapes.dart';
@@ -28,6 +30,9 @@ import 'package:quran_fi/pages/downloads_page.dart';
 import 'package:quran_fi/pages/tasbih_page.dart';
 import 'package:quran_fi/services/reminder_plan.dart';
 import 'package:quran_fi/services/reminder_scheduler.dart';
+import 'package:quran_fi/services/adhan_scheduler.dart';
+import 'package:quran_fi/services/adhan_toggle.dart';
+import 'package:quran_fi/services/playback_speed.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/bundled_translation.dart';
@@ -101,8 +106,8 @@ class _SettingsPageState extends State<SettingsPage> {
       wordByWordEnabled = wordByWord;
     });
     _checkWordVoice();
-    final translations = await (widget.translationsLoader ??
-        BundledTranslations().available)();
+    final translations =
+        await (widget.translationsLoader ?? BundledTranslations().available)();
     final stored = await _readingSettings.translationKey();
     if (!mounted) return;
     final chosen = translations.where((m) => m.key == stored).firstOrNull ??
@@ -413,6 +418,64 @@ class _SettingsPageState extends State<SettingsPage> {
     return settings.locationFromDevice ? '$city · تلقائي' : city;
   }
 
+  /// مفاتيح أذان الصلوات الخمس — بتقرا من PrayerSettings مباشرة.
+  List<Widget> _adhanRows(BuildContext context) {
+    final settings = _prayerSettings;
+    if (settings == null) return const <Widget>[];
+    return <Widget>[
+      for (final (index, name) in PrayerName.values.indexed)
+        ListenableBuilder(
+          listenable: settings,
+          builder: (context, _) {
+            final on = settings.enabled.contains(name);
+            return Semantics(
+              container: true,
+              excludeSemantics: true,
+              toggled: on,
+              label: 'أذان ${name.arabic}',
+              onTap: () => _setAdhan(name, !on),
+              child: settingsTile(
+                context,
+                title: 'أذان ${name.arabic}',
+                icon: Icons.notifications_active_outlined,
+                // اللمس الحقيقي على الصف نفسه: `Semantics(onTap:)` بتخدم
+                // قارئ الشاشة بس ومش بتستقبل دوسة إصبع.
+                onTap: () => _setAdhan(name, !on),
+                isLast: index == PrayerName.values.length - 1,
+                child: MergeSemantics(
+                  child: SizedBox(
+                    height: 32,
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      child: CupertinoSwitch(
+                        value: on,
+                        activeTrackColor: Theme.of(context).colorScheme.primary,
+                        onChanged: (value) => _setAdhan(name, value),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+    ];
+  }
+
+  Future<void> _setAdhan(PrayerName name, bool value) async {
+    final settings = _prayerSettings;
+    if (settings == null) return;
+    final scheduler =
+        getIt.isRegistered<AdhanScheduler>() ? getIt<AdhanScheduler>() : null;
+    await applyAdhanToggle(
+      settings: settings,
+      name: name,
+      value: value,
+      scheduler: scheduler,
+    );
+    if (mounted) setState(() {});
+  }
+
   /// يفتح اختيار صوت الأذان. الاختيار بيتحفظ في إعدادات المواقيت، والجدولة
   /// بتتزامن معاه زي ما بيحصل في شاشة المواقيت.
   void _pickAdhanSound() {
@@ -530,7 +593,6 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 settingsValueRow(
                   context,
-                  isLast: true,
                   label: 'مواقيت الصلاة',
                   icon: Icons.access_time,
                   value: _locationValue,
@@ -538,6 +600,10 @@ class _SettingsPageState extends State<SettingsPage> {
                     MaterialPageRoute(builder: (_) => const PrayerTimesPage()),
                   ),
                 ),
+                // ١٧ ديسمبر ٢٠٢٦: أذان كل صلاة بقى له مفتاح هنا كمان.
+                // **نفس** PrayerSettings ونفس applyAdhanToggle اللي شاشة
+                // المواقيت بتستخدمهم — مفتاح واحد لكل قيمة.
+                ..._adhanRows(context),
 
                 // ---------- القراءة ----------
               ],
@@ -553,6 +619,29 @@ class _SettingsPageState extends State<SettingsPage> {
                 horizontal: TarteelTokens.spaceMd,
               ),
               children: [
+                // ١٧ ديسمبر ٢٠٢٦: سرعة التلاوة كان مدخلها الوحيد ورقة في
+                // المشغّل — يعني المستخدم لازم يشغّل تلاوة عشان يغيّرها.
+                // الصف بيفتح **نفس الورقة** ونفس الـnotifier
+                // (`PlaybackSpeedSettings`)، فمفيش مفتاحين لقيمة واحدة.
+                if (getIt.isRegistered<PlaybackSpeedSettings>())
+                  ListenableBuilder(
+                    listenable: getIt<PlaybackSpeedSettings>(),
+                    builder: (context, _) {
+                      final settings = getIt<PlaybackSpeedSettings>();
+                      return settingsValueRow(
+                        context,
+                        label: 'سرعة التلاوة',
+                        icon: Icons.speed,
+                        value: settings.enabled
+                            ? settings.speed.labelAr
+                            : '${settings.speed.labelAr} (مقفولة)',
+                        onTap: () => showModalBottomSheet<void>(
+                          context: context,
+                          builder: (_) => const PlaybackSpeedSheet(),
+                        ),
+                      );
+                    },
+                  ),
                 Semantics(
                   container: true,
                   excludeSemantics: true,
@@ -700,6 +789,12 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
           _SectionTitle('التنبيهات'),
+          // ١٧ ديسمبر ٢٠٢٦: الشاشة كانت **بتقول** «الإشعارات مقفولة» في
+          // سناك بار ومفيش قدام المستخدم زرار — يعرف إن فيه مشكلة ومش عارف
+          // يعمل إيه. المكوّن `NotificationPermissionBanner` كان مكتوب
+          // **ومحدش ركّبه**؛ هنا مكانه. بيفحص تاني لما المستخدم يرجع من
+          // إعدادات النظام فيختفي لوحده أول ما الإذن يتفتح.
+          const NotificationPermissionBanner(),
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: TarteelTokens.spaceLg,

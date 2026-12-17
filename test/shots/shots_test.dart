@@ -41,6 +41,7 @@ import 'package:quran_fi/pages/prayer_times_page.dart';
 import 'package:quran_fi/pages/tafsir_sheet.dart';
 import 'package:quran_fi/services/adhan_scheduler.dart';
 import '../helpers/fake_adhan_alarms.dart';
+import 'package:quran_fi/services/playback_speed.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/pages/asma_allah_page.dart';
 import 'package:quran_fi/pages/hadith_page.dart';
@@ -61,6 +62,7 @@ import 'package:quran_fi/services/khatma_run.dart';
 import 'package:quran_fi/services/mp3quran_source.dart';
 import 'package:quran_fi/services/mushaf_pages.dart';
 import 'package:quran_fi/services/quran_repository.dart';
+import 'package:quran_fi/notifiers/progress_notifier.dart';
 import 'package:quran_fi/pages/surah_page.dart';
 import 'package:quran_fi/pages/surahs_page.dart';
 import 'package:quran_fi/services/azkar_progress.dart';
@@ -540,6 +542,37 @@ void main() {
   // عيب ٦: صورة المشغل الأصلية رجعت من تاريخ الريبو (assets/images/quran.jpg).
   testWidgets('player screen original cover', (tester) async {
     size(tester);
+    // ١٧ ديسمبر ٢٠٢٦: اللقطة كانت بتصوّر المشغّل **من غير سورة** — فمفيش
+    // اسم سورة على الشاشة، وده اتبعت على إنه عيب في الشاشة وهو عيب في
+    // اللقطة. الهارنس بقى يزرع عنصر مشغّل حقيقي زي اللي المستخدم بيشوفه.
+    final handler = GetIt.instance<AudioHandler>() as FakeAudioHandler;
+    const seeded = MediaItem(
+      id: '004',
+      title: 'النساء',
+      album: 'مشاري راشد العفاسي',
+      artist: 'مشاري راشد العفاسي',
+      duration: Duration(minutes: 12, seconds: 5),
+      extras: {'arabicTitle': 'النساء', 'url': 'https://x/004.mp3'},
+    );
+    handler.queue.add(const <MediaItem>[seeded]);
+    handler.mediaItem.add(seeded);
+    handler.playbackState.add(PlaybackState(
+      playing: false,
+      processingState: AudioProcessingState.ready,
+      updatePosition: Duration.zero,
+      updateTime: DateTime(2026, 12, 17, 12),
+      speed: 1.0,
+    ));
+    final pm = GetIt.instance<PageManager>();
+    pm.currentSurahArabicTitleNotifier.value = 'النساء';
+    // مدة حقيقية: جولدن على «٠:٠٠ / ٠:٠٠» بيثبت صفر حاجة — الاتنين ممكن
+    // يكونوا قيم نائبة وشكلهم صح. ١:٢٣ من ١٢:٠٥ بيثبت إن الأرقام العربي-هندية
+    // بتترسم وإن خانة الدقائق مش بتتكسر.
+    pm.progressNotifier.value = const ProgressBarState(
+      current: Duration(minutes: 1, seconds: 23),
+      buffered: Duration(minutes: 1, seconds: 23),
+      total: Duration(minutes: 12, seconds: 5),
+    );
     final provider = ViewShapeProvider();
     await provider.load();
     await tester.pumpWidget(ChangeNotifierProvider<ViewShapeProvider>.value(
@@ -548,6 +581,20 @@ void main() {
     ));
     await tester.pump();
     await settle(tester, frames: 6);
+    for (final e in tester.widgetList(find.byType(Text))) {
+      final t = e as Text;
+      final d = t.data ?? '';
+      if (d.contains('٠') ||
+          d.contains(':') ||
+          d.contains('…') ||
+          d.contains('...')) {
+        final r = tester.getRect(find.byWidget(t));
+        // ignore: avoid_print
+        print('GOLDEN_TEXT "$d" w=${r.width.toStringAsFixed(1)} '
+            'h=${r.height.toStringAsFixed(1)} overflow=${t.overflow} '
+            'maxLines=${t.maxLines}');
+      }
+    }
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('player-original-cover.png'));
   });
@@ -1002,10 +1049,10 @@ void main() {
   //
   // ١٦ ديسمبر ٢٠٢٦: المجموعة مكانت فيهاش ولا إطار للشريط، فكان حرّ في إنه
   // يتغيّر في صمت. الاتنين دول بيثبّتوا الشريط نفسه (٦٢dp · نصف قطر ٢٢ ·
-  // أربع تبويبات · حبّة على النشط وحده) على الثيم الافتراضي.
+  // خمسة تبويبات · حبّة على النشط وحده) على الثيم الافتراضي.
   testWidgets('شريط التنقل — المصحف نشط', (tester) async {
     size(tester);
-    await tester.pumpWidget(host(const _NavHost(selected: 1)));
+    await tester.pumpWidget(host(const _NavHost(selected: TarteelTab.mushaf)));
     await settle(tester, frames: 6);
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('nav-mushaf-active.png'));
@@ -1013,7 +1060,8 @@ void main() {
 
   testWidgets('شريط التنقل — المواقيت نشطة', (tester) async {
     size(tester);
-    await tester.pumpWidget(host(const _NavHost(selected: 0)));
+    await tester
+        .pumpWidget(host(const _NavHost(selected: TarteelTab.prayerTimes)));
     await settle(tester, frames: 6);
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('nav-prayer-times-active.png'));
@@ -1040,7 +1088,31 @@ void main() {
     if (ownReminder) {
       getIt.registerLazySingleton<ReminderSettings>(() => ReminderSettings());
     }
+    // ١٧ ديسمبر ٢٠٢٦: الهارنس كان بيصوّر شاشة الإعدادات **من غير** إعدادات
+    // الأذان ولا سرعة التلاوة، فصفوف «أذان الفجر…العشاء» و«سرعة التلاوة»
+    // مكانتش بتترسم أصلًا — والصورة كانت بتطلع خضرا وهي بتصوّر شاشة ناقصة.
+    // الزرع بقيم حقيقية: أذان مفعّل لصلاة واحدة على الأقل، وسرعة مش الافتراضي.
+    final ownPrayer = !getIt.isRegistered<PrayerSettings>();
+    if (ownPrayer) {
+      final PrayerSettings seeded = PrayerSettings();
+      await seeded.load();
+      await seeded.setEnabled(PrayerName.fajr, true);
+      getIt.registerSingleton<PrayerSettings>(seeded);
+    }
+    final ownSpeed = !getIt.isRegistered<PlaybackSpeedSettings>();
+    if (ownSpeed) {
+      final PlaybackSpeedSettings seeded = PlaybackSpeedSettings();
+      await seeded.load();
+      await seeded.choose(PlaybackSpeed.x15);
+      getIt.registerSingleton<PlaybackSpeedSettings>(seeded);
+    }
     addTearDown(() {
+      if (ownSpeed && getIt.isRegistered<PlaybackSpeedSettings>()) {
+        getIt.unregister<PlaybackSpeedSettings>();
+      }
+      if (ownPrayer && getIt.isRegistered<PrayerSettings>()) {
+        getIt.unregister<PrayerSettings>();
+      }
       if (ownReminder && getIt.isRegistered<ReminderSettings>()) {
         getIt.unregister<ReminderSettings>();
       }
@@ -1089,7 +1161,8 @@ void main() {
     // (٠٫٠٧٠٪) حسب توقيت التشغيل — والصورة كانت بتصوّر «بتتحمّل…».
     // ٦٠ إطار حد أقصى، وبعدها التست بيفشل بدل ما يصوّر حالة تحميل.
     var waited = 0;
-    while (find.textContaining('بتتحمّل').evaluate().isNotEmpty && waited < 60) {
+    while (
+        find.textContaining('بتتحمّل').evaluate().isNotEmpty && waited < 60) {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)));
       await tester.pump();
@@ -1098,10 +1171,34 @@ void main() {
     expect(find.textContaining('بتتحمّل'), findsNothing,
         reason: 'شاشة الإعدادات لسه بتقول «بتتحمّل…» بعد $waited إطار — '
             'الإطار الذهبي كان هيصوّر حالة تحميل مش الشاشة');
+
+    // **بوابة قبل الصورة:** الستة كلهم لازم يكونوا موجودين كعقد semantics.
+    // من غير البوابة دي، الصورة تطلع خضرا وهي شاشة ناقصة — وده اللي حصل.
+    for (final String row in _settingsGoldenRows) {
+      // صفوف الأذان بتكتب `Semantics(label: 'أذان الفجر')` بالظبط، وصف
+      // السرعة بيكتب `'<label>، <value>'` — فالبحث بالبداية مش بالمساواة.
+      expect(
+        find.bySemanticsLabel(RegExp('^${RegExp.escape(row)}')),
+        findsOneWidget,
+        reason: 'الصف «$row» مش على الشاشة — الصورة كانت هتصوّر إعدادات ناقصة',
+      );
+    }
+
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('settings.png'));
   });
 }
+
+/// الصفوف الستة اللي جولدن الإعدادات لازم يشوفهم — الأذان لكل صلاة + سرعة
+/// التلاوة. الأسماء هي نفس `Semantics.label` اللي الصفحة بتكتبه.
+const List<String> _settingsGoldenRows = <String>[
+  'أذان الفجر',
+  'أذان الظهر',
+  'أذان العصر',
+  'أذان المغرب',
+  'أذان العشاء',
+  'سرعة التلاوة',
+];
 
 class _FakeVideoPlatform extends VideoPlayerPlatform {
   @override
@@ -1202,18 +1299,26 @@ class _ShotGateway implements NotificationGateway {
 class _NavHost extends StatelessWidget {
   const _NavHost({required this.selected});
 
-  final int selected;
+  /// ١٧ ديسمبر ٢٠٢٦: كان `int` — وبعد ما التبويبات بقت خمسة واتزحزحت،
+  /// جولدن اسمه «المواقيت نشطة» بقى بيصوّر **المفضلة** وهو أخضر. الهارنس
+  /// بيفهرس بأرقام مش بتبويبات، فبيسجّل غلطة بدل ما يفشل. بقى `TarteelTab`.
+  final TarteelTab selected;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        body: const SizedBox.expand(),
-        bottomNavigationBar: TarteelBottomNav(
-          selectedIndex: selected,
-          items: tarteelNavItems(AppLocalizations.of(context)),
-          onSelected: (_) {},
-        ),
-      );
+  Widget build(BuildContext context) {
+    final items = tarteelNavItems(AppLocalizations.of(context));
+    final index = items.indexWhere((TarteelNavItem e) => e.tab == selected);
+    assert(index >= 0, 'التبويب ${selected.name} مش في الشريط');
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: const SizedBox.expand(),
+      bottomNavigationBar: TarteelBottomNav(
+        selectedIndex: index,
+        items: items,
+        onSelected: (_) {},
+      ),
+    );
+  }
 }
 
 /// نسخة اختبارية لا تُشغّل مستمعات مشغّل الصوت (تحتاج قنوات منصة حقيقية).

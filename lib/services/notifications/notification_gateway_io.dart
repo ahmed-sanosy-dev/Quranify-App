@@ -38,6 +38,10 @@ NotificationDetails adhanNotificationDetails(String? soundResource) =>
         autoCancel: false,
         visibility: NotificationVisibility.public,
         // الأيقونة الصغيرة بس هي اللي بتتلوّن؛ سطح الإشعار من النظام.
+        // ١٧ ديسمبر ٢٠٢٦: من غير `icon` صريح، البلجن بيرجع لـ
+        // `context.getApplicationInfo().icon` = الأيقونة التكيفية، فالإشعار
+        // بيطلع بشريحة مسطحة. أيقونة إشعار حقيقية بدلها.
+        icon: kNotificationIconName,
         color: TarteelTokens.notificationIconTint,
         // زر إيقاف للـfallback: صوت القناة هو اللي بيصحّي المستخدم لما خدمة
         // الأذان ما تشتغلش، وإلغاء الإشعار بيوقف الصوت. أزرار الخدمة الحقيقية
@@ -462,6 +466,10 @@ NotificationDetails reminderNotificationDetails({String? description}) =>
         // صوت التطبيق الهادي، مش صوت النظام: كل تطبيق بيطلع نفس النغمة
         // الافتراضية، والتذكير لازم يبقى مميز وهادي.
         sound: const RawResourceAndroidNotificationSound('tone_soft'),
+        // ١٧ ديسمبر ٢٠٢٦: من غير `icon` صريح، البلجن بيرجع لـ
+        // `context.getApplicationInfo().icon` = الأيقونة التكيفية، فالإشعار
+        // بيطلع بشريحة مسطحة. أيقونة إشعار حقيقية بدلها.
+        icon: kNotificationIconName,
         color: TarteelTokens.notificationIconTint,
       ),
       iOS: const DarwinNotificationDetails(),
@@ -482,6 +490,10 @@ NotificationDetails downloadFinishedDetails() => NotificationDetails(
         // التنزيل مش حدث عاجل: يظهر بلا صوت.
         playSound: false,
         enableVibration: false,
+        // ١٧ ديسمبر ٢٠٢٦: من غير `icon` صريح، البلجن بيرجع لـ
+        // `context.getApplicationInfo().icon` = الأيقونة التكيفية، فالإشعار
+        // بيطلع بشريحة مسطحة. أيقونة إشعار حقيقية بدلها.
+        icon: kNotificationIconName,
         color: TarteelTokens.notificationIconTint,
       ),
       iOS: const DarwinNotificationDetails(),

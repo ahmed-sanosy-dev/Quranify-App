@@ -154,11 +154,13 @@ void main() {
       expect(controls.contains(MediaControl.skipToNext), isFalse);
       expect(controls.contains(MediaControl.skipToPrevious), isFalse);
       expect(controls.first, MediaControl.play);
+      // ١٧ ديسمبر ٢٠٢٦: بقى كنترول واحد (تشغيل/إيقاف مؤقت) بعد شيل `stop`.
+      expect(controls.length, 1);
       // المؤشرات المضغوطة جوّه المدى، وإلا تحديث الإشعار بيفشل.
       for (final index in compactActionIndicesFor(controls.length)) {
         expect(index, lessThan(controls.length));
       }
-      expect(compactActionIndicesFor(controls.length), <int>[0, 1]);
+      expect(compactActionIndicesFor(controls.length), <int>[0]);
     });
 
     test('فيه سابق بس', () {
@@ -170,16 +172,16 @@ void main() {
       expect(controls.first, MediaControl.skipToPrevious);
       expect(controls.contains(MediaControl.skipToNext), isFalse);
       expect(controls.contains(MediaControl.pause), isTrue);
-      expect(compactActionIndicesFor(controls.length), <int>[0, 1, 2]);
+      expect(compactActionIndicesFor(controls.length), <int>[0, 1]);
     });
 
-    test('الاتنين موجودين: زي الأصل', () {
+    // ١٧ ديسمبر ٢٠٢٦: `stop` اتشال من صف الإشعار — تلاتة بس.
+    test('الاتنين موجودين: سابق، إيقاف مؤقت، تالي', () {
       final controls = notificationControls(true);
       expect(controls, <MediaControl>[
         MediaControl.skipToPrevious,
         MediaControl.pause,
         MediaControl.skipToNext,
-        MediaControl.stop,
       ]);
       expect(compactActionIndicesFor(controls.length), <int>[0, 1, 2]);
     });
