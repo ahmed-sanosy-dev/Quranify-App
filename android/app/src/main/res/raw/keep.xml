@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- أصوات الإشعارات بتتقرأ بالاسم كنص (RawResourceAndroidNotificationSound)،
      فالـbuild مابيشوفش إنها مستخدمة وبيشيلها من الـAPK في الـrelease.
-     القاعدة دي بتحفظها. اتأكدنا إن res/raw كانت فاضية من APK test9. -->
+     القاعدة دي بتحفظها. اتأكدنا إن res/raw كانت فاضية من APK test9.
+
+     ١٧ ديسمبر ٢٠٢٦ — نفس العيلة بالحرف، وأخطر: أيقونات أزرار الإشعار بتتقرا
+     بالاسم من `audio_service` (`androidIcon: 'drawable/audio_service_stop'`
+     وخلافه) في `getResourceId`. الـbuild شايفها غير مستخدمة فبيشيلها من
+     release، فبيرجع ٠ و`createCustomAction` بيرمي:
+       IllegalArgumentException: You must specify an icon resource id to build a CustomAction
+     والنتيجة: `PlaybackState` عمرها ما بتوصل للنظام ⇒ مفيش إشعار مشغّل خالص
+     (دليل من APK 1.0.12: `strings resources.arsc | grep audio_service` = صفر،
+     بينما `ic_launcher_monochrome` و`adhan_makkah` موجودين).
+     `@drawable/audio_service_*` بتحفظ السبعة (stop/pause/play_arrow/
+     skip_next/skip_previous/fast_forward/fast_rewind) بكل كثافاتها. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@raw/adhan_makkah,@raw/adhan_madinah,@raw/adhan_classic,@raw/adhan_fajr,@raw/tone_soft,@raw/tone_chime,@raw/tone_alert" />
+    tools:keep="@raw/adhan_makkah,@raw/adhan_madinah,@raw/adhan_classic,@raw/adhan_fajr,@raw/tone_soft,@raw/tone_chime,@raw/tone_alert,@drawable/audio_service_*" />
