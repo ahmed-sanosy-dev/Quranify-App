@@ -234,7 +234,7 @@ class _NavTab extends StatelessWidget {
                     // مش إنه بيتقصّر بهدوء.
                     style: TextStyle(
                       fontFamily: TarteelTokens.bodyFontFamily,
-                      fontSize: 10.5,
+                      fontSize: 11,
                       height: 1.45,
                       fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                       color: selected ? palette.accent : palette.mutedText,

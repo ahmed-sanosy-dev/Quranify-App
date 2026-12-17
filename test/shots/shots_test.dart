@@ -61,6 +61,7 @@ import 'package:quran_fi/services/khatma_run.dart';
 import 'package:quran_fi/services/mp3quran_source.dart';
 import 'package:quran_fi/services/mushaf_pages.dart';
 import 'package:quran_fi/services/quran_repository.dart';
+import 'package:quran_fi/notifiers/progress_notifier.dart';
 import 'package:quran_fi/pages/surah_page.dart';
 import 'package:quran_fi/pages/surahs_page.dart';
 import 'package:quran_fi/services/azkar_progress.dart';
@@ -561,8 +562,16 @@ void main() {
       updateTime: DateTime(2026, 12, 17, 12),
       speed: 1.0,
     ));
-    GetIt.instance<PageManager>().currentSurahArabicTitleNotifier.value =
-        'النساء';
+    final pm = GetIt.instance<PageManager>();
+    pm.currentSurahArabicTitleNotifier.value = 'النساء';
+    // مدة حقيقية: جولدن على «٠:٠٠ / ٠:٠٠» بيثبت صفر حاجة — الاتنين ممكن
+    // يكونوا قيم نائبة وشكلهم صح. ١:٢٣ من ١٢:٠٥ بيثبت إن الأرقام العربي-هندية
+    // بتترسم وإن خانة الدقائق مش بتتكسر.
+    pm.progressNotifier.value = const ProgressBarState(
+      current: Duration(minutes: 1, seconds: 23),
+      buffered: Duration(minutes: 1, seconds: 23),
+      total: Duration(minutes: 12, seconds: 5),
+    );
     final provider = ViewShapeProvider();
     await provider.load();
     await tester.pumpWidget(ChangeNotifierProvider<ViewShapeProvider>.value(
@@ -571,6 +580,20 @@ void main() {
     ));
     await tester.pump();
     await settle(tester, frames: 6);
+    for (final e in tester.widgetList(find.byType(Text))) {
+      final t = e as Text;
+      final d = t.data ?? '';
+      if (d.contains('٠') ||
+          d.contains(':') ||
+          d.contains('…') ||
+          d.contains('...')) {
+        final r = tester.getRect(find.byWidget(t));
+        // ignore: avoid_print
+        print('GOLDEN_TEXT "$d" w=${r.width.toStringAsFixed(1)} '
+            'h=${r.height.toStringAsFixed(1)} overflow=${t.overflow} '
+            'maxLines=${t.maxLines}');
+      }
+    }
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('player-original-cover.png'));
   });

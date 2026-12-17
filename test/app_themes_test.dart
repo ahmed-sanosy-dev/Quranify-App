@@ -27,10 +27,15 @@ class _T extends PageManager {
 }
 
 const List<TarteelNavItem> _items = <TarteelNavItem>[
+  // ١٧ ديسمبر ٢٠٢٦: خمسة تبويبات بترتيب التطبيق بالحرف — مفضلة · المصحف ·
+  // المواقيت · القبلة · الإعدادات. القايمة هنا نسخة من قايمة التطبيق، فلازم
+  // تفضل بنفس الترتيب — وإلا التست بيختبر شريط مش موجود.
   TarteelNavItem(
-      tab: TarteelTab.prayerTimes, icon: Icons.access_time, label: 'المواقيت'),
+      tab: TarteelTab.favorites, icon: Icons.favorite_border, label: 'مفضلة'),
   TarteelNavItem(
       tab: TarteelTab.mushaf, icon: Icons.menu_book, label: 'المصحف'),
+  TarteelNavItem(
+      tab: TarteelTab.prayerTimes, icon: Icons.access_time, label: 'المواقيت'),
   TarteelNavItem(tab: TarteelTab.qibla, icon: Icons.explore, label: 'القبلة'),
   TarteelNavItem(
       tab: TarteelTab.settings, icon: Icons.tune, label: 'الإعدادات'),
@@ -224,44 +229,59 @@ void main() {
       expect(scrim.top < bar.top, isTrue);
     });
 
-    testWidgets('التبويب المختار بس هو اللي بيبقى حبّة باسمه', (tester) async {
+    // ١٧ ديسمبر ٢٠٢٦: القرار اتقلب — كل تبويب بيعرض اسمه دايمًا، والتمييز
+    // باللون والخلفية. التست ده كان بيثبت السلوك القديم، فاتقلب مع القرار.
+    testWidgets('كل تبويب باسمه، والمختار بس هو اللي بيبقى حبّة ملوّنة',
+        (tester) async {
       await _pumpNav(tester, selected: 1);
-      // الاسم ظاهر للتبويب المختار.
-      expect(find.text('المصحف'), findsOneWidget);
-      // التلاتة التانية أيقونات بس، أسماؤهم في السيمانتكس مش في الشاشة.
-      expect(find.text('المواقيت'), findsNothing);
-      expect(find.text('القبلة'), findsNothing);
-      expect(find.text('الإعدادات'), findsNothing);
+      // الخمسة أسماؤهم ظاهرة.
+      for (final label in <String>[
+        'مفضلة',
+        'المصحف',
+        'المواقيت',
+        'القبلة',
+        'الإعدادات',
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
 
-      // الأيقونة النشطة ١٨ جوه الحبّة، والباقي ٢٢.
+      // ١٧ ديسمبر ٢٠٢٦: التخطيط عمودي، فكل الأيقونات نفس المقاس (٢٠) —
+      // التمييز بقى باللون والخلفية مش بحجم الأيقونة.
       final active = tester.widget<Icon>(find.byIcon(Icons.menu_book));
-      expect(active.size, 17);
+      expect(active.size, 20);
       final idle = tester.widget<Icon>(find.byIcon(Icons.explore));
-      expect(idle.size, 22);
+      expect(idle.size, 20);
     });
 
-    testWidgets('الترتيب من اليمين: المواقيت · المصحف · القبلة · الإعدادات',
+    testWidgets(
+        'الترتيب من اليمين: مفضلة · المصحف · المواقيت · القبلة · الإعدادات',
         (tester) async {
       final handle = tester.ensureSemantics();
       await _pumpNav(tester);
-      double centerX(String label) =>
-          tester.getCenter(find.bySemanticsLabel(label)).dx;
-      expect(centerX('المواقيت') > centerX('المصحف'), isTrue);
-      expect(centerX('المصحف') > centerX('القبلة'), isTrue);
+      // بنقيس من مفتاح التبويب مش من عقدة السيمانتكس: العقدة بقت بتغطي
+      // الخانة كلها والتحويل بيتحسب، والمفتاح هو اللي بيعطي مركز التبويب.
+      double centerX(String label) => tester
+          .getCenter(find.byKey(
+              _items.firstWhere((TarteelNavItem e) => e.label == label).key))
+          .dx;
+      expect(centerX('مفضلة') > centerX('المصحف'), isTrue);
+      expect(centerX('المصحف') > centerX('المواقيت'), isTrue);
+      expect(centerX('المواقيت') > centerX('القبلة'), isTrue);
       expect(centerX('القبلة') > centerX('الإعدادات'), isTrue);
       handle.dispose();
     });
 
     testWidgets('كل تبويب عقدة سيمانتكس واحدة باسمه وحالته', (tester) async {
       final handle = tester.ensureSemantics();
-      await _pumpNav(tester, selected: 2);
+      // ٢ = المصحف على الترتيب الجديد (مفضلة · مصحف · مواقيت · قبلة · إعدادات).
+      await _pumpNav(tester, selected: 1);
       for (final item in _items) {
         expect(find.bySemanticsLabel(item.label), findsOneWidget,
             reason: item.label);
       }
-      final selectedNode = tester.getSemantics(find.bySemanticsLabel('القبلة'));
+      final selectedNode = tester.getSemantics(find.bySemanticsLabel('المصحف'));
       expect(selectedNode.hasFlag(SemanticsFlag.isSelected), isTrue);
-      final otherNode = tester.getSemantics(find.bySemanticsLabel('المصحف'));
+      final otherNode = tester.getSemantics(find.bySemanticsLabel('القبلة'));
       expect(otherNode.hasFlag(SemanticsFlag.isSelected), isFalse);
       handle.dispose();
     });
@@ -286,7 +306,8 @@ void main() {
       await tester.pump();
       await tester.tap(find.byIcon(Icons.tune));
       await tester.pump();
-      expect(tapped, <int>[3]);
+      // الإعدادات بقت الفهرس ٤ بعد ما المفضلة دخلت أول.
+      expect(tapped, <int>[4]);
     });
   });
 

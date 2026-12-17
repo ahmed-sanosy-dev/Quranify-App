@@ -496,6 +496,11 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                                 const SizedBox(height: 4),
                                 ProgressBar(
                                   timeLabelLocation: TimeLabelLocation.none,
+                                  // الباكدج **بيرسم** نصوص الأوقات بالـCanvas
+                                  // دايمًا؛ `none` بيقلّل الارتفاع بس، فالنص
+                                  // بيتقص ويطلع «...». فبيتقفل بالشفافية.
+                                  timeLabelTextStyle: const TextStyle(
+                                      color: Colors.transparent),
                                   thumbColor:
                                       Theme.of(context).colorScheme.onPrimary,
                                   progressBarColor:
