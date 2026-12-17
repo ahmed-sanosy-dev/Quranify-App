@@ -35,9 +35,11 @@ class KhatmaWird {
     return surah == null ? pagesPart : '$pagesPart · $surah';
   }
 
-  /// نفس السطر بالحرف + نسبة الختمة، لبطاقة «الختمة» في شاشة السور.
-  /// **نفس الكلام مش كلام تاني:** الفرق الوحيد إن البطاقة بتزوّد النسبة.
-  String get withPercent => '$line · ${arabicDigits(percent)}٪';
+  /// سطر بطاقة «الختمة» في شاشة السور — **نصّه مقفول زي ما كان**، واللي
+  /// جاي من هنا هو الرقم بس. الاختبار بيثبّت الجملة بالحرف، فأي حد يغيّر
+  /// كلام سطح موجود بيفشل قبل ما يوصل.
+  String get surahsCardLine => 'ورد النهاردة: ${arabicDigits(pages)} صفحة · '
+      '${arabicDigits(percent)}٪';
 
   /// من خطة شغالة. `run == null` معناها مفيش خطة — والنتيجة `null`.
   static KhatmaWird? of(

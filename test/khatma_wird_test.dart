@@ -47,9 +47,9 @@ void main() {
     expect(wird.pages, 7);
     expect(wird.percent, 65);
     expect(wird.line, 'ورد اليوم ٧ صفحات · الكهف');
-    // بطاقة السور: نفس الكلام بالحرف + النسبة.
-    expect(wird.withPercent, startsWith(wird.line));
-    expect(wird.withPercent, 'ورد اليوم ٧ صفحات · الكهف · ٦٥٪');
+    // بطاقة السور: **نصّها القديم بالحرف** — الرقم من هنا، والكلام مقفول.
+    // لو حد غيّر كلام سطح موجود، السطر ده بيفشل.
+    expect(wird.surahsCardLine, 'ورد النهاردة: ٧ صفحة · ٦٥٪');
   });
 
   test('من غير اسم سورة السطر بيفضل صح', () {
@@ -66,6 +66,58 @@ void main() {
     );
     expect(run.todayTarget(now), 1);
     expect(KhatmaWird.of(run, now)!.line, 'ورد اليوم ١ صفحة');
+  });
+
+  // الحالة اللي الأب طلبها: صفحة **أول سورة جديدة**، مش صفحة في نص سورة.
+  test('اسم السورة لما الورد يبدأ في أول صفحة من سورة جديدة', () async {
+    final KhatmaDivisions divisions = await KhatmaDivisions.load();
+    // أول صفحة في الكهف — الرقم من الفهرس نفسه، مش مكتوب.
+    final KhatmaDivisionStart kahfStart = divisions.pageStarts
+        .firstWhere((KhatmaDivisionStart s) => s.surah == 18 && s.index > 1);
+    expect(divisions.surahOfPage(kahfStart.index), 18);
+    // الصفحة اللي قبلها مش الكهف — يعني ده فعلًا أول صفحة.
+    expect(divisions.surahOfPage(kahfStart.index - 1), isNot(18));
+
+    // خطة قارية كل الصفحات اللي قبلها ⇒ `nextUnreadPage` = أول صفحة الكهف.
+    final KhatmaRun run = KhatmaRun(
+      id: 'run-kahf',
+      startedAtMs: now.millisecondsSinceEpoch,
+      totalDays: 30,
+      readPages: Set<int>.from(
+          List<int>.generate(kahfStart.index - 1, (int i) => i + 1)),
+    );
+    expect(run.nextUnreadPage, kahfStart.index);
+
+    final KhatmaWird wird = KhatmaWird.forRun(
+      run: run,
+      now: now,
+      divisions: divisions,
+      surahTitle: (int id) => id == 18 ? 'الكهف' : 'سورة $id',
+    )!;
+    expect(wird.surahName, 'الكهف');
+    expect(wird.line, endsWith('· الكهف'));
+  });
+
+  test('اسم السورة في نص سورة — مش أول صفحة بس', () async {
+    final KhatmaDivisions divisions = await KhatmaDivisions.load();
+    final KhatmaDivisionStart kahfStart = divisions.pageStarts
+        .firstWhere((KhatmaDivisionStart s) => s.surah == 18 && s.index > 1);
+    final int middlePage = kahfStart.index + 1;
+    final KhatmaRun run = KhatmaRun(
+      id: 'run-mid',
+      startedAtMs: now.millisecondsSinceEpoch,
+      totalDays: 30,
+      readPages:
+          Set<int>.from(List<int>.generate(middlePage - 1, (int i) => i + 1)),
+    );
+    expect(run.nextUnreadPage, middlePage);
+    final KhatmaWird wird = KhatmaWird.forRun(
+      run: run,
+      now: now,
+      divisions: divisions,
+      surahTitle: (int id) => id == 18 ? 'الكهف' : 'سورة $id',
+    )!;
+    expect(wird.surahName, 'الكهف');
   });
 
   test('surahOfPage من فهرس تنزيل الحقيقي (٦٠٤ صفحة)', () async {

@@ -541,7 +541,9 @@ class _KhatmaEntryCardState extends State<_KhatmaEntryCard> {
     // الرئيسية بيقرا منه، عشان السطرين ما يقولوش حاجتين مختلفين.
     final wird = KhatmaWird.of(_store?.active, widget.now ?? DateTime.now());
     if (wird == null) return 'اقرأ القرآن كاملًا بخطة أيام';
-    return wird.withPercent;
+    // **الكلام زي ما هو بالحرف** — اللي اتغيّر هو مصدر الرقم بس، عشان
+    // السطر ده وسطر الرئيسية ما يقدروش يقولوا رقمين مختلفين عن نفس الورد.
+    return wird.surahsCardLine;
   }
 
   @override
