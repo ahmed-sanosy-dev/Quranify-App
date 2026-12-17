@@ -41,6 +41,7 @@ import 'package:quran_fi/pages/prayer_times_page.dart';
 import 'package:quran_fi/pages/tafsir_sheet.dart';
 import 'package:quran_fi/services/adhan_scheduler.dart';
 import '../helpers/fake_adhan_alarms.dart';
+import 'package:quran_fi/services/playback_speed.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/pages/asma_allah_page.dart';
 import 'package:quran_fi/pages/hadith_page.dart';
@@ -1087,7 +1088,31 @@ void main() {
     if (ownReminder) {
       getIt.registerLazySingleton<ReminderSettings>(() => ReminderSettings());
     }
+    // ١٧ ديسمبر ٢٠٢٦: الهارنس كان بيصوّر شاشة الإعدادات **من غير** إعدادات
+    // الأذان ولا سرعة التلاوة، فصفوف «أذان الفجر…العشاء» و«سرعة التلاوة»
+    // مكانتش بتترسم أصلًا — والصورة كانت بتطلع خضرا وهي بتصوّر شاشة ناقصة.
+    // الزرع بقيم حقيقية: أذان مفعّل لصلاة واحدة على الأقل، وسرعة مش الافتراضي.
+    final ownPrayer = !getIt.isRegistered<PrayerSettings>();
+    if (ownPrayer) {
+      final PrayerSettings seeded = PrayerSettings();
+      await seeded.load();
+      await seeded.setEnabled(PrayerName.fajr, true);
+      getIt.registerSingleton<PrayerSettings>(seeded);
+    }
+    final ownSpeed = !getIt.isRegistered<PlaybackSpeedSettings>();
+    if (ownSpeed) {
+      final PlaybackSpeedSettings seeded = PlaybackSpeedSettings();
+      await seeded.load();
+      await seeded.choose(PlaybackSpeed.x15);
+      getIt.registerSingleton<PlaybackSpeedSettings>(seeded);
+    }
     addTearDown(() {
+      if (ownSpeed && getIt.isRegistered<PlaybackSpeedSettings>()) {
+        getIt.unregister<PlaybackSpeedSettings>();
+      }
+      if (ownPrayer && getIt.isRegistered<PrayerSettings>()) {
+        getIt.unregister<PrayerSettings>();
+      }
       if (ownReminder && getIt.isRegistered<ReminderSettings>()) {
         getIt.unregister<ReminderSettings>();
       }
@@ -1146,10 +1171,34 @@ void main() {
     expect(find.textContaining('بتتحمّل'), findsNothing,
         reason: 'شاشة الإعدادات لسه بتقول «بتتحمّل…» بعد $waited إطار — '
             'الإطار الذهبي كان هيصوّر حالة تحميل مش الشاشة');
+
+    // **بوابة قبل الصورة:** الستة كلهم لازم يكونوا موجودين كعقد semantics.
+    // من غير البوابة دي، الصورة تطلع خضرا وهي شاشة ناقصة — وده اللي حصل.
+    for (final String row in _settingsGoldenRows) {
+      // صفوف الأذان بتكتب `Semantics(label: 'أذان الفجر')` بالظبط، وصف
+      // السرعة بيكتب `'<label>، <value>'` — فالبحث بالبداية مش بالمساواة.
+      expect(
+        find.bySemanticsLabel(RegExp('^${RegExp.escape(row)}')),
+        findsOneWidget,
+        reason: 'الصف «$row» مش على الشاشة — الصورة كانت هتصوّر إعدادات ناقصة',
+      );
+    }
+
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('settings.png'));
   });
 }
+
+/// الصفوف الستة اللي جولدن الإعدادات لازم يشوفهم — الأذان لكل صلاة + سرعة
+/// التلاوة. الأسماء هي نفس `Semantics.label` اللي الصفحة بتكتبه.
+const List<String> _settingsGoldenRows = <String>[
+  'أذان الفجر',
+  'أذان الظهر',
+  'أذان العصر',
+  'أذان المغرب',
+  'أذان العشاء',
+  'سرعة التلاوة',
+];
 
 class _FakeVideoPlatform extends VideoPlayerPlatform {
   @override
