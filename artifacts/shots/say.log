@@ -1,0 +1,92 @@
+== v22: قياس على الجهاز (test26) — دوسة آية · مشاركة كصورة · تكرار · تتبّع تلقائي · علامة المتابعة ==
+  harness_sha=610d6ec8e8d14243deaa2dc240e8c33c0d83e750
+  apk_file_sha256=1e9c454987ee0cde3e9170698a010928c420f2a0bf78a6a54121eb8ae1f91c29
+  apk_file_bytes=55605675
+  uix_selfcheck=OK
+  pillow=13.0.0
+== 1) إخفاء دايلوجات النظام ==
+  boot_completed_after=00s
+== 2) التنصيب والبوابات ==
+  install=Performing Streamed Install Success 
+  pm_clear=Success
+  installed_versionCode=4029 expected=4029
+  apk_icon_strings_count=8 expected=8
+  amstart_1=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Status: ok LaunchState: COLD Activity: com.google.andro
+  dump_d1=ok bytes=5110
+  dialog_1_tap=Allow@540 1306
+  dump_d2=ok bytes=17214
+  dialogs=cleared_after_tap_2
+  amstart_1_focus=  mCurrentFocus=Window{bb46f27 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexu
+  amstart_1_resumed=    topResumedActivity=ActivityRecord{9b6faf2 u0 com.tarteel.app/.MainActivity t8}
+  start_app=OK
+== 3) المصحف ← سورة البقرة ==
+  dump_shell0=ok bytes=17214
+  nav_mushaf_xy=738 2192
+  dump_d3=ok bytes=13404
+  dialogs=clear_at_3
+  dump_afternav=ok bytes=13404
+  surah_row=540 1684
+  dump_d4=ok bytes=13341
+  dialogs=clear_at_4
+  shot=p1_open.png md5=d0b99011
+  dump_t1=ok bytes=13341
+  t1_labels=المصحف · صفحة ٢ | تشغيل التلاوة | التفسير | علامة مرجعية | خيارات الصفحة | جزء ١&#10;البقرة&#10;سورة البقرة&#10;بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ&#10;٢ | الٓمٓ | ⁠﴿١﴾ | ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ فِيهِ هُدًى لِّلْمُتَّقِينَ | ⁠﴿٢﴾ | ٱلَّذِينَ يُؤْمِنُونَ بِٱلْغَيْبِ وَيُقِيمُونَ ٱلصَّلَوٰةَ وَمِمَّا رَزَقْنَٰهُمْ يُنفِقُونَ | ⁠﴿٣﴾ | وَٱلَّذِينَ يُؤْمِنُونَ بِمَآ أُنزِلَ إِلَيْكَ وَمَآ أُنزِلَ مِن قَبْلِكَ وَبِٱلْـَٔاخِرَةِ هُمْ يُوقِنُونَ | ⁠﴿٤﴾ | أُو۟لَٰٓئِكَ عَلَىٰ هُدًى مِّن رَّبِّهِمْ وَأُو۟لَٰٓئِكَ هُمُ ٱلْمُفْلِحُونَ | ⁠﴿٥﴾ | الآية السابقة | تشغيل التلاوة | الآية التالية | مشاري راشد العفاسي | تلاوة متصلة · موقوفة | 0 | الجزء ١ | صفحة ٢ | صفحة
+== 4) (١) دوسة على آية → بطاقة الخيارات ==
+  tap_ayah_at=540 900
+  dump_t_tap_540_900=ok bytes=5802
+    labels=تشغيل الآية&#10;تشغيل الآية | تفسير&#10;تفسير | نسخ&#10;نسخ | الترجمة&#10;الترجمة&#10;الإنجليزية · Noor International Center | مشاركة&#10;مشاركة | حفظ&#10;حفظ | إغلاق
+  ayah_card=YES at=540 900
+  shot=ayah_card.png md5=e20ef07b
+== 5) (٢) مشاركة كصورة ==
+  share_xy=347 1227
+  dump_t_share=ok bytes=4402
+  share_labels=مشاركة كنص&#10;مشاركة كنص | مشاركة كصورة&#10;مشاركة كصورة | إغلاق
+  shot=share_sheet.png md5=03dbbe7d
+  image_option_xy=322 1225
+  dump_t_share_result=ok bytes=15675
+  share_result_labels=Sharing image | سورة البقرة — الآية ٣ | No recommended people to share with | Nearby Share | Maps | Add to Maps | Bluetooth | Drive | Gmail
+  shot=share_result.png md5=f54f5b9a
+  sdcard_pictures=total 0;
+  sdcard_dcim=total 0;
+== 6) (٣) تشغيل + التكرار ==
+  play_xy=926 1227
+  dump_t_play=FAIL
+  play_labels=
+  shot=after_play.png md5=299dd98f
+  repeat_control_xy=NONE
+== 7) (٣+٤) تتبّع ١٢٠ ثانية: التكرار والقلب التلقائي ==
+  shot=p_1.png md5=299dd98f
+  t=10s ms_state=NONE header=header_md5=843d1721 metadata=size
+  shot=p_2.png md5=299dd98f
+  t=20s ms_state=NONE header=header_md5=843d1721 metadata=size
+  shot=p_3.png md5=7738ae45
+  t=30s ms_state=NONE header=header_md5=843d1721 metadata=size
+  shot=p_4.png md5=e42645ad
+  t=40s ms_state=NONE header=header_md5=843d1721 metadata=size
+  shot=p_5.png md5=e42645ad
+  t=50s ms_state=NONE header=header_md5=843d1721 metadata=size
+  shot=p_6.png md5=c663a832
+  t=60s ms_state=NONE header=header_md5=843d1721 metadata=size
+  shot=p_7.png md5=c663a832
+  t=70s ms_state=NONE header=header_md5=843d1721 metadata=size
+  shot=p_8.png md5=c663a832
+  t=80s ms_state=NONE header=header_md5=843d1721 metadata=size
+  shot=p_9.png md5=020b6755
+  t=90s ms_state=NONE header=header_md5=843d1721 metadata=size
+  shot=p_10.png md5=020b6755
+  t=100s ms_state=NONE header=header_md5=843d1721 metadata=size
+  shot=p_11.png md5=020b6755
+  t=110s ms_state=NONE header=header_md5=843d1721 metadata=size
+  shot=p_12.png md5=020b6755
+  t=120s ms_state=NONE header=header_md5=843d1721 metadata=size
+== 8) (٥) صف «شكل علامة المتابعة» في الإعدادات ==
+  dump_t_back=ok bytes=15728
+  settings_nav_xy=144 2192
+  dump_d5=ok bytes=11895
+  dialogs=clear_at_5
+  dump_t_settings=ok bytes=11895
+  settings_labels=الإعدادات | الثيم والأذان والقراءة والتنبيهات | الثيم | ليلة المحراب | ورق المصحف | نيلي | عبّاسي | الثيم المختار يُطبَّق على كل الشاشات والودجت فورًا. | الأذان | صوت الأذان، أذان مكة | مواقيت الصلاة، رشيد | أذان الفجر | أذان الظهر | أذان العصر | أذان المغرب | أذان العشاء | القراءة | سرعة التلاوة، ١× (مقفولة) | تشغيل آية آية | تمييز الكلمة أثناء التلاوة | مفضلة | المصحف | المواقيت | القبلة | الإعدادات
+  shot=settings.png md5=b31ef863
+  marker_row_xy=NONE
+  hide_error_dialogs_restored=0
+== نهاية v22 ==
