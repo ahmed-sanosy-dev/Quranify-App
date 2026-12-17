@@ -1,0 +1,229 @@
+import 'package:flutter/material.dart';
+import 'package:quran_fi/l10n/screens_b_ar.dart';
+import 'package:quran_fi/pages/screens_b/sb_common.dart';
+import 'package:quran_fi/themes/tarteel_tokens.dart';
+
+/// صف واحد في «عن التطبيق»: اسم + قيمة + سهم.
+class SbAboutRow {
+  const SbAboutRow({required this.title, this.value});
+
+  final String title;
+  final String? value;
+}
+
+/// محتوى الشاشة: الإصدار + الصفوف.
+///
+/// الإصدار **مش مكتوب في الكود**: مصدره الوحيد `pubspec.yaml`، والباني
+/// بيمرّره. لو مش ممرّر السطر بيختفي بدل ما يظهر رقم قديم.
+class SbAboutContent {
+  const SbAboutContent({this.version, this.rows = const <SbAboutRow>[]});
+
+  final String? version;
+  final List<SbAboutRow> rows;
+}
+
+/// عن التطبيق — تصميم `about_*` (٦ فريمات).
+///
+/// الشكل من الفريم: هيرو موسّط (علامة ٧٦dp، اسم التطبيق، الإصدار، وصف في
+/// سطرين كحد أقصى)، وتحته حاوية صفوف (نصف قطر ١٦) فيها التراخيص والخطوط
+/// وسياسة الخصوصية وتواصل معنا.
+///
+/// **ما هو متعمول وما هو لأ:** الشاشة بتعرض الصفوف وبتنادي الإجراء بتاع كل
+/// صف. صفحات التراخيص والسياسة نفسها **مش شغل الشاشة دي** — الباني بيربط
+/// الوجهات.
+class AboutScreenB extends StatefulWidget {
+  const AboutScreenB({
+    super.key,
+    this.version,
+    this.load,
+    this.onOpenLicenses,
+    this.onOpenFonts,
+    this.onOpenPrivacy,
+    this.onOpenContact,
+    this.onBack,
+  });
+
+  /// مصدر المحتوى. الافتراضي: الصفوف الأربعة + الإصدار الممرَّر.
+  final Future<SbAboutContent> Function()? load;
+
+  final VoidCallback? onOpenLicenses;
+  final VoidCallback? onOpenFonts;
+  final VoidCallback? onOpenPrivacy;
+  final VoidCallback? onOpenContact;
+  final VoidCallback? onBack;
+
+  /// الإصدار اللي بيتعرض. مصدره الوحيد `pubspec.yaml`، والباني بيمرّره
+  /// (مفيش نسخة مكتوبة في الكود، وإلا بقت قديمة في أول تحديث).
+  final String? version;
+
+  @override
+  State<AboutScreenB> createState() => AboutScreenBState();
+}
+
+class AboutScreenBState extends State<AboutScreenB>
+    with SbLoadMixin<AboutScreenB, SbAboutContent> {
+  @override
+  Future<SbAboutContent> loadData() async {
+    if (widget.load != null) return widget.load!();
+    return SbAboutContent(
+      version: widget.version,
+      rows: const <SbAboutRow>[
+        SbAboutRow(
+          title: SbStrings.aboutLicenses,
+          value: SbStrings.aboutLicensesValue,
+        ),
+        SbAboutRow(
+          title: SbStrings.aboutFonts,
+          value: SbStrings.aboutFontsValue,
+        ),
+        SbAboutRow(title: SbStrings.aboutPrivacy),
+        SbAboutRow(title: SbStrings.aboutContact),
+      ],
+    );
+  }
+
+  @override
+  bool isEmptyData(SbAboutContent value) => value.rows.isEmpty;
+
+  VoidCallback? _actionFor(SbAboutRow row) {
+    if (row.title == SbStrings.aboutLicenses) return widget.onOpenLicenses;
+    if (row.title == SbStrings.aboutFonts) return widget.onOpenFonts;
+    if (row.title == SbStrings.aboutPrivacy) return widget.onOpenPrivacy;
+    if (row.title == SbStrings.aboutContact) return widget.onOpenContact;
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final SbAboutContent content =
+        sbValue ?? const SbAboutContent(rows: <SbAboutRow>[]);
+    return SbScreen(
+      title: SbStrings.aboutTitle,
+      subtitle: switch (sbPhase) {
+        SbPhase.loading => SbStrings.aboutLoadingSubtitle,
+        SbPhase.error => SbStrings.aboutErrorSubtitle,
+        _ => null,
+      },
+      onBack: widget.onBack ?? () => Navigator.of(context).maybePop(),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          TarteelTokens.spaceMd,
+          0,
+          TarteelTokens.spaceMd,
+          TarteelTokens.spaceXl,
+        ),
+        children: <Widget>[
+          _AboutHero(version: content.version),
+          if (sbPhase == SbPhase.loading) ...<Widget>[
+            const SizedBox(height: TarteelTokens.spaceMd),
+            const SbLoadingView(rows: 3),
+          ] else if (sbPhase == SbPhase.error) ...<Widget>[
+            const SizedBox(height: TarteelTokens.spaceMd),
+            SbErrorView(
+              title: SbStrings.aboutErrorTitle,
+              hint: SbStrings.aboutErrorHint,
+              onRetry: () => setState(reload),
+            ),
+          ] else if (sbPhase == SbPhase.empty) ...<Widget>[
+            const SizedBox(height: TarteelTokens.spaceMd),
+            SbEmptyView(
+              icon: Icons.description_outlined,
+              title: SbStrings.aboutEmptyTitle,
+              hint: SbStrings.aboutEmptyHint,
+              action: SbPrimaryButton(
+                label: SbStrings.aboutEmptyAction,
+                icon: Icons.refresh,
+                onPressed: () => setState(reload),
+              ),
+            ),
+          ] else ...<Widget>[
+            const SizedBox(height: TarteelTokens.spaceMd),
+            SbGroup(
+              children: <Widget>[
+                for (final SbAboutRow row in content.rows)
+                  SbRow(
+                    key: ValueKey<String>('sb-about-${row.title}'),
+                    title: row.title,
+                    subtitle: row.value,
+                    onTap: _actionFor(row),
+                    trailing: Icon(
+                      Icons.chevron_left,
+                      size: 18,
+                      color: context.tarteelPalette.secondaryText,
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// هيرو الشاشة: علامة ٧٦dp + اسم التطبيق + الإصدار + وصف.
+class _AboutHero extends StatelessWidget {
+  const _AboutHero({required this.version});
+
+  final String? version;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.tarteelPalette;
+    return Padding(
+      padding: const EdgeInsets.only(top: 10, bottom: 6),
+      child: Column(
+        children: <Widget>[
+          Container(
+            width: 76,
+            height: 76,
+            decoration: BoxDecoration(
+              color: palette.accent.withValues(
+                alpha: TarteelTokens.accentWashOpacity,
+              ),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                color: palette.accent.withValues(
+                  alpha: TarteelTokens.accentWashBorderOpacity,
+                ),
+              ),
+            ),
+            child: Icon(Icons.menu_book, size: 32, color: palette.accent),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            SbStrings.aboutAppName,
+            style: TextStyle(
+              fontFamily: TarteelTokens.headingFontFamily,
+              fontSize: 19,
+              fontWeight: FontWeight.w700,
+              color: palette.text,
+            ),
+          ),
+          if (version != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 5),
+              child: Text(
+                '${SbStrings.aboutVersionPrefix} $version',
+                key: const ValueKey<String>('sb-about-version'),
+                style: sbCaption(context),
+              ),
+            ),
+          const SizedBox(height: 14),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 300),
+            child: Text(
+              SbStrings.aboutDescription,
+              textAlign: TextAlign.center,
+              style: sbBody(
+                context,
+                size: 12,
+                color: palette.mutedOn(palette.background),
+              ).copyWith(height: 1.8),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
