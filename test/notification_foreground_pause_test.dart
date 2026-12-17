@@ -59,8 +59,8 @@ void main() {
         reason: 'مع true الخدمة بتنزل لأولوية واطية وقت الإيقاف، وأندرويد حرّ '
             'يقتلها، فالإشعار يختفي ومفيش أزرار تتحكم في حاجة');
     expect(config.androidNotificationOngoing, isFalse);
-    // القناة والأيقونة ما اتغيروش في الإصلاح.
-    expect(config.androidNotificationChannelId, 'com.mycompany.myapp.audio');
+    // ١٧ ديسمبر ٢٠٢٦: معرّف القناة بقى باسم التطبيق مش اسم مشروع تاني.
+    expect(config.androidNotificationChannelId, 'com.tarteel.app.audio');
     expect(config.androidNotificationIcon, 'drawable/ic_launcher_monochrome');
   });
 

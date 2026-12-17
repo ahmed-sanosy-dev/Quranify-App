@@ -40,7 +40,11 @@ Future<AudioHandler>? _serviceHandler;
 ///   `ongoing` بيتفرض من النظام أصلًا، فالقيمة دي مش بتضيف حماية، بس
 ///   بتخلّي النية واضحة: إشعار وسائط عادي مش إشعار مثبّت.
 const AudioServiceConfig kAudioServiceConfig = AudioServiceConfig(
-  androidNotificationChannelId: 'com.mycompany.myapp.audio',
+  // ١٧ ديسمبر ٢٠٢٦: كان `com.mycompany.myapp.audio` — اسم قناة من مشروع
+  // تاني (نموذج audio_service). آمن يتغيّر دلوقتي لأن الإيميوليتور أثبت
+  // إن مفيش أي NotificationChannel اتعملت للتطبيق أصلًا؛ لو كانت موجودة،
+  // تغيير المعرّف بيعمل قناة جديدة ويسيب القديمة معلّقة.
+  androidNotificationChannelId: 'com.tarteel.app.audio',
   androidNotificationChannelName: 'Quran',
   androidNotificationOngoing: false,
   androidStopForegroundOnPause: false,
