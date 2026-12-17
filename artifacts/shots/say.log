@@ -1,0 +1,114 @@
+== v11: صفحة مليانة + SurfaceFlinger + إشعار المشغّل (v11) ==
+  harness_sha=f228a74e9d962cead506bd274a675589088458af
+  apk_file_sha256=8a0b767a39175912f8b01014d54311cf695d844aba54ecce328e23914f8bf873
+  apk_file_bytes=55580263
+  uix_selfcheck=OK
+  pillow=13.0.0
+== 1) إخفاء دايلوجات النظام ==
+  boot_completed_after=00s
+  hide_error_dialogs=1
+== 2) التنصيب والفتح ==
+  install=Success
+  version=versionName=1.0.11
+  version_code=versionCode=4015minSdk=24targetSdk=36
+  amstart_1=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Status: ok LaunchState: COLD Activity: com.google.andro
+  dump_d1=ok bytes=5110
+  dialog_1_tap=Allow@540 1306
+  dump_d2=ok bytes=16886
+  dialogs=cleared_after_tap_2
+  amstart_1_focus=  mCurrentFocus=Window{2912fe8 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexu
+  amstart_1_resumed=    topResumedActivity=ActivityRecord{c06479e u0 com.tarteel.app/.MainActivity t8}
+  start_app=OK
+  dump_shell0=ok bytes=16886
+  rel_nav_mushaf_xy=664 2192
+  dump_d3=ok bytes=13076
+  dialogs=clear_at_3
+  dump_afternav=ok bytes=13076
+  rel_surah_row=540 1684
+  dump_d4=FAIL
+  dialogs=clear_at_4
+== 3) سحبات لقدام للوصول لصفحة مليانة ==
+  shot=page_start.png md5=af9773c0
+  forward_swipes=12 dir=x200->900
+  shot=page_dense.png md5=190ec840
+  dense_changed=YES
+  DENSE_button_box=784,1952,884,2052
+  DENSE_button_center=834 2002
+  DENSE_card_top=1922
+  DENSE_card_bottom=2084
+  DENSE_card_height_px=162
+  DENSE_bar_top=2198
+  DENSE_gap_card_to_bar=114
+  DENSE_last_ink_y=1910
+  DENSE_gap_px=12
+  DENSE_overlap_px=0
+  DENSE_card_present=YES
+  DENSE_page_frame_top=NONE
+  DENSE_page_frame_bottom=2198
+  DENSE_shadow_rows=0
+  DENSE_shadow_width_px=0
+  DENSE_screen=1080x2400
+== 4) زمن الفريمات: SurfaceFlinger ==
+  sf_list_bytes=3438
+  sf_layer=3db4420 ActivityRecordInputSink com.tarteel.app/.MainActivity#158
+  sf_latency_clear=
+  sf_before_bytes=772
+  sf_after_bytes=772
+  sf_refresh_ns=16666666
+  sf_refresh_ms=16.67
+  sf_frames=0
+  shot=page_after_turns.png md5=bdbe82c6
+  AFTER_button_box=784,1952,884,2052
+  AFTER_button_center=834 2002
+  AFTER_card_top=1922
+  AFTER_card_bottom=2084
+  AFTER_card_height_px=162
+  AFTER_bar_top=2198
+  AFTER_gap_card_to_bar=114
+  AFTER_last_ink_y=1921
+  AFTER_gap_px=1
+  AFTER_overlap_px=0
+  AFTER_card_present=YES
+  AFTER_page_frame_top=NONE
+  AFTER_page_frame_bottom=2198
+  AFTER_shadow_rows=0
+  AFTER_shadow_width_px=0
+  AFTER_screen=1080x2400
+== 5) الصفحة ثابتة ولا بتتسكرول ==
+  shot=page_scroll.png md5=dd994632
+  scroll_changed=YES
+== 5ب) محاولة إزالة الكارت (عشان نقارن صفحة بدون كارت) ==
+  card_tap_xy=834 2002
+  shot=page_nocard_try.png md5=dd994632
+  NOCARD_button_box=784,1952,884,2052
+  NOCARD_button_center=834 2002
+  NOCARD_card_top=1922
+  NOCARD_card_bottom=2084
+  NOCARD_card_height_px=162
+  NOCARD_bar_top=2198
+  NOCARD_gap_card_to_bar=114
+  NOCARD_last_ink_y=1921
+  NOCARD_gap_px=1
+  NOCARD_overlap_px=0
+  NOCARD_card_present=YES
+  NOCARD_page_frame_top=NONE
+  NOCARD_page_frame_bottom=2198
+  NOCARD_shadow_rows=0
+  NOCARD_shadow_width_px=0
+  NOCARD_screen=1080x2400
+== 6) إشعار المشغّل: actions/style/compact ==
+  N0_pid=4856
+  N0_app_line=AudioPlaybackConfiguration piid:119 deviceId:2 type:android.media.AudioTrack u/pid:10192/4856 state:started attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_M
+  N0_app_state=started
+  N0_started=1 paused=0
+  notif_playback_before=started
+  notif_bytes=126772
+  notif_tarteel_blocks=0
+  notif_media_block=NONE
+== 7) الدرج: ندوس زرار من الإشعار لو موجود ==
+  dump_shade=ok bytes=32449
+  shade_tree=OK
+  shade_texts=23
+  shot=shade.png md5=2e14732a
+  hide_error_dialogs_restored=0
+== نهاية v11 ==
