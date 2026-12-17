@@ -6,6 +6,8 @@ import 'package:quran_fi/l10n/screens_b_ar.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/pages/screens_b/home_shell.dart';
 import 'package:quran_fi/pages/widgets/tarteel_bottom_nav.dart';
+import 'package:quran_fi/services/khatma_run.dart';
+import 'package:quran_fi/services/khatma_wird.dart';
 
 import 'sb_harness.dart';
 
@@ -37,8 +39,67 @@ SbHomeData full() => SbHomeData(
       verse: _verse,
     );
 
+/// خطة شغالة حقيقية: ٣٠ يوم و٣٩٤ صفحة ⇒ ورد النهاردة **٧ صفحات** (بيتحسب).
+KhatmaRun _activeRun(DateTime now) => KhatmaRun(
+      id: 'run-1',
+      startedAtMs: now.millisecondsSinceEpoch,
+      totalDays: 30,
+      readPages: Set<int>.from(List<int>.generate(394, (int i) => i + 1)),
+    );
+
 void main() {
   setUpAll(loadSbFonts);
+
+  // سطر «ورد اليوم»: من خطة حقيقية، وبس لما يكون فيه خطة.
+  testWidgets('ورد اليوم: بيظهر من خطة شغالة، ومش مكتوب بالإيد', (
+    WidgetTester tester,
+  ) async {
+    sizeSb(tester);
+    // الصورة المطلوبة ٢× بالتحديد: نفس المقاس المنطقي، كثافة ٢.
+    tester.view.devicePixelRatio = 2;
+    tester.view.physicalSize = const Size(780, 1688);
+    final DateTime now = DateTime.now();
+    final KhatmaWird wird =
+        KhatmaWird.of(_activeRun(now), now, surahName: 'الكهف')!;
+    await tester.pumpWidget(
+      sbHost(
+        HomeShellB(
+          load: () async => SbHomeData(
+            recent: SbRecentPlay(
+              surah: surah(18, 'الكهف'),
+              position: const Duration(minutes: 2, seconds: 14),
+              total: const Duration(minutes: 12, seconds: 5),
+            ),
+            favorites: <Surah>[surah(18, 'الكهف')],
+            verse: _verse,
+            wird: wird,
+          ),
+        ),
+      ),
+    );
+    await settleSb(tester);
+
+    expect(find.byKey(const ValueKey<String>('sb-home-wird')), findsOneWidget);
+    expect(find.text('ورد اليوم ٧ صفحات · الكهف'), findsOneWidget);
+    expect(latinDigitTexts(tester), isEmpty);
+    // صورة ٢× للسطر لوحده على خطة شغالة.
+    await expectLater(
+      find.byKey(const ValueKey<String>('sb-home-wird')),
+      matchesGoldenFile('goldens/home_wird_line.png'),
+    );
+  });
+
+  testWidgets('مفيش خطة: السطر بيختفي خالص — مش «٠ صفحة»', (
+    WidgetTester tester,
+  ) async {
+    sizeSb(tester);
+    await tester.pumpWidget(sbHost(HomeShellB(load: () async => full())));
+    await settleSb(tester);
+
+    expect(find.byKey(const ValueKey<String>('sb-home-wird')), findsNothing);
+    expect(find.textContaining('٠ صفحة'), findsNothing);
+    expect(find.textContaining('ورد اليوم'), findsNothing);
+  });
 
   testWidgets('تحميل: سكيلتون والمحتوى مش ظاهر', (WidgetTester tester) async {
     sizeSb(tester);

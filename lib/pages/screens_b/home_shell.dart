@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/l10n/screens_b_ar.dart';
+import 'package:quran_fi/services/khatma_wird.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/screens_b/sb_common.dart';
@@ -42,13 +43,19 @@ class SbHomeData {
     this.recent,
     this.favorites = const <Surah>[],
     this.verse,
+    this.wird,
   });
 
   final SbRecentPlay? recent;
   final List<Surah> favorites;
   final SbVerse? verse;
 
-  bool get isEmpty => recent == null && favorites.isEmpty && verse == null;
+  /// ورد اليوم — `null` لما مفيش خطة شغالة، والسطر بيختفي خالص.
+  /// مصدره `KhatmaWird` (نفس مصدر بطاقة «الختمة» في شاشة السور).
+  final KhatmaWird? wird;
+
+  bool get isEmpty =>
+      recent == null && favorites.isEmpty && verse == null && wird == null;
 }
 
 /// القشرة — تصميم `shell_*` (٦ فريمات).
@@ -155,6 +162,16 @@ class _HomeShellBState extends State<HomeShellB>
                 fontWeight: FontWeight.w700,
               ),
             ),
+            // ورد اليوم: بيظهر بس لما يكون فيه خطة شغالة. مفيش خطة = مفيش
+            // سطر، ومفيش «٠ صفحة».
+            if (data.wird != null) ...<Widget>[
+              const SizedBox(height: 2),
+              Text(
+                data.wird!.line,
+                key: const ValueKey<String>('sb-home-wird'),
+                style: sbBody(context, size: 12).copyWith(color: palette.gold),
+              ),
+            ],
             const SizedBox(height: 14),
             SbSearchButton(
               hint: SbStrings.homeSearchHint,

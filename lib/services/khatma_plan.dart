@@ -144,6 +144,19 @@ class KhatmaDivisions {
     return juz;
   }
 
+  /// السورة التي تبدأ فيها صفحة معينة (١ إلى ٦٠٤).
+  ///
+  /// ١٧ ديسمبر ٢٠٢٦: الرئيسية محتاجة اسم السورة اللي الورد بيبدأ منها،
+  /// وسطر «ورد اليوم» على شاشة السور محتاج نفس الحاجة. الدالة هنا مرة
+  /// واحدة، والاتنين بيستخدموها — مش نسختين بتحسبوا نفس الرقم.
+  int surahOfPage(int page) {
+    var surah = 1;
+    for (final start in pageStarts) {
+      if (start.index <= page) surah = start.surah;
+    }
+    return surah;
+  }
+
   /// الصفحة التي تقع فيها آية معينة (١ إلى ٦٠٤).
   int pageOf(int surah, int ayah) {
     var page = 1;

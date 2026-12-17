@@ -12,6 +12,7 @@ import 'package:quran_fi/consts/view_shapes.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/helper_functions.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
+import 'package:quran_fi/services/khatma_wird.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/services/mushaf_pages.dart';
 import 'package:quran_fi/pages/mushaf_pages_page.dart';
@@ -536,12 +537,11 @@ class _KhatmaEntryCardState extends State<_KhatmaEntryCard> {
   }
 
   String get _subtitle {
-    final run = _store?.active;
-    if (run == null) return 'اقرأ القرآن كاملًا بخطة أيام';
-    final target = run.todayTarget(widget.now ?? DateTime.now());
-    final percent = (run.fraction * 100).round();
-    return 'ورد النهاردة: ${arabicDigits(target)} صفحة · '
-        '${arabicDigits(percent)}٪';
+    // الرقم والكلام من `KhatmaWird` — نفس المصدر اللي سطر «ورد اليوم» في
+    // الرئيسية بيقرا منه، عشان السطرين ما يقولوش حاجتين مختلفين.
+    final wird = KhatmaWird.of(_store?.active, widget.now ?? DateTime.now());
+    if (wird == null) return 'اقرأ القرآن كاملًا بخطة أيام';
+    return wird.withPercent;
   }
 
   @override
