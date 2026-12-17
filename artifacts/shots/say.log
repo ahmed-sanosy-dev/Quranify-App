@@ -1,0 +1,260 @@
+== v22: قياس على الجهاز (test26) — دوسة آية · مشاركة كصورة · تكرار · تتبّع تلقائي · علامة المتابعة ==
+  harness_sha=a5619d3189aa85918a06b4fb49e247e235a704a3
+  apk_file_sha256=fae2305a06ad3b3676ff473dc974ef6ce70ce3712d7a22d8418c0c49c17a0922
+  apk_file_bytes=55605675
+  uix_selfcheck=OK
+  pillow=13.0.0
+== 1) إخفاء دايلوجات النظام ==
+  boot_completed_after=00s
+== 2) التنصيب والبوابات ==
+  install=Performing Streamed Install Success 
+  pm_clear=Success
+  installed_versionCode=4031 expected=4031
+  apk_icon_strings_count=8 expected=8
+  amstart_1=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Status: ok LaunchState: COLD Activity: com.google.andro
+  dump_d1=ok bytes=5110
+  dialog_1_tap=Allow@540 1306
+  dump_d2=ok bytes=17214
+  dialogs=cleared_after_tap_2
+  amstart_1_focus=  mCurrentFocus=Window{368900e u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexu
+  amstart_1_resumed=    topResumedActivity=ActivityRecord{6bb7ae2 u0 com.tarteel.app/.MainActivity t8}
+  start_app=OK
+== 3) شريط التنقل: الخمسة أسماء + الدوس على كل واحد ==
+  dump_n0=ok try=1 bytes=17214
+  nav_labels=أضف إلى المفضلة@189,2231 ; مفضلة@936,2192 ; المصحف@738,2192 ; المواقيت@540,2192 ; القبلة@342,2192 ; الإعدادات@144,2192
+  tab_مفضلة_xy=936 2192
+  dump_tab_مفضلة=ok try=1 bytes=13404
+  tab_مفضلة_try1_selected=NO
+  dump_tab_مفضلة=ok try=1 bytes=5421
+  tab_مفضلة_try2_selected=YES
+  shot=tab_مفضلة.png md5=cec7dbc2
+  tab_مفضلة_open=YES
+  tab_مفضلة_screen=لا توجد سور في المفضلة | اسحب السورة يمينًا ثم اختر «مفضلة» | مفضلة | المصحف | المواقيت | القبلة | الإعدادات
+  dump_n0=ok try=1 bytes=5421
+  tab_المصحف_xy=738 2192
+  dump_tab_المصحف=ok try=1 bytes=13404
+  tab_المصحف_try1_selected=NO
+  dump_tab_المصحف=ok try=1 bytes=13404
+  tab_المصحف_try2_selected=NO
+  dump_tab_المصحف=ok try=1 bytes=13404
+  tab_المصحف_try3_selected=NO
+  shot=tab_المصحف.png md5=826f549a
+  tab_المصحف_open=NO
+  tab_المصحف_screen=المصحف | المفضلة | المصحف | ابحث عن سورة | تبديل العرض بين قائمة وشبكة | التاريخ الهجري: ٨ رجب ١٤٤٨ هـ، حسب إعلان دار الإفتاء المصرية&#10;٨ رجب ١٤٤٨ هـ — حسب إعلان دار الإفتاء المصرية | آخر ما شغّلت |
+  dump_n0=ok try=1 bytes=13404
+  tab_المواقيت_xy=540 2192
+  dump_tab_المواقيت=ok try=1 bytes=13926
+  tab_المواقيت_try1_selected=YES
+  shot=tab_المواقيت.png md5=03737a36
+  tab_المواقيت_open=YES
+  tab_المواقيت_screen=مواقيت الصلاة | التاريخ الهجري: ٨ رجب ١٤٤٨ هـ، حسب إعلان دار الإفتاء المصرية&#10;٨ رجب ١٤٤٨ هـ — حسب إعلان دار الإفتاء المصرية | الصلاة الجاية: المغرب&#10;٤:٥٧ م · رشيد&#10;باقي ١ ساعة و٥١ دقيقة | الم
+  dump_n0=ok try=1 bytes=13926
+  tab_القبلة_xy=342 2192
+  dump_tab_القبلة=ok try=1 bytes=10104
+  tab_القبلة_try1_selected=NO
+  dump_tab_القبلة=ok try=1 bytes=10104
+  tab_القبلة_try2_selected=NO
+  dump_tab_القبلة=ok try=1 bytes=10104
+  tab_القبلة_try3_selected=NO
+  shot=tab_القبلة.png md5=1706b5c4
+  tab_القبلة_open=NO
+  tab_القبلة_screen=القبلة | اتجاه الكعبة من رشيد: ١٣٨° من الشمال | حطّ الجهاز أفقيًا بعيد عن أي حديد أو مغناطيس، ولفّه ببطء لحد ما السهم يطلع فوق. | ش&#10;الكعبة | ١٣٣° يمين | لف الجهاز في اتجاه السهم | الحساب: زاوية ال
+  dump_n0=ok try=1 bytes=10104
+  tab_الإعدادات_xy=144 2192
+  dump_tab_الإعدادات=ok try=1 bytes=11895
+  tab_الإعدادات_try1_selected=NO
+  dump_tab_الإعدادات=ok try=1 bytes=11895
+  tab_الإعدادات_try2_selected=NO
+  dump_tab_الإعدادات=ok try=1 bytes=11895
+  tab_الإعدادات_try3_selected=NO
+  shot=tab_الإعدادات.png md5=5c506a84
+  tab_الإعدادات_open=NO
+  tab_الإعدادات_screen=الإعدادات | الثيم والأذان والقراءة والتنبيهات | الثيم | ليلة المحراب | ورق المصحف | نيلي | عبّاسي | الثيم المختار يُطبَّق على كل الشاشات والودجت فورًا. | الأذان | صوت الأذان، أذان مكة | مواقيت الصلاة،
+  dump_n0=ok try=1 bytes=11895
+== 3ب) موثوقية الدوس: ١٠ دوسات على «مفضلة» من شاشة ساكنة ==
+  dump_rel_b=ok try=1 bytes=13404
+  dump_rel_a=ok try=1 bytes=5421
+  rel_1=fav_selected:YES mushaf_before:NO tap=936 2192
+  dump_n0=ok try=1 bytes=5421
+  dump_rel_b=ok try=1 bytes=13404
+  dump_rel_a=ok try=1 bytes=5421
+  rel_2=fav_selected:YES mushaf_before:NO tap=936 2192
+  dump_n0=ok try=1 bytes=5421
+  dump_rel_b=ok try=1 bytes=13404
+  dump_rel_a=ok try=1 bytes=5421
+  rel_3=fav_selected:YES mushaf_before:NO tap=936 2192
+  dump_n0=ok try=1 bytes=5421
+  dump_rel_b=ok try=1 bytes=13404
+  dump_rel_a=ok try=1 bytes=5421
+  rel_4=fav_selected:YES mushaf_before:NO tap=936 2192
+  dump_n0=ok try=1 bytes=5421
+  dump_rel_b=ok try=1 bytes=13404
+  dump_rel_a=ok try=1 bytes=5421
+  rel_5=fav_selected:YES mushaf_before:NO tap=936 2192
+  dump_n0=ok try=1 bytes=5421
+  dump_rel_b=ok try=1 bytes=13404
+  dump_rel_a=ok try=1 bytes=5421
+  rel_6=fav_selected:YES mushaf_before:NO tap=936 2192
+  dump_n0=ok try=1 bytes=5421
+  dump_rel_b=ok try=1 bytes=13404
+  dump_rel_a=ok try=1 bytes=5421
+  rel_7=fav_selected:YES mushaf_before:NO tap=936 2192
+  dump_n0=ok try=1 bytes=5421
+  dump_rel_b=ok try=1 bytes=13404
+  dump_rel_a=ok try=1 bytes=5421
+  rel_8=fav_selected:YES mushaf_before:NO tap=936 2192
+  dump_n0=ok try=1 bytes=5421
+  dump_rel_b=ok try=1 bytes=13404
+  dump_rel_a=ok try=1 bytes=5421
+  rel_9=fav_selected:YES mushaf_before:NO tap=936 2192
+  dump_n0=ok try=1 bytes=5421
+  dump_rel_b=ok try=1 bytes=13404
+  dump_rel_a=ok try=1 bytes=5421
+  rel_10=fav_selected:YES mushaf_before:NO tap=936 2192
+  dump_n0=ok try=1 bytes=5421
+  tap_reliability=ok_10_of_10 fail_0
+== 4) الإعدادات: كل صف بيتداس ==
+  settings_xy=144 2192
+  dump_s0=ok try=1 bytes=11895
+  settings_open_try=1
+  settings_ok=YES
+  shot=settings_top.png md5=78d5ce1a
+  row_أذان الفجر_xy=540 1166
+  shot=row_أذان الفجر.png md5=05b4d9fa
+  dump_row_أذان الفجر=ok try=1 bytes=11894
+  row_أذان الفجر_sheet=الإعدادات | الثيم والأذان والقراءة والتنبيهات | الثيم | ليلة المحراب | ورق المصحف | نيلي | عبّاسي | الثيم المختار يُطبَّق على كل الشاشات والودجت فورًا. | الأذان | صوت الأذان، أذان مكة | مواقيت الصلاة، رشيد | أذان الفجر | أذان الظهر | أذان العصر | أذان المغرب |
+  dump_s0=ok try=1 bytes=11894
+  row_أذان الظهر_xy=540 1306
+  shot=row_أذان الظهر.png md5=1a1fb41e
+  dump_row_أذان الظهر=ok try=1 bytes=11893
+  row_أذان الظهر_sheet=الإعدادات | الثيم والأذان والقراءة والتنبيهات | الثيم | ليلة المحراب | ورق المصحف | نيلي | عبّاسي | الثيم المختار يُطبَّق على كل الشاشات والودجت فورًا. | الأذان | صوت الأذان، أذان مكة | مواقيت الصلاة، رشيد | أذان الفجر | أذان الظهر | أذان العصر | أذان المغرب |
+  dump_s0=ok try=1 bytes=11893
+  row_أذان العصر_xy=540 1445
+  shot=row_أذان العصر.png md5=5708a3c9
+  dump_row_أذان العصر=ok try=1 bytes=11892
+  row_أذان العصر_sheet=الإعدادات | الثيم والأذان والقراءة والتنبيهات | الثيم | ليلة المحراب | ورق المصحف | نيلي | عبّاسي | الثيم المختار يُطبَّق على كل الشاشات والودجت فورًا. | الأذان | صوت الأذان، أذان مكة | مواقيت الصلاة، رشيد | أذان الفجر | أذان الظهر | أذان العصر | أذان المغرب |
+  dump_s0=ok try=1 bytes=11892
+  row_أذان المغرب_xy=540 1584
+  shot=row_أذان المغرب.png md5=02a0d0f9
+  dump_row_أذان المغرب=ok try=1 bytes=11891
+  row_أذان المغرب_sheet=الإعدادات | الثيم والأذان والقراءة والتنبيهات | الثيم | ليلة المحراب | ورق المصحف | نيلي | عبّاسي | الثيم المختار يُطبَّق على كل الشاشات والودجت فورًا. | الأذان | صوت الأذان، أذان مكة | مواقيت الصلاة، رشيد | أذان الفجر | أذان الظهر | أذان العصر | أذان المغرب |
+  dump_s0=ok try=1 bytes=11891
+  row_أذان العشاء_xy=540 1722
+  shot=row_أذان العشاء.png md5=4a4f4b3c
+  dump_row_أذان العشاء=ok try=1 bytes=11890
+  row_أذان العشاء_sheet=الإعدادات | الثيم والأذان والقراءة والتنبيهات | الثيم | ليلة المحراب | ورق المصحف | نيلي | عبّاسي | الثيم المختار يُطبَّق على كل الشاشات والودجت فورًا. | الأذان | صوت الأذان، أذان مكة | مواقيت الصلاة، رشيد | أذان الفجر | أذان الظهر | أذان العصر | أذان المغرب |
+  dump_s0=ok try=1 bytes=11890
+  row_سرعة التلاوة_xy=540 1996
+  shot=row_سرعة التلاوة.png md5=14c3ebfb
+  dump_row_سرعة التلاوة=ok try=1 bytes=6049
+  row_سرعة التلاوة_sheet=سرعة التلاوة | ٠٫٧٥× | ١× | ١٫٢٥× | ١٫٥× | اختيار أي سرعة بيفعّلها على التلاوة، وبتفضل محفوظة بعد كده. | تمويه
+  dump_s0=ok try=1 bytes=11890
+  dump_s_sc=ok try=1 bytes=10973
+  dump_s_sc=ok try=1 bytes=10731
+  dump_s_sc=ok try=1 bytes=10381
+  dump_s_sc=ok try=1 bytes=10381
+  dump_s_sc=ok try=1 bytes=10381
+  dump_s_sc=ok try=1 bytes=10381
+  dump_s_sc=ok try=1 bytes=10381
+  dump_s_sc=ok try=1 bytes=10381
+  row_المنبّه_xy=NONE
+== 5) سرعة التلاوة: هل ١× بتقفل؟ ==
+  dump_s_speed=ok try=1 bytes=10381
+  speed_row_before=label=NONE|checked=NONE|enabled=NONE|clickable=NONE|bounds=NONE
+== 6) المصحف: وضع متصل ثم آية-آية مع الفرق ==
+  dump_m0=ok try=1 bytes=10381
+  dump_m1=ok try=1 bytes=13404
+  surah_row=540 1684
+  shot=mushaf_open.png md5=a1c1ead3
+  mushaf_ms_state=PLAYING
+  pause_tap=833 2004 (زرار المشغّل من شجرة rel22)
+  ms_state_before_t0=PAUSED
+  t0_first_md5=58f69ab6  t0_ref_md5=58f69ab6
+  dump_mv=FAIL tries=6
+  verse_tap_source=fixed verse_tap=924 671 (الآية ١ القصيرة — من شجرة rel22: نص الآية ١ [874,608][974,734])
+  shot=ayah_card.png md5=87cec09c
+  dump_v1=ok try=1 bytes=5791
+  card_labels=تشغيل الآية&#10;تشغيل الآية | تفسير&#10;تفسير | نسخ&#10;نسخ | الترجمة&#10;الترجمة&#10;الإنجليزية · Noor International Center | مشاركة&#10;مشاركة | حفظ&#10;حفظ | إغلاق
+  wait_1_ms_state=PLAYING
+  playback_started=1 mode=ayah_by_ayah
+  F1 T=3s changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  F2 T=5s changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  F3 T=8s changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  F4 T=10s changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  F5 T=13s changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  F6 T=15s changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  marker_zero_frames=0_of_6
+  T=16s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=17s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=19s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=20s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=22s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=24s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=25s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=27s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=28s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=30s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=31s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=33s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=34s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=36s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=37s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=39s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=40s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=42s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=43s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=45s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=46s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=48s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=49s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=51s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=53s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=54s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=56s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=57s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=59s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=60s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=62s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=63s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=65s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=66s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=68s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=69s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=71s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=73s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=74s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=76s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=77s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=79s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=80s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=82s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=83s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=85s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=87s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=88s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=90s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  T=91s big_change h=340 changed=54651 box=91,972,995,1312 top=a551d585 cnt=8fc4348b
+  mark_moves=0 top_changes=0 ayah_counter_changes=0
+== 7) المشغّل: النص الزمني وسطر الحالة ==
+  dump_pl=FAIL tries=6
+  player_labels=
+  player_arabic_indic=
+  shot=player.png md5=1e33f349
+== 8) إشعار الوسائط (آخر حاجة — فتح الدرج بيوقف الصوت) ==
+  notif_actions=5
+  notif_action_titles=android.title=String;android.title=String;android.title=String;
+  notif_stop=0
+  notif_block=    NotificationRecord(0x04cb1d54: pkg=com.tarteel.app user=UserHandle{0} id=1124 tag=null importance=2 key=0|com.tarteel.app|1124|null|10192: Notification(channel=com.tarteel.app.audio shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x60 color=0xff0b6b52 category=transport actions=1 vis=PUBLIC))       uid=10192 userId=0       opPkg=com.tarteel.app 
+  shot=shade.png md5=abfb058a
+  dump_sh=ok try=1 bytes=39195
+  shade_labels=Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Camera in use | Flashlight | Do Not Disturb, Off | Do Not Disturb | وَٱلَّذِينَ by البقرة is playing from ترتيل | This phone | Media device | This phone | وَٱلَّذِينَ | البقرة | Pause | 00:01 of 00:01 | Next track | Silent | 
+== 9) عرض ٣٩٠dp: كثافة ٤٤٣ ==
+  density_before=Physical density: 420 
+  size_before=Physical size: 1080x2400 
+  density_after=Physical density: 420 Override density: 443 
+  shot=density_390_mushaf.png md5=4b0174a6
+  dump_d390=ok try=1 bytes=12640
+  density_390_labels=Thu, Dec 17 | Gmail | Photos | YouTube | Home | Phone | Messages | Chrome | Gmail | Search | Google app | Voice search | Google Lens
+  density_restored=Physical density: 420 
+  hide_error_dialogs_restored=0
+== نهاية v26 ==
