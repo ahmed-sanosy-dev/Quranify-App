@@ -8,6 +8,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:quran_fi/consts/sounds.dart';
 import 'package:quran_fi/services/playback_speed.dart';
 import 'package:quran_fi/services/track_duration.dart';
+import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 /// معالج خدمة الصوت الوحيد في التطبيق.
 ///
@@ -49,6 +50,9 @@ const AudioServiceConfig kAudioServiceConfig = AudioServiceConfig(
   androidNotificationOngoing: false,
   androidStopForegroundOnPause: false,
   androidNotificationIcon: 'drawable/ic_launcher_monochrome',
+  // ١٧ ديسمبر ٢٠٢٦: من غير اللون ده، أندرويد بياخد اللون الديناميكي من
+  // خلفية الشاشة، فالكارت كان بيطلع برتقالي/خوخي مش أخضر ترتيل.
+  notificationColor: TarteelTokens.notificationAccent,
 );
 
 /// [builder] للتشخيص والاختبار فقط: بيسمح بتثبيت الإعداد على منصة صوت
@@ -88,7 +92,12 @@ List<MediaControl> notificationControls(
       if (hasPrevious) MediaControl.skipToPrevious,
       playing ? MediaControl.pause : MediaControl.play,
       if (hasNext) MediaControl.skipToNext,
-      MediaControl.stop,
+      // ١٧ ديسمبر ٢٠٢٦: `MediaControl.stop` اتشال. مش عشان أيقونته وحشة —
+      // أيقونته مربع مصمت بالتصميم (اتقاس: ٨٤×٨٤، تغطية ٧٦٫٦٪)، وكان
+      // بيبان كأنه زرار مكسور في صف الأزرار. إشعار الميديا في أندرويد
+      // تلات كنترولات؛ والرابع بياكل خانة من العرض المضغوط ويقلّل مساحة
+      // اللمس للتلاتة اللي المستخدم محتاجهم. «خلصت سماع» = وقّف أو اسحب
+      // الإشعار، والاتنين موجودين.
     ];
 
 const List<int> kCompactActionIndices = <int>[0, 1, 2];

@@ -178,6 +178,14 @@ class TarteelTokens {
   /// واحد ثابت مهما كان الثيم عشان الإشعار يفضل معروف.
   static const Color notificationIconTint = Color(0xFF2FD8A8);
 
+  /// لون كارت إشعار المشغّل (`AudioServiceConfig.notificationColor`).
+  ///
+  /// ١٧ ديسمبر ٢٠٢٦: من غير لون مثبّت، أندرويد بياخد اللون الديناميكي من
+  /// خلفية الشاشة، فالكارت طلع برتقالي/خوخي مش أخضر ترتيل. القيمة دي هي
+  /// أكسنت ثيم «ورق» (`kWaraqTheme.palette.accent`) — أغمق من
+  /// `notificationIconTint` عشان يبان على سطح الإشعار الفاتح والغامق.
+  static const Color notificationAccent = Color(0xFF0B6B52);
+
   /// ارتفاع شريط التنقل العائم (سبِك v5، القسم ١٧).
   static const double navBarHeight = 62;
 

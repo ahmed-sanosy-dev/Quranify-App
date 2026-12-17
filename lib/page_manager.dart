@@ -1322,7 +1322,10 @@ class PageManager {
         album: reciterNameAr(currentRecitator.value.name),
         // الاسم العربي: الإشعار والودجت بيقروا `title`، واللاتيني كان بيطلع لهم.
         title: surah.arabicTitle.isEmpty ? surah.title : surah.arabicTitle,
-        artUri: Uri.parse("https://images.unsplash.com/photo-1576764402988-7143f9cca90a?q=80&w=1780&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"),
+        // ١٧ ديسمبر ٢٠٢٦: كان هنا `artUri` لصورة من Unsplash (رابط لموقع
+        // تالت). اتشال بالكامل: أصل من برّه التطبيق ممنوع، ومستهلكه الوحيد
+        // كان صورة الإشعار — والنص الأبيض كان بيغرق فوقها. من غير صورة
+        // الإشعار بيرجع لسطح صلب والاسم يبان.
         extras: {"url": url, "arabicTitle": surah.arabicTitle});
 
     bool inPlaylist = false;

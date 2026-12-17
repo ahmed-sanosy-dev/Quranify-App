@@ -31,12 +31,17 @@ class _RecordingHandler extends FakeAudioHandler {
 
 void main() {
   group('أزرار الإشعار', () {
-    test('وهو شغال: سابق، إيقاف، تالي، إغلاق', () {
+    // ١٧ ديسمبر ٢٠٢٦: `stop` اتشال من صف الإشعار. أيقونته مربع مصمت
+    // بالتصميم، وكان بيبان كأنه زرار مكسور، وبياكل خانة من العرض المضغوط.
+    // ده تغيير في قرار سابق — التست ده كان بيثبّت الأربعة.
+    test('وهو شغال: سابق، إيقاف مؤقت، تالي — تلاتة بس', () {
       final controls = notificationControls(true);
+      expect(controls.length, 3);
       expect(controls[0], MediaControl.skipToPrevious);
       expect(controls[1], MediaControl.pause);
       expect(controls[2], MediaControl.skipToNext);
-      expect(controls[3], MediaControl.stop);
+      expect(controls.contains(MediaControl.stop), isFalse,
+          reason: 'إشعار الميديا في أندرويد تلات كنترولات');
     });
 
     test('وهو واقف: زر التشغيل بدل الإيقاف', () {
