@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:quran_fi/components/drill_chevron.dart';
 import 'package:quran_fi/components/notification_permission_banner.dart';
+import 'package:quran_fi/components/playback_speed_sheet.dart';
 import 'package:quran_fi/components/surface_language.dart';
 import 'package:quran_fi/consts/adhan_credits.dart';
 import 'package:quran_fi/consts/view_shapes.dart';
@@ -29,6 +30,7 @@ import 'package:quran_fi/pages/downloads_page.dart';
 import 'package:quran_fi/pages/tasbih_page.dart';
 import 'package:quran_fi/services/reminder_plan.dart';
 import 'package:quran_fi/services/reminder_scheduler.dart';
+import 'package:quran_fi/services/playback_speed.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/bundled_translation.dart';
@@ -554,6 +556,28 @@ class _SettingsPageState extends State<SettingsPage> {
                 horizontal: TarteelTokens.spaceMd,
               ),
               children: [
+                // ١٧ ديسمبر ٢٠٢٦: سرعة التلاوة كان مدخلها الوحيد ورقة في
+                // المشغّل — يعني المستخدم لازم يشغّل تلاوة عشان يغيّرها.
+                // الصف بيفتح **نفس الورقة** ونفس الـnotifier
+                // (`PlaybackSpeedSettings`)، فمفيش مفتاحين لقيمة واحدة.
+                ListenableBuilder(
+                  listenable: getIt<PlaybackSpeedSettings>(),
+                  builder: (context, _) {
+                    final settings = getIt<PlaybackSpeedSettings>();
+                    return settingsValueRow(
+                      context,
+                      label: 'سرعة التلاوة',
+                      icon: Icons.speed,
+                      value: settings.enabled
+                          ? settings.speed.labelAr
+                          : '${settings.speed.labelAr} (مقفولة)',
+                      onTap: () => showModalBottomSheet<void>(
+                        context: context,
+                        builder: (_) => const PlaybackSpeedSheet(),
+                      ),
+                    );
+                  },
+                ),
                 Semantics(
                   container: true,
                   excludeSemantics: true,
