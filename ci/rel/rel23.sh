@@ -650,6 +650,7 @@ say "  settings_nav_xy=${NAVX}"
 tapxy "$NAVX"; sleep 5; clear_dialogs
 dump s1
 say "  settings_view0=$(alllabels "$DIR/s1.xml")"
+say "  speed_row_paused_top=$(attr "$DIR/s1.xml" "سرعة التلاوة")"
 shot settings_0
 : > "$DIR/settings_union.txt"
 for k in 1 2 3 4 5 6 7 8; do
@@ -665,15 +666,21 @@ say "  settings_scrolled_to_bottom=8_swipes"
 say "  marker_row_in_full_settings=$(grep -c 'متابعة' "$DIR/settings_union.txt")"
 say "  marker_word_any=$(grep -o 'شكل[^|]*' "$DIR/settings_union.txt" | head -3 | tr '\n' ';')"
 say "  translation_rows=$(grep -o 'الترجمة[^|]*' "$DIR/settings_union.txt" | head -5 | tr '\n' ';')"
-say "  speed_row_paused=$(attr "$DIR/s1.xml" "سرعة التلاوة")"
+say "  speed_row_paused_at_bottom=$(attr "$DIR/s1.xml" "سرعة التلاوة")"
 SPEEDXY="$(findxy "$DIR/s1.xml" "سرعة التلاوة")"
 say "  speed_row_xy_at_bottom=${SPEEDXY}"
 
 say "== 4) تفعيل «تشغيل آية آية» + «تمييز الكلمة» =="
 for LBL in "تشغيل آية آية" "تمييز الكلمة أثناء التلاوة"; do
-  XY="$(findxy "$DIR/s1.xml" "$LBL")"
-  say "  toggle_${LBL// /_}_xy=${XY}"
-  [ "$XY" = "NONE" ] && { adb_ shell input swipe 540 1500 540 700 260 >/dev/null 2>&1; sleep 2; dump s_t; cp "$DIR/s_t.xml" "$DIR/s1.xml"; XY="$(findxy "$DIR/s1.xml" "$LBL")"; say "  toggle_${LBL// /_}_xy_after_scroll=${XY}"; }
+  XY="NONE"; tries=0
+  while [ "$tries" -lt 7 ]; do
+    XY="$(findxy "$DIR/s1.xml" "$LBL")"
+    [ "$XY" != "NONE" ] && break
+    tries=$((tries+1)); hard
+    adb_ shell input swipe 540 700 540 1500 260 >/dev/null 2>&1; sleep 2
+    dump "s_up_$tries"; cp "$DIR/s_up_$tries.xml" "$DIR/s1.xml"
+  done
+  say "  toggle_${LBL// /_}_xy=${XY} scrollup_tries=${tries}"
   if [ "$XY" != "NONE" ]; then
     say "  before_${LBL// /_}=$(attr "$DIR/s1.xml" "$LBL")"
     tapxy "$XY"; sleep 3
