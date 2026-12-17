@@ -230,7 +230,7 @@ class _VideoCard extends StatelessWidget {
                         key: const ValueKey<String>('sb-video-source'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: sbCaption(context).copyWith(fontSize: 10),
+                        style: sbCaption(context),
                       ),
                     ],
                   ),

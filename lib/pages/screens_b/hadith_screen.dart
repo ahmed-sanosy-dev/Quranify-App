@@ -319,7 +319,8 @@ class _HadithCard extends StatelessWidget {
                     // سطر المصدر والترخيص تحت كل حديث — شرط ترخيص.
                     Text(
                       SbStrings.hadithSourceOnly(HadithRepository.sourceName),
-                      style: sbCaption(context).copyWith(fontSize: 10.5),
+                      // ١١ هو أرضية المشروع (text_size_sweep_test) — مش أقل.
+                      style: sbCaption(context),
                     ),
                   ],
                 ),
