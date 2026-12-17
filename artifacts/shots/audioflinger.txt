@@ -1,0 +1,421 @@
+Libraries NOT loaded:
+Libraries loaded:
+ Library haptic_generator
+  path: /vendor/lib64/soundfx/libhapticgenerator.so
+  Haptic Generator / The Android Open Source Project
+    UUID: 97c4acd1-8b82-4f2f-832e-c2fe5d7a9931
+    TYPE: 1411e6d6-aecd-4021-a1cf-a6aceb0d71e5
+    apiVersion: 00020000
+    flags: 00000008
+ Library dynamics_processing
+  path: /vendor/lib64/soundfx/libdynproc.so
+  Dynamics Processing / The Android Open Source Project
+    UUID: e0e6539b-1781-7261-676f-6d7573696340
+    TYPE: 7261676f-6d75-7369-6364-28e2fd3ac39e
+    apiVersion: 00020000
+    flags: 00000050
+ Library loudness_enhancer
+  path: /vendor/lib64/soundfx/libldnhncr.so
+  Loudness Enhancer / The Android Open Source Project
+    UUID: fa415329-2034-4bea-b5dc-5b381c8d1e2c
+    TYPE: fe3199be-aed0-413f-87bb-11260eb63cf1
+    apiVersion: 00020000
+    flags: 00000008
+ Library downmix
+  path: /vendor/lib64/soundfx/libdownmix.so
+  Multichannel Downmix To Stereo / The Android Open Source Project
+    UUID: 93f04452-e4fe-41cc-91f9-e475b6d1d69f
+    TYPE: 381e49cc-a858-4aa2-87f6-e8388e7601b2
+    apiVersion: 00020000
+    flags: 00000008
+ Library visualizer
+  path: /vendor/lib64/soundfx/libvisualizer.so
+  Visualizer / The Android Open Source Project
+    UUID: d069d9e0-8329-11df-9168-0002a5d5c51b
+    TYPE: e46b26a0-dddd-11db-8afd-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000008
+ Library reverb
+  path: /vendor/lib64/soundfx/libreverbwrapper.so
+  Insert Preset Reverb / NXP Software Ltd.
+    UUID: 172cdf00-a3bc-11df-a72f-0002a5d5c51b
+    TYPE: 47382d60-ddd8-11db-bf3a-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000048
+  Auxiliary Preset Reverb / NXP Software Ltd.
+    UUID: f29a1400-a3bb-11df-8ddc-0002a5d5c51b
+    TYPE: 47382d60-ddd8-11db-bf3a-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000001
+  Insert Environmental Reverb / NXP Software Ltd.
+    UUID: c7a511a0-a3bb-11df-860e-0002a5d5c51b
+    TYPE: c2e5d5f0-94bd-4763-9cac-4e234d06839e
+    apiVersion: 00020000
+    flags: 00000048
+  Auxiliary Environmental Reverb / NXP Software Ltd.
+    UUID: 4a387fc0-8ab3-11df-8bad-0002a5d5c51b
+    TYPE: c2e5d5f0-94bd-4763-9cac-4e234d06839e
+    apiVersion: 00020000
+    flags: 00000001
+ Library bundle
+  path: /vendor/lib64/soundfx/libbundlewrapper.so
+  Volume / NXP Software Ltd.
+    UUID: 119341a0-8469-11df-81f9-0002a5d5c51b
+    TYPE: 09e8ede0-ddde-11db-b4f6-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000050
+  Equalizer / NXP Software Ltd.
+    UUID: ce772f20-847d-11df-bb17-0002a5d5c51b
+    TYPE: 0bed4300-ddd6-11db-8f34-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000048
+  Virtualizer / NXP Software Ltd.
+    UUID: 1d4033c0-8557-11df-9f2d-0002a5d5c51b
+    TYPE: 37cc2c00-dddd-11db-8577-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000250
+  Dynamic Bass Boost / NXP Software Ltd.
+    UUID: 8631f300-72e2-11df-b57e-0002a5d5c51b
+    TYPE: 0634f220-ddd4-11db-a0fc-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000248
+XML effect configuration loaded successfully.
+Client Allocators:
+Client: 549
+Primary: 
+Dedicated Pool Allocator Dump:
+  HeapID    Size  Offset   Order   Name
+      11    4096       0       0   Track ID: 55
+Secondary: 
+Primary: 
+Large Shared Allocator Dump:
+  HeapID    Size  Offset   Order   Name
+Secondary: 
+Small Shared Allocator Dump:
+  HeapID    Size  Offset   Order   Name
+Notification Clients:
+   pid    uid  name
+   419   1041  audioserver
+   549   1000  android.uid.system
+Global session refs:
+  session  cnt     pid    uid  name
+       81    1     549   1000  android.uid.system
+Hardware status: 0
+Standby Time mSec: 3000
+Vibrator infos(size=1):
+  - AudioVibratorInfo{id: 1, resonantFrequency: 150.000000, qFactor: 11.000000, maxAmplitude: nan}
+Bluetooth latency modes are enabled
+
+Output thread 0x7d3cb3722930, name AudioOut_D, tid 520, type 0 (MIXER):
+  I/O handle: 13
+  Standby: no
+  Sample rate: 48000 Hz
+  HAL frame count: 1088
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 4352 bytes
+  Channel count: 2
+  Channel mask: 0x00000003 (front-left, front-right)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 4 bytes
+  Pending config events: none
+  Output devices: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0 (AUDIO_DEVICE_NONE)
+  Audio source: 0 (AUDIO_SOURCE_DEFAULT)
+  Timestamp stats: n=177 disc=0 cold=0 nRdy=0 err=1 rate=0.921193 jitterMs(ave=0.912726 std=8.69937 min=-0.0208623 max=109.85) localSR(45763.8, 0.00270796) correctedJitterMs(ave=1.0228 std=8.18492 min=-6.41644 max=109.829)
+  Timestamp corrected: no
+  Last write occurred (msecs): 14
+  Process time ms stats: ave=0.488464 std=0.565155 min=0.088939 max=1.29955
+  Hal write jitter ms stats: ave=-20.4913 std=2.71525 min=-22.5131 max=-16.5171
+  Threadloop write latency stats: ave=70.1185 std=13.4176 min=22.6686 max=86.1267
+  Master volume: 1.000000
+  Master mute: off
+  Mixer channel Mask: 0x3 (front-left, front-right)
+  Normal frame count: 1088
+  Total writes: 91
+  Delayed writes: 0
+  Blocked in write: no
+  Suspend count: 0
+  Sink buffer : 0x7d3bef16c440
+  Mixer buffer: 0x7d3bcf16bb40
+  Effect buffer: 0x7d3bcf166020
+  Fast track availMask=0xfe
+  Standby delay ns=3000000000
+  AudioStreamOut: 0x7d3b1f179350 flags 0x2 (AUDIO_OUTPUT_FLAG_PRIMARY)
+  Frames written: 99008
+  Suspended frames: 0
+  Hal stream dump:
+      Signal power history:
+       12-17 14:36:20.795: [  -50.3  -84.8 -111.6 ] sum(-13.5)
+
+    -44.1 -|
+    -50.3 -|*
+    -56.4 -|
+    -62.5 -|
+    -68.7 -|
+    -74.8 -|
+    -80.9 -|
+    -87.0 -| *
+    -93.2 -|
+    -99.3 -|
+   -105.4 -|
+   -111.6 -|  *
+   -117.7 -|
+   -123.8 -|
+           |___
+
+
+  Thread throttle time (msecs): 37
+  AudioMixer tracks: 55 
+  Master mono: off
+  Master balance: 0.000000 (balance 0 channelCount 2 volumes: 1 1)
+  No FastMixer
+Bluetooth latency modes are not enabled
+HAL does not support Bluetooth latency modes
+Supported latency modes: { }
+  Stream volumes in dB: 0:-inf, 1:-11, 2:-inf, 3:-inf, 4:-inf, 5:-inf, 6:-inf, 7:-inf, 8:-inf, 9:0, 10:-inf, 11:-inf, 12:0, 13:0, 14:0
+  Normal mixer raw underrun counters: partial=0 empty=0
+  1 Tracks of which 0 are active
+    Type     Id Active Client Session Port Id S  Flags   Format Chn mask  SRate ST Usg CT  G db  L dB  R dB  VS dB   Server FrmCnt  FrmRdy F Underruns  Flushed BitPerfect   Latency
+       S     55     no    549      81      15 S  0x601 00000001 00000003  48000  1   d  4   -17    -6    -6     0  000011A0   4512       0 f         0        0      false   52.24 k
+  0 Effect Chains
+  Local log:
+   12-17 14:35:55.287 CFG_EVENT_CREATE_AUDIO_PATCH: old device  (Empty device types) new device 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+   12-17 14:36:20.696 AT::add       (0x7d3b2f1713c0)    S     55     no    549      81      15 A  0x000 00000001 00000003  48000  1   d  4  -inf    -6    -6     0  00000000   4512    4512 F         0        0      false       new
+   12-17 14:36:20.970 AT::remove    (0x7d3b2f1713c0)    S     55     no    549      81      15 S  0x601 00000001 00000003  48000  1   d  4   -17    -6    -6     0  000011A0   4512       0 f         0        0      false   52.24 k
+
+Output thread 0x7d3cb3655930, name AudioOut_15, tid 523, type 0 (MIXER):
+  I/O handle: 21
+  Standby: yes
+  Sample rate: 48000 Hz
+  HAL frame count: 1088
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 4352 bytes
+  Channel count: 2
+  Channel mask: 0x00000003 (front-left, front-right)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 4 bytes
+  Pending config events: none
+  Output devices: 0x10000 (AUDIO_DEVICE_OUT_TELEPHONY_TX)
+  Input device: 0 (AUDIO_DEVICE_NONE)
+  Audio source: 0 (AUDIO_SOURCE_DEFAULT)
+  Timestamp stats: n=0 disc=0 cold=0 nRdy=0 err=1 jitterMs(unavail) localSR(-nan, -nan) correctedJitterMs(unavail)
+  Timestamp corrected: no
+  Master volume: 1.000000
+  Master mute: off
+  Mixer channel Mask: 0x3 (front-left, front-right)
+  Normal frame count: 1088
+  Total writes: 0
+  Delayed writes: 0
+  Blocked in write: no
+  Suspend count: 0
+  Sink buffer : 0x7d3bef16a020
+  Mixer buffer: 0x7d3bcf168da0
+  Effect buffer: 0x7d3bcf16e8c0
+  Fast track availMask=0xfe
+  Standby delay ns=3000000000
+  AudioStreamOut: 0x7d3b1f179530 flags 0 (AUDIO_OUTPUT_FLAG_NONE)
+  Frames written: 0
+  Suspended frames: 0
+  Hal stream dump:
+      Signal power history: (none)
+  Thread throttle time (msecs): 0
+  AudioMixer tracks: 
+  Master mono: off
+  Master balance: 0.000000 (balance 0 channelCount 2 volumes: 1 1)
+  No FastMixer
+Bluetooth latency modes are not enabled
+HAL does not support Bluetooth latency modes
+Supported latency modes: { }
+  Stream volumes in dB: 0:-inf, 1:-inf, 2:-inf, 3:-inf, 4:-inf, 5:-inf, 6:-inf, 7:-inf, 8:-inf, 9:0, 10:-inf, 11:-inf, 12:0, 13:0, 14:0
+  Normal mixer raw underrun counters: partial=0 empty=0
+  0 Tracks
+  0 Effect Chains
+  Local log:
+   12-17 14:35:55.299 CFG_EVENT_CREATE_AUDIO_PATCH: old device  (Empty device types) new device 0x10000 (AUDIO_DEVICE_OUT_TELEPHONY_TX)
+
+Reroute submix audio module:
+ route[0], rate=0 addr=[]
+ route[1], rate=0 addr=[]
+ route[2], rate=0 addr=[]
+ route[3], rate=0 addr=[]
+ route[4], rate=0 addr=[]
+ route[5], rate=0 addr=[]
+ route[6], rate=0 addr=[]
+ route[7], rate=0 addr=[]
+ route[8], rate=0 addr=[]
+ route[9], rate=48000 addr=[]
+
+Patches:
+  Patch 12: No software bridge (thread 0x0 => thread 0x0) thread 0x7d3cb3722930 num sinks (1) first device type 00000002
+  Patch 20: No software bridge (thread 0x0 => thread 0x0) thread 0x7d3cb3655930 num sinks (1) first device type 00010000
+
+Device Effects:
+
+Sound Dose:
+CSD is disabled
+Rejected setParameters:
+
+App setParameters:
+
+System setParameters:
+    12-17 14:36:13.356 UID  1000, 1 KVP received: BT_SCO=off
+    12-17 14:36:13.357 UID  1000, 1 KVP received: A2dpSuspended=false
+    12-17 14:36:13.357 UID  1000, 1 KVP received: LeAudioSuspended=false
+Historical Thread Log 12-17 14:35:55.304 - 
+- Input thread 0x7d3cb3262bb0, name AudioIn_E, tid 528, type 3 (RECORD):
+-   I/O handle: 14
+-   Standby: no
+-   Sample rate: 48000 Hz
+-   HAL frame count: 768
+-   HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+-   HAL buffer size: 3072 bytes
+-   Channel count: 2
+-   Channel mask: 0x0000000c (left, right)
+-   Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+-   Processing frame size: 4 bytes
+-   Pending config events: none
+-   Output devices:  (Empty device types)
+-   Input device: 0 (AUDIO_DEVICE_NONE)
+-   Audio source: 0 (AUDIO_SOURCE_DEFAULT)
+-   Timestamp stats: n=0 disc=0 cold=0 nRdy=0 err=0 jitterMs(unavail) localSR(-nan, -nan) correctedJitterMs(unavail)
+-   Timestamp corrected: no
+-   AudioStreamIn: 0x7d3b0f178d00 flags 0 (AUDIO_INPUT_FLAG_NONE)
+-   Frames read: 0
+-   No active record clients
+-   Hal stream dump:
+-       Signal power history: (none)
+-   Fast capture thread: no
+-   Fast track available: no
+-   FastCapture not initialized
+-   0 Tracks
+-   0 Effect Chains
+-   Local log:
+
+Historical Thread Log 12-17 14:35:55.308 - 
+- Input thread 0x7d3cb3262bb0, name AudioIn_16, tid 531, type 3 (RECORD):
+-   I/O handle: 22
+-   Standby: no
+-   Sample rate: 48000 Hz
+-   HAL frame count: 768
+-   HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+-   HAL buffer size: 3072 bytes
+-   Channel count: 2
+-   Channel mask: 0x0000000c (left, right)
+-   Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+-   Processing frame size: 4 bytes
+-   Pending config events: none
+-   Output devices:  (Empty device types)
+-   Input device: 0 (AUDIO_DEVICE_NONE)
+-   Audio source: 0 (AUDIO_SOURCE_DEFAULT)
+-   Timestamp stats: n=0 disc=0 cold=0 nRdy=0 err=0 jitterMs(unavail) localSR(-nan, -nan) correctedJitterMs(unavail)
+-   Timestamp corrected: no
+-   AudioStreamIn: 0x7d3b0f178760 flags 0 (AUDIO_INPUT_FLAG_NONE)
+-   Frames read: 0
+-   No active record clients
+-   Hal stream dump:
+-       Signal power history: (none)
+-   Fast capture thread: no
+-   Fast track available: no
+-   FastCapture not initialized
+-   0 Tracks
+-   0 Effect Chains
+-   Local log:
+
+Historical Thread Log 12-17 14:35:55.312 
+Historical Thread Log 12-17 14:35:55.326 - 
+- Input thread 0x7d3cb3262bb0, name AudioIn_26, tid 535, type 3 (RECORD):
+-   I/O handle: 38
+-   Standby: no
+-   Sample rate: 48000 Hz
+-   HAL frame count: 1024
+-   HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+-   HAL buffer size: 4096 bytes
+-   Channel count: 2
+-   Channel mask: 0x0000000c (left, right)
+-   Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+-   Processing frame size: 4 bytes
+-   Pending config events: none
+-   Output devices:  (Empty device types)
+-   Input device: 0 (AUDIO_DEVICE_NONE)
+-   Audio source: 0 (AUDIO_SOURCE_DEFAULT)
+-   Timestamp stats: n=0 disc=0 cold=0 nRdy=0 err=0 jitterMs(unavail) localSR(-nan, -nan) correctedJitterMs(unavail)
+-   Timestamp corrected: no
+-   AudioStreamIn: 0x7d3b0f176f00 flags 0 (AUDIO_INPUT_FLAG_NONE)
+-   Frames read: 0
+-   No active record clients
+-   Hal stream dump:
+-       Signal power history: (none)
+-   Fast capture thread: no
+-   Fast track available: no
+-   FastCapture not initialized
+-   0 Tracks
+-   0 Effect Chains
+-   Local log:
+
+
+IAudioFlinger binder call profile:
+1 createTrack n=1 ave=16.2684 min=16.2684 max=16.2684
+8 setMasterMute n=2 ave=0.407077 std=0.394518 min=0.12811 max=0.686043
+11 setMasterBalance n=9 ave=0.0178941 std=0.0123889 min=0.010271 max=0.050135
+18 setMicMute n=5 ave=0.328493 std=0.0987943 min=0.226795 max=0.464388
+19 getMicMute n=11 ave=0.188704 std=0.256902 min=0.029974 max=0.811556
+21 setParameters n=3 ave=0.420769 std=0.305394 min=0.196016 max=0.768475
+23 registerClient n=1 ave=0.248199 min=0.248199 max=0.248199
+35 newAudioUniqueId n=2 ave=0.0197865 std=0.0110825 min=0.01195 max=0.027623
+36 acquireAudioSessionId n=1 ave=0.028426 min=0.028426 max=0.028426
+47 setLowRamDevice n=1 ave=0.103291 min=0.103291 max=0.103291
+54 systemReady n=1 ave=0.326641 min=0.326641 max=0.326641
+58 setAudioHalPids n=1 ave=0.027875 min=0.027875 max=0.027875
+59 setVibratorInfos n=1 ave=0.025651 min=0.025651 max=0.025651
+68 supportsBluetoothVariableLatency n=1 ave=0.016622 min=0.016622 max=0.016622
+70 isBluetoothVariableLatencyEnabled n=1 ave=0.015859 min=0.015859 max=0.015859
+71 getSoundDoseInterface n=1 ave=0.045403 min=0.045403 max=0.045403
+
+IEffect binder call profile:
+
+DeviceHalHidl binder call profile:
+createAudioPatch n=2 ave=0.206446 std=0.128122 min=0.11585 max=0.297042
+dump n=3 ave=0.059722 std=0.00598854 min=0.055147 max=0.0665
+getMasterMute n=1 ave=0.021658 min=0.021658 max=0.021658
+getMasterVolume n=1 ave=0.022732 min=0.022732 max=0.022732
+getMicMute n=11 ave=0.16566 std=0.243784 min=0.022687 max=0.760908
+getParameters n=2 ave=0.052057 std=0.00537826 min=0.048254 max=0.05586
+initCheck n=3 ave=0.0506933 std=0.0231708 min=0.036637 max=0.077437
+openInputStream n=4 ave=0.601753 std=0.703895 min=0.184915 max=1.65528
+openOutputStream n=2 ave=1.02876 std=1.22687 min=0.16123 max=1.89629
+setMasterMute n=5 ave=0.164685 std=0.276334 min=0.019902 max=0.654549
+setMasterVolume n=3 ave=0.0211983 std=0.00208053 min=0.018846 max=0.022797
+setMicMute n=15 ave=0.10249 std=0.0823606 min=0.021071 max=0.282661
+setMode n=1 ave=0.072715 min=0.072715 max=0.072715
+setParameters n=9 ave=0.0719566 std=0.0263549 min=0.048566 max=0.111777
+supportsAudioPatches n=2 ave=0.608951 std=0.657148 min=0.144277 max=1.07362
+
+EffectHalHidl binder call profile:
+
+StreamInHalHidl binder call profile:
+dump n=4 ave=0.0718615 std=0.0223027 min=0.05282 max=0.103201
+getAudioProperties n=12 ave=0.0481766 std=0.0499577 min=0.016306 max=0.19982
+getBufferSize n=8 ave=0.0284694 std=0.0158232 min=0.013581 max=0.051149
+getFrameSize n=4 ave=0.0287293 std=0.0179169 min=0.0179 max=0.055507
+standby n=8 ave=0.12577 std=0.177915 min=0.017849 max=0.540837
+
+StreamOutHalHidl binder call profile:
+dump n=2 ave=0.630275 std=0.76104 min=0.092138 max=1.16841
+getAudioProperties n=8 ave=0.0438686 std=0.0413569 min=0.017998 max=0.142549
+getBufferSize n=4 ave=0.0291998 std=0.01801 min=0.017796 max=0.055844
+getFrameSize n=2 ave=0.0385805 std=0.0251398 min=0.020804 max=0.056357
+getHalPid n=1 ave=0.054803 min=0.054803 max=0.054803
+getLatency n=22 ave=0.0465884 std=0.055505 min=0.010832 max=0.221878
+getRecommendedLatencyModes n=2 ave=0.056761 std=0.0378896 min=0.029969 max=0.083553
+setEventCallback n=2 ave=0.0611115 std=0.0115605 min=0.052937 max=0.069286
+setLatencyModeCallback n=2 ave=0.0430095 std=0.0106299 min=0.035493 max=0.050526
+standby n=2 ave=0.860639 std=1.17298 min=0.031214 max=1.69006
+updateSourceMetadata n=4 ave=0.26211 std=0.398945 min=0.031284 max=0.857699
+
+TimeCheck:
+now 14:36:22.969
+secondChanceCount 0
+analysis [  ]
+timeout [  ]
+pending [ { IAudioFlinger::dump scheduled 14:36:22.941 deadline :25.941 tid 2275 } ]
+retired [ { IAudioPolicyService::getDevicesForAttributes scheduled 14:36:22.700 deadline :25.700 tid 437 } { IAudioPolicyService::getDevicesForAttributes scheduled 14:36:22.700 deadline :25.700 tid 1074 } { IAudioPolicyService::getDevicesForAttributes scheduled 14:36:22.754 deadline :25.754 tid 419 } { IAudioPolicyService::getDevicesForAttributes scheduled 14:36:22.755 deadline :25.755 tid 419 } { IAudioPolicyService::getDevicesForAttributes scheduled 14:36:22.755 deadline :25.755 tid 1690 } { IAudioPolicyService::getDevicesForAttributes scheduled 14:36:22.755 deadline :25.755 tid 436 } { IAudioPolicyService::getDevicesForAttributes scheduled 14:36:22.755 deadline :25.755 tid 1074 } { IAudioPolicyService::getDevicesForAttributes scheduled 14:36:22.755 deadline :25.755 tid 437 } { IAudioPolicyService::getDevicesForAttributes scheduled 14:36:22.756 deadline :25.756 tid 1933 } { IAudioFlinger::supportsBluetoothVariableLatency scheduled 14:36:22.756 deadline :25.756 tid 1933 } { IAudioFlinger::isBluetoothVariableLatencyEnabled scheduled 14:36:22.760 deadline :25.760 tid 1690 } { StreamOutHalHidl::dump scheduled 14:36:22.964 deadline  tid 2275 } { StreamOutHalHidl::dump scheduled 14:36:22.968 deadline  tid 2275 } { DeviceHalHidl::dump scheduled 14:36:22.968 deadline  tid 2275 } { DeviceHalHidl::dump scheduled 14:36:22.968 deadline  tid 2275 } { DeviceHalHidl::dump scheduled 14:36:22.968 deadline  tid 2275 } ]

@@ -1,0 +1,58 @@
+== audio1: تشخيص تقدّم الصوت على الإيميوليتور ==
+  harness_sha=48bc7e5b32107fb33f5489ef5c5a8d101223cfcd
+  apk_file_sha256=0b5f913a4ad72b7a301f22f60a22761419de061feb286e33633e44f7dad7ccc2
+  apk_file_bytes=55605815
+== 1) البيئة ==
+  sdk=34 abi=x86_64 model=sdk_gphone64_x86_64
+  airplane_mode=0
+  connectivity_head=Active default network: none;
+  ping_8_8_8_8=connect: Network is unreachable 
+  ping_verses.quran.com=ping: unknown host verses.quran.com 
+  ping_api.quran.com=ping: unknown host api.quran.com 
+  ping_quran.com=ping: unknown host quran.com 
+  ping_mp3quran.net=ping: unknown host mp3quran.net 
+  ping_everyayah.com=ping: unknown host everyayah.com 
+  ping_download.quranicaudio.com=ping: unknown host download.quranicaudio.com 
+  http_toybox_wget=toybox: Unknown command wget (see "toybox --help") exit=127 
+  http_curl=/system/bin/sh: curl: inaccessible or not found exit=127 
+  audio_devices=Stream volumes (device: index);   Devices: speaker(2);   Devices: speaker(2);   Devices: speaker(2);   Devices: speaker(2);   Devices: speaker(2);
+  audio_head=Events log: audio services lifecycle;12-17 14:36:13:343 AudioService();;Message handler (watch for unhandled messages):;  Handler (com.android.server.audio.AudioService$AudioHandler) {a58066b} @ 38917;    Looper (AudioService, tid 125) {234c59b};      Message 0: { when=+21s254ms what=1002 obj=AS.AudioService target=com
+  flinger_head=Libraries NOT loaded:;Libraries loaded:; Library haptic_generator;  path: /vendor/lib64/soundfx/libhapticgenerator.so;  Haptic Generator / The Android Open Source Project;    UUID: 97c4acd1-8b82-4f2f-832e-c2fe5d7a9931;    TYPE: 1411e6d6-aecd-4021-a1cf-a6aceb0d71e5;    apiVersion: 00020000;    flags: 00000008; Library dynamics_processing;  path: /vendor/lib64/soundfx/libdynproc.so;  Dynamics Proces
+  pkgs_music_chrome=4
+  pkg_chrome=1
+== 2) تشغيل آية في التطبيق ومراقبة ٤٠ ثانية ==
+  install=Performing Streamed Install Success 
+  installed_versionCode=4033 expected=4033
+  amstart=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Status: ok LaunchState: COLD Activity: com.tarteel.app/.MainActiv
+  a0_bytes=17601
+  mushaf_tab_xy=738 2192
+  surah_xy=540 1889
+  shot=before_play.png md5=0527e368
+  ms_before=state=PLAYING pos=45 buf=65488 meta=البقرة
+  card_play_xy=926 865
+  ms_t5s=state=PLAYING pos=0 buf=0 meta=ٱلَّذِينَ err=null
+  ms_t10s=state=PLAYING pos=0 buf=0 meta=وَٱلَّذِينَ err=null
+  ms_t15s=state=PLAYING pos=318 buf=1853 meta=وَٱلَّذِينَ err=null
+  ms_t20s=state=PLAYING pos=318 buf=1853 meta=وَٱلَّذِينَ err=null
+  ms_t25s=state=PLAYING pos=318 buf=1853 meta=وَٱلَّذِينَ err=null
+  ms_t30s=state=PLAYING pos=318 buf=1853 meta=وَٱلَّذِينَ err=null
+  ms_t35s=state=PLAYING pos=318 buf=1853 meta=وَٱلَّذِينَ err=null
+  ms_t40s=state=PLAYING pos=318 buf=1853 meta=وَٱلَّذِينَ err=null
+  shot=after_play.png md5=3e4f82cd
+  logcat_lines=13099
+  logcat_urls=https://android.googleapis.com/checkin;https://dl.google.com/android/voice/gboard/terse/superpacks-manifest-20210519.json;https://dl.google.com/android/voice/gboard/terse/superpacks-manifest-20210519.json,;https://dl.google.com/gboard/klp/dict/en-840/en-840_d3_2022102600_7pl011ntk-hwpe7_main.dict;https://gstatic.com/matchmaker/tclib_models/actions/v104/en-us/superpacks_manifest.zip;https://gstatic
+  logcat_hits_exoplayer=0
+  logcat_hits_media3=0
+  logcat_hits_mediacodec=16
+  logcat_hits_decoder=15
+  logcat_hits_httperror=0
+  logcat_hits_network=526
+  logcat_hits_AudioTrack=3
+  logcat_hits_audiotrack=3
+  logcat_hits_Player=376
+  logcat_errors=12-17 14:37:28.758 D/audioserver(  419): FGS Logger Transaction failed|12-17 14:37:28.758 D/audioserver(  419): -129|12-17 14:37:28.759 D/AudioFlinger(  419): mixer(0x7d3cb3722930) throttle end: throttle time(54)|12-17 14:37:28.873 D/AudioFlinger(  419): mixer(0x7d3cb3722930) throttle end: throttle time(1)|12-17 14:37:28.990 D/AudioFlinger(  419): mixer(0x7d3cb3722930) throttle end: throttle time(6)|12-17 14:37:29.002 D/audioserver(  419): FGS Logger Transaction failed|12-17 14:37:29.002 D/audioserver(  419): -129|12-17 14:37:29.214 D/AudioFlinger(  419): mixer(0x7d3cb3722930) throttle end: throttle time(26)|12-17 14:37:29.244 W/Conscrypt( 1599): Could not set socket write timeout: java.net.SocketException: Socket closed|12-17 14:37:29.301 D/AudioFlinger(  419): mixer(0x7d3cb3722930) throttle end: throttle time(48)|12-17 14:37:29.392 W/Conscrypt( 1599): Could not set socket write timeout
+== 3) نفس الرابط من المتصفح (اختبار بيئة) ==
+  audio_url=NONE
+  audio_url=NONE (مفيش رابط صوت في اللوج → اختبار المتصفح مش مقاس)
+  hide_error_dialogs_restored=0
+== نهاية audio1 ==
