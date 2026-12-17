@@ -452,7 +452,7 @@ class AdhanPlaybackService : Service() {
         }
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setSmallIcon(R.drawable.ic_stat_tarteel)
             .setContentIntent(open)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -499,11 +499,11 @@ class AdhanPlaybackService : Service() {
             // إجراءين مش تلاتة: «فتح» اتشال لأنه مكرر — الضغط على جسم
             // الكارت بيفتح التطبيق (نص المصمم، ١٦ ديسمبر ٢٠٢٦).
             .addAction(
-                R.drawable.ic_launcher_monochrome,
+                R.drawable.ic_stat_tarteel,
                 if (muted) "إلغاء الكتم" else "كتم الصوت",
                 muteIntent,
             )
-            .addAction(R.drawable.ic_launcher_monochrome, "إيقاف الأذان", stop)
+            .addAction(R.drawable.ic_stat_tarteel, "إيقاف الأذان", stop)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             // سحب الإشعار = إيقاف الصوت. إشعار مختفي وصوت شغال = عطل.
             .setDeleteIntent(servicePendingIntent(ACTION_STOP, 3))

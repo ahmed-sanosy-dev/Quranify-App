@@ -14,4 +14,4 @@
      `@drawable/audio_service_*` بتحفظ السبعة (stop/pause/play_arrow/
      skip_next/skip_previous/fast_forward/fast_rewind) بكل كثافاتها. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@raw/adhan_makkah,@raw/adhan_madinah,@raw/adhan_classic,@raw/adhan_fajr,@raw/tone_soft,@raw/tone_chime,@raw/tone_alert,@drawable/audio_service_*" />
+    tools:keep="@raw/adhan_makkah,@raw/adhan_madinah,@raw/adhan_classic,@raw/adhan_fajr,@raw/tone_soft,@raw/tone_chime,@raw/tone_alert,@drawable/audio_service_*,@drawable/ic_stat_tarteel" />

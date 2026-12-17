@@ -25,7 +25,7 @@ NAMES=(adhan_makkah adhan_madinah adhan_classic adhan_fajr tone_soft tone_chime 
 # والاستثناء بيضرب جوه onMethodCall، فـ PlaybackState عمرها ما بتوصل للنظام
 # ومفيش إشعار خالص. اتأكدنا على APK 1.0.12: `strings resources.arsc` كان
 # فاضي من كل الأسماء دي.
-CONTROL_ICONS=(audio_service_stop audio_service_pause audio_service_play_arrow
+CONTROL_ICONS=(ic_stat_tarteel audio_service_stop audio_service_pause audio_service_play_arrow
   audio_service_skip_next audio_service_skip_previous audio_service_fast_forward
   audio_service_fast_rewind)
 # أقل حجم معقول للأصوات السبعة (٥٫٩٨ ميجا مقاسة على test10).

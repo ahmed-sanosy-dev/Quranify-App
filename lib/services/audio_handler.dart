@@ -49,7 +49,12 @@ const AudioServiceConfig kAudioServiceConfig = AudioServiceConfig(
   androidNotificationChannelName: 'Quran',
   androidNotificationOngoing: false,
   androidStopForegroundOnPause: false,
-  androidNotificationIcon: 'drawable/ic_launcher_monochrome',
+  // ١٧ ديسمبر ٢٠٢٦: كان `ic_launcher_monochrome` — وده **طبقة `<monochrome>`
+  // جوه adaptive icon**، مش أيقونة إشعار. مقاسها 432×432 والحبر في شريط
+  // 264×82 بس (١٩٪ من الارتفاع)، فلما تتصغّر لـ24dp بتطلع شريحة مسطحة
+  // (مقيسة على الجهاز: #E2E2E2 · ~٣٩×١٢ بكسل). `ic_stat_tarteel` أيقونة
+  // إشعار حقيقية: هلال، شفافة، بهامش آمن 2dp من 24.
+  androidNotificationIcon: 'drawable/ic_stat_tarteel',
   // ١٧ ديسمبر ٢٠٢٦: من غير اللون ده، أندرويد بياخد اللون الديناميكي من
   // خلفية الشاشة، فالكارت كان بيطلع برتقالي/خوخي مش أخضر ترتيل.
   notificationColor: TarteelTokens.notificationAccent,

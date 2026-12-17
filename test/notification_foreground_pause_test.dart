@@ -2,6 +2,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:audio_service_platform_interface/audio_service_platform_interface.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:quran_fi/services/audio_handler.dart';
 
 /// معالج ساكن: بياخد `BaseAudioHandler` زي ما هو (مفيش قائمة ولا تشغيل)،
@@ -61,7 +62,7 @@ void main() {
     expect(config.androidNotificationOngoing, isFalse);
     // ١٧ ديسمبر ٢٠٢٦: معرّف القناة بقى باسم التطبيق مش اسم مشروع تاني.
     expect(config.androidNotificationChannelId, 'com.tarteel.app.audio');
-    expect(config.androidNotificationIcon, 'drawable/ic_launcher_monochrome');
+    expect(config.androidNotificationIcon, 'drawable/$kNotificationIconName');
   });
 
   test('الأزرار اللي أحمد طلبها موجودة في الحالة الواقفة كمان', () {
