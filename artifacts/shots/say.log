@@ -1,0 +1,49 @@
+== v31: تأكيد التغييرات الأربعة على test29 ==
+  harness_sha=c43b93fd439b139e881227b3301cbbaa6be6c7d7
+  apk_file_sha256=b117ae550862d5fe839006c648399a8e97d92fc91bd8070bf6d49d08cd91bb21
+  apk_file_bytes=55605935
+  apk_sha_gate=MATCH expected=b117ae550862d5fe839006c648399a8e97d92fc91bd8070bf6d49d08cd91bb21
+  apk_bytes_gate=MATCH expected=55605935
+  pillow=13.0.0
+  uix_selfcheck=OK
+== 1) التنصيب والبوابة ==
+  install=Performing Streamed Install Success 
+  pm_clear=Success
+  installed_versionCode=4034 expected=4034
+  post_notifications=      android.permission.POST_NOTIFICATIONS       android.permission.ACCESS_COARSE_LOCATION       android.permission.ACCESS_FINE_LOCATION --         android.permission.POST_NOTIFICATIONS: granted=fals
+  appops_exact_alarm=No operations. Default mode: default 
+== 2) أول تشغيل: الرئيسية والبانرات ==
+  amstart=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Status: ok LaunchState: COLD Activity: com.tarteel.app/.MainActivity TotalTime: 3957 
+  dump_fl0=ok try=1 bytes=4156
+  fl0_labels=(133, 1068, 947, 1131) | Pixel Launcher isn't responding | TextView;(70, 1170, 1010, 1296) | Close app | Button;(70, 1296, 1010, 1422) | Wait | Button;
+  dialog_1_permission_nodes=0
+  onboarding_1_present=NO
+  home_not_visible=YES retry=am_start
+  dump_fl=ok try=1 bytes=4156
+  shot=first_launch_home.png md5=ca7e1ac7
+  banner_adhan_present=
+  banner_allow_nodes=
+  fl_labels=(133, 1068, 947, 1131) | Pixel Launcher isn't responding | TextView;(70, 1170, 1010, 1296) | Close app | Button;(70, 1296, 1010, 1422) | Wait | Button;
+  post_notifications_after_launch=      android.permission.POST_NOTIFICATIONS       android.permission.ACCESS_COARSE_LOCATION       android.permission.ACCESS_FINE_LOCATION --         android.permission.POST_NOTIFICATIONS: granted=fals
+--- قياس البانر ---
+  banner_count=0
+  button_count=0
+  rows=NONE
+  card_box=NONE
+== 3) المواقيت: مسار المفتاح ==
+  mawaqit_tab_xy=NONE
+  dump_mq=ok try=1 bytes=4156
+  mawaqit_try1=NO
+  dump_mq=ok try=1 bytes=4156
+  mawaqit_try2=NO
+  dump_mq=ok try=1 bytes=4156
+  mawaqit_try3=NO
+  mawaqit_open=NO
+  shot=mawaqit_switches.png md5=828fc374
+  mq_labels=(133, 1068, 947, 1131) | Pixel Launcher isn't responding | TextView;(70, 1170, 1010, 1296) | Close app | Button;(70, 1296, 1010, 1422) | Wait | Button;
+  switch_mode=fallback_row_edge found=3
+  row=Pixel Launcher isn't responding checked=false bounds=[133,1068][947,1131] edge=#F0F0F3:3000
+  row=Close app checked=false bounds=[70,1170][1010,1296] edge=#F0F0F3:3000
+  row=Wait checked=false bounds=[70,1296][1010,1422] edge=#F0F0F3:3000
+  hide_error_dialogs_restored=0
+== نهاية v31 ==
