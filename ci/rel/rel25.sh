@@ -649,6 +649,40 @@ top=cur.crop((0,60,W,300)).resize((W//4,60))
 th=hashlib.md5(top.tobytes()).hexdigest()[:8]
 print('changed=%d box=%s top=%s'%(n,box,th))
 PYEOF
+cat > "$DIR/verses.py" <<'PYEOF'
+import re,sys
+t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+nodes=[]
+for tag in re.findall(r'<node\b[^>]*>',t):
+    a=dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"',tag))
+    m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]',a.get('bounds') or '')
+    if not m: continue
+    b=[int(x) for x in m.groups()]
+    lab=((a.get('text') or '')+' '+(a.get('content-desc') or '')).strip()
+    nodes.append((b,lab))
+MARK=re.compile('\ufeeb?[\\s\u200f]*([\u0660-\u0669]+)\\s*\ufeee?')
+verses=[]; cur=None
+for b,lab in nodes:
+    w=b[2]-b[0]; h=b[3]-b[1]
+    mm=MARK.search(lab)
+    if mm and len(lab)<=10:
+        if cur:
+            cur['num']=mm.group(1); verses.append(cur); cur=None
+        continue
+    if not lab: continue
+    if h>520 or w>=1050 or w*h>900000: continue
+    if b[1]<270 or b[3]>1940: continue
+    if w*h<3000: continue
+    if cur is None:
+        cur={'num':'?','box':list(b)}
+    else:
+        cur['box']=[min(cur['box'][0],b[0]),min(cur['box'][1],b[1]),max(cur['box'][2],b[2]),max(cur['box'][3],b[3])]
+if cur: verses.append(cur)
+for v in verses:
+    if v['num']!='?':
+        print('%s %d %d %d %d'%(v['num'],v['box'][0],v['box'][1],v['box'][2],v['box'][3]))
+PYEOF
+verses() { python3 "$DIR/verses.py" "$1" 2>/dev/null; }
 band() { python3 "$DIR/band.py" "$1" 520 1930 2>/dev/null; }
 mstate() {
   adb_ shell dumpsys media_session > "$DIR/ms_tmp.txt" 2>/dev/null
@@ -735,6 +769,18 @@ say "  toggle_word=$(attr "$DIR/s1.xml" "تمييز الكلمة أثناء ال
 say "  marker_row=$(attr "$DIR/s1.xml" "شكل علامة المتابعة")"
 say "  translation_row=$(attr "$DIR/s1.xml" "الترجمة")"
 say "  next_surah_row=$(attr "$DIR/s1.xml" "المتابعة للسورة")"
+if attr "$DIR/s1.xml" "تشغيل آية آية" | grep -q 'checked=true'; then
+  say "  ayah_mode_already_on=YES"
+else
+  AXY="$(findxy "$DIR/s1.xml" "تشغيل آية آية")"
+  say "  ayah_mode_off_tap=${AXY}"
+  if [ "$AXY" != "NONE" ]; then
+    tapxy "$AXY"; sleep 3
+    dumpx s_ayah 3
+    say "  ayah_mode_after_tap=$(attr "$DIR/s_ayah.xml" "تشغيل آية آية")"
+    cp "$DIR/s_ayah.xml" "$DIR/s1.xml"
+  fi
+fi
 shot settings_0
 : > "$DIR/settings_union.txt"
 for k in 1 2 3 4 5 6 7 8; do
@@ -761,49 +807,46 @@ dumpx p2 6
 say "  page_labels=$(alllabels "$DIR/p2.xml" | cut -c1-260)"
 say "  band_at_open=$(band "$DIR/page_open.png")"
 
-say "== 5) التشغيل =="
-PLAYED=0
-S="$(mstate)"
-if [ "$S" = "PLAYING" ]; then PLAYED=1; say "  playback_already_playing=YES"; fi
-if [ "$PLAYED" = "0" ]; then
-  PLAY="$(findxy "$DIR/p2.xml" "تشغيل التلاوة")"
-  say "  play_from_tree=${PLAY}"
-  if [ "$PLAY" = "NONE" ]; then
-    PLAY="441 202"; say "  play_fallback=441 202 (من شجرة t1.xml بتاعة rel22 لنفس الشاشة)"
-  fi
-  tapxy "$PLAY"; sleep 5
-  k=0
-  while [ $k -lt 8 ]; do
-    k=$((k+1)); hard
-    S="$(mstate)"; say "  wait_${k}_ms_state=${S:-NONE}"
-    [ "$S" = "PLAYING" ] && { PLAYED=1; break; }
-    sleep 6
-  done
-fi
-say "  playback_started=${PLAYED}"
-if [ "$PLAYED" = "0" ]; then
-  shot after_play_fail
-  say "  RESULT=NOT_MEASURED no_playback ms_state_never_PLAYING"
-  restore; say "== نهاية ${VLABEL} =="; exit 0
-fi
-
-say "== 6) العلامة بالفرق (diff): مرجع واقف ثم ٦ لقطات والتلاوة شغالة =="
+say "== 5) وضع آية-آية: مرجع واقف ثم تشغيل من دوسة على آية =="
 S="$(mstate)"
 if [ "$S" = "PLAYING" ]; then
   PB="$(python3 "$DIR/uix.py" name "$DIR/p2.xml" "العفاسي" 1800)"
-  say "  pause_needed=YES playerbar=${PB}"
-  if [ "$PB" != "NONE" ]; then set -- $PB; tapxy "$1 $2"; else tapxy "833 2004"; say "  pause_tap_fallback=833 2004"; fi
-  sleep 4
-  say "  ms_state_after_pause=$(mstate)"
+  if [ "$PB" != "NONE" ]; then set -- $PB; tapxy "$1 $2"; else tapxy "833 2004"; fi
+  sleep 4; say "  ms_state_before_t0=$(mstate)"
 fi
 sleep 2
 timeout 25 adb exec-out screencap -p > "$DIR/t0_paused.png" 2>/dev/null
-say "  t0_paused_md5=$(md5sum "$DIR/t0_paused.png" | cut -c1-8)"
-PLAY2="$(findxy "$DIR/p2.xml" "تشغيل التلاوة")"
-[ "$PLAY2" = "NONE" ] && { PLAY2="441 202"; say "  play_fallback=441 202"; }
-tapxy "$PLAY2"; sleep 5
-S="$(mstate)"; say "  ms_state_after_play=${S:-NONE}"
-if [ "$S" != "PLAYING" ]; then say "  RESULT=NOT_MEASURED no_playback"; shot after_play_fail; restore; exit 0; fi
+say "  t0_md5=$(md5sum "$DIR/t0_paused.png" | cut -c1-8)"
+say "  t0_ms_state=$(mstate)"
+say "  verses_on_page=$(verses "$DIR/p2.xml" | tr '\n' ';')"
+VLINE="$(verses "$DIR/p2.xml" | sed -n '3p')"
+[ -z "$VLINE" ] && VLINE="$(verses "$DIR/p2.xml" | sed -n '2p')"
+say "  verse_target=${VLINE:-NONE}"
+if [ -n "$VLINE" ]; then
+  set -- $VLINE
+  VX=$(( ($2 + $4) / 2 )); VY=$(( ($3 + $5) / 2 ))
+  say "  verse_tap=${VX} ${VY}"
+  tapxy "$VX $VY"; sleep 4
+  dumpx v1 6
+  say "  card_labels=$(alllabels "$DIR/v1.xml" | cut -c1-300)"
+  CARD="$(findxy "$DIR/v1.xml" "تشغيل الآية")"
+  say "  card_play_xy=${CARD}"
+  if [ "$CARD" != "NONE" ]; then tapxy "$CARD"; sleep 5; fi
+fi
+PLAYED=0
+k=0
+while [ $k -lt 8 ]; do
+  k=$((k+1)); hard
+  S="$(mstate)"; say "  wait_${k}_ms_state=${S:-NONE}"
+  [ "$S" = "PLAYING" ] && { PLAYED=1; break; }
+  sleep 6
+done
+say "  playback_started=${PLAYED} mode=ayah_by_ayah"
+if [ "$PLAYED" = "0" ]; then
+  shot after_play_fail
+  say "  RESULT=NOT_MEASURED no_playback_after_ayah_tap"
+  restore; say "== نهاية ${VLABEL} =="; exit 0
+fi
 T0=$(date +%s); ZERO=0
 for k in 1 2 3 4 5 6; do
   sleep 2; hard
