@@ -16,6 +16,7 @@
 library;
 
 import 'package:quran_fi/helper/arabic_numbers.dart';
+import 'package:quran_fi/helper/bidi.dart';
 
 class SbStrings {
   const SbStrings._();
@@ -199,8 +200,13 @@ class SbStrings {
   static const String ok = 'تمام';
   static const String hadithAllTopics = 'الكل';
   static const String aboutSupport = 'دعم التطوير';
-  static const String aboutSupportDevValue = 'إنستجرام · @adsy_dev';
-  static const String aboutSupportPersonalValue = 'إنستجرام · @ahmed_al_sanosy';
+  /// معرّف لاتيني جوه جملة عربية بيتعزل بـ`isolateLatin`. **من غير «@»:**
+  /// `isolateLatin` بيلفّ الحروف اللاتينية بس، فالـ«@» كان بيفضل برّه
+  /// وبيتحرك لآخر السطر (اتشاف في صورة ٢×: «adsy_dev@»).
+  static final String aboutSupportDevValue =
+      'إنستجرام · ${isolateLatin('adsy_dev')}';
+  static final String aboutSupportPersonalValue =
+      'إنستجرام · ${isolateLatin('ahmed_al_sanosy')}';
   static const String aboutArchiveValue = 'قناة عبد الكبير الحديدي · أرشيف الإنترنت';
   static const String aboutSupportPersonal = 'دعم شخصي';
   static const String aboutArchive = 'أرشيف التلاوات المرئية';
