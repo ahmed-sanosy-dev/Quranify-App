@@ -1,0 +1,117 @@
+== v22: قياس على الجهاز (test26) — دوسة آية · مشاركة كصورة · تكرار · تتبّع تلقائي · علامة المتابعة ==
+  harness_sha=9629fc812f861045894b334592e6716b8f53c60a
+  apk_file_sha256=1e9c454987ee0cde3e9170698a010928c420f2a0bf78a6a54121eb8ae1f91c29
+  apk_file_bytes=55605675
+  uix_selfcheck=OK
+  pillow=13.0.0
+== 1) إخفاء دايلوجات النظام ==
+  boot_completed_after=00s
+== 2) التنصيب والبوابات ==
+  install=Performing Streamed Install Success 
+  pm_clear=Success
+  installed_versionCode=4029 expected=4029
+  apk_icon_strings_count=8 expected=8
+  amstart_1=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Status: ok LaunchState: COLD Activity: com.google.andro
+  dump_d1=ok bytes=5110
+  dialog_1_tap=Allow@540 1306
+  dump_d2=ok bytes=17214
+  dialogs=cleared_after_tap_2
+  amstart_1_focus=  mCurrentFocus=Window{ebe40da u0 com.tarteel.app/com.tarteel.app.MainActivity}
+  amstart_1_resumed=    topResumedActivity=ActivityRecord{95672f0 u0 com.tarteel.app/.MainActivity t8}
+  start_app=OK
+== 3) الإعدادات: صفوف كاملة + سرعة التلاوة واقفة ==
+  dump_s0=ok try=1 bytes=17214 path=/sdcard/w.xml
+  settings_nav_xy=144 2192
+  dump_set_t1=ok try=1 bytes=13404 path=/sdcard/w.xml
+  set_tap1=144 2192 check=NO
+  dump_set_t2=ok try=1 bytes=11895 path=/sdcard/w.xml
+  set_tap2=144 2192 check=YES
+  speed_row_paused=label=سرعة التلاوة، ١× (مقفولة)|checked=false|enabled=true|clickable=true|bounds=[108,1927][972,2066]
+  speed_row_xy=540 1996
+  dump_speed_sheet=ok try=1 bytes=6049 path=/sdcard/w.xml
+  speed_sheet_labels=سرعة التلاوة | ٠٫٧٥× | ١× | ١٫٢٥× | ١٫٥× | اختيار أي سرعة بيفعّلها على التلاوة، وبتفضل محفوظة بعد كده. | تمويه
+  shot=speed_sheet.png md5=6ca6af4c
+  speed_row_after_tap=label=سرعة التلاوة|checked=false|enabled=true|clickable=false|bounds=[63,1930][1017,2014]
+  dump_speed_back=ok try=1 bytes=11895 path=/sdcard/w.xml
+  speed_row_after_back=label=سرعة التلاوة، ١× (مقفولة)|checked=false|enabled=true|clickable=true|bounds=[108,1927][972,2066]
+  toggle_ayah_by_ayah=label=تشغيل آية آية|checked=true|enabled=true|clickable=true|bounds=[108,2066][972,2205]
+  toggle_word=label=تمييز الكلمة أثناء التلاوة|checked=true|enabled=true|clickable=true|bounds=[108,2205][972,2337]
+  marker_row=label=NONE|checked=NONE|enabled=NONE|clickable=NONE|bounds=NONE
+  translation_row=label=NONE|checked=NONE|enabled=NONE|clickable=NONE|bounds=NONE
+  next_surah_row=label=NONE|checked=NONE|enabled=NONE|clickable=NONE|bounds=NONE
+  ayah_mode_already_on=YES
+  shot=settings_0.png md5=fc9d5391
+  dump_s_1=ok try=1 bytes=11334 path=/sdcard/w.xml
+  dump_s_2=ok try=1 bytes=11300 path=/sdcard/w.xml
+  dump_s_3=ok try=1 bytes=10381 path=/sdcard/w.xml
+  dump_s_4=ok try=1 bytes=10381 path=/sdcard/w.xml
+  dump_s_5=ok try=1 bytes=10381 path=/sdcard/w.xml
+  dump_s_6=ok try=1 bytes=10381 path=/sdcard/w.xml
+  dump_s_7=ok try=1 bytes=10381 path=/sdcard/w.xml
+  dump_s_8=ok try=1 bytes=10381 path=/sdcard/w.xml
+  settings_rows_all=الإعدادات | الثيم والأذان والقراءة والتنبيهات | الثيم | ليلة المحراب | ورق المصحف | نيلي | عبّاسي | الثيم المختار يُطبَّق على كل الشاشات والودجت فورًا. | الأذان | صوت الأذان، أذان مكة | مواقيت الصلاة، رشيد | أذان الفجر | أذان الظهر | أذان العصر | أذان المغرب | أذان العشاء | القراءة | سرعة التلاوة، ١× (مقفولة) | تشغيل آية آية | تمييز الكلمة أثناء التلاوة | مفضلة | المصحف | المواقيت | القبلة | الإعداداتصوت الأذان، أذان مكة | مواقيت الصلاة، رشيد | أذان الفجر | أذان الظهر | أذان العصر | أذان المغرب | أذان العشاء | القراءة | سرعة التلاوة، ١× (مقفولة) | تشغيل آية آية | تمييز الكلمة أثناء التلاوة | شكل علامة المتابعة، لون الآية | الترجمة، الإنجليزية | القارئ الافتراضي، مشاري راشد العفاسي | شكل قائمة السور، بطاقات بنجمة | شكل المشغّل، غلاف وأزرار | المتابعة للسورة اللي بعدها | التنبيهات | مفضلة | المصحف | المواقيت | القبلة | الإعداداتأذان العشاء | القراءة | سرعة التلاوة، ١× (مقفولة) | تشغيل آية آية | تمييز الكلمة أثناء التلاوة | شكل علامة المتابعة، لون الآية | الترجمة، الإنجليزية | القارئ الافتراضي، مشاري راشد العفاسي | شكل قائمة السور، بطاقات بنجمة | شكل المشغّل، غلاف وأزرار | المتابعة للسورة اللي بعدها | التنبيهات | تذكير الورد اليومي | التذكيرات | التنزيلات | الموقع | الموقع، رشيد | المحتوى | مفضلة | المصحف | المواقيت | القبلة | الإعداداتالتذكيرات | التنزيلات | الموقع | الموقع، رشيد | المحتوى | الختمة | الأذكار | السبحة | أسماء الله الحسنى | الأحاديث | إذاعات القرآن | تلاوات مرئية |
+== 4) المصحف ← البقرة ==
+  dump_p0=ok try=1 bytes=10381 path=/sdcard/w.xml
+  nav_mushaf_xy=738 2192
+  dump_p1=ok try=1 bytes=13404 path=/sdcard/w.xml
+  surah_row=540 1684
+  shot=page_open.png md5=14c2cfee
+  page_ms_state=PLAYING
+  dump_p2=FAIL tries=6
+  page_labels=
+  band_at_open=y=780 gr=8 ink=490 acc=310 top=219845ad t3=780:8,1380:5,1260:5
+== 5) وضع آية-آية: إيقاف ← مرجع واقف ← دوسة على آية ← تشغيل الآية ==
+  pause_tap=833 2004 (من شجرة t1.xml بتاعة rel22: زرار المشغّل [778,1949][888,2059])
+  ms_state_before_t0=PAUSED
+  t0_md5=76afa647
+  t0_ms_state=PAUSED
+  verse_tap_source=fixed 540 913 (من شجرة t1.xml بتاعة rel22: نص الآية ٣ [116,729][966,1097])
+  verse_tap=540 913
+  shot=ayah_card_tap.png md5=696eee1a
+  dump_v1=ok try=1 bytes=5802 path=/sdcard/w.xml
+  card_labels=تشغيل الآية&#10;تشغيل الآية | تفسير&#10;تفسير | نسخ&#10;نسخ | الترجمة&#10;الترجمة&#10;الإنجليزية · Noor International Center | مشاركة&#10;مشاركة | حفظ&#10;حفظ | إغلاق
+  card_play_from_tree=926 1227
+  wait_1_ms_state=PLAYING
+  playback_started=1 mode=ayah_by_ayah
+  F1 T=2s changed=54651 box=91,972,995,1312 top=f711aeea
+  F2 T=5s changed=54651 box=91,972,995,1312 top=f711aeea
+  F3 T=7s changed=54651 box=91,972,995,1312 top=115d2b1f
+  F4 T=9s changed=54651 box=91,972,995,1312 top=115d2b1f
+  F5 T=12s changed=54651 box=91,972,995,1312 top=115d2b1f
+  F6 T=14s changed=54651 box=91,972,995,1312 top=115d2b1f
+  marker_zero_frames=0_of_6
+== 6ب) تتبّع ١٢٠ ثانية بنفس الفرق ==
+  T=15s big_change h=340 changed=54651 box=91,972,995,1312 top=115d2b1f
+  T=16s big_change h=340 changed=54651 box=91,972,995,1312 top=115d2b1f
+  T=17s big_change h=340 changed=54651 box=91,972,995,1312 top=115d2b1f
+  T=19s big_change h=340 changed=54651 box=91,972,995,1312 top=115d2b1f
+  T=20s big_change h=340 changed=54651 box=91,972,995,1312 top=115d2b1f
+  T=22s big_change h=340 changed=54651 box=91,972,995,1312 top=115d2b1f
+  T=23s big_change h=340 changed=54651 box=91,972,995,1312 top=115d2b1f
+  T=25s big_change h=340 changed=54651 box=91,972,995,1312 top=115d2b1f
+  T=26s big_change h=340 changed=54651 box=91,972,995,1312 top=61e740ad
+  T=26s top_changed 115d2b1f->61e740ad changed=54651 box=91,972,995,1312 top=61e740ad
+  T=26s new_reference_after_top_change
+  T=86s top_changed 61e740ad->7f5cb009 changed=0 box=NONE top=7f5cb009
+  T=86s new_reference_after_top_change
+  mark_moves=0 top_changes=2
+== 7) التكرار ==
+  dump_r1=FAIL tries=6
+  repeat_in_tree=NONE
+  playerbar_center=NONE
+  repeat_control=NOT_FOUND (شجرة + دوسة مطوّلة)
+== 8) سرعة التلاوة أثناء التشغيل ==
+  dump_sp0=ok try=1 bytes=12644 path=/sdcard/w.xml
+  settings_nav_playing_xy=NONE
+  dump_sp_t1=ok try=1 bytes=12644 path=/sdcard/w.xml
+  sp_tap1=NONE check=NO
+  dump_sp_t2=ok try=1 bytes=12644 path=/sdcard/w.xml
+  sp_tap2=NONE check=NO
+  dump_sp_t3=ok try=1 bytes=12644 path=/sdcard/w.xml
+  sp_tap3=NONE check=NO
+  dump_sp_t4=ok try=1 bytes=12644 path=/sdcard/w.xml
+  sp_tap4=NONE check=NO
+  settings_playing=NOT_OPEN
+  ms_state_after_settings=
+  hide_error_dialogs_restored=0
+== نهاية v25 ==
