@@ -1,0 +1,95 @@
+Display 0 name="Built-in Screen"#1
+WindowedMagnification:0:31#2
+HideDisplayCutout:0:14#3
+OneHanded:0:14#4
+FullscreenMagnification:0:12#5
+Leaf:0:1#6
+WallpaperWindowToken{69d01d7 token=android.os.Binder@f78bd56}#63
+f464b81 com.android.systemui.wallpapers.ImageWallpaper#64
+com.android.systemui.wallpapers.ImageWallpaper#65
+Wallpaper BBQ wrapper#66
+DefaultTaskDisplayArea#7
+Task=1#44
+Task=7#101
+342899c ActivityRecordInputSink com.google.android.apps.nexuslauncher/.NexusLauncherActivity#112
+ActivityRecord{3ea4fa5 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity#102
+eb3d91c com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#185
+3c67439 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#187
+Task=2#45
+Task=3#46
+Dim layer#50
+Task=4#47
+Dim layer#51
+Task=8#138
+f67ed17 ActivityRecordInputSink com.tarteel.app/.MainActivity#143
+ActivityRecord{aa2aed u0 com.tarteel.app/.MainActivity#139
+f1bb50d com.tarteel.app/com.tarteel.app.MainActivity#170
+Background for SurfaceView[com.tarteel.app/com.tarteel.app.MainActivity]#175
+SurfaceView[com.tarteel.app/com.tarteel.app.MainActivity]#173
+SurfaceView[com.tarteel.app/com.tarteel.app.MainActivity](BLAST)#174
+com.tarteel.app/com.tarteel.app.MainActivity#171
+Bounds for - com.tarteel.app/com.tarteel.app.MainActivity#172
+ImeContainer#10
+WindowToken{bf42682 type=2011 android.os.Binder@3162dcd}#94
+Surface(name=62c0c93 InputMethod)/@0x683acc9 - animation-leash of insets_animation#181
+62c0c93 InputMethod#97
+Leaf:3:12#8
+WindowToken{16614e type=2038 android.os.BinderProxy@77b2b14}#48
+375e19f ShellDropTarget#49
+ImePlaceholder:13:14#9
+OneHanded:15:15#11
+FullscreenMagnification:15:15#12
+Leaf:15:15#13
+WindowToken{ea7076a type=2000 android.os.BinderProxy@7cf940c}#76
+Surface(name=75ca45b StatusBar)/@0x842c9c5 - animation-leash of insets_animation#177
+75ca45b StatusBar#77
+StatusBar#92
+HideDisplayCutout:16:16#14
+OneHanded:16:16#15
+FullscreenMagnification:16:16#16
+Leaf:16:16#17
+OneHanded:17:17#18
+FullscreenMagnification:17:17#19
+Leaf:17:17#20
+WindowToken{2f04a6b type=2040 android.os.BinderProxy@e54f4e5}#74
+c256a74 NotificationShade#75
+HideDisplayCutout:18:23#21
+OneHanded:18:23#22
+FullscreenMagnification:18:23#23
+Leaf:18:23#24
+Leaf:24:25#25
+WindowToken{77c71df type=2019 android.os.BinderProxy@661c93}#67
+Surface(name=c289e2c NavigationBar0)/@0x1c8e3a - animation-leash of insets_animation#178
+c289e2c NavigationBar0#68
+NavigationBar0#90
+WindowToken{109af77 type=2024 android.os.BinderProxy@7e3649b}#72
+1a027e4 EdgeBackGestureHandler0#73
+WindowToken{de2dcfa type=2024 android.os.BinderProxy@47c5325}#88
+c4872ab SecondaryHomeHandle0#89
+HideDisplayCutout:26:31#26
+OneHanded:26:31#27
+FullscreenMagnification:26:27#28
+Leaf:26:27#29
+Leaf:28:28#30
+FullscreenMagnification:29:31#31
+Leaf:29:31#32
+HideDisplayCutout:32:35#33
+OneHanded:32:32#34
+Leaf:32:32#35
+FullscreenMagnification:33:33#36
+Leaf:33:33#37
+OneHanded:34:35#38
+FullscreenMagnification:34:35#39
+Leaf:34:35#40
+Leaf:36:36#41
+Accessibility Overlays#43
+Display Overlays#42
+[Gesture Monitor] edge-swipe#70
+[Gesture Monitor] swipe-up#80
+Input Consumer recents_animation_input_consumer#100
+WindowToken{14c7682 type=2024 android.os.BinderProxy@5dbdcd}#54
+4364193 ScreenDecorOverlay#55
+ScreenDecorOverlay#134
+WindowToken{e4f78ce type=2024 android.os.BinderProxy@69569c9}#56
+bf963ef ScreenDecorOverlayBottom#57
+ScreenDecorOverlayBottom#135

@@ -1,0 +1,318 @@
+== v19: تلات نسخ في رن واحد — A=+28 · P=+27 · R=v1.0.11 ==
+  harness_sha=3dcda016ce956017fa0f097634f71c184fde76b2
+  apk_file_sha256=69fcc605ca2b9b43dc9e14d207c9e3bba9a32999ed79b4c65fad010d6a3dabcb
+  apk_file_bytes=55601363
+  uix_selfcheck=OK
+  pillow=13.0.0
+== 1) إخفاء دايلوجات النظام ==
+  boot_completed_after=00s
+  hide_error_dialogs=1
+== 2) تلات نسخ: A=+28 · P=+27 · R=v1.0.11 ==
+  P_apk_source=https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/v1.0.12-test24/app-x86_64-release.apk
+  R_apk_source=https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/v1.0.11-test21/app-x86_64-release.apk
+  A_apk_source=apk/app-x86_64-release.apk
+== بناء A: app-x86_64-release.apk expect_vc=4028 icons=required ==
+  A_apk_sha256=69fcc605ca2b9b43dc9e14d207c9e3bba9a32999ed79b4c65fad010d6a3dabcb
+  A_apk_bytes=55601363
+  A_uninstall=Failure [DELETE_FAILED_INTERNAL_ERROR] 
+  A_install=Performing Streamed Install Success 
+  A_pm_clear=Success
+  A_installed_versionCode=4028 expected=4028
+  A_apk_icon_strings_count=7
+  amstart_1=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Status: ok LaunchState: COLD Activity: com.google.andro
+  dump_d1=ok bytes=5110
+  dialog_1_tap=Allow@540 1306
+  dump_d2=ok bytes=17214
+  dialogs=cleared_after_tap_2
+  amstart_1_focus=  mCurrentFocus=Window{f1bb50d u0 com.tarteel.app/com.tarteel.app.MainActivity}
+  amstart_1_resumed=    topResumedActivity=ActivityRecord{aa2aed u0 com.tarteel.app/.MainActivity t8}
+  start_app=OK
+  dump_shell0_A=ok bytes=17214
+  A_nav_mushaf_xy=738 2192
+  dump_d3=ok bytes=13404
+  dialogs=clear_at_3
+  dump_afternav_A=ok bytes=13404
+  A_surah_row=540 1684
+  dump_d4=FAIL
+  dialogs=clear_at_4
+  shot=page_start_A.png md5=04bbbd7b
+  shot=page_dense_A.png md5=635e739d
+  A_DENSE_button_box=780,1952,884,2056
+  A_DENSE_button_center=832 2004
+  A_DENSE_card_top=1922
+  A_DENSE_card_bottom=2084
+  A_DENSE_card_height_px=162
+  A_DENSE_bar_top=2198
+  A_DENSE_gap_card_to_bar=114
+  A_DENSE_last_ink_y=1782
+  A_DENSE_gap_px=140
+  A_DENSE_overlap_px=0
+  A_DENSE_card_present=YES
+  A_DENSE_page_frame_top=NONE
+  A_DENSE_page_frame_bottom=2198
+  A_DENSE_frame_row_groups=296-298,1907-1908,2059-2063
+  A_DENSE_frame_top=296
+  A_DENSE_frame_bottom=2063
+  A_DENSE_frame_band_px=1767
+  A_DENSE_card_of_frame_pct=9.2
+  A_DENSE_shadow_rows=0
+  A_DENSE_shadow_width_px=0
+  A_DENSE_line_bands=27
+  A_DENSE_line_band_median_px=65
+  A_DENSE_last_line_band_px=5
+  A_DENSE_line_band_ratio=0.08
+  A_DENSE_card_strip_applicable=NO
+  A_DENSE_card_strip_n=0
+  A_DENSE_card_strip_mean=N/A
+  A_DENSE_card_strip_stddev=N/A
+  A_DENSE_card_strip_max=N/A
+  A_DENSE_screen=1080x2400
+  page_hdr_A=header_md5=b06cf5f4
+  target_page_hdr=header_md5=b06cf5f4
+  page_align_A=YES(0)
+  A_play_tap_xy=832 2004
+  A_modeA_state_before_tap=started
+  A_modeA_taps=0 A_modeA_audio_state=started A_modeA_notif_blocks=1
+  A_modeA_notif_present=YES
+  A_sf_layer=SurfaceView[com.tarteel.app/com.tarteel.app.MainActivity](BLAST)#174
+  A1_audio_state=started A1_notif_blocks=1
+  A1_sf_refresh_ns=16666666
+  A1_sf_refresh_ms=16.67
+  A1_sf_frames=106
+  A1_sf_p50_ms=69.3
+  A1_sf_p90_ms=114.7
+  A1_sf_p95_ms=128.8
+  A1_sf_p99_ms=140.3
+  A1_sf_max_ms=156.9
+  A1_sf_over_16ms=99
+  A1_sf_over_33ms=81
+  A1_sf_janky_over_1_5x=85
+  shot=page_A1_rewind0.png md5=ffa81119
+  A1_rewind0_hdr=header_md5=b06cf5f4
+  A1_rewind=YES(10)
+  A2_audio_state=started A2_notif_blocks=1
+  A2_sf_refresh_ns=16666666
+  A2_sf_refresh_ms=16.67
+  A2_sf_frames=109
+  A2_sf_p50_ms=61.5
+  A2_sf_p90_ms=103.3
+  A2_sf_p95_ms=114.0
+  A2_sf_p99_ms=132.8
+  A2_sf_max_ms=141.6
+  A2_sf_over_16ms=94
+  A2_sf_over_33ms=80
+  A2_sf_janky_over_1_5x=85
+  shot=page_A2_rewind0.png md5=57f73c49
+  A2_rewind0_hdr=header_md5=381e7b29
+  shot=page_A2_back1.png md5=92b4865b
+  A2_rewind_back1_hdr=header_md5=381e7b29
+  shot=page_A2_back2.png md5=f628bcde
+  A2_rewind_back2_hdr=header_md5=6460af08
+  shot=page_A2_back3.png md5=e8b46c22
+  A2_rewind_back3_hdr=header_md5=35016d55
+  shot=page_A2_back4.png md5=7d2b53eb
+  A2_rewind_back4_hdr=header_md5=35016d55
+  shot=page_A2_back5.png md5=83c563f8
+  A2_rewind_back5_hdr=header_md5=2356386e
+  shot=page_A2_back6.png md5=cdf8accf
+  A2_rewind_back6_hdr=header_md5=6c80c478
+  shot=page_A2_fwd1.png md5=a3799ada
+  A2_rewind_fwd1_hdr=header_md5=2356386e
+  shot=page_A2_fwd2.png md5=2c97a283
+  A2_rewind_fwd2_hdr=header_md5=35016d55
+  shot=page_A2_fwd3.png md5=12e009a4
+  A2_rewind_fwd3_hdr=header_md5=6460af08
+  shot=page_A2_fwd4.png md5=8f668e32
+  A2_rewind_fwd4_hdr=header_md5=381e7b29
+  shot=page_A2_fwd5.png md5=d8cf2047
+  A2_rewind_fwd5_hdr=header_md5=b06cf5f4
+  A2_rewind=YES(10-5fwd)
+== بناء P: app-p.apk expect_vc=4027 icons=required ==
+  P_apk_sha256=721b3243093ea949067015008ba687475dc47f1a3e8016056f9a95d2e6639c93
+  P_apk_bytes=55601287
+  P_uninstall=Success 
+  P_install=Performing Streamed Install Success 
+  P_pm_clear=Success
+  P_installed_versionCode=4027 expected=4027
+  P_apk_icon_strings_count=7
+  amstart_1=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Status: ok LaunchState: COLD Activity: com.google.andro
+  dump_d5=ok bytes=5110
+  dialog_5_tap=Allow@540 1306
+  dump_d6=ok bytes=17214
+  dialogs=cleared_after_tap_6
+  amstart_1_focus=  mCurrentFocus=Window{a034f30 u0 com.tarteel.app/com.tarteel.app.MainActivity}
+  amstart_1_resumed=    topResumedActivity=ActivityRecord{62b1cd6 u0 com.tarteel.app/.MainActivity t9}
+  start_app=OK
+  dump_shell0_P=ok bytes=17214
+  P_nav_mushaf_xy=738 2192
+  dump_d7=ok bytes=13404
+  dialogs=clear_at_7
+  dump_afternav_P=ok bytes=13404
+  P_surah_row=540 1684
+  dump_d8=FAIL
+  dialogs=clear_at_8
+  shot=page_start_P.png md5=71c0492b
+  shot=page_dense_P.png md5=3ea6b5b6
+  P_DENSE_button_box=780,1952,884,2056
+  P_DENSE_button_center=832 2004
+  P_DENSE_card_top=1922
+  P_DENSE_card_bottom=2084
+  P_DENSE_card_height_px=162
+  P_DENSE_bar_top=2198
+  P_DENSE_gap_card_to_bar=114
+  P_DENSE_last_ink_y=1781
+  P_DENSE_gap_px=141
+  P_DENSE_overlap_px=0
+  P_DENSE_card_present=YES
+  P_DENSE_page_frame_top=NONE
+  P_DENSE_page_frame_bottom=2198
+  P_DENSE_frame_row_groups=296-298,1907-1908,2059-2063
+  P_DENSE_frame_top=296
+  P_DENSE_frame_bottom=2063
+  P_DENSE_frame_band_px=1767
+  P_DENSE_card_of_frame_pct=9.2
+  P_DENSE_shadow_rows=0
+  P_DENSE_shadow_width_px=0
+  P_DENSE_line_bands=27
+  P_DENSE_line_band_median_px=64
+  P_DENSE_last_line_band_px=4
+  P_DENSE_line_band_ratio=0.06
+  P_DENSE_card_strip_applicable=NO
+  P_DENSE_card_strip_n=0
+  P_DENSE_card_strip_mean=N/A
+  P_DENSE_card_strip_stddev=N/A
+  P_DENSE_card_strip_max=N/A
+  P_DENSE_screen=1080x2400
+  page_hdr_P=header_md5=b06cf5f4
+  page_align_P=YES(0)
+  P_play_tap_xy=832 2004
+  P_modeA_state_before_tap=started
+  P_modeA_taps=0 P_modeA_audio_state=started P_modeA_notif_blocks=1
+  P_modeA_notif_present=YES
+  P_sf_layer=SurfaceView[com.tarteel.app/com.tarteel.app.MainActivity](BLAST)#213
+  P1_audio_state=started P1_notif_blocks=1
+  P1_sf_refresh_ns=16666666
+  P1_sf_refresh_ms=16.67
+  P1_sf_frames=104
+  P1_sf_p50_ms=71.1
+  P1_sf_p90_ms=111.2
+  P1_sf_p95_ms=116.9
+  P1_sf_p99_ms=135.7
+  P1_sf_max_ms=189.1
+  P1_sf_over_16ms=93
+  P1_sf_over_33ms=78
+  P1_sf_janky_over_1_5x=83
+  shot=page_P1_rewind0.png md5=6c51adcb
+  P1_rewind0_hdr=header_md5=b06cf5f4
+  P1_rewind=YES(10)
+  P2_audio_state=started P2_notif_blocks=1
+  P2_sf_refresh_ns=16666666
+  P2_sf_refresh_ms=16.67
+  P2_sf_frames=102
+  P2_sf_p50_ms=63.9
+  P2_sf_p90_ms=103.1
+  P2_sf_p95_ms=110.3
+  P2_sf_p99_ms=120.7
+  P2_sf_max_ms=137.9
+  P2_sf_over_16ms=93
+  P2_sf_over_33ms=81
+  P2_sf_janky_over_1_5x=83
+  shot=page_P2_rewind0.png md5=e1e394e0
+  P2_rewind0_hdr=header_md5=b06cf5f4
+  P2_rewind=YES(10)
+== بناء R: app-r.apk expect_vc=4015 icons=noicons ==
+  R_apk_sha256=8a0b767a39175912f8b01014d54311cf695d844aba54ecce328e23914f8bf873
+  R_apk_bytes=55580263
+  R_uninstall=Success 
+  R_install=Performing Streamed Install Success 
+  R_pm_clear=Success
+  R_installed_versionCode=4015 expected=4015
+  R_apk_icon_strings_count=0
+  amstart_1=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Status: ok LaunchState: COLD Activity: com.google.andro
+  dump_d9=ok bytes=5110
+  dialog_9_tap=Allow@540 1306
+  dump_d10=ok bytes=16886
+  dialogs=cleared_after_tap_10
+  amstart_1_focus=  mCurrentFocus=Window{c9476a1 u0 com.tarteel.app/com.tarteel.app.MainActivity}
+  amstart_1_resumed=    topResumedActivity=ActivityRecord{3818af7 u0 com.tarteel.app/.MainActivity t10}
+  start_app=OK
+  dump_shell0_R=ok bytes=16886
+  R_nav_mushaf_xy=664 2192
+  dump_d11=ok bytes=13076
+  dialogs=clear_at_11
+  dump_afternav_R=ok bytes=13076
+  R_surah_row=540 1684
+  dump_d12=FAIL
+  dialogs=clear_at_12
+  shot=page_start_R.png md5=648078ee
+  shot=page_dense_R.png md5=8684b052
+  R_DENSE_button_box=784,1952,884,2052
+  R_DENSE_button_center=834 2002
+  R_DENSE_card_top=1922
+  R_DENSE_card_bottom=2084
+  R_DENSE_card_height_px=162
+  R_DENSE_bar_top=2198
+  R_DENSE_gap_card_to_bar=114
+  R_DENSE_last_ink_y=1921
+  R_DENSE_gap_px=1
+  R_DENSE_overlap_px=0
+  R_DENSE_card_present=YES
+  R_DENSE_page_frame_top=NONE
+  R_DENSE_page_frame_bottom=2198
+  R_DENSE_frame_row_groups=296-298,2059-2063,2174-2176
+  R_DENSE_frame_top=296
+  R_DENSE_frame_bottom=2176
+  R_DENSE_frame_band_px=1880
+  R_DENSE_card_of_frame_pct=8.6
+  R_DENSE_shadow_rows=0
+  R_DENSE_shadow_width_px=0
+  R_DENSE_line_bands=28
+  R_DENSE_line_band_median_px=59
+  R_DENSE_last_line_band_px=37
+  R_DENSE_line_band_ratio=0.63
+  R_DENSE_card_strip_n=29415
+  R_DENSE_card_strip_mean=18.15
+  R_DENSE_card_strip_stddev=0.98
+  R_DENSE_card_strip_max=25
+  R_DENSE_card_strip_applicable=YES
+  R_DENSE_screen=1080x2400
+  page_hdr_R=header_md5=e84cc556
+  shot=page_R_alignback1.png md5=0d83fedd
+  page_align_R_back1_hdr=header_md5=cd5788df
+  shot=page_R_alignback2.png md5=060f2fb6
+  page_align_R_back2_hdr=header_md5=30f0e862
+  shot=page_R_alignback3.png md5=ddb278af
+  page_align_R_back3_hdr=header_md5=2ae08004
+  shot=page_R_alignback4.png md5=1d47f3bb
+  page_align_R_back4_hdr=header_md5=572f87fe
+  shot=page_R_alignback5.png md5=1c87a124
+  page_align_R_back5_hdr=header_md5=572f87fe
+  shot=page_R_alignback6.png md5=34d534d6
+  page_align_R_back6_hdr=header_md5=7600d983
+  shot=page_R_alignfwd1.png md5=8a9b0624
+  page_align_R_fwd1_hdr=header_md5=572f87fe
+  shot=page_R_alignfwd2.png md5=1bf45cc5
+  page_align_R_fwd2_hdr=header_md5=572f87fe
+  shot=page_R_alignfwd3.png md5=5c124922
+  page_align_R_fwd3_hdr=header_md5=2ae08004
+  shot=page_R_alignfwd4.png md5=4ebcb680
+  page_align_R_fwd4_hdr=header_md5=30f0e862
+  shot=page_R_alignfwd5.png md5=9df4573a
+  page_align_R_fwd5_hdr=header_md5=cd5788df
+  shot=page_R_alignfwd6.png md5=d14e114b
+  page_align_R_fwd6_hdr=header_md5=e84cc556
+  page_align_R=NO (١٢ خطوة تصحيح ومافيش تطابق مع header_md5=b06cf5f4)
+  RESULT=NO_COMMON_PAGE tag=R (النسخة دي مش على صفحة المرجع — بتتشال من المقارنة)
+== 3) تطابق الصفحة (شرط قبول أي رقم) ==
+  target_page_hdr=header_md5=b06cf5f4
+  page_hdr_A=header_md5=b06cf5f4 aligned_A=1
+  page_hdr_P=header_md5=b06cf5f4 aligned_P=1
+  page_hdr_R=NONE aligned_R=0
+  page_match_A_P=YES
+  page_match_A_R=NO
+  page_match_P_R=NO
+  page_match_all=NO
+  RESULT=NO_COMMON_PAGE aligned_A=1 aligned_P=1 aligned_R=0 (مفيش أرقام: الصفحة شرط)
+  shot=page_end.png md5=2d97cb0b
+  hide_error_dialogs_restored=0
+== نهاية v19 ==
