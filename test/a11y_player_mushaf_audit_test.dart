@@ -20,21 +20,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/fake_audio_handler.dart';
 
+/// ١٧ ديسمبر ٢٠٢٦: كان بيكتم. كل فحص في `try/catch` بيطبع النتيجة ويعدّي،
+/// فالملف ده **مش بوابة** — والـCI فضل أخضر وفيه ٣ عناصر ٢٤×٢٤ وواحد منهم
+/// من غير اسم. دلوقتي بيفشل: البوابة اتولّدت خضرا بعد إصلاح العناصر
+/// (السابق · التالي · التشغيل · أيقونة الصوت المحيط).
 Future<void> audit(WidgetTester tester, String screen) async {
   final guidelines = <String, AccessibilityGuideline>{
     'tap-target-48': androidTapTargetGuideline,
     'labeled': labeledTapTargetGuideline,
   };
   for (final entry in guidelines.entries) {
-    try {
-      await expectLater(tester, meetsGuideline(entry.value));
-      print('AUDIT $screen ${entry.key} PASS');
-    } catch (e) {
-      final text = e.toString();
-      final items = 'SemanticsNode#'.allMatches(text).length;
-      print('AUDIT $screen ${entry.key} FAIL items=$items');
-      print(text.split('\n').take(12).join('\n'));
-    }
+    await expectLater(tester, meetsGuideline(entry.value),
+        reason: 'إتاحة «$screen»: ${entry.key}');
+    print('AUDIT $screen ${entry.key} PASS');
   }
 }
 
@@ -94,7 +92,8 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(host(MushafPagesPage(mushaf: mushaf, pages: pages)));
+    await tester
+        .pumpWidget(host(MushafPagesPage(mushaf: mushaf, pages: pages)));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 

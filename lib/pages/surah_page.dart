@@ -486,19 +486,12 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                       }),
 
                   // skip previous
-                  Semantics(
-                    button: true,
-                    container: true,
-                    excludeSemantics: true,
+                  // R5 (١٢ ديسمبر ٢٠٢٦): الفعل على العقدة نفسها مش على
+                  // GestureDetector الداخلي. ١٧ ديسمبر: هدف ٤٨×٤٨.
+                  _playerControl(
                     label: 'السورة السابقة',
-                    // R5 (١٢ ديسمبر ٢٠٢٦): الفعل كان على GestureDetector
-                    // الداخلي، وexcludeSemantics كان بيشيله — فالعقدة طلعت
-                    // clickable=false على أندرويد. الفعل بقى على العقدة.
                     onTap: pageManager.previous,
-                    child: GestureDetector(
-                        excludeFromSemantics: true,
-                        onTap: pageManager.previous,
-                        child: const Icon(Icons.skip_previous)),
+                    icon: Icons.skip_previous,
                   ),
 
                   // play pause
@@ -539,16 +532,10 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                       }),
 
                   // skip forward
-                  Semantics(
-                    button: true,
-                    container: true,
-                    excludeSemantics: true,
+                  _playerControl(
                     label: 'السورة التالية',
                     onTap: pageManager.next,
-                    child: GestureDetector(
-                        excludeFromSemantics: true,
-                        onTap: pageManager.next,
-                        child: const Icon(Icons.skip_next)),
+                    icon: Icons.skip_next,
                   ),
 
                   // repeat icon
@@ -593,22 +580,45 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
       );
 
   /// زر التشغيل/الإيقاف حسب حالة المشغّل (FR-19).
+  /// زر تحكّم في المشغّل: هدف لمس ٤٨×٤٨ وعقدة سيمانتكس واحدة باسمه.
+  ///
+  /// ١٧ ديسمبر ٢٠٢٦: تدقيق الإتاحة طلع ٣ عناصر ٢٤×٢٤ (السابق · التالي ·
+  /// التشغيل) وواحد منهم **من غير اسم** — عنصر بيتداس ومش مقروء لقارئ
+  /// الشاشة. السبب إن الأيقونة كانت هي حجم العقدة، والـ`IconButton` جوه صف
+  /// مضغوط اتصغّر. القياس في `a11y_player_mushaf_audit_test`.
+  Widget _playerControl({
+    required String label,
+    required VoidCallback onTap,
+    required IconData icon,
+  }) =>
+      Semantics(
+        button: true,
+        container: true,
+        excludeSemantics: true,
+        label: label,
+        onTap: onTap,
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: onTap,
+            child: Center(child: Icon(icon)),
+          ),
+        ),
+      );
+
   Widget playPauseButton(ButtonState value) {
     switch (value) {
       case ButtonState.loading:
         return const Center(child: CircularProgressIndicator());
       case ButtonState.paused:
-        return IconButton(
-          tooltip: 'تشغيل',
-          icon: const Icon(Icons.play_arrow),
-          onPressed: pageManager.play,
-        );
+        return _playerControl(
+            label: 'تشغيل', onTap: pageManager.play, icon: Icons.play_arrow);
       case ButtonState.playing:
-        return IconButton(
-          tooltip: 'إيقاف مؤقت',
-          onPressed: pageManager.pause,
-          icon: const Icon(Icons.pause),
-        );
+        return _playerControl(
+            label: 'إيقاف مؤقت', onTap: pageManager.pause, icon: Icons.pause);
     }
   }
 }

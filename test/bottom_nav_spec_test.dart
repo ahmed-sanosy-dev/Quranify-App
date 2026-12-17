@@ -100,16 +100,19 @@ void main() {
     expect(find.byIcon(Icons.star_border), findsNWidgets(5));
   });
 
-  testWidgets('المختار بس اللي بياخد لافتة', (tester) async {
+  // ١٧ ديسمبر ٢٠٢٦: القرار اتقلب. كان «المختار بس اللي بياخد لافتة»، وبقى
+  // **كل تبويب بيعرض اسمه دايمًا** والتمييز باللون والخلفية. التست ده كان
+  // بيثبت السلوك القديم، فاتقلب مع القرار — مش اتظبط عشان يعدّي.
+  testWidgets('كل تبويب بيعرض اسمه دايمًا', (tester) async {
     await tester.pumpWidget(host(TarteelBottomNav(
       items: items(),
       selectedIndex: 1,
       onSelected: (_) {},
     )));
-    expect(find.text(l10n.tabMushaf), findsOneWidget);
-    expect(find.text(l10n.tabPrayerTimes), findsNothing);
-    expect(find.text(l10n.tabQibla), findsNothing);
-    expect(find.text(l10n.tabSettings), findsNothing);
+    for (final TarteelNavItem item in tarteelNavItems(l10n)) {
+      expect(find.text(item.label), findsOneWidget,
+          reason: 'اسم «${item.label}» مش ظاهر');
+    }
   });
 
   testWidgets('التبويب المختار: غسيل بدون حدّ — حدّ واحد في التركيب',

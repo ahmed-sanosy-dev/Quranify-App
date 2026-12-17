@@ -277,24 +277,42 @@ class _SoundIconState extends State<SoundIcon> {
   Widget build(BuildContext context) {
     final pageManager = getIt<PageManager>();
 
-    return GestureDetector(
-      onTap: () => _openOverlay(context),
-      child: ValueListenableBuilder(
-        valueListenable: pageManager.currentSoundIndex,
-        builder: (context, soundIndex, _) {
-          final keys = sounds.keys.toList();
-          final key = soundIndex >= 0 && soundIndex < keys.length
-              ? keys[soundIndex]
-              : 'empty';
-          return soundGlyph(
-            key,
-            size: 24,
-            color: soundIndex != 0
-                ? Theme.of(context).colorScheme.onPrimary
-                : null,
-          );
-        },
-      ),
+    // ١٧ ديسمبر ٢٠٢٦: تدقيق الإتاحة طلع ده أصغر عنصر بيتداس ومش مقروء:
+    // ٢٤×٢٤ من غير اسم. بقى هدف لمس ٤٨×٤٨ وعقدة سيمانتكس واحدة اسمها
+    // «الصوت المحيط» + الصوت الشغّال دلوقتي.
+    return ValueListenableBuilder(
+      valueListenable: pageManager.currentSoundIndex,
+      builder: (context, soundIndex, _) {
+        final keys = sounds.keys.toList();
+        final key = soundIndex >= 0 && soundIndex < keys.length
+            ? keys[soundIndex]
+            : 'empty';
+        return Semantics(
+          button: true,
+          container: true,
+          excludeSemantics: true,
+          label: 'الصوت المحيط: ${_soundLabel(context, key)}',
+          onTap: () => _openOverlay(context),
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTap: () => _openOverlay(context),
+              child: Center(
+                child: soundGlyph(
+                  key,
+                  size: 24,
+                  color: soundIndex != 0
+                      ? Theme.of(context).colorScheme.onPrimary
+                      : null,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
