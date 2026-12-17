@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:quran_fi/components/drill_chevron.dart';
+import 'package:quran_fi/components/notification_permission_banner.dart';
 import 'package:quran_fi/components/surface_language.dart';
 import 'package:quran_fi/consts/adhan_credits.dart';
 import 'package:quran_fi/consts/view_shapes.dart';
@@ -700,6 +701,12 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
           _SectionTitle('التنبيهات'),
+          // ١٧ ديسمبر ٢٠٢٦: الشاشة كانت **بتقول** «الإشعارات مقفولة» في
+          // سناك بار ومفيش قدام المستخدم زرار — يعرف إن فيه مشكلة ومش عارف
+          // يعمل إيه. المكوّن `NotificationPermissionBanner` كان مكتوب
+          // **ومحدش ركّبه**؛ هنا مكانه. بيفحص تاني لما المستخدم يرجع من
+          // إعدادات النظام فيختفي لوحده أول ما الإذن يتفتح.
+          const NotificationPermissionBanner(),
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: TarteelTokens.spaceLg,
