@@ -540,6 +540,29 @@ void main() {
   // عيب ٦: صورة المشغل الأصلية رجعت من تاريخ الريبو (assets/images/quran.jpg).
   testWidgets('player screen original cover', (tester) async {
     size(tester);
+    // ١٧ ديسمبر ٢٠٢٦: اللقطة كانت بتصوّر المشغّل **من غير سورة** — فمفيش
+    // اسم سورة على الشاشة، وده اتبعت على إنه عيب في الشاشة وهو عيب في
+    // اللقطة. الهارنس بقى يزرع عنصر مشغّل حقيقي زي اللي المستخدم بيشوفه.
+    final handler = GetIt.instance<AudioHandler>() as FakeAudioHandler;
+    const seeded = MediaItem(
+      id: '004',
+      title: 'النساء',
+      album: 'مشاري راشد العفاسي',
+      artist: 'مشاري راشد العفاسي',
+      duration: Duration(minutes: 12, seconds: 5),
+      extras: {'arabicTitle': 'النساء', 'url': 'https://x/004.mp3'},
+    );
+    handler.queue.add(const <MediaItem>[seeded]);
+    handler.mediaItem.add(seeded);
+    handler.playbackState.add(PlaybackState(
+      playing: false,
+      processingState: AudioProcessingState.ready,
+      updatePosition: Duration.zero,
+      updateTime: DateTime(2026, 12, 17, 12),
+      speed: 1.0,
+    ));
+    GetIt.instance<PageManager>().currentSurahArabicTitleNotifier.value =
+        'النساء';
     final provider = ViewShapeProvider();
     await provider.load();
     await tester.pumpWidget(ChangeNotifierProvider<ViewShapeProvider>.value(
@@ -1090,7 +1113,8 @@ void main() {
     // (٠٫٠٧٠٪) حسب توقيت التشغيل — والصورة كانت بتصوّر «بتتحمّل…».
     // ٦٠ إطار حد أقصى، وبعدها التست بيفشل بدل ما يصوّر حالة تحميل.
     var waited = 0;
-    while (find.textContaining('بتتحمّل').evaluate().isNotEmpty && waited < 60) {
+    while (
+        find.textContaining('بتتحمّل').evaluate().isNotEmpty && waited < 60) {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)));
       await tester.pump();

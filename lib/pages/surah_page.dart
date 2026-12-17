@@ -376,25 +376,31 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                           ),
 
                           // surah and recitator name
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ValueListenableBuilder(
-                                  valueListenable: pageManager
-                                      .currentSurahArabicTitleNotifier,
-                                  builder: (_, surah, __) {
-                                    return Text(
-                                      surah,
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 20),
-                                    );
-                                  }),
-                              ValueListenableBuilder(
-                                  valueListenable: pageManager.currentRecitator,
-                                  builder: (_, recitator, __) =>
-                                      Text(reciterNameAr(recitator.name))),
-                            ],
+                          // ١٧ ديسمبر ٢٠٢٦: الصف كان بيفيض ١٨px عند ٣٩٠dp
+                          // لما يبقى فيه اسم سورة حقيقي (النساء) + اسم القارئ.
+                          // العمود بقى مرن وبيلف بدل ما يدفع القلب بره الصف.
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                ValueListenableBuilder(
+                                    valueListenable: pageManager
+                                        .currentSurahArabicTitleNotifier,
+                                    builder: (_, surah, __) {
+                                      return Text(
+                                        surah,
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 20),
+                                      );
+                                    }),
+                                ValueListenableBuilder(
+                                    valueListenable:
+                                        pageManager.currentRecitator,
+                                    builder: (_, recitator, __) =>
+                                        Text(reciterNameAr(recitator.name))),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -429,8 +435,11 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                         Duration clampTo(Duration d) => d < Duration.zero
                             ? Duration.zero
                             : (d > value.total ? value.total : d);
+                        // ١٧ ديسمبر ٢٠٢٦: كان بيكتب «0:00» بأرقام لاتينية على
+                        // شاشة عربية بالكامل. المصدر الواحد للنص الزمني هو
+                        // `PlayerProgress.clockLabel` (عربي-هندي) — مش نسخة تانية.
                         String clock(Duration d) =>
-                            '${d.inMinutes}:${d.inSeconds.remainder(60).toString().padLeft(2, '0')}';
+                            PlayerProgress.clockLabel(d);
                         return Semantics(
                             slider: true,
                             label: 'شريط التقدّم',
@@ -446,15 +455,57 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                             onDecrease: () =>
                                 pageManager.seek(clampTo(value.current - step)),
                             child: ExcludeSemantics(
-                                child: ProgressBar(
-                              thumbColor:
-                                  Theme.of(context).colorScheme.onPrimary,
-                              progressBarColor:
-                                  Theme.of(context).colorScheme.onPrimary,
-                              progress: value.current,
-                              buffered: value.buffered,
-                              total: value.total,
-                              onSeek: pageManager.seek,
+                                // ١٧ ديسمبر ٢٠٢٦: الباكدج بيرسم «0:00» بأرقام
+                                // لاتينية ومفيش عنده خطّاف لتغيير النص
+                                // (`timeLabelBuilder` مش موجود في 2.0.3).
+                                // فأرقامه بتتقفل، والسطر بيتكتب عندنا بـ
+                                // `PlayerProgress.clockLabel` العربي-هندي.
+                                child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: <Widget>[
+                                    SizedBox(
+                                        width: 64,
+                                        child: Text(clock(value.current),
+                                            style: TextStyle(
+                                              fontFamily:
+                                                  TarteelTokens.bodyFontFamily,
+                                              fontSize: 11,
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurface
+                                                  .withValues(alpha: 0.7),
+                                            ))),
+                                    SizedBox(
+                                        width: 64,
+                                        child: Text(clock(value.total),
+                                            style: TextStyle(
+                                              fontFamily:
+                                                  TarteelTokens.bodyFontFamily,
+                                              fontSize: 11,
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurface
+                                                  .withValues(alpha: 0.7),
+                                            ))),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                ProgressBar(
+                                  timeLabelLocation: TimeLabelLocation.none,
+                                  thumbColor:
+                                      Theme.of(context).colorScheme.onPrimary,
+                                  progressBarColor:
+                                      Theme.of(context).colorScheme.onPrimary,
+                                  progress: value.current,
+                                  buffered: value.buffered,
+                                  total: value.total,
+                                  onSeek: pageManager.seek,
+                                ),
+                              ],
                             )));
                       }),
                 ],
@@ -463,6 +514,36 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
               const SizedBox(
                 height: 25,
               ),
+
+              // حالة التشغيل: سطر مستقل فوق الأزرار، مش جوه عمود زر التشغيل.
+              ValueListenableBuilder(
+                  valueListenable: pageManager.playButtonNotifier,
+                  builder: (_, value, __) {
+                    final l10n = AppLocalizations.of(context);
+                    final label = switch (value) {
+                      ButtonState.loading => l10n.statusLoading,
+                      ButtonState.playing => l10n.statusPlaying,
+                      ButtonState.paused => l10n.statusPaused,
+                    };
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: ExcludeSemantics(
+                        child: Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: TarteelTokens.bodyFontFamily,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurface
+                                .withValues(alpha: 0.85),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
 
               // playback controls
               Row(
@@ -498,37 +579,11 @@ class _SurahPageState extends State<SurahPage> with TickerProviderStateMixin {
                   ValueListenableBuilder(
                       valueListenable: pageManager.playButtonNotifier,
                       builder: (_, value, __) {
-                        // FR-19: حالة التشغيل مكتوبة بالعربي فوق زر التشغيل.
-                        final l10n = AppLocalizations.of(context);
-                        final label = switch (value) {
-                          ButtonState.loading => l10n.statusLoading,
-                          ButtonState.playing => l10n.statusPlaying,
-                          ButtonState.paused => l10n.statusPaused,
-                        };
-                        return Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            // R5: كلمة الحالة صفة، واللي محتاجه قارئ الشاشة
-                            // فعل على الزرار («إيقاف مؤقت»/«تشغيل»). النص
-                            // المرئي زي ما هو، لكنه خارج شجرة الإتاحة عشان
-                            // ما يتدمجش في اسم السورة.
-                            ExcludeSemantics(
-                              child: Text(
-                                label,
-                                style: TextStyle(
-                                  fontFamily: TarteelTokens.bodyFontFamily,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurface
-                                      .withValues(alpha: 0.85),
-                                ),
-                              ),
-                            ),
-                            playPauseButton(value),
-                          ],
-                        );
+                        // ١٧ ديسمبر ٢٠٢٦: كلمة الحالة كانت جوه عمود زر
+                        // التشغيل، فبتزقّه ١٦dp تحت زراير السابق/التالي —
+                        // صف أزرار بزرار نازل. بقت سطر مستقل فوق الصف،
+                        // والأزرار الخمسة على خط واحد.
+                        return playPauseButton(value);
                       }),
 
                   // skip forward
