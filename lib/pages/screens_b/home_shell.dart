@@ -484,9 +484,11 @@ class _VerseCard extends StatelessWidget {
         children: <Widget>[
           Text(
             verse.text,
+            key: const ValueKey<String>('sb-home-verse-text'),
             textAlign: TextAlign.center,
             textDirection: TextDirection.rtl,
-            style: sbQuran(context),
+            // آية على كارت — مش صفحة مصحف: خط النصوص (الحركات بتركب).
+            style: sbVerseCard(context),
           ),
           const SizedBox(height: 10),
           Text(

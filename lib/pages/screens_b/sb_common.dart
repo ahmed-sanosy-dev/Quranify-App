@@ -85,7 +85,12 @@ TextStyle sbCaption(BuildContext context, {Color? color}) => TextStyle(
       color: color ?? context.tarteelPalette.secondaryText,
     );
 
-/// نص قرآني أو حديثي: Amiri دايمًا، وارتفاع سطر واسع للتشكيل.
+/// **نص مصحف بس** — Amiri دايمًا، وارتفاع سطر واسع للتشكيل.
+///
+/// ١٧ ديسمبر ٢٠٢٦: كان مستخدم على كارت «آية اليوم» في الرئيسية كمان،
+/// وAmiri ساب الحركات طايرة هناك (اتقاس: نفس النص بـAmiri متزحزح، وبخط
+/// النصوص راكب). فالاسم ده بقى **للنص المصحف فقط**، وأي حاجة تانية تاخد
+/// `sbVerseCard` أو `sbHadithBody`.
 TextStyle sbQuran(BuildContext context, {double size = 17}) => TextStyle(
       fontFamily: TarteelTokens.quranFontFamily,
       fontSize: size,
@@ -101,6 +106,17 @@ TextStyle sbQuran(BuildContext context, {double size = 17}) => TextStyle(
 /// `/downloads/hadith-compare-amiri.png` بـAmiri — متزحزح في **الاتنين**،
 /// مش التاني بس). الحديث مش نص قرآني، فمالوش معنى يتعرض بخط المصحف.
 TextStyle sbHadithBody(BuildContext context, {double size = 17}) => TextStyle(
+      fontFamily: TarteelTokens.bodyFontFamily,
+      fontSize: size,
+      height: 1.9,
+      color: context.tarteelPalette.text,
+    );
+
+/// آية على كارت (مش صفحة مصحف): خط النصوص، والحركات بتركب على الحروف.
+///
+/// الفرق عن `sbQuran`: ده للنص اللي بيتعرض في واجهة عادية — كارت الرئيسية.
+/// صفحة المصحف بتفضل بخطها (`sbQuran`).
+TextStyle sbVerseCard(BuildContext context, {double size = 17}) => TextStyle(
       fontFamily: TarteelTokens.bodyFontFamily,
       fontSize: size,
       height: 1.9,

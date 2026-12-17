@@ -17,6 +17,7 @@ import 'package:quran_fi/pages/screens_b/videos_screen.dart';
 import 'package:quran_fi/services/hadith_repository.dart';
 import 'package:quran_fi/services/khatma_run.dart';
 import 'package:quran_fi/services/khatma_wird.dart';
+import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:quran_fi/consts/tasbih_adhkar.dart';
 
 import 'sb_harness.dart';
@@ -156,6 +157,31 @@ void main() {
     expect(LicensesScreenB.summary, contains('CC BY'));
     expect(LicensesScreenB.summary, isNot(contains('Apache')),
         reason: 'Apache مش في قايمة التراخيص — مايظهرش في السطر');
+  });
+
+  testWidgets('كارت الآية بخط النصوص مش خط المصحف', (WidgetTester tester) async {
+    sizeSb(tester);
+    await tester.pumpWidget(
+      sbHost(
+        HomeShellB(
+          load: () async => SbHomeData(
+            verse: const SbVerse(
+              text: 'إِنَّ مَعَ الْعُسْرِ يُسْرًا',
+              surahName: 'الشرح',
+              ayah: 6,
+            ),
+          ),
+        ),
+      ),
+    );
+    await settleSb(tester);
+
+    final Text verse = tester.widget<Text>(
+      find.byKey(const ValueKey<String>('sb-home-verse-text')),
+    );
+    expect(verse.style?.fontFamily, TarteelTokens.bodyFontFamily,
+        reason: 'الكارت بيتعرض بخط النصوص — الحركات بتركب على الحروف');
+    expect(verse.style?.fontFamily, isNot(TarteelTokens.quranFontFamily));
   });
 
   testWidgets('الرئيسية: كارت «آخر ما شغّلت» عنده لافتة لقارئ الشاشة', (
