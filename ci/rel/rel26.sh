@@ -755,6 +755,26 @@ for TAB in "مفضلة" "المصحف" "المواقيت" "القبلة" "الإ
   dumpx n0 3
 done
 
+say "== 3ب) موثوقية الدوس: ١٠ دوسات على «مفضلة» من شاشة ساكنة =="
+REL_OK=0; REL_FAIL=0
+for i in $(seq 1 10); do
+  hard
+  MX="$(navx "$DIR/n0.xml" "المصحف")"
+  [ "$MX" = "NONE" ] && MX="738 2192"
+  tapxy "$MX"; sleep 2
+  dumpx rel_b 3
+  MB="$(python3 "$DIR/sel.py" "$DIR/rel_b.xml" "المصحف" 2>/dev/null)"
+  FX="$(navx "$DIR/rel_b.xml" "مفضلة")"
+  [ "$FX" = "NONE" ] && FX="936 2192"
+  tapxy "$FX"; sleep 1.5
+  dumpx rel_a 3
+  FA="$(python3 "$DIR/sel.py" "$DIR/rel_a.xml" "مفضلة" 2>/dev/null)"
+  if [ "$FA" = "YES" ]; then REL_OK=$((REL_OK+1)); else REL_FAIL=$((REL_FAIL+1)); cp "$DIR/rel_a.xml" "$DIR/rel_fail_${i}.xml"; shot "rel_fail_${i}"; fi
+  say "  rel_${i}=fav_selected:${FA} mushaf_before:${MB} tap=${FX}"
+  dumpx n0 3
+done
+say "  tap_reliability=ok_${REL_OK}_of_10 fail_${REL_FAIL}"
+
 say "== 4) الإعدادات: كل صف بيتداس =="
 SETXY="$(navx "$DIR/n0.xml" "الإعدادات")"
 say "  settings_xy=${SETXY}"
