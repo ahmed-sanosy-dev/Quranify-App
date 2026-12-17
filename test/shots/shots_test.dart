@@ -1002,10 +1002,10 @@ void main() {
   //
   // ١٦ ديسمبر ٢٠٢٦: المجموعة مكانت فيهاش ولا إطار للشريط، فكان حرّ في إنه
   // يتغيّر في صمت. الاتنين دول بيثبّتوا الشريط نفسه (٦٢dp · نصف قطر ٢٢ ·
-  // أربع تبويبات · حبّة على النشط وحده) على الثيم الافتراضي.
+  // خمسة تبويبات · حبّة على النشط وحده) على الثيم الافتراضي.
   testWidgets('شريط التنقل — المصحف نشط', (tester) async {
     size(tester);
-    await tester.pumpWidget(host(const _NavHost(selected: 1)));
+    await tester.pumpWidget(host(const _NavHost(selected: TarteelTab.mushaf)));
     await settle(tester, frames: 6);
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('nav-mushaf-active.png'));
@@ -1013,7 +1013,8 @@ void main() {
 
   testWidgets('شريط التنقل — المواقيت نشطة', (tester) async {
     size(tester);
-    await tester.pumpWidget(host(const _NavHost(selected: 0)));
+    await tester
+        .pumpWidget(host(const _NavHost(selected: TarteelTab.prayerTimes)));
     await settle(tester, frames: 6);
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('nav-prayer-times-active.png'));
@@ -1202,18 +1203,26 @@ class _ShotGateway implements NotificationGateway {
 class _NavHost extends StatelessWidget {
   const _NavHost({required this.selected});
 
-  final int selected;
+  /// ١٧ ديسمبر ٢٠٢٦: كان `int` — وبعد ما التبويبات بقت خمسة واتزحزحت،
+  /// جولدن اسمه «المواقيت نشطة» بقى بيصوّر **المفضلة** وهو أخضر. الهارنس
+  /// بيفهرس بأرقام مش بتبويبات، فبيسجّل غلطة بدل ما يفشل. بقى `TarteelTab`.
+  final TarteelTab selected;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        body: const SizedBox.expand(),
-        bottomNavigationBar: TarteelBottomNav(
-          selectedIndex: selected,
-          items: tarteelNavItems(AppLocalizations.of(context)),
-          onSelected: (_) {},
-        ),
-      );
+  Widget build(BuildContext context) {
+    final items = tarteelNavItems(AppLocalizations.of(context));
+    final index = items.indexWhere((TarteelNavItem e) => e.tab == selected);
+    assert(index >= 0, 'التبويب ${selected.name} مش في الشريط');
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: const SizedBox.expand(),
+      bottomNavigationBar: TarteelBottomNav(
+        selectedIndex: index,
+        items: items,
+        onSelected: (_) {},
+      ),
+    );
+  }
 }
 
 /// نسخة اختبارية لا تُشغّل مستمعات مشغّل الصوت (تحتاج قنوات منصة حقيقية).
