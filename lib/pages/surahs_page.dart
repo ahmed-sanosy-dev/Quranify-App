@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:quran_fi/components/drill_chevron.dart';
 import 'package:provider/provider.dart';
+import 'package:quran_fi/components/adhan_exact_banner.dart';
 import 'package:quran_fi/components/notification_permission_banner.dart';
 import 'package:quran_fi/components/modal_sheet_player.dart';
 import 'package:quran_fi/components/recently_played_card.dart';
@@ -186,6 +187,11 @@ class _SurahsPageState extends State<SurahsPage> {
                     const SliverToBoxAdapter(
                       child: NotificationPermissionBanner(),
                     ),
+
+                    // ١٧ ديسمبر ٢٠٢٦: «الأذان مش هيرنّ في وقته» بقى كارت في
+                    // التخطيط بيدفع المحتوى، بدل SnackBar كان بيغطي «كل السور»
+                    // بألوان مش من اللوحة (تباين الزرار كان ١٫٨٤:١).
+                    const SliverToBoxAdapter(child: AdhanExactBanner()),
 
                     // عيب ع٢: «كمّل من حيث وقفت» أول ما يفتح التطبيق.
                     resumeBlock(),

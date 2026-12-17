@@ -1187,6 +1187,91 @@ void main() {
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('settings.png'));
   });
+
+  // ١٧ ديسمبر ٢٠٢٦: قبل/بعد لبانر «الأذان مش هيرنّ في وقته» على نفس الشاشة
+  // ونفس الثيم. «قبل» بيعيد إنتاج الـSnackBar القديم بنفس النص وألوانه
+  // الافتراضية (inverseSurface = كريمي)، و«بعد» هو الكارت الجديد في التخطيط.
+  testWidgets('banner before — SnackBar على الرئيسية', (tester) async {
+    size(tester);
+    final provider = ViewShapeProvider();
+    await provider.load();
+    await tester.pumpWidget(ChangeNotifierProvider<ViewShapeProvider>.value(
+      value: provider,
+      child: host(Scaffold(
+          body: SurahsPage(
+        surahIconKey: GlobalKey(),
+        surahs: [
+          Surah(id: 1, title: 'Al-Fatihah', arabicTitle: 'الفاتحة'),
+          Surah(id: 2, title: 'Al-Baqarah', arabicTitle: 'البقرة'),
+          Surah(id: 3, title: 'Aal-Imran', arabicTitle: 'آل عمران'),
+        ],
+        isFavoritesPage: false,
+        isListView: true,
+        now: DateTime(2026, 12, 16, 9),
+      ))),
+    ));
+    await settle(tester, frames: 25);
+    ScaffoldMessenger.of(tester.element(find.byType(SurahsPage)))
+        .showSnackBar(const SnackBar(
+          content: Text('الأذان مش هيرنّ في وقته.'),
+          duration: Duration(seconds: 60),
+          action: SnackBarAction(
+              label: 'اسمح بالمنبّهات الدقيقة', onPressed: _shotNoop),
+        ));
+    // الـSnackBar بيتحرّك بـticker، و`settle` بيبمب من غير مدة فمش بيقدّم
+    // الأنيميشن — من غير السطرين دول اللقطة بتطلع والبانر لسه بره الشاشة.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await settle(tester, frames: 6);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('banner-before.png'));
+  });
+
+  testWidgets('banner after — كارت في التخطيط على الرئيسية', (tester) async {
+    size(tester);
+    final provider = ViewShapeProvider();
+    await provider.load();
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    if (GetIt.instance.isRegistered<PrayerSettings>()) {
+      GetIt.instance.unregister<PrayerSettings>();
+    }
+    final prayer = PrayerSettings();
+    await prayer.load();
+    await prayer.setEnabled(PrayerName.fajr, true);
+    GetIt.instance.registerSingleton<PrayerSettings>(prayer);
+    if (GetIt.instance.isRegistered<NotificationGateway>()) {
+      GetIt.instance.unregister<NotificationGateway>();
+    }
+    GetIt.instance
+        .registerSingleton<NotificationGateway>(_ShotDeniedGateway());
+    addTearDown(() {
+      if (GetIt.instance.isRegistered<PrayerSettings>()) {
+        GetIt.instance.unregister<PrayerSettings>();
+      }
+      if (GetIt.instance.isRegistered<NotificationGateway>()) {
+        GetIt.instance.unregister<NotificationGateway>();
+      }
+    });
+    await tester.pumpWidget(ChangeNotifierProvider<ViewShapeProvider>.value(
+      value: provider,
+      child: host(Scaffold(
+          body: SurahsPage(
+        surahIconKey: GlobalKey(),
+        surahs: [
+          Surah(id: 1, title: 'Al-Fatihah', arabicTitle: 'الفاتحة'),
+          Surah(id: 2, title: 'Al-Baqarah', arabicTitle: 'البقرة'),
+          Surah(id: 3, title: 'Aal-Imran', arabicTitle: 'آل عمران'),
+        ],
+        isFavoritesPage: false,
+        isListView: true,
+        now: DateTime(2026, 12, 16, 9),
+      ))),
+    ));
+    await settle(tester, frames: 25);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('banner-after.png'));
+  });
+
 }
 
 /// الصفوف الستة اللي جولدن الإعدادات لازم يشوفهم — الأذان لكل صلاة + سرعة
@@ -1325,4 +1410,15 @@ class _NavHost extends StatelessWidget {
 class _ShotPageManager extends PageManager {
   @override
   void init() {}
+}
+
+void _shotNoop() {}
+
+/// بوابة إذن «منبّهات دقيقة» مرفوضة — الحالة اللي أحمد هيشوفها أول تشغيل.
+class _ShotDeniedGateway extends _ShotGateway {
+  @override
+  Future<bool> canScheduleExact() async => false;
+
+  @override
+  Future<bool> requestExactAlarmsPermission() async => false;
 }

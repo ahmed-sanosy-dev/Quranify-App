@@ -17,7 +17,6 @@ import 'package:quran_fi/l10n/app_localizations.dart';
 
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/page_manager.dart';
-import 'package:quran_fi/services/adhan_permission_notice.dart';
 import 'package:quran_fi/pages/mushaf_page.dart';
 import 'package:quran_fi/pages/settings_page.dart';
 import 'package:quran_fi/pages/prayer_times_page.dart';
@@ -248,38 +247,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     getIt<PageManager>().init();
     getIt<PageManager>().playbackErrorNotifier.addListener(_showPlaybackError);
     getIt<PageManager>().userNoticeNotifier.addListener(_showUserNotice);
-    // تنبيه مرة واحدة: الأذان مفعّل وإذن المنبّهات الدقيقة مرفوض. سطر واحد
-    // وزرار، مش حوار ولا مودال، ومش بيتكرر بعد ما المستخدم يشوفه.
-    unawaited(_maybeShowAdhanExactNotice());
-  }
-
-  Future<void> _maybeShowAdhanExactNotice() async {
-    try {
-      final settings = getIt<PrayerSettings>();
-      await settings.load();
-      final gateway = getIt.isRegistered<NotificationGateway>()
-          ? getIt<NotificationGateway>()
-          : null;
-      final show = await AdhanPermissionNotice.shouldShow(
-        settings: settings,
-        gateway: gateway,
-      );
-      if (!show || !mounted) return;
-      final context = _messengerKey.currentContext;
-      if (context == null) return;
-      await AdhanPermissionNotice.markSeen();
-      _messengerKey.currentState?.showSnackBar(SnackBar(
-        content: const Text(AdhanPermissionNotice.line),
-        duration: const Duration(seconds: 8),
-        action: SnackBarAction(
-          label: AdhanPermissionNotice.action,
-          onPressed: () => unawaited(gateway?.requestExactAlarmsPermission() ??
-              Future<bool>.value(false)),
-        ),
-      ));
-    } catch (error) {
-      developer.log('adhan exact notice failed: $error');
-    }
+    // ١٧ ديسمبر ٢٠٢٦: تنبيه «الأذان مش هيرنّ في وقته» اتنقل من SnackBar هنا
+    // لكارت في تخطيط الرئيسية (`AdhanExactBanner`) — الـSnackBar كان بيغطي
+    // المحتوى وبياخد أدوار لون مش من اللوحة (تباين الزرار ١٫٨٤:١).
   }
 
   @override
