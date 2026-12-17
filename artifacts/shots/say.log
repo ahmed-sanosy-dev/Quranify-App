@@ -1,0 +1,14 @@
+== audio2: تشخيص الصوت بعد انتظار الشبكة ==
+  harness_sha=b01b65feb77048ea8bbcbb551ed781ae3bcc206c
+  apk_file_sha256=0b5f913a4ad72b7a301f22f60a22761419de061feb286e33633e44f7dad7ccc2
+  apk_file_bytes=55605815
+  sdk=34 abi=x86_64
+== 1) استنى الشبكة (لحد ١٨٠ ثانية) ==
+  net_initial=Active default network: 101
+  ip_addr_initial=2: dummy0    inet6 fe80::8cfc:6fff:fefa:b9a9/64 scope link \       valid_lft forever preferred_lft forever;15: eth0    inet 10.0.2.15/8 brd 10.255.255.255 scope global eth0\       valid_lft forever preferred_lft forever;15: eth0    inet6 fec0::5054:ff:fe12:3456/64 scope site dynamic mngtmpaddr \    
+  ip_route_initial=10.0.0.0/8 dev eth0 proto kernel scope link src 10.0.2.15 ;10.0.2.0/24 dev wlan0 proto kernel scope link src 10.0.2.16 ;
+  net_wait_1=down ( 101)
+  net_wait_2=down ( 101)
+  net_wait_3=down ( 101)
+  net_wait_4=down ( 101)
+  net_action=svc_wifi_enable+svc_data_enable
