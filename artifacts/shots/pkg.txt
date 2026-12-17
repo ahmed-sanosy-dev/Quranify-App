@@ -1,0 +1,216 @@
+Activity Resolver Table:
+  Non-Data Actions:
+      android.intent.action.MAIN:
+        f0622b9 com.tarteel.app/.MainActivity filter 84756fe
+          Action: "android.intent.action.MAIN"
+          Category: "android.intent.category.LAUNCHER"
+
+Receiver Resolver Table:
+  Non-Data Actions:
+      android.intent.action.QUICKBOOT_POWERON:
+        f1efa57 com.tarteel.app/com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver filter 6c14944
+          Action: "android.intent.action.QUICKBOOT_POWERON"
+          Action: "com.htc.intent.action.QUICKBOOT_POWERON"
+          Action: "android.intent.action.BOOT_COMPLETED"
+          Action: "android.intent.action.MY_PACKAGE_REPLACED"
+      com.htc.intent.action.QUICKBOOT_POWERON:
+        f1efa57 com.tarteel.app/com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver filter 6c14944
+          Action: "android.intent.action.QUICKBOOT_POWERON"
+          Action: "com.htc.intent.action.QUICKBOOT_POWERON"
+          Action: "android.intent.action.BOOT_COMPLETED"
+          Action: "android.intent.action.MY_PACKAGE_REPLACED"
+      androidx.profileinstaller.action.SAVE_PROFILE:
+        5aee4f3 com.tarteel.app/androidx.profileinstaller.ProfileInstallReceiver filter 6757bae
+          Action: "androidx.profileinstaller.action.SAVE_PROFILE"
+      com.tarteel.app.adhan.FIRE:
+        f5d3175 com.tarteel.app/.AdhanAlarmReceiver filter 53de50a
+          Action: "com.tarteel.app.adhan.FIRE"
+      EXTRA_CHOSEN_COMPONENT:
+        3371a2d com.tarteel.app/dev.fluttercommunity.plus.share.SharePlusPendingIntent filter 43e0b62
+          Action: "EXTRA_CHOSEN_COMPONENT"
+      androidx.profileinstaller.action.INSTALL_PROFILE:
+        5aee4f3 com.tarteel.app/androidx.profileinstaller.ProfileInstallReceiver filter c2bb5b0
+          Action: "androidx.profileinstaller.action.INSTALL_PROFILE"
+      androidx.profileinstaller.action.SKIP_FILE:
+        5aee4f3 com.tarteel.app/androidx.profileinstaller.ProfileInstallReceiver filter 6182c29
+          Action: "androidx.profileinstaller.action.SKIP_FILE"
+      androidx.profileinstaller.action.BENCHMARK_OPERATION:
+        5aee4f3 com.tarteel.app/androidx.profileinstaller.ProfileInstallReceiver filter 248dd4f
+          Action: "androidx.profileinstaller.action.BENCHMARK_OPERATION"
+      android.intent.action.BOOT_COMPLETED:
+        f1efa57 com.tarteel.app/com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver filter 6c14944
+          Action: "android.intent.action.QUICKBOOT_POWERON"
+          Action: "com.htc.intent.action.QUICKBOOT_POWERON"
+          Action: "android.intent.action.BOOT_COMPLETED"
+          Action: "android.intent.action.MY_PACKAGE_REPLACED"
+      android.appwidget.action.APPWIDGET_UPDATE:
+        6dfc17b com.tarteel.app/.TarteelPrayerWidgetProvider filter a5b0b98
+          Action: "android.appwidget.action.APPWIDGET_UPDATE"
+        5dc6ff1 com.tarteel.app/.TarteelWidgetProvider filter e5d47d6
+          Action: "android.appwidget.action.APPWIDGET_UPDATE"
+      android.intent.action.MY_PACKAGE_REPLACED:
+        f1efa57 com.tarteel.app/com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver filter 6c14944
+          Action: "android.intent.action.QUICKBOOT_POWERON"
+          Action: "com.htc.intent.action.QUICKBOOT_POWERON"
+          Action: "android.intent.action.BOOT_COMPLETED"
+          Action: "android.intent.action.MY_PACKAGE_REPLACED"
+      android.intent.action.MEDIA_BUTTON:
+        9559e5f com.tarteel.app/com.ryanheise.audioservice.MediaButtonReceiver filter c2f90ac
+          Action: "android.intent.action.MEDIA_BUTTON"
+
+Service Resolver Table:
+  Non-Data Actions:
+      android.media.browse.MediaBrowserService:
+        68e7cdc com.tarteel.app/com.ryanheise.audioservice.AudioService filter 2de61e5
+          Action: "android.media.browse.MediaBrowserService"
+
+Domain verification status:
+
+Permissions:
+  Permission [com.tarteel.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION] (8ca1f88):
+    sourcePackage=com.tarteel.app
+    uid=10192 gids=[] type=0 prot=signature
+    perm=PermissionInfo{2bc0f60 com.tarteel.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION}
+    flags=0x0
+
+Registered ContentProviders:
+  com.tarteel.app/androidx.startup.InitializationProvider:
+    Provider{b01fc19 com.tarteel.app/androidx.startup.InitializationProvider}
+  com.tarteel.app/dev.fluttercommunity.plus.share.ShareFileProvider:
+    Provider{efe24de com.tarteel.app/dev.fluttercommunity.plus.share.ShareFileProvider}
+
+ContentProvider Authorities:
+  [com.tarteel.app.androidx-startup]:
+    Provider{b01fc19 com.tarteel.app/androidx.startup.InitializationProvider}
+      applicationInfo=ApplicationInfo{edb0d21 com.tarteel.app}
+  [com.tarteel.app.flutter.share_provider]:
+    Provider{efe24de com.tarteel.app/dev.fluttercommunity.plus.share.ShareFileProvider}
+      applicationInfo=ApplicationInfo{9cad546 com.tarteel.app}
+
+Key Set Manager:
+  [com.tarteel.app]
+      Signing KeySets: 56
+
+Packages:
+  Package [com.tarteel.app] (ea5ac34):
+    appId=10192
+    pkg=Package{ac3b0ea com.tarteel.app}
+    codePath=/data/app/~~JD29QeAvHtN1u3uv4pz-GA==/com.tarteel.app-1S4qq0aTQf_rJaq9wjHsvw==
+    resourcePath=/data/app/~~JD29QeAvHtN1u3uv4pz-GA==/com.tarteel.app-1S4qq0aTQf_rJaq9wjHsvw==
+    legacyNativeLibraryDir=/data/app/~~JD29QeAvHtN1u3uv4pz-GA==/com.tarteel.app-1S4qq0aTQf_rJaq9wjHsvw==/lib
+    extractNativeLibs=false
+    primaryCpuAbi=x86_64
+    secondaryCpuAbi=null
+    cpuAbiOverride=null
+    versionCode=4021 minSdk=24 targetSdk=36
+    minExtensionVersions=[]
+    versionName=1.0.12
+    usesNonSdkApi=false
+    splits=[base]
+    apkSigningVersion=2
+    flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]
+    privateFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION ALLOW_AUDIO_PLAYBACK_CAPTURE PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]
+    forceQueryable=false
+    queriesIntents=[Intent { act=android.intent.action.PROCESS_TEXT dat=content://*/... typ=text/plain }, Intent { act=android.intent.action.SENDTO dat=mailto:xx }]
+    dataDir=/data/user/0/com.tarteel.app
+    supportsScreens=[small, medium, large, xlarge, resizeable, anyDensity]
+    usesOptionalLibraries:
+      androidx.window.extensions
+      androidx.window.sidecar
+    usesLibraryFiles:
+      /system_ext/framework/androidx.window.extensions.jar
+      /system_ext/framework/androidx.window.sidecar.jar
+    timeStamp=2026-12-17 05:29:06
+    lastUpdateTime=2026-12-17 05:29:07
+    installerPackageName=null
+    installerPackageUid=-1
+    initiatingPackageName=com.android.shell
+    originatingPackageName=null
+    packageSource=1
+    appMetadataFilePath=null
+    signatures=PackageSignatures{435cfdb version:2, signatures:[d59f07ed], past signatures:[]}
+    installPermissionsFixed=true
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]
+    privatePkgFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION ALLOW_AUDIO_PLAYBACK_CAPTURE PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]
+    apexModuleName=null
+    declared permissions:
+      com.tarteel.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: prot=signature
+    requested permissions:
+      android.permission.WAKE_LOCK
+      android.permission.FOREGROUND_SERVICE
+      android.permission.INTERNET
+      android.permission.POST_NOTIFICATIONS
+      android.permission.ACCESS_COARSE_LOCATION
+      android.permission.ACCESS_FINE_LOCATION
+      android.permission.SCHEDULE_EXACT_ALARM
+      android.permission.RECEIVE_BOOT_COMPLETED
+      android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK
+      android.permission.USE_FULL_SCREEN_INTENT
+      android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+      android.permission.WRITE_EXTERNAL_STORAGE
+      android.permission.VIBRATE
+      android.permission.ACCESS_NETWORK_STATE
+      com.tarteel.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+      android.permission.READ_EXTERNAL_STORAGE
+    install permissions:
+      com.tarteel.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: granted=true
+      android.permission.FOREGROUND_SERVICE: granted=true
+      android.permission.RECEIVE_BOOT_COMPLETED: granted=true
+      android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS: granted=true
+      android.permission.INTERNET: granted=true
+      android.permission.USE_FULL_SCREEN_INTENT: granted=true
+      android.permission.ACCESS_NETWORK_STATE: granted=true
+      android.permission.SCHEDULE_EXACT_ALARM: granted=false
+      android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK: granted=true
+      android.permission.VIBRATE: granted=true
+      android.permission.WAKE_LOCK: granted=true
+    User 0: ceDataInode=327772 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false
+      installReason=0
+      firstInstallTime=2026-12-17 05:29:07
+      uninstallReason=0
+      overlay paths:
+        /product/overlay/EmulationPixel6/EmulationPixel6Overlay.apk
+        /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk
+      legacy overlay paths:
+        /product/overlay/EmulationPixel6/EmulationPixel6Overlay.apk
+        /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk
+      gids=[3003]
+      runtime permissions:
+        android.permission.POST_NOTIFICATIONS: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.ACCESS_FINE_LOCATION: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.READ_EXTERNAL_STORAGE: granted=false, flags=[ REVOKE_WHEN_REQUESTED|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+        android.permission.ACCESS_COARSE_LOCATION: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.WRITE_EXTERNAL_STORAGE: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+
+Queries:
+  system apps queryable: false
+  queries via forceQueryable:
+  queries via package name:
+  queries via component:
+    com.google.android.settings.intelligence:
+      com.tarteel.app
+    com.google.android.deskclock:
+      com.tarteel.app
+    com.tarteel.app:
+      com.google.android.gm
+  queryable via interaction:
+    User 0:
+      [com.android.keychain,com.android.inputdevices,com.android.localtransport,com.android.dynsystem,com.android.location.fused,com.android.settings,com.android.wallpaperbackup,com.android.providers.settings,com.android.server.telecom,android,com.android.emulator.multidisplay]:
+        com.tarteel.app
+      [com.google.android.gsf,com.google.android.gms]:
+        com.tarteel.app
+      com.google.android.inputmethod.latin:
+        com.tarteel.app
+      com.google.android.permissioncontroller:
+        com.tarteel.app
+  queryable via uses-library:
+
+Dexopt state:
+  [com.tarteel.app]
+    path: /data/app/~~JD29QeAvHtN1u3uv4pz-GA==/com.tarteel.app-1S4qq0aTQf_rJaq9wjHsvw==/base.apk
+      x86_64: [status=verify] [reason=install] [primary-abi]
+        [location is /data/app/~~JD29QeAvHtN1u3uv4pz-GA==/com.tarteel.app-1S4qq0aTQf_rJaq9wjHsvw==/oat/x86_64/base.odex]
+
+Compiler stats:
+  [com.tarteel.app]
+     base.apk - 675

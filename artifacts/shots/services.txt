@@ -1,0 +1,63 @@
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  User 0 active services:
+  * ServiceRecord{b4cd96a u0 com.tarteel.app/com.baseflow.geolocator.GeolocatorLocationService}
+    intent={cmp=com.tarteel.app/com.baseflow.geolocator.GeolocatorLocationService}
+    packageName=com.tarteel.app
+    processName=com.tarteel.app
+    baseDir=/data/app/~~JD29QeAvHtN1u3uv4pz-GA==/com.tarteel.app-1S4qq0aTQf_rJaq9wjHsvw==/base.apk
+    dataDir=/data/user/0/com.tarteel.app
+    app=ProcessRecord{9abf195 4514:com.tarteel.app/u0a192}
+    mAllowWhileInUsePermissionInFgsReason=PROC_STATE_TOP
+    allowUiJobScheduling=false
+    recentCallingPackage=com.tarteel.app
+    recentCallingUid=10192
+    allowStartForeground=PROC_STATE_TOP
+    startForegroundCount=0
+    infoAllowStartForeground=[callingPackage: com.tarteel.app; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=com.tarteel.app/com.baseflow.geolocator.GeolocatorLocationService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:true]
+    createTime=-1m44s107ms startingBgTimeout=--
+    lastActivity=-1m44s107ms restartTime=-1m44s107ms createdFromFg=true
+    Bindings:
+    * IntentBindRecord{e5509e9 CREATE}:
+      intent={cmp=com.tarteel.app/com.baseflow.geolocator.GeolocatorLocationService}
+      binder=android.os.BinderProxy@670666e
+      requested=true received=true hasBound=true doRebind=false
+      * Client AppBindRecord{425510f ProcessRecord{9abf195 4514:com.tarteel.app/u0a192}}
+        Per-process Connections:
+          ConnectionRecord{6f7bb55 u0 CR com.tarteel.app/com.baseflow.geolocator.GeolocatorLocationService:@b98960c flags=0x1}
+    All Connections:
+      ConnectionRecord{6f7bb55 u0 CR com.tarteel.app/com.baseflow.geolocator.GeolocatorLocationService:@b98960c flags=0x1}
+
+  * ServiceRecord{b8818f5 u0 com.tarteel.app/com.ryanheise.audioservice.AudioService}
+    intent={act=android.media.browse.MediaBrowserService cmp=com.tarteel.app/com.ryanheise.audioservice.AudioService}
+    packageName=com.tarteel.app
+    processName=com.tarteel.app
+    baseDir=/data/app/~~JD29QeAvHtN1u3uv4pz-GA==/com.tarteel.app-1S4qq0aTQf_rJaq9wjHsvw==/base.apk
+    dataDir=/data/user/0/com.tarteel.app
+    app=ProcessRecord{9abf195 4514:com.tarteel.app/u0a192}
+    mAllowWhileInUsePermissionInFgsReason=PROC_STATE_TOP
+    allowUiJobScheduling=false
+    recentCallingPackage=com.tarteel.app
+    recentCallingUid=10192
+    allowStartForeground=PROC_STATE_TOP
+    startForegroundCount=0
+    infoAllowStartForeground=[callingPackage: com.tarteel.app; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=android.media.browse.MediaBrowserService cmp=com.tarteel.app/com.ryanheise.audioservice.AudioService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:true]
+    createTime=-1m43s376ms startingBgTimeout=--
+    lastActivity=-1m43s376ms restartTime=-1m43s376ms createdFromFg=true
+    Bindings:
+    * IntentBindRecord{330459c CREATE}:
+      intent={act=android.media.browse.MediaBrowserService cmp=com.tarteel.app/com.ryanheise.audioservice.AudioService}
+      binder=android.os.BinderProxy@36b5ba5
+      requested=true received=true hasBound=true doRebind=false
+      * Client AppBindRecord{1407b7a ProcessRecord{9abf195 4514:com.tarteel.app/u0a192}}
+        Per-process Connections:
+          ConnectionRecord{71f662c u0 CR CAPS com.tarteel.app/com.ryanheise.audioservice.AudioService:@c7159df flags=0x1001}
+    All Connections:
+      ConnectionRecord{71f662c u0 CR CAPS com.tarteel.app/com.ryanheise.audioservice.AudioService:@c7159df flags=0x1001}
+
+  Connection bindings to services:
+  * ConnectionRecord{6f7bb55 u0 CR com.tarteel.app/com.baseflow.geolocator.GeolocatorLocationService:@b98960c flags=0x1}
+    binding=AppBindRecord{425510f com.tarteel.app/com.baseflow.geolocator.GeolocatorLocationService:com.tarteel.app}
+    conn=android.os.BinderProxy@b98960c flags=0x1
+  * ConnectionRecord{71f662c u0 CR CAPS com.tarteel.app/com.ryanheise.audioservice.AudioService:@c7159df flags=0x1001}
+    binding=AppBindRecord{1407b7a com.tarteel.app/com.ryanheise.audioservice.AudioService:com.tarteel.app}
+    conn=android.os.BinderProxy@c7159df flags=0x1001
