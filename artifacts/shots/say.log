@@ -1,0 +1,256 @@
+== v15: صفحة مليانة + SurfaceFlinger + إشعار المشغّل (v15) ==
+  harness_sha=e01c06da40065f9206fa3441cdd109b212cdaf63
+  apk_file_sha256=8a0b767a39175912f8b01014d54311cf695d844aba54ecce328e23914f8bf873
+  apk_file_bytes=55580263
+  uix_selfcheck=OK
+  pillow=13.0.0
+== 1) إخفاء دايلوجات النظام ==
+  boot_completed_after=00s
+  hide_error_dialogs=1
+== 2) التنصيب والفتح ==
+  install=Success
+  version=versionName=1.0.11
+  version_code=versionCode=4015minSdk=24targetSdk=36
+  installed_versionCode=4015 required_min=4015 expected=4015
+  apk_icon_strings_count=0
+  apk_icon_strings=NONE
+  RESULT=APK_ICONS_MISSING (resources.arsc فيه صفر أسماء audio_service — الإشعار مش هيتعمل)
+  amstart_1=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Status: ok LaunchState: COLD Activity: com.google.andro
+  dump_d1=ok bytes=5110
+  dialog_1_tap=Allow@540 1306
+  dump_d2=ok bytes=16886
+  dialogs=cleared_after_tap_2
+  amstart_1_focus=  mCurrentFocus=Window{614f095 u0 com.tarteel.app/com.tarteel.app.MainActivity}
+  amstart_1_resumed=    topResumedActivity=ActivityRecord{a46f5c1 u0 com.tarteel.app/.MainActivity t8}
+  start_app=OK
+  dump_shell0=ok bytes=16886
+  rel_nav_mushaf_xy=664 2192
+  dump_d3=ok bytes=13076
+  dialogs=clear_at_3
+  dump_afternav=ok bytes=13076
+  rel_surah_row=540 1684
+  dump_d4=FAIL
+  dialogs=clear_at_4
+== 3) سحبات لقدام للوصول لصفحة مليانة ==
+  shot=page_start.png md5=3d97231f
+  forward_swipes=12 dir=x200->900
+  shot=page_dense.png md5=efe32bfd
+  dense_header_md5=30f0e862
+  dense_changed=YES
+  DENSE_button_box=784,1952,884,2052
+  DENSE_button_center=834 2002
+  DENSE_card_top=1922
+  DENSE_card_bottom=2084
+  DENSE_card_height_px=162
+  DENSE_bar_top=2198
+  DENSE_gap_card_to_bar=114
+  DENSE_last_ink_y=1910
+  DENSE_gap_px=12
+  DENSE_overlap_px=0
+  DENSE_card_present=YES
+  DENSE_page_frame_top=NONE
+  DENSE_page_frame_bottom=2198
+  DENSE_frame_row_groups=296-298,2059-2063,2174-2176
+  DENSE_frame_top=296
+  DENSE_frame_bottom=2176
+  DENSE_frame_band_px=1880
+  DENSE_card_of_frame_pct=8.6
+  DENSE_shadow_rows=0
+  DENSE_shadow_width_px=0
+  DENSE_line_bands=30
+  DENSE_line_band_median_px=56
+  DENSE_last_line_band_px=73
+  DENSE_line_band_ratio=1.30
+  DENSE_card_strip_n=29415
+  DENSE_card_strip_mean=18.00
+  DENSE_card_strip_stddev=0.00
+  DENSE_card_strip_max=18
+  DENSE_screen=1080x2400
+  gate_dense_bleed=0.00 gate_dense_gap_px=12 (card_top-last_ink) line_band_ratio=1.30 last_band=73 median=56
+  gate_dense_bleed=PASS card_strip_stddev=0.00
+  gate_dense_gap=PASS gap_px=12
+== 4) الصفحة ثابتة ولا بتتسكرول ==
+  shot=page_scroll.png md5=efe32bfd
+  scroll_header_md5=30f0e862
+  scroll_changed=YES
+== 5) محاولة إزالة الكارت ==
+  card_tap_xy=834 2002
+  shot=page_nocard_try.png md5=efe32bfd
+  NOCARD_button_box=784,1952,884,2052
+  NOCARD_button_center=834 2002
+  NOCARD_card_top=1922
+  NOCARD_card_bottom=2084
+  NOCARD_card_height_px=162
+  NOCARD_bar_top=2198
+  NOCARD_gap_card_to_bar=114
+  NOCARD_last_ink_y=1910
+  NOCARD_gap_px=12
+  NOCARD_overlap_px=0
+  NOCARD_card_present=YES
+  NOCARD_page_frame_top=NONE
+  NOCARD_page_frame_bottom=2198
+  NOCARD_frame_row_groups=296-298,2059-2063,2174-2176
+  NOCARD_frame_top=296
+  NOCARD_frame_bottom=2176
+  NOCARD_frame_band_px=1880
+  NOCARD_card_of_frame_pct=8.6
+  NOCARD_shadow_rows=0
+  NOCARD_shadow_width_px=0
+  NOCARD_line_bands=30
+  NOCARD_line_band_median_px=56
+  NOCARD_last_line_band_px=73
+  NOCARD_line_band_ratio=1.30
+  NOCARD_card_strip_n=29415
+  NOCARD_card_strip_mean=18.00
+  NOCARD_card_strip_stddev=0.00
+  NOCARD_card_strip_max=18
+  NOCARD_screen=1080x2400
+== 6) إشعار المشغّل: سلسلة السبب (session → service → manifest) ==
+  N0_pid=4800
+  N0_app_line=AudioPlaybackConfiguration piid:103 deviceId:2 type:android.media.AudioTrack u/pid:10192/4800 state:started attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_M
+  N0_app_state=started
+  N0_started=1 paused=0
+  notif_playback_before=started
+  notif_bytes=126770
+  notif_tarteel_blocks=0
+  notif_media_block=NONE
+  media_session_bytes=8759
+  ms_sessions_total=8
+  ms_tarteel_session=YES
+  ms_owner_pid=4800
+  ms_active=false
+  ms_flags=7
+  ms_controllers=4
+  ms_state=NONE
+  ms_actions=3669711
+  ms_metadata=size=11,
+  services_bytes=4357
+  services_records=2
+    service=ServiceRecord{6c889ac u0 com.tarteel.app/com.baseflow.geolocator.GeolocatorLocationService}
+    service=ServiceRecord{17cc880 u0 com.tarteel.app/com.ryanheise.audioservice.AudioService}
+  services_foreground=0
+  pkg_bytes=11240
+  pkg_fgs_perm=4
+    pkg=android.permission.FOREGROUND_SERVICE
+    pkg=android.permission.INTERNET
+    pkg=android.permission.POST_NOTIFICATIONS
+    pkg=android.permission.ACCESS_COARSE_LOCATION
+    pkg=--
+    pkg=android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK
+    pkg=android.permission.USE_FULL_SCREEN_INTENT
+    pkg=android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+    pkg=android.permission.WRITE_EXTERNAL_STORAGE
+    pkg=--
+    pkg=android.permission.FOREGROUND_SERVICE: granted=true
+    pkg=android.permission.RECEIVE_BOOT_COMPLETED: granted=true
+  pkg_audioservice=2
+== 6ج) السلسلة: session → state → channel → notification → actions ==
+  chain_1_session=YES
+  chain_2_state=NONE
+  chain_3_channel_tarteel_audio=0
+  chain_4_notifications=0
+  chain_5_actions=NONE
+  chain_first_fail=2_state
+== 6ب) الدرج ==
+  dump_shade=ok bytes=32449
+  shade_tree=OK
+  shade_texts=23
+  shot=shade.png md5=bf97b685
+== 7) تشغيل نظيف: logcat من لحظة الدوسة على تشغيل ==
+  diag_logcat_cleared_at=Thu Dec 17 05:39:31 UTC 2026
+  diag_pid_after_force_stop=
+  diag_amstart=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Status: ok LaunchState: COLD Activity: com.tarteel.app/
+  dump_d5=ok bytes=15399
+  dialogs=clear_at_5
+  dump_d_shell0=ok bytes=15399
+  diag_nav=664 2192
+  dump_d6=ok bytes=15399
+  dialogs=clear_at_6
+  dump_d_afternav=ok bytes=15399
+  diag_surah=883 695
+  dump_d7=FAIL
+  dialogs=clear_at_7
+  shot=diag_before_play.png md5=58c38a5a
+  diag_play_tap_xy=834 2002
+  diag_play_tap_at=Thu Dec 17 05:40:34 UTC 2026
+  logcat_tags_lines=0
+  logcat_full_lines=15302
+  logcat_first_line=12-17 05:39:31.051  4800  4800 D Tarteel
+  boot_start_lines=0
+  boot_ready_lines=0
+  boot_failed_lines=0
+  audioservice_lines=17
+    audiosvc=12-17 05:39:35.377  7189  7189 W System.err: 	at com.ryanheise.audioservice.AudioService.l(r8-map-id-7f5f0b59041727ef2e92b632173a228ab78ee6da144c212c2df53aeaba6f07f2:32)
+    audiosvc=12-17 05:39:35.379  7189  7189 W System.err: 	at com.ryanheise.audioservice.AudioService.l(r8-map-id-7f5f0b59041727ef2e92b632173a228ab78ee6da144c212c2df53aeaba6f07f2:32)
+    audiosvc=12-17 05:39:35.381  7189  7189 W System.err: 	at com.ryanheise.audioservice.AudioService.l(r8-map-id-7f5f0b59041727ef2e92b632173a228ab78ee6da144c212c2df53aeaba6f07f2:32)
+    audiosvc=12-17 05:39:35.475  7189  7189 W System.err: 	at com.ryanheise.audioservice.AudioService.l(r8-map-id-7f5f0b59041727ef2e92b632173a228ab78ee6da144c212c2df53aeaba6f07f2:32)
+    audiosvc=12-17 05:39:35.478  7189  7189 W System.err: 	at com.ryanheise.audioservice.AudioService.l(r8-map-id-7f5f0b59041727ef2e92b632173a228ab78ee6da144c212c2df53aeaba6f07f2:32)
+    audiosvc=12-17 05:40:01.730  7189  7189 W System.err: 	at com.ryanheise.audioservice.AudioService.l(r8-map-id-7f5f0b59041727ef2e92b632173a228ab78ee6da144c212c2df53aeaba6f07f2:32)
+    audiosvc=12-17 05:40:01.739   549  1925 I AudioService.FadeOutManager: unfadeOutUid() uid:10192
+    audiosvc=12-17 05:40:01.774  7189  7189 W System.err: 	at com.ryanheise.audioservice.AudioService.l(r8-map-id-7f5f0b59041727ef2e92b632173a228ab78ee6da144c212c2df53aeaba6f07f2:32)
+  D1_pid=7189
+  D1_app_line=AudioPlaybackConfiguration piid:111 deviceId:2 type:android.media.AudioTrack u/pid:10192/7189 state:paused attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_MU
+  D1_app_state=paused
+  D1_started=0 paused=1
+  diag_ms_sessions_total=8
+  diag_ms_tarteel_session=YES
+  diag_ms_owner_pid=7189
+  diag_ms_active=false
+  diag_ms_flags=7
+  diag_ms_controllers=4
+  diag_ms_state=NONE
+  diag_ms_actions=3669711
+  diag_ms_metadata=size=7,
+  diag_notif_tarteel_blocks=0
+  diag_notif_media_block=NONE
+== 8) الفريمات: طبقة → gfxinfo → طرف لطرف → وإلا مش مقاس ==
+  sf_list_bytes=3430
+  sf_layer_candidates=8
+  sf_try_1_layer=SurfaceView[com.tarteel.app/com.tarteel.app.MainActivity](BLAST)#219
+  sf_try_1_before_bytes=805 after_bytes=4633
+  sf1_sf_refresh_ns=16666666
+  sf1_sf_refresh_ms=16.67
+  sf1_sf_frames=117
+  sf1_sf_p50_ms=57.6
+  sf1_sf_p90_ms=101.0
+  sf1_sf_p95_ms=119.1
+  sf1_sf_p99_ms=134.8
+  sf1_sf_max_ms=142.1
+  sf1_sf_over_16ms=102
+  sf1_sf_over_33ms=84
+  sf1_sf_janky_over_1_5x=88
+  sf_source=SurfaceFlinger layer=SurfaceView[com.tarteel.app/com.tarteel.app.MainActivity](BLAST)#219 frames=117
+  shot=page_after_turns.png md5=33d4f2b1
+  AFTER_button_box=NONE
+  AFTER_card_top=1922
+  AFTER_card_bottom=2084
+  AFTER_card_height_px=162
+  AFTER_bar_top=2198
+  AFTER_gap_card_to_bar=114
+  AFTER_last_ink_y=1910
+  AFTER_gap_px=12
+  AFTER_overlap_px=0
+  AFTER_card_present=YES
+  AFTER_page_frame_top=NONE
+  AFTER_page_frame_bottom=2198
+  AFTER_frame_row_groups=296-298,2059-2063,2174-2176
+  AFTER_frame_top=296
+  AFTER_frame_bottom=2176
+  AFTER_frame_band_px=1880
+  AFTER_card_of_frame_pct=8.6
+  AFTER_shadow_rows=0
+  AFTER_shadow_width_px=0
+  AFTER_line_bands=29
+  AFTER_line_band_median_px=65
+  AFTER_last_line_band_px=73
+  AFTER_line_band_ratio=1.12
+  AFTER_card_strip_n=29415
+  AFTER_card_strip_mean=18.00
+  AFTER_card_strip_stddev=0.00
+  AFTER_card_strip_max=18
+  AFTER_screen=1080x2400
+  gate_after_bleed=0.00 gate_after_gap_px=12
+  gate_after_bleed=PASS card_strip_stddev=0.00
+  gate_after_gap=PASS gap_px=12
+  hide_error_dialogs_restored=0
+== نهاية v15 ==
