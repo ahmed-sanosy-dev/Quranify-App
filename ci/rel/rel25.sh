@@ -626,6 +626,29 @@ best=rows[0] if rows else (0,0,0)
 top3=','.join('%d:%d'%(r[1],r[0]) for r in rows[:3])
 print('y=%d gr=%d ink=%d acc=%d top=%s t3=%s'%(best[1],best[0],best[2],acc,h,top3))
 PYEOF
+cat > "$DIR/diff.py" <<'PYEOF'
+import sys, hashlib
+try:
+    from PIL import Image, ImageChops
+except Exception:
+    print('NO_PIL'); sys.exit(0)
+t0=Image.open(sys.argv[1]).convert('RGB')
+cur=Image.open(sys.argv[2]).convert('RGB')
+y0=int(sys.argv[3]); y1=int(sys.argv[4])
+W=t0.width
+a=t0.crop((0,y0,W,y1)); b=cur.crop((0,y0,W,y1))
+d=ImageChops.difference(a,b).convert('L')
+mask=d.point(lambda v: 255 if v>28 else 0)
+h=mask.histogram()
+n=h[255] if len(h)>255 else 0
+bbox=mask.getbbox()
+box='NONE'
+if bbox:
+    box='%d,%d,%d,%d'%(bbox[0],bbox[1]+y0,bbox[2],bbox[3]+y0)
+top=cur.crop((0,60,W,300)).resize((W//4,60))
+th=hashlib.md5(top.tobytes()).hexdigest()[:8]
+print('changed=%d box=%s top=%s'%(n,box,th))
+PYEOF
 band() { python3 "$DIR/band.py" "$1" 520 1930 2>/dev/null; }
 mstate() {
   adb_ shell dumpsys media_session > "$DIR/ms_tmp.txt" 2>/dev/null
@@ -764,30 +787,62 @@ if [ "$PLAYED" = "0" ]; then
   restore; say "== نهاية ${VLABEL} =="; exit 0
 fi
 
-say "== 6) تتبّع العلامة والقلب التلقائي (صور فقط، بدون شجرة) =="
-T0=$(date +%s); PREVY=-1; PREVTOP=""; TURNS=0; MOVES=0
-for k in $(seq 1 100); do
+say "== 6) العلامة بالفرق (diff): مرجع واقف ثم ٦ لقطات والتلاوة شغالة =="
+S="$(mstate)"
+if [ "$S" = "PLAYING" ]; then
+  PB="$(python3 "$DIR/uix.py" name "$DIR/p2.xml" "العفاسي" 1800)"
+  say "  pause_needed=YES playerbar=${PB}"
+  if [ "$PB" != "NONE" ]; then set -- $PB; tapxy "$1 $2"; else tapxy "833 2004"; say "  pause_tap_fallback=833 2004"; fi
+  sleep 4
+  say "  ms_state_after_pause=$(mstate)"
+fi
+sleep 2
+timeout 25 adb exec-out screencap -p > "$DIR/t0_paused.png" 2>/dev/null
+say "  t0_paused_md5=$(md5sum "$DIR/t0_paused.png" | cut -c1-8)"
+PLAY2="$(findxy "$DIR/p2.xml" "تشغيل التلاوة")"
+[ "$PLAY2" = "NONE" ] && { PLAY2="441 202"; say "  play_fallback=441 202"; }
+tapxy "$PLAY2"; sleep 5
+S="$(mstate)"; say "  ms_state_after_play=${S:-NONE}"
+if [ "$S" != "PLAYING" ]; then say "  RESULT=NOT_MEASURED no_playback"; shot after_play_fail; restore; exit 0; fi
+T0=$(date +%s); ZERO=0
+for k in 1 2 3 4 5 6; do
+  sleep 2; hard
+  timeout 25 adb exec-out screencap -p > "$DIR/f_$k.png" 2>/dev/null
+  D="$(python3 "$DIR/diff.py" "$DIR/t0_paused.png" "$DIR/f_$k.png" 300 1900 2>/dev/null)"
+  say "  F${k} T=$(( $(date +%s) - T0 ))s $D"
+  case "$D" in *"changed=0 "*) ZERO=$((ZERO+1));; esac
+done
+say "  marker_zero_frames=${ZERO}_of_6"
+say "== 6ب) تتبّع ١٢٠ ثانية بنفس الفرق =="
+PREVY=-1; MOVES=0; TURNS=0; PREVTOP=""
+for k in $(seq 1 60); do
   hard
   timeout 25 adb exec-out screencap -p > "$DIR/tmp.png" 2>/dev/null
-  B="$(band "$DIR/tmp.png")"
-  Y="$(echo "$B" | sed -n 's/.*y=\([0-9]*\).*/\1/p')"
-  GR="$(echo "$B" | sed -n 's/.*gr=\(-\{0,1\}[0-9]*\).*/\1/p')"
-  if [ "${GR:-0}" -lt 30 ]; then Y=""; GR="none"; fi
-  TOPH="$(echo "$B" | sed -n 's/.*top=\([0-9a-f]*\).*/\1/p')"
+  D="$(python3 "$DIR/diff.py" "$DIR/t0_paused.png" "$DIR/tmp.png" 300 1900 2>/dev/null)"
+  BOX="$(echo "$D" | sed -n 's/.*box=\([^ ]*\).*/\1/p')"
+  TOPH="$(echo "$D" | sed -n 's/.*top=\([0-9a-f]*\).*/\1/p')"
   NOW=$(( $(date +%s) - T0 ))
-  if [ -n "$Y" ] && [ "$PREVY" -ge 0 ] && [ $((Y-PREVY)) -gt 60 ]; then
-    MOVES=$((MOVES+1)); say "  T=${NOW}s highlight_moved from_y=${PREVY} to_y=${Y} gr=${GR}"; cp "$DIR/tmp.png" "$DIR/move_${MOVES}_${NOW}s.png"
+  if [ -n "$BOX" ] && [ "$BOX" != "NONE" ]; then
+    BY="$(echo "$BOX" | cut -d, -f2)"; Y2="$(echo "$BOX" | cut -d, -f4)"; BH=$(( Y2 - BY ))
+    if [ "$BH" -le 200 ]; then
+      if [ "$PREVY" -ge 0 ] && [ $((BY-PREVY)) -gt 60 ]; then
+        MOVES=$((MOVES+1)); say "  T=${NOW}s mark_moved from_y=${PREVY} to_y=${BY} h=${BH} $D"; cp "$DIR/tmp.png" "$DIR/move_${MOVES}_${NOW}s.png"
+      fi
+      PREVY="$BY"
+    else
+      say "  T=${NOW}s big_change h=${BH} $D"
+    fi
   fi
-  if [ -z "$PREVY" ] || [ "$PREVY" -lt 0 ]; then say "  T=${NOW}s first_band=${B}"; fi
   if [ -n "$PREVTOP" ] && [ "$TOPH" != "$PREVTOP" ]; then
-    TURNS=$((TURNS+1)); say "  T=${NOW}s top_changed ${PREVTOP}->${TOPH} band=${B}"; cp "$DIR/tmp.png" "$DIR/top_${TURNS}_${NOW}s.png"
-    ST="$(mstate)"; say "  T=${NOW}s ms_state_after_top_change=${ST:-NONE}"
+    TURNS=$((TURNS+1)); say "  T=${NOW}s top_changed ${PREVTOP}->${TOPH} $D"
+    cp "$DIR/tmp.png" "$DIR/top_${TURNS}_${NOW}s.png"
+    cp "$DIR/tmp.png" "$DIR/t0_paused.png"; PREVY=-1
+    say "  T=${NOW}s new_reference_after_top_change"
   fi
-  if [ -n "$Y" ]; then PREVY="$Y"; fi; PREVTOP="$TOPH"
-  if [ $((k % 20)) -eq 0 ]; then say "  T=${NOW}s checkpoint band=${B} ms_state=$(mstate)"; fi
+  PREVTOP="$TOPH"
   sleep 1
 done
-say "  highlight_moves=${MOVES} top_changes=${TURNS}"
+say "  mark_moves=${MOVES} top_changes=${TURNS}"
 
 say "== 7) التكرار =="
 dumpx r1 6
@@ -812,20 +867,25 @@ if [ "$REP" != "NONE" ]; then
     tapxy "$THREE"; sleep 3; dumpx r4 4
     say "  after_repeat3_labels=$(alllabels "$DIR/r4.xml" | cut -c1-400)"
     shot repeat_set
-    say "== 7ب) تتبّع التكرار ١٢٠ ثانية =="
+    say "== 7ب) تتبّع التكرار ١٢٠ ثانية بالفرق =="
+    timeout 25 adb exec-out screencap -p > "$DIR/r0.png" 2>/dev/null
+    say "  r0_md5=$(md5sum "$DIR/r0.png" | cut -c1-8)"
     T1=$(date +%s); PREVY=-1; N=0
     for k in $(seq 1 48); do
       hard
       timeout 25 adb exec-out screencap -p > "$DIR/tmp.png" 2>/dev/null
-      B="$(band "$DIR/tmp.png")"
-      Y="$(echo "$B" | sed -n 's/.*y=\([0-9]*\).*/\1/p')"
-      GR2="$(echo "$B" | sed -n 's/.*gr=\(-\{0,1\}[0-9]*\).*/\1/p')"
-      if [ "${GR2:-0}" -lt 30 ]; then Y=""; fi
+      D="$(python3 "$DIR/diff.py" "$DIR/r0.png" "$DIR/tmp.png" 300 1900 2>/dev/null)"
+      BOX="$(echo "$D" | sed -n 's/.*box=\([^ ]*\).*/\1/p')"
       NOW=$(( $(date +%s) - T1 ))
-      if [ -n "$Y" ] && [ "$PREVY" -ge 0 ] && [ $((Y-PREVY)) -gt 60 ]; then
-        N=$((N+1)); say "  RT=${NOW}s moved from_y=${PREVY} to_y=${Y} band=${B}"
+      if [ -n "$BOX" ] && [ "$BOX" != "NONE" ]; then
+        BY="$(echo "$BOX" | cut -d, -f2)"; Y2="$(echo "$BOX" | cut -d, -f4)"; BH=$(( Y2 - BY ))
+        if [ "$BH" -le 200 ]; then
+          if [ "$PREVY" -ge 0 ] && [ $((BY-PREVY)) -gt 60 ]; then N=$((N+1)); say "  RT=${NOW}s moved from_y=${PREVY} to_y=${BY} h=${BH} $D"; fi
+          PREVY="$BY"
+        else
+          say "  RT=${NOW}s big_change h=${BH} $D"; cp "$DIR/tmp.png" "$DIR/r0.png"; PREVY=-1
+        fi
       fi
-      if [ -n "$Y" ]; then PREVY="$Y"; fi
       sleep 1
     done
     say "  repeat_moves=${N}"
