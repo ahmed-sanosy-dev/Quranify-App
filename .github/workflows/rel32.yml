@@ -1,0 +1,91 @@
+# rel32 = rel31 + hide_error_dialogs=1 + إغلاق دايلوج ANR بـWait (rel31 اتقفل على ANR الـlauncher).
+name: Release verify 32
+
+on:
+  push:
+    branches: [ci/android-emulator]
+    paths:
+      - "ci/rel/rel32.sh"
+      - ".github/workflows/rel32.yml"
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: "رابط الـAPK. الافتراضي v1.0.12-test29 x86_64."
+        required: false
+        default: ""
+      expect_vc:
+        description: "versionCode المضبوط المطلوب (بوابة تطابق تام)."
+        required: false
+        default: "4033"
+      min_vc:
+        description: "أقل versionCode مقبول (test22 = 4021، +26 = 4026)."
+        required: false
+        default: "4033"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rel-shots-rel29
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: تنزيل الـAPK المسلَّم من الـrelease
+        run: |
+          URL="${{ inputs.apk_url || 'https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/v1.0.12-test29/app-x86_64-release.apk' }}"
+          mkdir -p apk
+          curl -sSL -o apk/app-x86_64-release.apk "$URL"
+          ls -l apk/
+          sha256sum apk/app-x86_64-release.apk | tee apk/sha256.txt
+          echo "## apk_url: $URL" >> "$GITHUB_STEP_SUMMARY"
+          cat apk/sha256.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: تفعيل KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: التحقق على الجهاز
+        uses: ReactiveCircus/android-emulator-runner@v2
+        env:
+          APK_PATH: apk/app-x86_64-release.apk
+          EVIDENCE: artifacts
+          EXPECT_ICONS: '8'
+          MIN_VC: ${{ inputs.min_vc || '4034' }}
+          EXPECT_VC: ${{ inputs.expect_vc || '4034' }}
+          EXPECT_SHA: 'b117ae550862d5fe839006c648399a8e97d92fc91bd8070bf6d49d08cd91bb21'
+          EXPECT_BYTES: '55605935'
+          HARD_LIMIT: '2400'
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 900
+          cores: 4
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none -camera-front none -dns-server 8.8.8.8
+          script: bash ci/rel/rel32.sh
+      - name: حفظ الدليل على فرع evidence/rel
+        if: always()
+        run: |
+          git config user.name "emulator-harness"
+          git config user.email "emulator-harness@users.noreply.github.com"
+          git checkout -B evidence/rel32
+          git add -f artifacts
+          git commit -m "evidence: release verify run ${GITHUB_RUN_ID}" || echo "لا تغييرات"
+          git push -f origin evidence/rel32
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-rel32
+          path: artifacts
+          if-no-files-found: warn
