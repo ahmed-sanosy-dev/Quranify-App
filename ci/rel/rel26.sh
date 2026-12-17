@@ -609,9 +609,11 @@ bbox=mask.getbbox()
 box='NONE'
 if bbox:
     box='%d,%d,%d,%d'%(bbox[0],bbox[1]+y0,bbox[2],bbox[3]+y0)
-top=cur.crop((0,60,W,300)).resize((W//4,60))
+top=cur.crop((0,120,W,300)).resize((W//4,45))
 th=hashlib.md5(top.tobytes()).hexdigest()[:8]
-print('changed=%d box=%s top=%s'%(n,box,th))
+cnt=cur.crop((350,1980,700,2080))
+ch=hashlib.md5(cnt.tobytes()).hexdigest()[:8]
+print('changed=%d box=%s top=%s cnt=%s'%(n,box,th,ch))
 PYEOF
 cat > "$DIR/attr.py" <<'PYEOF'
 import re,sys
@@ -806,12 +808,13 @@ if [ "$S" = "PLAYING" ]; then
   tapxy "833 2004"; say "  pause_tap=833 2004 (زرار المشغّل من شجرة rel22)"; sleep 4
 fi
 say "  ms_state_before_t0=$(mstate)"
-timeout 25 adb exec-out screencap -p > "$DIR/t0.png" 2>/dev/null
-say "  t0_md5=$(md5sum "$DIR/t0.png" | cut -c1-8)"
+timeout 25 adb exec-out screencap -p > "$DIR/t0_ref.png" 2>/dev/null
+cp "$DIR/t0_ref.png" "$DIR/t0_first.png"
+say "  t0_first_md5=$(md5sum "$DIR/t0_first.png" | cut -c1-8)  t0_ref_md5=$(md5sum "$DIR/t0_ref.png" | cut -c1-8)"
 dumpx mv 6
-VLINE="$(verses "$DIR/mv.xml" | sed -n '3p')"
-if [ -n "$VLINE" ]; then set -- $VLINE; VX=$(( ($2+$4)/2 )); VY=$(( ($3+$5)/2 )); SRC=tree; else VX=540; VY=913; SRC=fixed; fi
-say "  verse_tap_source=${SRC} verse_tap=${VX} ${VY}"
+VLINE="$(verses "$DIR/mv.xml" | sed -n '1p')"
+if [ -n "$VLINE" ]; then set -- $VLINE; VX=$(( ($2+$4)/2 )); VY=$(( ($3+$5)/2 )); SRC=tree; else VX=924; VY=671; SRC=fixed; fi
+say "  verse_tap_source=${SRC} verse_tap=${VX} ${VY} (الآية ١ القصيرة — من شجرة rel22: نص الآية ١ [874,608][974,734])"
 tapxy "$VX $VY"; sleep 4
 shot ayah_card
 dumpx v1 6
@@ -832,19 +835,24 @@ if [ "$PLAYED" = "1" ]; then
   for k in 1 2 3 4 5 6; do
     sleep 2; hard
     timeout 25 adb exec-out screencap -p > "$DIR/f_$k.png" 2>/dev/null
-    D="$(python3 "$DIR/diff.py" "$DIR/t0.png" "$DIR/f_$k.png" 300 1900 2>/dev/null)"
+    D="$(python3 "$DIR/diff.py" "$DIR/t0_ref.png" "$DIR/f_$k.png" 300 1900 2>/dev/null)"
     say "  F${k} T=$(( $(date +%s) - T0 ))s $D"
     case "$D" in *"changed=0 "*) ZERO=$((ZERO+1));; esac
   done
   say "  marker_zero_frames=${ZERO}_of_6"
-  PREVY=-1; MOVES=0; TURNS=0; PREVTOP=""
+  PREVY=-1; MOVES=0; TURNS=0; PREVTOP=""; PREVCNT=""; AYAH_CHANGES=0
   for k in $(seq 1 50); do
     hard
     timeout 25 adb exec-out screencap -p > "$DIR/tmp.png" 2>/dev/null
-    D="$(python3 "$DIR/diff.py" "$DIR/t0.png" "$DIR/tmp.png" 300 1900 2>/dev/null)"
+    D="$(python3 "$DIR/diff.py" "$DIR/t0_ref.png" "$DIR/tmp.png" 300 1900 2>/dev/null)"
     BOX="$(echo "$D" | sed -n 's/.*box=\([^ ]*\).*/\1/p')"
     TOPH="$(echo "$D" | sed -n 's/.*top=\([0-9a-f]*\).*/\1/p')"
+    CNT="$(echo "$D" | sed -n 's/.*cnt=\([0-9a-f]*\).*/\1/p')"
     NOW=$(( $(date +%s) - T0 ))
+    if [ -n "${PREVCNT:-}" ] && [ "$CNT" != "$PREVCNT" ]; then
+      AYAH_CHANGES=$((AYAH_CHANGES+1)); say "  T=${NOW}s AYAH_COUNTER_CHANGED ${PREVCNT}->${CNT} $D"; cp "$DIR/tmp.png" "$DIR/ayah_${AYAH_CHANGES}_${NOW}s.png"
+    fi
+    PREVCNT="$CNT"
     if [ -n "$BOX" ] && [ "$BOX" != "NONE" ]; then
       BY="$(echo "$BOX" | cut -d, -f2)"; Y2="$(echo "$BOX" | cut -d, -f4)"; BH=$(( Y2 - BY ))
       if [ "$BH" -le 200 ]; then
@@ -856,12 +864,12 @@ if [ "$PLAYED" = "1" ]; then
     fi
     if [ -n "$PREVTOP" ] && [ "$TOPH" != "$PREVTOP" ]; then
       TURNS=$((TURNS+1)); say "  T=${NOW}s top_changed ${PREVTOP}->${TOPH} $D"
-      cp "$DIR/tmp.png" "$DIR/top_${TURNS}_${NOW}s.png"; cp "$DIR/tmp.png" "$DIR/t0.png"; PREVY=-1
+      cp "$DIR/tmp.png" "$DIR/top_${TURNS}_${NOW}s.png"; cp "$DIR/tmp.png" "$DIR/t0_ref.png"; PREVY=-1
     fi
     PREVTOP="$TOPH"
     sleep 1
   done
-  say "  mark_moves=${MOVES} top_changes=${TURNS}"
+  say "  mark_moves=${MOVES} top_changes=${TURNS} ayah_counter_changes=${AYAH_CHANGES}"
 fi
 
 say "== 7) المشغّل: النص الزمني وسطر الحالة =="
