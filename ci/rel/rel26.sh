@@ -662,6 +662,17 @@ for v in verses:
         print('%s %d %d %d %d'%(v['num'],v['box'][0],v['box'][1],v['box'][2],v['box'][3]))
 PYEOF
 attr() { python3 "$DIR/attr.py" "$1" "$2" 2>/dev/null; }
+cat > "$DIR/sel.py" <<'PYEOF'
+import re,sys
+xml=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+want=sys.argv[2]
+for tag in re.findall(r'<node\b[^>]*>',xml):
+    a=dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"',tag))
+    lab=((a.get('text') or '') or (a.get('content-desc') or '')).strip().replace('\n','/')
+    if lab==want:
+        print('YES' if a.get('selected')=='true' else 'NO'); sys.exit(0)
+print('NOTFOUND')
+PYEOF
 verses() { python3 "$DIR/verses.py" "$1" 2>/dev/null; }
 mstate() {
   adb_ shell dumpsys media_session > "$DIR/ms_tmp.txt" 2>/dev/null
@@ -729,9 +740,17 @@ for TAB in "مفضلة" "المصحف" "المواقيت" "القبلة" "الإ
   XY="$(navx "$DIR/n0.xml" "$TAB")"
   say "  tab_${TAB}_xy=${XY}"
   [ "$XY" = "NONE" ] && { say "  tab_${TAB}=MISSING_IN_TREE"; continue; }
-  tapxy "$XY"; sleep 5
+  OK=NO
+  for t in 1 2 3; do
+    tapxy "$XY"; sleep 5
+    dumpx "tab_${TAB}" 4
+    SEL="$(python3 "$DIR/sel.py" "$DIR/tab_${TAB}.xml" "$TAB" 2>/dev/null)"
+    say "  tab_${TAB}_try${t}_selected=${SEL}"
+    [ "$SEL" = "YES" ] && { OK=YES; break; }
+    sleep 2
+  done
   shot "tab_${TAB}"
-  dumpx "tab_${TAB}" 4
+  say "  tab_${TAB}_open=${OK}"
   say "  tab_${TAB}_screen=$(alllabels "$DIR/tab_${TAB}.xml" | cut -c1-200)"
   dumpx n0 3
 done
@@ -739,9 +758,15 @@ done
 say "== 4) الإعدادات: كل صف بيتداس =="
 SETXY="$(navx "$DIR/n0.xml" "الإعدادات")"
 say "  settings_xy=${SETXY}"
-tapxy "$SETXY"; sleep 5
-dumpx s0 6
-say "  settings_ok=$(grep -cE 'الثيم|الأذان' "$DIR/s0.xml")"
+SETOK=NO
+for t in 1 2 3; do
+  tapxy "$SETXY"; sleep 5
+  dumpx s0 6
+  if grep -qE 'الثيم|الأذان' "$DIR/s0.xml" 2>/dev/null; then SETOK=YES; say "  settings_open_try=${t}"; break; fi
+  say "  settings_try${t}=NO"
+  sleep 2
+done
+say "  settings_ok=${SETOK}"
 shot settings_top
 for TARGET in "أذان الفجر" "أذان الظهر" "أذان العصر" "أذان المغرب" "أذان العشاء" "سرعة التلاوة" "المنبّه"; do
   hard
