@@ -110,9 +110,11 @@ class ReadingPlayerCard extends StatelessWidget {
       child: Stack(
         children: [
           Padding(
+            // ٦ مش ١٠: الكارت ٦٢ وحد ١+١، فالحشوة الرأسية لازم تسيب ٤٨
+            // لصف الأزرار — وإلا مساحة لمس التكرار بتنضغط لـ٤٠ (مقيس).
             padding: const EdgeInsets.symmetric(
               horizontal: TarteelTokens.spaceMd,
-              vertical: 10,
+              vertical: 6,
             ),
             child: Row(
               children: [
@@ -233,7 +235,8 @@ class _RepeatButton extends StatelessWidget {
           onTap: onTap,
           radius: 22,
           child: SizedBox(
-            width: 34,
+            // ٤٨×٤٨: حد أدنى لمس، والمقاس بيتقاس من الشجرة مش من الطلب.
+            width: 48,
             height: 48,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,

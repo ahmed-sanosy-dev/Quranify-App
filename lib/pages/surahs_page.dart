@@ -35,7 +35,12 @@ class SurahsPage extends StatefulWidget {
     required this.isListView,
     this.isSearching = false,
     this.pagesLoader,
+    this.now,
   });
+
+  /// للاختبار والجولدن: «النهاردة» في بطاقة الختمة. بدونه `DateTime.now()`،
+  /// والجولدن كان بيتغيّر كل يوم بزيادة يوم واحد في «ورد النهاردة» (٢٧٨ بكسل).
+  final DateTime? now;
 
   /// تحميل تقسيم المصحف — حقن للاختبارات، وإلا بيحمّل من الأصل.
   final Future<MushafPages> Function()? pagesLoader;
@@ -198,6 +203,7 @@ class _SurahsPageState extends State<SurahsPage> {
                           0,
                         ),
                         child: _KhatmaEntryCard(
+                          now: widget.now,
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute(
                                 builder: (_) => const KhatmaPage()),
@@ -501,9 +507,12 @@ class _SurahsPageState extends State<SurahsPage> {
 /// بطاقة «الختمة» في الرئيسية: مدخل واضح، وبيبان فيها ورد النهاردة لو فيه
 /// ختمة نشطة (إعادة تصميم الختمة، ١٠ ديسمبر ٢٠٢٦).
 class _KhatmaEntryCard extends StatefulWidget {
-  const _KhatmaEntryCard({required this.onTap});
+  const _KhatmaEntryCard({required this.onTap, this.now});
 
   final VoidCallback onTap;
+
+  /// تاريخ ثابت للاختبار والجولدن؛ وإلا `DateTime.now()`.
+  final DateTime? now;
 
   @override
   State<_KhatmaEntryCard> createState() => _KhatmaEntryCardState();
@@ -529,7 +538,7 @@ class _KhatmaEntryCardState extends State<_KhatmaEntryCard> {
   String get _subtitle {
     final run = _store?.active;
     if (run == null) return 'اقرأ القرآن كاملًا بخطة أيام';
-    final target = run.todayTarget(DateTime.now());
+    final target = run.todayTarget(widget.now ?? DateTime.now());
     final percent = (run.fraction * 100).round();
     return 'ورد النهاردة: ${arabicDigits(target)} صفحة · '
         '${arabicDigits(percent)}٪';

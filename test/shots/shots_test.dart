@@ -300,6 +300,8 @@ void main() {
         ],
         isFavoritesPage: false,
         isListView: true,
+        // تاريخ ثابت: «ورد النهاردة» بيتغيّر كل يوم، والجولدن كان بيتبعه.
+        now: DateTime(2026, 12, 16, 9),
       ))),
     ));
     await settle(tester, frames: 25);
@@ -337,6 +339,8 @@ void main() {
         ],
         isFavoritesPage: false,
         isListView: true,
+        // تاريخ ثابت: «ورد النهاردة» بيتغيّر كل يوم، والجولدن كان بيتبعه.
+        now: DateTime(2026, 12, 16, 9),
       ))),
     ));
     await settle(tester, frames: 25);

@@ -137,6 +137,22 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     _playAyah(current.surah, target);
   }
 
+  /// مدخل التلاوة من رأس الصفحة: يبدأ تلاوة السورة لو مفيش تشغيل،
+  /// وإلا يوقف/يستكمل. قبل كده مكنش فيه أي مدخل غير دوسة آية.
+  Future<void> _togglePlaybackFromHeader() async {
+    if (!getIt.isRegistered<PageManager>()) return;
+    final pageManager = getIt<PageManager>();
+    if (pageManager.currentSurahId == null) {
+      final page = _pages?.page(_current);
+      final first = (page != null && page.verses.isNotEmpty)
+          ? page.verses.first.surah
+          : null;
+      if (first != null) await pageManager.playSurahById(first);
+      return;
+    }
+    await _togglePlayPause();
+  }
+
   Future<void> _togglePlayPause() async {
     final handler = getIt<AudioHandler>();
     if (_playing) {
@@ -161,6 +177,13 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
 
   /// تقدّم السورة في التلاوة المتصلة (٠..١)، من مشغّل السورة مش من الآية.
   double _surahProgress = 0;
+
+  /// الفاصل بين آخر نص وكارت المشغّل العائم.
+  ///
+  /// مقيس: منطقة النص بتنتهي عند ٧٧٤ على شاشة ٨٤٤ (سطر «صفحة/جزء» تحتها)،
+  /// والكارت بيبدأ عند ٦٨٦ ⇒ المساحة المطلوبة ٨٨dp = ٦٢ (الكارت) + ٢٦.
+  /// ٤٠ بتدي ١٠٢، يعني ١٤dp فاصل زيادة — والتست بيثبت إن النص فوق الكارت.
+  static const double _cardGap = 40;
 
   /// رقم السورة اللي المشغّل الرئيسي شغّال عليها، أو null.
   int? _continuousSurahId() {
@@ -344,6 +367,13 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
   }
 
   Future<void> _load() async {
+    // تقسيم جاهز محقون (من الختمة أو من التبويب بعد التجميع): منعيدش تحميله
+    // — `MushafPages.load` بيستخدم isolate كامل، فإعادته شغل مضاعف.
+    if (widget.pages != null) {
+      if (!mounted) return;
+      setState(() => _pages = widget.pages);
+      return;
+    }
     try {
       final pages = await MushafPages.load(mushaf: widget.mushaf);
       if (!mounted) return;
@@ -656,6 +686,11 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
         ),
         actions: [
           if (pages != null) ...[
+            _HeaderChip(
+              tooltip: _playing ? 'إيقاف التلاوة' : 'تشغيل التلاوة',
+              icon: _playing ? Icons.pause : Icons.play_arrow,
+              onTap: _togglePlaybackFromHeader,
+            ),
             IconButton(
               tooltip: 'التفسير',
               icon: const Icon(Icons.menu_book_outlined),
@@ -701,7 +736,15 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
             Column(
               children: [
                 Expanded(
-                  child: PageView.builder(
+                  // المشغّل عائم فوق الصفحة، فمساحة النص لازم تسيبه: ارتفاع
+                  // الكارت المقاس + فاصل. من غير كده آخر سطرين بيقعدوا تحته.
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      bottom: playerCard == null
+                          ? 0
+                          : ReadingPlayerCard.height + _cardGap,
+                    ),
+                    child: PageView.builder(
                     controller: _controller,
                     itemCount: pages.pages.length,
                     onPageChanged: (index) {
@@ -718,6 +761,7 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
                       highlighted: _playingVerse,
                       highlightedWord: _playingWord,
                       highlightStyle: _highlightStyle,
+                    ),
                     ),
                   ),
                 ),
@@ -1495,6 +1539,49 @@ class _JuzPickerDialog extends StatelessWidget {
           child: const Text('إلغاء'),
         ),
       ],
+    );
+  }
+}
+
+/// تحكّم في رأس صفحة المصحف: شريحة ٣٢×٣٢ بنصف قطر ١١ جوه مساحة لمس ≥٤٨.
+///
+/// الشكل من §١٩٫١، ومساحة اللمس من المنصّة. مصدر واحد للرجوع وزر التلاوة،
+/// عشان مايبقوش نسختين من نفس المقاس.
+class _HeaderChip extends StatelessWidget {
+  const _HeaderChip({
+    required this.tooltip,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Tooltip(
+      message: tooltip,
+      child: SizedBox(
+        width: kMinInteractiveDimension,
+        height: kMinInteractiveDimension,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(11),
+          onTap: onTap,
+          child: Center(
+            child: Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(11),
+                color: colors.surface,
+              ),
+              child: Icon(icon, size: 20),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
