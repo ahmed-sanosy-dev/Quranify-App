@@ -93,6 +93,20 @@ TextStyle sbQuran(BuildContext context, {double size = 17}) => TextStyle(
       color: context.tarteelPalette.text,
     );
 
+/// متن الحديث: خط **النصوص** مش خط المصحف.
+///
+/// كان `sbQuran` (Amiri) — وAmiri بيشكّل الحركات على ترتيب المصحف، فالنص
+/// الحديثي بيطلع حركاته **متزحزحة** عن الحروف. اتقاس بصورتين في نفس الظرف
+/// (`/downloads/hadith-compare.png` بـIBM Plex — سليم،
+/// `/downloads/hadith-compare-amiri.png` بـAmiri — متزحزح في **الاتنين**،
+/// مش التاني بس). الحديث مش نص قرآني، فمالوش معنى يتعرض بخط المصحف.
+TextStyle sbHadithBody(BuildContext context, {double size = 17}) => TextStyle(
+      fontFamily: TarteelTokens.bodyFontFamily,
+      fontSize: size,
+      height: 1.9,
+      color: context.tarteelPalette.text,
+    );
+
 // ————————————————————————— الهيكل —————————————————————————
 
 /// هيكل الشاشة: خلفية + رأس + محتوى.

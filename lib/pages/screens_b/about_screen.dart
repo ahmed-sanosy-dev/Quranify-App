@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:quran_fi/consts/app_fonts.dart';
 import 'package:quran_fi/l10n/screens_b_ar.dart';
 import 'package:quran_fi/pages/screens_b/sb_common.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
@@ -62,23 +63,28 @@ class AboutScreenB extends StatefulWidget {
 
 class AboutScreenBState extends State<AboutScreenB>
     with SbLoadMixin<AboutScreenB, SbAboutContent> {
-  @override
-  Future<SbAboutContent> loadData() async {
-    if (widget.load != null) return widget.load!();
-    return SbAboutContent(
-      version: widget.version,
-      rows: const <SbAboutRow>[
+  /// الصفوف الافتراضية — **مصدرها الوحيد هنا**. الـgolden بيقراها بدل ما
+  /// يبني نسخة تانية، وإلا بينجح على سطر مش موجود في التطبيق.
+  static List<SbAboutRow> defaultRows() => <SbAboutRow>[
         SbAboutRow(
           title: SbStrings.aboutLicenses,
           value: SbStrings.aboutLicensesValue,
         ),
         SbAboutRow(
           title: SbStrings.aboutFonts,
-          value: SbStrings.aboutFontsValue,
+          // من المصدر الوحيد، مش نص مكتوب بالإيد.
+          value: appFontsLabel,
         ),
         SbAboutRow(title: SbStrings.aboutPrivacy),
         SbAboutRow(title: SbStrings.aboutContact),
-      ],
+      ];
+
+  @override
+  Future<SbAboutContent> loadData() async {
+    if (widget.load != null) return widget.load!();
+    return SbAboutContent(
+      version: widget.version,
+      rows: AboutScreenBState.defaultRows(),
     );
   }
 

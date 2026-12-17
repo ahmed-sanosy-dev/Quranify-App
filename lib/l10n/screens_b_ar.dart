@@ -70,7 +70,6 @@ class SbStrings {
   static const String aboutLicenses = 'التراخيص';
   static const String aboutLicensesValue = 'OFL · Apache · ISC';
   static const String aboutFonts = 'الخطوط';
-  static const String aboutFontsValue = 'Cairo · Amiri · Noto Kufi';
   static const String aboutPrivacy = 'سياسة الخصوصية';
   static const String aboutContact = 'تواصل معنا';
   static const String aboutLoadingSubtitle = 'جارٍ قراءة بيانات الإصدار…';

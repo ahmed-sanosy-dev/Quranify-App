@@ -189,7 +189,7 @@ class _HadithCard extends StatelessWidget {
           Text(
             item.text,
             textAlign: TextAlign.justify,
-            style: sbQuran(context).copyWith(fontSize: 17),
+            style: sbHadithBody(context),
           ),
           const SizedBox(height: TarteelTokens.spaceSm),
           Divider(height: 1, thickness: 1, color: palette.lineColor),

@@ -7,15 +7,11 @@ import 'package:quran_fi/pages/screens_b/about_screen.dart';
 
 import 'sb_harness.dart';
 
-const List<SbAboutRow> _rows = <SbAboutRow>[
-  SbAboutRow(title: SbStrings.aboutLicenses, value: SbStrings.aboutLicensesValue),
-  SbAboutRow(title: SbStrings.aboutFonts, value: SbStrings.aboutFontsValue),
-  SbAboutRow(title: SbStrings.aboutPrivacy),
-  SbAboutRow(title: SbStrings.aboutContact),
-];
-
+// الصفوف دي **نسخة تانية من الحقيقة** وكانت هي اللي مخبّية الغلط: الـgolden
+// كان بيرسم سطر الخطوط من `SbStrings.aboutFontsValue` المكتوب بالإيد، مش من
+// اللي التطبيق بيرسمه فعلًا. شيلنا التمرير — الـgolden بقى يقرا الشاشة.
 SbAboutContent content({String? version = '١٫٠٫١٢', List<SbAboutRow>? rows}) =>
-    SbAboutContent(version: version, rows: rows ?? _rows);
+    SbAboutContent(version: version, rows: rows ?? AboutScreenBState.defaultRows());
 
 void main() {
   setUpAll(loadSbFonts);
