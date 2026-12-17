@@ -56,6 +56,7 @@ void main() {
     walk(tester.binding.pipelineOwner.semanticsOwner!.rootSemanticsNode!);
     final l10n = AppLocalizationsAr();
     for (final tab in [
+      l10n.tabFavoritesNav,
       l10n.tabPrayerTimes,
       l10n.tabMushaf,
       l10n.tabQibla,

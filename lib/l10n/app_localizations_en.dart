@@ -15,6 +15,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabListen => 'Listen';
 
   @override
+  String get tabFavoritesNav => 'Favorites';
+
+  @override
   String get tabFavorites => 'Favorites';
 
   @override

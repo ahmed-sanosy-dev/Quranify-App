@@ -11,7 +11,10 @@ import 'package:quran_fi/themes/tarteel_tokens.dart';
 /// (`find.byIcon(Icons.access_time)`)، فأي تغيير في العيلة البصرية بيكسّرها،
 /// وكانت بتفشل لما الشكل يتغيّر والتبويب ما يتغيّرش. الهوية هي التبويب نفسه:
 /// وجوده، ترتيبه، وإنه بيتنقّل. الشكل بيتغيّر من غير ما الاختبار يتحرّك.
-enum TarteelTab { prayerTimes, mushaf, qibla, settings }
+/// ١٧ ديسمبر ٢٠٢٦: المفضلة رجعت تبويب أول (index 0) بقرار أحمد — كانت
+/// اتشالت في `7238a26` وبقت مفتاح جوه المصحف. الترتيب بقى ٥، وكل مقارنة
+/// `pageIndex ==` في `main.dart` اتزحزحت معاه.
+enum TarteelTab { favorites, mushaf, prayerTimes, qibla, settings }
 
 /// تبويب واحد في الشريط السفلي.
 class TarteelNavItem {
@@ -281,11 +284,16 @@ List<TarteelNavItem> tarteelNavItems(AppLocalizations l10n) => <TarteelNavItem>[
       // فالعيلة المصمتة هي الوحيدة اللي الأربعة فيها داخل ±٢٥٪ من الوسيط:
       // ٧٤٦ · ٩٧٢ · ١٠٦١ · ١٠٦٩.
       TarteelNavItem(
+          tab: TarteelTab.favorites,
+          icon: Icons.favorite_border,
+          // «مفضلة» بلا «ال»: قِيس إن «المفضلة» ٨٠٫٥dp والنصيب ٧١٫٦dp.
+          label: l10n.tabFavoritesNav),
+      TarteelNavItem(
+          tab: TarteelTab.mushaf, icon: Icons.menu_book, label: l10n.tabMushaf),
+      TarteelNavItem(
           tab: TarteelTab.prayerTimes,
           icon: Icons.access_time_filled,
           label: l10n.tabPrayerTimes),
-      TarteelNavItem(
-          tab: TarteelTab.mushaf, icon: Icons.menu_book, label: l10n.tabMushaf),
       TarteelNavItem(
           tab: TarteelTab.qibla, icon: Icons.explore, label: l10n.tabQibla),
       // §٢٠: تبويب الإعدادات ترس، مش شرائح ضبط.

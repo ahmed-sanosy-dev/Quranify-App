@@ -56,11 +56,11 @@ void main() {
     for (final tab in TarteelTab.values) {
       expect(find.byKey(navKey(tab)), findsOneWidget, reason: tab.name);
     }
-    expect(TarteelTab.values.length, 4);
+    // ١٧ ديسمبر ٢٠٢٦: خمسة — المفضلة رجعت تبويب أول بقرار أحمد.
+    expect(TarteelTab.values.length, 5);
 
-    // RTL: المواقيت على اليمين والإعدادات على الشمال.
-    final first =
-        tester.getCenter(find.byKey(navKey(TarteelTab.prayerTimes))).dx;
+    // RTL: المفضلة على اليمين والإعدادات على الشمال.
+    final first = tester.getCenter(find.byKey(navKey(TarteelTab.favorites))).dx;
     final last = tester.getCenter(find.byKey(navKey(TarteelTab.settings))).dx;
     expect(first, greaterThan(last));
   });
@@ -97,7 +97,7 @@ void main() {
     for (final tab in TarteelTab.values) {
       expect(find.byKey(navKey(tab)), findsOneWidget, reason: tab.name);
     }
-    expect(find.byIcon(Icons.star_border), findsNWidgets(4));
+    expect(find.byIcon(Icons.star_border), findsNWidgets(5));
   });
 
   testWidgets('المختار بس اللي بياخد لافتة', (tester) async {

@@ -461,7 +461,10 @@ class _MyHomePageState extends State<MyHomePage> {
   void _selectTabIndex(int value) {
     setState(() {
       pageIndex = value;
-      if (value == 1) {
+      // 0 = المفضلة، 1 = المصحف (ترتيب أحمد من اليمين). الحالة بقت من التبويب
+      // نفسه مش من مفتاح جوّه المصحف، فالرجوع لتبويب المفضلة بيفتحها دايمًا.
+      if (value == 0 || value == 1) {
+        _showFavorites = value == 0;
         filteredSurahs = _showFavorites
             ? (List<Surah>.from(pageManager.favoritesNotifier.value)
               ..sort((a, b) => a.id.compareTo(b.id)))
@@ -522,16 +525,16 @@ class _MyHomePageState extends State<MyHomePage> {
                                 ? chooseModeAppBar()
                                 : defaultAppBar())
                             : null,
-                        body: pageIndex == 3
+                        body: pageIndex == 4
                             ? const SettingsPage()
-                            : pageIndex == 0
+                            : pageIndex == 2
                                 ? const PrayerTimesPage()
-                                : pageIndex == 2
+                                : pageIndex == 3
                                     ? const QiblaPage()
                                     : SurahsPage(
                                         surahIconKey: surahPageKey,
                                         surahs: filteredSurahs,
-                                        isFavoritesPage: _showFavorites,
+                                        isFavoritesPage: pageIndex == 0,
                                         isListView: isListView,
                                         isSearching: _isSearching,
                                       )),

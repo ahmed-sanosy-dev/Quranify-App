@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:quran_fi/consts/recitations.dart';
 import 'package:quran_fi/consts/surahs.dart';
+import 'package:quran_fi/l10n/reciter_names_ar.dart';
 import 'package:quran_fi/models/recitator.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/notifiers/repeat_mode_notifer.dart';
@@ -376,8 +377,9 @@ class PageManager {
       final url = await _urlFor(surah);
       await _audioHandler.addQueueItem(MediaItem(
         id: surah.id.toString().padLeft(3, "0"),
-        album: currentRecitator.value.name,
-        title: surah.title,
+        album: reciterNameAr(currentRecitator.value.name),
+        // الاسم العربي: الإشعار والودجت بيقروا `title`، واللاتيني كان بيطلع لهم.
+        title: surah.arabicTitle.isEmpty ? surah.title : surah.arabicTitle,
         extras: {"url": url, "arabicTitle": surah.arabicTitle},
       ));
       // R2: الإضافة والقراءة لازم يكونوا على نفس القائمة. المشغّل بيحدّث
@@ -484,7 +486,7 @@ class PageManager {
           id: item.id,
           title: item.title,
           album: item.album,
-          artist: recitator.name,
+          artist: reciterNameAr(recitator.name),
           artUri: item.artUri,
           extras: {
             "url": url,
@@ -549,8 +551,9 @@ class PageManager {
         final url = await _urlFor(surah);
         await _audioHandler.addQueueItem(MediaItem(
           id: surah.id.toString().padLeft(3, "0"),
-          album: currentRecitator.value.name,
-          title: surah.title,
+          album: reciterNameAr(currentRecitator.value.name),
+          // الاسم العربي: الإشعار والودجت بيقروا `title`، واللاتيني كان بيطلع لهم.
+          title: surah.arabicTitle.isEmpty ? surah.title : surah.arabicTitle,
           extras: {"url": url, "arabicTitle": surah.arabicTitle},
         ));
       } catch (error) {}
@@ -1316,10 +1319,10 @@ class PageManager {
     final playlist = _audioHandler.queue.value;
     final MediaItem item = MediaItem(
         id: surah.id.toString().padLeft(3, "0"),
-        album: currentRecitator.value.name,
-        title: surah.title,
-        artUri: Uri.parse(
-            "https://images.unsplash.com/photo-1576764402988-7143f9cca90a?q=80&w=1780&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"),
+        album: reciterNameAr(currentRecitator.value.name),
+        // الاسم العربي: الإشعار والودجت بيقروا `title`، واللاتيني كان بيطلع لهم.
+        title: surah.arabicTitle.isEmpty ? surah.title : surah.arabicTitle,
+        artUri: Uri.parse("https://images.unsplash.com/photo-1576764402988-7143f9cca90a?q=80&w=1780&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"),
         extras: {"url": url, "arabicTitle": surah.arabicTitle});
 
     bool inPlaylist = false;

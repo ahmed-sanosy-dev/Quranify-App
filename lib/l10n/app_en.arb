@@ -2,6 +2,7 @@
   "@@locale": "en",
   "appTitle": "Tarteel",
   "tabListen": "Listen",
+  "tabFavoritesNav": "Favorites",
   "tabFavorites": "Favorites",
   "tabSettings": "Settings",
   "tabPrayerTimes": "Prayer times",

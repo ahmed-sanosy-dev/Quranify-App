@@ -107,6 +107,12 @@ abstract class AppLocalizations {
   /// **'الإنصات'**
   String get tabListen;
 
+  /// No description provided for @tabFavoritesNav.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفضلة'**
+  String get tabFavoritesNav;
+
   /// No description provided for @tabFavorites.
   ///
   /// In ar, this message translates to:

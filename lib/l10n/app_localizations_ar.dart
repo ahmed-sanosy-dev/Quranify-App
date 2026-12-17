@@ -15,6 +15,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tabListen => 'الإنصات';
 
   @override
+  String get tabFavoritesNav => 'مفضلة';
+
+  @override
   String get tabFavorites => 'المفضلة';
 
   @override
