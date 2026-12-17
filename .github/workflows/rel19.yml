@@ -1,0 +1,118 @@
+# v19: تلات نسخ في رن واحد — A = v1.0.12-test25 (+28، إشعار + إصلاح setState)
+# · P = v1.0.12-test24 (+27، إشعار بدون الإصلاح) · R = v1.0.11-test21 (لا إشعار ولا إصلاح).
+# كل نسخة: pm clear ثم نفس المسار (نفس الصفحة الابتدائية ونفس ١٢ سحبة)، سلّمين،
+# وبوابة page_match_all=YES قبل أي رقم — وإلا RESULT=NO_COMMON_PAGE ومفيش مقارنة.
+name: Release verify 19
+
+on:
+  push:
+    branches: [ci/android-emulator]
+    paths:
+      - "ci/rel/rel19.sh"
+      - ".github/workflows/rel19.yml"
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: "A = v1.0.12-test25 x86_64 (النسخة اللي فيها إصلاح setState)."
+        required: false
+        default: ""
+      expect_vc:
+        description: "versionCode المضبوط لـA (بوابة تطابق تام)."
+        required: false
+        default: "4028"
+      apk_p_url:
+        description: "P = v1.0.12-test24 x86_64 (إشعار بدون الإصلاح)."
+        required: false
+        default: ""
+      vc_p:
+        description: "versionCode المضبوط لـP."
+        required: false
+        default: "4027"
+      apk_r_url:
+        description: "R = v1.0.11-test21 x86_64 (المرجع القديم)."
+        required: false
+        default: ""
+      vc_r:
+        description: "versionCode المضبوط لـR."
+        required: false
+        default: "4015"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rel-shots19
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: تنزيل APK A المسلَّم من الـrelease
+        run: |
+          URL="${{ inputs.apk_url || 'https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/v1.0.12-test25/app-x86_64-release.apk' }}"
+          mkdir -p apk
+          curl -sSL -o apk/app-x86_64-release.apk "$URL"
+          ls -l apk/
+          sha256sum apk/app-x86_64-release.apk | tee apk/sha256.txt
+          echo "## apk_url(A): $URL" >> "$GITHUB_STEP_SUMMARY"
+          cat apk/sha256.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: تنزيل APK P و R
+        run: |
+          URL_P="${{ inputs.apk_p_url || 'https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/v1.0.12-test24/app-x86_64-release.apk' }}"
+          URL_R="${{ inputs.apk_r_url || 'https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/v1.0.11-test21/app-x86_64-release.apk' }}"
+          curl -sSL -o apk/app-p.apk "$URL_P"
+          curl -sSL -o apk/app-r.apk "$URL_R"
+          ls -l apk/
+          sha256sum apk/app-p.apk apk/app-r.apk | tee -a apk/sha256.txt
+          echo "## apk_url(P): $URL_P" >> "$GITHUB_STEP_SUMMARY"
+          echo "## apk_url(R): $URL_R" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: تفعيل KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: التحقق على الجهاز
+        uses: ReactiveCircus/android-emulator-runner@v2
+        env:
+          APK_PATH: apk/app-x86_64-release.apk
+          APK_P_PATH: apk/app-p.apk
+          APK_R_PATH: apk/app-r.apk
+          APK_P_URL: ${{ inputs.apk_p_url || 'https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/v1.0.12-test24/app-x86_64-release.apk' }}
+          APK_R_URL: ${{ inputs.apk_r_url || 'https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/v1.0.11-test21/app-x86_64-release.apk' }}
+          EVIDENCE: artifacts
+          MIN_VC: ${{ inputs.expect_vc || '4028' }}
+          EXPECT_VC: ${{ inputs.expect_vc || '4028' }}
+          VC_P: ${{ inputs.vc_p || '4027' }}
+          VC_R: ${{ inputs.vc_r || '4015' }}
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 900
+          cores: 4
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none -camera-front none -dns-server 8.8.8.8
+          script: bash ci/rel/rel19.sh
+      - name: حفظ الدليل على فرع evidence/rel
+        if: always()
+        run: |
+          git config user.name "emulator-harness"
+          git config user.email "emulator-harness@users.noreply.github.com"
+          git checkout -B evidence/rel19
+          git add -f artifacts
+          git commit -m "evidence: release verify run ${GITHUB_RUN_ID}" || echo "لا تغييرات"
+          git push -f origin evidence/rel19
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-rel19
+          path: artifacts
+          if-no-files-found: warn

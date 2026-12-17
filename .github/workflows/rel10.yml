@@ -1,0 +1,86 @@
+# v10: صفحة مليانة + SurfaceFlinger --latency + هندسة الكارت/الشريط + إشعار المشغّل.
+# سقف الـjob ٤٥ دقيقة، والسكربت نفسه بيسقف نفسه عند ٣٠ دقيقة (HARD_STOP).
+# ملف جديد بدل تعديل rel-shots.yml: محرر GitHub بيرفض اللصق الكبير على صفحة التعديل،
+# وإنشاء ملف جديد بيشتغل. rel10.sh فيه نفس المسار كله + قياس التشغيل (أ) و(ب).
+#
+# بينزّل نفس ملف الـAPK اللي في الـrelease (نسخة x86_64، نفس الكود اللي اتبنى منه
+# الـarm64 اللي أحمد استلمه) ويثبته بدون -g، وبعدين يشغّل ci/rel/rel.sh اللي بيتحقق:
+# إن التطبيق بيفتح · تبويب «المصحف» ← سورة بتهبط على صفحة المصحف (§19) · التشغيل بدأ.
+#
+# الدليل (dumps + صور الشاشة) بيتحفظ على فرع evidence/rel10.
+name: Release verify 10
+
+on:
+  push:
+    branches: [ci/android-emulator]
+    paths:
+      - "ci/rel/rel10.sh"
+      - ".github/workflows/rel10.yml"
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: "رابط الـAPK من الـrelease. سيبه فاضي لنسخة v1.0.11-test21 x86_64."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rel-shots10
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: تنزيل الـAPK المسلَّم من الـrelease
+        run: |
+          URL="${{ inputs.apk_url || 'https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/v1.0.11-test21/app-x86_64-release.apk' }}"
+          mkdir -p apk
+          curl -sSL -o apk/app-x86_64-release.apk "$URL"
+          ls -l apk/
+          sha256sum apk/app-x86_64-release.apk | tee apk/sha256.txt
+          echo "## apk_url: $URL" >> "$GITHUB_STEP_SUMMARY"
+          cat apk/sha256.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: تفعيل KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: التحقق على الجهاز
+        uses: ReactiveCircus/android-emulator-runner@v2
+        env:
+          APK_PATH: apk/app-x86_64-release.apk
+          EVIDENCE: artifacts
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 900
+          cores: 4
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none -camera-front none -dns-server 8.8.8.8
+          script: bash ci/rel/rel10.sh
+      - name: حفظ الدليل على فرع evidence/rel
+        if: always()
+        run: |
+          git config user.name "emulator-harness"
+          git config user.email "emulator-harness@users.noreply.github.com"
+          git checkout -B evidence/rel10
+          git add -f artifacts
+          git commit -m "evidence: release verify run ${GITHUB_RUN_ID}" || echo "لا تغييرات"
+          git push -f origin evidence/rel10
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-rel10
+          path: artifacts
+          if-no-files-found: warn

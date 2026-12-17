@@ -1,0 +1,24 @@
+appId: com.tarteel.app
+name: downloads/01 open downloads
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd:
+    timeout: 25000
+# شريط التنقل السفلي (google_nav_bar) مش بيعرّض نصوصه لشجرة الإتاحة،
+# فبنضغط على التبويب بإحداثيات: تبويب الإعدادات هو التالت (يمين تحت).
+- tapOn: "الإعدادات"
+- waitForAnimationToEnd:
+    timeout: 15000
+- assertVisible: "الوضع الليلي"
+- scrollUntilVisible:
+    element:
+      text: ".*التنزيلات.*"
+    direction: DOWN
+    timeout: 40000
+- tapOn: ".*التنزيلات.*"
+- waitForAnimationToEnd:
+    timeout: 20000
+- assertVisible: ".*لا تنزيلات بعد.*"
