@@ -158,6 +158,51 @@ void main() {
         reason: 'Apache مش في قايمة التراخيص — مايظهرش في السطر');
   });
 
+  testWidgets('الرئيسية: كارت «آخر ما شغّلت» عنده لافتة لقارئ الشاشة', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    sizeSb(tester);
+    await tester.pumpWidget(
+      sbHost(
+        HomeShellB(
+          load: () async => SbHomeData(
+            recent: SbRecentPlay(
+              surah: Surah(id: 18, title: 'Kahf', arabicTitle: 'الكهف'),
+              position: const Duration(minutes: 2),
+              total: const Duration(minutes: 12),
+            ),
+          ),
+        ),
+      ),
+    );
+    await settleSb(tester);
+    expect(
+      find.bySemanticsLabel(RegExp('${SbStrings.homeOpenSurah}: الكهف')),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
+
+  testWidgets('التسبيح: «الدورات» بيختفي وهو صفر', (WidgetTester tester) async {
+    sizeSb(tester);
+    await tester.pumpWidget(
+      sbHost(
+        TasbihScreenB(
+          load: () async => SbTasbihData(
+            adhkar: kTasbihAdhkar,
+            count: 0,
+            target: 33,
+            cycles: 0,
+          ),
+        ),
+      ),
+    );
+    await settleSb(tester);
+    expect(find.byKey(const ValueKey<String>('sb-tasbih-cycles')), findsNothing);
+    expect(find.textContaining('الدورات'), findsNothing);
+  });
+
   testWidgets('الرئيسية: بطاقة «الختمة» بتظهر من الخطة مع السطر', (
     WidgetTester tester,
   ) async {

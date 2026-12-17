@@ -191,15 +191,20 @@ class _TasbihBody extends StatelessWidget {
             cycles: data.cycles,
             onTap: onTap,
           ),
-          const SizedBox(height: TarteelTokens.spaceXs),
           // عدّاد الدورات رجع: كان في الشاشة القديمة تحت الذكر، وهنا تحت
           // الحلقة عشان ما يزاحمش الرقم جوه الدايرة.
-          Text(
-            SbStrings.tasbihCycles(data.cycles),
-            key: const ValueKey<String>('sb-tasbih-cycles'),
-            textAlign: TextAlign.center,
-            style: sbCaption(context),
-          ),
+          //
+          // **وبيختفي وهو صفر:** «٠» عربي-هندي = نقطة، والسطر كان بيقرا
+          // «الدورات: .» — مفيش دورة خلصت = مفيش حاجة تتقال.
+          if (data.cycles > 0) ...<Widget>[
+            const SizedBox(height: TarteelTokens.spaceXs),
+            Text(
+              SbStrings.tasbihCycles(data.cycles),
+              key: const ValueKey<String>('sb-tasbih-cycles'),
+              textAlign: TextAlign.center,
+              style: sbCaption(context),
+            ),
+          ],
           const SizedBox(height: TarteelTokens.spaceMd),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: TarteelTokens.spaceXs),

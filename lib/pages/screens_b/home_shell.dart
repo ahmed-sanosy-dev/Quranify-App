@@ -349,7 +349,9 @@ class _RecentCard extends StatelessWidget {
     return Semantics(
       button: enabled,
       enabled: enabled,
-      label: '${SbStrings.homePlay}: ${recent.surah.arabicTitle}',
+      // لافتة قارئ الشاشة للكارت — كانت ناقصة (النص `homeOpenSurah` كان
+      // معرّف ومش مستخدم).
+      label: '${SbStrings.homeOpenSurah}: ${recent.surah.arabicTitle}',
       child: Material(
         color: palette.surface,
         borderRadius: BorderRadius.circular(kSbCardRadius),

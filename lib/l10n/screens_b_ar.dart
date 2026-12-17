@@ -81,7 +81,6 @@ class SbStrings {
   static const String aboutErrorTitle = 'لم نتمكّن من قراءة المعلومات';
   static const String aboutErrorHint =
       'الإصدار ظاهر بالأعلى، لكن ملفات التراخيص لم تُقرأ. أعد المحاولة.';
-  static const String aboutOpenLink = 'افتح الرابط';
 
   // ——— التسبيح ———
   static const String tasbihTitle = 'التسبيح';
@@ -142,9 +141,7 @@ class SbStrings {
   static const String homeSearchHint = 'ابحث عن سورة أو قارئ';
   static const String homeRecent = 'آخر ما شغّلت';
   static const String homeFavorites = 'المفضلة';
-  static const String homeVerseOfDay = 'آية اليوم';
   static const String khatmaTitle = 'الختمة';
-  static const String homeLoadingSubtitle = 'جارٍ تجهيز صفحتك…';
   static const String homeEmptyTitle = 'لم تشغّل سورة بعد';
   static const String homeEmptyHint =
       'ستظهر هنا آخر سورة سمعتها، وتظهر المفضلة بعد إضافتها.';
