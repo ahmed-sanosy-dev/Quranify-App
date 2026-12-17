@@ -8,12 +8,12 @@ import 'package:quran_fi/components/surface_language.dart';
 import 'package:quran_fi/components/hijri_banner.dart';
 import 'package:quran_fi/services/adhan_alarms.dart';
 import 'package:quran_fi/services/adhan_scheduler.dart';
+import 'package:quran_fi/services/adhan_toggle.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:quran_fi/services/prayer_location.dart';
 import 'package:quran_fi/services/notifications/full_screen_intent.dart';
 import 'package:quran_fi/services/power_protection.dart';
-import 'package:quran_fi/services/adhan_permission_notice.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/home_widget.dart';
 import 'package:quran_fi/services/system_settings.dart';
@@ -293,14 +293,17 @@ class _PrayerTimesPageState extends State<PrayerTimesPage>
         ));
       }
     }
-    await _settings.setEnabled(name, value);
-    // ١٥ ديسمبر ٢٠٢٦: المستخدم لمس إعداد الأذان، فالتنبيه المسموح مرة واحدة
-    // بيرجع مسموح. ولو بيفعّل أذان دلوقتي والإذن مرفوض، بنسأله في اللحظة دي
-    // نفسها — أحسن وقت للطلب هو اللي قال فيه إنه عايز يسمعه.
-    // والطلب نفسه بيحصل من الكارت اللي فوق الصلوات: سطر واحد وزرار في نفس
-    // الشاشة اللي بيفعّل منها، مش رسالة عابرة.
-    unawaited(AdhanPermissionNotice.reset());
-    await _sync();
+    // ١٧ ديسمبر ٢٠٢٦: التسلسل (حفظ + reset للتنبيه المسموح مرة واحدة + تحديث
+    // الودجت + مزامنة الجدولة) بقى في `applyAdhanToggle` لأن المفتاح ده بقى
+    // موجود في الإعدادات كمان — مسار واحد للاتنين.
+    await applyAdhanToggle(
+      settings: _settings,
+      name: name,
+      value: value,
+      scheduler: _scheduler,
+      now: _now,
+    );
+    if (mounted) setState(() {});
   }
 
   /// R3-١: «موقعي» — إذن الموقع، الإحداثيات، وأقرب مدينة من القايمة.
