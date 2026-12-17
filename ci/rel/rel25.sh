@@ -807,32 +807,37 @@ dumpx p2 6
 say "  page_labels=$(alllabels "$DIR/p2.xml" | cut -c1-260)"
 say "  band_at_open=$(band "$DIR/page_open.png")"
 
-say "== 5) وضع آية-آية: مرجع واقف ثم تشغيل من دوسة على آية =="
+say "== 5) وضع آية-آية: إيقاف ← مرجع واقف ← دوسة على آية ← تشغيل الآية =="
 S="$(mstate)"
 if [ "$S" = "PLAYING" ]; then
   PB="$(python3 "$DIR/uix.py" name "$DIR/p2.xml" "العفاسي" 1800)"
-  if [ "$PB" != "NONE" ]; then set -- $PB; tapxy "$1 $2"; else tapxy "833 2004"; fi
-  sleep 4; say "  ms_state_before_t0=$(mstate)"
+  if [ "$PB" != "NONE" ]; then set -- $PB; tapxy "$1 $2"; else tapxy "833 2004"; say "  pause_tap=833 2004 (من شجرة t1.xml بتاعة rel22: زرار المشغّل [778,1949][888,2059])"; fi
+  sleep 4
 fi
+say "  ms_state_before_t0=$(mstate)"
 sleep 2
 timeout 25 adb exec-out screencap -p > "$DIR/t0_paused.png" 2>/dev/null
 say "  t0_md5=$(md5sum "$DIR/t0_paused.png" | cut -c1-8)"
 say "  t0_ms_state=$(mstate)"
-say "  verses_on_page=$(verses "$DIR/p2.xml" | tr '\n' ';')"
-VLINE="$(verses "$DIR/p2.xml" | sed -n '3p')"
-[ -z "$VLINE" ] && VLINE="$(verses "$DIR/p2.xml" | sed -n '2p')"
-say "  verse_target=${VLINE:-NONE}"
-if [ -n "$VLINE" ]; then
-  set -- $VLINE
-  VX=$(( ($2 + $4) / 2 )); VY=$(( ($3 + $5) / 2 ))
-  say "  verse_tap=${VX} ${VY}"
-  tapxy "$VX $VY"; sleep 4
-  dumpx v1 6
-  say "  card_labels=$(alllabels "$DIR/v1.xml" | cut -c1-300)"
-  CARD="$(findxy "$DIR/v1.xml" "تشغيل الآية")"
-  say "  card_play_xy=${CARD}"
-  if [ "$CARD" != "NONE" ]; then tapxy "$CARD"; sleep 5; fi
+VX=540; VY=913
+VL="$(verses "$DIR/p2.xml" | sed -n '3p')"
+if [ -n "$VL" ]; then
+  set -- $VL; VX=$(( ($2 + $4) / 2 )); VY=$(( ($3 + $5) / 2 )); say "  verse_tap_source=tree verse=$VL"
+else
+  say "  verse_tap_source=fixed 540 913 (من شجرة t1.xml بتاعة rel22: نص الآية ٣ [116,729][966,1097])"
 fi
+say "  verse_tap=${VX} ${VY}"
+tapxy "$VX $VY"; sleep 4
+shot ayah_card_tap
+dumpx v1 6
+say "  card_labels=$(alllabels "$DIR/v1.xml" | cut -c1-320)"
+CARD="$(findxy "$DIR/v1.xml" "تشغيل الآية")"
+if [ "$CARD" = "NONE" ]; then
+  CARD="926 1227"; say "  card_play_fallback=926 1227 (من كارت rel22)"
+else
+  say "  card_play_from_tree=${CARD}"
+fi
+tapxy "$CARD"; sleep 5
 PLAYED=0
 k=0
 while [ $k -lt 8 ]; do
