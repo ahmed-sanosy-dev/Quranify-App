@@ -1,0 +1,331 @@
+== v18: فريمات بثلاث أوضاع (شغال+إشعار / شغال بدون إشعار / واقف) ==
+  harness_sha=941c9f86365313090b5ea1fdbfae5e3a4ada5736
+  apk_file_sha256=d339e5521e4433ae96444b256a5c0eb822d5e58161ad6924830158e140134ac5
+  apk_file_bytes=55601287
+  uix_selfcheck=OK
+  pillow=13.0.0
+== 1) إخفاء دايلوجات النظام ==
+  boot_completed_after=00s
+  hide_error_dialogs=1
+== 2) التنصيب والفتح ==
+  install=Success
+  version=versionName=1.0.12
+  version_code=versionCode=4026minSdk=24targetSdk=36
+  installed_versionCode=4026 required_min=4026 expected=4026
+  apk_icon_strings_count=7
+  apk_icon_strings=audio_service_fast_forward audio_service_fast_rewind audio_service_pause audio_service_play_arrow audio_service_skip_next audio_service_skip_previous audio_service_stop 
+  amstart_1=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Status: ok LaunchState: COLD Activity: com.google.andro
+  dump_d1=ok bytes=5110
+  dialog_1_tap=Allow@540 1306
+  dump_d2=ok bytes=17214
+  dialogs=cleared_after_tap_2
+  amstart_1_focus=  mCurrentFocus=Window{f2f640b u0 com.tarteel.app/com.tarteel.app.MainActivity}
+  amstart_1_resumed=    topResumedActivity=ActivityRecord{86e138f u0 com.tarteel.app/.MainActivity t8}
+  start_app=OK
+  dump_shell0=ok bytes=17214
+  rel_nav_mushaf_xy=738 2192
+  dump_d3=ok bytes=13404
+  dialogs=clear_at_3
+  dump_afternav=ok bytes=13404
+  rel_surah_row=540 1684
+  dump_d4=FAIL
+  dialogs=clear_at_4
+== 3) سحبات لقدام للوصول لصفحة مليانة ==
+  shot=page_start.png md5=b6f0ae06
+  forward_swipes=12 dir=x200->900
+  shot=page_dense.png md5=11a6ecf6
+  dense_header_md5=6460af08
+  dense_changed=YES
+  DENSE_button_box=780,1952,884,2056
+  DENSE_button_center=832 2004
+  DENSE_card_top=1922
+  DENSE_card_bottom=2084
+  DENSE_card_height_px=162
+  DENSE_bar_top=2198
+  DENSE_gap_card_to_bar=114
+  DENSE_last_ink_y=1733
+  DENSE_gap_px=189
+  DENSE_overlap_px=0
+  DENSE_card_present=YES
+  DENSE_page_frame_top=NONE
+  DENSE_page_frame_bottom=2198
+  DENSE_frame_row_groups=296-298,1907-1908,2059-2063
+  DENSE_frame_top=296
+  DENSE_frame_bottom=2063
+  DENSE_frame_band_px=1767
+  DENSE_card_of_frame_pct=9.2
+  DENSE_shadow_rows=0
+  DENSE_shadow_width_px=0
+  DENSE_line_bands=29
+  DENSE_line_band_median_px=48
+  DENSE_last_line_band_px=68
+  DENSE_line_band_ratio=1.42
+  DENSE_card_strip_applicable=NO
+  DENSE_card_strip_n=0
+  DENSE_card_strip_mean=N/A
+  DENSE_card_strip_stddev=N/A
+  DENSE_card_strip_max=N/A
+  DENSE_screen=1080x2400
+  gate_dense_bleed=N/A gate_dense_gap_px=189 (card_top-last_ink) line_band_ratio=1.42 last_band=68 median=48
+  gate_dense_bleed=N/A_no_text_under_card (القياس مش ممكن على الصفحة دي)
+  gate_dense_gap=PASS gap_px=189
+  dense_header_ref=header_md5=6460af08
+  play_tap_xy=832 2004
+== 4) الوضع أ: تشغيل الصوت والتأكد إن الإشعار موجود ==
+  modeA_state_before_tap=started
+  modeA_taps=0
+  modeA_pid=4696
+  modeA_app_line=AudioPlaybackConfiguration piid:119 deviceId:2 type:android.media.AudioTrack u/pid:10192/4696 state:started attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_M
+  modeA_app_state=started
+  modeA_started=1 paused=0
+  modeA_notif_tarteel_blocks=1
+  modeA_notif_block_0=id=1124 channel=com actions=3 style=NONE mediaSession=YES score=8
+  modeA_notif_media_block=0
+  modeA_title=البقرة
+  modeA_text=مشاري راشد العفاسي
+  modeA_channel=com
+  modeA_actions_count=3
+  modeA_action_0=Previous
+  modeA_action_1=Pause
+  modeA_action_2=Next
+  modeA_actions_field=3
+  modeA_style=NONE
+  modeA_compactActions=NONE
+  modeA_mediaSession=android.mediaSession=Token (android.media.session.MediaSession$Token@4ec2632)
+  modeA_audio_state=started modeA_notif_blocks=1
+  modeA_ok=YES
+  sf_layer=SurfaceView[com.tarteel.app/com.tarteel.app.MainActivity](BLAST)#135
+== 5) سلّم أ (مرتين) ==
+  A1_audio_state=started A1_notif_blocks=1
+  A1_sf_refresh_ns=16666666
+  A1_sf_refresh_ms=16.67
+  A1_sf_frames=80
+  A1_sf_p50_ms=88.2
+  A1_sf_p90_ms=155.3
+  A1_sf_p95_ms=165.5
+  A1_sf_p99_ms=204.3
+  A1_sf_max_ms=204.3
+  A1_sf_over_16ms=74
+  A1_sf_over_33ms=67
+  A1_sf_janky_over_1_5x=69
+  shot=page_A1_rewind0.png md5=da91cdb9
+  A1_rewind0_hdr=  shot=page_A1_rewind0.png md5=da91cdb9
+header_md5=381e7b29
+  shot=page_A1_back1.png md5=99b92fc6
+  A1_rewind_back1_hdr=  shot=page_A1_back1.png md5=99b92fc6
+header_md5=6460af08
+  shot=page_A1_back2.png md5=24b9ab1c
+  A1_rewind_back2_hdr=  shot=page_A1_back2.png md5=24b9ab1c
+header_md5=35016d55
+  shot=page_A1_back3.png md5=9debd752
+  A1_rewind_back3_hdr=  shot=page_A1_back3.png md5=9debd752
+header_md5=2356386e
+  shot=page_A1_back4.png md5=c66d8ef9
+  A1_rewind_back4_hdr=  shot=page_A1_back4.png md5=c66d8ef9
+header_md5=6c80c478
+  shot=page_A1_back5.png md5=5bb484c2
+  A1_rewind_back5_hdr=  shot=page_A1_back5.png md5=5bb484c2
+header_md5=6c80c478
+  shot=page_A1_back6.png md5=07141234
+  A1_rewind_back6_hdr=  shot=page_A1_back6.png md5=07141234
+header_md5=6c80c478
+  shot=page_A1_fwd1.png md5=c988b1d7
+  A1_rewind_fwd1_hdr=  shot=page_A1_fwd1.png md5=c988b1d7
+header_md5=2356386e
+  shot=page_A1_fwd2.png md5=69da5efb
+  A1_rewind_fwd2_hdr=  shot=page_A1_fwd2.png md5=69da5efb
+header_md5=2356386e
+  shot=page_A1_fwd3.png md5=ce9823ed
+  A1_rewind_fwd3_hdr=  shot=page_A1_fwd3.png md5=ce9823ed
+header_md5=35016d55
+  shot=page_A1_fwd4.png md5=0e27c625
+  A1_rewind_fwd4_hdr=  shot=page_A1_fwd4.png md5=0e27c625
+header_md5=6460af08
+  shot=page_A1_fwd5.png md5=172c4118
+  A1_rewind_fwd5_hdr=  shot=page_A1_fwd5.png md5=172c4118
+header_md5=381e7b29
+  shot=page_A1_fwd6.png md5=71413877
+  A1_rewind_fwd6_hdr=  shot=page_A1_fwd6.png md5=71413877
+header_md5=381e7b29
+  A1_rewind=NO (٢٢ سحبة ومافيش تطابق) — السلّم ده بيتشال من المقارنة
+  A2_audio_state=started A2_notif_blocks=1
+  A2_sf_refresh_ns=16666666
+  A2_sf_refresh_ms=16.67
+  A2_sf_frames=97
+  A2_sf_p50_ms=80.0
+  A2_sf_p90_ms=136.9
+  A2_sf_p95_ms=152.7
+  A2_sf_p99_ms=213.3
+  A2_sf_max_ms=213.3
+  A2_sf_over_16ms=85
+  A2_sf_over_33ms=75
+  A2_sf_janky_over_1_5x=79
+  shot=page_A2_rewind0.png md5=c04d664d
+  A2_rewind0_hdr=  shot=page_A2_rewind0.png md5=c04d664d
+header_md5=6460af08
+  shot=page_A2_back1.png md5=3588771c
+  A2_rewind_back1_hdr=  shot=page_A2_back1.png md5=3588771c
+header_md5=35016d55
+  shot=page_A2_back2.png md5=a17e8f21
+  A2_rewind_back2_hdr=  shot=page_A2_back2.png md5=a17e8f21
+header_md5=35016d55
+  shot=page_A2_back3.png md5=047dfdc6
+  A2_rewind_back3_hdr=  shot=page_A2_back3.png md5=047dfdc6
+header_md5=2356386e
+  shot=page_A2_back4.png md5=dcaa2ec2
+  A2_rewind_back4_hdr=  shot=page_A2_back4.png md5=dcaa2ec2
+header_md5=6c80c478
+  shot=page_A2_back5.png md5=cfee143a
+  A2_rewind_back5_hdr=  shot=page_A2_back5.png md5=cfee143a
+header_md5=6c80c478
+  shot=page_A2_back6.png md5=74df3e1b
+  A2_rewind_back6_hdr=  shot=page_A2_back6.png md5=74df3e1b
+header_md5=6c80c478
+  shot=page_A2_fwd1.png md5=b846869d
+  A2_rewind_fwd1_hdr=  shot=page_A2_fwd1.png md5=b846869d
+header_md5=2356386e
+  shot=page_A2_fwd2.png md5=d2d824c5
+  A2_rewind_fwd2_hdr=  shot=page_A2_fwd2.png md5=d2d824c5
+header_md5=2356386e
+  shot=page_A2_fwd3.png md5=2704d1cd
+  A2_rewind_fwd3_hdr=  shot=page_A2_fwd3.png md5=2704d1cd
+header_md5=35016d55
+  shot=page_A2_fwd4.png md5=3cecd5c7
+  A2_rewind_fwd4_hdr=  shot=page_A2_fwd4.png md5=3cecd5c7
+header_md5=6460af08
+  shot=page_A2_fwd5.png md5=10d6f93e
+  A2_rewind_fwd5_hdr=  shot=page_A2_fwd5.png md5=10d6f93e
+header_md5=381e7b29
+  shot=page_A2_fwd6.png md5=f61b6321
+  A2_rewind_fwd6_hdr=  shot=page_A2_fwd6.png md5=f61b6321
+header_md5=b06cf5f4
+  A2_rewind=NO (٢٢ سحبة ومافيش تطابق) — السلّم ده بيتشال من المقارنة
+== 6) الوضع ج: الصوت واقف (مرجع أدنى) ==
+  modeC_state_before=started
+  modeC_tap_1_state=paused
+  modeC_taps=1 modeC_audio_state=paused
+  modeC_possible=YES audio_state=paused
+== 7) سلّم ج (مرتين) ==
+  C1_audio_state=paused C1_notif_blocks=1
+  C1_sf_refresh_ns=16666666
+  C1_sf_refresh_ms=16.67
+  C1_sf_frames=101
+  C1_sf_p50_ms=71.6
+  C1_sf_p90_ms=117.1
+  C1_sf_p95_ms=126.9
+  C1_sf_p99_ms=141.6
+  C1_sf_max_ms=141.6
+  C1_sf_over_16ms=91
+  C1_sf_over_33ms=73
+  C1_sf_janky_over_1_5x=78
+  shot=page_C1_rewind0.png md5=24182c62
+  C1_rewind0_hdr=  shot=page_C1_rewind0.png md5=24182c62
+header_md5=3a5d67fd
+  shot=page_C1_back1.png md5=a88b2d55
+  C1_rewind_back1_hdr=  shot=page_C1_back1.png md5=a88b2d55
+header_md5=3a5d67fd
+  shot=page_C1_back2.png md5=506db9f8
+  C1_rewind_back2_hdr=  shot=page_C1_back2.png md5=506db9f8
+header_md5=6bc0aaff
+  shot=page_C1_back3.png md5=847f2e29
+  C1_rewind_back3_hdr=  shot=page_C1_back3.png md5=847f2e29
+header_md5=6bc0aaff
+  shot=page_C1_back4.png md5=e9ecfb91
+  C1_rewind_back4_hdr=  shot=page_C1_back4.png md5=e9ecfb91
+header_md5=11dd4247
+  shot=page_C1_back5.png md5=4df9322e
+  C1_rewind_back5_hdr=  shot=page_C1_back5.png md5=4df9322e
+header_md5=61b79211
+  shot=page_C1_back6.png md5=5fb642e8
+  C1_rewind_back6_hdr=  shot=page_C1_back6.png md5=5fb642e8
+header_md5=61b79211
+  shot=page_C1_fwd1.png md5=6c304d68
+  C1_rewind_fwd1_hdr=  shot=page_C1_fwd1.png md5=6c304d68
+header_md5=11dd4247
+  shot=page_C1_fwd2.png md5=f49c65d5
+  C1_rewind_fwd2_hdr=  shot=page_C1_fwd2.png md5=f49c65d5
+header_md5=6bc0aaff
+  shot=page_C1_fwd3.png md5=7f2cae09
+  C1_rewind_fwd3_hdr=  shot=page_C1_fwd3.png md5=7f2cae09
+header_md5=3a5d67fd
+  shot=page_C1_fwd4.png md5=4352be14
+  C1_rewind_fwd4_hdr=  shot=page_C1_fwd4.png md5=4352be14
+header_md5=822ceb18
+  shot=page_C1_fwd5.png md5=4fc5b9ed
+  C1_rewind_fwd5_hdr=  shot=page_C1_fwd5.png md5=4fc5b9ed
+header_md5=e6611000
+  shot=page_C1_fwd6.png md5=b6c37901
+  C1_rewind_fwd6_hdr=  shot=page_C1_fwd6.png md5=b6c37901
+header_md5=6ab89506
+  C1_rewind=NO (٢٢ سحبة ومافيش تطابق) — السلّم ده بيتشال من المقارنة
+  C2_audio_state=paused C2_notif_blocks=1
+  C2_sf_refresh_ns=16666666
+  C2_sf_refresh_ms=16.67
+  C2_sf_frames=105
+  C2_sf_p50_ms=67.7
+  C2_sf_p90_ms=100.9
+  C2_sf_p95_ms=107.0
+  C2_sf_p99_ms=127.0
+  C2_sf_max_ms=142.0
+  C2_sf_over_16ms=99
+  C2_sf_over_33ms=85
+  C2_sf_janky_over_1_5x=87
+  shot=page_C2_rewind0.png md5=91382dbd
+  C2_rewind0_hdr=  shot=page_C2_rewind0.png md5=91382dbd
+header_md5=6ab89506
+  shot=page_C2_back1.png md5=67d149fa
+  C2_rewind_back1_hdr=  shot=page_C2_back1.png md5=67d149fa
+header_md5=e6611000
+  shot=page_C2_back2.png md5=3361a982
+  C2_rewind_back2_hdr=  shot=page_C2_back2.png md5=3361a982
+header_md5=822ceb18
+  shot=page_C2_back3.png md5=fcb171b3
+  C2_rewind_back3_hdr=  shot=page_C2_back3.png md5=fcb171b3
+header_md5=3a5d67fd
+  shot=page_C2_back4.png md5=25cb20bb
+  C2_rewind_back4_hdr=  shot=page_C2_back4.png md5=25cb20bb
+header_md5=6bc0aaff
+  shot=page_C2_back5.png md5=bc71c97f
+  C2_rewind_back5_hdr=  shot=page_C2_back5.png md5=bc71c97f
+header_md5=11dd4247
+  shot=page_C2_back6.png md5=034891f5
+  C2_rewind_back6_hdr=  shot=page_C2_back6.png md5=034891f5
+header_md5=61b79211
+  shot=page_C2_fwd1.png md5=ea60b459
+  C2_rewind_fwd1_hdr=  shot=page_C2_fwd1.png md5=ea60b459
+header_md5=11dd4247
+  shot=page_C2_fwd2.png md5=8491dea5
+  C2_rewind_fwd2_hdr=  shot=page_C2_fwd2.png md5=8491dea5
+header_md5=6bc0aaff
+  shot=page_C2_fwd3.png md5=64b0c3ff
+  C2_rewind_fwd3_hdr=  shot=page_C2_fwd3.png md5=64b0c3ff
+header_md5=3a5d67fd
+  shot=page_C2_fwd4.png md5=5f134de9
+  C2_rewind_fwd4_hdr=  shot=page_C2_fwd4.png md5=5f134de9
+header_md5=822ceb18
+  shot=page_C2_fwd5.png md5=83668caf
+  C2_rewind_fwd5_hdr=  shot=page_C2_fwd5.png md5=83668caf
+header_md5=e6611000
+  shot=page_C2_fwd6.png md5=1adb59b3
+  C2_rewind_fwd6_hdr=  shot=page_C2_fwd6.png md5=1adb59b3
+header_md5=6ab89506
+  C2_rewind=NO (٢٢ سحبة ومافيش تطابق) — السلّم ده بيتشال من المقارنة
+== 8) الوضع ب (آخر خطوة): إخفاء الإشعار بدون إيقاف الصوت ==
+  modeB_app_pid_before=4696
+  modeB_tap_1_state=started
+  modeB_audio_state_before_revoke=started
+  modeB_revoke_out=
+  modeB_app_pid_after=NONE modeB_audio_state=NONE modeB_notif_blocks=0
+  modeB_possible=NO reason=audio=NONE pid=NONE notif_blocks=0 (مفيش قياس للوضع ب، ومش هجرب طريقة تانية)
+  modeB_restore_granted=1 modeB_restore_pid= modeB_restore_notif_blocks=0
+== 10) المقارنة (كل رقم مقروء من sf_*_after.txt، والسلالم غير الصالحة بتتشال) ==
+  cmp_A1=NONE
+  cmp_A2=NONE
+  cmp_B1=NONE
+  cmp_B2=NONE
+  cmp_C1=NONE
+  cmp_C2=NONE
+  shot=page_end.png md5=53663384
+  hide_error_dialogs_restored=0
+  end_notif_granted=1
+== نهاية v18 ==
