@@ -1,0 +1,35 @@
+== v29: تأكيد التغييرات الأربعة على test28 ==
+  harness_sha=52772728442c3e5e133c54f392e9a7d5aee25e91
+  apk_file_sha256=b117ae550862d5fe839006c648399a8e97d92fc91bd8070bf6d49d08cd91bb21
+  apk_file_bytes=55605935
+  apk_sha_gate=MATCH expected=b117ae550862d5fe839006c648399a8e97d92fc91bd8070bf6d49d08cd91bb21
+  apk_bytes_gate=MATCH expected=55605935
+  uix_selfcheck=OK
+== 1) التنصيب والبوابة ==
+  install=Performing Streamed Install Success 
+  pm_clear=Success
+  installed_versionCode=4034 expected=4034
+  appops_post_notifications=
+  appops_exact_alarm=No operations. Default mode: default 
+== 2) أول تشغيل: الرئيسية والبانرات ==
+  amstart=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Status: ok LaunchState: COLD Activity: com.google.android.permissioncontroller/com.an
+  dump_fl0=ok try=1 bytes=5110
+  fl0_labels=(133, 1028, 947, 1165) | Allow ‎‫ترتيل‬‎ to send you notifications? | TextView;(133, 1233, 947, 1380) | Allow | Button;(133, 1390, 947, 1537) | Don’t allow | Button;
+  first_dialog_allow_nodes=
+  dump_fl=ok try=1 bytes=5110
+  shot=first_launch_home.png md5=2db15484
+  banner_adhan_present=
+  banner_allow_nodes=
+  fl_labels=(133, 1028, 947, 1165) | Allow ‎‫ترتيل‬‎ to send you notifications? | TextView;(133, 1233, 947, 1380) | Allow | Button;(133, 1390, 947, 1537) | Don’t allow | Button;
+  appops_post_notifications_after_launch=
+--- قياس البانر ---
+  contrast=NO_PIL
+  card_box=NONE
+== 3) المواقيت: مسار المفتاح ==
+  mawaqit_tab_xy=NONE
+  dump_mq=ok try=1 bytes=5110
+  shot=mawaqit_switches.png md5=2db15484
+  mq_labels=(133, 1028, 947, 1165) | Allow ‎‫ترتيل‬‎ to send you notifications? | TextView;(133, 1233, 947, 1380) | Allow | Button;(133, 1390, 947, 1537) | Don’t allow | Button;
+  switches=NO_PIL
+  hide_error_dialogs_restored=0
+== نهاية v29 ==
