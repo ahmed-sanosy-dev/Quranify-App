@@ -206,8 +206,10 @@ class _AsmaCell extends StatelessWidget {
                   item.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
+                  // **مش نص مصحف:** أسماء الله الحسنى بتتعرض بحجم كبير،
+                  // وAmiri بيسيب حركاتها طايرة (اتقاس على كارت الآية).
                   style: TextStyle(
-                    fontFamily: TarteelTokens.quranFontFamily,
+                    fontFamily: TarteelTokens.bodyFontFamily,
                     fontSize: 22,
                     height: 1.5,
                     color: palette.gold,

@@ -8,6 +8,7 @@ import 'package:quran_fi/components/bead_ring_painter.dart';
 import 'package:quran_fi/l10n/screens_b_ar.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/pages/screens_b/about_screen.dart';
+import 'package:quran_fi/pages/screens_b/asma_allah_screen.dart';
 import 'package:quran_fi/pages/screens_b/hadith_screen.dart';
 import 'package:quran_fi/pages/screens_b/home_shell.dart';
 import 'package:quran_fi/pages/screens_b/licenses_screen.dart';
@@ -182,6 +183,23 @@ void main() {
     expect(verse.style?.fontFamily, TarteelTokens.bodyFontFamily,
         reason: 'الكارت بيتعرض بخط النصوص — الحركات بتركب على الحروف');
     expect(verse.style?.fontFamily, isNot(TarteelTokens.quranFontFamily));
+  });
+
+  testWidgets('أسماء الله الحسنى بخط النصوص مش خط المصحف', (
+    WidgetTester tester,
+  ) async {
+    sizeSb(tester);
+    await tester.pumpWidget(sbHost(const AsmaAllahScreenB()));
+    await settleSb(tester);
+
+    final Iterable<Text> names = tester
+        .widgetList<Text>(find.byType(Text))
+        .where((Text t) => (t.data ?? '').length <= 12);
+    // كل نص على الشاشة بيتعرض بخط النصوص — مفيش Amiri في الأسطح دي.
+    for (final Text t in names) {
+      expect(t.style?.fontFamily, isNot(TarteelTokens.quranFontFamily),
+          reason: '«${t.data}» بيتعرض بخط المصحف');
+    }
   });
 
   testWidgets('الرئيسية: كارت «آخر ما شغّلت» عنده لافتة لقارئ الشاشة', (
