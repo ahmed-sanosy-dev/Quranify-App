@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:quran_fi/services/adhan_permission_notice.dart';
+import 'package:quran_fi/services/notification_permission.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/service_locator.dart';
@@ -76,6 +77,13 @@ class _AdhanExactBannerState extends State<AdhanExactBanner>
         settings: settings,
         gateway: _gateway,
       );
+      // ١٧ ديسمبر ٢٠٢٦: أولوية العرض. لو إذن الإشعارات نفسه مقفول،
+      // `NotificationPermissionBanner` بيظهر وهو الأهم (من غيره مفيش أي
+      // إشعار أصلًا). مش هنكدّس تحذيرين فوق بعض على أول تشغيل.
+      if (next) {
+        final notifications = await readNotificationPermission(_gateway);
+        if (notifications == NotificationPermissionState.denied) next = false;
+      }
     } catch (_) {
       next = false;
     }

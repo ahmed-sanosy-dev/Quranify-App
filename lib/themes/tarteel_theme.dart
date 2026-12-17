@@ -43,6 +43,11 @@ ThemeData buildTarteelTheme({
     onError: palette.background,
     surface: palette.background,
     onSurface: palette.text,
+    // ١٧ ديسمبر ٢٠٢٦: الدورين دول كانوا **مستخدمين في الواجهة ومش معرَّفين**
+    // هنا، فكانوا بيرجعوا لقيم Flutter الافتراضية — لون برّه الهوية بلا ما حد
+    // ياخد باله. `surfaceContainerHighest` كان بيخلّي بانر إذن الإشعارات
+    // بخلفية رمادية بنفسجية مش من اللوحة.
+    surfaceContainerHighest: palette.raised,
     inversePrimary: palette.secondaryText,
     outline: palette.secondaryText,
     outlineVariant: palette.secondaryText.withValues(alpha: 0.24),

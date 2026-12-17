@@ -12,6 +12,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/components/adhan_exact_banner.dart';
 import 'package:quran_fi/services/adhan_permission_notice.dart';
+import 'package:quran_fi/services/notification_permission.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/themes/app_themes.dart';
@@ -63,6 +64,13 @@ class _DeniedGateway implements NotificationGateway {
   Future<void> cancel(int id) async {}
   @override
   Future<void> cancelAll() async {}
+}
+
+/// إشعارات مقفولة كمان: بانر الإشعارات بياخد الأولوية، فبانر الأذان يختفي.
+class _NotificationsOffGateway extends _DeniedGateway
+    implements NotificationPermissionProbe {
+  @override
+  Future<bool> notificationsEnabled() async => false;
 }
 
 class _GrantedGateway extends _DeniedGateway {
@@ -213,6 +221,24 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(find.text(AdhanPermissionNotice.line), findsNothing);
+  });
+
+  testWidgets('إشعارات مقفولة ⇒ بانر الإشعارات بياخد الأولوية وبانر الأذان يختفي',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: kMihrabTheme.themeData,
+      home: Scaffold(
+        body: Column(children: [
+          AdhanExactBanner(
+            settings: await _adhanOn(),
+            gateway: _NotificationsOffGateway(),
+          ),
+        ]),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text(AdhanPermissionNotice.line), findsNothing,
+        reason: 'مش هنكدّس تحذيرين فوق بعض على أول تشغيل');
   });
 
   testWidgets('مفيش صلاة مفعّلة ⇒ مفيش كارت', (tester) async {
