@@ -1,0 +1,42 @@
+== v10: صفحة مليانة + SurfaceFlinger + إشعار المشغّل (v10) ==
+  harness_sha=c20219350dadb6e3664b32733089be059d5536d4
+  apk_file_sha256=8a0b767a39175912f8b01014d54311cf695d844aba54ecce328e23914f8bf873
+  apk_file_bytes=55580263
+  pillow=13.0.0
+== 1) إخفاء دايلوجات النظام ==
+  boot_completed_after=00s
+  hide_error_dialogs=1
+== 2) التنصيب والفتح ==
+  install=Success
+  version=versionName=1.0.11
+  version_code=versionCode=4015minSdk=24targetSdk=36
+  amstart_1=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Status: ok LaunchState: COLD Activity: com.google.andro
+  dump_d1=ok bytes=5110
+  dialog_1_tap=Allow@
+  dump_d2=ok bytes=5110
+  dialog_2_tap=Allow@
+  dump_d3=ok bytes=5110
+  dialog_3_tap=Allow@
+  dialogs=BLOCKED_after_call_3
+  amstart_1_focus=  mCurrentFocus=Window{844199a u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexu
+  amstart_1_resumed=    topResumedActivity=ActivityRecord{fa1c8ef u0 com.google.android.permissioncontroller/com.android
+  amstart_2=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Warning: Activity not started, intent has been delivere
+  dump_d4=ok bytes=5110
+  dialog_4_tap=Allow@
+  dump_d5=ok bytes=5110
+  dialog_5_tap=Allow@
+  dump_d6=ok bytes=5110
+  dialog_6_tap=Allow@
+  dialogs=BLOCKED_after_call_6
+  amstart_2_focus=  mCurrentFocus=Window{844199a u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexu
+  amstart_2_resumed=    topResumedActivity=ActivityRecord{fa1c8ef u0 com.google.android.permissioncontroller/com.android
+  amstart_3=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Warning: Activity not started, intent has been delivere
+  dump_d7=ok bytes=5110
+  dialog_7_tap=Allow@
+  dialogs=GLOBAL_CAP
+  amstart_3_focus=  mCurrentFocus=Window{844199a u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexu
+  amstart_3_resumed=    topResumedActivity=ActivityRecord{fa1c8ef u0 com.google.android.permissioncontroller/com.android
+  start_app=BLOCKED
+  RESULT=BLOCKED start_app
+  shot=rel10_blocked.png md5=cb2d1be2
+  hide_error_dialogs_restored=0
