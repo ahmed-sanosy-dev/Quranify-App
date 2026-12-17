@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:quran_fi/components/mushaf_verse_spans.dart';
@@ -57,6 +58,14 @@ class MushafPageText extends StatelessWidget {
   /// مفتاح النص نفسه (الاختبارات القديمة بتقيس النص من المفتاح ده).
   final Key? textKey;
 
+  /// آخر مستطيلات كلمات اتحسبت من `TextPainter` — للاختبار بس.
+  @visibleForTesting
+  static List<Rect>? debugLastWordRects;
+
+  /// نفس الحكاية للآية كاملة (مستطيلات الأسطر) — بصمة أوسع من كلمة واحدة.
+  @visibleForTesting
+  static List<Rect>? debugLastVerseRects;
+
   @override
   Widget build(BuildContext context) {
     final text = Text.rich(
@@ -75,6 +84,11 @@ class MushafPageText extends StatelessWidget {
         textScaler: MediaQuery.textScalerOf(context),
       )..layout(maxWidth: width);
       final rects = _rectsFor(painter);
+      // ١٧ ديسمبر ٢٠٢٦: مرجع للاختبار — نفس المستطيلات اللي الرسّام بيرسمها
+      // بالحرف. الغرض: أي تغيير في مكان الهايلايت (٠٫٥px وأكتر) يتلقط رقميًا
+      // قبل ما يبان في صورة. مفيش أي أثر على التخطيط.
+      debugLastWordRects = List<Rect>.unmodifiable(rects.word);
+      debugLastVerseRects = List<Rect>.unmodifiable(rects.lines);
       return CustomPaint(
         painter: _MarksPainter(
           wordRects: rects.word,
