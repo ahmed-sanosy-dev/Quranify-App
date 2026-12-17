@@ -1,0 +1,44 @@
+== v30: تأكيد التغييرات الأربعة على test29 ==
+  harness_sha=372b2b4c599803d378bfbc87f6bc51da3376ad78
+  apk_file_sha256=b117ae550862d5fe839006c648399a8e97d92fc91bd8070bf6d49d08cd91bb21
+  apk_file_bytes=55605935
+  apk_sha_gate=MATCH expected=b117ae550862d5fe839006c648399a8e97d92fc91bd8070bf6d49d08cd91bb21
+  apk_bytes_gate=MATCH expected=55605935
+  pillow=13.0.0
+  uix_selfcheck=OK
+== 1) التنصيب والبوابة ==
+  install=Performing Streamed Install Success 
+  pm_clear=Success
+  installed_versionCode=4034 expected=4034
+  post_notifications=      android.permission.POST_NOTIFICATIONS
+  appops_exact_alarm=No operations. Default mode: default 
+== 2) أول تشغيل: الرئيسية والبانرات ==
+  amstart=Starting: Intent { cmp=com.tarteel.app/.MainActivity } Status: ok LaunchState: COLD Activity: com.tarteel.app/.MainActivity TotalTime: 2991 
+  dump_fl0=ok try=1 bytes=5110
+  fl0_labels=(133, 1028, 947, 1165) | Allow ‎‫ترتيل‬‎ to send you notifications? | TextView;(133, 1233, 947, 1380) | Allow | Button;(133, 1390, 947, 1537) | Don’t allow | Button;
+  dialog_1_permission_nodes=3
+  dialog_1_action=BACK (مش بدوس Allow — عشان إذن الإشعارات يفضل مقفول زي أول تشغيل حقيقي)
+  dump_fl0=ok try=1 bytes=17601
+  dialog_2_permission_nodes=0
+  dump_fl=ok try=1 bytes=17601
+  shot=first_launch_home.png md5=49c67ed3
+  banner_adhan_present=
+  banner_allow_nodes=
+  fl_labels=(95, 1253, 985, 1329) | ثلاث إيماءات على هذه الشاشة | View;(637, 1447, 896, 1505) | اضغط على السورة | View;(647, 1510, 896, 1560) | افتح من حيث توقفت | View;(95, 1350, 985, 1405) | كل ما تحتاجه لبدء المراجعة | View;(622, 1592, 896, 1649) | اسحب السورة يمينًا | View;(612, 1655, 896, 1704) | أضفها إلى قائمة التشغيل | View;(717, 1736, 896, 1794) | اضغط مطولًا | View;(416, 1799, 896, 1849) | اختر عدة سور لإضافتها للمفضلة أو القائمة | View;(95, 1901, 985, 2038) | فهمت | Button;(546, 162, 759, 241) | المصحف | View;(378, 139, 504, 265) | المفضلة | Button;(252, 139, 378, 265) | المصحف | Button;(126, 139, 252, 265) | ابحث عن سورة | Button;(0, 139, 126, 265) | تبديل العرض بين قائمة وشبكة | Button;(364
+  post_notifications_after_launch=      android.permission.POST_NOTIFICATIONS
+--- قياس البانر ---
+  banner_count=0
+  allow_count=0
+  rows=NONE
+  card_box=NONE
+== 3) المواقيت: مسار المفتاح ==
+  mawaqit_tab_xy=540 2192
+  dump_mq=ok try=1 bytes=13791
+  shot=mawaqit_switches.png md5=49fe35a3
+  mq_labels=(546, 162, 759, 241) | المصحف | View;(378, 139, 504, 265) | المفضلة | Button;(252, 139, 378, 265) | المصحف | Button;(126, 139, 252, 265) | ابحث عن سورة | Button;(0, 139, 126, 265) | تبديل العرض بين قائمة وشبكة | Button;(364, 307, 1038, 433) | التاريخ الهجري: ٨ رجب ١٤٤٨ هـ، حسب إعلان دار الإفتاء المصرية/٨ رجب ١٤٤٨ هـ — حسب إعلان دار الإفتاء المصرية | Button;(343, 526, 936, 576) | الإشعارات مقفولة، فمش هيوصلك أذان ولا تذكير. | View;(76, 488, 343, 614) | افتح الإعدادات | Button;(708, 637, 1038, 742) | آخر ما شغّلت | View;(410, 871, 670, 929) | لم تشغّل سورة بعد | View;(42, 1099, 1038, 1283) | الختمة/اقرأ القرآن كاملًا بخطة أيام | View;(42, 1349, 1038, 1454) | كل السور | View;(0, 1480, 1080, 175
+  switch_mode=fallback_row_edge found=3
+  row=التاريخ الهجري: ٨ رجب ١٤٤٨ هـ، حسب إعلان checked=false bounds=[364,307][1038,433] edge=#06120F:2282 #9BB0AA:168 #CBC6BA:133
+  row=الختمة&#10;اقرأ القرآن كاملًا بخطة أيام checked=false bounds=[42,1099][1038,1283] edge=#0B2A21:2565 #2FD8A8:297 #26AA85:20
+  row=كل السور checked=false bounds=[42,1349][1038,1454] edge=#06120F:2139 #EDE6D8:619 #0E1916:21
+  hide_error_dialogs_restored=0
+== نهاية v30 ==
