@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
 import 'package:quran_fi/services/stall_detector.dart';
 import 'package:flutter/material.dart';
@@ -110,6 +111,18 @@ class PageManager {
       kind = ApiErrorKind.network;
     } else {
       kind = ApiErrorKind.parse;
+    }
+    // ١٩ ديسمبر ٢٠٢٦ (مقاس على المحاكي): التلاوة كانت شغالة والصوت بيتقدّم
+    // (٣٬٤٩٨ms في ١٠ ثواني) وفي نفس الوقت سنيك-بار «مفيش اتصال بالإنترنت»
+    // بيطلع ويغطي شريط التقدّم. رسالة «مفيش نت» والتلاوة شغالة رسالة مضلّلة:
+    // الطلب الفاشل مش هو الصوت. بنسجّلها من غير ما نبلعها، وما بنعلنهاش.
+    if (kind == ApiErrorKind.network &&
+        _audioHandler.playbackState.value.playing) {
+      developer.log(
+        'playback notice suppressed while playing: $error',
+        name: 'tarteel.player',
+      );
+      return;
     }
     playbackErrorNotifier.value = null;
     playbackErrorNotifier.value = kind;
