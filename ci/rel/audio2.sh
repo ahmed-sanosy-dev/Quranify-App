@@ -113,6 +113,7 @@ def nodes(path):
 path, needle = sys.argv[2], sys.argv[3]
 ns = [n for n in nodes(path) if n["box"]]
 hits = [n for n in ns if needle and (needle in n["text"] or needle in n["desc"])]
+hits.sort(key=lambda n: not n["clickable"])  # الصفوف قابلة للدوس، العناوين لأ
 if hits:
     b = hits[0]["box"]; print("%d %d" % ((b[0]+b[2])//2, (b[1]+b[3])//2)); sys.exit(0)
 print("NONE")
@@ -345,6 +346,13 @@ print(len(d))
 PY
 )"
       say "row_$name=nodes:$nodes"
+      say "top_$name=$(python3 - "$DIR/v_${name}_on.xml" <<'PYZ'
+import re, sys
+t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+d = [x for x in re.findall(r'content-desc="([^"]+)"', t) if x.strip()]
+print(" | ".join(d[:4]))
+PYZ
+)"
       return 0
     fi
     adb shell input swipe 540 1700 540 700 300 >/dev/null 2>&1
@@ -354,7 +362,7 @@ PY
   return 1
 }
 
-for pair in "tasbih:السبحة" "asma:أسماء الله الحسنى" "hadith:الأحاديث" "radio:إذاعات القرآن" "videos:تلاوات مرئية" "reminders:التذكيرات" "widget:الودجت"; do
+for pair in "downloads:التنزيلات" "khatma:الختمة" "azkar:الأذكار" "reminders:التذكيرات" "widget:الودجت" "about:عن التطبيق"; do
   visit_row "${pair%%:*}" "${pair##*:}"
 done
 
