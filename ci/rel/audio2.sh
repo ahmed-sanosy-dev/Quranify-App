@@ -496,6 +496,84 @@ if tap_text "$DIR/t_videos_a.xml" "افتح التلاوة"; then
   say "descs_videos_after=$(descs "$DIR/t_videos_b.xml")"
 else say "video_state=NO_TARGET"; fi
 
+say "== 13) الدفعة الجاية: الثيم · التفسير · التنزيل · الودجت · آية آية =="
+
+# (أ) الثيم: من الإعدادات لـ«نيلي» ثم الرئيسية
+goto_settings || true
+for i in 1 2 3 4 5 6; do adb shell input swipe 540 700 540 1700 250 >/dev/null 2>&1; done
+sleep 1
+dump th_before
+if tap_text "$DIR/th_before.xml" "نيلي"; then
+  sleep 2
+  say "theme_tap=نيلي"
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+  sleep 2
+  shot th_after
+  dump th_after
+  say "descs_theme_after=$(descs "$DIR/th_after.xml" | cut -c1-160)"
+  say "theme_md5_before=$(md5sum "$DIR/s_settings.png" 2>/dev/null | cut -d' ' -f1)"
+  say "theme_md5_after=$(md5sum "$DIR/th_after.png" 2>/dev/null | cut -d' ' -f1)"
+else
+  say "theme_tap=NOT_FOUND"
+  say "descs_theme_settings=$(descs "$DIR/th_before.xml" | cut -c1-200)"
+fi
+
+# (ب) التفسير: من صفحة السورة، دوس على آية
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+sleep 1
+dump tf_home
+tap_text "$DIR/tf_home.xml" "المصحف" || true
+sleep 2
+dump tf_list
+tap_text "$DIR/tf_list.xml" "الفاتحة" || true
+sleep 5
+dump tf_page
+say "descs_tf_page=$(descs "$DIR/tf_page.xml" | cut -c1-200)"
+if tap_text "$DIR/tf_page.xml" "تفسير"; then
+  sleep 3
+  shot tf_tafsir
+  dump tf_tafsir
+  say "descs_tafsir=$(descs "$DIR/tf_tafsir.xml" | cut -c1-240)"
+  say "RESULT_TAFSIR=OPENED"
+else
+  say "RESULT_TAFSIR=NO_TARGET"
+fi
+
+# (ج) تنزيل سورة من المشغّل
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+sleep 1
+dump dl_home
+tap_text "$DIR/dl_home.xml" "المصحف" || true
+sleep 2
+dump dl_list
+tap_text "$DIR/dl_list.xml" "الفاتحة" || true
+sleep 5
+dump dl_player
+say "descs_dl_player=$(descs "$DIR/dl_player.xml" | cut -c1-240)"
+DL="$(python3 "$DIR/ui.py" tap "$DIR/dl_player.xml" "تنزيل" 2>/dev/null)"
+if [ -n "$DL" ] && [ "$DL" != "NONE" ]; then
+  adb shell input tap $DL >/dev/null 2>&1
+  say "download_tap=ok"
+  sleep 12
+  dump dl_after
+  say "descs_dl_after=$(descs "$DIR/dl_after.xml" | cut -c1-240)"
+  shot dl_after
+else
+  say "download_tap=NO_TARGET"
+fi
+
+# (د) الودجت: «حدّث الآن»
+goto_settings || true
+visit_row widget2 "الودجت" || true
+if tap_text "$DIR/v_widget2_on.xml" "حدّث الآن"; then
+  sleep 3
+  dump wg_after
+  say "descs_widget_after=$(descs "$DIR/wg_after.xml" | cut -c1-240)"
+  say "RESULT_WIDGET_REFRESH=TAPPED"
+else
+  say "RESULT_WIDGET_REFRESH=NO_TARGET"
+fi
+
 if [ -z "$ADV" ] || [ "$ADV" = "None" ] || [ "$ADV" -le 0 ] 2>/dev/null; then
   sum "RESULT=AUDIO_NOT_ADVANCING"
 else
