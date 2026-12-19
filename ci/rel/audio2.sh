@@ -16,7 +16,7 @@ SUM="$DIR/summary.txt"; : > "$SUM"
 say() { echo "$*" | tee -a "$DIR/say.log" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 sum() { echo "$*" | tee -a "$SUM" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 
-APK_URL="${AUDIT_APK_URL:-https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/player-audit-7/app-x86_64-release.apk}"
+APK_URL="${AUDIT_APK_URL:-https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/player-audit-6/app-x86_64-release.apk}"
 APK="$DIR/audit.apk"
 
 cat > "$DIR/ms.py" <<'PYEOF'
@@ -251,6 +251,10 @@ sleep 2
 
 surface() {  # surface <اسم> <لافتة التبويب>
   local name="$1" label="$2"
+  # ارجع للرئيسية الأول: الشاشات المدفوعة (المصحف/الإعدادات) بتغطي شريط
+  # التنقل، فالبحث عن اللافتة في شجرة الشاشة المدفوعة بيرجع صفر.
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+  sleep 1
   dump "s_$name"
   if tap_text "$DIR/s_$name.xml" "$label"; then
     sleep 3
@@ -275,6 +279,13 @@ for pair in "favorites:مفضلة" "mushaf:المصحف" "times:المواقيت
 done
 
 say "== 8ب) شجرة الإعدادات =="
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+sleep 1
+dump s_settings_home
+tap_text "$DIR/s_settings_home.xml" "الإعدادات" || true
+sleep 3
+dump s_settings_tree
+shot s_settings_tree
 dump s_settings_tree
 python3 - "$DIR/s_settings_tree.xml" > "$DIR/settings_nodes.txt" <<'PY'
 import re, sys
