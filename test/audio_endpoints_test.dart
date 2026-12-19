@@ -7,7 +7,10 @@ import 'package:quran_fi/services/word_audio.dart';
 
 /// تجاوز الهارنس: بدون شبكة على المحاكي، كل صوت لازم يرجع من سيرفر محلي.
 void main() {
-  tearDown(() => AudioEndpoints.debugOverride = null);
+  tearDown(() {
+    AudioEndpoints.debugOverride = null;
+    AudioEndpoints.debugMaterializedBase = null;
+  });
 
   test('فرع الهارنس: وضع الملفات المدمجة مفعّل من البناء', () {
     expect(AudioEndpoints.harnessAssets, isTrue);
@@ -36,13 +39,20 @@ void main() {
     expect(await fetchAyahWords(surah: 1, ayah: 1), isEmpty);
   });
 
-  test('وضع الملفات المدمجة: روابط asset لمصدر الهارنس', () {
+  test('وضع الملفات المدمجة: روابط file بعد النسخ', () {
     AudioEndpoints.debugOverride = AudioEndpoints.assetMode;
+    AudioEndpoints.debugMaterializedBase = 'file:///data/app/harness';
     expect(AudioEndpoints.usesAssets, isTrue);
-    expect(AudioEndpoints.surahUrl(1),
-        'asset:///assets/audio/harness/surah/1.mp3');
+    expect(AudioEndpoints.surahUrl(1), 'file:///data/app/harness/surah/1.mp3');
+    // ملف الآية مش موجود في التست، فبيرجع للملف الموجود بدل رابط ميت.
     expect(AudioEndpoints.ayahUrl(1, 2),
-        'asset:///assets/audio/harness/ayah/1-2.mp3');
+        'file:///data/app/harness/ayah/1-1.mp3');
+  });
+
+  test('سورة مش مدمجة بترجع للملف الموجود بدل رابط ميت', () {
+    AudioEndpoints.debugOverride = AudioEndpoints.assetMode;
+    AudioEndpoints.debugMaterializedBase = 'file:///data/app/harness';
+    expect(AudioEndpoints.surahUrl(5), 'file:///data/app/harness/surah/1.mp3');
   });
 
   test('شرطة زايدة في القاعدة ماتعملش // في الرابط', () {

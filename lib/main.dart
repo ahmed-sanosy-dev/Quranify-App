@@ -17,6 +17,7 @@ import 'package:quran_fi/l10n/app_localizations.dart';
 
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/page_manager.dart';
+import 'package:quran_fi/services/audio_endpoints.dart';
 import 'package:quran_fi/pages/mushaf_page.dart';
 import 'package:quran_fi/pages/settings_page.dart';
 import 'package:quran_fi/pages/prayer_times_page.dart';
@@ -48,6 +49,9 @@ Future<void> main() async {
   // وlib/services/deferred_audio_handler.dart (عيب «تجمد المشغل» ١٠ ديسمبر ٢٠٢٦).
   final audioHandler = DeferredAudioHandler();
   await setupServiceLocator(audioHandler: audioHandler);
+  // الهارنس فقط: نسخ الصوت المدمج لملفات حقيقية قبل أول تشغيل. في الإنتاج
+  // بيرجع فورًا (الصوت من الشبكة).
+  await AudioEndpoints.prepareHarnessAssets();
   // الودجت: بنكتب محتواه هنا **قبل** `runApp` وبانتظار النتيجة. عيب
   // (١٢ ديسمبر ٢٠٢٦، قياس المحاكي): كان بيتنادى جوه `addPostFrameCallback`
   // وسط مهام تانية، وما وصلش للـprefs خالص (`tarteel_widget.xml` مش موجود)،
