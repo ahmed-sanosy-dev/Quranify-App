@@ -251,6 +251,15 @@ sleep 1
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
 sleep 2
 
+descs() {  # descs <xml> -> كل اللافتات مفصولة بـ |
+  python3 - "$1" <<'PYD'
+import re, sys
+t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+d = [x for x in re.findall(r'content-desc="([^"]+)"', t) if x.strip()]
+print(" | ".join(d[:40]))
+PYD
+}
+
 surface() {  # surface <اسم> <لافتة التبويب>
   local name="$1" label="$2"
   # ارجع للرئيسية الأول: الشاشات المدفوعة (المصحف/الإعدادات) بتغطي شريط
@@ -271,6 +280,7 @@ print(len(d))
 PY
 )"
     say "surface_$name=nodes:$nodes"
+    say "top_surface_$name=$(descs "$DIR/s_${name}_on.xml" | cut -c1-200)"
   else
     say "surface_$name=TAB_NOT_FOUND"
   fi
@@ -326,21 +336,19 @@ sort -u "$DIR/settings_all.txt" > "$DIR/settings_all_sorted.txt"
 say "settings_all_labels=$(wc -l < "$DIR/settings_all_sorted.txt")"
 cat "$DIR/settings_all_sorted.txt" >> "$DIR/say.log"
 
-descs() {  # descs <xml> -> كل اللافتات مفصولة بـ |
-  python3 - "$1" <<'PYD'
-import re, sys
-t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
-d = [x for x in re.findall(r'content-desc="([^"]+)"', t) if x.strip()]
-print(" | ".join(d[:40]))
-PYD
-}
-
 visit_row() {  # visit_row <اسم> <لافتة>
   local name="$1" label="$2" i xy y before after
-  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
-  sleep 1
-  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
-  sleep 1
+  local k probe
+  for k in 1 2 3 4; do
+    probe="$(descs "$DIR/s_settings_tree.xml" 2>/dev/null)"
+    dump "back_${name}_$k"
+    probe="$(descs "$DIR/back_${name}_$k.xml")"
+    case "$probe" in
+      *"المحتوى"*) break ;;
+    esac
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+    sleep 1
+  done
   # لفوق الأول
   for i in 1 2 3 4 5 6; do adb shell input swipe 540 700 540 1700 250 >/dev/null 2>&1; done
   sleep 1
@@ -402,15 +410,6 @@ else
 fi
 
 say "== 12) تفاعل الأسطح (مش فتح بس) =="
-
-descs() {  # descs <xml> -> كل اللافتات مفصولة بـ |
-  python3 - "$1" <<'PYD'
-import re, sys
-t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
-d = [x for x in re.findall(r'content-desc="([^"]+)"', t) if x.strip()]
-print(" | ".join(d[:40]))
-PYD
-}
 
 # --- السبحة: العدّاد بيزيد بالدوس
 visit_row tasbih2 "السبحة" || true
