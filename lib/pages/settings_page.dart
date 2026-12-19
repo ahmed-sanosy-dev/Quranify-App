@@ -3,6 +3,13 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:quran_fi/pages/screens_b/about_screen.dart';
+import 'package:quran_fi/pages/screens_b/asma_allah_screen.dart';
+import 'package:quran_fi/pages/screens_b/hadith_screen.dart';
+import 'package:quran_fi/pages/screens_b/radio_screen.dart';
+import 'package:quran_fi/pages/screens_b/tasbih_screen.dart';
+import 'package:quran_fi/pages/screens_b/videos_screen.dart';
+
 import 'package:provider/provider.dart';
 import 'package:quran_fi/components/drill_chevron.dart';
 import 'package:quran_fi/components/notification_permission_banner.dart';
@@ -958,7 +965,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   label: l10n.tasbih,
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const TasbihPage()),
+                      MaterialPageRoute(builder: (_) => const TasbihScreenB()),
                     ),
                     child: settingsTile(context,
                         title: l10n.tasbih,
@@ -972,7 +979,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   label: 'أسماء الله الحسنى',
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const AsmaAllahPage()),
+                      MaterialPageRoute(builder: (_) => const AsmaAllahScreenB()),
                     ),
                     child: settingsTile(context,
                         title: 'أسماء الله الحسنى',
@@ -986,7 +993,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   label: 'الأحاديث',
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const HadithPage()),
+                      MaterialPageRoute(builder: (_) => const HadithScreenB()),
                     ),
                     child: settingsTile(context,
                         title: 'الأحاديث',
@@ -1000,7 +1007,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   label: 'إذاعات القرآن',
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const RadioPage()),
+                      MaterialPageRoute(builder: (_) => const RadioScreenB()),
                     ),
                     child: settingsTile(context,
                         title: 'إذاعات القرآن',
@@ -1014,7 +1021,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   label: 'تلاوات مرئية',
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const VideosPage()),
+                      MaterialPageRoute(builder: (_) => const VideosScreenB()),
                     ),
                     child: settingsTile(context,
                         title: 'تلاوات مرئية',
@@ -1067,7 +1074,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   label: l10n.aboutApp,
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const AboutPage()),
+                      MaterialPageRoute(builder: (_) => const AboutScreenB()),
                     ),
                     child: settingsTile(context,
                         isLast: true,
