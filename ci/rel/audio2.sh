@@ -343,11 +343,11 @@ visit_row() {  # visit_row <اسم> <لافتة>
   sleep 1
   dump "v_${name}_0"
   before="$(descs "$DIR/v_${name}_0.xml")"
-  for i in 1 2 3 4 5 6 7 8; do
+  for i in 1 2 3 4 5 6 7 8 9 10; do
     xy="$(python3 "$DIR/ui.py" tap "$DIR/v_${name}_$i.xml" "$label" 2>/dev/null)"
     if [ -n "$xy" ] && [ "$xy" != "NONE" ]; then
       y="${xy#* }"
-      if [ "$y" -gt 420 ] && [ "$y" -lt 1980 ]; then
+      if [ "$y" -gt 300 ] && [ "$y" -lt 2140 ]; then
         adb shell input tap $xy >/dev/null 2>&1
         sleep 3
         shot "v_$name"
@@ -357,7 +357,7 @@ visit_row() {  # visit_row <اسم> <لافتة>
         say "top_$name=$(printf '%s' "$after" | cut -c1-160)"
         if [ "$after" = "$before" ]; then say "row_${name}_nav=NO_NAV"; else say "row_${name}_nav=OPENED"; fi
         return 0
-      elif [ "$y" -le 420 ]; then
+      elif [ "$y" -le 300 ]; then
         adb shell input swipe 540 900 540 1500 300 >/dev/null 2>&1
       else
         adb shell input swipe 540 1500 540 900 300 >/dev/null 2>&1
@@ -463,7 +463,7 @@ else say "radio_state=NO_TARGET"; fi
 visit_row videos2 "تلاوات مرئية" || true
 dump t_videos_a
 say "descs_videos=$(descs "$DIR/t_videos_a.xml")"
-if tap_text "$DIR/t_videos_a.xml" "تشغيل"; then
+if tap_text "$DIR/t_videos_a.xml" "افتح التلاوة"; then
   sleep 6
   say "video_state=$(ms)"
   shot t_videos_playing
