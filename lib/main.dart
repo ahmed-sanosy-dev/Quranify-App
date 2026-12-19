@@ -426,7 +426,7 @@ class _MyHomePageState extends State<MyHomePage> {
     // أدوات القياس تقدر توصل للشجرة. الافتراضي false، والتطبيق العادي ما
     // بيتأثرش (الحلقة بتظهر زي ما هي من غير المفتاح).
     const skipOnboarding =
-        bool.fromEnvironment('TARTEEL_SKIP_ONBOARDING', defaultValue: true);
+        bool.fromEnvironment('TARTEEL_SKIP_ONBOARDING', defaultValue: false);
     SharedPrefs.getIsFirstTime().then(
       (isFirstTime) {
         if (skipOnboarding) {
