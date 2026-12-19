@@ -18,7 +18,7 @@ JSON="$DIR/report.json"
 say() { echo "$*" | tee -a "$DIR/say.log" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 sum() { echo "$*" | tee -a "$SUM" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 
-APK_URL="${AUDIT_APK_URL:-https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/player-audit-2/app-x86_64-release.apk}"
+APK_URL="${AUDIT_APK_URL:-https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/player-audit-1/app-x86_64-release.apk}"
 APK="$DIR/audit.apk"
 
 say "== 1) تنزيل الـAPK =="
@@ -97,41 +97,35 @@ for n in "فهمت" "تخطي" "تخطى" "Skip"; do
 done
 
 say "== 4) فتح المشغّل =="
+# الرئيسية بتفتح على «المفضلة» أو «المصحف» حسب آخر لمسة؛ بنضمن إننا في
+# المصحف (قائمة كل السور) قبل ما نختار سورة.
+tap_text "$DIR/00_home.xml" "المصحف" || true
+sleep 2
 dump 01_list
 if tap_text "$DIR/01_list.xml" "الفاتحة"; then
   say "surah_tap=الفاتحة"
 else
   say "surah_tap=NONE"
+  dump 01b_list
+  if tap_text "$DIR/01b_list.xml" "الفاتحة"; then say "surah_tap=الفاتحة_retry"; fi
 fi
-sleep 4
+sleep 5
 shot 02_player
 dump 02_player
 FOCUS2="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
 say "focus_after_tap=$FOCUS2"
 
-# لو ظهر مشغّل صغير في الرئيسية، دوس عليه يفتح المشغل الكامل.
-if tap_text "$DIR/02_player.xml" "فتح المشغّل"; then
-  say "open_player=mini_bar"
-  sleep 4
-  shot 03_player_full
-  dump 03_player_full
-fi
-
-# زر التشغيل: أسماء محتملة في شجرة الإتاحة.
 PLAY_TAPPED=0
-for n in "تشغيل" "تشغيل التلاوة" "Play" "استئناف"; do
-  if tap_text "$DIR/03_player_full.xml" "$n" || tap_text "$DIR/02_player.xml" "$n"; then
-    say "play_tap=$n"; PLAY_TAPPED=1; break
-  fi
+for n in "تشغيل" "استئناف" "Play"; do
+  if tap_text "$DIR/02_player.xml" "$n"; then say "play_tap=$n"; PLAY_TAPPED=1; break; fi
 done
-if [ "$PLAY_TAPPED" = "0" ]; then
-  # آخر حل: زر التشغيل في وسط الشاشة تقريبًا في المشغل.
-  say "play_tap=coordinate_fallback"
-  adb shell input tap 540 1560 >/dev/null 2>&1
-fi
-sleep 3
+if [ "$PLAY_TAPPED" = "0" ]; then say "play_tap=NONE"; fi
+sleep 4
+shot 03_player_full
+dump 03_player_full
+adb shell dumpsys media_session 2>/dev/null | tr -d '\r' | grep -oE "state=PlaybackState \{[^}]*\}" | head -1 > "$DIR/state_after_play.txt"
+say "state_after_play=$(cat "$DIR/state_after_play.txt")"
 
-adb logcat -c >/dev/null 2>&1
 say "== 5) قياس الموضع (٣ نبضات) =="
 media_state() {
   adb shell dumpsys media_session 2>/dev/null | tr -d '\r' \
