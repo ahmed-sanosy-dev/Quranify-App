@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
+
+import 'package:quran_fi/services/audio_endpoints.dart';
 import 'package:quran_fi/models/surah.dart';
 
 const baseURL = "https://api.quran.com/api/v4";
@@ -90,6 +92,9 @@ Future<List<Surah>> getSurahs({http.Client? client}) async {
 
 Future<String> getRecitionUrl(int recitatorId, int surahNumber,
     {http.Client? client}) async {
+  if (AudioEndpoints.hasOverride) {
+    return AudioEndpoints.surahUrl(surahNumber);
+  }
   // check if its Yasser Al-Dosar
   if (recitatorId == 92) {
     return "https://server11.mp3quran.net/yasser/${surahNumber.toString().padLeft(3, "0")}.mp3";

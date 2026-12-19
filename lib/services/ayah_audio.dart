@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import 'package:quran_fi/services/api.dart';
+import 'package:quran_fi/services/audio_endpoints.dart';
 
 /// رابط صوت آية واحدة (للتشغيل آية-آية).
 ///
@@ -22,6 +23,9 @@ Future<Uri?> fetchAyahAudioUrl({
   http.Client? client,
 }) async {
   if (surah < 1 || surah > 114 || ayah < 1) return null;
+  if (AudioEndpoints.hasOverride) {
+    return Uri.parse(AudioEndpoints.ayahUrl(surah, ayah));
+  }
   final url = Uri.parse(
     '$baseURL/recitations/$recitationId/by_ayah/$surah:$ayah',
   );

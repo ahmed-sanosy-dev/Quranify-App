@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import 'package:quran_fi/services/api.dart';
 import 'package:quran_fi/services/ayah_audio.dart' show kAyahAudioCdn;
+import 'package:quran_fi/services/audio_endpoints.dart';
 
 /// كلمة واحدة في آية، مع رابط صوتها.
 ///
@@ -39,6 +40,8 @@ Future<List<VerseWordAudio>> fetchAyahWords({
   bool useCache = true,
 }) async {
   if (surah < 1 || surah > 114 || ayah < 1) return const <VerseWordAudio>[];
+  // الهارنس بدون شبكة: مفيش فهرس كلمات من الخادم، فالتلاوة بترجع لصوت الآية.
+  if (AudioEndpoints.hasOverride) return const <VerseWordAudio>[];
   final key = '$surah:$ayah';
   final cached = _cache[key];
   if (useCache && cached != null) return cached;

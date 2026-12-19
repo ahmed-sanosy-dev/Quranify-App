@@ -1,5 +1,6 @@
 import 'package:quran_fi/consts/mp3quran_reciters.dart';
 import 'package:quran_fi/services/api.dart';
+import 'package:quran_fi/services/audio_endpoints.dart';
 import 'package:quran_fi/services/mp3quran_source.dart';
 
 /// FR-39: طبقة مصدر التلاوة، منفصلة عن واجهة المشغّل.
@@ -19,6 +20,10 @@ class QuranComTilawaSource implements TilawaSource {
 
   @override
   Future<String> urlFor({required int reciterId, required int surahNumber}) {
+    // تجاوز الهارنس: سيرفر محلي على 10.0.2.2 بدل الشبكة (١٩ ديسمبر ٢٠٢٦).
+    if (AudioEndpoints.hasOverride) {
+      return Future.value(AudioEndpoints.surahUrl(surahNumber));
+    }
     // قرّاء mp3quran الإضافيون: الخادم معروف مقدمًا، بلا نداء فهرس.
     final server = mp3quranServerFor(reciterId);
     if (server != null) {
