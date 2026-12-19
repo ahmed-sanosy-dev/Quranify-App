@@ -179,32 +179,45 @@ ADV="$(python3 -c "import json;print(json.load(open('$DIR/position.json'))['adva
 say "position_advanced_ms=$ADV"
 
 say "== 6) المشغل المنفصل =="
-dump 05_player_screen
-if tap_text "$DIR/05_player_screen.xml" "فتح المشغّل"; then say "open_player=mini_bar"; else say "open_player=NONE"; fi
+# الشريط الصغير على الرئيسية، مش في صفحة القراءة.
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+sleep 2
+dump 05_home_back
+say "mini_bar_node=$(python3 "$DIR/ui.py" tap "$DIR/05_home_back.xml" "فتح المشغّل" 2>/dev/null)"
+if tap_text "$DIR/05_home_back.xml" "فتح المشغّل"; then
+  say "open_player=label"
+elif tap_text "$DIR/05_home_back.xml" "الفاتحة"; then
+  say "open_player=title_row"
+else
+  say "open_player=NONE"
+fi
 sleep 4
 shot 06_standalone_player
 dump 06_standalone_player
 say "focus_in_player=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
 say "state_in_player=$(ms)"
 
-say "== 6ب) أزرار الإشعار + التالي =="
+say "== 6ب) أزرار الإشعار (تست محسوم) =="
 adb shell dumpsys notification --noredact > "$DIR/notification.txt" 2>&1
 grep -E "pkg=com.tarteel.app|actions=|android.title|android.text" "$DIR/notification.txt" | head -8 >> "$DIR/say.log"
-B="$(ms)"
-adb shell cmd media_session dispatch pause > "$DIR/dispatch_pause.txt" 2>&1
-sleep 2
-PA="$(ms)"
-adb shell cmd media_session dispatch play > "$DIR/dispatch_play.txt" 2>&1
-sleep 2
-PL="$(ms)"
-say "dispatch_pause_before=$B"
-say "dispatch_pause_after=$PA"
-say "dispatch_play_after=$PL"
+CUR="$(ms)"; say "btn_before=$CUR"
+CASE_STATE="$(echo "$CUR" | cut -d'|' -f1)"
+if [ "$CASE_STATE" = "PLAYING" ]; then
+  adb shell cmd media_session dispatch pause > "$DIR/dispatch_a.txt" 2>&1
+  say "btn_sent=pause"
+else
+  adb shell cmd media_session dispatch play > "$DIR/dispatch_a.txt" 2>&1
+  say "btn_sent=play"
+fi
+sleep 3
+say "btn_after=$(ms)"
+shot 07_after_button
+
 adb shell cmd media_session dispatch next > "$DIR/dispatch_next.txt" 2>&1
 sleep 4
 say "after_next=$(ms)"
 adb shell dumpsys notification --noredact 2>/dev/null | grep -a "android.title" | head -2 >> "$DIR/say.log"
-shot 07_after_next
+shot 08_after_next
 
 say "== 7) الأداء =="
 adb shell dumpsys gfxinfo "$APP" reset >/dev/null 2>&1
