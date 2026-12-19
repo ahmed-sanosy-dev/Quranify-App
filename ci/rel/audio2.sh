@@ -16,7 +16,7 @@ SUM="$DIR/summary.txt"; : > "$SUM"
 say() { echo "$*" | tee -a "$DIR/say.log" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 sum() { echo "$*" | tee -a "$SUM" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 
-APK_URL="${AUDIT_APK_URL:-https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/player-audit-6/app-x86_64-release.apk}"
+APK_URL="${AUDIT_APK_URL:-https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/player-audit-7/app-x86_64-release.apk}"
 APK="$DIR/audit.apk"
 
 cat > "$DIR/ms.py" <<'PYEOF'
@@ -354,9 +354,30 @@ PY
   return 1
 }
 
-for pair in "downloads:التنزيلات" "khatma:الختمة" "azkar:الأذكار" "tasbih:التسبيح" "asma:الأسماء الحسنى" "hadith:الحديث" "radio:الإذاعة" "videos:الفيديو" "about:عن التطبيق"; do
+for pair in "tasbih:السبحة" "asma:أسماء الله الحسنى" "hadith:الأحاديث" "radio:إذاعات القرآن" "videos:تلاوات مرئية" "reminders:التذكيرات" "widget:الودجت"; do
   visit_row "${pair%%:*}" "${pair##*:}"
 done
+
+# التراخيص: من داخل «عن التطبيق»
+visit_row licenses_about "عن التطبيق" || true
+for i in 1 2 3; do
+  xy="$(python3 "$DIR/ui.py" tap "$DIR/v_licenses_about_$i.xml" "التراخيص" 2>/dev/null)"
+  [ -n "$xy" ] && [ "$xy" != "NONE" ] && break
+done
+if [ -n "$xy" ] && [ "$xy" != "NONE" ]; then
+  adb shell input tap $xy >/dev/null 2>&1
+  sleep 3
+  shot "v_licenses"
+  dump "v_licenses_on"
+  say "row_licenses=nodes:$(python3 - "$DIR/v_licenses_on.xml" <<'PYX'
+import re, sys
+t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+print(len([x for x in re.findall(r'content-desc="([^"]+)"', t) if x.strip()]))
+PYX
+)"
+else
+  say "row_licenses=NOT_FOUND"
+fi
 
 if [ -z "$ADV" ] || [ "$ADV" = "None" ] || [ "$ADV" -le 0 ] 2>/dev/null; then
   sum "RESULT=AUDIO_NOT_ADVANCING"
