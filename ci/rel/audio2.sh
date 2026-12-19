@@ -213,10 +213,12 @@ sleep 3
 say "btn_after=$(ms)"
 shot 07_after_button
 
-adb shell cmd media_session dispatch next > "$DIR/dispatch_next.txt" 2>&1
-sleep 4
-say "after_next=$(ms)"
-adb shell dumpsys notification --noredact 2>/dev/null | grep -a "android.title" | head -2 >> "$DIR/say.log"
+say "== 6ج) التالي خمس مرات (نسبة الفشل) =="
+for n in 1 2 3 4 5; do
+  adb shell cmd media_session dispatch next > "$DIR/dispatch_next_$n.txt" 2>&1
+  sleep 4
+  say "next_$n=$(ms)"
+done
 shot 08_after_next
 
 say "== 7) الأداء =="
