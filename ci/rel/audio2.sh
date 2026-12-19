@@ -23,41 +23,47 @@ cat > "$DIR/ms.py" <<'PYEOF'
 import re, subprocess, sys
 
 def dump():
-    out = subprocess.run(["adb", "shell", "dumpsys", "media_session"],
-                         capture_output=True, text=True).stdout
+    return subprocess.run(["adb", "shell", "dumpsys", "media_session"],
+                          capture_output=True, text=True).stdout
+
+def blocks(text):
+    """يقسم الـdump لمجموعات، كل مجموعة تبدأ بسطر media-session."""
+    out, cur = [], None
+    for line in text.splitlines():
+        if re.match(r"^\s*media-session\s", line):
+            if cur is not None:
+                out.append(cur)
+            cur = [line]
+        elif cur is not None:
+            cur.append(line)
+    if cur is not None:
+        out.append(cur)
     return out
 
-def app_state(text):
-    # قسم تطبيقنا بس: من «media-session com.tarteel.app» لحد الجلسة اللي بعدها.
-    idx = text.find("media-session com.tarteel.app")
-    if idx < 0:
-        return None
-    tail = text[idx:]
-    nxt = tail.find("media-session ", 10)
-    section = tail if nxt < 0 else tail[:nxt]
-    m = re.search(r"state=PlaybackState \{([^}]*)\}", section)
-    item = re.search(r"active item id=(-?\d+)", section)
-    return {"raw": m.group(1) if m else None,
-            "item": int(item.group(1)) if item else None}
-
-def parse(raw):
-    if not raw:
-        return {"state": None, "position": None}
-    st = re.search(r"state=([A-Z]+)\((\d+)\)", raw)
-    pos = re.search(r"position=(\d+)", raw)
-    return {"state": st.group(1) if st else None,
-            "state_code": int(st.group(2)) if st else None,
-            "position": int(pos.group(1)) if pos else None}
+def app_block(text):
+    for b in blocks(text):
+        if "com.tarteel.app" in b[0]:
+            return "\n".join(b)
+    return None
 
 if __name__ == "__main__":
     text = dump()
     open(sys.argv[1] if len(sys.argv) > 1 else "/tmp/ms_full.txt", "w").write(text)
-    s = app_state(text)
-    if s is None:
-        print("NO_SESSION")
-    else:
-        p = parse(s["raw"])
-        print("%s|%s|%s" % (p["state"], p["position"], s["item"]))
+    sec = app_block(text)
+    if sec is None:
+        print("NO_SESSION"); sys.exit(0)
+    m = re.search(r"state=PlaybackState \{([^}]*)\}", sec)
+    item = re.search(r"active item id=(-?\d+)", sec)
+    if not m:
+        print("NO_STATE|None|%s" % (item.group(1) if item else "None")); sys.exit(0)
+    raw = m.group(1)
+    st = re.search(r"state=([A-Z]+)\((\d+)\)", raw)
+    pos = re.search(r"position=(\d+)", raw)
+    err = re.search(r"error=([^,}]*)", raw)
+    print("%s|%s|%s|%s" % (st.group(1) if st else "None",
+                           pos.group(1) if pos else "None",
+                           item.group(1) if item else "None",
+                           (err.group(1).strip() if err else "")))
 PYEOF
 
 ms() { python3 "$DIR/ms.py" "$DIR/media_session_full.txt"; }
@@ -76,6 +82,7 @@ fi
 
 say "== 2) التثبيت =="
 adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1
+adb shell settings put secure immersive_mode_confirmations confirmed >/dev/null 2>&1
 adb install -r -g "$APK" > "$DIR/install.txt" 2>&1
 VC="$(adb shell dumpsys package $APP | grep -m1 versionCode | tr -d '\r' | sed 's/^ *//')"
 say "install=$(tr '\n' ' ' < "$DIR/install.txt" | cut -c1-100)"
@@ -188,7 +195,7 @@ sum "position_advanced_ms=$ADV"
 
 say "== 6) أزرار الإشعار =="
 adb shell dumpsys notification --noredact > "$DIR/notification.txt" 2>&1
-grep -E "pkg=com.tarteel.app|actions=" "$DIR/notification.txt" | head -5 >> "$DIR/say.log"
+grep -E "pkg=com.tarteel.app|actions=|android.title|android.text" "$DIR/notification.txt" | head -8 >> "$DIR/say.log"
 B="$(ms)"
 adb shell cmd media_session dispatch pause > "$DIR/dispatch_pause.txt" 2>&1
 sleep 2
