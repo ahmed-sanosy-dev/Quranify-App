@@ -38,7 +38,7 @@ say "== 2) التثبيت =="
 adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1
 adb install -r -g "$APK" > "$DIR/install.txt" 2>&1
 say "install=$(tr '\n' ' ' < "$DIR/install.txt" | cut -c1-120)"
-VC="$(adb shell dumpsys package $APP | grep -m1 versionCode | tr -d '\r')"
+VC="$(adb shell dumpsys package $APP | grep -m1 versionCode | tr -d '\r' | sed 's/^ *//')"
 say "installed_$VC"
 sum "installed=$VC"
 
@@ -92,7 +92,7 @@ tap_text() {  # tap_text <xml> <needle>
 }
 
 say "== 3) تخطي الحلقة التعريفية لو ظهرت =="
-for n in "تخطي" "تخطى" "Skip"; do
+for n in "فهمت" "تخطي" "تخطى" "Skip"; do
   if tap_text "$DIR/00_home.xml" "$n"; then say "onboarding_skip=$n"; sleep 2; break; fi
 done
 
@@ -131,6 +131,7 @@ if [ "$PLAY_TAPPED" = "0" ]; then
 fi
 sleep 3
 
+adb logcat -c >/dev/null 2>&1
 say "== 5) قياس الموضع (٣ نبضات) =="
 media_state() {
   adb shell dumpsys media_session 2>/dev/null | tr -d '\r' \
@@ -166,6 +167,9 @@ sum "position_advanced_ms=$ADV"
 
 shot 04_playing
 
+adb logcat -d -v time > "$DIR/logcat.txt" 2>&1
+say "logcat_lines=$(wc -l < "$DIR/logcat.txt")"
+grep -iE "just_audio|ExoPlaybackException|AudioSource|asset|CONNECTING|tarteel.audio" "$DIR/logcat.txt" | head -15 >> "$DIR/say.log"
 say "== 6) أزرار الإشعار =="
 adb shell dumpsys notification --noredact > "$DIR/notification.txt" 2>&1
 NACT="$(grep -c "actions=" "$DIR/notification.txt")"
