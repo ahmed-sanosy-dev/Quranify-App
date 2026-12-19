@@ -277,8 +277,12 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     return EdgeInsets.fromLTRB(12, 0, 12, visible ? _miniPlayerInset : 8);
   }
 
-  /// ارتفاع الشريط الصغير + فراغ (نفس رقم `_playerInset` في صفحة المصحف).
-  static const double _miniPlayerInset = 96;
+  /// ارتفاع أعلى سطح مشغّل ممكن يبان + فراغ.
+  ///
+  /// على الرئيسية الشريط الصغير بياخد ٩٦dp، وفي صفحة القراءة الكارت بيقعد
+  /// على ١٠٨dp وارتفاعه ٦٢dp فحرفه العلوي عند ١٧٠dp (قياس ١٩ ديسمبر من
+  /// `ReadingPlayerCard.bottomOffsetFor`). الرقم بيغطي الاتنين.
+  static const double _miniPlayerInset = 176;
 
   /// R2: رسالة قصيرة بلا زرار (زي «إنت في أول سورة») بدل سكوت.
   void _showUserNotice() {
