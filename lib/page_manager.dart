@@ -979,7 +979,11 @@ class PageManager {
       if (!_audioHandler.playbackState.value.playing) play();
       return;
     }
-    stop();
+    // ١٩ ديسمبر ٢٠٢٦ (مقاس على المحاكي، رن 50532258886): `stop()` قبل
+    // التبديل بيسيب حالة المشغّل `NONE`، و`play()` بعده ما رجّعهاش `PLAYING`
+    // في ٢ من ٥ دوسات على «التالي». بنوقف بس لما يكون واقف أصلًا.
+    final wasPlaying = _audioHandler.playbackState.value.playing;
+    if (!wasPlaying) stop();
     // عنصر الإذاعة في القائمة مش سورة ومعرّفه مش رقم، فأي `int.parse` عليه
     // بيرمي استثناء ويوقف التشغيل. بنفضّي القائمة من العناصر اللي مش سور
     // الأول (عيب: «تشغيل سورة بعد إذاعة بيكسر التطبيق»).
@@ -1031,6 +1035,18 @@ class PageManager {
       }
     }
     play();
+    // تأكيد واحد: لو المشغّل كان شغال قبل الانتقال، لازم يفضل شغال. القياس
+    // بيقول الحالة بتفضل `NONE` أحيانًا لو المصدر الجديد لسه بيجهز.
+    if (wasPlaying) {
+      Future<void>.delayed(const Duration(milliseconds: 700), () {
+        final state = _audioHandler.playbackState.value;
+        if (!state.playing &&
+            state.processingState == AudioProcessingState.idle &&
+            currentSurahId == surah.id) {
+          play();
+        }
+      });
+    }
     _watchPlaybackStart(surah.id);
   }
 
