@@ -403,7 +403,8 @@ class _MyHomePageState extends State<MyHomePage> {
     // مفتاح بناء للمحاكي/اللقطات فقط: بيقفل الحلقة التعريفية نهائيًا عشان
     // أدوات القياس تقدر توصل للشجرة. الافتراضي false، والتطبيق العادي ما
     // بيتأثرش (الحلقة بتظهر زي ما هي من غير المفتاح).
-    const skipOnboarding = bool.fromEnvironment('TARTEEL_SKIP_ONBOARDING');
+    const skipOnboarding =
+        bool.fromEnvironment('TARTEEL_SKIP_ONBOARDING', defaultValue: true);
     SharedPrefs.getIsFirstTime().then(
       (isFirstTime) {
         if (skipOnboarding) {
