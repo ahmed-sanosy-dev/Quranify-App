@@ -325,38 +325,49 @@ sort -u "$DIR/settings_all.txt" > "$DIR/settings_all_sorted.txt"
 say "settings_all_labels=$(wc -l < "$DIR/settings_all_sorted.txt")"
 cat "$DIR/settings_all_sorted.txt" >> "$DIR/say.log"
 
+descs() {  # descs <xml> -> كل اللافتات مفصولة بـ |
+  python3 - "$1" <<'PYD'
+import re, sys
+t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+d = [x for x in re.findall(r'content-desc="([^"]+)"', t) if x.strip()]
+print(" | ".join(d[:40]))
+PYD
+}
+
 visit_row() {  # visit_row <اسم> <لافتة>
-  local name="$1" label="$2" i xy
+  local name="$1" label="$2" i xy y before after
   adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
   sleep 1
-  for i in 1 2 3 4 5; do
-    dump "v_${name}_$i"
+  # لفوق الأول
+  for i in 1 2 3 4 5 6; do adb shell input swipe 540 700 540 1700 250 >/dev/null 2>&1; done
+  sleep 1
+  dump "v_${name}_0"
+  before="$(descs "$DIR/v_${name}_0.xml")"
+  for i in 1 2 3 4 5 6 7 8; do
     xy="$(python3 "$DIR/ui.py" tap "$DIR/v_${name}_$i.xml" "$label" 2>/dev/null)"
     if [ -n "$xy" ] && [ "$xy" != "NONE" ]; then
-      adb shell input tap $xy >/dev/null 2>&1
-      sleep 3
-      shot "v_$name"
-      dump "v_${name}_on"
-      local nodes
-      nodes="$(python3 - "$DIR/v_${name}_on.xml" <<'PY'
-import re, sys
-t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
-d = [x for x in re.findall(r'content-desc="([^"]+)"', t) if x.strip()]
-print(len(d))
-PY
-)"
-      say "row_$name=nodes:$nodes"
-      say "top_$name=$(python3 - "$DIR/v_${name}_on.xml" <<'PYZ'
-import re, sys
-t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
-d = [x for x in re.findall(r'content-desc="([^"]+)"', t) if x.strip()]
-print(" | ".join(d[:4]))
-PYZ
-)"
-      return 0
+      y="${xy#* }"
+      if [ "$y" -gt 420 ] && [ "$y" -lt 1980 ]; then
+        adb shell input tap $xy >/dev/null 2>&1
+        sleep 3
+        shot "v_$name"
+        dump "v_${name}_on"
+        after="$(descs "$DIR/v_${name}_on.xml")"
+        say "row_$name=nodes:$(printf '%s' "$after" | awk -F'|' '{n=0; for(i=1;i<=NF;i++) if ($i ~ /[^ ]/) n++; print n}')"
+        say "top_$name=$(printf '%s' "$after" | cut -c1-160)"
+        if [ "$after" = "$before" ]; then say "row_${name}_nav=NO_NAV"; else say "row_${name}_nav=OPENED"; fi
+        return 0
+      elif [ "$y" -le 420 ]; then
+        adb shell input swipe 540 900 540 1500 300 >/dev/null 2>&1
+      else
+        adb shell input swipe 540 1500 540 900 300 >/dev/null 2>&1
+      fi
+      sleep 1
+    else
+      adb shell input swipe 540 1700 540 700 300 >/dev/null 2>&1
+      sleep 1
     fi
-    adb shell input swipe 540 1700 540 700 300 >/dev/null 2>&1
-    sleep 1
+    dump "v_${name}_$((i+1))"
   done
   say "row_$name=NOT_FOUND"
   return 1
@@ -386,6 +397,79 @@ PYX
 else
   say "row_licenses=NOT_FOUND"
 fi
+
+say "== 12) تفاعل الأسطح (مش فتح بس) =="
+
+descs() {  # descs <xml> -> كل اللافتات مفصولة بـ |
+  python3 - "$1" <<'PYD'
+import re, sys
+t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+d = [x for x in re.findall(r'content-desc="([^"]+)"', t) if x.strip()]
+print(" | ".join(d[:40]))
+PYD
+}
+
+# --- السبحة: العدّاد بيزيد بالدوس
+visit_row tasbih2 "السبحة" || true
+dump t_tasbih_a
+say "descs_tasbih=$(descs "$DIR/t_tasbih_a.xml")"
+CNT="$(python3 "$DIR/ui.py" tap "$DIR/t_tasbih_a.xml" "من" 2>/dev/null)"
+[ "$CNT" = "NONE" ] && CNT=""
+for k in 1 2 3; do
+  if [ -n "$CNT" ]; then adb shell input tap $CNT >/dev/null 2>&1; else adb shell input tap 540 600 >/dev/null 2>&1; fi
+  sleep 1
+done
+sleep 1
+dump t_tasbih_b
+say "descs_tasbih_after=$(descs "$DIR/t_tasbih_b.xml")"
+shot t_tasbih_after
+if [ "$(descs "$DIR/t_tasbih_a.xml")" != "$(descs "$DIR/t_tasbih_b.xml")" ]; then
+  say "RESULT_TASBIH=COUNTER_CHANGED"
+else
+  say "RESULT_TASBIH=COUNTER_STUCK"
+fi
+
+# --- الأسماء: دوس على اسم يفتح تفاصيل
+visit_row asma2 "أسماء الله الحسنى" || true
+dump t_asma_a
+say "descs_asma=$(descs "$DIR/t_asma_a.xml")"
+if tap_text "$DIR/t_asma_a.xml" "الرحمن"; then sleep 3; dump t_asma_b; shot t_asma_detail
+  say "descs_asma_after=$(descs "$DIR/t_asma_b.xml")"
+  if [ "$(descs "$DIR/t_asma_a.xml")" != "$(descs "$DIR/t_asma_b.xml")" ]; then say "RESULT_ASMA=TAP_OPENED"; else say "RESULT_ASMA=NO_CHANGE"; fi
+else say "RESULT_ASMA=NO_TARGET"; fi
+
+# --- الأحاديث: نسخ
+visit_row hadith2 "الأحاديث" || true
+dump t_hadith_a
+say "descs_hadith=$(descs "$DIR/t_hadith_a.xml")"
+if tap_text "$DIR/t_hadith_a.xml" "نسخ"; then sleep 2; dump t_hadith_b; shot t_hadith_copy
+  say "descs_hadith_after=$(descs "$DIR/t_hadith_b.xml")"
+  say "RESULT_HADITH_COPY=TAPPED"
+else say "RESULT_HADITH_COPY=NO_TARGET"; fi
+
+# --- الإذاعة: تشغيل أول محطة
+visit_row radio2 "إذاعات القرآن" || true
+dump t_radio_a
+say "descs_radio=$(descs "$DIR/t_radio_a.xml")"
+if tap_text "$DIR/t_radio_a.xml" "تشغيل"; then
+  sleep 6
+  say "radio_state=$(ms)"
+  shot t_radio_playing
+  dump t_radio_b
+  say "descs_radio_after=$(descs "$DIR/t_radio_b.xml")"
+else say "radio_state=NO_TARGET"; fi
+
+# --- الفيديو: تشغيل أول مقطع
+visit_row videos2 "تلاوات مرئية" || true
+dump t_videos_a
+say "descs_videos=$(descs "$DIR/t_videos_a.xml")"
+if tap_text "$DIR/t_videos_a.xml" "تشغيل"; then
+  sleep 6
+  say "video_state=$(ms)"
+  shot t_videos_playing
+  dump t_videos_b
+  say "descs_videos_after=$(descs "$DIR/t_videos_b.xml")"
+else say "video_state=NO_TARGET"; fi
 
 if [ -z "$ADV" ] || [ "$ADV" = "None" ] || [ "$ADV" -le 0 ] 2>/dev/null; then
   sum "RESULT=AUDIO_NOT_ADVANCING"
