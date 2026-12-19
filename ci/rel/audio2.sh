@@ -243,6 +243,50 @@ for i in 1 2 3 4 5; do adb shell input swipe 900 1200 200 1200 140 >/dev/null 2>
 adb shell dumpsys gfxinfo "$APP" > "$DIR/gfxinfo.txt" 2>&1
 grep -E "Total frames|Janky frames|50th percentile|90th percentile" "$DIR/gfxinfo.txt" | head -4 >> "$DIR/say.log"
 
+say "== 8) جولة الأسطح =="
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+sleep 1
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+sleep 2
+
+surface() {  # surface <اسم> <لافتة التبويب>
+  local name="$1" label="$2"
+  dump "s_$name"
+  if tap_text "$DIR/s_$name.xml" "$label"; then
+    sleep 3
+    shot "s_$name"
+    dump "s_${name}_on"
+    local nodes
+    nodes="$(python3 - "$DIR/s_${name}_on.xml" <<'PY'
+import re, sys
+t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+d = [x for x in re.findall(r'content-desc="([^"]+)"', t) if x.strip()]
+print(len(d))
+PY
+)"
+    say "surface_$name=nodes:$nodes"
+  else
+    say "surface_$name=TAB_NOT_FOUND"
+  fi
+}
+
+for pair in "favorites:مفضلة" "mushaf:المصحف" "times:المواقيت" "qibla:القبلة" "settings:الإعدادات"; do
+  surface "${pair%%:*}" "${pair##*:}"
+done
+
+say "== 8ب) شجرة الإعدادات =="
+dump s_settings_tree
+python3 - "$DIR/s_settings_tree.xml" > "$DIR/settings_nodes.txt" <<'PY'
+import re, sys
+t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+for d in re.findall(r'content-desc="([^"]+)"', t):
+    d = d.strip()
+    if d:
+        print(d.replace("\n", " | "))
+PY
+wc -l < "$DIR/settings_nodes.txt" | xargs echo "settings_nodes=" >> "$DIR/say.log"
+head -40 "$DIR/settings_nodes.txt" >> "$DIR/say.log"
+
 if [ -z "$ADV" ] || [ "$ADV" = "None" ] || [ "$ADV" -le 0 ] 2>/dev/null; then
   sum "RESULT=AUDIO_NOT_ADVANCING"
 else
