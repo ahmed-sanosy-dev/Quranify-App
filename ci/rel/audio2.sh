@@ -298,6 +298,66 @@ PY
 wc -l < "$DIR/settings_nodes.txt" | xargs echo "settings_nodes=" >> "$DIR/say.log"
 head -40 "$DIR/settings_nodes.txt" >> "$DIR/say.log"
 
+say "== 9) أسطح من الإعدادات =="
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+sleep 1
+dump s_root
+tap_text "$DIR/s_root.xml" "الإعدادات" || true
+sleep 3
+
+# جمع لافتات الإعدادات كلها بالسحب.
+: > "$DIR/settings_all.txt"
+for i in 1 2 3 4; do
+  dump "s_scroll_$i"
+  python3 - "$DIR/s_scroll_$i.xml" >> "$DIR/settings_all.txt" <<'PY'
+import re, sys
+t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+for d in re.findall(r'content-desc="([^"]+)"', t):
+    d = d.strip().replace("\n", " | ")
+    if d:
+        print(d)
+PY
+  adb shell input swipe 540 1700 540 700 300 >/dev/null 2>&1
+  sleep 1
+done
+sort -u "$DIR/settings_all.txt" > "$DIR/settings_all_sorted.txt"
+say "settings_all_labels=$(wc -l < "$DIR/settings_all_sorted.txt")"
+cat "$DIR/settings_all_sorted.txt" >> "$DIR/say.log"
+
+visit_row() {  # visit_row <اسم> <لافتة>
+  local name="$1" label="$2" i xy
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+  sleep 1
+  for i in 1 2 3 4 5; do
+    dump "v_${name}_$i"
+    xy="$(python3 "$DIR/ui.py" tap "$DIR/v_${name}_$i.xml" "$label" 2>/dev/null)"
+    if [ -n "$xy" ] && [ "$xy" != "NONE" ]; then
+      adb shell input tap $xy >/dev/null 2>&1
+      sleep 3
+      shot "v_$name"
+      dump "v_${name}_on"
+      local nodes
+      nodes="$(python3 - "$DIR/v_${name}_on.xml" <<'PY'
+import re, sys
+t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+d = [x for x in re.findall(r'content-desc="([^"]+)"', t) if x.strip()]
+print(len(d))
+PY
+)"
+      say "row_$name=nodes:$nodes"
+      return 0
+    fi
+    adb shell input swipe 540 1700 540 700 300 >/dev/null 2>&1
+    sleep 1
+  done
+  say "row_$name=NOT_FOUND"
+  return 1
+}
+
+for pair in "downloads:التنزيلات" "khatma:الختمة" "azkar:الأذكار" "tasbih:التسبيح" "asma:الأسماء الحسنى" "hadith:الحديث" "radio:الإذاعة" "videos:الفيديو" "about:عن التطبيق"; do
+  visit_row "${pair%%:*}" "${pair##*:}"
+done
+
 if [ -z "$ADV" ] || [ "$ADV" = "None" ] || [ "$ADV" -le 0 ] 2>/dev/null; then
   sum "RESULT=AUDIO_NOT_ADVANCING"
 else
