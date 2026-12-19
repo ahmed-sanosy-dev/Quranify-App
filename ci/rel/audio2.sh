@@ -16,7 +16,7 @@ SUM="$DIR/summary.txt"; : > "$SUM"
 say() { echo "$*" | tee -a "$DIR/say.log" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 sum() { echo "$*" | tee -a "$SUM" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 
-APK_URL="${AUDIT_APK_URL:-https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/player-audit-7/app-x86_64-release.apk}"
+APK_URL="${AUDIT_APK_URL:-https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/v1.0.13/app-x86_64-release.apk}"
 APK="$DIR/audit.apk"
 
 cat > "$DIR/ms.py" <<'PYEOF'
@@ -108,12 +108,13 @@ def nodes(path):
         m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", a.get("bounds") or "")
         out.append(dict(desc=desc, text=a.get("text") or "",
                         box=tuple(int(x) for x in m.groups()) if m else None,
-                        clickable=a.get("clickable") == "true"))
+                        clickable=a.get("clickable") == "true",
+                        cls=a.get("class") or ""))
     return out
 path, needle = sys.argv[2], sys.argv[3]
 ns = [n for n in nodes(path) if n["box"]]
 hits = [n for n in ns if needle and (needle in n["text"] or needle in n["desc"])]
-hits.sort(key=lambda n: not n["clickable"])  # الصفوف قابلة للدوس، العناوين لأ
+hits.sort(key=lambda n: (not n["clickable"], "Button" not in n["cls"], -(n["box"][3]-n["box"][1])))  # صف قابل للدوس قبل عنوان القسم
 if hits:
     b = hits[0]["box"]; print("%d %d" % ((b[0]+b[2])//2, (b[1]+b[3])//2)); sys.exit(0)
 print("NONE")
@@ -336,6 +337,8 @@ PYD
 
 visit_row() {  # visit_row <اسم> <لافتة>
   local name="$1" label="$2" i xy y before after
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+  sleep 1
   adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
   sleep 1
   # لفوق الأول
