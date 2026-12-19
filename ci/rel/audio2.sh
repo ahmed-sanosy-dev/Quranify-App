@@ -1,147 +1,230 @@
 #!/usr/bin/env bash
-# audio2 = نفس تشخيص audio1 بس بعد ما نستنى الشبكة تبقى جاهزة (audio1 قاس والشبكة لسه مقفولة:
-#  Active default network: none · ping 8.8.8.8 unreachable · كل الدومينات unknown host).
-#  الهدف: لو الشبكة اشتغلت، هل pos بيتحرك؟ لو اتحرك → القيد بيئة. لو وقف برضه → التطبيق.
+# ============================================================================
+# قياس المشغّل على محاكي حقيقي — ١٩ ديسمبر ٢٠٢٦
+#
+# السبب: كل قياس صوت قبل كده كان على ستريم ميت (المحاكي بلا شبكة)، فمفيش
+# رقم واحد بيقول إن الصوت بيتقدّم فعلًا. النسخة اللي بتتركّب هنا بتبني صوت
+# مدمج في التطبيق (فرع tarteel/player-audit-harness)، فالصوت بيشتغل بدون
+# شبكة، والقياس بيبقى على موضع حقيقي بيتحرك.
+#
+# المخرجات: artifacts/audio/ فيه الصور وsay.log وreport.json
+# ============================================================================
 set +e
 APP=com.tarteel.app
-DIR="${EVIDENCE:-artifacts}/shots"
+DIR="${EVIDENCE:-artifacts}/audio"
 mkdir -p "$DIR"
-APK="${APK_PATH:-apk/app-x86_64-release.apk}"
-HARNESS_SHA="$(git rev-parse HEAD 2>/dev/null | tr -d '\r\n')"
-VLABEL="audio2"
-say() { echo "$*"; echo "$*" >> "$DIR/say.log"; }
-adb_() { timeout 30 adb "$@"; }
-shot() { timeout 40 adb exec-out screencap -p > "$DIR/$1.png" 2>/dev/null; say "  shot=$1.png md5=$(md5sum "$DIR/$1.png" 2>/dev/null | cut -c1-8)"; }
-tapxy() { set -- $1; adb_ shell input tap "$1" "$2" >/dev/null 2>&1; }
-restore() { adb_ shell settings put global hide_error_dialogs 0 >/dev/null 2>&1; say "  hide_error_dialogs_restored=$(adb_ shell settings get global hide_error_dialogs 2>/dev/null | tr -d '\r')"; }
-netup() { timeout 20 adb shell ping -c 1 -W 2 8.8.8.8 2>/dev/null | tr -d '\r' | grep -q '1 packets received\|1 received'; }
+SUM="$DIR/summary.txt"; : > "$SUM"
+JSON="$DIR/report.json"
+say() { echo "$*" | tee -a "$DIR/say.log" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
+sum() { echo "$*" | tee -a "$SUM" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 
-say "== ${VLABEL}: تشخيص الصوت بعد انتظار الشبكة =="
-say "  harness_sha=${HARNESS_SHA:-UNKNOWN}"
-say "  apk_file_sha256=$(sha256sum "$APK" 2>/dev/null | cut -d' ' -f1)"
-say "  apk_file_bytes=$(stat -c%s "$APK" 2>/dev/null)"
-say "  sdk=$(adb_ shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r') abi=$(adb_ shell getprop ro.product.cpu.abi 2>/dev/null | tr -d '\r')"
+APK_URL="${AUDIT_APK_URL:-https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/player-audit-1/app-x86_64-release.apk}"
+APK="$DIR/audit.apk"
 
-say "== 1) استنى الشبكة (لحد ١٨٠ ثانية) =="
-say "  net_initial=$(adb_ shell dumpsys connectivity 2>/dev/null | tr -d '\r' | grep -m1 'Active default network' | cut -c1-120)"
-say "  ip_addr_initial=$(adb_ shell ip -o addr 2>/dev/null | tr -d '\r' | grep -v ' lo ' | head -4 | tr '\n' ';' | cut -c1-300)"
-say "  ip_route_initial=$(adb_ shell ip route 2>/dev/null | tr -d '\r' | head -4 | tr '\n' ';' | cut -c1-240)"
-OK=NO
-for k in $(seq 1 12); do
-  if netup; then OK=YES; say "  net_wait_$k=UP"; break; fi
-  say "  net_wait_$k=down ($(adb_ shell dumpsys connectivity 2>/dev/null | tr -d '\r' | grep -m1 'Active default network' | cut -c24-80))"
-  if [ "$k" = "4" ]; then
-    say "  net_action=svc_wifi_enable+svc_data_enable"
-    adb_ shell svc wifi enable >/dev/null 2>&1
-    adb_ shell svc data enable >/dev/null 2>&1
-    adb_ shell settings put global airplane_mode_on 0 >/dev/null 2>&1
-  fi
-  sleep 15
-done
-say "  net_ready=${OK}"
-say "  net_final=$(adb_ shell dumpsys connectivity 2>/dev/null | tr -d '\r' | grep -m1 'Active default network' | cut -c1-120)"
-say "  ip_addr_final=$(adb_ shell ip -o addr 2>/dev/null | tr -d '\r' | grep -v ' lo ' | head -4 | tr '\n' ';' | cut -c1-300)"
-say "  ip_route_final=$(adb_ shell ip route 2>/dev/null | tr -d '\r' | head -4 | tr '\n' ';' | cut -c1-240)"
-say "  wifi_state=$(adb_ shell dumpsys wifi 2>/dev/null | tr -d '\r' | grep -m1 -E 'Wi-Fi is|mWifiInfo' | cut -c1-160)"
-for H in 8.8.8.8 api.quran.com verses.quran.com mp3quran.net; do
-  R="$(timeout 20 adb shell ping -c 2 -W 3 $H 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-140)"
-  say "  ping_${H}=${R:-EMPTY}"
-done
-
-say "== 2) نفس فحص الصوت =="
-timeout 240 adb install -r "$APK" > "$DIR/install.txt" 2>&1
-say "  install=$(tr -d '\r' < "$DIR/install.txt" | tr '\n' ' ' | cut -c1-120)"
-adb_ shell pm clear $APP > "$DIR/pmclear.txt" 2>&1
-VC="$(adb_ shell dumpsys package $APP 2>/dev/null | grep -m1 versionCode | tr -d '\r ' | sed 's/.*versionCode=//;s/[^0-9].*//')"
-say "  installed_versionCode=${VC:-NONE} expected=${EXPECT_VC:-ANY}"
-if [ -n "${EXPECT_VC:-}" ] && [ "${EXPECT_VC}" != "0" ] && [ "${VC:-0}" != "${EXPECT_VC}" ]; then
-  say "  RESULT=BLOCKED wrong_version installed=${VC:-NONE} expected=${EXPECT_VC}"; restore; exit 0
+say "== 1) تنزيل الـAPK =="
+curl -sSL -o "$APK" "$APK_URL"
+BYTES="$(stat -c%s "$APK" 2>/dev/null || echo 0)"
+SHA="$(sha256sum "$APK" | cut -d' ' -f1)"
+say "apk_url=$APK_URL"
+say "apk_bytes=$BYTES"
+say "apk_sha256=$SHA"
+if [ "$BYTES" -lt 1000000 ]; then
+  sum "RESULT=APK_DOWNLOAD_FAILED bytes=$BYTES"
+  echo '{"result":"APK_DOWNLOAD_FAILED"}' > "$JSON"
+  exit 0
 fi
-adb_ shell am start -W -n "$APP/com.tarteel.app.MainActivity" > "$DIR/amstart.txt" 2>&1
-say "  amstart=$(tr -d '\r' < "$DIR/amstart.txt" | tr '\n' ' ' | cut -c1-120)"
-sleep 8
-adb_ shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
-adb_ shell uiautomator dump /sdcard/w.xml >/dev/null 2>&1
-adb_ shell cat /sdcard/w.xml > "$DIR/a0.xml" 2>/dev/null
-MVX="$(python3 - "$DIR/a0.xml" <<'PY'
-import re,sys
-t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
-for tag in re.findall(r'<node\b[^>]*>',t):
-    a=dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"',tag))
-    lab=((a.get('text') or '')+' '+(a.get('content-desc') or '')).strip()
-    m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]',a.get('bounds') or '')
-    if not m: continue
-    b=[int(x) for x in m.groups()]
-    if b[1]>=2100 and lab=='المصحف':
-        print('%d %d'%((b[0]+b[2])//2,(b[1]+b[3])//2)); sys.exit(0)
-print('NONE')
-PY
-)"
-say "  mushaf_tab_xy=${MVX}"
-tapxy "$MVX"; sleep 6
-adb_ shell uiautomator dump /sdcard/w.xml >/dev/null 2>&1
-adb_ shell cat /sdcard/w.xml > "$DIR/a1.xml" 2>/dev/null
-SR="$(python3 - "$DIR/a1.xml" <<'PY'
-import re,sys
-t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
-for tag in re.findall(r'<node\b[^>]*>',t):
-    a=dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"',tag))
-    lab=((a.get('text') or '')+' '+(a.get('content-desc') or '')).strip()
-    m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]',a.get('bounds') or '')
-    if not m: continue
-    b=[int(x) for x in m.groups()]
-    if 'البقرة' in lab:
-        print('%d %d'%((b[0]+b[2])//2,(b[1]+b[3])//2)); sys.exit(0)
-print('NONE')
-PY
-)"
-say "  surah_xy=${SR}"
-tapxy "$SR"; sleep 10
-shot before_play
-adb_ shell logcat -c >/dev/null 2>&1
-tapxy "924 671"; sleep 4
-adb_ shell uiautomator dump /sdcard/w.xml >/dev/null 2>&1
-adb_ shell cat /sdcard/w.xml > "$DIR/a2.xml" 2>/dev/null
-CARD="$(python3 - "$DIR/a2.xml" <<'PY'
-import re,sys
-t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
-for tag in re.findall(r'<node\b[^>]*>',t):
-    a=dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"',tag))
-    lab=((a.get('text') or '')+' '+(a.get('content-desc') or ''))
-    m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]',a.get('bounds') or '')
-    if not m: continue
-    b=[int(x) for x in m.groups()]
-    if 'تشغيل الآية' in lab:
-        print('%d %d'%((b[0]+b[2])//2,(b[1]+b[3])//2)); sys.exit(0)
-print('926 1227')
-PY
-)"
-say "  card_play_xy=${CARD}"
-tapxy "$CARD"
-for k in $(seq 1 12); do
-  sleep 5
-  adb_ shell dumpsys media_session > "$DIR/ms_t$k.txt" 2>/dev/null
-  L="$(python3 - "$DIR/ms_t$k.txt" <<'PY'
-import re,sys
-t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
-i=t.find('media-session com.tarteel.app')
-if i<0: print('tarteel=NO'); sys.exit(0)
-b=t[i:i+2500]
-m=re.search(r'state=PlaybackState \{state=([A-Z]+)\(\d+\), position=(-?\d+), buffered position=(-?\d+)',b)
-e=re.search(r'error=([^,}]+)',b)
-md=re.search(r'metadata: size=\d+, description=([^,]+),',b)
-print('state=%s pos=%s buf=%s meta=%s err=%s'%(m.group(1) if m else 'NONE',m.group(2) if m else 'NONE',m.group(3) if m else 'NONE',(md.group(1).strip() if md else 'NONE'),(e.group(1).strip() if e else 'none')))
-PY
-)"
-  say "  ms_t$((k*5))s=${L}"
-done
-shot after_play
-adb_ shell logcat -d -v time > "$DIR/logcat.txt" 2>/dev/null
-say "  logcat_lines=$(wc -l < "$DIR/logcat.txt" 2>/dev/null)"
-say "  logcat_net_errors=$(tr -d '\r' < "$DIR/logcat.txt" | grep -icE 'unable to resolve host|unknownhost|connectexception|sockettimeout|network is unreachable|failed to connect')"
-say "  logcat_net_sample=$(tr -d '\r' < "$DIR/logcat.txt" | grep -iE 'unable to resolve host|unknownhost|connectexception|sockettimeout|network is unreachable|failed to connect' | head -6 | tr '\n' '|' | cut -c1-500)"
-say "  logcat_mp3=$(tr -d '\r' < "$DIR/logcat.txt" | grep -c 'mp3.decoder')"
-say "  logcat_audio_err=$(tr -d '\r' < "$DIR/logcat.txt" | grep -iE 'AudioTrack.*error|audiotrack.*fail|write failed|underrun' | head -6 | tr '\n' '|' | cut -c1-400)"
 
-restore
-say "== نهاية ${VLABEL} =="
+say "== 2) التثبيت =="
+adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1
+adb install -r -g "$APK" > "$DIR/install.txt" 2>&1
+say "install=$(tr '\n' ' ' < "$DIR/install.txt" | cut -c1-120)"
+VC="$(adb shell dumpsys package $APP | grep -m1 versionCode | tr -d '\r')"
+say "installed_$VC"
+sum "installed=$VC"
+
+start_app() {
+  adb shell am start -W -n "$APP/com.tarteel.app.MainActivity" > "$DIR/start.txt" 2>&1
+  sleep 4
+  adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r'
+}
+FOCUS="$(start_app)"
+say "focus=$FOCUS"
+
+shot() { adb exec-out screencap -p > "$DIR/$1.png" 2>/dev/null; }
+dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$DIR/$1.xml" >/dev/null 2>&1; }
+
+shot 00_home
+dump 00_home
+
+# مساعد الشجرة: يلاقي عقدة بالنص ويدوس مركزها.
+cat > "$DIR/ui.py" <<'PYEOF'
+import re, sys
+def nodes(path):
+    t = open(path, encoding="utf-8", errors="replace").read()
+    out = []
+    for tag in re.findall(r"<node\b[^>]*>", t, re.S):
+        a = dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tag))
+        desc = a.get("content-desc") or ""
+        for k, v in (("&#10;", "\n"), ("&amp;", "&"), ("&quot;", '"'), ("&lt;", "<"), ("&gt;", ">")):
+            desc = desc.replace(k, v)
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", a.get("bounds") or "")
+        out.append(dict(desc=desc, text=a.get("text") or "",
+                        box=tuple(int(x) for x in m.groups()) if m else None,
+                        clickable=a.get("clickable") == "true"))
+    return out
+path = sys.argv[2]
+ns = [n for n in nodes(path) if n["box"]]
+needle = sys.argv[3] if len(sys.argv) > 3 else ""
+hits = [n for n in ns if needle and (needle in n["text"] or needle in n["desc"])]
+if hits:
+    b = hits[0]["box"]; print("%d %d" % ((b[0]+b[2])//2, (b[1]+b[3])//2)); sys.exit(0)
+clicks = [n for n in ns if n["clickable"]]
+if clicks:
+    b = clicks[0]["box"]; print("%d %d" % ((b[0]+b[2])//2, (b[1]+b[3])//2)); sys.exit(0)
+print("NONE")
+PYEOF
+
+tap_text() {  # tap_text <xml> <needle>
+  local xy; xy="$(python3 "$DIR/ui.py" tap "$1" "$2" 2>/dev/null)"
+  [ "$xy" = "NONE" ] || [ -z "$xy" ] && return 1
+  adb shell input tap $xy >/dev/null 2>&1
+  return 0
+}
+
+say "== 3) تخطي الحلقة التعريفية لو ظهرت =="
+for n in "تخطي" "تخطى" "Skip"; do
+  if tap_text "$DIR/00_home.xml" "$n"; then say "onboarding_skip=$n"; sleep 2; break; fi
+done
+
+say "== 4) فتح المشغّل =="
+dump 01_list
+if tap_text "$DIR/01_list.xml" "الفاتحة"; then
+  say "surah_tap=الفاتحة"
+else
+  say "surah_tap=NONE"
+fi
+sleep 4
+shot 02_player
+dump 02_player
+FOCUS2="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+say "focus_after_tap=$FOCUS2"
+
+# لو ظهر مشغّل صغير في الرئيسية، دوس عليه يفتح المشغل الكامل.
+if tap_text "$DIR/02_player.xml" "فتح المشغّل"; then
+  say "open_player=mini_bar"
+  sleep 4
+  shot 03_player_full
+  dump 03_player_full
+fi
+
+# زر التشغيل: أسماء محتملة في شجرة الإتاحة.
+PLAY_TAPPED=0
+for n in "تشغيل" "تشغيل التلاوة" "Play" "استئناف"; do
+  if tap_text "$DIR/03_player_full.xml" "$n" || tap_text "$DIR/02_player.xml" "$n"; then
+    say "play_tap=$n"; PLAY_TAPPED=1; break
+  fi
+done
+if [ "$PLAY_TAPPED" = "0" ]; then
+  # آخر حل: زر التشغيل في وسط الشاشة تقريبًا في المشغل.
+  say "play_tap=coordinate_fallback"
+  adb shell input tap 540 1560 >/dev/null 2>&1
+fi
+sleep 3
+
+say "== 5) قياس الموضع (٣ نبضات) =="
+media_state() {
+  adb shell dumpsys media_session 2>/dev/null | tr -d '\r' \
+    | grep -E "state=PlaybackState|metadata: size" | head -3
+}
+pos_of() {
+  adb shell dumpsys media_session 2>/dev/null | tr -d '\r' \
+    | grep -oE "state=PlaybackState \{[^}]*\}" | head -1
+}
+P0="$(pos_of)"; sleep 5; P1="$(pos_of)"; sleep 5; P2="$(pos_of)"
+say "pos_t0=$P0"
+say "pos_t5=$P1"
+say "pos_t10=$P2"
+media_state >> "$DIR/media_session.txt"
+adb shell dumpsys media_session > "$DIR/media_session_full.txt" 2>&1
+adb shell dumpsys audio > "$DIR/dumpsys_audio.txt" 2>&1
+
+python3 - "$P0" "$P1" "$P2" > "$DIR/position.json" <<'PYEOF'
+import re, sys, json
+def ms(s):
+    m = re.search(r"position=(\d+)", s or "")
+    return int(m.group(1)) if m else -1
+def st(s):
+    m = re.search(r"state=(\d+)", s or "")
+    return int(m.group(1)) if m else -1
+p = [ms(x) for x in sys.argv[1:4]]
+print(json.dumps({"positions_ms": p, "states": [st(x) for x in sys.argv[1:4]],
+                  "advanced_ms": (p[-1]-p[0]) if min(p) >= 0 else None}))
+PYEOF
+ADV="$(python3 -c "import json;print(json.load(open('$DIR/position.json'))['advanced_ms'])")"
+say "position_advanced_ms=$ADV"
+sum "position_advanced_ms=$ADV"
+
+shot 04_playing
+
+say "== 6) أزرار الإشعار =="
+adb shell dumpsys notification --noredact > "$DIR/notification.txt" 2>&1
+NACT="$(grep -c "actions=" "$DIR/notification.txt")"
+say "notification_action_lines=$NACT"
+grep -E "android.title=|actions=" "$DIR/notification.txt" | head -6 | tee -a "$DIR/say.log" >/dev/null
+
+BEFORE="$(pos_of)"
+adb shell cmd media_session dispatch pause > "$DIR/dispatch_pause.txt" 2>&1
+sleep 2
+PAUSED="$(pos_of)"
+adb shell cmd media_session dispatch play > "$DIR/dispatch_play.txt" 2>&1
+sleep 2
+RESUMED="$(pos_of)"
+say "dispatch_pause_before=$BEFORE"
+say "dispatch_pause_after=$PAUSED"
+say "dispatch_play_after=$RESUMED"
+shot 05_after_dispatch
+
+adb shell cmd media_session dispatch next > "$DIR/dispatch_next.txt" 2>&1
+sleep 3
+AFTER_NEXT="$(adb shell dumpsys media_session 2>/dev/null | tr -d '\r' | grep -m1 "metadata:" | cut -c1-120)"
+say "after_next_metadata=$AFTER_NEXT"
+
+say "== 7) الأداء (إطارات) =="
+adb shell dumpsys gfxinfo "$APP" reset >/dev/null 2>&1
+for i in 1 2 3 4 5; do adb shell input swipe 900 1200 200 1200 140 >/dev/null 2>&1; sleep 1; done
+adb shell dumpsys gfxinfo "$APP" > "$DIR/gfxinfo.txt" 2>&1
+grep -E "Total frames|Janky frames|50th percentile|90th percentile|99th percentile" "$DIR/gfxinfo.txt" | head -6 | tee -a "$DIR/say.log" >/dev/null
+
+python3 - "$DIR" <<'PYEOF'
+import json, os, re, sys
+d = sys.argv[1]
+pos = json.load(open(os.path.join(d, "position.json"))) if os.path.exists(os.path.join(d, "position.json")) else {}
+say = open(os.path.join(d, "say.log"), encoding="utf-8", errors="replace").read() if os.path.exists(os.path.join(d, "say.log")) else ""
+def grab(key):
+    m = re.search(rf"^{key}=(.*)$", say, re.M)
+    return m.group(1).strip() if m else None
+rep = {
+  "apk_bytes": grab("apk_bytes"),
+  "apk_sha256": grab("apk_sha256"),
+  "installed": grab("installed"),
+  "focus": grab("focus"),
+  "focus_after_tap": grab("focus_after_tap"),
+  "surah_tap": grab("surah_tap"),
+  "play_tap": grab("play_tap"),
+  "positions_ms": pos.get("positions_ms"),
+  "position_advanced_ms": pos.get("advanced_ms"),
+  "states": pos.get("states"),
+  "dispatch_pause_before": grab("dispatch_pause_before"),
+  "dispatch_pause_after": grab("dispatch_pause_after"),
+  "dispatch_play_after": grab("dispatch_play_after"),
+}
+json.dump(rep, open(os.path.join(d, "report.json"), "w"), ensure_ascii=False, indent=1)
+print(json.dumps(rep, ensure_ascii=False))
+PYEOF
+
+if [ -z "$ADV" ] || [ "$ADV" = "None" ] || [ "$ADV" -le 0 ] 2>/dev/null; then
+  sum "RESULT=AUDIO_NOT_ADVANCING"
+else
+  sum "RESULT=AUDIO_ADVANCING advanced_ms=$ADV"
+fi
+exit 0
