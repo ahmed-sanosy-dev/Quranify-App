@@ -266,6 +266,20 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     super.dispose();
   }
 
+  /// مسافة السنيك-بار من تحت.
+  ///
+  /// عيب (١٩ ديسمبر ٢٠٢٦، مقاس على المحاكي): سنيك-بار «مفيش اتصال بالإنترنت»
+  /// كان بيقعد فوق الشريط الصغير ويغطي زر «فتح المشغّل»، فالمستخدم مش قادر
+  /// يفتح المشغل وهو أوفلاين. السنيك-بار بقى عائم وفوق الشريط لما يبان.
+  EdgeInsets _snackMargin() {
+    final visible = getIt.isRegistered<PageManager>() &&
+        getIt<PageManager>().currentSongTitleNotifier.value.isNotEmpty;
+    return EdgeInsets.fromLTRB(12, 0, 12, visible ? _miniPlayerInset : 8);
+  }
+
+  /// ارتفاع الشريط الصغير + فراغ (نفس رقم `_playerInset` في صفحة المصحف).
+  static const double _miniPlayerInset = 96;
+
   /// R2: رسالة قصيرة بلا زرار (زي «إنت في أول سورة») بدل سكوت.
   void _showUserNotice() {
     final notice = getIt<PageManager>().userNoticeNotifier.value;
@@ -273,6 +287,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     if (notice == null || messengerContext == null) return;
     _messengerKey.currentState?.showSnackBar(SnackBar(
       content: Text(notice),
+      behavior: SnackBarBehavior.floating,
+      margin: _snackMargin(),
       duration: const Duration(seconds: 3),
     ));
     getIt<PageManager>().userNoticeNotifier.value = null;
@@ -293,6 +309,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     // R2: رسالة عربية + زرار «جرّب تاني» بيعيد نفس العملية اللي فشلت.
     _messengerKey.currentState?.showSnackBar(SnackBar(
       content: Text(message),
+      behavior: SnackBarBehavior.floating,
+      margin: _snackMargin(),
       duration: const Duration(seconds: 6),
       action: SnackBarAction(
         label: l10n.retry,
