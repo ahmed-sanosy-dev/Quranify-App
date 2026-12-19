@@ -15,6 +15,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:provider/provider.dart';
+import 'package:quran_fi/components/hijri_banner.dart';
 import 'package:quran_fi/components/player_shapes.dart';
 import 'package:quran_fi/components/reciter_picker.dart';
 import 'package:quran_fi/components/sound_icon.dart';
@@ -241,6 +242,10 @@ class AaTolerantComparator implements GoldenFileComparator {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  // تاريخ هجري ثابت: الجولدن المتسجّل «٨ رجب ١٤٤٨» = ١٧ ديسمبر ٢٠٢٦.
+  // من غير التثبيت، كل جولدن فيه سطر التاريخ بيفشل بعد يومين.
+  HijriBanner.debugToday = DateTime(2026, 12, 17);
+  tearDownAll(() => HijriBanner.debugToday = null);
   // قاعدة بيانات المناطق الزمنية — الجولدنهات بتتوقّت بجدار القاهرة.
   tzdata.initializeTimeZones();
   goldenFileComparator = AaTolerantComparator(goldenFileComparator);

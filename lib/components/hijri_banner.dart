@@ -13,12 +13,22 @@ class HijriBanner extends StatelessWidget {
   /// للاختبار: تاريخ ميلادي ثابت بدل «النهاردة».
   final DateTime? date;
 
+  /// ساعة ثابتة للاختبارات.
+  ///
+  /// عيب (١٩ ديسمبر ٢٠٢٦): جولدنز الرئيسية في `test/shots` كانت بتفشل كل ما
+  /// التاريخ الهجري يتغيّر — الجولدن المتسجّل «٨ رجب ١٤٤٨» والنهاردة «١٠ رجب».
+  /// الجولدن ما ينفعش يعتمد على ساعة الجهاز.
+  @visibleForTesting
+  static DateTime? debugToday;
+
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final hijri = HijriDate.fromGregorian(date ?? DateTime.now());
+    final hijri = HijriDate.fromGregorian(
+      date ?? debugToday ?? DateTime.now(),
+    );
     return Semantics(
       button: onTap != null,
       label: hijri.confirmed
