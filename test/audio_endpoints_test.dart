@@ -36,6 +36,15 @@ void main() {
     expect(await fetchAyahWords(surah: 1, ayah: 1), isEmpty);
   });
 
+  test('وضع الملفات المدمجة: روابط asset لمصدر الهارنس', () {
+    AudioEndpoints.debugOverride = AudioEndpoints.assetMode;
+    expect(AudioEndpoints.usesAssets, isTrue);
+    expect(AudioEndpoints.surahUrl(1),
+        'asset:///assets/audio/harness/surah/1.mp3');
+    expect(AudioEndpoints.ayahUrl(1, 2),
+        'asset:///assets/audio/harness/ayah/1-2.mp3');
+  });
+
   test('شرطة زايدة في القاعدة ماتعملش // في الرابط', () {
     AudioEndpoints.debugOverride = 'http://10.0.2.2:8099///';
     expect(AudioEndpoints.surahUrl(2), 'http://10.0.2.2:8099/surah/2.mp3');
