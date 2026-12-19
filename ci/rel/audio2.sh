@@ -144,56 +144,50 @@ dump 02_player
 say "focus_after_tap=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
 say "state_after_surah=$(ms)"
 
-say "== 5) التشغيل =="
-PLAY_TAPPED=0
-for n in "تشغيل" "استئناف" "Play"; do
-  if tap_text "$DIR/02_player.xml" "$n"; then say "play_tap=$n"; PLAY_TAPPED=1; break; fi
-done
-[ "$PLAY_TAPPED" = "0" ] && say "play_tap=NONE"
-sleep 4
-shot 03_player_full
-dump 03_player_full
-S0="$(ms)"; say "state_after_play=$S0"
-sleep 5
-S1="$(ms)"; say "state_t5=$S1"
-sleep 5
-S2="$(ms)"; say "state_t10=$S2"
+say "== 5) قياس التشغيل (بالإيقاف مش بالقراءة اللحظية) =="
+say "state_after_surah=$(ms)"
+adb shell cmd media_session dispatch play >/dev/null 2>&1
+sleep 8
+adb shell cmd media_session dispatch pause > "$DIR/dispatch_pause1.txt" 2>&1
+sleep 2
+P1="$(ms)"; say "pause1=$P1"
+shot 04_paused
+adb shell cmd media_session dispatch play >/dev/null 2>&1
+sleep 10
+adb shell cmd media_session dispatch pause > "$DIR/dispatch_pause2.txt" 2>&1
+sleep 2
+P2="$(ms)"; say "pause2=$P2"
+adb shell cmd media_session dispatch play >/dev/null 2>&1
+sleep 1
 shot 04_playing
 
-python3 - "$DIR" <<'PYEOF'
-import json, os, re, sys
-d = sys.argv[1]
-def grab(key, text):
-    m = re.search(rf"^{key}=(.*)$", text, re.M)
-    return m.group(1).strip() if m else None
-say = open(os.path.join(d, "say.log"), encoding="utf-8", errors="replace").read()
-def pos(key):
-    v = grab(key, say) or ""
+python3 - "$DIR" "$P1" "$P2" <<'PYEOF'
+import json, os, sys
+d, p1, p2 = sys.argv[1], sys.argv[2], sys.argv[3]
+def pos(v):
     parts = v.split("|")
     return int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else None
-p0, p1, p2 = pos("state_after_play"), pos("state_t5"), pos("state_t10")
-rep = {
-  "apk_sha256": grab("apk_sha256", say),
-  "installed": grab("installed_versionCode", say),
-  "onboarding_skip": grab("onboarding_skip", say),
-  "surah_tap": grab("surah_tap", say),
-  "play_tap": grab("play_tap", say),
-  "state_after_surah": grab("state_after_surah", say),
-  "state_after_play": grab("state_after_play", say),
-  "state_t5": grab("state_t5", say),
-  "state_t10": grab("state_t10", say),
-  "positions_ms": [p0, p1, p2],
-  "advanced_ms": (p2 - p0) if None not in (p0, p2) else None,
-}
-json.dump(rep, open(os.path.join(d, "report.json"), "w"), ensure_ascii=False, indent=1)
+def st(v):
+    return v.split("|")[0] if v else None
+a, b = pos(p1), pos(p2)
+rep = {"pause1": p1, "pause2": p2, "state1": st(p1), "state2": st(p2),
+       "advanced_ms": (b - a) if None not in (a, b) else None}
+json.dump(rep, open(os.path.join(d, "position.json"), "w"), ensure_ascii=False, indent=1)
 print(json.dumps(rep, ensure_ascii=False))
 PYEOF
-
-ADV="$(python3 -c "import json;print(json.load(open('$DIR/report.json'))['advanced_ms'])")"
+ADV="$(python3 -c "import json;print(json.load(open('$DIR/position.json'))['advanced_ms'])")"
 say "position_advanced_ms=$ADV"
-sum "position_advanced_ms=$ADV"
 
-say "== 6) أزرار الإشعار =="
+say "== 6) المشغل المنفصل =="
+dump 05_player_screen
+if tap_text "$DIR/05_player_screen.xml" "فتح المشغّل"; then say "open_player=mini_bar"; else say "open_player=NONE"; fi
+sleep 4
+shot 06_standalone_player
+dump 06_standalone_player
+say "focus_in_player=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+say "state_in_player=$(ms)"
+
+say "== 6ب) أزرار الإشعار + التالي =="
 adb shell dumpsys notification --noredact > "$DIR/notification.txt" 2>&1
 grep -E "pkg=com.tarteel.app|actions=|android.title|android.text" "$DIR/notification.txt" | head -8 >> "$DIR/say.log"
 B="$(ms)"
@@ -207,9 +201,10 @@ say "dispatch_pause_before=$B"
 say "dispatch_pause_after=$PA"
 say "dispatch_play_after=$PL"
 adb shell cmd media_session dispatch next > "$DIR/dispatch_next.txt" 2>&1
-sleep 3
+sleep 4
 say "after_next=$(ms)"
-shot 05_after_dispatch
+adb shell dumpsys notification --noredact 2>/dev/null | grep -a "android.title" | head -2 >> "$DIR/say.log"
+shot 07_after_next
 
 say "== 7) الأداء =="
 adb shell dumpsys gfxinfo "$APP" reset >/dev/null 2>&1
