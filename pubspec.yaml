@@ -110,6 +110,10 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/audio/
+    # هارنس القياس فقط (فرع tarteel/player-audit-harness): صوت مدمج عشان
+    # المحاكي يشتغل بدون شبكة. مش موجود على فرع التسليم.
+    - assets/audio/harness/surah/
+    - assets/audio/harness/ayah/
     - assets/images/
     - assets/splash/
     - assets/azkar/

@@ -9,8 +9,8 @@ import 'package:quran_fi/services/word_audio.dart';
 void main() {
   tearDown(() => AudioEndpoints.debugOverride = null);
 
-  test('بدون تجاوز: مفيش تغيير على سلوك الإنتاج', () {
-    expect(AudioEndpoints.hasOverride, isFalse);
+  test('فرع الهارنس: وضع الملفات المدمجة مفعّل من البناء', () {
+    expect(AudioEndpoints.harnessAssets, isTrue);
   });
 
   test('التجاوز بيوجّه صوت السورة للمصدر المحلي قبل أي نداء شبكة', () async {
