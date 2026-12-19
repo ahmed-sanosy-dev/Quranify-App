@@ -16,7 +16,7 @@ SUM="$DIR/summary.txt"; : > "$SUM"
 say() { echo "$*" | tee -a "$DIR/say.log" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 sum() { echo "$*" | tee -a "$SUM" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 
-APK_URL="${AUDIT_APK_URL:-https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/player-audit-5/app-x86_64-release.apk}"
+APK_URL="${AUDIT_APK_URL:-https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/player-audit-2/app-x86_64-release.apk}"
 APK="$DIR/audit.apk"
 
 cat > "$DIR/ms.py" <<'PYEOF'
@@ -220,6 +220,22 @@ for n in 1 2 3 4 5; do
   say "next_$n=$(ms)"
 done
 shot 08_after_next
+
+say "== 6د) صفحة مليانة: الكارت بيغطي نص؟ =="
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+sleep 1
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+sleep 2
+dump 09_home
+if tap_text "$DIR/09_home.xml" "البقرة"; then say "long_surah_tap=البقرة"; else say "long_surah_tap=NONE"; fi
+sleep 6
+shot 09_full_page
+dump 09_full_page
+say "state_full_page=$(ms)"
+adb shell cmd media_session dispatch play >/dev/null 2>&1
+sleep 3
+shot 09b_full_page_playing
+say "state_full_page_playing=$(ms)"
 
 say "== 7) الأداء =="
 adb shell dumpsys gfxinfo "$APP" reset >/dev/null 2>&1
