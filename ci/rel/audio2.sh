@@ -336,19 +336,27 @@ sort -u "$DIR/settings_all.txt" > "$DIR/settings_all_sorted.txt"
 say "settings_all_labels=$(wc -l < "$DIR/settings_all_sorted.txt")"
 cat "$DIR/settings_all_sorted.txt" >> "$DIR/say.log"
 
-visit_row() {  # visit_row <اسم> <لافتة>
-  local name="$1" label="$2" i xy y before after
+goto_settings() {
   local k probe
-  for k in 1 2 3 4; do
-    probe="$(descs "$DIR/s_settings_tree.xml" 2>/dev/null)"
-    dump "back_${name}_$k"
-    probe="$(descs "$DIR/back_${name}_$k.xml")"
-    case "$probe" in
-      *"المحتوى"*) break ;;
-    esac
+  for k in 1 2 3; do
+    dump "gs_$k"
+    probe="$(descs "$DIR/gs_$k.xml")"
+    case "$probe" in *"المحتوى"*) return 0 ;; esac
     adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
     sleep 1
   done
+  # آخر حل: تبويب الإعدادات في شريط التنقل
+  adb shell input tap 150 2163 >/dev/null 2>&1
+  sleep 2
+  dump "gs_nav"
+  probe="$(descs "$DIR/gs_nav.xml")"
+  case "$probe" in *"المحتوى"*) return 0 ;; esac
+  return 1
+}
+
+visit_row() {  # visit_row <اسم> <لافتة>
+  local name="$1" label="$2" i xy y before after
+  goto_settings || true
   # لفوق الأول
   for i in 1 2 3 4 5 6; do adb shell input swipe 540 700 540 1700 250 >/dev/null 2>&1; done
   sleep 1
@@ -361,9 +369,24 @@ visit_row() {  # visit_row <اسم> <لافتة>
       if [ "$y" -gt 300 ] && [ "$y" -lt 2140 ]; then
         adb shell input tap $xy >/dev/null 2>&1
         sleep 3
-        shot "v_$name"
         dump "v_${name}_on"
         after="$(descs "$DIR/v_${name}_on.xml")"
+        # لو ما فتحش: قرّب الصف لنص الشاشة وجرّب تاني
+        local t=1
+        while [ "$after" = "$before" ] && [ "$t" -le 3 ]; do
+          adb shell input swipe 540 $((y+80)) 540 $((y-400)) 300 >/dev/null 2>&1
+          sleep 1
+          dump "v_${name}_retry$t"
+          xy="$(python3 "$DIR/ui.py" tap "$DIR/v_${name}_retry$t.xml" "$label" 2>/dev/null)"
+          if [ -z "$xy" ] || [ "$xy" = "NONE" ]; then break; fi
+          y="${xy#* }"
+          adb shell input tap $xy >/dev/null 2>&1
+          sleep 3
+          dump "v_${name}_on"
+          after="$(descs "$DIR/v_${name}_on.xml")"
+          t=$((t+1))
+        done
+        shot "v_$name"
         say "row_$name=nodes:$(printf '%s' "$after" | awk -F'|' '{n=0; for(i=1;i<=NF;i++) if ($i ~ /[^ ]/) n++; print n}')"
         say "top_$name=$(printf '%s' "$after" | cut -c1-160)"
         if [ "$after" = "$before" ]; then say "row_${name}_nav=NO_NAV"; else say "row_${name}_nav=OPENED"; fi
@@ -390,10 +413,8 @@ done
 
 # التراخيص: من داخل «عن التطبيق»
 visit_row licenses_about "عن التطبيق" || true
-for i in 1 2 3; do
-  xy="$(python3 "$DIR/ui.py" tap "$DIR/v_licenses_about_$i.xml" "التراخيص" 2>/dev/null)"
-  [ -n "$xy" ] && [ "$xy" != "NONE" ] && break
-done
+xy="$(python3 "$DIR/ui.py" tap "$DIR/v_licenses_about_on.xml" "التراخيص" 2>/dev/null)"
+[ -z "$xy" ] && xy="NONE"
 if [ -n "$xy" ] && [ "$xy" != "NONE" ]; then
   adb shell input tap $xy >/dev/null 2>&1
   sleep 3
@@ -405,6 +426,8 @@ t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
 print(len([x for x in re.findall(r'content-desc="([^"]+)"', t) if x.strip()]))
 PYX
 )"
+  say "top_licenses=$(descs "$DIR/v_licenses_on.xml" | cut -c1-300)"
+  say "row_licenses_nav=$( [ "$(descs "$DIR/v_licenses_on.xml")" = "$(descs "$DIR/v_licenses_about_on.xml")" ] && echo NO_NAV || echo OPENED )"
 else
   say "row_licenses=NOT_FOUND"
 fi
