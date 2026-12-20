@@ -16,7 +16,7 @@ SUM="$DIR/summary.txt"; : > "$SUM"
 say() { echo "$*" | tee -a "$DIR/say.log" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 sum() { echo "$*" | tee -a "$SUM" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 
-APK_URL="${AUDIT_APK_URL:-https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/v1.0.13/app-x86_64-release.apk}"
+APK_URL="${AUDIT_APK_URL:-https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/v1.0.16/app-x86_64-release.apk}"
 APK="$DIR/audit.apk"
 
 cat > "$DIR/ms.py" <<'PYEOF'
@@ -496,50 +496,55 @@ if tap_text "$DIR/t_videos_a.xml" "افتح التلاوة"; then
   say "descs_videos_after=$(descs "$DIR/t_videos_b.xml")"
 else say "video_state=NO_TARGET"; fi
 
-say "== 13) إعادة تشغيل نظيفة ثم الثيم والتفسير =="
-nav_label() {  # nav_label <لافتة التبويب>
-  dump "nav_$1"
-  tap_text "$DIR/nav_$1.xml" "$1" || true
+say "== 13) الثيم بإعادة تشغيل + تنزيل سورة =="
+relaunch() {
+  adb shell am force-stop com.tarteel.app >/dev/null 2>&1
   sleep 2
+  adb shell monkey -p com.tarteel.app -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  sleep 9
 }
 
-adb shell am force-stop com.tarteel.app >/dev/null 2>&1
-sleep 2
-adb shell monkey -p com.tarteel.app -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-sleep 9
-shot clean_home
-dump clean_home
-say "descs_clean_home=$(descs "$DIR/clean_home.xml" | cut -c1-200)"
+relaunch
+shot theme_home_a
+dump theme_home_a
+say "descs_theme_home_a=$(descs "$DIR/theme_home_a.xml" | cut -c1-120)"
 
-# (أ) الثيم: من الإعدادات اختار «نيلي» ثم ارجع للمصحف وصوّر
-nav_label "الإعدادات"
-dump th_set
+# (أ) اختيار «نيلي» ثم إعادة تشغيل: الثيم محفوظ؟
+dump th_nav
+tap_text "$DIR/th_nav.xml" "الإعدادات" || true
+sleep 3
 for i in 1 2 3 4; do adb shell input swipe 540 700 540 1700 250 >/dev/null 2>&1; done
 sleep 1
 dump th_set
-if tap_text "$DIR/th_set.xml" "نيلي"; then sleep 2; say "theme_tap=نيلي"; else say "theme_tap=NOT_FOUND"; fi
-nav_label "المصحف"
-shot th_after
-say "descs_th_after=$(descs "$DIR/th_after.xml" 2>/dev/null | cut -c1-160)"
-say "theme_md5_before=$(md5sum "$DIR/clean_home.png" | cut -d' ' -f1)"
-say "theme_md5_after=$(md5sum "$DIR/th_after.png" | cut -d' ' -f1)"
+say "descs_th_set=$(descs "$DIR/th_set.xml" | cut -c1-160)"
+if tap_text "$DIR/th_set.xml" "نيلي"; then sleep 3; say "theme_tap=نيلي"; else say "theme_tap=NOT_FOUND"; fi
+relaunch
+shot theme_home_b
+dump theme_home_b
+say "descs_theme_home_b=$(descs "$DIR/theme_home_b.xml" | cut -c1-120)"
+say "theme_md5_a=$(md5sum "$DIR/theme_home_a.png" | cut -d' ' -f1)"
+say "theme_md5_b=$(md5sum "$DIR/theme_home_b.png" | cut -d' ' -f1)"
+say "RESULT_THEME=$( [ "$(md5sum "$DIR/theme_home_a.png" | cut -d' ' -f1)" = "$(md5sum "$DIR/theme_home_b.png" | cut -d' ' -f1)" ] && echo SAME_PIXELS || echo CHANGED_PIXELS )"
 
-# (ب) التفسير: الفاتحة ← ضغط مطوّل على آية ← تفسير
-dump tf_list
-tap_text "$DIR/tf_list.xml" "الفاتحة" || true
-sleep 6
-dump tf_page
-say "descs_tf_page=$(descs "$DIR/tf_page.xml" | cut -c1-200)"
-adb shell input swipe 540 1100 540 1100 900 >/dev/null 2>&1
-sleep 3
-dump tf_sheet
-say "descs_tf_sheet=$(descs "$DIR/tf_sheet.xml" | cut -c1-260)"
-if tap_text "$DIR/tf_sheet.xml" "تفسير"; then
-  sleep 4; shot tf_tafsir; dump tf_tafsir
-  say "descs_tafsir=$(descs "$DIR/tf_tafsir.xml" | cut -c1-260)"
-  say "RESULT_TAFSIR=OPENED"
+# (ب) تنزيل سورة: من الرئيسية لسورة ثم زرار التنزيل في المشغّل
+dump dl_home
+if tap_text "$DIR/dl_home.xml" "الفاتحة"; then sleep 6; else say "dl_open=NONE"; fi
+dump dl_player
+say "descs_dl_player=$(descs "$DIR/dl_player.xml" | cut -c1-220)"
+DL="$(python3 "$DIR/ui.py" tap "$DIR/dl_player.xml" "تنزيل" 2>/dev/null)"
+if [ -n "$DL" ] && [ "$DL" != "NONE" ]; then
+  adb shell input tap $DL >/dev/null 2>&1
+  say "download_tap=ok"
+  sleep 20
+  shot dl_after
+  dump dl_after
+  say "descs_dl_after=$(descs "$DIR/dl_after.xml" | cut -c1-220)"
+  dump dl_nav
+  tap_text "$DIR/dl_nav.xml" "الإعدادات" || true
+  sleep 2
+  visit_row downloads2 "التنزيلات" || true
 else
-  say "RESULT_TAFSIR=NO_TARGET"
+  say "download_tap=NO_TARGET"
 fi
 
 if [ -z "$ADV" ] || [ "$ADV" = "None" ] || [ "$ADV" -le 0 ] 2>/dev/null; then
