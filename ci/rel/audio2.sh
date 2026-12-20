@@ -539,10 +539,17 @@ adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
 sleep 3
 dump tf_page
 say "descs_tf_page=$(descs "$DIR/tf_page.xml" | cut -c1-200)"
-adb shell input swipe 540 1200 540 1200 900 >/dev/null 2>&1
+# دوسة واحدة على آية = بطاقة خيارات الآية (تشغيل · تفسير · نسخ · مشاركة · حفظ)
+adb shell input tap 540 1200 >/dev/null 2>&1
 sleep 3
 dump tf_sheet
 say "descs_tf_sheet=$(descs "$DIR/tf_sheet.xml" | cut -c1-300)"
+if ! tap_text "$DIR/tf_sheet.xml" "تفسير"; then
+  adb shell input tap 540 900 >/dev/null 2>&1
+  sleep 3
+  dump tf_sheet
+  say "descs_tf_sheet2=$(descs "$DIR/tf_sheet.xml" | cut -c1-300)"
+fi
 if tap_text "$DIR/tf_sheet.xml" "تفسير"; then
   sleep 5; shot tf_tafsir; dump tf_tafsir
   say "descs_tafsir=$(descs "$DIR/tf_tafsir.xml" | cut -c1-300)"
