@@ -15,6 +15,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:provider/provider.dart';
+import 'package:quran_fi/components/adhan_exact_banner.dart';
 import 'package:quran_fi/components/hijri_banner.dart';
 import 'package:quran_fi/components/player_shapes.dart';
 import 'package:quran_fi/components/reciter_picker.dart';

@@ -154,7 +154,7 @@ class _AdhanExactBannerState extends State<AdhanExactBanner>
               Expanded(
                 child: Text(
                   widget.message ??
-                      debugMessageOverride ??
+                      AdhanExactBanner.debugMessageOverride ??
                       AdhanPermissionNotice.line,
                   style: TextStyle(
                     fontFamily: TarteelTokens.bodyFontFamily,
