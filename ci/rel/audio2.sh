@@ -16,7 +16,7 @@ SUM="$DIR/summary.txt"; : > "$SUM"
 say() { echo "$*" | tee -a "$DIR/say.log" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 sum() { echo "$*" | tee -a "$SUM" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 
-APK_URL="${AUDIT_APK_URL:-https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/v1.0.16/app-x86_64-release.apk}"
+APK_URL="${AUDIT_APK_URL:-https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/v1.0.17/app-x86_64-release.apk}"
 APK="$DIR/audit.apk"
 
 cat > "$DIR/ms.py" <<'PYEOF'
@@ -534,11 +534,11 @@ say "RESULT_THEME=$( [ "$(md5sum "$DIR/theme_home_a.png" | cut -d' ' -f1)" = "$(
 relaunch
 dump tf_home
 XY="$(python3 "$DIR/ui.py" tap "$DIR/tf_home.xml" "الفاتحة" all 2>/dev/null | sort -k2 -n | tail -1)"
-if [ -n "$XY" ] && [ "$XY" != "NONE" ]; then adb shell input tap $XY >/dev/null 2>&1; sleep 7; fi
-adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
-sleep 3
+if [ -n "$XY" ] && [ "$XY" != "NONE" ]; then adb shell input tap $XY >/dev/null 2>&1; sleep 8; fi
+# الدوس على سورة بيفتح سطح القراءة (صفحات المصحف) — مفيش رجوع هنا
 dump tf_page
 say "descs_tf_page=$(descs "$DIR/tf_page.xml" | cut -c1-200)"
+say "flutter_err=$(adb shell logcat -d 2>/dev/null | grep -iE 'flutter|Exception' | tail -3 | tr '\n' ' ' | cut -c1-300)"
 # دوسة واحدة على آية = بطاقة خيارات الآية (تشغيل · تفسير · نسخ · مشاركة · حفظ)
 adb shell input tap 540 1200 >/dev/null 2>&1
 sleep 3
@@ -577,9 +577,7 @@ shot vb_settings
 relaunch
 dump vb_home
 XY="$(python3 "$DIR/ui.py" tap "$DIR/vb_home.xml" "الفاتحة" all 2>/dev/null | sort -k2 -n | tail -1)"
-if [ -n "$XY" ] && [ "$XY" != "NONE" ]; then adb shell input tap $XY >/dev/null 2>&1; sleep 7; fi
-adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
-sleep 2
+if [ -n "$XY" ] && [ "$XY" != "NONE" ]; then adb shell input tap $XY >/dev/null 2>&1; sleep 8; fi
 adb shell cmd media_session dispatch play >/dev/null 2>&1
 sleep 6
 shot vb_reading
@@ -591,6 +589,46 @@ say "vb_state=$(ms)"
 say "alarms_tarteel=$(adb shell dumpsys alarm 2>/dev/null | grep -c 'com.tarteel.app')"
 say "notif_tarteel=$(adb shell dumpsys notification --noredact 2>/dev/null | grep -c 'com.tarteel.app')"
 say "appwidget=$(adb shell dumpsys appwidget 2>/dev/null | grep -c 'com.tarteel.app')"
+
+say "== 14) الإشعارات: تذكير الورد اليومي (ساعة الجهاز متظبطة) =="
+# إذن الإشعارات على أندرويد ١٣+ لازم يتعطى من adb قبل الاختبار
+adb shell pm grant com.tarteel.app android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+relaunch
+dump nt_nav
+tap_text "$DIR/nt_nav.xml" "الإعدادات" || true
+sleep 3
+for i in 1 2 3 4; do adb shell input swipe 540 700 540 1700 250 >/dev/null 2>&1; done
+sleep 1
+dump nt_set
+say "descs_nt_set=$(descs "$DIR/nt_set.xml" | cut -c1-260)"
+if tap_text "$DIR/nt_set.xml" "تذكير الورد اليومي"; then
+  sleep 3; say "reminder_toggle=ok"
+else
+  say "reminder_toggle=NOT_FOUND"
+fi
+dump nt_set2
+say "descs_nt_set2=$(descs "$DIR/nt_set2.xml" | cut -c1-260)"
+say "alarms_after_enable=$(adb shell dumpsys alarm 2>/dev/null | grep -c 'com.tarteel.app')"
+say "notif_scheduled=$(adb shell dumpsys notification --noredact 2>/dev/null | grep -c 'com.tarteel.app')"
+
+# ظبط ساعة الجهاز على ١٩:٥٩:٣٠ وانتظر الإشعار
+adb root >/dev/null 2>&1
+sleep 2
+adb shell settings put global auto_time 0 >/dev/null 2>&1
+adb shell date $(date -u +%m%d)1959$(date -u +%Y).30 >/dev/null 2>&1
+sleep 2
+say "device_time=$(adb shell date 2>/dev/null | tr -d '\r')"
+sleep 75
+say "notif_after_fire=$(adb shell dumpsys notification --noredact 2>/dev/null | grep -c 'com.tarteel.app')"
+say "notif_lines=$(adb shell dumpsys notification --noredact 2>/dev/null | grep -A3 'com.tarteel.app' | head -12 | tr '\n' ' ' | cut -c1-400)"
+adb shell cmd statusbar expand-notifications >/dev/null 2>&1
+sleep 2
+shot nt_shade
+adb shell cmd statusbar collapse >/dev/null 2>&1
+
+# الودجت: هل ممكن نربطه على الهوم من adb؟
+say "appwidget_cmd=$(adb shell cmd appwidget help 2>&1 | head -6 | tr '\n' ' ' | cut -c1-300)"
+say "appwidget_bound=$(adb shell dumpsys appwidget 2>/dev/null | grep -c 'com.tarteel.app')"
 
 if [ -z "$ADV" ] || [ "$ADV" = "None" ] || [ "$ADV" -le 0 ] 2>/dev/null; then
   sum "RESULT=AUDIO_NOT_ADVANCING"
