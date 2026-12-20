@@ -1234,6 +1234,10 @@ void main() {
 
   testWidgets('banner after — كارت في التخطيط على الرئيسية', (tester) async {
     size(tester);
+    // الجولدن بيختبر تصميم الكارت (ألوان، تباعد، ترتيب)، مش الكوبي.
+    // نص ثابت = تغيير الكوبي ما يكسرش صورة التصميم.
+    AdhanExactBanner.debugMessageOverride = 'الأذان مش هيرنّ في وقته.';
+    addTearDown(() => AdhanExactBanner.debugMessageOverride = null);
     final provider = ViewShapeProvider();
     await provider.load();
     SharedPreferences.setMockInitialValues(<String, Object>{});

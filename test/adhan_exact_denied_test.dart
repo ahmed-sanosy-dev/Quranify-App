@@ -164,10 +164,11 @@ void main() {
     final gateway = _Gateway();
     final scheduler = AdhanScheduler(settings: settings, gateway: gateway);
 
-    await expectLater(
-      scheduler.sync(now: DateTime(2026, 12, 15, 1)),
-      throwsA(isA<AssertionError>()),
-    );
-    expect(gateway.scheduled, isEmpty);
+    final count = await scheduler.sync(now: DateTime(2026, 12, 15, 1));
+    expect(count, 0);
+    expect(gateway.scheduled, isEmpty,
+        reason: 'مفيش إشعار بديل: الصوت لازم يطلع من المنبّه نفسه');
+    expect(scheduler.blockedByExact, greaterThan(0),
+        reason: 'من غير قناة منبّهات مفيش جدولة أصلًا — والعداد بيقول ده');
   });
 }

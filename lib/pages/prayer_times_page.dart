@@ -8,6 +8,7 @@ import 'package:quran_fi/components/surface_language.dart';
 import 'package:quran_fi/components/hijri_banner.dart';
 import 'package:quran_fi/services/adhan_alarms.dart';
 import 'package:quran_fi/services/adhan_scheduler.dart';
+import 'package:quran_fi/services/adhan_permission_notice.dart';
 import 'package:quran_fi/services/adhan_toggle.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:quran_fi/services/notifications/notification_gateway.dart';
@@ -885,8 +886,12 @@ class _PrayerTimesPageState extends State<PrayerTimesPage>
                             const EdgeInsets.only(top: TarteelTokens.spaceSm),
                         padding: const EdgeInsets.all(TarteelTokens.spaceSm),
                         decoration: BoxDecoration(
+                          // قرار ٢٠ ديسمبر ٢٠٢٦: الأذان شغال بمؤقت غير دقيق،
+                          // فالحالة مش خطأ. خلفية محايدة بلون الأكسنت بدل
+                          // لون `error` الأحمر اللي كان بيقول للمستخدم إن
+                          // التطبيق واقع.
                           color: Color.alphaBlend(
-                            colors.error.withValues(alpha: 0.10),
+                            colors.primary.withValues(alpha: 0.08),
                             colors.surface,
                           ),
                           borderRadius:
@@ -896,11 +901,9 @@ class _PrayerTimesPageState extends State<PrayerTimesPage>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              // ١٥ ديسمبر ٢٠٢٦: كان مكتوب «الأذان لسه مجدول» لأن
-                              // الكود كان بينزل صامت لمنبّه غير دقيق. بقى مفيش
-                              // جدولة غير دقيقة، فالسطر بيقول الحقيقة.
-                              'إذن المنبّهات الدقيقة مرفوض، فالأذان مش هيرنّ في '
-                              'وقته.',
+                              // ٢٠ ديسمبر ٢٠٢٦: سطر واحد من نفس المصدر اللي
+                              // بيستخدمه كارت الرئيسية — الحقيقة بهدوء.
+                              AdhanPermissionNotice.line,
                               style: TextStyle(
                                 fontFamily: TarteelTokens.bodyFontFamily,
                                 fontSize: 12,

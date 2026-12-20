@@ -25,7 +25,20 @@ import 'package:quran_fi/themes/tarteel_tokens.dart';
 /// - أول ما الإذن يتمنح (إعادة فحص عند الرجوع للتطبيق)،
 /// - أو لما المستخدم يقفله (بيتسجّل «شافه» فما بيرجعش غير لما يلمس إعداد الأذان).
 class AdhanExactBanner extends StatefulWidget {
-  const AdhanExactBanner({super.key, this.gateway, this.settings});
+  const AdhanExactBanner({
+    super.key,
+    this.gateway,
+    this.settings,
+    this.message,
+  });
+
+  /// نص الكارت. الافتراضي هو نص الحالة الحقيقي؛ الاختبارات بتثبّت الجولدن
+  /// بنص ثابت عشان تغيير الكوبي ما يكسرش صورة التصميم.
+  final String? message;
+
+  /// نفس فكرة `HijriBanner.debugToday`: قيم ثابتة للاختبارات بس، عشان
+  /// الجولدن يختبر تصميم الكارت مش الكوبي.
+  static String? debugMessageOverride;
 
   /// للحقن في الاختبارات. في التطبيق بيتقرا من الـlocator.
   final NotificationGateway? gateway;
@@ -140,7 +153,9 @@ class _AdhanExactBannerState extends State<AdhanExactBanner>
               const SizedBox(width: TarteelTokens.spaceXs),
               Expanded(
                 child: Text(
-                  AdhanPermissionNotice.line,
+                  widget.message ??
+                      debugMessageOverride ??
+                      AdhanPermissionNotice.line,
                   style: TextStyle(
                     fontFamily: TarteelTokens.bodyFontFamily,
                     fontSize: 12,

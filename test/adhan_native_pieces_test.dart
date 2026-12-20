@@ -150,13 +150,14 @@ void main() {
     expect(kotlin.contains('fun cancelAll('), isTrue);
   });
 
-  test('الجدولة على AlarmManager بمُنبّه دقيق — ومفيش بديل غير دقيق', () {
+  test('الجدولة على AlarmManager: دقيقة لو الإذن موجود، وغير دقيقة لو مرفوض', () {
     expect(alarms.contains('setExactAndAllowWhileIdle'), isTrue);
     expect(alarms.contains('canScheduleExactAlarms'), isTrue);
-    // ١٥ ديسمبر ٢٠٢٦: كان فيه نزول صامت لمنبّه غير دقيق لما الإذن مرفوض —
-    // أذان في وقت غلط والمستخدم فاكره في وقته. بقى مفيش منبّه خالص، والشاشة
-    // بتقول للمستخدم يسمح بالإذن.
-    expect(alarms.contains('setAndAllowWhileIdle'), isFalse);
+    // قرار ٢٠ ديسمبر ٢٠٢٦ (بدّل سياسة ١٥ ديسمبر): الإذن مرفوض ⇒ منبّه غير
+    // دقيق بدل ما الأذان يقف خالص، والواجهة بتقول إنه ممكن يتأخر. المسار
+    // لازم يكون موجود باسمه الصريح، ومش نفس مسار الإذن الممنوح.
+    expect(alarms.contains('fun scheduleInexact('), isTrue);
+    expect(alarms.contains('setAndAllowWhileIdle'), isTrue);
     // USE_EXACT_ALARM محصورة على تطبيقات المنبّه والساعة: ممنوعة عندنا.
     expect(manifest.contains('USE_EXACT_ALARM'), isFalse);
     expect(manifest.contains('SCHEDULE_EXACT_ALARM'), isTrue);
