@@ -530,49 +530,60 @@ say "theme_md5_a=$(md5sum "$DIR/theme_home_a.png" | cut -d' ' -f1)"
 say "theme_md5_b=$(md5sum "$DIR/theme_home_b.png" | cut -d' ' -f1)"
 say "RESULT_THEME=$( [ "$(md5sum "$DIR/theme_home_a.png" | cut -d' ' -f1)" = "$(md5sum "$DIR/theme_home_b.png" | cut -d' ' -f1)" ] && echo SAME_PIXELS || echo CHANGED_PIXELS )"
 
-# (ب) التفسير: صفحة قراءة ← ضغط مطوّل على آية ← تفسير
+# (ب) صفحة القراءة ثم التفسير: دوس سورة ⇒ المشغّل يفتح ⇒ رجوع ⇒ الصفحة
 relaunch
 dump tf_home
-say "descs_tf_home=$(descs "$DIR/tf_home.xml" | cut -c1-200)"
-# آخر مطابقة لـ«الفاتحة» = صف القائمة (الأولى كارت «آخر ما شغّلت»)
 XY="$(python3 "$DIR/ui.py" tap "$DIR/tf_home.xml" "الفاتحة" all 2>/dev/null | sort -k2 -n | tail -1)"
-if [ -n "$XY" ] && [ "$XY" != "NONE" ]; then
-  adb shell input tap $XY >/dev/null 2>&1
-  sleep 6
-  say "tf_row_tap=$XY"
-else
-  say "tf_row_tap=NONE"
-fi
+if [ -n "$XY" ] && [ "$XY" != "NONE" ]; then adb shell input tap $XY >/dev/null 2>&1; sleep 7; fi
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+sleep 3
 dump tf_page
 say "descs_tf_page=$(descs "$DIR/tf_page.xml" | cut -c1-200)"
-adb shell input swipe 540 1100 540 1100 900 >/dev/null 2>&1
+adb shell input swipe 540 1200 540 1200 900 >/dev/null 2>&1
 sleep 3
 dump tf_sheet
-say "descs_tf_sheet=$(descs "$DIR/tf_sheet.xml" | cut -c1-260)"
+say "descs_tf_sheet=$(descs "$DIR/tf_sheet.xml" | cut -c1-300)"
 if tap_text "$DIR/tf_sheet.xml" "تفسير"; then
-  sleep 4; shot tf_tafsir; dump tf_tafsir
-  say "descs_tafsir=$(descs "$DIR/tf_tafsir.xml" | cut -c1-260)"
+  sleep 5; shot tf_tafsir; dump tf_tafsir
+  say "descs_tafsir=$(descs "$DIR/tf_tafsir.xml" | cut -c1-300)"
   say "RESULT_TAFSIR=OPENED"
 else
   say "RESULT_TAFSIR=NO_TARGET"
 fi
 
-# (ج) الودجت: «حدّث الآن»
+# (ج) آية آية + تمييز الكلمة: من الإعدادات
 relaunch
-dump wg_nav
-tap_text "$DIR/wg_nav.xml" "الإعدادات" || true
+dump vb_nav
+tap_text "$DIR/vb_nav.xml" "الإعدادات" || true
 sleep 3
-visit_row widget2 "الودجت" || true
-adb shell logcat -c >/dev/null 2>&1
-if tap_text "$DIR/v_widget2_on.xml" "حدّث الآن"; then
-  sleep 5
-  say "widget_log=$(adb shell logcat -d 2>/dev/null | grep -iE 'widget|tarteel' | tail -5 | tr '\n' ' ' | cut -c1-300)"
-  dump wg_after; shot wg_after
-  say "descs_widget_after=$(descs "$DIR/wg_after.xml" | cut -c1-260)"
-  say "RESULT_WIDGET_REFRESH=TAPPED"
-else
-  say "RESULT_WIDGET_REFRESH=NO_TARGET"
-fi
+for i in 1 2 3; do adb shell input swipe 540 1700 540 900 250 >/dev/null 2>&1; done
+sleep 1
+dump vb_set
+say "descs_vb_set=$(descs "$DIR/vb_set.xml" | cut -c1-300)"
+if tap_text "$DIR/vb_set.xml" "تشغيل آية آية"; then sleep 2; say "ayah_mode_tap=ok"; else say "ayah_mode_tap=NOT_FOUND"; fi
+dump vb_set2
+say "descs_vb_set2=$(descs "$DIR/vb_set2.xml" | cut -c1-300)"
+if tap_text "$DIR/vb_set2.xml" "تمييز الكلمة"; then sleep 2; say "word_highlight_tap=ok"; else say "word_highlight_tap=NOT_FOUND"; fi
+shot vb_settings
+
+# تشغيل سورة ومشاهدة الصفحة أثناء التلاوة (تمييز الكلمة)
+relaunch
+dump vb_home
+XY="$(python3 "$DIR/ui.py" tap "$DIR/vb_home.xml" "الفاتحة" all 2>/dev/null | sort -k2 -n | tail -1)"
+if [ -n "$XY" ] && [ "$XY" != "NONE" ]; then adb shell input tap $XY >/dev/null 2>&1; sleep 7; fi
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+sleep 2
+adb shell cmd media_session dispatch play >/dev/null 2>&1
+sleep 6
+shot vb_reading
+dump vb_reading
+say "descs_vb_reading=$(descs "$DIR/vb_reading.xml" | cut -c1-200)"
+say "vb_state=$(ms)"
+
+# (د) الإشعارات: هل فيه منبّهات/إشعارات مجدولة للتطبيق؟
+say "alarms_tarteel=$(adb shell dumpsys alarm 2>/dev/null | grep -c 'com.tarteel.app')"
+say "notif_tarteel=$(adb shell dumpsys notification --noredact 2>/dev/null | grep -c 'com.tarteel.app')"
+say "appwidget=$(adb shell dumpsys appwidget 2>/dev/null | grep -c 'com.tarteel.app')"
 
 if [ -z "$ADV" ] || [ "$ADV" = "None" ] || [ "$ADV" -le 0 ] 2>/dev/null; then
   sum "RESULT=AUDIO_NOT_ADVANCING"
