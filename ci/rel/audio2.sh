@@ -145,7 +145,8 @@ say "== 4) اختيار السورة =="
 tap_text "$DIR/00_home.xml" "المصحف" || true
 sleep 2
 dump 01_list
-if tap_text "$DIR/01_list.xml" "الفاتحة"; then say "surah_tap=الفاتحة"; else say "surah_tap=NONE"; fi
+XY0="$(python3 "$DIR/ui.py" tap "$DIR/01_list.xml" "الفاتحة" all 2>/dev/null | sort -k2 -n | tail -1)"
+if [ -n "$XY0" ] && [ "$XY0" != "NONE" ]; then adb shell input tap $XY0 >/dev/null 2>&1; say "surah_tap=الفاتحة:$XY0"; else say "surah_tap=NONE"; fi
 sleep 5
 shot 02_player
 dump 02_player
