@@ -163,6 +163,23 @@ esac
 say "state_after_playtap=$(ms)"
 
 say "== 5) قياس التشغيل (بالإيقاف مش بالقراءة اللحظية) =="
+# لو مفيش جلسة تشغيل: ارجع للرئيسية وافتح المشغّل من الكارت المصغّر،
+# ودوس تشغيل. ده المسار اللي أثبت استقراره في قياس التنزيل.
+case "$(ms)" in
+  NONE*|null*)
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+    sleep 2
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+    sleep 2
+    dump 04_home
+    if tap_text "$DIR/04_home.xml" "فتح المشغّل"; then sleep 5; say "mini_player_open=ok"; else say "mini_player_open=NONE"; fi
+    dump 04_player
+    say "descs_04_player=$(descs "$DIR/04_player.xml" | cut -c1-160)"
+    for L in "تشغيل" "شغّل"; do
+      if tap_text "$DIR/04_player.xml" "$L"; then sleep 4; say "play_tap2=$L"; break; fi
+    done
+    ;;
+esac
 say "state_after_surah=$(ms)"
 adb shell cmd media_session dispatch play >/dev/null 2>&1
 sleep 8
