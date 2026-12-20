@@ -656,16 +656,10 @@ say "appwidget_bound=$(adb shell dumpsys appwidget 2>/dev/null | grep -c 'com.ta
 
 say "== 15) الودجت: إضافة بضغطة من التطبيق =="
 relaunch
-goto_settings || true
-for i in 1 2 3 4 5 6; do
-  dump wg_nav
-  if tap_text "$DIR/wg_nav.xml" "الودجت"; then sleep 3; say "widget_row=ok"; break; fi
-  adb shell input swipe 540 1700 540 800 300 >/dev/null 2>&1
-  sleep 1
-done
+visit_row widget2 "الودجت" || true
 dump wg_dialog
-say "descs_widget_dialog=$(descs "$DIR/wg_dialog.xml" | cut -c1-220)"
-if tap_text "$DIR/wg_dialog.xml" "أضف الودجت للشاشة"; then
+say "descs_widget_dialog=$(descs "$DIR/v_widget2_on.xml" | cut -c1-220)"
+if tap_text "$DIR/v_widget2_on.xml" "أضف الودجت للشاشة"; then
   sleep 5
   shot wg_pin
   dump wg_pin
