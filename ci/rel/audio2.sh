@@ -551,9 +551,18 @@ if ! tap_text "$DIR/tf_sheet.xml" "تفسير"; then
   say "descs_tf_sheet2=$(descs "$DIR/tf_sheet.xml" | cut -c1-300)"
 fi
 if tap_text "$DIR/tf_sheet.xml" "تفسير"; then
-  sleep 5; shot tf_tafsir; dump tf_tafsir
+  sleep 9; shot tf_tafsir; dump tf_tafsir
   say "descs_tafsir=$(descs "$DIR/tf_tafsir.xml" | cut -c1-300)"
-  say "RESULT_TAFSIR=OPENED"
+  if [ "$(descs "$DIR/tf_tafsir.xml")" = "$(descs "$DIR/tf_sheet.xml")" ]; then
+    # المحاولة التانية: البطاقة لسه مفتوحة، دوس على «تفسير» تاني
+    if tap_text "$DIR/tf_sheet.xml" "تفسير"; then sleep 10; shot tf_tafsir; dump tf_tafsir; fi
+    say "descs_tafsir2=$(descs "$DIR/tf_tafsir.xml" | cut -c1-300)"
+  fi
+  if [ "$(descs "$DIR/tf_tafsir.xml")" = "$(descs "$DIR/tf_sheet.xml")" ]; then
+    say "RESULT_TAFSIR=NO_SHEET"
+  else
+    say "RESULT_TAFSIR=OPENED"
+  fi
 else
   say "RESULT_TAFSIR=NO_TARGET"
 fi
@@ -594,10 +603,8 @@ say "== 14) الإشعارات: تذكير الورد اليومي (ساعة ا�
 # إذن الإشعارات على أندرويد ١٣+ لازم يتعطى من adb قبل الاختبار
 adb shell pm grant com.tarteel.app android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 relaunch
-dump nt_nav
-tap_text "$DIR/nt_nav.xml" "الإعدادات" || true
-sleep 3
-for i in 1 2 3 4; do adb shell input swipe 540 700 540 1700 250 >/dev/null 2>&1; done
+goto_settings || true
+for i in 1 2 3 4 5; do adb shell input swipe 540 700 540 1700 250 >/dev/null 2>&1; done
 sleep 1
 dump nt_set
 say "descs_nt_set=$(descs "$DIR/nt_set.xml" | cut -c1-260)"
