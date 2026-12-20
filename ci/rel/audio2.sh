@@ -526,22 +526,32 @@ say "theme_md5_a=$(md5sum "$DIR/theme_home_a.png" | cut -d' ' -f1)"
 say "theme_md5_b=$(md5sum "$DIR/theme_home_b.png" | cut -d' ' -f1)"
 say "RESULT_THEME=$( [ "$(md5sum "$DIR/theme_home_a.png" | cut -d' ' -f1)" = "$(md5sum "$DIR/theme_home_b.png" | cut -d' ' -f1)" ] && echo SAME_PIXELS || echo CHANGED_PIXELS )"
 
-# (ب) تنزيل سورة: من الرئيسية لسورة ثم زرار التنزيل في المشغّل
+# (ب) تنزيل سورة: من المشغّل المصغّر على الرئيسية
 dump dl_home
-if tap_text "$DIR/dl_home.xml" "الفاتحة"; then sleep 6; else say "dl_open=NONE"; fi
+say "descs_dl_home=$(descs "$DIR/dl_home.xml" | cut -c1-220)"
+if tap_text "$DIR/dl_home.xml" "فتح المشغّل"; then
+  sleep 5
+  say "dl_player_open=ok"
+else
+  # بديل: الدوس على كارت «آخر ما شغّلت»
+  tap_text "$DIR/dl_home.xml" "آل عمران" || true
+  sleep 5
+  say "dl_player_open=card"
+fi
 dump dl_player
-say "descs_dl_player=$(descs "$DIR/dl_player.xml" | cut -c1-220)"
+say "descs_dl_player=$(descs "$DIR/dl_player.xml" | cut -c1-240)"
 DL="$(python3 "$DIR/ui.py" tap "$DIR/dl_player.xml" "تنزيل" 2>/dev/null)"
 if [ -n "$DL" ] && [ "$DL" != "NONE" ]; then
   adb shell input tap $DL >/dev/null 2>&1
   say "download_tap=ok"
-  sleep 20
+  sleep 25
   shot dl_after
   dump dl_after
-  say "descs_dl_after=$(descs "$DIR/dl_after.xml" | cut -c1-220)"
+  say "descs_dl_after=$(descs "$DIR/dl_after.xml" | cut -c1-240)"
+  relaunch
   dump dl_nav
   tap_text "$DIR/dl_nav.xml" "الإعدادات" || true
-  sleep 2
+  sleep 3
   visit_row downloads2 "التنزيلات" || true
 else
   say "download_tap=NO_TARGET"
