@@ -622,14 +622,25 @@ say "descs_nt_set2=$(descs "$DIR/nt_set2.xml" | cut -c1-260)"
 say "alarms_after_enable=$(adb shell dumpsys alarm 2>/dev/null | grep -c 'com.tarteel.app')"
 say "notif_scheduled=$(adb shell dumpsys notification --noredact 2>/dev/null | grep -c 'com.tarteel.app')"
 
-# ظبط ساعة الجهاز على ١٩:٥٩:٣٠ وانتظر الإشعار
+# ظبط ساعة الجهاز قبل أقرب منبّه للتطبيق بـ٦٠ ثانية بالظبط
 adb root >/dev/null 2>&1
 sleep 2
 adb shell settings put global auto_time 0 >/dev/null 2>&1
-adb shell date $(date -u +%m%d)1959$(date -u +%Y).30 >/dev/null 2>&1
+say "alarm_dump=$(adb shell dumpsys alarm 2>/dev/null | grep -A2 'com.tarteel.app' | grep -o 'when=[0-9]*' | head -3 | tr '\n' ' ')"
+NEXT_MS="$(adb shell dumpsys alarm 2>/dev/null | grep -A2 'com.tarteel.app' | grep -o 'when=[0-9]*' | head -1 | cut -d= -f2)"
+if [ -n "$NEXT_MS" ]; then
+  TARGET=$(( NEXT_MS - 60000 ))
+  SET_TS="$(date -u -d @$(( TARGET / 1000 )) +%m%d%H%M%Y.%S)"
+  adb shell date "$SET_TS" >/dev/null 2>&1
+  say "clock_set=$SET_TS"
+else
+  adb shell date $(date -u +%m%d)1959$(date -u +%Y).30 >/dev/null 2>&1
+  say "clock_set=fallback_1959"
+fi
 sleep 2
 say "device_time=$(adb shell date 2>/dev/null | tr -d '\r')"
-sleep 75
+sleep 90
+say "reminder_posted=$(adb shell dumpsys notification --noredact 2>/dev/null | grep -c 'ورد القرآن')"
 say "notif_after_fire=$(adb shell dumpsys notification --noredact 2>/dev/null | grep -c 'com.tarteel.app')"
 say "notif_lines=$(adb shell dumpsys notification --noredact 2>/dev/null | grep -A3 'com.tarteel.app' | head -12 | tr '\n' ' ' | cut -c1-400)"
 adb shell cmd statusbar expand-notifications >/dev/null 2>&1
