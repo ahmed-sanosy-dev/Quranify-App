@@ -602,6 +602,11 @@ say "notif_tarteel=$(adb shell dumpsys notification --noredact 2>/dev/null | gre
 say "appwidget=$(adb shell dumpsys appwidget 2>/dev/null | grep -c 'com.tarteel.app')"
 
 say "== 14) الإشعارات: تذكير الورد اليومي (ساعة الجهاز متظبطة) =="
+# منح إذن المنبّهات الدقيقة من adb: على الجهاز ده مرفوض، وساعتها النظام
+# بيوسّع نافذة المنبّه ساعة كاملة، فمش هنقدر نثبت وصول الإشعار في دقيقة.
+adb shell appops set com.tarteel.app SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1
+adb shell pm grant com.tarteel.app android.permission.SCHEDULE_EXACT_ALARM >/dev/null 2>&1
+say "appops_exact=$(adb shell appops get com.tarteel.app SCHEDULE_EXACT_ALARM 2>/dev/null | tr -d '\r' | cut -c1-80)"
 # إذن الإشعارات على أندرويد ١٣+ لازم يتعطى من adb قبل الاختبار
 adb shell pm grant com.tarteel.app android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 relaunch
