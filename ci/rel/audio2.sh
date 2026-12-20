@@ -114,7 +114,9 @@ def nodes(path):
 path, needle = sys.argv[2], sys.argv[3]
 ns = [n for n in nodes(path) if n["box"]]
 hits = [n for n in ns if needle and (needle in n["text"] or needle in n["desc"])]
-hits.sort(key=lambda n: (not n["clickable"], "Button" not in n["cls"], -(n["box"][3]-n["box"][1])))  # صف قابل للدوس قبل عنوان القسم
+def _area(n):
+    b = n["box"]; return (b[2]-b[0])*(b[3]-b[1])
+hits.sort(key=lambda n: (not n["clickable"], "Button" not in n["cls"], _area(n)))  # الأدق أولًا
 if len(sys.argv) > 4 and sys.argv[4] == "all":
     for h in hits:
         b = h["box"]; print("%d %d" % ((b[0]+b[2])//2, (b[1]+b[3])//2))
@@ -606,13 +608,15 @@ relaunch
 goto_settings || true
 for i in 1 2 3 4 5; do adb shell input swipe 540 700 540 1700 250 >/dev/null 2>&1; done
 sleep 1
-dump nt_set
-say "descs_nt_set=$(descs "$DIR/nt_set.xml" | cut -c1-260)"
-if tap_text "$DIR/nt_set.xml" "تذكير الورد اليومي"; then
-  sleep 3; say "reminder_toggle=ok"
-else
-  say "reminder_toggle=NOT_FOUND"
-fi
+for i in 1 2 3 4 5 6; do
+  dump nt_set
+  if tap_text "$DIR/nt_set.xml" "تذكير الورد اليومي"; then
+    sleep 3; say "reminder_toggle=ok"; break
+  fi
+  adb shell input swipe 540 1700 540 800 300 >/dev/null 2>&1
+  sleep 1
+done
+[ -z "$reminder_done" ] && say "reminder_toggle=$( [ "$i" -ge 6 ] && echo NOT_FOUND || echo ok )"
 dump nt_set2
 say "descs_nt_set2=$(descs "$DIR/nt_set2.xml" | cut -c1-260)"
 say "alarms_after_enable=$(adb shell dumpsys alarm 2>/dev/null | grep -c 'com.tarteel.app')"
