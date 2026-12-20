@@ -496,34 +496,41 @@ if tap_text "$DIR/t_videos_a.xml" "افتح التلاوة"; then
   say "descs_videos_after=$(descs "$DIR/t_videos_b.xml")"
 else say "video_state=NO_TARGET"; fi
 
-say "== 13) الدفعة الجاية: الثيم · التفسير · التنزيل · الودجت =="
-NAV_MUSHAF="470 2163"
-NAV_SET="100 2163"
-nav() { adb shell input tap $1 >/dev/null 2>&1; sleep 2; }
+say "== 13) إعادة تشغيل نظيفة ثم الثيم والتفسير =="
+nav_label() {  # nav_label <لافتة التبويب>
+  dump "nav_$1"
+  tap_text "$DIR/nav_$1.xml" "$1" || true
+  sleep 2
+}
 
-# (أ) الثيم: صورة الرئيسية قبل وبعد اختيار «نيلي»
-nav "$NAV_MUSHAF"; shot th_before
-nav "$NAV_SET"
-for i in 1 2 3 4 5 6; do adb shell input swipe 540 700 540 1700 250 >/dev/null 2>&1; done
+adb shell am force-stop com.tarteel.app >/dev/null 2>&1
+sleep 2
+adb shell monkey -p com.tarteel.app -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+sleep 9
+shot clean_home
+dump clean_home
+say "descs_clean_home=$(descs "$DIR/clean_home.xml" | cut -c1-200)"
+
+# (أ) الثيم: من الإعدادات اختار «نيلي» ثم ارجع للمصحف وصوّر
+nav_label "الإعدادات"
+dump th_set
+for i in 1 2 3 4; do adb shell input swipe 540 700 540 1700 250 >/dev/null 2>&1; done
 sleep 1
-dump th_before_settings
-if tap_text "$DIR/th_before_settings.xml" "نيلي"; then
-  sleep 2; say "theme_tap=نيلي"
-else
-  say "theme_tap=NOT_FOUND"
-fi
-nav "$NAV_MUSHAF"; shot th_after
-say "theme_md5_before=$(md5sum "$DIR/th_before.png" | cut -d' ' -f1)"
+dump th_set
+if tap_text "$DIR/th_set.xml" "نيلي"; then sleep 2; say "theme_tap=نيلي"; else say "theme_tap=NOT_FOUND"; fi
+nav_label "المصحف"
+shot th_after
+say "descs_th_after=$(descs "$DIR/th_after.xml" 2>/dev/null | cut -c1-160)"
+say "theme_md5_before=$(md5sum "$DIR/clean_home.png" | cut -d' ' -f1)"
 say "theme_md5_after=$(md5sum "$DIR/th_after.png" | cut -d' ' -f1)"
 
-# (ب) التفسير: صفحة سورة ← ضغط مطوّل على آية
-nav "$NAV_MUSHAF"
+# (ب) التفسير: الفاتحة ← ضغط مطوّل على آية ← تفسير
 dump tf_list
 tap_text "$DIR/tf_list.xml" "الفاتحة" || true
 sleep 6
 dump tf_page
 say "descs_tf_page=$(descs "$DIR/tf_page.xml" | cut -c1-200)"
-adb shell input swipe 540 1000 540 1000 900 >/dev/null 2>&1   # ضغط مطوّل
+adb shell input swipe 540 1100 540 1100 900 >/dev/null 2>&1
 sleep 3
 dump tf_sheet
 say "descs_tf_sheet=$(descs "$DIR/tf_sheet.xml" | cut -c1-260)"
@@ -533,38 +540,6 @@ if tap_text "$DIR/tf_sheet.xml" "تفسير"; then
   say "RESULT_TAFSIR=OPENED"
 else
   say "RESULT_TAFSIR=NO_TARGET"
-fi
-
-# (ج) تنزيل سورة من المشغّل
-adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
-nav "$NAV_MUSHAF"
-dump dl_list
-tap_text "$DIR/dl_list.xml" "الفاتحة" || true
-sleep 6
-dump dl_player
-say "descs_dl_player=$(descs "$DIR/dl_player.xml" | cut -c1-260)"
-DL="$(python3 "$DIR/ui.py" tap "$DIR/dl_player.xml" "تنزيل" 2>/dev/null)"
-if [ -n "$DL" ] && [ "$DL" != "NONE" ]; then
-  adb shell input tap $DL >/dev/null 2>&1
-  say "download_tap=ok"
-  sleep 15
-  dump dl_after; shot dl_after
-  say "descs_dl_after=$(descs "$DIR/dl_after.xml" | cut -c1-260)"
-  nav "$NAV_SET"
-  visit_row downloads2 "التنزيلات" || true
-else
-  say "download_tap=NO_TARGET"
-fi
-
-# (د) الودجت: «حدّث الآن»
-nav "$NAV_SET"
-visit_row widget2 "الودجت" || true
-if tap_text "$DIR/v_widget2_on.xml" "حدّث الآن"; then
-  sleep 4; dump wg_after; shot wg_after
-  say "descs_widget_after=$(descs "$DIR/wg_after.xml" | cut -c1-260)"
-  say "RESULT_WIDGET_REFRESH=TAPPED"
-else
-  say "RESULT_WIDGET_REFRESH=NO_TARGET"
 fi
 
 if [ -z "$ADV" ] || [ "$ADV" = "None" ] || [ "$ADV" -le 0 ] 2>/dev/null; then
