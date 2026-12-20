@@ -535,7 +535,7 @@ relaunch
 dump tf_home
 say "descs_tf_home=$(descs "$DIR/tf_home.xml" | cut -c1-200)"
 # آخر مطابقة لـ«الفاتحة» = صف القائمة (الأولى كارت «آخر ما شغّلت»)
-XY="$(python3 "$DIR/ui.py" tap "$DIR/tf_home.xml" "الفاتحة" all 2>/dev/null | tail -1)"
+XY="$(python3 "$DIR/ui.py" tap "$DIR/tf_home.xml" "الفاتحة" all 2>/dev/null | sort -k2 -n | tail -1)"
 if [ -n "$XY" ] && [ "$XY" != "NONE" ]; then
   adb shell input tap $XY >/dev/null 2>&1
   sleep 6
@@ -563,8 +563,11 @@ dump wg_nav
 tap_text "$DIR/wg_nav.xml" "الإعدادات" || true
 sleep 3
 visit_row widget2 "الودجت" || true
+adb shell logcat -c >/dev/null 2>&1
 if tap_text "$DIR/v_widget2_on.xml" "حدّث الآن"; then
-  sleep 4; dump wg_after; shot wg_after
+  sleep 5
+  say "widget_log=$(adb shell logcat -d 2>/dev/null | grep -iE 'widget|tarteel' | tail -5 | tr '\n' ' ' | cut -c1-300)"
+  dump wg_after; shot wg_after
   say "descs_widget_after=$(descs "$DIR/wg_after.xml" | cut -c1-260)"
   say "RESULT_WIDGET_REFRESH=TAPPED"
 else
