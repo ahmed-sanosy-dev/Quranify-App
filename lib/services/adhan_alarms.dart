@@ -44,6 +44,29 @@ class AdhanAlarms {
     return scheduled ?? false;
   }
 
+  /// يجدول منبّهًا **غير دقيق** لنفس الصلاة — البديل لما إذن المنبّهات
+  /// الدقيقة مرفوض.
+  ///
+  /// قرار ٢٠ ديسمبر ٢٠٢٦: الأذان يفضل شغال بمؤقت غير دقيق (يتأخر دقايق)
+  /// بدل ما يقف، والواجهة تقول للمستخدم في سطر واحد. الرفض مش خطأ.
+  Future<bool> scheduleInexact({
+    required int id,
+    required DateTime at,
+    required String rawResource,
+    required String prayer,
+    String? recording,
+  }) async {
+    final scheduled = await _channel
+        .invokeMethod<bool>('scheduleInexact', <String, Object?>{
+      'id': id,
+      'atMillis': at.millisecondsSinceEpoch,
+      'resource': rawResource,
+      'prayer': prayer,
+      if (recording != null) 'recording': recording,
+    });
+    return scheduled ?? false;
+  }
+
   /// يلغي كل منبّهات الأذان الممكنة (٣١ يوم × ٥ صلوات). بيتنادى لما إذن
   /// المنبّهات الدقيقة يترفض، عشان ما يفضلش منبّه من تشغيل سابق مسجّل.
   Future<void> cancelAll() async {

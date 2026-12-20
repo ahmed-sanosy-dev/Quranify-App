@@ -11,7 +11,8 @@ class AdhanPermissionNotice {
   const AdhanPermissionNotice._();
 
   /// السطر نفسه في كل مكان: الحقيقة وباب الخروج.
-  static const String line = 'الأذان مش هيرنّ في وقته.';
+  static const String line =
+      'الأذان شغال، بس ممكن يتأخر شوية لأن صلاحية المنبّهات الدقيقة مقفولة.';
   static const String action = 'اسمح بالمنبّهات الدقيقة';
 
   static const String seenKey = 'adhanExactNoticeSeen';

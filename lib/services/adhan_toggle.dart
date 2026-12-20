@@ -1,4 +1,5 @@
 import 'package:quran_fi/services/adhan_permission_notice.dart';
+import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:quran_fi/services/adhan_scheduler.dart';
 import 'package:quran_fi/services/home_widget.dart';
 import 'package:quran_fi/services/prayer_times.dart';
@@ -17,9 +18,19 @@ Future<void> applyAdhanToggle({
   required PrayerName name,
   required bool value,
   AdhanScheduler? scheduler,
+  NotificationGateway? gateway,
   DateTime? now,
 }) async {
   await settings.setEnabled(name, value);
+  // قرار ٢٠ ديسمبر ٢٠٢٦: إذن المنبّهات الدقيقة بيتطلب **لما المستخدم يشغّل
+  // أذان صلاة معيّنة** — وقتها السبب مفهوم. مش في أول تشغيل، ومش من غير
+  // سياق. لو رفض، الأذان بيفضل شغال بمؤقت غير دقيق (adhan_scheduler).
+  if (value && gateway != null) {
+    final bool exact = await gateway.canScheduleExact();
+    if (!exact) {
+      await gateway.requestExactAlarmsPermission();
+    }
+  }
   // المستخدم لمس إعداد الأذان ⇒ التنبيه المسموح مرة واحدة بيرجع مسموح.
   await AdhanPermissionNotice.reset();
   final moment = now ?? DateTime.now();

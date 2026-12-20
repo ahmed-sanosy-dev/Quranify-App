@@ -105,6 +105,38 @@ object AdhanAlarms {
     }
 
     /**
+     * منبّه **غير دقيق** — البديل لما إذن المنبّهات الدقيقة مرفوض.
+     *
+     * قرار ٢٠ ديسمبر ٢٠٢٦: الأذان يفضل شغال بمؤقت غير دقيق (ممكن يتأخر
+     * دقايق) بدل ما يقف خالص، والتطبيق يقول للمستخدم في سطر واحد في
+     * الإعدادات. `setAndAllowWhileIdle` بتصحّي الجهاز حتى في وضع النوم،
+     * لكن النظام بيجمعها مع منبّهات تانية فالتوقيت مش مضمون بالثانية.
+     */
+    fun scheduleInexact(
+        context: Context,
+        id: Int,
+        atMillis: Long,
+        resource: String,
+        prayer: String = "",
+        recording: String = "",
+    ): Boolean {
+        val manager = context.getSystemService(AlarmManager::class.java)
+        val pending = pendingIntent(context, id, resource, prayer, recording)
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pending)
+            } else {
+                manager.set(AlarmManager.RTC_WAKEUP, atMillis, pending)
+            }
+            Log.d(TAG, "adhan alarm INEXACT id=" + id + " at=" + atMillis)
+            true
+        } catch (error: Exception) {
+            Log.w(TAG, "inexact schedule failed id=" + id, error)
+            false
+        }
+    }
+
+    /**
      * يلغي **كل** منبّهات الأذان الممكنة (٣١ يوم × ٥ صلوات).
      *
      * ١٦ ديسمبر ٢٠٢٦: لما الإذن يترفض، الإلغاء بالمعرّفات اللي في الحلقة مش

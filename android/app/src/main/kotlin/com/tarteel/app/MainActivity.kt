@@ -336,6 +336,28 @@ class MainActivity : AudioServiceActivity() {
                             }
                         }
                     }
+                    "scheduleInexact" -> {
+                        val id = call.argument<Int>("id") ?: 0
+                        val atMillis = call.argument<Long>("atMillis") ?: 0L
+                        val resource = call.argument<String>("resource") ?: ""
+                        val prayer = call.argument<String>("prayer") ?: ""
+                        val recording = call.argument<String>("recording") ?: ""
+                        if (id <= 0 || atMillis <= 0L || resource.isEmpty()) {
+                            result.error("bad_args", "id/atMillis/resource ناقصين", null)
+                        } else {
+                            try {
+                                result.success(
+                                    AdhanAlarms.scheduleInexact(
+                                        this, id, atMillis, resource, prayer,
+                                        recording,
+                                    ),
+                                )
+                            } catch (error: Exception) {
+                                Log.e(ADHAN_ALARM_CHANNEL, "scheduleInexact failed", error)
+                                result.error("schedule_failed", error.message, null)
+                            }
+                        }
+                    }
                     "cancel" -> {
                         try {
                             AdhanAlarms.cancel(this, call.argument<Int>("id") ?: 0)

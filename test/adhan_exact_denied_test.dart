@@ -1,9 +1,9 @@
-// إذن المنبّهات الدقيقة مرفوض: مفيش أذان في وقت غلط.
+// إذن المنبّهات الدقيقة مرفوض: الأذان بيفضل شغال بمؤقت غير دقيق.
 //
-// ١٥ ديسمبر ٢٠٢٦ (ملاحظة المراجعة): الكود كان بينزل صامت لمنبّه غير دقيق لما
-// الإذن مرفوض، والمستخدم فاكر إن الأذان في وقته. أذان متأخر بصوت والمستخدم
-// واثق فيه أسوأ من مفيش أذان. القرار: مفيش جدولة غير دقيقة، والشاشة بتقول
-// للمستخدم يسمح بالإذن. الاختبار ده بيفشل على الكود القديم في الحالتين.
+// قرار ٢٠ ديسمبر ٢٠٢٦ (تعديل لسياسة ١٥ ديسمبر): الأذان ما يقفش خالص لما
+// الإذن يترفض. بينزل منبّه غير دقيق (ممكن يتأخر دقايق) والواجهة بتقول ده في
+// سطر واحد. سبب التغيير: أذان متأخر أنفع من مفيش أذان، والبديل القديم كان
+// بيخلّي التطبيق يبان معطّل بسبب صلاحية. الاختبار ده بيثبّت السلوك الجديد.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/services/adhan_alarms.dart';
 import 'package:quran_fi/services/adhan_scheduler.dart';
@@ -83,6 +83,21 @@ class _Alarms extends AdhanAlarms {
     return exact;
   }
 
+  /// الجدولة غير الدقيقة — المسار الجديد لما الإذن مرفوض.
+  final List<int> inexact = <int>[];
+
+  @override
+  Future<bool> scheduleInexact({
+    required int id,
+    required DateTime at,
+    required String rawResource,
+    required String prayer,
+    String? recording,
+  }) async {
+    inexact.add(id);
+    return true;
+  }
+
   final List<int> cancelled = <int>[];
   int cancelAllCalls = 0;
 
@@ -106,7 +121,7 @@ void main() {
 
   setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
 
-  test('إذن مرفوض ⇒ مفيش منبّه أصلي ومفيش إشعار بديل', () async {
+  test('إذن مرفوض ⇒ منبّه غير دقيق، والأذان شغال', () async {
     final settings = await _adhanSettings();
     final gateway = _Gateway();
     final alarms = _Alarms(exact: false);
@@ -115,17 +130,18 @@ void main() {
 
     final count = await scheduler.sync(now: DateTime(2026, 12, 15, 1));
     expect(alarms.cancelAllCalls, 1,
-        reason: 'مسح كامل لكل معرّفات الأذان، مش بس اللي في الحلقة');
+        reason: 'مسح كامل لكل معرّفات الأذان قبل إعادة الجدولة');
 
-    expect(count, 0);
+    expect(count, greaterThan(0), reason: 'الأذان شغال، مش متوقف');
+    expect(alarms.inexact, isNotEmpty,
+        reason: 'البديل غير الدقيق هو المسار المسموح لما الإذن مرفوض');
     expect(alarms.scheduled, isEmpty,
-        reason: 'مفيش منبّه دقيق، ومفيش نزول صامت لمنبّه غير دقيق');
+        reason: 'مفيش منبّه دقيق من غير إذن');
     expect(gateway.scheduled, isEmpty,
-        reason: 'إشعار بصوت في وقت مش مضمون أسوأ من مفيش أذان');
-    expect(scheduler.blockedByExact, greaterThan(0),
-        reason: 'الشاشة لازم تعرف إن الإذن هو المانع');
-    // الإذن مرفوض: المنبّهات القديمة اللي اتسجّلت قبل كده بتتلغي كمان، عشان
-    // «مفيش جدولة» تبقى حقيقة على الجهاز (مقاس ١٦ ديسمبر: منبّهين فضلوا).
+        reason: 'مفيش إشعار بديل — الصوت من المنبّه نفسه');
+    expect(scheduler.inexactScheduled, greaterThan(0));
+    expect(scheduler.blockedByExact, 0,
+        reason: 'مفيش حجب: كل صلاة مفعّلة اتجدولت غير دقيقة');
   });
 
   test('إذن ممنوح ⇒ منبّه أصلي بيتجدول', () async {

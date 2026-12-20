@@ -301,6 +301,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage>
       name: name,
       value: value,
       scheduler: _scheduler,
+      gateway: _gateway,
       now: _now,
     );
     if (mounted) setState(() {});

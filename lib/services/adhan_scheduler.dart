@@ -22,6 +22,10 @@ class AdhanScheduler {
   /// مرفوض (أو لأن [alarms] مش موصول). الشاشة بتقراه عشان تقول للمستخدم.
   int blockedByExact = 0;
 
+  /// عدد المنبّهات اللي اتجدولت **غير دقيقة** في آخر [sync] لأن إذن
+  /// المنبّهات الدقيقة مرفوض. الأذان شغال، بس ممكن يتأخر دقايق.
+  int inexactScheduled = 0;
+
   static const int idBase = 5100;
 
   /// عدد الأيام اللي بنجدولها مقدمًا.
@@ -52,6 +56,7 @@ class AdhanScheduler {
         ? await alarms!.canScheduleExact()
         : true;
     blockedByExact = 0;
+    inexactScheduled = 0;
     if (!exact) {
       // الإذن مرفوض: مسح كامل لكل معرّفات الأذان الممكنة، مش بس اللي في
       // الحلقة — منبّهات من تشغيل سابق بمعرّفات تانية كانت بتفضل مسجّلة
@@ -74,17 +79,38 @@ class AdhanScheduler {
             // الصوت وبتعرض الإشعار (بأزراره وسطر وقته). لو جدولنا إشعار
             // كمان، المستخدم بيشوف إشعارين وسمع صوتين (مقاس ١٥ ديسمبر).
             final native = alarms;
-            if (native == null || !exact) {
-              // مفيش جدولة ومفيش بديل صامت: إشعار بصوت في وقت مش مضمون
-              // أسوأ من مفيش، لأن المستخدم بيثق فيه. الشاشة هي اللي بتقول
-              // للمستخدم إن الأذان مش هيرنّ في وقته وإنه يسمح بالإذن.
-              assert(native != null, 'AdhanScheduler لازم ياخد AdhanAlarms');
+            if (native == null) {
+              // مفيش قناة منبّهات أصلًا (عيب توصيل، مش حالة مستخدم).
               blockedByExact++;
-              // الإذن مرفوض: بنلغي المنبّهات اللي كانت متسجّلة قبل كده كمان،
-              // عشان «مفيش جدولة» تبقى حقيقة على الجهاز مش نية في الكود
-              // (مقاس ١٦ ديسمبر: منبّهين فضلوا مسجّلين والإذن مرفوض).
-              await native?.cancel(id);
               await gateway.cancel(id);
+            } else if (!exact) {
+              // إذن المنبّهات الدقيقة مرفوض: قرار ٢٠ ديسمبر ٢٠٢٦ — الأذان
+              // يفضل شغال بمؤقت غير دقيق (ممكن يتأخر دقايق) بدل ما يقف
+              // خالص، والواجهة بتقول ده في سطر واحد. مفيش رسالة خطأ حمراء.
+              final ok = await native.scheduleInexact(
+                id: id,
+                at: at,
+                rawResource: settings.sound.resource,
+                prayer: name.arabic,
+                recording: kAdhanCredits
+                    .firstWhere(
+                      (credit) => credit.resource == settings.sound.resource,
+                      orElse: () => const AdhanCredit(
+                        title: '',
+                        body: '',
+                        linkLabel: '',
+                        url: '',
+                      ),
+                    )
+                    .creditLine,
+              );
+              await gateway.cancel(id);
+              if (ok) {
+                inexactScheduled++;
+                scheduled++;
+              } else {
+                blockedByExact++;
+              }
             } else {
               final ok = await native.schedule(
                 id: id,

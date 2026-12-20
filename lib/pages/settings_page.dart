@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:quran_fi/services/notifications/notification_gateway.dart';
 import 'package:quran_fi/pages/screens_b/about_screen.dart';
 import 'package:quran_fi/pages/screens_b/asma_allah_screen.dart';
 import 'package:quran_fi/pages/screens_b/hadith_screen.dart';
@@ -474,11 +475,15 @@ class _SettingsPageState extends State<SettingsPage> {
     if (settings == null) return;
     final scheduler =
         getIt.isRegistered<AdhanScheduler>() ? getIt<AdhanScheduler>() : null;
+    final gateway = getIt.isRegistered<NotificationGateway>()
+        ? getIt<NotificationGateway>()
+        : null;
     await applyAdhanToggle(
       settings: settings,
       name: name,
       value: value,
       scheduler: scheduler,
+      gateway: gateway,
     );
     if (mounted) setState(() {});
   }
