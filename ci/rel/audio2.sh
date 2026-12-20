@@ -16,7 +16,7 @@ SUM="$DIR/summary.txt"; : > "$SUM"
 say() { echo "$*" | tee -a "$DIR/say.log" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 sum() { echo "$*" | tee -a "$SUM" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 
-APK_URL="${AUDIT_APK_URL:-https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/v1.0.17/app-x86_64-release.apk}"
+APK_URL="${AUDIT_APK_URL:-https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/v1.0.18/app-x86_64-release.apk}"
 APK="$DIR/audit.apk"
 
 cat > "$DIR/ms.py" <<'PYEOF'
@@ -626,7 +626,9 @@ say "notif_scheduled=$(adb shell dumpsys notification --noredact 2>/dev/null | g
 adb root >/dev/null 2>&1
 sleep 2
 adb shell settings put global auto_time 0 >/dev/null 2>&1
-say "alarm_dump=$(adb shell dumpsys alarm 2>/dev/null | grep -A2 'com.tarteel.app' | grep -o 'when=[0-9]*' | head -3 | tr '\n' ' ')"
+adb shell dumpsys alarm 2>/dev/null | grep -A6 'com.tarteel.app' > "$DIR/alarm_tarteel.txt"
+say "alarm_lines=$(wc -l < "$DIR/alarm_tarteel.txt")"
+say "alarm_head=$(head -8 "$DIR/alarm_tarteel.txt" | tr '\n' ' ' | cut -c1-400)"
 NEXT_MS="$(adb shell dumpsys alarm 2>/dev/null | grep -A2 'com.tarteel.app' | grep -o 'when=[0-9]*' | head -1 | cut -d= -f2)"
 if [ -n "$NEXT_MS" ]; then
   TARGET=$(( NEXT_MS - 60000 ))
@@ -651,6 +653,35 @@ adb shell cmd statusbar collapse >/dev/null 2>&1
 # الودجت: هل ممكن نربطه على الهوم من adb؟
 say "appwidget_cmd=$(adb shell cmd appwidget help 2>&1 | head -6 | tr '\n' ' ' | cut -c1-300)"
 say "appwidget_bound=$(adb shell dumpsys appwidget 2>/dev/null | grep -c 'com.tarteel.app')"
+
+say "== 15) الودجت: إضافة بضغطة من التطبيق =="
+relaunch
+goto_settings || true
+for i in 1 2 3 4 5 6; do
+  dump wg_nav
+  if tap_text "$DIR/wg_nav.xml" "الودجت"; then sleep 3; say "widget_row=ok"; break; fi
+  adb shell input swipe 540 1700 540 800 300 >/dev/null 2>&1
+  sleep 1
+done
+dump wg_dialog
+say "descs_widget_dialog=$(descs "$DIR/wg_dialog.xml" | cut -c1-220)"
+if tap_text "$DIR/wg_dialog.xml" "أضف الودجت للشاشة"; then
+  sleep 5
+  shot wg_pin
+  dump wg_pin
+  say "descs_pin=$(descs "$DIR/wg_pin.xml" | cut -c1-240)"
+  for L in "إضافة" "أضف" "Add" "تثبيت" "Pin"; do
+    if tap_text "$DIR/wg_pin.xml" "$L"; then say "pin_confirm=$L"; break; fi
+  done
+  sleep 7
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+  sleep 5
+  shot wg_home
+  say "widget_bound_after=$(adb shell dumpsys appwidget 2>/dev/null | grep -c 'com.tarteel.app')"
+  say "RESULT_WIDGET_PIN=tried"
+else
+  say "RESULT_WIDGET_PIN=NO_BUTTON"
+fi
 
 if [ -z "$ADV" ] || [ "$ADV" = "None" ] || [ "$ADV" -le 0 ] 2>/dev/null; then
   sum "RESULT=AUDIO_NOT_ADVANCING"
