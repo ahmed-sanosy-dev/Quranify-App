@@ -147,11 +147,20 @@ sleep 2
 dump 01_list
 XY0="$(python3 "$DIR/ui.py" tap "$DIR/01_list.xml" "الفاتحة" all 2>/dev/null | sort -k2 -n | tail -1)"
 if [ -n "$XY0" ] && [ "$XY0" != "NONE" ]; then adb shell input tap $XY0 >/dev/null 2>&1; say "surah_tap=الفاتحة:$XY0"; else say "surah_tap=NONE"; fi
-sleep 5
+sleep 6
 shot 02_player
 dump 02_player
 say "focus_after_tap=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
 say "state_after_surah=$(ms)"
+# لو الدوسة ما بدأتش تشغيل (فتحت سطح القراءة مثلًا): دوس «تشغيل» في الكارت
+case "$(ms)" in
+  NONE*|PAUSED*|null*)
+    for L in "تشغيل" "افتح المشغّل" "شغّل"; do
+      if tap_text "$DIR/02_player.xml" "$L"; then say "play_tap=$L"; sleep 4; break; fi
+    done
+    ;;
+esac
+say "state_after_playtap=$(ms)"
 
 say "== 5) قياس التشغيل (بالإيقاف مش بالقراءة اللحظية) =="
 say "state_after_surah=$(ms)"
