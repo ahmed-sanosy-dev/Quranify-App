@@ -115,6 +115,10 @@ path, needle = sys.argv[2], sys.argv[3]
 ns = [n for n in nodes(path) if n["box"]]
 hits = [n for n in ns if needle and (needle in n["text"] or needle in n["desc"])]
 hits.sort(key=lambda n: (not n["clickable"], "Button" not in n["cls"], -(n["box"][3]-n["box"][1])))  # صف قابل للدوس قبل عنوان القسم
+if len(sys.argv) > 4 and sys.argv[4] == "all":
+    for h in hits:
+        b = h["box"]; print("%d %d" % ((b[0]+b[2])//2, (b[1]+b[3])//2))
+    sys.exit(0)
 if hits:
     b = hits[0]["box"]; print("%d %d" % ((b[0]+b[2])//2, (b[1]+b[3])//2)); sys.exit(0)
 print("NONE")
@@ -526,35 +530,45 @@ say "theme_md5_a=$(md5sum "$DIR/theme_home_a.png" | cut -d' ' -f1)"
 say "theme_md5_b=$(md5sum "$DIR/theme_home_b.png" | cut -d' ' -f1)"
 say "RESULT_THEME=$( [ "$(md5sum "$DIR/theme_home_a.png" | cut -d' ' -f1)" = "$(md5sum "$DIR/theme_home_b.png" | cut -d' ' -f1)" ] && echo SAME_PIXELS || echo CHANGED_PIXELS )"
 
-# (ب) تنزيل سورة: من المشغّل المصغّر على الرئيسية
-dump dl_home
-say "descs_dl_home=$(descs "$DIR/dl_home.xml" | cut -c1-220)"
-if tap_text "$DIR/dl_home.xml" "فتح المشغّل"; then
-  sleep 5
-  say "dl_player_open=ok"
+# (ب) التفسير: صفحة قراءة ← ضغط مطوّل على آية ← تفسير
+relaunch
+dump tf_home
+say "descs_tf_home=$(descs "$DIR/tf_home.xml" | cut -c1-200)"
+# آخر مطابقة لـ«الفاتحة» = صف القائمة (الأولى كارت «آخر ما شغّلت»)
+XY="$(python3 "$DIR/ui.py" tap "$DIR/tf_home.xml" "الفاتحة" all 2>/dev/null | tail -1)"
+if [ -n "$XY" ] && [ "$XY" != "NONE" ]; then
+  adb shell input tap $XY >/dev/null 2>&1
+  sleep 6
+  say "tf_row_tap=$XY"
 else
-  # بديل: الدوس على كارت «آخر ما شغّلت»
-  tap_text "$DIR/dl_home.xml" "آل عمران" || true
-  sleep 5
-  say "dl_player_open=card"
+  say "tf_row_tap=NONE"
 fi
-dump dl_player
-say "descs_dl_player=$(descs "$DIR/dl_player.xml" | cut -c1-240)"
-DL="$(python3 "$DIR/ui.py" tap "$DIR/dl_player.xml" "تنزيل" 2>/dev/null)"
-if [ -n "$DL" ] && [ "$DL" != "NONE" ]; then
-  adb shell input tap $DL >/dev/null 2>&1
-  say "download_tap=ok"
-  sleep 25
-  shot dl_after
-  dump dl_after
-  say "descs_dl_after=$(descs "$DIR/dl_after.xml" | cut -c1-240)"
-  relaunch
-  dump dl_nav
-  tap_text "$DIR/dl_nav.xml" "الإعدادات" || true
-  sleep 3
-  visit_row downloads2 "التنزيلات" || true
+dump tf_page
+say "descs_tf_page=$(descs "$DIR/tf_page.xml" | cut -c1-200)"
+adb shell input swipe 540 1100 540 1100 900 >/dev/null 2>&1
+sleep 3
+dump tf_sheet
+say "descs_tf_sheet=$(descs "$DIR/tf_sheet.xml" | cut -c1-260)"
+if tap_text "$DIR/tf_sheet.xml" "تفسير"; then
+  sleep 4; shot tf_tafsir; dump tf_tafsir
+  say "descs_tafsir=$(descs "$DIR/tf_tafsir.xml" | cut -c1-260)"
+  say "RESULT_TAFSIR=OPENED"
 else
-  say "download_tap=NO_TARGET"
+  say "RESULT_TAFSIR=NO_TARGET"
+fi
+
+# (ج) الودجت: «حدّث الآن»
+relaunch
+dump wg_nav
+tap_text "$DIR/wg_nav.xml" "الإعدادات" || true
+sleep 3
+visit_row widget2 "الودجت" || true
+if tap_text "$DIR/v_widget2_on.xml" "حدّث الآن"; then
+  sleep 4; dump wg_after; shot wg_after
+  say "descs_widget_after=$(descs "$DIR/wg_after.xml" | cut -c1-260)"
+  say "RESULT_WIDGET_REFRESH=TAPPED"
+else
+  say "RESULT_WIDGET_REFRESH=NO_TARGET"
 fi
 
 if [ -z "$ADV" ] || [ "$ADV" = "None" ] || [ "$ADV" -le 0 ] 2>/dev/null; then
