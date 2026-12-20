@@ -167,6 +167,14 @@ class MainActivity : AudioServiceActivity() {
                             result.error("update_failed", error.message, null)
                         }
                     }
+                    "requestPin" -> {
+                        try {
+                            result.success(TarteelWidgetProvider.requestPin(this))
+                        } catch (error: Exception) {
+                            Log.e(TarteelWidgetProvider.TAG, "requestPin failed", error)
+                            result.error("pin_failed", error.message, null)
+                        }
+                    }
                     "refresh" -> {
                         // Dart بيطلب إعادة حساب المحتوى؛ النص نفسه بيتجاب هنا من
                         // الجدول المضمّن (نفس نص صفحة القراءة)، فمفيش نص بيتكتب

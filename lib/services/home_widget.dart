@@ -89,6 +89,22 @@ class HomeWidgetBridge {
   // صفحة القراءة (قياس ١٣ ديسمبر ٢٠٢٦: النص اللي كان جاي من Dart اختلف عن
   // الصفحة في علامتين تشكيل). الدالة اللي تحت بتطلب إعادة حساب بس.
 
+  /// يطلب من الـlauncher تثبيت الودجت على الشاشة الرئيسية.
+  ///
+  /// `false` معناها إن الـlauncher مش بيدعم الطلب (أو المنصة مش أندرويد)،
+  /// وساعتها الواجهة بتسيب التعليمات المكتوبة للمستخدم.
+  Future<bool> requestPin() async {
+    try {
+      final ok = await _channel.invokeMethod<bool>('requestPin');
+      return ok ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException catch (error) {
+      lastError = '${error.code}: ${error.message}';
+      return false;
+    }
+  }
+
   /// يطلب من الـnative يعيد حساب محتوى الودجت ويكتبه لو فاضي أو قديم.
   ///
   /// النص ما بيتبعتش من هنا: الـnative بياخده من جدوله المضمّن، وهو نفس نص

@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.util.Log
 import android.widget.RemoteViews
 import java.util.Calendar
@@ -148,6 +149,28 @@ class TarteelWidgetProvider : AppWidgetProvider() {
             }
             Log.d(TAG, "click intent surah=" + surah + " ayah=" + ayah)
             return views
+        }
+
+        /**
+         * يطلب من الـlauncher تثبيت الودجت على الشاشة الرئيسية.
+         *
+         * ٢٠ ديسمبر ٢٠٢٦: التطبيق كان بيقول للمستخدم «روح لشاشة الهوم
+         * واضغط مطوّلًا» — خطوتين بره التطبيق. أندرويد ٨+ بيدعم طلب
+         * التثبيت من جوه التطبيق (`requestPinAppWidget`)، فبقى فيه زرار.
+         * بيرجّع false لو الـlauncher مش بيدعم الطلب، وساعتها بنسيب
+         * التعليمات المكتوبة زي ما هي.
+         */
+        fun requestPin(context: Context): Boolean {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
+            val manager = AppWidgetManager.getInstance(context) ?: return false
+            if (!manager.isRequestPinAppWidgetSupported) return false
+            val provider = ComponentName(context, TarteelWidgetProvider::class.java)
+            return try {
+                manager.requestPinAppWidget(provider, null, null)
+            } catch (error: Exception) {
+                Log.w(TAG, "requestPinAppWidget failed", error)
+                false
+            }
         }
 
         /** يعيد رسم كل نسخ الودجت بعد تغيّر المحتوى. */

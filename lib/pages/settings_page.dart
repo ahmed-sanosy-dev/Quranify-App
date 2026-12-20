@@ -1402,6 +1402,23 @@ Future<void> showWidgetDialog(BuildContext context) async {
         if (supported)
           TextButton(
             onPressed: () async {
+              // ٢٠ ديسمبر ٢٠٢٦: خطوة واحدة بدل تعليمات بره التطبيق.
+              final pinned = await bridge.requestPin();
+              if (!dialogContext.mounted) return;
+              Navigator.of(dialogContext).pop();
+              if (!context.mounted) return;
+              if (!pinned) {
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                  content: Text('اللانشر مش بيدعم الإضافة من هنا — '
+                      'أضِفه من شاشة الهوم: ضغط مطوّل ثم الودجت ثم ترتيل.'),
+                ));
+              }
+            },
+            child: const Text('أضف الودجت للشاشة'),
+          ),
+        if (supported)
+          TextButton(
+            onPressed: () async {
               // مفيش تحميل مصحف: الـnative بيحسب آية اليوم من جدوله المضمّن
               // (نفس نص صفحة القراءة)، فالزر بيرد فورًا.
               final ok = await bridge.refresh();
