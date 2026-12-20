@@ -130,6 +130,7 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
   /// وضع كلمة-كلمة من الإعدادات (بيتقري مرة عند الفتح).
   Future<void> _loadReadingMode() async {
     final wordByWord = await _readingSettings.wordByWordEnabled();
+    final versePlayback = await _readingSettings.versePlaybackEnabled();
     final style = await _readingSettings.highlightStyle();
     final reciterId = await SharedPrefs.getDefaultRecitator() ?? 7;
     final reciter = recitations.firstWhere(
@@ -139,6 +140,7 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     if (!mounted) return;
     setState(() {
       _wordByWord = wordByWord;
+      _versePlayback = versePlayback;
       _highlightStyle = style;
       _reciterName = reciterNameAr(reciter['reciter_name'] as String);
     });
@@ -265,6 +267,16 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
   /// إعدادات القراءة: وضع كلمة-كلمة بيتقري مرة عند فتح الصفحة.
   final ReadingSettings _readingSettings = const ReadingSettings();
   bool _wordByWord = true;
+
+  /// «تشغيل آية آية» من الإعدادات.
+  ///
+  /// ٢٠ ديسمبر ٢٠٢٦: المفتاح كان بيظهر في الإعدادات ومش بيتقري في سطح
+  /// القراءة خالص (كان `mushaf_surah_page` القديم بس هو اللي بيقراه)، فكان
+  /// مفتاح بلا أثر. دلوقتي بيفرق: مفعّل ⇒ التشغيل بيقف عند آخر آية في
+  /// الصفحة (آية آية)، مقفول ⇒ بيكمّل لآخر السورة (تلاوة متصلة).
+  bool _versePlayback = true;
+
+
   VerseHighlightStyle _highlightStyle = VerseHighlightStyle.color;
 
   VersePlayer _ensureVersePlayer() {
@@ -324,15 +336,20 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
   Future<void> _playAyah(int surah, int ayah) async {
     final player = _ensureVersePlayer();
     final page = widget.pages?.pageOfVerse(surah, ayah);
-    var lastAyah = ayah;
+    var pageLast = ayah;
     if (page != null) {
       for (final data in widget.pages!.pages) {
         if (data.index == page && data.verses.isNotEmpty) {
-          lastAyah = data.verses.last.ayah;
+          pageLast = data.verses.last.ayah;
           break;
         }
       }
     }
+    final lastAyah = lastAyahForVersePlayback(
+      versePlayback: _versePlayback,
+      pageLastAyah: pageLast,
+      surahAyahCount: _ayahCountOf(surah),
+    );
     final ok = await player.playFrom(
       surah: surah,
       ayah: ayah,
@@ -1698,4 +1715,17 @@ class _HeaderChip extends StatelessWidget {
       ),
     );
   }
+}
+
+/// آخر آية يتوقف عندها التشغيل حسب وضع «تشغيل آية آية» في الإعدادات.
+///
+/// مفعّل ⇒ آخر آية في الصفحة (آية آية). مقفول ⇒ آخر آية في السورة
+/// (تلاوة متصلة). لو عدد آيات السورة مش معروف، منقفش عند الصفحة زي الأول.
+int lastAyahForVersePlayback({
+  required bool versePlayback,
+  required int pageLastAyah,
+  required int surahAyahCount,
+}) {
+  if (versePlayback) return pageLastAyah;
+  return surahAyahCount > 0 ? surahAyahCount : pageLastAyah;
 }
