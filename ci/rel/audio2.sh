@@ -720,31 +720,40 @@ shot_surface() {  # shot_surface <اسم>
 relaunch
 shot_surface home_mushaf
 
-# صفحة القراءة
+# سطح القراءة: تبويب المصحف ← «صفحات» (مسار صريح بلافتة، مش دوسة على كارت)
 dump sr_home
-XYR="$(python3 "$DIR/ui.py" tap "$DIR/sr_home.xml" "الفاتحة" all 2>/dev/null | sort -k2 -n | tail -1)"
-[ -n "$XYR" ] && [ "$XYR" != "NONE" ] && adb shell input tap $XYR >/dev/null 2>&1
-sleep 7
-shot_surface reading
+if tap_text "$DIR/sr_home.xml" "المصحف"; then sleep 3; fi
+dump sr_list
+shot_surface mushaf_list
+if tap_text "$DIR/sr_list.xml" "صفحات"; then
+  sleep 6
+  shot_surface reading
+else
+  say "reading_entry=NO_PAGES_TAB"
+  # بديل: أول صف سورة في القائمة
+  XYR="$(python3 "$DIR/ui.py" tap "$DIR/sr_list.xml" "الفاتحة" all 2>/dev/null | sort -k2 -n | tail -1)"
+  [ -n "$XYR" ] && [ "$XYR" != "NONE" ] && adb shell input tap $XYR >/dev/null 2>&1
+  sleep 7
+  shot_surface reading
+fi
 
 # بطاقة خيارات الآية
-adb shell input tap 540 1200 >/dev/null 2>&1
+adb shell input tap 540 1100 >/dev/null 2>&1
 sleep 3
 shot_surface verse_options
-# بطاقة اختيار نوع المشاركة + مشاركة كصورة فعلية
 if tap_text "$DIR/sr_verse_options.xml" "مشاركة"; then
   sleep 3
   shot_surface share_choice
   if tap_text "$DIR/sr_share_choice.xml" "مشاركة كصورة"; then
-    sleep 6
+    sleep 7
     shot_surface share_sheet
-    # الصورة بتترسم وتتحفظ في كاش التطبيق قبل الشير — نسحبها من الجهاز
     adb root >/dev/null 2>&1
     sleep 2
     adb shell "ls -la /data/data/com.tarteel.app/cache/ 2>/dev/null" > "$DIR/cache_list.txt" 2>&1
-    say "cache_list=$(head -12 "$DIR/cache_list.txt" | tr '\n' ' ' | cut -c1-300)"
-    adb shell "mkdir -p /sdcard/Download; cp /data/data/com.tarteel.app/cache/*.png /sdcard/Download/ 2>/dev/null; ls /sdcard/Download" > "$DIR/sdcard_list.txt" 2>&1
-    say "sdcard_png=$(grep -c png "$DIR/sdcard_list.txt")"
+    say "cache_list=$(grep -c . "$DIR/cache_list.txt") lines"
+    say "cache_png=$(grep -c '\.png' "$DIR/cache_list.txt")"
+    adb shell "mkdir -p /sdcard/Download; cp /data/data/com.tarteel.app/cache/*.png /sdcard/Download/ 2>/dev/null; ls -la /sdcard/Download" > "$DIR/sdcard_list.txt" 2>&1
+    say "sdcard_png=$(grep -c '\.png' "$DIR/sdcard_list.txt")"
     adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
     sleep 1
     adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
@@ -753,25 +762,28 @@ if tap_text "$DIR/sr_verse_options.xml" "مشاركة"; then
 fi
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
 sleep 1
+
 # التفسير
-adb shell input tap 540 1200 >/dev/null 2>&1
+adb shell input tap 540 1100 >/dev/null 2>&1
 sleep 3
-if tap_text "$DIR/sr_verse_options.xml" "تفسير"; then
-  sleep 6
+dump sr_vo2
+if tap_text "$DIR/sr_vo2.xml" "تفسير"; then
+  sleep 7
   shot_surface tafsir
   adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
 fi
 sleep 1
-adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
-sleep 1
 # الترجمة
-adb shell input tap 540 1200 >/dev/null 2>&1
+adb shell input tap 540 1100 >/dev/null 2>&1
 sleep 3
-if tap_text "$DIR/sr_verse_options.xml" "الترجمة"; then
-  sleep 5
+dump sr_vo3
+if tap_text "$DIR/sr_vo3.xml" "الترجمة"; then
+  sleep 6
   shot_surface translation
   adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
 fi
+sleep 1
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
 sleep 1
 
 # المشغّل الكامل
@@ -780,12 +792,6 @@ dump sr_home2
 if tap_text "$DIR/sr_home2.xml" "فتح المشغّل"; then
   sleep 5
   shot_surface player
-  # قائمة خيارات السورة
-  if tap_text "$DIR/sr_player.xml" "خيارات"; then
-    sleep 3
-    shot_surface surah_options
-    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
-  fi
   adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
 fi
 sleep 1
