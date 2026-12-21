@@ -184,8 +184,45 @@ class VerseImageRenderer {
       throw VerseImageOverflow(bodySize, translationSize);
     }
 
+    // هل القرص محتاج سطر لوحده؟ بنعرف من آخر سطر بعد التخطيط النهائي.
+    final discRadius = bodySize * 0.34;
+    final columnLeftEdge = (size.width - column) / 2;
+    final bodyLeftEdge = (size.width - body.width) / 2;
+    var discOwnLine = false;
+    if (verse.uthmani.trim().isNotEmpty) {
+      final metrics = body.computeLineMetrics();
+      final lineLeftAbs = bodyLeftEdge + metrics.last.left;
+      discOwnLine = lineLeftAbs - discRadius - bodySize * 0.10 <
+          columnLeftEdge + discRadius;
+    }
+    // السطر المحجوز للقرص: بنحجزه من ارتفاع المحتوى قبل ما نحسب مكان الترجمة،
+    // فمفيش تداخل بين القرص والترجمة (ده اللي حصل في رأس الفاتحة ٧).
+    final discLine = discOwnLine ? discRadius * 2 + 16 : 0.0;
+    if (discLine > 0 && translationPainter != null) {
+      var size2 = translationSize;
+      while (body.height + discLine + 24 + translationPainter!.height >
+              available &&
+          size2 > 20) {
+        size2 -= 1;
+        translationSize = size2;
+        translationPainter = _painter(
+          translation!.trim(),
+          TextStyle(
+            fontFamily: TarteelTokens.bodyFontFamily,
+            fontSize: size2,
+            height: 1.5,
+            color: _muted,
+          ),
+          maxWidth: column,
+          textAlign: TextAlign.center,
+          textDirection: TextDirection.ltr,
+        );
+      }
+    }
+
     final gap = translationPainter == null ? 0.0 : 24.0;
-    final blockHeight = body.height + gap + (translationPainter?.height ?? 0);
+    final blockHeight =
+        body.height + discLine + gap + (translationPainter?.height ?? 0);
     final freeSpace = available - blockHeight;
     final bodyTop = verseTop + math.max(0.0, freeSpace / 2);
     final bodyLeft = (size.width - body.width) / 2;
@@ -197,7 +234,7 @@ class VerseImageRenderer {
     // علامة حاشية. المكان من الـTextPainter نفسه (caret آخر النص) مش من
     // تقدير، فلو الآية طلعت ٣ سطور أو ٦ القرص بيفضل ملزوق في آخرها.
     if (verse.uthmani.trim().isNotEmpty) {
-      final radius = bodySize * 0.34;
+      final radius = discRadius;
       final columnLeft = (size.width - column) / 2;
       // المكان من هندسة التخطيط نفسها: آخر سطر من الـTextPainter. `left` هو
       // حرف السطر الشمال، والقرص بيتحط شماله — والمساحة المحجوزة في آخر النص
@@ -221,10 +258,7 @@ class VerseImageRenderer {
         // السطر الأخير ملا العرض: القرص بينزل **سطر لوحده** تحته، ما يتزحلقش
         // جوه النص وما يتقصّش (قرار ٢١ ديسمبر ٢٠٢٦).
         cx = columnLeft + radius;
-        cy = math.min(
-          bodyTop + body.height + radius * 1.35,
-          footerTop - radius - 6,
-        );
+        cy = bodyTop + body.height + radius + 8;
       }
       _ayahDisc(canvas, size, Offset(cx, cy), radius, verse.ayah);
     }
@@ -232,7 +266,7 @@ class VerseImageRenderer {
       canvas,
       Offset(
         (size.width - translationPainter.width) / 2,
-        bodyTop + body.height + gap,
+        bodyTop + body.height + discLine + gap,
       ),
     );
 
