@@ -897,7 +897,13 @@ if open_verse_card sr_vo4; then
   if tap_text "$DIR/sr_vo4.xml" "تشغيل الآية"; then
     # الصوت بياخد وقت على المحاكي، والـXML بيتأخر عن الشاشة: بناخده مرتين
     # وبعدين ندوس من النسخة الطازة. الصورة هي الحكم، مش الـdescs.
-    sleep 10
+    sleep 5
+    # ٢١ ديسمبر ٢٠٢٦ — قياس التراكم: زمن الإطار بعد ٥ ثواني تلاوة...
+    adb shell dumpsys gfxinfo com.tarteel.app reset >/dev/null 2>&1
+    sleep 2
+    adb shell dumpsys gfxinfo com.tarteel.app > "$DIR/gfx_at_5s.txt" 2>/dev/null
+    say "gfx_5s=$(grep -m1 'Janky frames' "$DIR/gfx_at_5s.txt" | tr -d '\r')"
+    sleep 3
     dump2 sr_play_verse
     shot_surface play_verse
     # دليل حركة علامة الكلمة: صورتين بينهم ٥ ثواني والصوت شغّال.
@@ -919,6 +925,12 @@ if open_verse_card sr_vo4; then
     say "playback_settle_start"
     sleep 45
     say "playback_settle_done"
+    # ...وبعد ٦٠ ثانية: لو الرقمين قريبين فالتراكم راح، ولو الستين أعلى
+    # بشكل واضح فالإصلاح مش كفاية حتى لو مفيش ANR في الرن ده.
+    adb shell dumpsys gfxinfo com.tarteel.app reset >/dev/null 2>&1
+    sleep 2
+    adb shell dumpsys gfxinfo com.tarteel.app > "$DIR/gfx_at_60s.txt" 2>/dev/null
+    say "gfx_60s=$(grep -m1 'Janky frames' "$DIR/gfx_at_60s.txt" | tr -d '\r')"
     adb shell dumpsys gfxinfo com.tarteel.app reset >/dev/null 2>&1
     adb shell input tap 586 1930 >/dev/null 2>&1
     sleep 0.5
