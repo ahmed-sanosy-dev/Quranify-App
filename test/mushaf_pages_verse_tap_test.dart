@@ -157,6 +157,13 @@ void main() {
     await tester.pump();
 
     final state = MushafPagesPage.debugState! as dynamic;
+    // **لازم آية معلَّمة**: من غيرها `_verseText` بيرجّع النص الثابت ومفيش
+    // ValueListenableBuilder، فتحديث الكلمة مبيعملش rebuild خالص — والقياس
+    // بيطلع ٠٫٠٥ms وهو مش بيقيس حاجة.
+    final first = pages.page(longest).verses.first;
+    state.debugSetPlayingVerse((surah: first.surah, ayah: first.ayah));
+    await tester.pump();
+
     // تسخين: أول بناء مش داخل القياس.
     state.debugSetPlayingWord(1);
     await tester.pump();
