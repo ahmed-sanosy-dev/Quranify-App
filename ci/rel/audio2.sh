@@ -905,13 +905,15 @@ if open_verse_card sr_vo4; then
     sleep 5
     shot play_word_b
     # أزرار الكارت بإحداثيات مقاسة من صورة الجهاز (١٠٨٠×٢٣٤٠):
-    # التكرار 586 · السابقة 706 · التشغيل 822 · التالية 940، وy=1882.
+    # التكرار 586 · السابقة 706 · التشغيل 822 · التالية 940، وy=1930.
+    # (الصورة ٧١٩×١٥٩٨ والشاشة ١٠٨٠×٢٤٠٠، يعني المقياس ١.٥٠٢ في الاتجاهين —
+    #  y=1882 اللي كان مكتوب قبل كده كان أعلى من الكارت بـ٤٨ بكسل.)
     # **دوسة «السابقة» من آخر آية خرّجت التطبيق للهوم في رن ١a91796**
     # (الصورة كانت شاشة الهوم)، فبقينا ما ندوسهاش: العدّاد بيتقاس زي ما هو،
     # والتكرار هو اللي بيتصوّر.
     dump2 sr_play_verse_5
     shot_surface play_verse_5
-    adb shell input tap 586 1882 >/dev/null 2>&1
+    adb shell input tap 586 1930 >/dev/null 2>&1
     sleep 0.5
     shot repeat_tap_half
     say "fg_after_tap=$(adb shell dumpsys activity activities 2>/dev/null | grep -m1 mResumedActivity | tr -d '\r')"
