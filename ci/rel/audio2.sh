@@ -916,6 +916,20 @@ if open_verse_card sr_vo4; then
     adb shell input tap 586 1930 >/dev/null 2>&1
     sleep 0.5
     shot repeat_tap_half
+    # ٢١ ديسمبر ٢٠٢٦ — ANR: الدوسة على التكرار استنت ٥ ثواني على الـmain
+    # thread (Input dispatching timed out). المطلوب دليلين: الـtraces من
+    # /data/anr (أحدث ملف بس + وقت تعديله)، وزمن الإطار بعد الدوسة.
+    adb shell dumpsys gfxinfo com.tarteel.app > "$DIR/gfx_after_repeat.txt" 2>/dev/null
+    adb root >/dev/null 2>&1; sleep 2
+    adb shell ls -l /data/anr/ > "$DIR/anr_list.txt" 2>/dev/null
+    LATEST=$(adb shell 'ls -t /data/anr/ 2>/dev/null | head -1' 2>/dev/null | tr -d '\r')
+    say "anr_latest=$LATEST"
+    if [ -n "$LATEST" ]; then
+      adb shell "ls -l /data/anr/$LATEST" > "$DIR/anr_mtime.txt" 2>/dev/null
+      adb shell "cat /data/anr/$LATEST" > "$DIR/anr_traces.txt" 2>/dev/null
+      say "anr_traces_bytes=$(wc -c < "$DIR/anr_traces.txt" 2>/dev/null)"
+      say "anr_main=$(grep -A 25 '^"main"' "$DIR/anr_traces.txt" 2>/dev/null | head -30 | tr '\n' '|' | cut -c1-1200)"
+    fi
     say "fg_after_tap=$(adb shell dumpsys activity activities 2>/dev/null | grep -m1 mResumedActivity | tr -d '\r')"
     if true; then
       sleep 3
