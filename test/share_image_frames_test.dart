@@ -44,12 +44,6 @@ const QuranVerse kHashr = QuranVerse(
       'الجبار المتكبر سبحان الله عما يشركون',
 );
 
-const String kHashrTranslation =
-    'He is Allah, other than whom there is no deity, the Sovereign, the Pure, '
-    'the Perfection, the Bestower of Faith, the Overseer, the Exalted in '
-    'Might, the Compeller, the Superior. Exalted is Allah above whatever they '
-    'associate with Him.';
-
 /// الفاتحة ١:١ — أقصر آية، عشان الفرق يبان في الصور.
 const QuranVerse kFatiha = QuranVerse(
   surah: 1,
@@ -118,6 +112,51 @@ TranslatedVerse _bundledVerse(int surah, int ayah) {
   );
 }
 
+/// يقيس إطار واحد: حبره جوه القوس، ويكتبه/يطبعه لو الدليل مطلوب.
+Future<void> _measure(
+  String name,
+  Uint8List png, {
+  required VerseImageRenderer renderer,
+  required QuranVerse verse,
+  required String surahName,
+  String? dumpDir,
+  required bool logFrames,
+}) async {
+  // مرجع لكل إطار: نفس العنوان ونفس التوقيع بنص فاضي — فالحبر اللي بيتقاس
+  // هو نص الآية/الترجمة/الحواشي، مش العنوان.
+  final empty = await _rgba(await renderer.render(
+    verse: QuranVerse(
+        surah: verse.surah, ayah: verse.ayah, uthmani: '', simple: ''),
+    surahName: surahName,
+  ));
+  final ink = _ink(await _rgba(png), empty);
+  // ignore: avoid_print
+  print('frame=$name ink=${ink.minX}..${ink.maxX} / '
+      '${ink.minY}..${ink.maxY} px=${ink.pixels} bytes=${png.length}');
+  if (dumpDir != null && dumpDir.isNotEmpty) {
+    File('$dumpDir/$name.png').writeAsBytesSync(png);
+  }
+  if (logFrames) {
+    final b64 = base64Encode(png);
+    // ignore: avoid_print
+    print('B64_BEGIN $name bytes=${png.length} chars=${b64.length}');
+    for (var i = 0; i < b64.length; i += 120) {
+      // ignore: avoid_print
+      print('B64 ${b64.substring(i, math.min(i + 120, b64.length))}');
+    }
+    // ignore: avoid_print
+    print('B64_END $name');
+  }
+  // القوس: من ٧٢ لكل حافة. أي حبر بره الحد ده = الفايض اللي المصمّم قاسه.
+  expect(ink.minX, greaterThanOrEqualTo(VerseImageRenderer.archInset),
+      reason: '$name: حبر شمال بره القوس');
+  expect(ink.maxX, lessThanOrEqualTo(kWidth - VerseImageRenderer.archInset),
+      reason: '$name: حبر يمين بره القوس');
+  expect(ink.maxY, lessThanOrEqualTo(kHeight - VerseImageRenderer.archInset),
+      reason: '$name: حبر تحت القوس');
+  expect(ink.pixels, greaterThan(1000), reason: '$name: الصورة فاضية');
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -159,51 +198,17 @@ void main() {
           reason: '$name: عدد الإطارات');
       var index = 0;
       for (final png in frames) {
-        await _measure('${name}_f${++index}', png,
-            verse: verse, surahName: surahName);
+        await _measure(
+          '${name}_f${++index}',
+          png,
+          renderer: renderer,
+          verse: verse,
+          surahName: surahName,
+          dumpDir: dumpDir,
+          logFrames: logFrames,
+        );
       }
       return frames.length;
-    }
-
-    Future<void> _measure(
-      String name,
-      Uint8List png, {
-      required QuranVerse verse,
-      required String surahName,
-    }) async {
-      // مرجع لكل إطار: نفس العنوان ونفس التوقيع بنص فاضي — فالحبر اللي
-      // بيتقاس هو نص الآية والترجمة بس، مش العنوان.
-      final empty = await _rgba(await renderer.render(
-        verse: QuranVerse(
-            surah: verse.surah, ayah: verse.ayah, uthmani: '', simple: ''),
-        surahName: surahName,
-      ));
-      final ink = _ink(await _rgba(png), empty);
-      // ignore: avoid_print
-      print('frame=$name ink=${ink.minX}..${ink.maxX} / '
-          '${ink.minY}..${ink.maxY} px=${ink.pixels} bytes=${png.length}');
-      if (dumpDir != null && dumpDir.isNotEmpty) {
-        File('$dumpDir/$name.png').writeAsBytesSync(png);
-      }
-      if (logFrames) {
-        final b64 = base64Encode(png);
-        // ignore: avoid_print
-        print('B64_BEGIN $name bytes=${png.length} chars=${b64.length}');
-        for (var i = 0; i < b64.length; i += 120) {
-          // ignore: avoid_print
-          print('B64 ${b64.substring(i, math.min(i + 120, b64.length))}');
-        }
-        // ignore: avoid_print
-        print('B64_END $name');
-      }
-      // القوس: من ٧٢ لكل حافة. أي حبر بره الحد ده = الفايض اللي المصمّم قاسه.
-      expect(ink.minX, greaterThanOrEqualTo(VerseImageRenderer.archInset),
-          reason: '$name: حبر شمال بره القوس');
-      expect(ink.maxX, lessThanOrEqualTo(kWidth - VerseImageRenderer.archInset),
-          reason: '$name: حبر يمين بره القوس');
-      expect(ink.maxY, lessThanOrEqualTo(kHeight - VerseImageRenderer.archInset),
-          reason: '$name: حبر تحت القوس');
-      expect(ink.pixels, greaterThan(1000), reason: '$name: الصورة فاضية');
     }
 
     // ٥٩:٢٣ لوحدها: إطار واحد.
