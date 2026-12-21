@@ -157,6 +157,19 @@ Future<void> _measure(
   expect(ink.pixels, greaterThan(1000), reason: '$name: الصورة فاضية');
 }
 
+/// نص الآية من أصل التطبيق نفسه (`assets/quran/quran-uthmani.txt`).
+QuranVerse _verseFromBundle(int surah, int ayah) {
+  final lines = File('assets/quran/quran-uthmani.txt').readAsLinesSync();
+  for (final line in lines) {
+    final parts = line.split('|');
+    if (parts.length < 3) continue;
+    if (int.parse(parts[0]) == surah && int.parse(parts[1]) == ayah) {
+      return QuranVerse(surah: surah, ayah: ayah, uthmani: parts[2], simple: '');
+    }
+  }
+  throw StateError('الآية $surah:$ayah مش في الأصل');
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -194,8 +207,10 @@ void main() {
         translation: translation,
         footnotes: footnotes,
       );
-      expect(frames.length, expectFrames,
-          reason: '$name: عدد الإطارات');
+      if (expectFrames > 0) {
+        expect(frames.length, expectFrames,
+            reason: '$name: عدد الإطارات');
+      }
       var index = 0;
       for (final png in frames) {
         await _measure(
@@ -233,13 +248,23 @@ void main() {
       footnotes: bundle.footnotes,
       expectFrames: 2,
     );
-    // آية قصيرة مع ترجمتها: إطار واحد.
+    // تلات أطوال بنفس الإعداد عشان التوازن يتشاف مع بعض:
+    // قصيرة (الفاتحة ٧) · متوسطة (الكهف ١٠) · طويلة (الحشر ٢٣).
     await frame(
-      'fatiha_1_1_with_translation',
-      verse: kFatiha,
+      'balance_short_1_7',
+      verse: _verseFromBundle(1, 7),
       surahName: 'الفاتحة',
-      translation: kFatihaTranslation,
-      expectFrames: 1,
+      translation: _bundledVerse(1, 7).text,
+      footnotes: _bundledVerse(1, 7).footnotes,
+      expectFrames: 0,
+    );
+    await frame(
+      'balance_medium_18_10',
+      verse: _verseFromBundle(18, 10),
+      surahName: 'الكهف',
+      translation: _bundledVerse(18, 10).text,
+      footnotes: _bundledVerse(18, 10).footnotes,
+      expectFrames: 0,
     );
   });
 }

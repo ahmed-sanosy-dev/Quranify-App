@@ -97,7 +97,10 @@ class VerseImageRenderer {
     TextPainter? translationPainter;
     final hasTranslation = translation != null && translation.trim().isNotEmpty;
 
-    var bodySize = 150.0;
+    // سقف حجم خط الآية ١٢٠ (قرار ٢١ ديسمبر ٢٠٢٦): التكبير فوق كده بيخلّي
+    // الآية القصيرة «عملاقة» والترجمة تايهة تحتها، والآيات القصيرة هي
+    // اللي بتتشارك أكتر (الفاتحة · الإخلاص). الطويلة بتصغّر أصلًا.
+    var bodySize = 120.0;
     var translationSize = 34.0;
     // مساحة محجوزة لقرص رقم الآية في آخر السطر: مسافتان غير قابلتين للكسر
     // بيتخطّطوا مع النص، فالسطر بيلفّ ويحجز مكان القرص بدل ما القرص يركب
