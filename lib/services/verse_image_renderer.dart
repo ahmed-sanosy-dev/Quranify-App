@@ -99,10 +99,16 @@ class VerseImageRenderer {
 
     var bodySize = 150.0;
     var translationSize = 34.0;
+    // مساحة محجوزة لقرص رقم الآية في آخر السطر: مسافتان غير قابلتين للكسر
+    // بيتخطّطوا مع النص، فالسطر بيلفّ ويحجز مكان القرص بدل ما القرص يركب
+    // على آخر كلمة (ده اللي حصل في أول نسخة على الجهاز).
+    final bodyText = verse.uthmani.trim().isEmpty
+        ? verse.uthmani
+        : '${verse.uthmani}  ';
     late TextPainter body;
     while (true) {
       body = _painter(
-        verse.uthmani,
+        bodyText,
         TextStyle(
           fontFamily: TarteelTokens.bodyFontFamily,
           fontSize: bodySize,
@@ -154,21 +160,40 @@ class VerseImageRenderer {
     // علامة حاشية. المكان من الـTextPainter نفسه (caret آخر النص) مش من
     // تقدير، فلو الآية طلعت ٣ سطور أو ٦ القرص بيفضل ملزوق في آخرها.
     if (verse.uthmani.trim().isNotEmpty) {
-      final metrics = body.computeLineMetrics();
-      final caret = body.getOffsetForCaret(
-        TextPosition(offset: verse.uthmani.length),
-        Rect.zero,
-      );
       final radius = bodySize * 0.40;
-      final lineHeight = metrics.isEmpty ? bodySize : metrics.last.height;
       final columnLeft = (size.width - column) / 2;
-      // آخر النص في RTL على شمال آخر سطر، فالقرص بيتحط شماله.
-      final cx = math.max(
-        columnLeft + radius + 2,
-        bodyLeft + caret.dx - radius - bodySize * 0.14,
-      );
-      final cy = bodyTop + caret.dy + lineHeight / 2;
-      _ayahDisc(canvas, size, Offset(cx, cy), radius, verse.ayah);
+      // مكان القرص = صندوق المساحة المحجوزة في آخر النص (مش تقدير).
+      final boxes = body.getBoxesForSelection(TextSelection(
+        baseOffset: verse.uthmani.length,
+        extentOffset: bodyText.length,
+      ));
+      Offset center;
+      if (boxes.isNotEmpty) {
+        var rect = Rect.fromLTRB(boxes.first.left, boxes.first.top,
+            boxes.first.right, boxes.first.bottom);
+        for (final box in boxes.skip(1)) {
+          rect = rect.expandToInclude(
+              Rect.fromLTRB(box.left, box.top, box.right, box.bottom));
+        }
+        center = Offset(
+          bodyLeft + rect.center.dx,
+          bodyTop + rect.center.dy,
+        );
+      } else {
+        final caret = body.getOffsetForCaret(
+          TextPosition(offset: bodyText.length),
+          Rect.zero,
+        );
+        final metrics = body.computeLineMetrics();
+        final lineHeight = metrics.isEmpty ? bodySize : metrics.last.height;
+        center = Offset(
+          bodyLeft + caret.dx - radius - bodySize * 0.14,
+          bodyTop + caret.dy + lineHeight / 2,
+        );
+      }
+      // حارس أخير: القرص ما يعدّيش عمود المحتوى (وبالتالي ما يعدّيش القوس).
+      final cx = center.dx.clamp(columnLeft + radius, size.width - columnLeft - radius);
+      _ayahDisc(canvas, size, Offset(cx, center.dy), radius, verse.ayah);
     }
     translationPainter?.paint(
       canvas,
