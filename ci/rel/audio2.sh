@@ -912,6 +912,9 @@ if open_verse_card sr_vo4; then
     dump2 sr_play_verse_5
     shot_surface play_verse_5
     adb shell input tap 586 1882 >/dev/null 2>&1
+    sleep 0.5
+    shot repeat_tap_half
+    say "fg_after_tap=$(adb shell dumpsys activity activities 2>/dev/null | grep -m1 mResumedActivity | tr -d '\r')"
     if true; then
       sleep 3
       dump2 sr_repeat_sheet
