@@ -170,6 +170,63 @@ QuranVerse _verseFromBundle(int surah, int ayah) {
   throw StateError('الآية $surah:$ayah مش في الأصل');
 }
 
+
+/// يقيس المسافة الأفقية بين آخر حبر للآية وآخر حبر للقرص — رقم واحد لكل إطار.
+///
+/// بنعزل حبر القرص بالفرق بين بطاقة فيها قرص وبطاقة من غيره، وحبر الآية
+/// بالفرق بين بطاقة من غير قرص وبطاقة فاضية. مفيش تقدير بالعين ومفيش
+/// مرجع مخزّن: كل حاجة من نفس الرحلة.
+Future<void> _discGap(
+  String name,
+  VerseImageRenderer renderer,
+  QuranVerse verse,
+  String surahName,
+) async {
+  final withDisc = await renderer.render(verse: verse, surahName: surahName);
+  final noDisc = await renderer.render(
+      verse: verse, surahName: surahName, drawAyahDisc: false);
+  final emptyCard = await renderer.render(
+    verse: QuranVerse(
+        surah: verse.surah, ayah: verse.ayah, uthmani: '', simple: ''),
+    surahName: surahName,
+    drawAyahDisc: false,
+  );
+  final a = await _rgba(withDisc);
+  final b = await _rgba(noDisc);
+  final c = await _rgba(emptyCard);
+
+  int discMinX = kWidth, discMaxX = -1, discMinY = kHeight, discMaxY = -1;
+  for (var y = 0; y < kHeight; y++) {
+    for (var x = 0; x < kWidth; x++) {
+      final i = (y * kWidth + x) * 4;
+      final diff = (a[i] - b[i]).abs() +
+          (a[i + 1] - b[i + 1]).abs() +
+          (a[i + 2] - b[i + 2]).abs();
+      if (diff > 24) {
+        if (x < discMinX) discMinX = x;
+        if (x > discMaxX) discMaxX = x;
+        if (y < discMinY) discMinY = y;
+        if (y > discMaxY) discMaxY = y;
+      }
+    }
+  }
+  // آخر حبر للآية على نفس ارتفاع القرص: أقرب عمود فيه حبر يمين القرص.
+  var verseRightMost = -1;
+  for (var y = discMinY; y <= discMaxY; y++) {
+    for (var x = discMaxX + 1; x < kWidth; x++) {
+      final i = (y * kWidth + x) * 4;
+      final diff = (b[i] - c[i]).abs() +
+          (b[i + 1] - c[i + 1]).abs() +
+          (b[i + 2] - c[i + 2]).abs();
+      if (diff > 24 && x > verseRightMost) verseRightMost = x;
+    }
+  }
+  final gap = verseRightMost < 0 ? -1 : verseRightMost - discMaxX;
+  // ignore: avoid_print
+  print('disc_gap=$name gap=$gap disc=[$discMinX..$discMaxX x '
+      '$discMinY..$discMaxY] verseRightMost=$verseRightMost');
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -248,6 +305,12 @@ void main() {
       footnotes: bundle.footnotes,
       expectFrames: 2,
     );
+    // قياس المسافة بين آخر الكلمة والقرص — رقم لكل إطار قبل أي CI.
+    await _discGap('short_1_7', renderer, _verseFromBundle(1, 7), 'الفاتحة');
+    await _discGap(
+        'medium_18_10', renderer, _verseFromBundle(18, 10), 'الكهف');
+    await _discGap('long_59_23', renderer, kHashr, 'الحشر');
+
     // تلات أطوال بنفس الإعداد عشان التوازن يتشاف مع بعض:
     // قصيرة (الفاتحة ٧) · متوسطة (الكهف ١٠) · طويلة (الحشر ٢٣).
     await frame(

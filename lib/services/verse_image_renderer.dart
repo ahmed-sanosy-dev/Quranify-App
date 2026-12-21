@@ -81,6 +81,9 @@ class VerseImageRenderer {
     String? translation,
     double bodyFloor = minBodySize,
     double translationFloor = minTranslationSize,
+    /// للقياس فقط: رسم البطاقة من غير قرص رقم الآية، عشان اختبار المسافة
+    /// يعزل حبر القرص بالفرق بين الصورتين.
+    bool drawAyahDisc = true,
   }) async {
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
@@ -243,7 +246,7 @@ class VerseImageRenderer {
     // قاعدة الشكل في التطبيق كله: **دايرة بإطار = رقم آية**، وقرص مليان =
     // علامة حاشية. المكان من الـTextPainter نفسه (caret آخر النص) مش من
     // تقدير، فلو الآية طلعت ٣ سطور أو ٦ القرص بيفضل ملزوق في آخرها.
-    if (verse.uthmani.trim().isNotEmpty) {
+    if (drawAyahDisc && verse.uthmani.trim().isNotEmpty) {
       final radius = discRadius;
       final columnLeft = (size.width - column) / 2;
       // المكان من هندسة التخطيط نفسها: آخر سطر من الـTextPainter. `left` هو
