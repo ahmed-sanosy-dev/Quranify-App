@@ -42,6 +42,16 @@ void main() {
       'assets/fonts/ReemKufi-Regular.ttf',
       'assets/fonts/ReemKufi-Medium.ttf',
     ]);
+    // أيقونات Material مش متحمّلة في بيئة `flutter test`، فكانت بتطلع مربعات
+    // فاضية. بنحمّلها من SDK نفسه (الملف موجود في كاش Flutter على الـCI).
+    final flutterRoot = Platform.environment['FLUTTER_ROOT'];
+    if (flutterRoot != null) {
+      final icons =
+          '$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf';
+      if (File(icons).existsSync()) {
+        await _loadFamily('MaterialIcons', <String>[icons]);
+      }
+    }
   });
 
   testWidgets('كارت المشغّل: العدّاد والتكرار (بدون · ٣ · ∞)', (tester) async {
