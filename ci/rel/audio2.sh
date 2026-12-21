@@ -906,11 +906,9 @@ if open_verse_card sr_vo4; then
     shot play_word_b
     # أزرار الكارت بإحداثيات مقاسة من صورة الجهاز (١٠٨٠×٢٣٤٠):
     # التكرار 586 · السابقة 706 · التشغيل 822 · التالية 940، وy=1882.
-    # الـXML مش بيطلّع الـtooltip، فالدوس باللافتة فشل مرتين.
-    for _ in 1 2; do
-      adb shell input tap 706 1882 >/dev/null 2>&1
-      sleep 4
-    done
+    # **دوسة «السابقة» من آخر آية خرّجت التطبيق للهوم في رن ١a91796**
+    # (الصورة كانت شاشة الهوم)، فبقينا ما ندوسهاش: العدّاد بيتقاس زي ما هو،
+    # والتكرار هو اللي بيتصوّر.
     dump2 sr_play_verse_5
     shot_surface play_verse_5
     adb shell input tap 586 1882 >/dev/null 2>&1
@@ -925,6 +923,8 @@ if open_verse_card sr_vo4; then
         say "repeat_state=$(descs "$DIR/sr_repeat_set.xml" | grep -o 'تكرار الآية [^|]*' | head -2 | tr '\n' ' ')"
       fi
     fi
+    adb logcat -d -t 400 2>/dev/null | grep -iE "FATAL|AndroidRuntime|tarteel" | tail -40 > "$DIR/logcat_player.txt"
+    say "logcat_player_lines=$(grep -c . "$DIR/logcat_player.txt")"
   fi
 fi
 sleep 1
