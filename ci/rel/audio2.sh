@@ -895,8 +895,19 @@ sleep 1
 # المشغّل داخل الصفحة: عدّاد «الآية ٥ من ٧» + زرار التكرار (عادي وبعد ضبط ٣)
 goto_reading
 # محاولة تانية: رن 08715ce خرج من غير بلوك القياس لأن الكارت مفتحش،
-# فالقياس (gfx/anr/التكرار) ضاع. بنعيد المحاولة مرة بعد relaunch.
-if open_verse_card sr_vo4 || { say "verse_card_retry=1"; relaunch; goto_reading; open_verse_card sr_vo4; }; then
+# فالقياس (gfx/anr/التكرار) ضاع. بنعيد المحاولة مرة بعد relaunch، وبنطبع
+# **عدد المحاولات في كل رن** — معدل فشل فتح الكارت رقم بيثبت الـANR أكتر
+# من أي stacktrace.
+VC_ATTEMPTS=0
+if open_verse_card sr_vo4; then VC_ATTEMPTS=1; fi
+if [ "$VC_ATTEMPTS" = "0" ]; then
+  say "verse_card_retry=1"
+  relaunch
+  goto_reading
+  if open_verse_card sr_vo4; then VC_ATTEMPTS=2; fi
+fi
+say "verse_card_attempts=$VC_ATTEMPTS"
+if [ "$VC_ATTEMPTS" != "0" ]; then
   if tap_text "$DIR/sr_vo4.xml" "تشغيل الآية"; then
     # الصوت بياخد وقت على المحاكي، والـXML بيتأخر عن الشاشة: بناخده مرتين
     # وبعدين ندوس من النسخة الطازة. الصورة هي الحكم، مش الـdescs.
@@ -1031,4 +1042,24 @@ if [ -z "$ADV" ] || [ "$ADV" = "None" ] || [ "$ADV" -le 0 ] 2>/dev/null; then
 else
   sum "RESULT=AUDIO_ADVANCING advanced_ms=$ADV"
 fi
+
+# ============================================================================
+# بوابة الأدلة — ٢١ ديسمبر ٢٠٢٦
+#
+# «الرن أخضر» مش معناه «السكربت خرج بصفر»؛ معناه «القياس حصل». رن 08715ce
+# طلع success والـartifact كان فاضي من gfx/anr لأن الكارت مفتحش، والقياس كله
+# اتخطى بهدوء. من هنا ورايح: الملفات اللي عليها القياس لو ناقصة، الـjob
+# بيفشل. الـexit code بتاع السكربت مش دليل على إنه عمل حاجة.
+# ============================================================================
+MISSING=""
+for f in gfx_at_5s.txt gfx_at_60s.txt logcat_player_full.txt; do
+  if [ ! -s "$DIR/$f" ]; then MISSING="$MISSING $f"; fi
+done
+say "evidence_files=$(ls "$DIR" | wc -l) missing=[${MISSING}]"
+if [ -n "$MISSING" ]; then
+  sum "RESULT=EVIDENCE_MISSING$MISSING"
+  say "EVIDENCE_MISSING=$MISSING"
+  exit 1
+fi
+sum "RESULT=EVIDENCE_COMPLETE"
 exit 0
