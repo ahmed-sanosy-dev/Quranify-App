@@ -98,7 +98,6 @@ class VerseImageRenderer {
     );
 
     final column = contentWidth(size.width);
-    final left = (size.width - column) / 2;
 
     // رأس البطاقة: اسم السورة ورقم الآية.
     final header = _painter(
@@ -124,12 +123,23 @@ class VerseImageRenderer {
         ..color = _accent.withValues(alpha: 0.28),
     );
 
-    // نص الآية: بطل البطاقة. بنكبر الخط لأقصى حجم يخلي النص ياخد ٤٠–٤٦٪
-    // من ارتفاع البطاقة، وبعدين نوسّطه رأسيًا في المساحة بين الخط والتوقيع.
+    // نص الآية: بطل البطاقة.
+    //
+    // ٢١ ديسمبر ٢٠٢٦ (قياس على البكسل): أول نسخة كانت بتكبّر الآية لـ٤٦٪ من
+    // ارتفاع البطاقة وتحطّ الترجمة تحتها **من غير ما تحسب مجموعهم**، ففي
+    // أسوأ حالة (الحشر ٥٩:٢٣) الترجمة كانت بتنزل لآخر صف في الصورة (y=1349)
+    // وتطلع بره القوس من تحت. دلوقتي بنحسب المساحة المتاحة (بين خط العنوان
+    // والتوقيع) وبنصغّر الآية لحد ما **مجموع الآية + الترجمة** يدخل فيها.
+    final footerTop = size.height - 176;
     final verseTop = ruleY + 40;
-    final verseBudget = size.height * 0.46;
+    final available = footerTop - verseTop;
+
+    TextPainter? translationPainter;
+    final hasTranslation = translation != null && translation.trim().isNotEmpty;
+
     var bodySize = 150.0;
-    TextPainter body;
+    var translationSize = 34.0;
+    late TextPainter body;
     while (true) {
       body = _painter(
         verse.uthmani,
@@ -143,38 +153,44 @@ class VerseImageRenderer {
         textAlign: TextAlign.center,
         textDirection: TextDirection.rtl,
       );
-      if (body.height <= verseBudget || bodySize <= 48) break;
-      bodySize -= 4;
+      translationPainter = hasTranslation
+          ? _painter(
+              translation.trim(),
+              TextStyle(
+                fontFamily: TarteelTokens.bodyFontFamily,
+                fontSize: translationSize,
+                height: 1.5,
+                color: _muted,
+              ),
+              maxWidth: column,
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.ltr,
+            )
+          : null;
+      final gap = translationPainter == null ? 0.0 : 24.0;
+      final total =
+          body.height + gap + (translationPainter?.height ?? 0);
+      if (total <= available) break;
+      // نصغّر الآية الأول، وبعد ما توصل لأصغر حجم نصغّر الترجمة كمان.
+      if (bodySize > 48) {
+        bodySize -= 4;
+      } else if (translationSize > 24) {
+        translationSize -= 2;
+      } else {
+        break; // مفيش مساحة أكتر: بنقف عند أصغر حجمين.
+      }
     }
 
-    // الترجمة تحت الآية — بنفس عرض العمود، فما ينفعش تفيض بره القوس.
-    TextPainter? translationPainter;
-    if (translation != null && translation.trim().isNotEmpty) {
-      translationPainter = _painter(
-        translation.trim(),
-        TextStyle(
-          fontFamily: TarteelTokens.bodyFontFamily,
-          fontSize: 34,
-          height: 1.5,
-          color: _muted,
-        ),
-        maxWidth: column,
-        textAlign: TextAlign.center,
-        textDirection: TextDirection.ltr,
-      );
-    }
-
-    final footerTop = size.height - 176;
-    final blockHeight =
-        body.height + (translationPainter == null ? 0 : 28 + translationPainter.height);
-    final freeSpace = footerTop - verseTop - blockHeight;
-    final bodyTop = verseTop + math.max(24.0, freeSpace / 2);
+    final gap = translationPainter == null ? 0.0 : 24.0;
+    final blockHeight = body.height + gap + (translationPainter?.height ?? 0);
+    final freeSpace = available - blockHeight;
+    final bodyTop = verseTop + math.max(0.0, freeSpace / 2);
     body.paint(canvas, Offset((size.width - body.width) / 2, bodyTop));
     translationPainter?.paint(
       canvas,
       Offset(
         (size.width - translationPainter.width) / 2,
-        bodyTop + body.height + 28,
+        bodyTop + body.height + gap,
       ),
     );
 
