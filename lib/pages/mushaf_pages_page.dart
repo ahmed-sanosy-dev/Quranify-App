@@ -1458,13 +1458,19 @@ class _PageViewState extends State<_PageView> {
 
   /// مستمع دوسة لآية واحدة (لو الصفحة بتفتح خيارات). بيتشال مع الصفحة.
   TapGestureRecognizer? _recognizerFor(QuranVerse verse) {
-    final onTap = widget.onVerseTap;
-    if (onTap == null) return null;
+    if (widget.onVerseTap == null) return null;
     final key = '${verse.surah}:${verse.ayah}';
     final cached = _recognizerCache[key];
     if (cached != null) return cached;
     final recognizer = TapGestureRecognizer()
-      ..onTap = () => onTap(verse, _anchorFor(verse));
+      // **الكولباك بيتقرا وقت الدوس، مش وقت الإنشاء.** المستمع بقى معاد
+      // استخدامه، فلو قبض على `widget.onVerseTap` وقت الإنشاء هيفضل شغال
+      // بكولباك قديم بعد أي إعادة بناء — يعني الدوس ينفّذ على سياق قديم.
+      // القبض هنا على `this` بس، والآية نفسها ثابتة بمفتاح surah:ayah.
+      ..onTap = () {
+        final handler = widget.onVerseTap;
+        if (handler != null) handler(verse, _anchorFor(verse));
+      };
     _recognizers.add(recognizer);
     _recognizerCache[key] = recognizer;
     return recognizer;
