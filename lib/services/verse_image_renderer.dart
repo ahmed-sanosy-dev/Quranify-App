@@ -202,8 +202,8 @@ class VerseImageRenderer {
       final textEndEdge = reserveBox.isEmpty
           ? bodyLeftEdge + body.computeLineMetrics().last.left
           : bodyLeftEdge + reserveBox.first.right;
-      final wantedEdge = textEndEdge + bodySize * 0.12 + discRadius;
-      discOwnLine = wantedEdge > size.width - columnLeftEdge - discRadius;
+      final wantedEdge = textEndEdge - bodySize * 0.12 - discRadius;
+      discOwnLine = wantedEdge < columnLeftEdge + discRadius;
     }
     // السطر المحجوز للقرص: بنحجزه من ارتفاع المحتوى قبل ما نحسب مكان الترجمة،
     // فمفيش تداخل بين القرص والترجمة (ده اللي حصل في رأس الفاتحة ٧).
@@ -265,11 +265,13 @@ class VerseImageRenderer {
       final double textEnd = reserve.isEmpty
           ? bodyLeft + last.left
           : bodyLeft + reserve.first.right;
-      final wanted = textEnd + bodySize * 0.12 + radius;
+      // RTL: المساحة المحجوزة على شمال النص، فحدّها اليمين هو آخر النص.
+      // القرص بيتحط شماله (طرح) مش يمينه — الجمع كان بيخليه يركب على الكلمة.
+      final wanted = textEnd - bodySize * 0.12 - radius;
       final footerTop = size.height - 176;
       double cx;
       double cy;
-      if (wanted <= size.width - columnLeft - radius) {
+      if (wanted >= columnLeft + radius) {
         // فيه مكان على آخر سطر: القرص جنبه من الشمال.
         cx = wanted;
         cy = bodyTop + top + last.height / 2;
