@@ -210,21 +210,25 @@ Future<void> _discGap(
       }
     }
   }
-  // آخر حبر للآية على نفس ارتفاع القرص: أقرب عمود فيه حبر يمين القرص.
-  var verseRightMost = -1;
-  for (var y = discMinY; y <= discMaxY; y++) {
-    for (var x = discMaxX + 1; x < kWidth; x++) {
+  // أقرب حبر للآية على يمين القرص (أصغر x فيه حبر) — ده اللي بيقيس المسافة
+  // الحقيقية بين آخر كلمة والقرص. أخد أكبر x بيقيس آخر السطر التاني.
+  var verseNearest = -1;
+  for (var x = discMaxX + 1; x < kWidth && verseNearest < 0; x++) {
+    for (var y = discMinY; y <= discMaxY; y++) {
       final i = (y * kWidth + x) * 4;
       final diff = (b[i] - c[i]).abs() +
           (b[i + 1] - c[i + 1]).abs() +
           (b[i + 2] - c[i + 2]).abs();
-      if (diff > 24 && x > verseRightMost) verseRightMost = x;
+      if (diff > 24) {
+        verseNearest = x;
+        break;
+      }
     }
   }
-  final gap = verseRightMost < 0 ? -1 : verseRightMost - discMaxX;
+  final gap = verseNearest < 0 ? -1 : verseNearest - discMaxX;
   // ignore: avoid_print
   print('disc_gap=$name gap=$gap disc=[$discMinX..$discMaxX x '
-      '$discMinY..$discMaxY] verseRightMost=$verseRightMost');
+      '$discMinY..$discMaxY] verseNearest=$verseNearest');
 }
 
 void main() {
