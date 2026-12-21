@@ -174,9 +174,8 @@ class VerseImageRenderer {
           translationSize > translationFloor) {
         translationSize -= 2;
       } else {
-        // وقفنا عند الأرضية والمحتوى لسه مش داخل: إشارة للأعلى، مش تصغير
-        // أكتر. التقسيم قرار طبقة أعلى.
-        overflow = false;
+        // وقفنا عند الأرضية والمحتوى لسه مش داخل: `overflow` بيفضل true
+        // فبنرمي إشارة للأعلى. التصغير مش بديل عن التقسيم.
         break;
       }
     }
@@ -475,7 +474,7 @@ class VerseImageRenderer {
     if (tr == null && fn == null) {
       return <Uint8List>[await render(verse: verse, surahName: surahName)];
     }
-    final translationFits = tr != null && _fitsOneFrame(verse, tr);
+    final translationFitsGuess = tr != null && _fitsOneFrame(verse, tr);
     // الآية لوحدها لازم تدخل عند الأرضية المقروءة. لو ما دخلتش (آية أطول من
     // أي حالة في الحزمة) بننزل لأرضية أخيرة ٤٠px ونسجّل — بس ما بنصغّرش
     // للسكوت ولا بنخرج بحبر بره القوس.
@@ -492,11 +491,23 @@ class VerseImageRenderer {
       }
     }
 
-    final first = tr != null && translationFits
-        ? await render(verse: verse, surahName: surahName, translation: tr)
-        : await verseOnly();
+    // `_fitsOneFrame` تقدير سريع؛ الحكم النهائي من الرسّام نفسه. لو رمى
+    // VerseImageOverflow معناها الترجمة مش داخلة → بتروح الإطار التاني.
+    Uint8List? firstWithTranslation;
+    if (translationFitsGuess) {
+      try {
+        firstWithTranslation = await render(
+          verse: verse,
+          surahName: surahName,
+          translation: tr,
+        );
+      } on VerseImageOverflow {
+        firstWithTranslation = null;
+      }
+    }
+    final first = firstWithTranslation ?? await verseOnly();
     final second = <String>[
-      if (tr != null && !translationFits) tr,
+      if (tr != null && firstWithTranslation == null) tr,
       if (fn != null) fn,
     ].join('\n\n');
     if (second.isEmpty) return <Uint8List>[first];
