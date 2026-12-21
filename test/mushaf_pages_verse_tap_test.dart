@@ -121,4 +121,38 @@ void main() {
     expect(after.keys, contains('${fatiha7.surah}:${fatiha7.ayah}'),
         reason: 'الدوس على الآية ٧ لازم يوصل لمستمعها');
   });
+
+  // ٢١ ديسمبر ٢٠٢٦ — **قياس حمل الـmain isolate في مسار الكلمة.**
+  //
+  // الـANR على الجهاز: خيط main واقف في FlutterJNI.handlePlatformMessage
+  // (Dart مشغول)، والإطار الواحد ٤٩٥٠ms من أول ٥ ثواني تلاوة. السؤال: كام
+  // بياخد rebuild واحد لتحديث الكلمة؟ الرقم ده هو اللي يحدد إذا كان مسار
+  // الكلمة هو الخانق ولا لأ.
+  //
+  // ملاحظة: رقم الـCI مش رقم المحاكي — المطلوب **الترتيب** (مللي أمper
+  // مقابل مئات) مش المقارنة الحرفية.
+  testWidgets('قياس: زمن rebuild واحد لتحديث الكلمة', (tester) async {
+    await tester
+        .pumpWidget(host(MushafPagesPage(mushaf: mushaf, pages: pages)));
+    await tester.pump();
+
+    final state = MushafPagesPage.debugState! as dynamic;
+    // تسخين: أول بناء مش داخل القياس.
+    state.debugSetPlayingWord(1);
+    await tester.pump();
+
+    const ticks = 20;
+    final sw = Stopwatch()..start();
+    for (var i = 0; i < ticks; i++) {
+      state.debugSetPlayingWord((i % 6) + 1);
+      await tester.pump();
+    }
+    sw.stop();
+
+    final perTickMs = sw.elapsedMicroseconds / 1000 / ticks;
+    // ignore: avoid_print
+    print('word_tick_build_ms=${perTickMs.toStringAsFixed(2)}');
+    expect(perTickMs, lessThan(120),
+        reason: 'تحديث الكلمة لازم يبقى رخيص — التلاوة بتحدّث كل ~٢٠٠ms');
+  });
 }
