@@ -140,7 +140,10 @@ class VerseImageRenderer {
           color: _text,
         ),
         maxWidth: column,
-        textAlign: TextAlign.center,
+        // ٢١ ديسمبر ٢٠٢٦ (ملاحظة الأب): الآية كلها على اليمين — مش كل سطر
+        // في النص. السطر الأخير القصير كان بيتوسّط، فالقرص كان بيبان معلّق
+        // في نص البطاقة بدل ما يبقى ملزوق في آخر الآية.
+        textAlign: TextAlign.start,
         textDirection: TextDirection.rtl,
       );
       translationPainter = hasTranslation
@@ -190,10 +193,17 @@ class VerseImageRenderer {
     final bodyLeftEdge = (size.width - body.width) / 2;
     var discOwnLine = false;
     if (verse.uthmani.trim().isNotEmpty) {
-      final metrics = body.computeLineMetrics();
-      final lineLeftAbs = bodyLeftEdge + metrics.last.left;
-      discOwnLine = lineLeftAbs - discRadius - bodySize * 0.10 <
-          columnLeftEdge + discRadius;
+      // نفس معادلة مكان القرص بالظبط (تحت) — عشان الحجز فوق والرسم تحت
+      // ما يختلفوش أبدًا.
+      final reserveBox = body.getBoxesForSelection(TextSelection(
+        baseOffset: verse.uthmani.length,
+        extentOffset: bodyText.length,
+      ));
+      final textEndEdge = reserveBox.isEmpty
+          ? bodyLeftEdge + body.computeLineMetrics().last.left
+          : bodyLeftEdge + reserveBox.first.right;
+      final wantedEdge = textEndEdge + bodySize * 0.12 + discRadius;
+      discOwnLine = wantedEdge > size.width - columnLeftEdge - discRadius;
     }
     // السطر المحجوز للقرص: بنحجزه من ارتفاع المحتوى قبل ما نحسب مكان الترجمة،
     // فمفيش تداخل بين القرص والترجمة (ده اللي حصل في رأس الفاتحة ٧).
@@ -245,12 +255,21 @@ class VerseImageRenderer {
       for (var i = 0; i < metrics.length - 1; i++) {
         top += metrics[i].height;
       }
-      final lineLeft = bodyLeft + last.left;
-      final wanted = lineLeft - radius - bodySize * 0.10;
+      // آخر النص = أول المساحة المحجوزة. القرص بيتحط ملزوق فيها (مسافة
+      // كلمة واحدة) مش في نصها — ده اللي بيخليه علامة على آخر الآية مش
+      // زخرفة واقفة لوحدها.
+      final reserve = body.getBoxesForSelection(TextSelection(
+        baseOffset: verse.uthmani.length,
+        extentOffset: bodyText.length,
+      ));
+      final double textEnd = reserve.isEmpty
+          ? bodyLeft + last.left
+          : bodyLeft + reserve.first.right;
+      final wanted = textEnd + bodySize * 0.12 + radius;
       final footerTop = size.height - 176;
       double cx;
       double cy;
-      if (wanted >= columnLeft + radius) {
+      if (wanted <= size.width - columnLeft - radius) {
         // فيه مكان على آخر سطر: القرص جنبه من الشمال.
         cx = wanted;
         cy = bodyTop + top + last.height / 2;
