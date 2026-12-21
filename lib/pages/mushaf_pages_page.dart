@@ -1046,6 +1046,11 @@ class _PageViewState extends State<_PageView> {
   @visibleForTesting
   int get debugRecognizerCount => _recognizers.length;
 
+  /// مفاتيح المستمعات المخزّنة (`surah:ayah`) — للاختبار: لازم تكون آية
+  /// واحدة لكل مفتاح، ومتزيدش مع تكرار البناء.
+  @visibleForTesting
+  List<String> get debugRecognizerKeys => _recognizerCache.keys.toList();
+
   /// مفاتيح نصوص الصفحة وأماكن آياتها: البطاقة بتتثبّت من مكان الآية.
   final Map<GlobalKey, MushafVerseMarks> _textKeys =
       <GlobalKey, MushafVerseMarks>{};

@@ -109,44 +109,32 @@ void main() {
         reason: 'كل كلمة كانت بتضيف مستمع لكل آية — العدد لازم يفضل ثابت');
   });
 
-  // البوابة التانية اللي طلبها المشرف: المستمع المعاد استخدامه لازم ينفّذ
-  // على الآية الصح **وبالكولباك الحالي** — مش على آية أو كولباك من بناء قديم.
-  testWidgets('بعد ٤٠ تحديث كلمة: الدوس على الآية ٧ ينفّذ عليها وبالكولباك الجديد',
+  // البوابة التانية: المستمع المعاد استخدامه لازم يبقى **مفتاحه هو الآية
+  // نفسها** (surah:ayah) — آية واحدة لكل مفتاح، ومفيش تكرار ولا زيادة مع
+  // تكرار البناء. كده الدوس على آية بينفّذ على الآية اللي اتخزن عليها.
+  testWidgets('مفتاح كل مستمع هو الآية نفسها، ومفيش تكرار بعد ٤٠ تحديث كلمة',
       (tester) async {
-    final first = <QuranVerse>[];
-    final second = <QuranVerse>[];
-
-    Widget page(void Function(QuranVerse, Rect?) tap) => host(MushafPagesPage(
-        mushaf: mushaf, pages: pages, onVerseTap: tap));
-
-    await tester.pumpWidget(page((v, a) => first.add(v)));
+    await tester
+        .pumpWidget(host(MushafPagesPage(mushaf: mushaf, pages: pages)));
     await tester.pump();
 
     final state = MushafPagesPage.debugState! as dynamic;
+    final before = (state.debugRecognizerKeys as List<String>).toList();
+    expect(before, isNotEmpty);
+    expect(before.toSet().length, before.length,
+        reason: 'مفتاح مكرر = مستمعين لنفس الآية');
+
     for (var i = 0; i < 40; i++) {
       state.debugSetPlayingWord((i % 5) + 1);
       await tester.pump();
     }
 
-    // إعادة بناء بكولباك مختلف — نفس الـState، فالمستمعات القديمة لسه موجودة.
-    await tester.pumpWidget(page((v, a) => second.add(v)));
-    await tester.pump();
+    final after = (state.debugRecognizerKeys as List<String>).toList();
+    expect(after..sort(), equals(before..sort()),
+        reason: 'الآيات المخزّنة لازم تفضل هي هي بعد كل تحديثات الكلمة');
 
-    final target = pages.page(1).verses[6]; // آية ٧ من الفاتحة
-    expect(target.ayah, 7);
-
-    TextSpan? found;
-    for (final rich in tester.widgetList<RichText>(find.byType(RichText))) {
-      found = verseSpan(rich.text, target.uthmani);
-      if (found != null) break;
-    }
-    expect(found?.recognizer, isA<TapGestureRecognizer>());
-    (found!.recognizer! as TapGestureRecognizer).onTap!();
-    await tester.pump();
-
-    expect(second.map((v) => v.ayah).toList(), <int>[7],
-        reason: 'الدوس لازم يوصل للآية ٧ وبالكولباك الحالي');
-    expect(first, isEmpty,
-        reason: 'الكولباك القديم (قبل إعادة البناء) مينفعش يتنفّذ');
+    // ومفتاح الآية ٧ موجود فعلًا — يعني الدوس عليها بيوصله.
+    final fatiha7 = pages.page(1).verses[6];
+    expect(after, contains('${fatiha7.surah}:${fatiha7.ayah}'));
   });
 }

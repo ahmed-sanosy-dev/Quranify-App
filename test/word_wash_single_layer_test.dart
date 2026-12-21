@@ -113,8 +113,11 @@ void main() {
     // نقطة جوه الحشوة (٤ أفقي / ٢ رأسي) وبرّه صندوق الحرف: الحشوة بتتطلى
     // بالغسيل بس، فالبكسل هنا بيعكس شفافية الرسّام لوحده.
     final rect = rects!.first;
-    final x = (rect.left - 2).round().clamp(0, width - 1);
-    final y = rect.center.dy.round().clamp(0, height - 1);
+    // فوق صندوق الحرف (الحشوة الرأسية ٢px): مفيش حبر هناك، فالبكسل بيعكس
+    // غسيل الرسّام لوحده. العيّنة جنب الصندوق كانت بتقع على حرف مجاور في
+    // الخط العربي (اتقاست: لون الحبر الغامق مش الغسيل).
+    final x = rect.center.dx.round().clamp(0, width - 1);
+    final y = (rect.top - 1).round().clamp(0, height - 1);
     final i = (y * width + x) * 4;
     final got = Color.fromARGB(255, data[i], data[i + 1], data[i + 2]);
 
