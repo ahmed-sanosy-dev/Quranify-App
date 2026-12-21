@@ -1030,7 +1030,17 @@ class _PageViewState extends State<_PageView> {
   double get fontScale => widget.fontScale;
 
   /// مستمعات الدوس على الآيات: لازم تتشال مع الصفحة، وإلا بتتسرّب.
+  ///
+  /// ٢١ ديسمبر ٢٠٢٦ — **سبب الـANR:** كانت بتتعمل من أول وجديد في كل بناء،
+  /// والبناء بيتكرر مع كل كلمة في وضع كلمة-كلمة. يعني كل كلمة بتضيف مستمع
+  /// جديد لكل آية في المقطع، وما بيتشالش غير مع الصفحة: بعد دقيقة تلاوة
+  /// بيبقى فيه آلاف المستمعات في ساحة الإيماءات، فالهيت-تيست والـarena
+  /// بيبطّوا لحد ما الدوسة تستنى ثواني — وده بالحرف اللي الـlogcat قاله:
+  /// `Input dispatching timed out (Waited 5005ms for MotionEvent)`.
+  /// الإصلاح: مستمع واحد لكل آية، بيتعمل أول مرة وبيتعاد استخدامه.
   final List<TapGestureRecognizer> _recognizers = <TapGestureRecognizer>[];
+  final Map<String, TapGestureRecognizer> _recognizerCache =
+      <String, TapGestureRecognizer>{};
 
   /// مفاتيح نصوص الصفحة وأماكن آياتها: البطاقة بتتثبّت من مكان الآية.
   final Map<GlobalKey, MushafVerseMarks> _textKeys =
@@ -1446,9 +1456,13 @@ class _PageViewState extends State<_PageView> {
   TapGestureRecognizer? _recognizerFor(QuranVerse verse) {
     final onTap = widget.onVerseTap;
     if (onTap == null) return null;
+    final key = '${verse.surah}:${verse.ayah}';
+    final cached = _recognizerCache[key];
+    if (cached != null) return cached;
     final recognizer = TapGestureRecognizer()
       ..onTap = () => onTap(verse, _anchorFor(verse));
     _recognizers.add(recognizer);
+    _recognizerCache[key] = recognizer;
     return recognizer;
   }
 
