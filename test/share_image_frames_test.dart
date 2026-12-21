@@ -125,17 +125,34 @@ void main() {
 
     final renderer = VerseImageRenderer(palette: kDefaultTarteelTheme.palette);
 
-    Future<void> frame(
+    Future<int> frame(
       String name, {
       required QuranVerse verse,
       required String surahName,
       String? translation,
+      required int expectFrames,
     }) async {
-      final png = await renderer.render(
+      final frames = await renderer.renderFrames(
         verse: verse,
         surahName: surahName,
         translation: translation,
       );
+      expect(frames.length, expectFrames,
+          reason: '$name: عدد الإطارات');
+      var index = 0;
+      for (final png in frames) {
+        await _measure('${name}_f${++index}', png,
+            verse: verse, surahName: surahName);
+      }
+      return frames.length;
+    }
+
+    Future<void> _measure(
+      String name,
+      Uint8List png, {
+      required QuranVerse verse,
+      required String surahName,
+    }) async {
       // مرجع لكل إطار: نفس العنوان ونفس التوقيع بنص فاضي — فالحبر اللي
       // بيتقاس هو نص الآية والترجمة بس، مش العنوان.
       final empty = await _rgba(await renderer.render(
@@ -171,18 +188,24 @@ void main() {
       expect(ink.pixels, greaterThan(1000), reason: '$name: الصورة فاضية');
     }
 
-    await frame('hashr_59_23_verse_only', verse: kHashr, surahName: 'الحشر');
+    // ٥٩:٢٣ لوحدها: إطار واحد.
+    await frame('hashr_59_23_verse_only',
+        verse: kHashr, surahName: 'الحشر', expectFrames: 1);
+    // ٥٩:٢٣ مع الترجمة: ٢٨٣ حرف آية + ٧٧٧ حرف ترجمة — **زوج** إطارات.
     await frame(
-      'hashr_59_23_with_translation',
+      'hashr_59_23_pair',
       verse: kHashr,
       surahName: 'الحشر',
       translation: kHashrTranslation,
+      expectFrames: 2,
     );
+    // آية قصيرة مع ترجمتها: إطار واحد.
     await frame(
       'fatiha_1_1_with_translation',
       verse: kFatiha,
       surahName: 'الفاتحة',
       translation: kFatihaTranslation,
+      expectFrames: 1,
     );
   });
 }

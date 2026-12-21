@@ -76,51 +76,12 @@ class VerseImageRenderer {
         ).createShader(Offset.zero & size),
     );
 
-    final arch = _archRect(size);
-    _archPath(arch, size);
-
-    // القوس: خط بلون التطبيق + تظليل خفيف جواه يفصله عن الخلفية.
-    final archPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4
-      ..color = _accent.withValues(alpha: 0.45);
-    canvas.drawPath(_archPath(arch, size), archPaint);
-
-    // نجمة ثمانية خفيفة تملأ الفراغ جوه القوس بدل ما يبقى فاضي.
-    _star(
-      canvas,
-      Offset(size.width / 2, size.height / 2),
-      contentWidth(size.width) * 0.30,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5
-        ..color = _accent.withValues(alpha: 0.07),
-    );
-
     final column = contentWidth(size.width);
-
-    // رأس البطاقة: اسم السورة ورقم الآية.
-    final header = _painter(
-      'سورة $surahName · الآية ${arabicDigits(verse.ayah)}',
-      TextStyle(
-        fontFamily: TarteelTokens.bodyFontFamily,
-        fontSize: 38,
-        color: _accent,
-        fontWeight: FontWeight.w600,
-      ),
-      maxWidth: column,
-    );
-    final headerTop = arch.top + archRadius(size.width) * 0.52;
-    header.paint(canvas, Offset((size.width - header.width) / 2, headerTop));
-
-    // خط رفيع تحت العنوان يفصل الرأس عن الآية.
-    final ruleY = headerTop + header.height + 26;
-    canvas.drawLine(
-      Offset(size.width * 0.36, ruleY),
-      Offset(size.width * 0.64, ruleY),
-      Paint()
-        ..strokeWidth = 2
-        ..color = _accent.withValues(alpha: 0.28),
+    final verseTop = _chrome(
+      canvas,
+      size,
+      header: 'سورة $surahName · الآية ${arabicDigits(verse.ayah)}',
+      column: column,
     );
 
     // نص الآية: بطل البطاقة.
@@ -131,7 +92,6 @@ class VerseImageRenderer {
     // وتطلع بره القوس من تحت. دلوقتي بنحسب المساحة المتاحة (بين خط العنوان
     // والتوقيع) وبنصغّر الآية لحد ما **مجموع الآية + الترجمة** يدخل فيها.
     final footerTop = size.height - 176;
-    final verseTop = ruleY + 40;
     final available = footerTop - verseTop;
 
     TextPainter? translationPainter;
@@ -194,7 +154,66 @@ class VerseImageRenderer {
       ),
     );
 
-    // توقيع التطبيق تحت.
+    final picture = recorder.endRecording();
+    final image = await picture.toImage(width, height);
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    picture.dispose();
+    if (data == null) throw StateError('تعذّر تحويل البطاقة لصورة');
+    return data.buffer.asUint8List();
+  }
+
+  /// رأس البطاقة وتوقيعها وقوسها ونجمتها — نفس الهيكل لكل إطار.
+  ///
+  /// بترجّع أول y مسموح لنص المتن. مستخرجة عشان إطار الترجمة (الصورة
+  /// التانية في الزوج) يبقى بنفس القوس والرأس بالظبط، مش تصميم تاني.
+  double _chrome(
+    Canvas canvas,
+    Size size, {
+    required String header,
+    required double column,
+  }) {
+    final arch = _archRect(size);
+    _archPath(arch, size);
+
+    final archPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..color = _accent.withValues(alpha: 0.45);
+    canvas.drawPath(_archPath(arch, size), archPaint);
+
+    _star(
+      canvas,
+      Offset(size.width / 2, size.height / 2),
+      contentWidth(size.width) * 0.30,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..color = _accent.withValues(alpha: 0.07),
+    );
+
+    final head = _painter(
+      header,
+      TextStyle(
+        fontFamily: TarteelTokens.bodyFontFamily,
+        fontSize: 38,
+        color: _accent,
+        fontWeight: FontWeight.w600,
+      ),
+      maxWidth: column,
+    );
+    final headerTop = arch.top + archRadius(size.width) * 0.52;
+    head.paint(canvas, Offset((size.width - head.width) / 2, headerTop));
+
+    final ruleY = headerTop + head.height + 26;
+    canvas.drawLine(
+      Offset(size.width * 0.36, ruleY),
+      Offset(size.width * 0.64, ruleY),
+      Paint()
+        ..strokeWidth = 2
+        ..color = _accent.withValues(alpha: 0.28),
+    );
+
     final footer = _painter(
       'ترتيل · القرآن الكريم',
       TextStyle(
@@ -207,6 +226,100 @@ class VerseImageRenderer {
     footer.paint(
         canvas, Offset((size.width - footer.width) / 2, size.height - 152));
 
+    return ruleY + 40;
+  }
+
+  /// هل الآية + الترجمة يدخلوا إطار واحد **بحجم مقروء**؟
+  ///
+  /// الحدود الدنيا: ٩٦ للآية و٢٨ للترجمة. تحت كده بنقف — التصغير لحد ما
+  /// يدخل بيخلّي الخط مش مقروء، وده اللي البنّاء رفضه.
+  bool _fitsOneFrame(QuranVerse verse, String notes) {
+    final size = Size(width.toDouble(), height.toDouble());
+    final column = contentWidth(size.width);
+    final arch = _archRect(size);
+    final header = _painter(
+      'سورة · الآية ${arabicDigits(verse.ayah)}',
+      const TextStyle(
+        fontFamily: TarteelTokens.bodyFontFamily,
+        fontSize: 38,
+        fontWeight: FontWeight.w600,
+      ),
+      maxWidth: column,
+    );
+    final verseTop =
+        arch.top + archRadius(size.width) * 0.52 + header.height + 26 + 40;
+    final available = (size.height - 176) - verseTop;
+    final body = _painter(
+      verse.uthmani,
+      const TextStyle(
+        fontFamily: TarteelTokens.bodyFontFamily,
+        fontSize: 96,
+        height: 1.55,
+      ),
+      maxWidth: column,
+    );
+    final note = _painter(
+      notes,
+      const TextStyle(
+        fontFamily: TarteelTokens.bodyFontFamily,
+        fontSize: 28,
+        height: 1.5,
+      ),
+      maxWidth: column,
+      textAlign: TextAlign.center,
+      textDirection: TextDirection.ltr,
+    );
+    return body.height + 24 + note.height <= available;
+  }
+
+  /// إطار الترجمة لوحدها: نفس القوس والرأس، متن الترجمة في النص.
+  Future<Uint8List> _renderNotes({
+    required String notes,
+    required String surahName,
+    required int ayah,
+  }) async {
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    final size = Size(width.toDouble(), height.toDouble());
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[_backgroundTop, _backgroundBottom],
+        ).createShader(Offset.zero & size),
+    );
+    final column = contentWidth(size.width);
+    final top = _chrome(
+      canvas,
+      size,
+      header: 'سورة $surahName · الآية ${arabicDigits(ayah)} · الترجمة',
+      column: column,
+    );
+    final available = (size.height - 176) - top;
+
+    var fontSize = 40.0;
+    late TextPainter body;
+    while (true) {
+      body = _painter(
+        notes,
+        TextStyle(
+          fontFamily: TarteelTokens.bodyFontFamily,
+          fontSize: fontSize,
+          height: 1.55,
+          color: _text,
+        ),
+        maxWidth: column,
+        textAlign: TextAlign.center,
+        textDirection: TextDirection.ltr,
+      );
+      if (body.height <= available || fontSize <= 22) break;
+      fontSize -= 2;
+    }
+    final bodyTop = top + math.max(0.0, (available - body.height) / 2);
+    body.paint(canvas, Offset((size.width - body.width) / 2, bodyTop));
+
     final picture = recorder.endRecording();
     final image = await picture.toImage(width, height);
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -214,6 +327,35 @@ class VerseImageRenderer {
     picture.dispose();
     if (data == null) throw StateError('تعذّر تحويل البطاقة لصورة');
     return data.buffer.asUint8List();
+  }
+
+  /// إطارات المشاركة: إطار واحد، أو **زوج** لما الآية + الترجمة ما يدخلوش
+  /// إطار واحد بحجم مقروء (الحشر ٥٩:٢٣: ٢٨٣ حرف آية + ٧٧٧ حرف ترجمة).
+  ///
+  /// الإطار الأول الآية، والتاني الترجمة — الاتنين منتج نهائي، مش نسخة من
+  /// بعض. قبل كده كان التصغير بيوصّل لحد ٤٨px عشان يدخلوا، وده اللي خلى
+  /// الخط مش مقروء؛ والقرار هنا بالمساحة مش بالتصغير.
+  Future<List<Uint8List>> renderFrames({
+    required QuranVerse verse,
+    required String surahName,
+    String? translation,
+  }) async {
+    final notes =
+        (translation != null && translation.trim().isNotEmpty)
+            ? translation.trim()
+            : null;
+    if (notes == null) {
+      return <Uint8List>[await render(verse: verse, surahName: surahName)];
+    }
+    if (_fitsOneFrame(verse, notes)) {
+      return <Uint8List>[
+        await render(verse: verse, surahName: surahName, translation: notes),
+      ];
+    }
+    return <Uint8List>[
+      await render(verse: verse, surahName: surahName),
+      await _renderNotes(notes: notes, surahName: surahName, ayah: verse.ayah),
+    ];
   }
 
   /// مستطيل القوس: من `archInset` لكل حافة، والقمة نصف دايرة.

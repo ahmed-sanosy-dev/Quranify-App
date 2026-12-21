@@ -55,19 +55,26 @@ Future<void> shareVerseAsImage({
 }) async {
   // الصورة بألوان الثيم المختار: اللي بيشوفها بره التطبيق لازم تشبه اللي
   // جواه.
-  final bytes = await VerseImageRenderer(palette: palette).render(
+  final frames = await VerseImageRenderer(palette: palette).renderFrames(
     verse: verse,
     surahName: surahName,
     translation: translation,
   );
-  await SharePlus.instance.share(ShareParams(
-    files: <XFile>[
+  // إطار واحد عادةً، وزوج (آية + ترجمة) لما الآية والترجمة ما يدخلوش إطار
+  // واحد بحجم مقروء — الحشر ٥٩:٢٣ مثلًا. الزوج بيتشارك مع بعض في مشاركة
+  // واحدة، فاللي بيستقبلها بيشوف الاتنين ورا بعض.
+  final files = <XFile>[
+    for (var i = 0; i < frames.length; i++)
       XFile.fromData(
-        bytes,
+        frames[i],
         mimeType: 'image/png',
-        name: 'ayah-${verse.surah}-${verse.ayah}.png',
+        name: i == 0
+            ? 'ayah-${verse.surah}-${verse.ayah}.png'
+            : 'ayah-${verse.surah}-${verse.ayah}-${i + 1}.png',
       ),
-    ],
+  ];
+  await SharePlus.instance.share(ShareParams(
+    files: files,
     text: 'سورة $surahName — الآية ${arabicDigits(verse.ayah)}',
   ));
 }
