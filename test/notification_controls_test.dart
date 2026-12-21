@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:audio_service/audio_service.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/services/audio_handler.dart';
 import 'package:quran_fi/services/deferred_audio_handler.dart';
@@ -30,6 +33,31 @@ class _RecordingHandler extends FakeAudioHandler {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  // ٢١ ديسمبر ٢٠٢٦ — كان بيعدي وبعدها بيفشل **بعد انتهاء الاختبار**:
+  // `initAudioService` بيسيب شغل async شغال (flutter_cache_manager)، والشغل
+  // ده بينادي `getTemporaryDirectory` بعد ما الاختبار خلص، فيرمي
+  // `MissingPluginException` على التست رَنر. الحل: نجيب مسار مؤقت حقيقي
+  // للقناة (الـplugin مش موجود في بيئة الاختبار أصلًا)، ونستنى شوية في
+  // tearDown عشان الشغل المعلّق يخلص جوه الاختبار مش بعده.
+  setUp(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (MethodCall call) async => Directory.systemTemp.path,
+    );
+  });
+
+  tearDown(() async {
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      null,
+    );
+  });
+
   group('أزرار الإشعار', () {
     // ١٧ ديسمبر ٢٠٢٦: `stop` اتشال من صف الإشعار. أيقونته مربع مصمت
     // بالتصميم، وكان بيبان كأنه زرار مكسور، وبياكل خانة من العرض المضغوط.
