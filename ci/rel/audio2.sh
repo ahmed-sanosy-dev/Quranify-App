@@ -710,6 +710,12 @@ else
 fi
 
 say "== 16) جرد الأسطح: صورة لكل شاشة على ٣٩٠×٨٤٤ =="
+dump2() {  # dump2 <اسم> — XML بيتأخر عن الشاشة، فبناخده مرتين
+  dump "$1"
+  sleep 2
+  dump "$1"
+}
+
 shot_surface() {  # shot_surface <اسم>
   sleep 1
   shot "sr_$1"
@@ -735,15 +741,17 @@ else
   say "reading_entry=NO_SURAH"
 fi
 
-# بطاقة خيارات الآية
-adb shell input tap 540 1100 >/dev/null 2>&1
-sleep 3
+# بطاقة خيارات الآية: الدوس على نص الآية نفسه (الآيات بين y≈٣٣٠ و٨٢٠)
+adb shell input tap 360 480 >/dev/null 2>&1
+sleep 4
 shot_surface verse_options
+dump2 sr_verse_options
+say "descs_sr_verse_options=$(descs "$DIR/sr_verse_options.xml" | cut -c1-200)"
 if tap_text "$DIR/sr_verse_options.xml" "مشاركة"; then
   sleep 3
   shot_surface share_choice
   if tap_text "$DIR/sr_share_choice.xml" "مشاركة كصورة"; then
-    sleep 7
+    sleep 8
     shot_surface share_sheet
     adb root >/dev/null 2>&1
     sleep 2
@@ -762,9 +770,9 @@ adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
 sleep 1
 
 # التفسير
-adb shell input tap 540 1100 >/dev/null 2>&1
-sleep 3
-dump sr_vo2
+adb shell input tap 360 480 >/dev/null 2>&1
+sleep 4
+dump2 sr_vo2
 if tap_text "$DIR/sr_vo2.xml" "تفسير"; then
   sleep 7
   shot_surface tafsir
@@ -772,9 +780,9 @@ if tap_text "$DIR/sr_vo2.xml" "تفسير"; then
 fi
 sleep 1
 # الترجمة
-adb shell input tap 540 1100 >/dev/null 2>&1
-sleep 3
-dump sr_vo3
+adb shell input tap 360 480 >/dev/null 2>&1
+sleep 4
+dump2 sr_vo3
 if tap_text "$DIR/sr_vo3.xml" "الترجمة"; then
   sleep 6
   shot_surface translation
