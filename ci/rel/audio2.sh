@@ -725,16 +725,14 @@ dump sr_home
 if tap_text "$DIR/sr_home.xml" "المصحف"; then sleep 3; fi
 dump sr_list
 shot_surface mushaf_list
-if tap_text "$DIR/sr_list.xml" "صفحات"; then
-  sleep 6
+# أول مطابقة لـ«الفاتحة» = صف السورة اللي بيفتح سطح القراءة (مقاس في رنات
+# سابقة)؛ آخر مطابقة = كارت «آخر ما شغّلت» اللي بيفتح المشغّل.
+if tap_text "$DIR/sr_list.xml" "الفاتحة"; then
+  sleep 8
   shot_surface reading
+  say "reading_entry=FIRST_MATCH"
 else
-  say "reading_entry=NO_PAGES_TAB"
-  # بديل: أول صف سورة في القائمة
-  XYR="$(python3 "$DIR/ui.py" tap "$DIR/sr_list.xml" "الفاتحة" all 2>/dev/null | sort -k2 -n | tail -1)"
-  [ -n "$XYR" ] && [ "$XYR" != "NONE" ] && adb shell input tap $XYR >/dev/null 2>&1
-  sleep 7
-  shot_surface reading
+  say "reading_entry=NO_SURAH"
 fi
 
 # بطاقة خيارات الآية
