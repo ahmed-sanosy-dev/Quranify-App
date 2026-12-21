@@ -87,54 +87,38 @@ void main() {
   });
 
   // ٢١ ديسمبر ٢٠٢٦ — الـANR: المستمعات كانت بتتعمل من جديد في كل بناء،
-  // والبناء بيتكرر مع كل كلمة في وضع كلمة-كلمة، فبتتراكم آلاف المستمعات في
-  // ساحة الإيماءات لحد ما الدوسة تستنى ٥ ثواني (Input dispatching timed out).
-  testWidgets('تكرار البناء (تحديث الكلمة) مبيزوّدش مستمعات الدوس',
+  // والبناء بيتكرر مع كل كلمة في وضع كلمة-كلمة، فبتتراكم آلاف المستمعات
+  // وتتخنق ساحة الإيماءات لحد ما الدوسة تستنى ٥ ثواني.
+  //
+  // البوابة: (١) العدد ما بيزيدش مع ٤٠ تحديث كلمة، (٢) مفتاح كل مستمع هو
+  // الآية نفسها (surah:ayah) — فالدوس بينفّذ على الآية اللي اتخزن عليها.
+  testWidgets('تحديث الكلمة ٤٠ مرة مبيزوّدش المستمعات، وكل مستمع مفتاحه آيته',
       (tester) async {
     await tester
         .pumpWidget(host(MushafPagesPage(mushaf: mushaf, pages: pages)));
     await tester.pump();
 
-    // النوع الخاص عن قصد (شوف `debugState`) — بنوصله بالاستنتاج.
-    final state = MushafPagesPage.debugState! as dynamic;
-    final before = state.debugRecognizerCount as int;
-    expect(before, greaterThan(0));
+    final probe = debugRecognizerProbe;
+    expect(probe, isNotNull, reason: 'الصفحة لازم تكون اتبنت');
+    final before = probe!();
+    expect(before.count, greaterThan(0));
+    expect(before.keys.toSet().length, before.keys.length,
+        reason: 'مفتاح مكرر = أكتر من مستمع لنفس الآية');
 
+    final state = MushafPagesPage.debugState! as dynamic;
     for (var i = 0; i < 40; i++) {
       state.debugSetPlayingWord((i % 5) + 1);
       await tester.pump();
     }
 
-    expect(state.debugRecognizerCount, before,
+    final after = probe();
+    expect(after.count, before.count,
         reason: 'كل كلمة كانت بتضيف مستمع لكل آية — العدد لازم يفضل ثابت');
-  });
+    expect(after.keys.toSet(), equals(before.keys.toSet()),
+        reason: 'نفس الآيات، نفس المستمعات');
 
-  // البوابة التانية: المستمع المعاد استخدامه لازم يبقى **مفتاحه هو الآية
-  // نفسها** (surah:ayah) — آية واحدة لكل مفتاح، ومفيش تكرار ولا زيادة مع
-  // تكرار البناء. كده الدوس على آية بينفّذ على الآية اللي اتخزن عليها.
-  testWidgets('مفتاح كل مستمع هو الآية نفسها، ومفيش تكرار بعد ٤٠ تحديث كلمة',
-      (tester) async {
-    await tester
-        .pumpWidget(host(MushafPagesPage(mushaf: mushaf, pages: pages)));
-    await tester.pump();
-
-    final state = MushafPagesPage.debugState! as dynamic;
-    final before = (state.debugRecognizerKeys as List<String>).toList();
-    expect(before, isNotEmpty);
-    expect(before.toSet().length, before.length,
-        reason: 'مفتاح مكرر = مستمعين لنفس الآية');
-
-    for (var i = 0; i < 40; i++) {
-      state.debugSetPlayingWord((i % 5) + 1);
-      await tester.pump();
-    }
-
-    final after = (state.debugRecognizerKeys as List<String>).toList();
-    expect(after..sort(), equals(before..sort()),
-        reason: 'الآيات المخزّنة لازم تفضل هي هي بعد كل تحديثات الكلمة');
-
-    // ومفتاح الآية ٧ موجود فعلًا — يعني الدوس عليها بيوصله.
     final fatiha7 = pages.page(1).verses[6];
-    expect(after, contains('${fatiha7.surah}:${fatiha7.ayah}'));
+    expect(after.keys, contains('${fatiha7.surah}:${fatiha7.ayah}'),
+        reason: 'الدوس على الآية ٧ لازم يوصل لمستمعها');
   });
 }

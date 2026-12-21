@@ -1019,6 +1019,13 @@ class _PageView extends StatefulWidget {
   State<_PageView> createState() => _PageViewState();
 }
 
+/// منفذ للاختبار: مستمعات الدوس في آخر صفحة اتبنت (العدد والمفاتيح).
+///
+/// ٢١ ديسمبر ٢٠٢٦ — العيب اللي عمل الـANR كان في `_PageViewState`، والحالة
+/// دي خاصة، فالاختبار بيوصلها من هنا بدل ما يسمّي النوع.
+@visibleForTesting
+({int count, List<String> keys}) Function()? debugRecognizerProbe;
+
 class _PageViewState extends State<_PageView> {
   static const double _minFontSize = _PageView._minFontSize;
   static const double _maxFontSize = _PageView._maxFontSize;
@@ -1042,15 +1049,6 @@ class _PageViewState extends State<_PageView> {
   final Map<String, TapGestureRecognizer> _recognizerCache =
       <String, TapGestureRecognizer>{};
 
-  /// عدّاد المستمعات — للاختبار: لازم يفضل ثابت مهما تكرر البناء.
-  @visibleForTesting
-  int get debugRecognizerCount => _recognizers.length;
-
-  /// مفاتيح المستمعات المخزّنة (`surah:ayah`) — للاختبار: لازم تكون آية
-  /// واحدة لكل مفتاح، ومتزيدش مع تكرار البناء.
-  @visibleForTesting
-  List<String> get debugRecognizerKeys => _recognizerCache.keys.toList();
-
   /// مفاتيح نصوص الصفحة وأماكن آياتها: البطاقة بتتثبّت من مكان الآية.
   final Map<GlobalKey, MushafVerseMarks> _textKeys =
       <GlobalKey, MushafVerseMarks>{};
@@ -1063,12 +1061,15 @@ class _PageViewState extends State<_PageView> {
     for (final recognizer in _recognizers) {
       recognizer.dispose();
     }
+    if (debugRecognizerProbe != null) debugRecognizerProbe = null;
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     debugMushafPageViewBuilds++;
+    debugRecognizerProbe = () =>
+        (count: _recognizers.length, keys: _recognizerCache.keys.toList());
     final colors = Theme.of(context).colorScheme;
     final baseStyle = TextStyle(
       fontFamily: TarteelTokens.bodyFontFamily,
