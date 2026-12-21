@@ -895,20 +895,26 @@ sleep 1
 goto_reading
 if open_verse_card sr_vo4; then
   if tap_text "$DIR/sr_vo4.xml" "تشغيل الآية"; then
-    sleep 6
+    # الصوت بياخد وقت على المحاكي، والـXML بيتأخر عن الشاشة: بناخده مرتين
+    # وبعدين ندوس من النسخة الطازة. الصورة هي الحكم، مش الـdescs.
+    sleep 10
+    dump2 sr_play_verse
     shot_surface play_verse
-    for _ in 1 2 3 4; do
-      if tap_text "$DIR/sr_play_verse.xml" "الآية التالية"; then
-        sleep 2
-        dump sr_play_verse
+    # «الآية السابقة» مرتين: العدّاد يبان بيتغيّر (٧ ← ٥).
+    for _ in 1 2; do
+      if tap_text "$DIR/sr_play_verse.xml" "الآية السابقة"; then
+        sleep 4
+        dump2 sr_play_verse
       fi
     done
     shot_surface play_verse_5
     if tap_text "$DIR/sr_play_verse_5.xml" "تكرار الآية"; then
       sleep 3
+      dump2 sr_repeat_sheet
       shot_surface repeat_sheet
       if tap_text "$DIR/sr_repeat_sheet.xml" "تكرار الآية ٣ مرات"; then
-        sleep 3
+        sleep 4
+        dump2 sr_repeat_set
         shot_surface repeat_set
         say "repeat_state=$(descs "$DIR/sr_repeat_set.xml" | grep -o 'تكرار الآية [^|]*' | head -2 | tr '\n' ' ')"
       fi
