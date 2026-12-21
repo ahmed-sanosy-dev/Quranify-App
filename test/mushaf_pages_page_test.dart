@@ -84,7 +84,12 @@ void main() {
     await tester.pumpWidget(host(MushafPagesPage(mushaf: mushaf, pages: pages)));
     await tester.pump();
 
-    await tester.tap(find.widgetWithText(TextButton, 'صفحة'));
+    // ٢١ ديسمبر ٢٠٢٦: زرار «صفحة» المنفصل اتشال — «صفحة ١» في نص
+      // الشريط بقت هي اللي بتفتح «اذهب إلى صفحة».
+      await tester.tap(find.byWidgetPredicate((w) =>
+          w is TextButton &&
+          w.child is Text &&
+          (w.child! as Text).data!.startsWith('صفحة ')));
     await tester.pumpAndSettle();
     expect(find.text('اذهب إلى صفحة'), findsOneWidget);
 
