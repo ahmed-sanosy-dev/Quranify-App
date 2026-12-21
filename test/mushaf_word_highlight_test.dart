@@ -45,7 +45,9 @@ void main() {
     expect(spans.first.style?.backgroundColor, isNull);
   });
 
-  test('تمييز الكلمة: خلفية بلون التمييز والنص بلون الصفحة والوزن عريض', () {
+  // ٢١ ديسمبر ٢٠٢٦: الغسيل بقى طبقة واحدة من الرسّام (٠٫١٥). خلفية الـspan
+  // كانت بتتطبع فوقه فتخلي الألفا ~٠٫٤٥ والكلمة مش مقروءة — فاتشالت.
+  test('تمييز الكلمة: وزن عريض ونص بلون الصفحة، والغسيل من الرسّام مش الـspan', () {
     final wordCount = verse.uthmani.split(' ').length;
     final spans = spansOf(mushafVerseSpans(
       verses: <QuranVerse>[verse],
@@ -64,16 +66,17 @@ void main() {
     expect(spans.first.style?.color, colors.primary);
     expect(spans.first.style?.backgroundColor, isNull);
 
-    // الكلمة الجارية بس لها خلفية، ووزنها عريض، ونصها بلون الصفحة.
+    // الكلمة الجارية بس وزنها عريض ونصها بلون الصفحة، ومن غير خلفية على
+    // الـspan (الغسيل بيرسمه الرسّام).
     final current = spans[1];
-    expect(current.style?.backgroundColor, isNotNull);
+    expect(current.style?.backgroundColor, isNull);
     expect(current.style?.fontWeight, FontWeight.w700);
     expect(current.style?.color, colors.onSurface);
     expect(spans[0].style?.backgroundColor, isNull);
     expect(spans[2].style?.backgroundColor, isNull);
   });
 
-  test('الكلمة الجارية بس هي اللي عليها خلفية', () {
+  test('الكلمة الجارية بس هي اللي وزنها عريض (ومفيش خلفية على أي span)', () {
     final wordCount = verse.uthmani.split(' ').length;
     final spans = spansOf(mushafVerseSpans(
       verses: <QuranVerse>[verse],
@@ -82,10 +85,12 @@ void main() {
       highlighted: (surah: verse.surah, ayah: verse.ayah),
       highlightedWord: 1,
     )).take(wordCount).toList();
-    final withWash =
-        spans.where((span) => span.style?.backgroundColor != null).toList();
-    expect(withWash, hasLength(1));
-    expect(withWash.single, spans.first);
+    expect(spans.where((s) => s.style?.backgroundColor != null), isEmpty);
+    final bold = spans
+        .where((s) => s.style?.fontWeight == FontWeight.w700)
+        .toList();
+    expect(bold, hasLength(1));
+    expect(bold.single, spans.first);
   });
 
   test('شكل «هامش» بيسيب النص بلون الصفحة (الشريط مكانه برّه النص)', () {

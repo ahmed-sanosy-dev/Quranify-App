@@ -229,6 +229,12 @@ Future<void> _discGap(
   // ignore: avoid_print
   print('disc_gap=$name gap=$gap disc=[$discMinX..$discMaxX x '
       '$discMinY..$discMaxY] verseNearest=$verseNearest');
+  // ٢١ ديسمبر ٢٠٢٦ — بوابة على المدى. قبل الإصلاح (٨٥٠٦c٧٧) القياس كان
+  // بياخد أقصى حبر على يمين القرص بدل أقربه، فطلع ٤٧٨/٦٣٤/٥٣٧ بكسل — أرقام
+  // كبيرة أوي وعدّت من غير ما حد يلاحظ. الأرقام الصح ١٢–١٨ بكسل (مسافة كلمة)،
+  // والمدى ده بيمسك الرجوع للقياس الغلط أو ابتعاد القرص عن الكلمة.
+  expect(gap, inInclusiveRange(6, 40),
+      reason: 'القرص لازم يبقى جنب آخر كلمة بمسافة كلمة ($name)');
 }
 
 void main() {

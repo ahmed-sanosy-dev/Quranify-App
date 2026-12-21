@@ -4,9 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/components/verse_options_card.dart';
 import 'package:quran_fi/services/bundled_translation.dart';
+import 'package:quran_fi/services/translation_source.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  // ٢١ ديسمبر ٢٠٢٦: الصف بقى بيعرض اختيار المستخدم، والافتراضي عربي.
+  setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
 
   test('الارتفاع ١٤٢ = صف العناصر ٧٠ + صف القيمة ٧٢', () {
     expect(VerseOptionsCard.rowHeight, 70);
@@ -35,7 +40,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    final meta = await BundledTranslation().meta();
+    const meta = kArabicMukhtasarMeta;
     expect(find.text(translationRowLabel(meta)), findsOneWidget);
     expect(find.text('الترجمة'), findsOneWidget);
     expect(find.byIcon(Icons.public), findsOneWidget);
