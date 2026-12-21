@@ -1,0 +1,188 @@
+// إطارات صورة المشاركة: صور حقيقية بخطوط التطبيق على القرص، مش تقدير بالعين.
+//
+// ٢١ ديسمبر ٢٠٢٦ — ليه الاختبار ده موجود:
+//   * `test/verse_image_arch_test.dart` بيقيس الحبر على البكسل، لكنه بيرسم
+//     بخط الاختبار الافتراضي (مفيش `IBMPlexSansArabic` في بيئة `flutter test`)،
+//     فالقياس صحيح هندسيًا لكن الصورة نفسها مش شكلها اللي المستخدم بيشوفه.
+//   * هنا بنحمّل خطوط التطبيق من `assets/fonts` بـ`FontLoader`، فالناتج هو
+//     نفس الصورة اللي `shareVerseAsImage` بتبعتّها — بنفس الحروف والأحجام.
+//
+// الاختبار بيكتب الإطارات في `TARTEEL_DUMP_SHARE` (مسار) لو المتغير ده متظبّط
+// في البيئة، وبيقيس الحبر جوه القوس في الحالتين. من غير المتغير الاختبار
+// بيفضل يشتغل ويقيس، وبس مش بيكتب ملفات — فالـCI العادي مش بيتلوّث.
+//
+// وفيه مسار تالت للدليل: لو الـCI شغّال على فرع `player-audit` (بيتقرا من
+// `GITHUB_REF` اللي Actions بيحطّه في البيئة)، الاختبار بيطبع الصور نفسها
+// base64 في اللوج بمarkers واضحة، فالصورة الحقيقية بتتسحب من لوج التشغيل من
+// غير أي ورك فلو جديد. على أي فرع تاني السطور دي مش بتطلع.
+import 'dart:convert';
+import 'dart:math' as math;
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:quran_fi/services/quran_repository.dart';
+import 'package:quran_fi/services/verse_image_renderer.dart';
+import 'package:quran_fi/themes/app_themes.dart';
+
+const int kWidth = 1080;
+const int kHeight = 1350;
+
+/// الحشر ٥٩:٢٣ — أسوأ حالة في الحزمة (٨ حواشي).
+const QuranVerse kHashr = QuranVerse(
+  surah: 59,
+  ayah: 23,
+  uthmani:
+      'هُوَ ٱللَّهُ ٱلَّذِى لَآ إِلَٰهَ إِلَّا هُوَ ٱلْمَلِكُ ٱلْقُدُّوسُ ٱلسَّلَٰمُ '
+      'ٱلْمُؤْمِنُ ٱلْمُهَيْمِنُ ٱلْعَزِيزُ ٱلْجَبَّارُ ٱلْمُتَكَبِّرُ ۚ سُبْحَٰنَ '
+      'ٱللَّهِ عَمَّا يُشْرِكُونَ',
+  simple:
+      'هو الله الذي لا اله الا هو الملك القدوس السلام المؤمن المهيمن العزيز '
+      'الجبار المتكبر سبحان الله عما يشركون',
+);
+
+const String kHashrTranslation =
+    'He is Allah, other than whom there is no deity, the Sovereign, the Pure, '
+    'the Perfection, the Bestower of Faith, the Overseer, the Exalted in '
+    'Might, the Compeller, the Superior. Exalted is Allah above whatever they '
+    'associate with Him.';
+
+/// الفاتحة ١:١ — أقصر آية، عشان الفرق يبان في الصور.
+const QuranVerse kFatiha = QuranVerse(
+  surah: 1,
+  ayah: 1,
+  uthmani: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+  simple: 'بسم الله الرحمن الرحيم',
+);
+
+const String kFatihaTranslation =
+    'In the name of Allah, the Entirely Merciful, the Especially Merciful.';
+
+Future<void> _loadFamily(String family, List<String> paths) async {
+  final loader = FontLoader(family);
+  for (final path in paths) {
+    final bytes = File(path).readAsBytesSync();
+    loader.addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
+  }
+  await loader.load();
+}
+
+Future<List<int>> _rgba(List<int> png) async {
+  final codec = await ui.instantiateImageCodec(Uint8List.fromList(png));
+  final frame = await codec.getNextFrame();
+  final image = frame.image;
+  final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+  image.dispose();
+  return data!.buffer.asUint8List();
+}
+
+/// حدود الحبر = أي بكسل مختلف عن صورة فاضية بنفس الإطار والخلفية.
+({int minX, int maxX, int minY, int maxY, int pixels}) _ink(
+  List<int> a,
+  List<int> b,
+) {
+  var minX = kWidth, maxX = -1, minY = kHeight, maxY = -1, pixels = 0;
+  for (var y = 0; y < kHeight; y++) {
+    for (var x = 0; x < kWidth; x++) {
+      final i = (y * kWidth + x) * 4;
+      final diff = (a[i] - b[i]).abs() +
+          (a[i + 1] - b[i + 1]).abs() +
+          (a[i + 2] - b[i + 2]).abs();
+      if (diff > 24) {
+        pixels++;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  return (minX: minX, maxX: maxX, minY: minY, maxY: maxY, pixels: pixels);
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() async {
+    await _loadFamily('IBMPlexSansArabic', <String>[
+      'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+      'assets/fonts/IBMPlexSansArabic-Medium.ttf',
+      'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
+    ]);
+    await _loadFamily('Amiri', <String>['assets/fonts/Amiri-Regular.ttf']);
+  });
+
+  test('إطارات ٥٩:٢٣ (آية / آية+ترجمة) + ١:١ — والحبر جوه القوس', () async {
+    final dumpDir = Platform.environment['TARTEEL_DUMP_SHARE'];
+    // دليل الصور من لوج الـCI: فرع التدقيق بس.
+    final logFrames =
+        (Platform.environment['GITHUB_REF'] ?? '').contains('player-audit');
+    if (dumpDir != null && dumpDir.isNotEmpty) {
+      Directory(dumpDir).createSync(recursive: true);
+    }
+
+    final renderer = VerseImageRenderer(palette: kDefaultTarteelTheme.palette);
+
+    Future<void> frame(
+      String name, {
+      required QuranVerse verse,
+      required String surahName,
+      String? translation,
+    }) async {
+      final png = await renderer.render(
+        verse: verse,
+        surahName: surahName,
+        translation: translation,
+      );
+      // مرجع لكل إطار: نفس العنوان ونفس التوقيع بنص فاضي — فالحبر اللي
+      // بيتقاس هو نص الآية والترجمة بس، مش العنوان.
+      final empty = await _rgba(await renderer.render(
+        verse: QuranVerse(
+            surah: verse.surah, ayah: verse.ayah, uthmani: '', simple: ''),
+        surahName: surahName,
+      ));
+      final ink = _ink(await _rgba(png), empty);
+      // ignore: avoid_print
+      print('frame=$name ink=${ink.minX}..${ink.maxX} / '
+          '${ink.minY}..${ink.maxY} px=${ink.pixels} bytes=${png.length}');
+      if (dumpDir != null && dumpDir.isNotEmpty) {
+        File('$dumpDir/$name.png').writeAsBytesSync(png);
+      }
+      if (logFrames) {
+        final b64 = base64Encode(png);
+        // ignore: avoid_print
+        print('B64_BEGIN $name bytes=${png.length} chars=${b64.length}');
+        for (var i = 0; i < b64.length; i += 120) {
+          // ignore: avoid_print
+          print('B64 ${b64.substring(i, math.min(i + 120, b64.length))}');
+        }
+        // ignore: avoid_print
+        print('B64_END $name');
+      }
+      // القوس: من ٧٢ لكل حافة. أي حبر بره الحد ده = الفايض اللي المصمّم قاسه.
+      expect(ink.minX, greaterThanOrEqualTo(VerseImageRenderer.archInset),
+          reason: '$name: حبر شمال بره القوس');
+      expect(ink.maxX, lessThanOrEqualTo(kWidth - VerseImageRenderer.archInset),
+          reason: '$name: حبر يمين بره القوس');
+      expect(ink.maxY, lessThanOrEqualTo(kHeight - VerseImageRenderer.archInset),
+          reason: '$name: حبر تحت القوس');
+      expect(ink.pixels, greaterThan(1000), reason: '$name: الصورة فاضية');
+    }
+
+    await frame('hashr_59_23_verse_only', verse: kHashr, surahName: 'الحشر');
+    await frame(
+      'hashr_59_23_with_translation',
+      verse: kHashr,
+      surahName: 'الحشر',
+      translation: kHashrTranslation,
+    );
+    await frame(
+      'fatiha_1_1_with_translation',
+      verse: kFatiha,
+      surahName: 'الفاتحة',
+      translation: kFatihaTranslation,
+    );
+  });
+}
