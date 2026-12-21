@@ -21,6 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/components/mushaf_page_text.dart';
 import 'package:quran_fi/components/mushaf_verse_spans.dart';
 import 'package:quran_fi/services/quran_repository.dart';
+import 'package:quran_fi/services/reading_settings.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 void main() {
