@@ -69,19 +69,25 @@ void main() {
             width: 360,
             child: RepaintBoundary(
               key: key,
-              child: MushafPageText(
-                spans: built.spans,
-                marks: built.marks,
-                style: TextStyle(
-                  fontFamily: TarteelTokens.bodyFontFamily,
-                  fontSize: 20,
-                  height: 1.6,
-                  color: colors.onSurface,
+              // الخلفية جوّه الـRepaintBoundary: من غيرها الصورة بتطلع
+              // شفافة (RGB أصفار = أسود)، فالقياس كان بيقارن حبر أسود بخلفية
+              // ورقية — ٦٢٤ فرق.
+              child: ColoredBox(
+                color: base,
+                child: MushafPageText(
+                  spans: built.spans,
+                  marks: built.marks,
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.bodyFontFamily,
+                    fontSize: 20,
+                    height: 1.6,
+                    color: colors.onSurface,
+                  ),
+                  textAlign: TextAlign.center,
+                  accent: primary,
+                  highlightStyle: VerseHighlightStyle.color,
+                  washAlpha: alpha,
                 ),
-                textAlign: TextAlign.center,
-                accent: primary,
-                highlightStyle: VerseHighlightStyle.color,
-                washAlpha: alpha,
               ),
             ),
           ),
