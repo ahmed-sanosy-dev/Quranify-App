@@ -808,6 +808,19 @@ open_verse_card() {
   return 1
 }
 
+
+# goto_reading — من أول وجديد لسطح المصحف. كل بند بيمشي لوحده عشان فشل
+# بند ما يسحبش اللي بعده (الرن اللي فات: البطاقة فتحت مرة واحدة بس).
+goto_reading() {
+  relaunch
+  dump sr_home
+  if tap_text "$DIR/sr_home.xml" "المصحف"; then sleep 3; fi
+  dump sr_list
+  tap_text "$DIR/sr_list.xml" "الفاتحة" || return 1
+  sleep 10
+  return 0
+}
+
 relaunch
 shot_surface home_mushaf
 
@@ -840,9 +853,7 @@ if open_verse_card sr_vo; then
       shot_surface share_sheet
       adb root >/dev/null 2>&1
       sleep 3
-      adb shell "ls -la /data/data/com.tarteel.app/cache/ /data/data/com.tarteel.app/cache/*/ 2>/dev/null" > "$DIR/cache_list.txt" 2>&1
-      say "cache_list=$(grep -c . "$DIR/cache_list.txt") lines"
-      PNG="$(adb shell "ls /data/data/com.tarteel.app/cache/*.png /data/data/com.tarteel.app/cache/*/*.png 2>/dev/null" | tr -d '\r' | grep png | head -1)"
+      PNG="$(adb shell "ls -t /data/data/com.tarteel.app/cache/*/*.png 2>/dev/null" | tr -d '\r' | head -1)"
       say "share_png_path=$PNG"
       if [ -n "$PNG" ]; then
         adb pull "$PNG" "$DIR/share_image.png" >/dev/null 2>&1
@@ -850,15 +861,12 @@ if open_verse_card sr_vo; then
       fi
       adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
       sleep 2
-      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
-      sleep 1
     fi
   fi
 fi
-adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
-sleep 1
 
 # التفسير
+goto_reading
 if open_verse_card sr_vo2; then
   if tap_text "$DIR/sr_vo2.xml" "تفسير"; then
     sleep 8
@@ -871,6 +879,7 @@ adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
 sleep 1
 
 # الترجمة
+goto_reading
 if open_verse_card sr_vo3; then
   if tap_text "$DIR/sr_vo3.xml" "الترجمة"; then
     sleep 6
@@ -883,6 +892,7 @@ adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
 sleep 1
 
 # المشغّل داخل الصفحة: عدّاد «الآية ٥ من ٧» + زرار التكرار (عادي وبعد ضبط ٣)
+goto_reading
 if open_verse_card sr_vo4; then
   if tap_text "$DIR/sr_vo4.xml" "تشغيل الآية"; then
     sleep 6
