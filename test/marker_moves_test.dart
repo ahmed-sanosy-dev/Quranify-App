@@ -49,7 +49,7 @@ void main() {
             fontSize: 20,
             highlighted: (surah: 2, ayah: ayah),
             style: VerseHighlightStyle.color,
-            wordWashAlpha: 0.20,
+            wordWashAlpha: 0.15,
           ).marks;
 
       final built1 = buildMushafVerseText(
@@ -58,7 +58,7 @@ void main() {
         fontSize: 20,
         highlighted: (surah: 2, ayah: 1),
         style: VerseHighlightStyle.color,
-        wordWashAlpha: 0.20,
+        wordWashAlpha: 0.15,
       );
       final at1 = built1.marks.verse!;
       expect(
@@ -79,7 +79,7 @@ void main() {
         fontSize: 20,
         highlighted: (surah: 2, ayah: 4),
         style: VerseHighlightStyle.color,
-        wordWashAlpha: 0.20,
+        wordWashAlpha: 0.15,
       );
       final at4 = built4.marks.verse!;
 

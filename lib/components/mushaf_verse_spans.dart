@@ -53,7 +53,7 @@ class MushafVerseMarks {
   ({int surah, int ayah})? highlighted,
   int? highlightedWord,
   VerseHighlightStyle style = VerseHighlightStyle.color,
-  double wordWashAlpha = 0.26,
+  double wordWashAlpha = 0.15,
 }) {
   final spans = <InlineSpan>[];
   ({int start, int end})? verseMark;
@@ -78,8 +78,11 @@ class MushafVerseMarks {
         ? null
         : TextStyle(color: colors.primary);
     if (markedWord != null && markedWord >= 1 && markedWord <= words.length) {
+      // ٢١ ديسمبر ٢٠٢٦ — المستخدم: «الكلمة المظللة مش مقروءة». السبب كان
+      // طبقتين فوق بعض: خلفية الـTextSpan (مربوطة بصندوق الحرف) + مستطيل
+      // الرسّام، فالألفا بتبقى ~٠٫٤٥ وأزرق مشبع. الطبقة هنا اتشالت، والغسيل
+      // الوحيد بقى من الرسّام على ٠٫١٥ — الكلمة تفضل مقروءة زي اللي جنبها.
       final current = TextStyle(
-        backgroundColor: colors.primary.withValues(alpha: wordWashAlpha),
         color: colors.onSurface,
         fontWeight: FontWeight.w700,
       );
@@ -144,7 +147,7 @@ List<InlineSpan> mushafVerseSpans({
   ({int surah, int ayah})? highlighted,
   int? highlightedWord,
   VerseHighlightStyle style = VerseHighlightStyle.color,
-  double wordWashAlpha = 0.26,
+  double wordWashAlpha = 0.15,
 }) {
   final spans = <InlineSpan>[];
   for (final verse in verses) {
@@ -155,15 +158,19 @@ List<InlineSpan> mushafVerseSpans({
     final words =
         markedWord == null ? const <String>[] : verse.uthmani.split(' ');
     // علامة المتابعة (§١٩٫٢): نص الآية بلون التمييز، من غير خلفية ولا إطار.
-    // وتمييز الكلمة (§١٩٫٣): خلفية بلون التمييز بشفافية + وزن عريض، والنص
-    // بيرجع للون الصفحة عشان ما ي dissolve جوه الخلفية.
+    // وتمييز الكلمة (§١٩٫٣): غسيل واحد خفيف (٠٫١٥) من الرسّام + وزن عريض،
+    // والنص بلون الصفحة. مفيش خلفية على الـTextSpan — كانت بتضاعف الطبقة
+    // وتخلي الكلمة مش مقروءة (٢١ ديسمبر ٢٠٢٦).
     final marker = style == VerseHighlightStyle.margin
         ? null
         : TextStyle(color: colors.primary);
     if (markedWord != null && markedWord >= 1 && markedWord <= words.length) {
       final rest = marker;
+      // ٢١ ديسمبر ٢٠٢٦ — المستخدم: «الكلمة المظللة مش مقروءة». السبب كان
+      // طبقتين فوق بعض: خلفية الـTextSpan (مربوطة بصندوق الحرف) + مستطيل
+      // الرسّام، فالألفا بتبقى ~٠٫٤٥ وأزرق مشبع. الطبقة هنا اتشالت، والغسيل
+      // الوحيد بقى من الرسّام على ٠٫١٥ — الكلمة تفضل مقروءة زي اللي جنبها.
       final current = TextStyle(
-        backgroundColor: colors.primary.withValues(alpha: wordWashAlpha),
         color: colors.onSurface,
         fontWeight: FontWeight.w700,
       );

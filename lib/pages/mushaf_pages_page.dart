@@ -1360,8 +1360,7 @@ class _PageViewState extends State<_PageView> {
         highlighted: widget.highlighted,
         highlightedWord: highlightedWord,
         style: widget.highlightStyle,
-        wordWashAlpha:
-            Theme.of(context).brightness == Brightness.light ? 0.20 : 0.26,
+        wordWashAlpha: 0.15,
       );
       final textKey = mushafVerseTextKeyFor(
           segment.verses.first.surah, segment.verses.first.ayah);
@@ -1408,8 +1407,7 @@ class _PageViewState extends State<_PageView> {
         textAlign: align,
         accent: colors.primary,
         highlightStyle: widget.highlightStyle,
-        washAlpha:
-            Theme.of(context).brightness == Brightness.light ? 0.20 : 0.26,
+        washAlpha: 0.15,
       ),
     );
   }
@@ -1441,9 +1439,8 @@ class _PageViewState extends State<_PageView> {
       highlighted: widget.highlighted,
       highlightedWord: widget.playingWord?.value,
       style: widget.highlightStyle,
-      // «ورق المصحف» نهارية: التصميم بيخفّف شفافية تمييز الكلمة لـ٠٫٢٠.
-      wordWashAlpha:
-          Theme.of(context).brightness == Brightness.light ? 0.20 : 0.26,
+      // ٢١ ديسمبر ٢٠٢٦: غسيل واحد خفيف (٠٫١٥) بدل طبقتين — الكلمة تفضل مقروءة.
+      wordWashAlpha: 0.15,
     );
   }
 

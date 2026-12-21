@@ -50,7 +50,7 @@ void main() {
       highlighted: (surah: verses[2].surah, ayah: verses[2].ayah),
       highlightedWord: 3,
       style: VerseHighlightStyle.color,
-      wordWashAlpha: 0.20,
+      wordWashAlpha: 0.15,
     );
 
     MushafPageText.debugLastWordRects = null;
@@ -68,7 +68,7 @@ void main() {
                 textAlign: TextAlign.center,
                 accent: colors.primary,
                 highlightStyle: VerseHighlightStyle.color,
-                washAlpha: 0.20,
+                washAlpha: 0.15,
               ),
             ),
           ),

@@ -47,7 +47,7 @@ void main() {
       highlighted: (surah: verses.first.surah, ayah: verses.first.ayah),
       highlightedWord: 3,
       style: VerseHighlightStyle.color,
-      wordWashAlpha: 0.20,
+      wordWashAlpha: 0.15,
     );
 
     await tester.pumpWidget(
@@ -70,7 +70,7 @@ void main() {
                   textAlign: TextAlign.center,
                   accent: colors.primary,
                   highlightStyle: VerseHighlightStyle.color,
-                  washAlpha: 0.20,
+                  washAlpha: 0.15,
                 ),
               ),
             ),
