@@ -1,0 +1,127 @@
+// صور كارت المشغّل في وضع الآية-آية: العدّاد «الآية ٥ من ٣٠» وزرار التكرار
+// قبل وبعد ضبط العدد.
+//
+// ليه صور من الاختبار مش من المحاكي: تشغيل الصوت على المحاكي بيفشل مرات،
+// والكارت ما بيظهرش، فالدليل بيتأخر على حاجة مالهاش علاقة بالتصميم. هنا
+// بنرسم نفس الـwidget بنفس التوكنز ونفس الخطوط، والناتج ثابت.
+//
+// الصور بتتطبع base64 في لوج الـCI على فرع التدقيق بس (زي اختبار إطارات
+// المشاركة)، وبتتكتب على القرص لو `TARTEEL_DUMP_SHOTS` متظبّط.
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:quran_fi/components/reading_player_card.dart';
+import 'package:quran_fi/themes/app_themes.dart';
+
+Future<void> _loadFamily(String family, List<String> paths) async {
+  final loader = FontLoader(family);
+  for (final path in paths) {
+    final bytes = File(path).readAsBytesSync();
+    loader.addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
+  }
+  await loader.load();
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() async {
+    await _loadFamily('IBMPlexSansArabic', <String>[
+      'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+      'assets/fonts/IBMPlexSansArabic-Medium.ttf',
+      'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
+    ]);
+    await _loadFamily('ReemKufi', <String>[
+      'assets/fonts/ReemKufi-Regular.ttf',
+      'assets/fonts/ReemKufi-Medium.ttf',
+    ]);
+  });
+
+  testWidgets('كارت المشغّل: العدّاد والتكرار (بدون · ٣ · ∞)', (tester) async {
+    final dumpDir = Platform.environment['TARTEEL_DUMP_SHOTS'];
+    final logShots =
+        (Platform.environment['GITHUB_REF'] ?? '').contains('player-audit');
+    if (dumpDir != null && dumpDir.isNotEmpty) {
+      Directory(dumpDir).createSync(recursive: true);
+    }
+
+    final theme = kMihrabTheme.themeData;
+
+    Future<void> shot(String name, {required int repeatTimes}) async {
+      final key = GlobalKey();
+      await tester.pumpWidget(MaterialApp(
+        theme: theme,
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            backgroundColor: theme.colorScheme.surface,
+            body: Center(
+              child: RepaintBoundary(
+                key: key,
+                child: SizedBox(
+                  width: 358,
+                  child: ReadingPlayerCard(
+                    reciterName: 'مشاري راشد العفاسي',
+                    statusLine: 'الآية ٥ من ٣٠',
+                    playing: true,
+                    progress: 0.42,
+                    onPlayPause: () {},
+                    onPrevious: () {},
+                    onNext: () {},
+                    repeatTimes: repeatTimes,
+                    onRepeat: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      final boundary =
+          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      Uint8List? png;
+      await tester.runAsync(() async {
+        final image = await boundary.toImage(pixelRatio: 3);
+        final data = await image.toByteData(format: ui.ImageByteFormat.png);
+        png = data!.buffer.asUint8List();
+        image.dispose();
+      });
+      final bytes = png!;
+      // ignore: avoid_print
+      print('shot=$name bytes=${bytes.length}');
+      if (dumpDir != null && dumpDir.isNotEmpty) {
+        File('$dumpDir/$name.png').writeAsBytesSync(bytes);
+      }
+      if (logShots) {
+        final b64 = base64Encode(bytes);
+        // ignore: avoid_print
+        print('B64_BEGIN $name bytes=${bytes.length} chars=${b64.length}');
+        for (var i = 0; i < b64.length; i += 120) {
+          // ignore: avoid_print
+          print('B64 ${b64.substring(i, math.min(i + 120, b64.length))}');
+        }
+        // ignore: avoid_print
+        print('B64_END $name');
+      }
+    }
+
+    // ١) العدّاد ظاهر، والتكرار مش مضبوط (الزرار بلون النص الثانوي).
+    await shot('player_card_repeat_off', repeatTimes: 0);
+    expect(find.text('الآية ٥ من ٣٠'), findsOneWidget);
+    // ٢) التكرار ٣: الزرار بلون التمييز والرقم ظاهر.
+    await shot('player_card_repeat_3', repeatTimes: 3);
+    expect(find.text('٣'), findsOneWidget);
+    // ٣) بلا نهاية.
+    await shot('player_card_repeat_inf', repeatTimes: -1);
+    expect(find.text('∞'), findsOneWidget);
+  });
+}
