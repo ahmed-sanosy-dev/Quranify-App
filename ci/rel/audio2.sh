@@ -904,15 +904,17 @@ if open_verse_card sr_vo4; then
     shot play_word_a
     sleep 5
     shot play_word_b
-    # «الآية السابقة» مرتين: العدّاد يبان بيتغيّر (٧ ← ٥).
+    # أزرار الكارت بإحداثيات مقاسة من صورة الجهاز (١٠٨٠×٢٣٤٠):
+    # التكرار 586 · السابقة 706 · التشغيل 822 · التالية 940، وy=1882.
+    # الـXML مش بيطلّع الـtooltip، فالدوس باللافتة فشل مرتين.
     for _ in 1 2; do
-      if tap_text "$DIR/sr_play_verse.xml" "الآية السابقة"; then
-        sleep 4
-        dump2 sr_play_verse
-      fi
+      adb shell input tap 706 1882 >/dev/null 2>&1
+      sleep 4
     done
+    dump2 sr_play_verse_5
     shot_surface play_verse_5
-    if tap_text "$DIR/sr_play_verse_5.xml" "تكرار الآية"; then
+    adb shell input tap 586 1882 >/dev/null 2>&1
+    if true; then
       sleep 3
       dump2 sr_repeat_sheet
       shot_surface repeat_sheet
