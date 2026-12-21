@@ -913,6 +913,13 @@ if open_verse_card sr_vo4; then
     # والتكرار هو اللي بيتصوّر.
     dump2 sr_play_verse_5
     shot_surface play_verse_5
+    # ٢١ ديسمبر ٢٠٢٦ — الـANR حصل بعد تلاوة تراكمت فيها مستمعات كل كلمة.
+    # الدوسة بعد ~١٥ ثانية مش بتعيد إنتاج الحالة، فبنخلي التلاوة دقيقة كاملة
+    # (٤٥ ثانية زيادة) قبل دوسة التكرار.
+    say "playback_settle_start"
+    sleep 45
+    say "playback_settle_done"
+    adb shell dumpsys gfxinfo com.tarteel.app reset >/dev/null 2>&1
     adb shell input tap 586 1930 >/dev/null 2>&1
     sleep 0.5
     shot repeat_tap_half
