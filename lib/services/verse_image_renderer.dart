@@ -145,7 +145,31 @@ class VerseImageRenderer {
     final blockHeight = body.height + gap + (translationPainter?.height ?? 0);
     final freeSpace = available - blockHeight;
     final bodyTop = verseTop + math.max(0.0, freeSpace / 2);
-    body.paint(canvas, Offset((size.width - body.width) / 2, bodyTop));
+    final bodyLeft = (size.width - body.width) / 2;
+    body.paint(canvas, Offset(bodyLeft, bodyTop));
+
+    // قرص رقم الآية في آخر سطر من الآية نفسها.
+    //
+    // قاعدة الشكل في التطبيق كله: **دايرة بإطار = رقم آية**، وقرص مليان =
+    // علامة حاشية. المكان من الـTextPainter نفسه (caret آخر النص) مش من
+    // تقدير، فلو الآية طلعت ٣ سطور أو ٦ القرص بيفضل ملزوق في آخرها.
+    if (verse.uthmani.trim().isNotEmpty) {
+      final metrics = body.computeLineMetrics();
+      final caret = body.getOffsetForCaret(
+        TextPosition(offset: verse.uthmani.length),
+        Rect.zero,
+      );
+      final radius = bodySize * 0.40;
+      final lineHeight = metrics.isEmpty ? bodySize : metrics.last.height;
+      final columnLeft = (size.width - column) / 2;
+      // آخر النص في RTL على شمال آخر سطر، فالقرص بيتحط شماله.
+      final cx = math.max(
+        columnLeft + radius + 2,
+        bodyLeft + caret.dx - radius - bodySize * 0.14,
+      );
+      final cy = bodyTop + caret.dy + lineHeight / 2;
+      _ayahDisc(canvas, size, Offset(cx, cy), radius, verse.ayah);
+    }
     translationPainter?.paint(
       canvas,
       Offset(
@@ -161,6 +185,43 @@ class VerseImageRenderer {
     picture.dispose();
     if (data == null) throw StateError('تعذّر تحويل البطاقة لصورة');
     return data.buffer.asUint8List();
+  }
+
+  /// قرص رقم الآية: دايرة بإطار، خلفيتها من تدرّج البطاقة عند نفس النقطة،
+  /// والرقم بالأرقام العربية جواها.
+  void _ayahDisc(
+    Canvas canvas,
+    Size size,
+    Offset center,
+    double radius,
+    int ayah,
+  ) {
+    final t = (center.dy / size.height).clamp(0.0, 1.0);
+    final fill = Color.lerp(_backgroundTop, _backgroundBottom, t)!;
+    canvas.drawCircle(center, radius, Paint()..color = fill);
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(2.0, radius * 0.13)
+        ..color = _accent.withValues(alpha: 0.80),
+    );
+    final number = _painter(
+      arabicDigits(ayah),
+      TextStyle(
+        fontFamily: TarteelTokens.bodyFontFamily,
+        fontSize: radius * 1.02,
+        height: 1.0,
+        color: _accent,
+        fontWeight: FontWeight.w600,
+      ),
+      maxWidth: radius * 2,
+    );
+    number.paint(
+      canvas,
+      center - Offset(number.width / 2, number.height / 2),
+    );
   }
 
   /// رأس البطاقة وتوقيعها وقوسها ونجمتها — نفس الهيكل لكل إطار.
