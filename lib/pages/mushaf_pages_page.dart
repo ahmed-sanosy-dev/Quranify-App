@@ -1042,6 +1042,10 @@ class _PageViewState extends State<_PageView> {
   final Map<String, TapGestureRecognizer> _recognizerCache =
       <String, TapGestureRecognizer>{};
 
+  /// عدّاد المستمعات — للاختبار: لازم يفضل ثابت مهما تكرر البناء.
+  @visibleForTesting
+  int get debugRecognizerCount => _recognizers.length;
+
   /// مفاتيح نصوص الصفحة وأماكن آياتها: البطاقة بتتثبّت من مكان الآية.
   final Map<GlobalKey, MushafVerseMarks> _textKeys =
       <GlobalKey, MushafVerseMarks>{};

@@ -85,4 +85,27 @@ void main() {
     expect(find.text('مشاركة'), findsOneWidget);
     expect(find.text('حفظ'), findsOneWidget);
   });
+
+  // ٢١ ديسمبر ٢٠٢٦ — الـANR: المستمعات كانت بتتعمل من جديد في كل بناء،
+  // والبناء بيتكرر مع كل كلمة في وضع كلمة-كلمة، فبتتراكم آلاف المستمعات في
+  // ساحة الإيماءات لحد ما الدوسة تستنى ٥ ثواني (Input dispatching timed out).
+  testWidgets('تكرار البناء (تحديث الكلمة) مبيزوّدش مستمعات الدوس',
+      (tester) async {
+    await tester
+        .pumpWidget(host(MushafPagesPage(mushaf: mushaf, pages: pages)));
+    await tester.pump();
+
+    // النوع الخاص عن قصد (شوف `debugState`) — بنوصله بالاستنتاج.
+    final state = MushafPagesPage.debugState! as dynamic;
+    final before = state.debugRecognizerCount as int;
+    expect(before, greaterThan(0));
+
+    for (var i = 0; i < 40; i++) {
+      state.debugSetPlayingWord((i % 5) + 1);
+      await tester.pump();
+    }
+
+    expect(state.debugRecognizerCount, before,
+        reason: 'كل كلمة كانت بتضيف مستمع لكل آية — العدد لازم يفضل ثابت');
+  });
 }
