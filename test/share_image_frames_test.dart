@@ -23,6 +23,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quran_fi/services/bundled_translation.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/services/verse_image_renderer.dart';
 import 'package:quran_fi/themes/app_themes.dart';
@@ -102,6 +103,21 @@ Future<List<int>> _rgba(List<int> png) async {
   return (minX: minX, maxX: maxX, minY: minY, maxY: maxY, pixels: pixels);
 }
 
+/// الآية بترجمتها وحواشيها من أصل `assets/translations/english_saheeh`.
+TranslatedVerse _bundledVerse(int surah, int ayah) {
+  final raw = jsonDecode(
+    File('assets/translations/english_saheeh/text.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
+  final surahs = raw['surahs'] as List<dynamic>;
+  final entry = surahs.firstWhere((s) => (s as Map)['s'] == surah) as Map;
+  final ayat = entry['ayat'] as List<dynamic>;
+  final verse = ayat.firstWhere((a) => (a as Map)['a'] == ayah) as Map;
+  return TranslatedVerse(
+    text: verse['t'] as String,
+    footnotes: verse['f'] as String?,
+  );
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -130,12 +146,14 @@ void main() {
       required QuranVerse verse,
       required String surahName,
       String? translation,
+      String? footnotes,
       required int expectFrames,
     }) async {
       final frames = await renderer.renderFrames(
         verse: verse,
         surahName: surahName,
         translation: translation,
+        footnotes: footnotes,
       );
       expect(frames.length, expectFrames,
           reason: '$name: عدد الإطارات');
@@ -191,12 +209,23 @@ void main() {
     // ٥٩:٢٣ لوحدها: إطار واحد.
     await frame('hashr_59_23_verse_only',
         verse: kHashr, surahName: 'الحشر', expectFrames: 1);
-    // ٥٩:٢٣ مع الترجمة: ٢٨٣ حرف آية + ٧٧٧ حرف ترجمة — **زوج** إطارات.
+    // ٥٩:٢٣ بالنص المنشور زي ما هو: ٢٨٣ حرف ترجمة + ٧٧٧ حرف حواشي.
+    // الحواشي بتتقري من أصل التطبيق نفسه مش من نسخة في الاختبار.
+    final bundle = _bundledVerse(59, 23);
+    // ignore: avoid_print
+    print('bundle_59_23 translation=${bundle.text.length} '
+        'footnotes=${bundle.footnotes?.length ?? 0} '
+        'notes=${parseFootnotes(bundle.footnotes).length}');
+    expect(bundle.text.length, 283);
+    expect(bundle.footnotes!.length, 777);
+
+    // الزوج: إطار ١ الآية + الترجمة، إطار ٢ الحواشي.
     await frame(
       'hashr_59_23_pair',
       verse: kHashr,
       surahName: 'الحشر',
-      translation: kHashrTranslation,
+      translation: bundle.text,
+      footnotes: bundle.footnotes,
       expectFrames: 2,
     );
     // آية قصيرة مع ترجمتها: إطار واحد.

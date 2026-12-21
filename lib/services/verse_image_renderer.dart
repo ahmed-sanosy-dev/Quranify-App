@@ -231,8 +231,10 @@ class VerseImageRenderer {
 
   /// هل الآية + الترجمة يدخلوا إطار واحد **بحجم مقروء**؟
   ///
-  /// الحدود الدنيا: ٩٦ للآية و٢٨ للترجمة. تحت كده بنقف — التصغير لحد ما
-  /// يدخل بيخلّي الخط مش مقروء، وده اللي البنّاء رفضه.
+  /// الحد الأدنى ٦٠px للآية و٢٦px للترجمة (على بطاقة ١٠٨٠ عرضًا). تحت كده
+  /// الخط بيبقى صغير على المشاركة، فبنقف ونقسم بدل ما نصغّر لحد ما يدخل.
+  /// ٥٩:٢٣ (١٨٠ حرف آية + ٢٨٣ ترجمة) بيدخل عند ~٧٠px — فالإطار الأول
+  /// بيبقى الآية + الترجمة، والحواشي (٧٧٧ حرف) في الإطار التاني.
   bool _fitsOneFrame(QuranVerse verse, String notes) {
     final size = Size(width.toDouble(), height.toDouble());
     final column = contentWidth(size.width);
@@ -253,7 +255,7 @@ class VerseImageRenderer {
       verse.uthmani,
       const TextStyle(
         fontFamily: TarteelTokens.bodyFontFamily,
-        fontSize: 96,
+        fontSize: 60,
         height: 1.55,
       ),
       maxWidth: column,
@@ -262,7 +264,7 @@ class VerseImageRenderer {
       notes,
       const TextStyle(
         fontFamily: TarteelTokens.bodyFontFamily,
-        fontSize: 28,
+        fontSize: 26,
         height: 1.5,
       ),
       maxWidth: column,
@@ -277,6 +279,7 @@ class VerseImageRenderer {
     required String notes,
     required String surahName,
     required int ayah,
+    required String label,
   }) async {
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
@@ -294,7 +297,7 @@ class VerseImageRenderer {
     final top = _chrome(
       canvas,
       size,
-      header: 'سورة $surahName · الآية ${arabicDigits(ayah)} · الترجمة',
+      header: 'سورة $surahName · الآية ${arabicDigits(ayah)} · $label',
       column: column,
     );
     final available = (size.height - 176) - top;
@@ -329,32 +332,46 @@ class VerseImageRenderer {
     return data.buffer.asUint8List();
   }
 
-  /// إطارات المشاركة: إطار واحد، أو **زوج** لما الآية + الترجمة ما يدخلوش
-  /// إطار واحد بحجم مقروء (الحشر ٥٩:٢٣: ٢٨٣ حرف آية + ٧٧٧ حرف ترجمة).
+  /// إطارات المشاركة: إطار واحد، أو **زوج** لما الآية + الترجمة + الحواشي
+  /// ما يدخلوش إطار واحد بحجم مقروء.
   ///
-  /// الإطار الأول الآية، والتاني الترجمة — الاتنين منتج نهائي، مش نسخة من
-  /// بعض. قبل كده كان التصغير بيوصّل لحد ٤٨px عشان يدخلوا، وده اللي خلى
-  /// الخط مش مقروء؛ والقرار هنا بالمساحة مش بالتصغير.
+  /// الحشر ٥٩:٢٣ هو الحالة اللي القرار ده اتعمل عشانها: ٢٨٣ حرف ترجمة
+  /// و٧٧٧ حرف حواشي (٨ حواشي بعلاماتها). الإطار الأول الآية والترجمة،
+  /// والإطار التاني **الحواشي** — مش الترجمة. لو الترجمة نفسها مش داخلة مع
+  /// الآية بحجم مقروء، بتروح هي والحواشي في الإطار التاني (ومفيش محتوى
+  /// بيتشال في السكوت، ومفيش إطار تالت من غير قرار).
   Future<List<Uint8List>> renderFrames({
     required QuranVerse verse,
     required String surahName,
     String? translation,
+    String? footnotes,
   }) async {
-    final notes =
-        (translation != null && translation.trim().isNotEmpty)
-            ? translation.trim()
-            : null;
-    if (notes == null) {
+    final tr = (translation != null && translation.trim().isNotEmpty)
+        ? translation.trim()
+        : null;
+    final fn = (footnotes != null && footnotes.trim().isNotEmpty)
+        ? footnotes.trim()
+        : null;
+    if (tr == null && fn == null) {
       return <Uint8List>[await render(verse: verse, surahName: surahName)];
     }
-    if (_fitsOneFrame(verse, notes)) {
-      return <Uint8List>[
-        await render(verse: verse, surahName: surahName, translation: notes),
-      ];
-    }
+    final translationFits = tr != null && _fitsOneFrame(verse, tr);
+    final first = tr != null && translationFits
+        ? await render(verse: verse, surahName: surahName, translation: tr)
+        : await render(verse: verse, surahName: surahName);
+    final second = <String>[
+      if (tr != null && !translationFits) tr,
+      if (fn != null) fn,
+    ].join('\n\n');
+    if (second.isEmpty) return <Uint8List>[first];
     return <Uint8List>[
-      await render(verse: verse, surahName: surahName),
-      await _renderNotes(notes: notes, surahName: surahName, ayah: verse.ayah),
+      first,
+      await _renderNotes(
+        notes: second,
+        surahName: surahName,
+        ayah: verse.ayah,
+        label: fn != null ? 'الحواشي' : 'الترجمة',
+      ),
     ];
   }
 
