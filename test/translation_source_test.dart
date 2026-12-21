@@ -107,7 +107,10 @@ void main() {
     final all = await source.surahTexts(1);
     expect(all?.keys.toList(), <int>[1, 2]);
     expect(all?[2]?.text, 'الثاني');
-    await source.surahTexts(1);
-    expect(calls, 1, reason: 'السورة بتتنزّل مرة واحدة');
+    // نسخة جديدة من الخدمة = فتح السورة تاني بعد ما التطبيق اتقفل: لازم
+    // تقرا من التخزين على الجهاز، مش تنزّل تاني.
+    final again = await TranslationSource(client: client).surahTexts(1);
+    expect(again?[1]?.text, 'الأول');
+    expect(calls, 1, reason: 'السورة بتتنزّل مرة واحدة وتتخزّن على الجهاز');
   });
 }
