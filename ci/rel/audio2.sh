@@ -951,6 +951,32 @@ goto_settings || true
 shot_surface settings_top
 for i in 1 2 3 4 5; do adb shell input swipe 540 1600 540 900 300 >/dev/null 2>&1; sleep 1; shot_surface "settings_$i"; done
 
+say "== 17) تحديث اللقطات الذهبية (شريط الصفحة اتغيّر: «صفحة ١» بقى الزرار) =="
+ABS="$(cd "$DIR" && pwd)"
+if [ "${DO_GOLDENS:-1}" = "1" ]; then
+  cd /tmp
+  rm -rf appgold
+  EH="$(git config --get http.https://github.com/.extraheader 2>/dev/null)"
+  if git -c http.https://github.com/.extraheader="$EH" clone --depth 1 \
+      --branch "${GOLDEN_REF:-tarteel/player-audit}" \
+      https://github.com/ahmed-sanosy-dev/Quranify-App.git appgold >/dev/null 2>&1; then
+    say "goldens_clone=ok ref=${GOLDEN_REF:-tarteel/player-audit}"
+    if [ ! -x /tmp/flutter/bin/flutter ]; then
+      git clone --depth 1 --branch stable https://github.com/flutter/flutter.git /tmp/flutter >/dev/null 2>&1
+      say "flutter_clone=$?"
+    fi
+    export PATH="/tmp/flutter/bin:$PATH"
+    ( cd appgold && flutter --version 2>&1 | head -1 && flutter pub get >/dev/null 2>&1 \
+        && flutter test test/shots --update-goldens 2>&1 | tail -6 )
+    mkdir -p "$ABS/goldens"
+    cp appgold/test/shots/*.png "$ABS/goldens/" 2>/dev/null
+    say "goldens_copied=$(ls "$ABS/goldens" 2>/dev/null | wc -l)"
+  else
+    say "goldens_clone=FAILED"
+  fi
+  cd - >/dev/null 2>&1
+fi
+
 if [ -z "$ADV" ] || [ "$ADV" = "None" ] || [ "$ADV" -le 0 ] 2>/dev/null; then
   sum "RESULT=AUDIO_NOT_ADVANCING"
 else
