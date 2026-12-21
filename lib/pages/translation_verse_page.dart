@@ -212,9 +212,13 @@ class TranslationVersePage extends StatelessWidget {
           // الإسناد: العنوان والنسخة من meta.json — العنوان فيه الناشر جواه
           // فمش بنكرره. ورقم النسخة لاتيني (قرار ١٦ ديسمبر ٢٠٢٦): النسخة
           // معرّف مش عدد، ورقم بيتغيّر شكله بين الشاشات بيبقى نسختين.
+          // ٢١ ديسمبر ٢٠٢٦: العربي (المختصر في التفسير) محتاج نسبة كاملة —
+          // المركز والمصدر — مش عنوان ورقم نسخة بس.
           Text(
-            '${meta.title} · ${meta.version}',
-            textDirection: TextDirection.ltr,
+            meta.language == 'ar'
+                ? '${meta.title} — ${meta.publisher} · QUL · ${meta.version}'
+                : '${meta.title} · ${meta.version}',
+            textDirection: meta.isRtl ? TextDirection.rtl : TextDirection.ltr,
             style: TextStyle(
               fontFamily: TarteelTokens.bodyFontFamily,
               fontSize: 12,

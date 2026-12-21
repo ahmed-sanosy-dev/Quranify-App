@@ -227,14 +227,24 @@ class AboutPage extends StatelessWidget {
               builder: (context, snapshot) {
                 final meta = snapshot.data;
                 if (meta == null) return const SizedBox.shrink();
+                // ٢١ ديسمبر ٢٠٢٦: الاختيار بقى ممكن يكون عربي (المختصر في
+                // التفسير). الإسناد بيتبني من بيانات الاختيار نفسه، مش من نص
+                // إنجليزي ثابت — النسبة للمؤلف مش اختيارية.
+                final arabic = meta.language == 'ar';
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'ترجمة معاني القرآن الكريم إلى الإنجليزية — '
-                      '${meta.publisher}، النسخة ${meta.version}، '
-                      'عبر QuranEnc.com. النص يُعرض كما أصدره الناشر بلا تعديل، '
-                      'والحواشي في موضعها من الآية.',
+                      arabic
+                          ? '${meta.title} — ${meta.publisher}، '
+                              'النسخة ${meta.version}، عبر Quranic Universal '
+                              'Library (QUL) — qul.tarteel.ai. النص يُعرض كما '
+                              'أصدره المركز بلا تعديل، وبيتنزّل عند الطلب '
+                              'ويتخزّن على الجهاز.'
+                          : 'ترجمة معاني القرآن الكريم إلى الإنجليزية — '
+                              '${meta.publisher}، النسخة ${meta.version}، '
+                              'عبر QuranEnc.com. النص يُعرض كما أصدره الناشر '
+                              'بلا تعديل، والحواشي في موضعها من الآية.',
                       textDirection: TextDirection.rtl,
                       style: TextStyle(
                         fontFamily: TarteelTokens.bodyFontFamily,
@@ -244,7 +254,10 @@ class AboutPage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: TarteelTokens.spaceXs),
-                    _AboutLinkTile(label: 'quranenc.com', url: meta.source),
+                    _AboutLinkTile(
+                      label: arabic ? 'qul.tarteel.ai' : 'quranenc.com',
+                      url: meta.source,
+                    ),
                   ],
                 );
               },
