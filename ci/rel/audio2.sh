@@ -900,6 +900,10 @@ if open_verse_card sr_vo4; then
     sleep 10
     dump2 sr_play_verse
     shot_surface play_verse
+    # دليل حركة علامة الكلمة: صورتين بينهم ٥ ثواني والصوت شغّال.
+    shot play_word_a
+    sleep 5
+    shot play_word_b
     # «الآية السابقة» مرتين: العدّاد يبان بيتغيّر (٧ ← ٥).
     for _ in 1 2; do
       if tap_text "$DIR/sr_play_verse.xml" "الآية السابقة"; then
