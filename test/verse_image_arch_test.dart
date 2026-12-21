@@ -68,6 +68,7 @@ void main() {
     final a = await _rgba(await _decode(withText));
     final b = await _rgba(await _decode(empty));
 
+    final bands = <int, int>{};
     int minX = kWidth, maxX = -1, minY = kHeight, maxY = -1, inkPixels = 0;
     for (var y = 0; y < kHeight; y++) {
       for (var x = 0; x < kWidth; x++) {
@@ -78,6 +79,8 @@ void main() {
             (a[i + 2] - b[i + 2]).abs();
         if (diff > 24) {
           inkPixels++;
+          final band = y ~/ 100;
+          bands[band] = (bands[band] ?? 0) + 1;
           if (x < minX) minX = x;
           if (x > maxX) maxX = x;
           if (y < minY) minY = y;
@@ -85,6 +88,14 @@ void main() {
         }
       }
     }
+
+    // ignore: avoid_print
+    print('verse_image_ink minX=$minX maxX=$maxX minY=$minY maxY=$maxY '
+        'ink=$inkPixels');
+    final keys = bands.keys.toList()..sort();
+    // ignore: avoid_print
+    print('verse_image_bands ' +
+        keys.map((k) => '$k:${bands[k]}').join(' '));
 
     expect(inkPixels, greaterThan(5000), reason: 'الصورة فيها حبر فعلًا');
 
@@ -101,10 +112,9 @@ void main() {
     expect(minY, greaterThanOrEqualTo(VerseImageRenderer.archInset + 6));
     expect(maxY, lessThanOrEqualTo(kHeight - VerseImageRenderer.archInset - 6));
 
-    // الهوامش المقاسة — تتطبع في اللوج عشان أي حد يشوف الأرقام مش الوصف.
     // ignore: avoid_print
-    print('verse_image_ink minX=$minX maxX=$maxX minY=$minY maxY=$maxY '
-        'ink=$inkPixels archInner=[$innerLeft..$innerRight]');
+    print('verse_image_arch archInner=[$innerLeft..$innerRight] '
+        'archBottom=${kHeight - VerseImageRenderer.archInset - 6}');
   });
 
   test('الترجمة بتظهر تحت الآية فعلًا', () async {
