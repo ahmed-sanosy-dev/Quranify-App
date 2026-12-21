@@ -159,7 +159,9 @@ class VerseImageRenderer {
                 color: _muted,
               ),
               maxWidth: column,
-              textAlign: TextAlign.center,
+              // ٢١ ديسمبر ٢٠٢٦ (ملاحظة الأب): بلوك نص كثيف بيتقرا بمحاذاة
+              // البداية، مش متوسّط. التوسيط للعنوان والآية بس.
+              textAlign: TextAlign.start,
               textDirection: TextDirection.ltr,
             )
           : null;
@@ -227,7 +229,7 @@ class VerseImageRenderer {
             color: _muted,
           ),
           maxWidth: column,
-          textAlign: TextAlign.center,
+          textAlign: TextAlign.start,
           textDirection: TextDirection.ltr,
         );
       }
@@ -445,7 +447,7 @@ class VerseImageRenderer {
         height: 1.5,
       ),
       maxWidth: column,
-      textAlign: TextAlign.center,
+      textAlign: TextAlign.start,
       textDirection: TextDirection.ltr,
     );
     return body.height + 24 + note.height <= available;
@@ -491,7 +493,7 @@ class VerseImageRenderer {
           color: _text,
         ),
         maxWidth: column,
-        textAlign: TextAlign.center,
+        textAlign: TextAlign.start,
         textDirection: TextDirection.ltr,
       );
       if (body.height <= available || fontSize <= 22) break;
