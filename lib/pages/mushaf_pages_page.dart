@@ -1536,30 +1536,30 @@ class _BottomBar extends StatelessWidget {
               icon: const Icon(Icons.grid_view_rounded, size: 18),
               label: Text('الجزء ${arabicDigits(page.juz)}'),
             ),
+            // ٢١ ديسمبر ٢٠٢٦ (ملاحظة الأب): الشريط كان فيه كلمتين «صفحة» —
+            // واحدة في النص «صفحة ١» وواحدة زرار على الشمال. بقى فيه واحدة
+            // بس: «صفحة ١» نفسها هي الزرار اللي بيفتح «اذهب إلى صفحة»، زي
+            // «الجزء ١» بالظبط على الطرف التاني.
             Expanded(
-              child: Text(
-                'صفحة ${arabicDigits(page.index)}',
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: TarteelTokens.bodyFontFamily,
-                  fontSize: 13,
-                  color: colors.onSurface.withValues(alpha: 0.7),
+              child: TextButton(
+                onPressed: onPageTap,
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  minimumSize: const Size(0, 48),
+                  tapTargetSize: MaterialTapTargetSize.padded,
+                ),
+                child: Text(
+                  'صفحة ${arabicDigits(page.index)}',
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: TarteelTokens.bodyFontFamily,
+                    fontSize: 13,
+                    color: colors.onSurface.withValues(alpha: 0.7),
+                  ),
                 ),
               ),
-            ),
-            TextButton.icon(
-              onPressed: onPageTap,
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                // FR-24: هدف اللمس ٤٨ على الأقل. visualDensity.compact كان
-                // بينزّل ارتفاع الزر لـ٤٠ (قياس labeledTapTargetGuideline).
-                minimumSize: const Size(0, 48),
-                tapTargetSize: MaterialTapTargetSize.padded,
-              ),
-              icon: const Icon(Icons.menu_book_outlined, size: 18),
-              label: const Text('صفحة'),
             ),
           ],
         ),
