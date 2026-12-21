@@ -141,10 +141,17 @@ class VerseImageRenderer {
           body.height + gap + (translationPainter?.height ?? 0);
       if (total <= available) break;
       // نصغّر الآية الأول، وبعد ما توصل لأصغر حجم نصغّر الترجمة كمان.
+      // ٢١ ديسمبر ٢٠٢٦: الحلقة بتنزل لحد ٢٤/١٤ كشبكة أمان — `render` ما
+      // يخرجش أبدًا بحبر بره القوس. القرار «مقروء ولا نقسم إطارين» مكانه
+      // `renderFrames` (٦٠/٢٦)، مش هنا.
       if (bodySize > 48) {
         bodySize -= 4;
       } else if (translationSize > 24) {
         translationSize -= 2;
+      } else if (bodySize > 24) {
+        bodySize -= 2;
+      } else if (translationSize > 14) {
+        translationSize -= 1;
       } else {
         break; // مفيش مساحة أكتر: بنقف عند أصغر حجمين.
       }
