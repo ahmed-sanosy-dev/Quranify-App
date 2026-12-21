@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:quran_fi/components/translation_text.dart';
@@ -74,14 +76,32 @@ class TranslationVersePage extends StatelessWidget {
           'الآية ${arabicDigits(verse.ayah)}',
         ),
       ),
-      body: ListView(
-        padding: EdgeInsets.only(
-          top: TarteelTokens.spaceLg,
-          left: TarteelTokens.spaceLg,
-          right: TarteelTokens.spaceLg,
-          bottom: TarteelNavGeometry.contentBottomPadding(context),
-        ),
-        children: [
+      // ٢١ ديسمبر ٢٠٢٦ (مراجعة الأب): الآية القصيرة والترجمتها كانوا واخدين
+      // التلت العلوي والباقي فراغ. السطح بقى بيتوسّط رأسيًا لما المحتوى أقصر
+      // من الشاشة، ويفضل يتسحب من فوق زي ما هو لما يطول (٢:٢٨٢ و٥٩:٢٣).
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final padding = EdgeInsets.only(
+            top: TarteelTokens.spaceLg,
+            left: TarteelTokens.spaceLg,
+            right: TarteelTokens.spaceLg,
+            bottom: TarteelNavGeometry.contentBottomPadding(context),
+          );
+          return SingleChildScrollView(
+            padding: padding,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: math.max(
+                  0,
+                  constraints.maxHeight -
+                      padding.top -
+                      padding.bottom,
+                ),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
           // العربية أولًا: الآية اللي بيتقرا معناها — كاملة، ورقمها في قرص
           // بإطار في آخرها (قاعدة الشكل: دايرة بإطار = رقم آية، قرص مليان =
           // علامة حاشية).
@@ -201,7 +221,11 @@ class TranslationVersePage extends StatelessWidget {
               color: colors.onSurface.withValues(alpha: 0.6),
             ),
           ),
-        ],
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
