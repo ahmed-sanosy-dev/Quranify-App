@@ -96,17 +96,25 @@ void main() {
 
     final boundary =
         key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    final image = await boundary.toImage();
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-    expect(bytes, isNotNull);
-    final data = bytes!.buffer.asUint8List();
-    final width = image.width;
+    // `toImage` لازم يتم في runAsync: في الزمن الوهمي بتاع flutter_test
+    // الفيوتشر بيفضل معلّق للأبد (الاختبار كان بيخلص بـtimeout ١٠ دقايق).
+    late Uint8List data;
+    late int width;
+    late int height;
+    await tester.runAsync(() async {
+      final image = await boundary.toImage();
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+      expect(bytes, isNotNull);
+      data = bytes!.buffer.asUint8List();
+      width = image.width;
+      height = image.height;
+    });
 
     // نقطة جوه الحشوة (٤ أفقي / ٢ رأسي) وبرّه صندوق الحرف: الحشوة بتتطلى
     // بالغسيل بس، فالبكسل هنا بيعكس شفافية الرسّام لوحده.
     final rect = rects!.first;
     final x = (rect.left - 2).round().clamp(0, width - 1);
-    final y = rect.center.dy.round().clamp(0, image.height - 1);
+    final y = rect.center.dy.round().clamp(0, height - 1);
     final i = (y * width + x) * 4;
     final got = Color.fromARGB(255, data[i], data[i + 1], data[i + 2]);
 
