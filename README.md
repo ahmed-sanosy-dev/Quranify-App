@@ -47,6 +47,19 @@ Offline-capable audio engine (no tracking or data collection)
 
 Simple and responsive UI
 
+---
+
+## 📚 المصادر والتراخيص
+
+- **نص المصحف والتلاوات:** quran.com API (`api.quran.com`).
+- **التفسير الميسر** و**المختصر في التفسير** (مركز تفسير للدراسات القرآنية):
+  من [`spa5k/tafsir_api`](https://github.com/spa5k/tafsir_api) — رخصة المستودع
+  MIT. **مش محزومين في التطبيق:** بيتنزّلوا عند الطلب ويتخزّنوا على الجهاز،
+  فمفيش إعادة توزيع لنص مرخّص جوه الحزمة.
+- **الترجمة الإنجليزية** (Saheeh International — Noor International Center):
+  محزومة في `assets/translations/english_saheeh` بنص الناشر كما هو، وشروط
+  الناشر على [quranenc.com/en/page/terms](https://quranenc.com/en/page/terms).
+
 --- 
 
 ## 📜 License
