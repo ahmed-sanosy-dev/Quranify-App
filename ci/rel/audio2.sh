@@ -95,6 +95,16 @@ say "focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr 
 shot() { adb exec-out screencap -p > "$DIR/$1.png" 2>/dev/null; }
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$DIR/$1.xml" >/dev/null 2>&1; }
 
+descs() {  # descs <xml> -> كل اللافتات مفصولة بـ |
+  python3 - "$1" <<'PYD'
+import re, sys
+t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+d = [x for x in re.findall(r'content-desc="([^"]+)"', t) if x.strip()]
+print(" | ".join(d[:40]))
+PYD
+}
+
+
 cat > "$DIR/ui.py" <<'PYEOF'
 import re, sys
 def nodes(path):
@@ -283,15 +293,6 @@ adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
 sleep 1
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
 sleep 2
-
-descs() {  # descs <xml> -> كل اللافتات مفصولة بـ |
-  python3 - "$1" <<'PYD'
-import re, sys
-t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
-d = [x for x in re.findall(r'content-desc="([^"]+)"', t) if x.strip()]
-print(" | ".join(d[:40]))
-PYD
-}
 
 surface() {  # surface <اسم> <لافتة التبويب>
   local name="$1" label="$2"
@@ -893,7 +894,9 @@ sleep 1
 
 # المشغّل داخل الصفحة: عدّاد «الآية ٥ من ٧» + زرار التكرار (عادي وبعد ضبط ٣)
 goto_reading
-if open_verse_card sr_vo4; then
+# محاولة تانية: رن 08715ce خرج من غير بلوك القياس لأن الكارت مفتحش،
+# فالقياس (gfx/anr/التكرار) ضاع. بنعيد المحاولة مرة بعد relaunch.
+if open_verse_card sr_vo4 || { say "verse_card_retry=1"; relaunch; goto_reading; open_verse_card sr_vo4; }; then
   if tap_text "$DIR/sr_vo4.xml" "تشغيل الآية"; then
     # الصوت بياخد وقت على المحاكي، والـXML بيتأخر عن الشاشة: بناخده مرتين
     # وبعدين ندوس من النسخة الطازة. الصورة هي الحكم، مش الـdescs.
