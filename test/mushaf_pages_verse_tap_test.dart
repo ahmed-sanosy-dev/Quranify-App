@@ -131,9 +131,29 @@ void main() {
   //
   // ملاحظة: رقم الـCI مش رقم المحاكي — المطلوب **الترتيب** (مللي أمper
   // مقابل مئات) مش المقارنة الحرفية.
-  testWidgets('قياس: زمن rebuild واحد لتحديث الكلمة', (tester) async {
-    await tester
-        .pumpWidget(host(MushafPagesPage(mushaf: mushaf, pages: pages)));
+  testWidgets('قياس: زمن rebuild واحد لتحديث الكلمة — على أطول صفحة', (tester) async {
+    // **أطول صفحة في المصحف، مش fixture صغير.** لو قسنا على صفحة قصيرة
+    // التحسين هيبان رائع والصفحة الحقيقية هتفضل بتقع.
+    var longest = 1;
+    var longestChars = 0;
+    for (var i = 1; i <= 604; i++) {
+      final chars = pages
+          .page(i)
+          .verses
+          .fold<int>(0, (sum, v) => sum + v.uthmani.length);
+      if (chars > longestChars) {
+        longestChars = chars;
+        longest = i;
+      }
+    }
+    // ignore: avoid_print
+    print('longest_page=$longest chars=$longestChars');
+
+    await tester.pumpWidget(host(MushafPagesPage(
+      mushaf: mushaf,
+      pages: pages,
+      initialPage: longest,
+    )));
     await tester.pump();
 
     final state = MushafPagesPage.debugState! as dynamic;
