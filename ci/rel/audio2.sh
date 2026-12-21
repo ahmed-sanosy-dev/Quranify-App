@@ -977,8 +977,12 @@ if [ "${DO_GOLDENS:-1}" = "1" ]; then
     export PATH="/tmp/flutter/bin:$PATH"
     ( cd appgold && flutter --version 2>&1 | head -1 && flutter pub get >/dev/null 2>&1 \
         && flutter test test/shots --update-goldens 2>&1 | tail -6 )
+    # ٢١ ديسمبر ٢٠٢٦: غسيل تمييز الكلمة اتغيّر (طبقة واحدة ٠٫١٥)، فالجولدن
+    # بتاع التمييز لازم يتولّد من نفس الكود الجديد.
+    ( cd appgold && flutter test test/mushaf_word_highlight_golden_test.dart --update-goldens 2>&1 | tail -4 )
     mkdir -p "$ABS/goldens"
     cp appgold/test/shots/*.png "$ABS/goldens/" 2>/dev/null
+    cp appgold/test/goldens/mushaf_word_highlight.png "$ABS/goldens/" 2>/dev/null
     say "goldens_copied=$(ls "$ABS/goldens" 2>/dev/null | wc -l)"
   else
     say "goldens_clone=FAILED"
