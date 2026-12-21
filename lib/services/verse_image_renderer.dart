@@ -165,38 +165,23 @@ class VerseImageRenderer {
     if (verse.uthmani.trim().isNotEmpty) {
       final radius = bodySize * 0.34;
       final columnLeft = (size.width - column) / 2;
-      // مكان القرص = صندوق المساحة المحجوزة في آخر النص (مش تقدير).
-      final boxes = body.getBoxesForSelection(TextSelection(
-        baseOffset: verse.uthmani.length,
-        extentOffset: bodyText.length,
-      ));
-      Offset center;
-      if (boxes.isNotEmpty) {
-        var rect = Rect.fromLTRB(boxes.first.left, boxes.first.top,
-            boxes.first.right, boxes.first.bottom);
-        for (final box in boxes.skip(1)) {
-          rect = rect.expandToInclude(
-              Rect.fromLTRB(box.left, box.top, box.right, box.bottom));
-        }
-        center = Offset(
-          bodyLeft + rect.center.dx,
-          bodyTop + rect.center.dy,
-        );
-      } else {
-        final caret = body.getOffsetForCaret(
-          TextPosition(offset: bodyText.length),
-          Rect.zero,
-        );
-        final metrics = body.computeLineMetrics();
-        final lineHeight = metrics.isEmpty ? bodySize : metrics.last.height;
-        center = Offset(
-          bodyLeft + caret.dx - radius - bodySize * 0.14,
-          bodyTop + caret.dy + lineHeight / 2,
-        );
+      // المكان من هندسة التخطيط نفسها: آخر سطر من الـTextPainter. `left` هو
+      // حرف السطر الشمال، والقرص بيتحط شماله — والمساحة المحجوزة في آخر النص
+      // بتقصّر السطر من ناحية البداية فبتفتح مكان القرص فعلًا.
+      final metrics = body.computeLineMetrics();
+      final last = metrics.last;
+      var top = 0.0;
+      for (var i = 0; i < metrics.length - 1; i++) {
+        top += metrics[i].height;
       }
-      // حارس أخير: القرص ما يعدّيش عمود المحتوى (وبالتالي ما يعدّيش القوس).
-      final cx = center.dx.clamp(columnLeft + radius, size.width - columnLeft - radius);
-      _ayahDisc(canvas, size, Offset(cx, center.dy), radius, verse.ayah);
+      final lineLeft = bodyLeft + last.left;
+      final cy = bodyTop + top + last.height / 2;
+      // حارس: القرص ما يعدّيش عمود المحتوى (وبالتالي ما يعدّيش القوس).
+      final cx = (lineLeft - radius - bodySize * 0.10).clamp(
+        columnLeft + radius,
+        size.width - columnLeft - radius,
+      );
+      _ayahDisc(canvas, size, Offset(cx, cy), radius, verse.ayah);
     }
     translationPainter?.paint(
       canvas,
