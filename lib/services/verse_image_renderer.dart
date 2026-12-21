@@ -484,20 +484,30 @@ class VerseImageRenderer {
       ..close();
   }
 
-  /// نجمة ثمانية: مربعين متساويين واحد متدوّر ٤٥°.
+  /// نجمة ثمانية كمسار واحد: ١٦ رأس، التبادلي بين نصف قطر كبير وصغير.
+  ///
+  /// ٢١ ديسمبر ٢٠٢٦ (مراجعة الأب): كانت مربعين مرسومين فوق بعض — واحد
+  /// أفقي والتاني متدوّر ٤٥°. عند شفافية ٠٫٠٧ المربع الأفقي بس هو اللي
+  /// بيتشاف، فالمستخدم شاف «مستطيل رفيع ورا الآية» وحسبه صندوق تخطيط
+  /// بيتسرّب في الصورة. الشكل بقى نجمة حقيقية، فمفيش أي خط مستقيم طويل
+  /// يقرا كإطار.
   void _star(Canvas canvas, Offset center, double halfSide, Paint paint) {
-    canvas.save();
-    canvas.translate(center.dx, center.dy);
-    for (final angle in <double>[0, math.pi / 4]) {
-      canvas.rotate(angle);
-      canvas.drawRect(
-        Rect.fromCenter(
-            center: Offset.zero, width: halfSide * 2, height: halfSide * 2),
-        paint,
+    final path = Path();
+    for (var i = 0; i < 16; i++) {
+      final angle = -math.pi / 2 + i * math.pi / 8;
+      final radius = i.isEven ? halfSide : halfSide * 0.62;
+      final point = Offset(
+        center.dx + math.cos(angle) * radius,
+        center.dy + math.sin(angle) * radius,
       );
-      canvas.rotate(-angle);
+      if (i == 0) {
+        path.moveTo(point.dx, point.dy);
+      } else {
+        path.lineTo(point.dx, point.dy);
+      }
     }
-    canvas.restore();
+    path.close();
+    canvas.drawPath(path, paint);
   }
 
   TextPainter _painter(
