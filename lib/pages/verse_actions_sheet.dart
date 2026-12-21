@@ -44,16 +44,21 @@ Future<void> shareVerseText({
 }
 
 /// مشاركة الآية كصورة PNG.
+///
+/// [translation] اختيارية: لو موجودة بتتحط تحت الآية بنفس عرض العمود.
+/// الترجمة **ما تمنعش المشاركة**: لو مش متاحة (شبكة/كاش) بنشارك الآية لوحدها.
 Future<void> shareVerseAsImage({
   required QuranVerse verse,
   required String surahName,
   required TarteelPalette palette,
+  String? translation,
 }) async {
   // الصورة بألوان الثيم المختار: اللي بيشوفها بره التطبيق لازم تشبه اللي
   // جواه.
   final bytes = await VerseImageRenderer(palette: palette).render(
     verse: verse,
     surahName: surahName,
+    translation: translation,
   );
   await SharePlus.instance.share(ShareParams(
     files: <XFile>[

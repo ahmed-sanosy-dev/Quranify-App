@@ -12,6 +12,15 @@ import 'package:quran_fi/themes/tarteel_tokens.dart';
 ///
 /// بنرسم بالـCanvas مباشرة مش بـWidget: الرسم ده بيشتغل من غير شجرة واجهة،
 /// فبيتقدر يتاخد منه صورة في اختبار عادي بدون جهاز، والناتج ثابت.
+///
+/// **هندسة الإطار (٢١ ديسمبر ٢٠٢٦):** البطاقة فيها قوس محراب، وكل النص
+/// (الآية والترجمة والتوقيع) بيتحسب جوه عمود محتوى مشتق من القوس نفسه:
+/// `contentWidth = width - 2 * (archInset + contentPadding)`. قبل كده كان
+/// العمود بيتحسب من عرض البطاقة لوحده (`width - 200`)، فحبر الآية كان
+/// بيطلع بره القوس ٦٣px من كل ناحية، والترجمة كانت بتفيض أكتر لأن سطرها
+/// أطول. العمود بقى **مشتق من القوس**، فالفايض مستحيل بالبناء مش بالضبط
+/// اليدوي، و`test/verse_image_arch_test.dart` بيقيس الحبر في الصورة نفسها
+/// ويتأكد إنه جوه القوس.
 class VerseImageRenderer {
   const VerseImageRenderer({
     this.width = 1080,
@@ -27,6 +36,19 @@ class VerseImageRenderer {
   /// غامق مش شبه تطبيقه، وهي الحاجة الوحيدة اللي بتطلع بره التطبيق.
   final TarteelPalette palette;
 
+  /// مسافة القوس من حافة البطاقة.
+  static const double archInset = 72;
+
+  /// حشو جوه القوس بين حده وبين عمود النص.
+  static const double contentPadding = 56;
+
+  /// نصف قطر القوس = نص عرضه، فالقوس بيقفل في نص الارتفاع العلوي.
+  static double archRadius(double w) => (w - archInset * 2) / 2;
+
+  /// عرض عمود المحتوى — **المصدر الوحيد** لعرض أي نص في البطاقة.
+  static double contentWidth(double w) =>
+      w - (archInset + contentPadding) * 2;
+
   TarteelPalette get _p => palette;
 
   Color get _backgroundTop => _p.surface;
@@ -38,6 +60,7 @@ class VerseImageRenderer {
   Future<Uint8List> render({
     required QuranVerse verse,
     required String surahName,
+    String? translation,
   }) async {
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
@@ -53,31 +76,31 @@ class VerseImageRenderer {
         ).createShader(Offset.zero & size),
     );
 
-    // إطار داخلي رفيع بلون التطبيق.
-    final border = Paint()
+    final arch = _archRect(size);
+    _archPath(arch, size);
+
+    // القوس: خط بلون التطبيق + تظليل خفيف جواه يفصله عن الخلفية.
+    final archPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4
       ..color = _accent.withValues(alpha: 0.45);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(48, 48, size.width - 96, size.height - 96),
-        const Radius.circular(36),
-      ),
-      border,
-    );
+    canvas.drawPath(_archPath(arch, size), archPaint);
 
-    // نجمة ثمانية خفيفة تملأ الفراغ وراء النص بدل ما البطاقة تبقى فاضية.
+    // نجمة ثمانية خفيفة تملأ الفراغ جوه القوس بدل ما يبقى فاضي.
     _star(
       canvas,
       Offset(size.width / 2, size.height / 2),
-      size.width * 0.42,
+      contentWidth(size.width) * 0.30,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.5
         ..color = _accent.withValues(alpha: 0.07),
     );
 
-    // اسم السورة ورقم الآية فوق.
+    final column = contentWidth(size.width);
+    final left = (size.width - column) / 2;
+
+    // رأس البطاقة: اسم السورة ورقم الآية.
     final header = _painter(
       'سورة $surahName · الآية ${arabicDigits(verse.ayah)}',
       TextStyle(
@@ -86,23 +109,25 @@ class VerseImageRenderer {
         color: _accent,
         fontWeight: FontWeight.w600,
       ),
-      maxWidth: size.width - 240,
+      maxWidth: column,
     );
-    header.paint(canvas, Offset((size.width - header.width) / 2, 132));
+    final headerTop = arch.top + archRadius(size.width) * 0.52;
+    header.paint(canvas, Offset((size.width - header.width) / 2, headerTop));
 
     // خط رفيع تحت العنوان يفصل الرأس عن الآية.
-    final ruleY = 132 + header.height + 34;
+    final ruleY = headerTop + header.height + 26;
     canvas.drawLine(
-      Offset(size.width * 0.32, ruleY),
-      Offset(size.width * 0.68, ruleY),
+      Offset(size.width * 0.36, ruleY),
+      Offset(size.width * 0.64, ruleY),
       Paint()
         ..strokeWidth = 2
         ..color = _accent.withValues(alpha: 0.28),
     );
 
-    // نص الآية: بطل البطاقة. بنكبر الخط لأقصى حجم يخلي النص ياخد ٤٠–٥٠٪ من
-    // ارتفاع البطاقة (الهدف ٠٫٤٦ مع مساحة للتنفّس)، وبعدين نوسّطه رأسيًا.
-    final maxTextWidth = size.width - 200;
+    // نص الآية: بطل البطاقة. بنكبر الخط لأقصى حجم يخلي النص ياخد ٤٠–٤٦٪
+    // من ارتفاع البطاقة، وبعدين نوسّطه رأسيًا في المساحة بين الخط والتوقيع.
+    final verseTop = ruleY + 40;
+    final verseBudget = size.height * 0.46;
     var bodySize = 150.0;
     TextPainter body;
     while (true) {
@@ -114,16 +139,43 @@ class VerseImageRenderer {
           height: 1.55,
           color: _text,
         ),
-        maxWidth: maxTextWidth,
+        maxWidth: column,
         textAlign: TextAlign.center,
         textDirection: TextDirection.rtl,
       );
-      if (body.height <= size.height * 0.46 || bodySize <= 48) break;
+      if (body.height <= verseBudget || bodySize <= 48) break;
       bodySize -= 4;
     }
-    body.paint(
+
+    // الترجمة تحت الآية — بنفس عرض العمود، فما ينفعش تفيض بره القوس.
+    TextPainter? translationPainter;
+    if (translation != null && translation.trim().isNotEmpty) {
+      translationPainter = _painter(
+        translation.trim(),
+        TextStyle(
+          fontFamily: TarteelTokens.bodyFontFamily,
+          fontSize: 34,
+          height: 1.5,
+          color: _muted,
+        ),
+        maxWidth: column,
+        textAlign: TextAlign.center,
+        textDirection: TextDirection.ltr,
+      );
+    }
+
+    final footerTop = size.height - 176;
+    final blockHeight =
+        body.height + (translationPainter == null ? 0 : 28 + translationPainter.height);
+    final freeSpace = footerTop - verseTop - blockHeight;
+    final bodyTop = verseTop + math.max(24.0, freeSpace / 2);
+    body.paint(canvas, Offset((size.width - body.width) / 2, bodyTop));
+    translationPainter?.paint(
       canvas,
-      Offset((size.width - body.width) / 2, (size.height - body.height) / 2),
+      Offset(
+        (size.width - translationPainter.width) / 2,
+        bodyTop + body.height + 28,
+      ),
     );
 
     // توقيع التطبيق تحت.
@@ -134,10 +186,10 @@ class VerseImageRenderer {
         fontSize: 32,
         color: _muted,
       ),
-      maxWidth: size.width - 240,
+      maxWidth: column,
     );
     footer.paint(
-        canvas, Offset((size.width - footer.width) / 2, size.height - 196));
+        canvas, Offset((size.width - footer.width) / 2, size.height - 152));
 
     final picture = recorder.endRecording();
     final image = await picture.toImage(width, height);
@@ -146,6 +198,29 @@ class VerseImageRenderer {
     picture.dispose();
     if (data == null) throw StateError('تعذّر تحويل البطاقة لصورة');
     return data.buffer.asUint8List();
+  }
+
+  /// مستطيل القوس: من `archInset` لكل حافة، والقمة نصف دايرة.
+  Rect _archRect(Size size) => Rect.fromLTRB(
+        archInset,
+        archInset,
+        size.width - archInset,
+        size.height - archInset,
+      );
+
+  /// مسار المحراب: جوانب مستقيمة وقمة نصف دايرة.
+  Path _archPath(Rect rect, Size size) {
+    final radius = rect.width / 2;
+    return Path()
+      ..moveTo(rect.left, rect.bottom)
+      ..lineTo(rect.left, rect.top + radius)
+      ..arcToPoint(
+        Offset(rect.right, rect.top + radius),
+        radius: Radius.circular(radius),
+        clockwise: true,
+      )
+      ..lineTo(rect.right, rect.bottom)
+      ..close();
   }
 
   /// نجمة ثمانية: مربعين متساويين واحد متدوّر ٤٥°.

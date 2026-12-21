@@ -25,6 +25,7 @@ import 'package:quran_fi/services/khatma_run.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/services/mushaf_pages.dart';
 import 'package:quran_fi/services/mushaf_position.dart';
+import 'package:quran_fi/services/bundled_translation.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
@@ -393,10 +394,23 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
         if (choice == VerseShareChoice.text) {
           await shareVerseText(verse: verse, surahName: surahName);
         } else {
+          // الترجمة المختارة بتيجي من الحزمة المضمّنة (مش شبكة)، ولو مش
+          // متاحة بنشارك الآية لوحدها — الصورة ما تفشلش عشان ترجمة.
+          String? translated;
+          try {
+            final source = BundledTranslation(
+              key: (await const ReadingSettings().translationKey()) ??
+                  'english_saheeh',
+            );
+            translated = (await source.verse(verse.surah, verse.ayah))?.text;
+          } catch (_) {
+            translated = null;
+          }
           await shareVerseAsImage(
             verse: verse,
             surahName: surahName,
             palette: context.tarteelPalette,
+            translation: translated,
           );
         }
       case VerseOption.save:
