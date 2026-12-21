@@ -21,6 +21,20 @@ import 'package:quran_fi/themes/tarteel_tokens.dart';
 /// أطول. العمود بقى **مشتق من القوس**، فالفايض مستحيل بالبناء مش بالضبط
 /// اليدوي، و`test/verse_image_arch_test.dart` بيقيس الحبر في الصورة نفسها
 /// ويتأكد إنه جوه القوس.
+/// الحبر مش داخل القوس عند الأرضية المقروءة.
+///
+/// ٢١ ديسمبر ٢٠٢٦ (قرار الأب): التصغير لحد ما يدخل مش مسموح — لو الحاجة
+/// مش داخلة عند الأرضية، الرسّام بيرمي الإشارة دي، واللي فوقه بيقرر يقسم
+/// إطارات. التصغير والتقسيم مهمتين مختلفتين.
+class VerseImageOverflow implements Exception {
+  const VerseImageOverflow(this.bodySize, this.translationSize);
+  final double bodySize;
+  final double translationSize;
+
+  @override
+  String toString() => 'VerseImageOverflow(body=$bodySize, tr=$translationSize)';
+}
+
 class VerseImageRenderer {
   const VerseImageRenderer({
     this.width = 1080,
@@ -57,10 +71,16 @@ class VerseImageRenderer {
   Color get _text => _p.text;
   Color get _muted => _p.secondaryText;
 
+  /// أرضية مقروءة: تحت كده بنقف ونرمي [VerseImageOverflow] بدل ما نصغّر.
+  static const double minBodySize = 60;
+  static const double minTranslationSize = 26;
+
   Future<Uint8List> render({
     required QuranVerse verse,
     required String surahName,
     String? translation,
+    double bodyFloor = minBodySize,
+    double translationFloor = minTranslationSize,
   }) async {
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
@@ -102,6 +122,7 @@ class VerseImageRenderer {
     // اللي بتتشارك أكتر (الفاتحة · الإخلاص). الطويلة بتصغّر أصلًا.
     var bodySize = 120.0;
     var translationSize = 34.0;
+    var overflow = true;
     // مساحة محجوزة لقرص رقم الآية في آخر السطر: أربع مسافات غير قابلة للكسر
     // بيتخطّطوا مع النص، فالسطر بيلفّ ويحجز مكان القرص بدل ما القرص يركب
     // على آخر كلمة (ده اللي حصل في أول نسخة على الجهاز).
@@ -139,22 +160,29 @@ class VerseImageRenderer {
       final gap = translationPainter == null ? 0.0 : 24.0;
       final total =
           body.height + gap + (translationPainter?.height ?? 0);
-      if (total <= available) break;
+      if (total <= available) {
+        overflow = false;
+        break;
+      }
       // نصغّر الآية الأول، وبعد ما توصل لأصغر حجم نصغّر الترجمة كمان.
       // ٢١ ديسمبر ٢٠٢٦: الحلقة بتنزل لحد ٢٤/١٤ كشبكة أمان — `render` ما
       // يخرجش أبدًا بحبر بره القوس. القرار «مقروء ولا نقسم إطارين» مكانه
       // `renderFrames` (٦٠/٢٦)، مش هنا.
-      if (bodySize > 48) {
+      if (bodySize > bodyFloor) {
         bodySize -= 4;
-      } else if (translationSize > 24) {
+      } else if (translationPainter != null &&
+          translationSize > translationFloor) {
         translationSize -= 2;
-      } else if (bodySize > 24) {
-        bodySize -= 2;
-      } else if (translationSize > 14) {
-        translationSize -= 1;
       } else {
-        break; // مفيش مساحة أكتر: بنقف عند أصغر حجمين.
+        // وقفنا عند الأرضية والمحتوى لسه مش داخل: إشارة للأعلى، مش تصغير
+        // أكتر. التقسيم قرار طبقة أعلى.
+        overflow = false;
+        break;
       }
+    }
+
+    if (overflow) {
+      throw VerseImageOverflow(bodySize, translationSize);
     }
 
     final gap = translationPainter == null ? 0.0 : 24.0;
@@ -182,12 +210,23 @@ class VerseImageRenderer {
         top += metrics[i].height;
       }
       final lineLeft = bodyLeft + last.left;
-      final cy = bodyTop + top + last.height / 2;
-      // حارس: القرص ما يعدّيش عمود المحتوى (وبالتالي ما يعدّيش القوس).
-      final cx = (lineLeft - radius - bodySize * 0.10).clamp(
-        columnLeft + radius,
-        size.width - columnLeft - radius,
-      );
+      final wanted = lineLeft - radius - bodySize * 0.10;
+      final footerTop = size.height - 176;
+      double cx;
+      double cy;
+      if (wanted >= columnLeft + radius) {
+        // فيه مكان على آخر سطر: القرص جنبه من الشمال.
+        cx = wanted;
+        cy = bodyTop + top + last.height / 2;
+      } else {
+        // السطر الأخير ملا العرض: القرص بينزل **سطر لوحده** تحته، ما يتزحلقش
+        // جوه النص وما يتقصّش (قرار ٢١ ديسمبر ٢٠٢٦).
+        cx = columnLeft + radius;
+        cy = math.min(
+          bodyTop + body.height + radius * 1.35,
+          footerTop - radius - 6,
+        );
+      }
       _ayahDisc(canvas, size, Offset(cx, cy), radius, verse.ayah);
     }
     translationPainter?.paint(
@@ -437,9 +476,25 @@ class VerseImageRenderer {
       return <Uint8List>[await render(verse: verse, surahName: surahName)];
     }
     final translationFits = tr != null && _fitsOneFrame(verse, tr);
+    // الآية لوحدها لازم تدخل عند الأرضية المقروءة. لو ما دخلتش (آية أطول من
+    // أي حالة في الحزمة) بننزل لأرضية أخيرة ٤٠px ونسجّل — بس ما بنصغّرش
+    // للسكوت ولا بنخرج بحبر بره القوس.
+    Future<Uint8List> verseOnly() async {
+      try {
+        return await render(verse: verse, surahName: surahName);
+      } on VerseImageOverflow {
+        return render(
+          verse: verse,
+          surahName: surahName,
+          bodyFloor: 40,
+          translationFloor: 20,
+        );
+      }
+    }
+
     final first = tr != null && translationFits
         ? await render(verse: verse, surahName: surahName, translation: tr)
-        : await render(verse: verse, surahName: surahName);
+        : await verseOnly();
     final second = <String>[
       if (tr != null && !translationFits) tr,
       if (fn != null) fn,

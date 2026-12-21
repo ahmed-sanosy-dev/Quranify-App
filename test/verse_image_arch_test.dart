@@ -53,11 +53,15 @@ void main() {
   test('حبر الآية والترجمة جوه القوس — أسوأ حالة ٥٩:٢٣', () async {
     final renderer =
         VerseImageRenderer(palette: kDefaultTarteelTheme.palette);
-    final withText = await renderer.render(
+    // ٢١ ديسمبر ٢٠٢٦: الترجمة مع ٥٩:٢٣ بقت **زوج إطارات**، فالرسّام بيرمي
+    // VerseImageOverflow لو حاولنا إطار واحد. الاختبار بيمشي نفس مسار
+    // التطبيق (`renderFrames`) وبيقيس الإطار الأول.
+    final frames = await renderer.renderFrames(
       verse: kWorstVerse,
       surahName: 'الحشر',
       translation: kLongTranslation,
     );
+    final withText = frames.first;
 
     // صورة مرجعية: نفس الإطار والخلفية والنجمة، بآية فاضية وترجمة فاضية.
     final empty = await renderer.render(
@@ -120,15 +124,17 @@ void main() {
   test('الترجمة بتظهر تحت الآية فعلًا', () async {
     final renderer =
         VerseImageRenderer(palette: kDefaultTarteelTheme.palette);
-    final withTranslation = await renderer.render(
+    final withTranslation = (await renderer.renderFrames(
       verse: kWorstVerse,
       surahName: 'الحشر',
       translation: kLongTranslation,
-    );
-    final withoutTranslation = await renderer.render(
+    ))
+        .first;
+    final withoutTranslation = (await renderer.renderFrames(
       verse: kWorstVerse,
       surahName: 'الحشر',
-    );
+    ))
+        .first;
 
     final a = await _rgba(await _decode(withTranslation));
     final b = await _rgba(await _decode(withoutTranslation));
