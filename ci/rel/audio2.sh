@@ -16,7 +16,7 @@ SUM="$DIR/summary.txt"; : > "$SUM"
 say() { echo "$*" | tee -a "$DIR/say.log" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 sum() { echo "$*" | tee -a "$SUM" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 
-APK_URL="${AUDIT_APK_URL:-https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/v1.0.18/app-x86_64-release.apk}"
+APK_URL="${AUDIT_APK_URL:-https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/v1.0.21/app-x86_64-release.apk}"
 APK="$DIR/audit.apk"
 
 cat > "$DIR/ms.py" <<'PYEOF'
@@ -708,6 +708,101 @@ if tap_text "$DIR/v_widget2_on.xml" "أضف الودجت للشاشة"; then
 else
   say "RESULT_WIDGET_PIN=NO_BUTTON"
 fi
+
+say "== 16) جرد الأسطح: صورة لكل شاشة على ٣٩٠×٨٤٤ =="
+shot_surface() {  # shot_surface <اسم>
+  sleep 1
+  shot "sr_$1"
+  dump "sr_$1"
+  say "sr_$1=$(descs "$DIR/sr_$1.xml" | cut -c1-120)"
+}
+
+relaunch
+shot_surface home_mushaf
+
+# صفحة القراءة
+dump sr_home
+XYR="$(python3 "$DIR/ui.py" tap "$DIR/sr_home.xml" "الفاتحة" all 2>/dev/null | sort -k2 -n | tail -1)"
+[ -n "$XYR" ] && [ "$XYR" != "NONE" ] && adb shell input tap $XYR >/dev/null 2>&1
+sleep 7
+shot_surface reading
+
+# بطاقة خيارات الآية
+adb shell input tap 540 1200 >/dev/null 2>&1
+sleep 3
+shot_surface verse_options
+# بطاقة اختيار نوع المشاركة + مشاركة كصورة فعلية
+if tap_text "$DIR/sr_verse_options.xml" "مشاركة"; then
+  sleep 3
+  shot_surface share_choice
+  if tap_text "$DIR/sr_share_choice.xml" "مشاركة كصورة"; then
+    sleep 6
+    shot_surface share_sheet
+    # الصورة بتترسم وتتحفظ في كاش التطبيق قبل الشير — نسحبها من الجهاز
+    adb root >/dev/null 2>&1
+    sleep 2
+    adb shell "ls -la /data/data/com.tarteel.app/cache/ 2>/dev/null" > "$DIR/cache_list.txt" 2>&1
+    say "cache_list=$(head -12 "$DIR/cache_list.txt" | tr '\n' ' ' | cut -c1-300)"
+    adb shell "mkdir -p /sdcard/Download; cp /data/data/com.tarteel.app/cache/*.png /sdcard/Download/ 2>/dev/null; ls /sdcard/Download" > "$DIR/sdcard_list.txt" 2>&1
+    say "sdcard_png=$(grep -c png "$DIR/sdcard_list.txt")"
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+    sleep 1
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+  fi
+  sleep 1
+fi
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+sleep 1
+# التفسير
+adb shell input tap 540 1200 >/dev/null 2>&1
+sleep 3
+if tap_text "$DIR/sr_verse_options.xml" "تفسير"; then
+  sleep 6
+  shot_surface tafsir
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+fi
+sleep 1
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+sleep 1
+# الترجمة
+adb shell input tap 540 1200 >/dev/null 2>&1
+sleep 3
+if tap_text "$DIR/sr_verse_options.xml" "الترجمة"; then
+  sleep 5
+  shot_surface translation
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+fi
+sleep 1
+
+# المشغّل الكامل
+relaunch
+dump sr_home2
+if tap_text "$DIR/sr_home2.xml" "فتح المشغّل"; then
+  sleep 5
+  shot_surface player
+  # قائمة خيارات السورة
+  if tap_text "$DIR/sr_player.xml" "خيارات"; then
+    sleep 3
+    shot_surface surah_options
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+  fi
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+fi
+sleep 1
+
+# التبويبات الخمسة
+for pair in "favorites:مفضلة" "mushaf:المصحف" "times:المواقيت" "qibla:القبلة" "settings:الإعدادات"; do
+  dump "sr_tab_${pair%%:*}"
+  if tap_text "$DIR/sr_tab_${pair%%:*}.xml" "${pair##*:}"; then
+    sleep 3
+    shot_surface "tab_${pair%%:*}"
+  fi
+done
+
+# شجرة الإعدادات: صور لكل قسم
+goto_settings || true
+shot_surface settings_top
+for i in 1 2 3 4 5; do adb shell input swipe 540 1600 540 900 300 >/dev/null 2>&1; sleep 1; shot_surface "settings_$i"; done
 
 if [ -z "$ADV" ] || [ "$ADV" = "None" ] || [ "$ADV" -le 0 ] 2>/dev/null; then
   sum "RESULT=AUDIO_NOT_ADVANCING"
