@@ -923,8 +923,10 @@ if open_verse_card sr_vo4; then
         say "repeat_state=$(descs "$DIR/sr_repeat_set.xml" | grep -o 'تكرار الآية [^|]*' | head -2 | tr '\n' ' ')"
       fi
     fi
-    adb logcat -d -t 400 2>/dev/null | grep -iE "FATAL|AndroidRuntime|tarteel" | tail -40 > "$DIR/logcat_player.txt"
-    say "logcat_player_lines=$(grep -c . "$DIR/logcat_player.txt")"
+    adb logcat -d -t 3000 2>/dev/null > "$DIR/logcat_player_full.txt"
+    say "logcat_player_lines=$(grep -c . "$DIR/logcat_player_full.txt")"
+    say "logcat_fatal=$(grep -icE 'fatal signal|FATAL EXCEPTION|ANR in|tombstone' "$DIR/logcat_player_full.txt")"
+    say "foreground_after=$(adb shell dumpsys activity activities 2>/dev/null | grep -m1 mResumedActivity | tr -d '\r')"
   fi
 fi
 sleep 1
