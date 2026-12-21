@@ -709,7 +709,7 @@ else
   say "RESULT_WIDGET_PIN=NO_BUTTON"
 fi
 
-say "== 16) جرد الأسطح: صورة لكل شاشة على ٣٩٠×٨٤٤ =="
+say "== 16) جرد الأسطح: صورة لكل شاشة =="
 dump2() {  # dump2 <اسم> — XML بيتأخر عن الشاشة، فبناخده مرتين
   dump "$1"
   sleep 2
@@ -723,73 +723,188 @@ shot_surface() {  # shot_surface <اسم>
   say "sr_$1=$(descs "$DIR/sr_$1.xml" | cut -c1-120)"
 }
 
+wait_xml() {  # wait_xml <اسم> <نمط grep> <محاولات> — يستنى لحد ما الشاشة تتغيّر
+  local n="$1" p="$2" t="${3:-15}" i=0
+  while [ "$i" -lt "$t" ]; do
+    dump "$n"
+    if grep -q "$p" "$DIR/$n.xml" 2>/dev/null; then return 0; fi
+    i=$((i+1)); sleep 2
+  done
+  return 1
+}
+
+# أماكن حبر النص على الشاشة من screencap خام (RGBA) — من غير أي مكتبة.
+# الدوس الأعمى على إحداثيات مفترضة فشل ٤ رنات؛ الحبر هو الحقيقة.
+verse_tap_targets() {
+  adb shell screencap /sdcard/v.raw >/dev/null 2>&1
+  adb pull /sdcard/v.raw "$DIR/v.raw" >/dev/null 2>&1
+  python3 - "$DIR/v.raw" <<'PYD'
+import struct, sys
+try:
+    raw = open(sys.argv[1], 'rb').read()
+except OSError:
+    sys.exit(0)
+w, h, fmt = struct.unpack('<III', raw[:12])
+off = 12
+if len(raw) - off < w * h * 4:
+    off = 16
+data = raw[off:]
+if len(data) < w * h * 4:
+    sys.exit(0)
+Y0, Y1 = 260, min(h, 2060)
+rows = []
+for y in range(Y0, Y1):
+    base = y * w * 4
+    c = 0
+    for x in range(0, w, 4):
+        i = base + x * 4
+        if (data[i] + data[i+1] + data[i+2]) // 3 < 110:
+            c += 1
+    rows.append((y, c))
+ink = [c > 10 for (y, c) in rows]
+bands, i = [], 0
+while i < len(ink):
+    if ink[i]:
+        s = i
+        while i < len(ink) and ink[i]:
+            i += 1
+        bands.append((rows[s][0], rows[i-1][0]))
+    else:
+        i += 1
+merged = []
+for s, e in bands:
+    if merged and s - merged[-1][1] <= 12:
+        merged[-1] = (merged[-1][0], e)
+    else:
+        merged.append((s, e))
+merged = [b for b in merged if b[1] - b[0] >= 14]
+merged.sort(key=lambda b: b[1] - b[0], reverse=True)
+for s, e in merged[:6]:
+    yc = (s + e) // 2
+    base = yc * w * 4
+    xs = [x for x in range(0, w, 2)
+          if (data[base + x*4] + data[base + x*4 + 1] + data[base + x*4 + 2]) // 3 < 110]
+    if not xs:
+        continue
+    print(xs[len(xs) // 2], yc)
+PYD
+}
+
+# open_verse_card <tag> — تدوس على حبر آية لحد ما بطاقة الخيارات تفتح
+open_verse_card() {
+  local tag="$1" targets x y
+  targets="$(verse_tap_targets)"
+  say "${tag}_targets=$(echo "$targets" | tr '\n' ';')"
+  while read -r x y; do
+    [ -z "$x" ] && continue
+    adb shell input tap "$x" "$y" >/dev/null 2>&1
+    sleep 2
+    dump "$tag"
+    if grep -q "تشغيل الآية" "$DIR/$tag.xml" 2>/dev/null; then
+      say "${tag}_opened_at=$x,$y"
+      return 0
+    fi
+  done <<< "$targets"
+  return 1
+}
+
 relaunch
 shot_surface home_mushaf
 
-# سطح القراءة: تبويب المصحف ← «صفحات» (مسار صريح بلافتة، مش دوسة على كارت)
+# سطح القراءة: تبويب المصحف ← صف السورة. الفتح بيعمل تحميل الصفحات في
+# isolate، فبنسنى لحد ما العنوان يبقى «صفحة» بدل ما نصوّر القائمة.
 dump sr_home
 if tap_text "$DIR/sr_home.xml" "المصحف"; then sleep 3; fi
 dump sr_list
 shot_surface mushaf_list
-# أول مطابقة لـ«الفاتحة» = صف السورة اللي بيفتح سطح القراءة (مقاس في رنات
-# سابقة)؛ آخر مطابقة = كارت «آخر ما شغّلت» اللي بيفتح المشغّل.
 if tap_text "$DIR/sr_list.xml" "الفاتحة"; then
-  sleep 8
-  shot_surface reading
-  say "reading_entry=FIRST_MATCH"
+  if wait_xml sr_reading "صفحة" 25; then
+    say "reading_entry=OK"
+    shot_surface reading
+  else
+    say "reading_entry=STUCK_ON_LIST"
+  fi
 else
   say "reading_entry=NO_SURAH"
 fi
 
-# بطاقة خيارات الآية: الدوس على نص الآية نفسه (الآيات بين y≈٣٣٠ و٨٢٠)
-adb shell input tap 360 480 >/dev/null 2>&1
-sleep 4
-shot_surface verse_options
-dump2 sr_verse_options
-say "descs_sr_verse_options=$(descs "$DIR/sr_verse_options.xml" | cut -c1-200)"
-if tap_text "$DIR/sr_verse_options.xml" "مشاركة"; then
-  sleep 3
-  shot_surface share_choice
-  if tap_text "$DIR/sr_share_choice.xml" "مشاركة كصورة"; then
-    sleep 8
-    shot_surface share_sheet
-    adb root >/dev/null 2>&1
-    sleep 2
-    adb shell "ls -la /data/data/com.tarteel.app/cache/ 2>/dev/null" > "$DIR/cache_list.txt" 2>&1
-    say "cache_list=$(grep -c . "$DIR/cache_list.txt") lines"
-    say "cache_png=$(grep -c '\.png' "$DIR/cache_list.txt")"
-    adb shell "mkdir -p /sdcard/Download; cp /data/data/com.tarteel.app/cache/*.png /sdcard/Download/ 2>/dev/null; ls -la /sdcard/Download" > "$DIR/sdcard_list.txt" 2>&1
-    say "sdcard_png=$(grep -c '\.png' "$DIR/sdcard_list.txt")"
-    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
-    sleep 1
-    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+# بطاقة خيارات الآية ← مشاركة ← صورة. الصورة المولّدة بتتسحب من الكاش.
+if open_verse_card sr_vo; then
+  shot_surface verse_options
+  if tap_text "$DIR/sr_vo.xml" "مشاركة"; then
+    sleep 3
+    dump2 sr_share_choice
+    shot_surface share_choice
+    if tap_text "$DIR/sr_share_choice.xml" "مشاركة كصورة"; then
+      sleep 12
+      shot_surface share_sheet
+      adb root >/dev/null 2>&1
+      sleep 3
+      adb shell "ls -la /data/data/com.tarteel.app/cache/ /data/data/com.tarteel.app/cache/*/ 2>/dev/null" > "$DIR/cache_list.txt" 2>&1
+      say "cache_list=$(grep -c . "$DIR/cache_list.txt") lines"
+      PNG="$(adb shell "ls /data/data/com.tarteel.app/cache/*.png /data/data/com.tarteel.app/cache/*/*.png 2>/dev/null" | tr -d '\r' | grep png | head -1)"
+      say "share_png_path=$PNG"
+      if [ -n "$PNG" ]; then
+        adb pull "$PNG" "$DIR/share_image.png" >/dev/null 2>&1
+        say "share_image_bytes=$(stat -c%s "$DIR/share_image.png" 2>/dev/null)"
+      fi
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+      sleep 2
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+      sleep 1
+    fi
   fi
-  sleep 1
 fi
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
 sleep 1
 
 # التفسير
-adb shell input tap 360 480 >/dev/null 2>&1
-sleep 4
-dump2 sr_vo2
-if tap_text "$DIR/sr_vo2.xml" "تفسير"; then
-  sleep 7
-  shot_surface tafsir
-  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+if open_verse_card sr_vo2; then
+  if tap_text "$DIR/sr_vo2.xml" "تفسير"; then
+    sleep 8
+    shot_surface tafsir
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+    sleep 1
+  fi
 fi
-sleep 1
-# الترجمة
-adb shell input tap 360 480 >/dev/null 2>&1
-sleep 4
-dump2 sr_vo3
-if tap_text "$DIR/sr_vo3.xml" "الترجمة"; then
-  sleep 6
-  shot_surface translation
-  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
-fi
-sleep 1
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+sleep 1
+
+# الترجمة
+if open_verse_card sr_vo3; then
+  if tap_text "$DIR/sr_vo3.xml" "الترجمة"; then
+    sleep 6
+    shot_surface translation
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+    sleep 1
+  fi
+fi
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+sleep 1
+
+# المشغّل داخل الصفحة: عدّاد «الآية ٥ من ٧» + زرار التكرار (عادي وبعد ضبط ٣)
+if open_verse_card sr_vo4; then
+  if tap_text "$DIR/sr_vo4.xml" "تشغيل الآية"; then
+    sleep 6
+    shot_surface play_verse
+    for _ in 1 2 3 4; do
+      if tap_text "$DIR/sr_play_verse.xml" "الآية التالية"; then
+        sleep 2
+        dump sr_play_verse
+      fi
+    done
+    shot_surface play_verse_5
+    if tap_text "$DIR/sr_play_verse_5.xml" "تكرار الآية"; then
+      sleep 3
+      shot_surface repeat_sheet
+      if tap_text "$DIR/sr_repeat_sheet.xml" "تكرار الآية ٣ مرات"; then
+        sleep 3
+        shot_surface repeat_set
+        say "repeat_state=$(descs "$DIR/sr_repeat_set.xml" | grep -o 'تكرار الآية [^|]*' | head -2 | tr '\n' ' ')"
+      fi
+    fi
+  fi
+fi
 sleep 1
 
 # المشغّل الكامل
