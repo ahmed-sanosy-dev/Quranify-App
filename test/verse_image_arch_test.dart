@@ -124,17 +124,19 @@ void main() {
   test('الترجمة بتظهر تحت الآية فعلًا', () async {
     final renderer =
         VerseImageRenderer(palette: kDefaultTarteelTheme.palette);
-    final withTranslation = (await renderer.renderFrames(
+    // ٢١ ديسمبر ٢٠٢٦: مع الزوج، الترجمة بتخرج في إطار تاني — فالمقارنة
+    // بتبقى بين إطار الترجمة/الحواشي وبين بطاقة فاضية، مش بين إطار ١
+    // وإطار ١ (اللي بقى آية بس، وده اللي خلّى extraInk = ٠).
+    final frames = await renderer.renderFrames(
       verse: kWorstVerse,
       surahName: 'الحشر',
       translation: kLongTranslation,
-    ))
-        .first;
-    final withoutTranslation = (await renderer.renderFrames(
-      verse: kWorstVerse,
+    );
+    final withTranslation = frames.last;
+    final withoutTranslation = await renderer.render(
+      verse: const QuranVerse(surah: 59, ayah: 23, uthmani: '', simple: ''),
       surahName: 'الحشر',
-    ))
-        .first;
+    );
 
     final a = await _rgba(await _decode(withTranslation));
     final b = await _rgba(await _decode(withoutTranslation));
