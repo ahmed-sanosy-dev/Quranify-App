@@ -102,12 +102,12 @@ class VerseImageRenderer {
     // اللي بتتشارك أكتر (الفاتحة · الإخلاص). الطويلة بتصغّر أصلًا.
     var bodySize = 120.0;
     var translationSize = 34.0;
-    // مساحة محجوزة لقرص رقم الآية في آخر السطر: مسافتان غير قابلتين للكسر
+    // مساحة محجوزة لقرص رقم الآية في آخر السطر: أربع مسافات غير قابلة للكسر
     // بيتخطّطوا مع النص، فالسطر بيلفّ ويحجز مكان القرص بدل ما القرص يركب
     // على آخر كلمة (ده اللي حصل في أول نسخة على الجهاز).
     final bodyText = verse.uthmani.trim().isEmpty
         ? verse.uthmani
-        : '${verse.uthmani}  ';
+        : '${verse.uthmani}    ';
     late TextPainter body;
     while (true) {
       body = _painter(
@@ -163,7 +163,7 @@ class VerseImageRenderer {
     // علامة حاشية. المكان من الـTextPainter نفسه (caret آخر النص) مش من
     // تقدير، فلو الآية طلعت ٣ سطور أو ٦ القرص بيفضل ملزوق في آخرها.
     if (verse.uthmani.trim().isNotEmpty) {
-      final radius = bodySize * 0.40;
+      final radius = bodySize * 0.34;
       final columnLeft = (size.width - column) / 2;
       // مكان القرص = صندوق المساحة المحجوزة في آخر النص (مش تقدير).
       final boxes = body.getBoxesForSelection(TextSelection(
