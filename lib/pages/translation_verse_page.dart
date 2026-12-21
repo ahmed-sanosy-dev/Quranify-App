@@ -6,8 +6,8 @@ import 'package:quran_fi/components/translation_text.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/pages/widgets/tarteel_bottom_nav.dart';
 import 'package:quran_fi/services/bundled_translation.dart';
+import 'package:quran_fi/services/translation_source.dart';
 import 'package:quran_fi/services/quran_repository.dart';
-import 'package:quran_fi/services/reading_settings.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 /// سطح ترجمة آية واحدة (قرار المراجعة ١٦ ديسمبر ٢٠٢٦ — البند ج).
@@ -38,11 +38,12 @@ class TranslationVersePage extends StatelessWidget {
     required QuranVerse verse,
     String? surahName,
   }) async {
-    final source = BundledTranslation(
-      key: (await const ReadingSettings().translationKey()) ?? 'english_saheeh',
-    );
-    final translated = await source.verse(verse.surah, verse.ayah);
-    final meta = await source.meta();
+    // ٢١ ديسمبر ٢٠٢٦: الاختيار بقى ممكن يكون عربي (المختصر في التفسير) —
+    // بيتنزّل عند الطلب ومش محزوم في التطبيق.
+    final key = await selectedTranslationKey();
+    final translated =
+        await TranslationSource().verse(key, verse.surah, verse.ayah);
+    final meta = await translationChoiceMeta(key);
     if (!context.mounted || translated == null) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(

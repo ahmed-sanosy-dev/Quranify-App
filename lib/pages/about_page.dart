@@ -5,6 +5,7 @@ import 'package:quran_fi/consts/tasbih_adhkar.dart';
 import 'package:quran_fi/helper/bidi.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/services/bundled_translation.dart';
+import 'package:quran_fi/services/translation_source.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -530,7 +531,8 @@ class _LicenseBlockState extends State<_LicenseBlock> {
 }
 
 /// بيانات الترجمة المضمّنة (الناشر والنسخة) — من الأصل، مش من نص مكتوب.
-Future<TranslationMeta> _translationMeta() => BundledTranslation().meta();
+Future<TranslationMeta> _translationMeta() =>
+    selectedTranslationKey().then(translationChoiceMeta);
 
 /// أرقام النسخة بأرقام عربية-هندية زي باقي التطبيق («١٫١٫٢»).
 String arabicDigitsText(String value) {

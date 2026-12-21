@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:quran_fi/services/bundled_translation.dart';
+import 'package:quran_fi/services/translation_source.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
 import 'package:quran_fi/themes/tarteel_shadow.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
@@ -130,7 +131,7 @@ class _TranslationValueRow extends StatelessWidget {
               const SizedBox(width: TarteelTokens.spaceSm),
               Expanded(
                 child: FutureBuilder<TranslationMeta>(
-                  future: BundledTranslation().meta(),
+                  future: selectedTranslationKey().then(translationChoiceMeta),
                   builder: (context, snapshot) {
                     final meta = snapshot.data;
                     return Text(

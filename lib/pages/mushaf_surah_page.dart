@@ -12,6 +12,7 @@ import 'package:quran_fi/services/mushaf_position.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/services/reading_settings.dart';
 import 'package:quran_fi/services/bundled_translation.dart';
+import 'package:quran_fi/services/translation_source.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/verse_player.dart';
 import 'package:quran_fi/services/verse_player_service.dart';
@@ -69,7 +70,7 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
 
   /// ترجمة السورة من الأصل المضمّن (نور الدولية). النص بيتعرض زي ما هو.
   Map<int, TranslatedVerse>? _translation;
-  static final BundledTranslation _translationSource = BundledTranslation();
+  static final TranslationSource _translationSource = TranslationSource();
   final Map<int, GlobalKey> _verseKeys = <int, GlobalKey>{};
   bool _bookmarked = false;
   bool _resolvingBookmark = false;
@@ -332,14 +333,30 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
     if (_translation != null) return;
     // مضمّنة في التطبيق: مفيش شبكة، ومفيش حالة «جرّب وانت متصل».
     try {
+      final key = await selectedTranslationKey();
       final verses = <int, TranslatedVerse>{};
-      for (final verse in _verses) {
-        final translated =
-            await _translationSource.verse(widget.surah.index, verse.ayah);
-        if (translated != null) verses[verse.ayah] = translated;
+      if (isRemoteTranslation(key)) {
+        // العربي (المختصر في التفسير) بيتنزّل: ملف السورة كله في طلب واحد.
+        final all = await _translationSource.surahTexts(widget.surah.index);
+        if (all != null) verses.addAll(all);
+      } else {
+        for (final verse in _verses) {
+          final translated = await _translationSource.verse(
+              key, widget.surah.index, verse.ayah);
+          if (translated != null) verses[verse.ayah] = translated;
+        }
       }
       if (!mounted) return;
       setState(() => _translation = verses);
+      // العربي بيتنزّل أول مرة: لو الشبكة وقعت، ما نسيبش المستخدم قدام
+      // صفحة فاضية من غير كلمة. الترجمة المحزومة مش بتوصل هنا أصلًا.
+      if (verses.isEmpty && isRemoteTranslation(key)) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('التفسير محتاج إنترنت أول مرة، وبعدها بيتخزّن على الجهاز'),
+          duration: Duration(seconds: 3),
+        ));
+        setState(() => _showTranslation = false);
+      }
     } catch (_) {
       if (!mounted) return;
       setState(() => _showTranslation = false);

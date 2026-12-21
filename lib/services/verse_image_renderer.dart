@@ -8,6 +8,19 @@ import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
+/// النص عربي؟ أول حرف قوي في النص هو الحكم (مش مجرد وجود حرف عربي، عشان
+/// الترجمة الإنجليزية اللي فيها اسم عربي تفضل ltr).
+bool _looksRtl(String text) {
+  for (final rune in text.runes) {
+    if (rune >= 0x0590 && rune <= 0x08FF) return true;
+    if ((rune >= 0x41 && rune <= 0x5A) || (rune >= 0x61 && rune <= 0x7A)) {
+      return false;
+    }
+  }
+  return false;
+}
+
+
 /// يرسم بطاقة آية كصورة PNG (١٠٨٠×١٣٥٠) تتنشر كصورة مش كنص.
 ///
 /// بنرسم بالـCanvas مباشرة مش بـWidget: الرسم ده بيشتغل من غير شجرة واجهة،
@@ -162,7 +175,10 @@ class VerseImageRenderer {
               // ٢١ ديسمبر ٢٠٢٦ (ملاحظة الأب): بلوك نص كثيف بيتقرا بمحاذاة
               // البداية، مش متوسّط. التوسيط للعنوان والآية بس.
               textAlign: TextAlign.start,
-              textDirection: TextDirection.ltr,
+              // ٢١ ديسمبر ٢٠٢٦: الترجمة بقت ممكن تكون عربية (المختصر في
+              // التفسير). الاتجاه من النص نفسه — العربي rtl والإنجليزي ltr —
+              // وإلا العربي بيتكسر على الشمال.
+              textDirection: _looksRtl(translation) ? TextDirection.rtl : TextDirection.ltr,
             )
           : null;
       final gap = translationPainter == null ? 0.0 : 24.0;

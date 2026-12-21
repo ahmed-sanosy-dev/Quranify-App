@@ -44,6 +44,7 @@ import 'package:quran_fi/services/playback_speed.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/bundled_translation.dart';
+import 'package:quran_fi/services/translation_source.dart';
 import 'package:quran_fi/services/reading_settings.dart';
 import 'package:quran_fi/services/word_timings.dart';
 import 'package:quran_fi/services/service_locator.dart';
@@ -114,8 +115,10 @@ class _SettingsPageState extends State<SettingsPage> {
       wordByWordEnabled = wordByWord;
     });
     _checkWordVoice();
+    // ٢١ ديسمبر ٢٠٢٦: العربي الأول (المختصر في التفسير) والافتراضي عربي،
+    // وبعده الترجمات المحزومة.
     final translations =
-        await (widget.translationsLoader ?? BundledTranslations().available)();
+        await (widget.translationsLoader ?? translationChoices)();
     final stored = await _readingSettings.translationKey();
     if (!mounted) return;
     final chosen = translations.where((m) => m.key == stored).firstOrNull ??
@@ -136,7 +139,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final picked = await showDialog<TranslationMeta>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('الترجمة'),
+        title: const Text('الترجمة تحت الآية'),
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         content: SizedBox(
           width: double.maxFinite,
@@ -158,7 +161,8 @@ class _SettingsPageState extends State<SettingsPage> {
               const Padding(
                 padding: EdgeInsets.fromLTRB(24, 8, 24, 0),
                 child: Text(
-                  'النص مضمّن في التطبيق ويُعرض كما أصدره الناشر بلا تعديل.',
+                  'النص يُعرض كما أصدره الناشر بلا تعديل. العربي (المختصر في '
+                  'التفسير) بيتنزّل عند أول استخدام ويتخزّن على الجهاز.',
                   style: TextStyle(fontSize: 12),
                 ),
               ),

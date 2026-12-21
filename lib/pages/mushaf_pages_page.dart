@@ -25,7 +25,7 @@ import 'package:quran_fi/services/khatma_run.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/services/mushaf_pages.dart';
 import 'package:quran_fi/services/mushaf_position.dart';
-import 'package:quran_fi/services/bundled_translation.dart';
+import 'package:quran_fi/services/translation_source.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
@@ -399,11 +399,9 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
           String? translated;
           String? footnotes;
           try {
-            final source = BundledTranslation(
-              key: (await const ReadingSettings().translationKey()) ??
-                  'english_saheeh',
-            );
-            final bundled = await source.verse(verse.surah, verse.ayah);
+            final key = await selectedTranslationKey();
+            final bundled =
+                await TranslationSource().verse(key, verse.surah, verse.ayah);
             translated = bundled?.text;
             // الحواشي حقل مستقل عند الناشر (٧٧٧ حرف في ٥٩:٢٣) — مش جزء
             // من نص الترجمة، وليها إطارها لوحدها في المشاركة.
