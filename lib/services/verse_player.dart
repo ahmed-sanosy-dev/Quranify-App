@@ -190,7 +190,42 @@ class VersePlayer {
     _positionSub ??= handlerPositionStream(_handler).listen(_onPosition);
   }
 
+  /// عدّاد تشخيصي: كام حدث موضع في الثانية وكام وقت اتقضى جوه المعالج.
+  ///
+  /// ٢١ ديسمبر ٢٠٢٦ — الـANR على الجهاز: خيط main في
+  /// `FlutterJNI.handlePlatformMessage` (Dart مشغول). قياس التخطيط للمقطع
+  /// طلع ٢ms، فالشك اتحول لتيار أحداث الموضع. الرقم ده بيطبع كل ٥ ثواني على
+  /// logcat عشان الرن على المحاكي يقول الحقيقة بدل التخمين.
+  static int _posEvents = 0;
+  static int _posMicros = 0;
+  static DateTime _posWindow = DateTime.now();
+
+  static void _reportPositions() {
+    final now = DateTime.now();
+    final ms = now.difference(_posWindow).inMilliseconds;
+    if (ms < 5000) return;
+    final perSec = _posEvents * 1000 / ms;
+    final avgMicros = _posEvents == 0 ? 0 : _posMicros ~/ _posEvents;
+    // ignore: avoid_print
+    print('pos_events_per_sec=${perSec.toStringAsFixed(1)} '
+        'pos_avg_micros=$avgMicros pos_total_ms=${_posMicros ~/ 1000}');
+    _posEvents = 0;
+    _posMicros = 0;
+    _posWindow = now;
+  }
+
   void _onPosition(Duration position) {
+    final sw = Stopwatch()..start();
+    _posEvents++;
+    try {
+      _onPositionInner(position);
+    } finally {
+      _posMicros += sw.elapsedMicroseconds;
+      _reportPositions();
+    }
+  }
+
+  void _onPositionInner(Duration position) {
     // ١٧ ديسمبر ٢٠٢٦: كشف الوقفة قبل أي `return` — التيار بيبعت كل ٢٠٠ms
     // حتى لو الموضع ثابت، فده المكان الوحيد اللي بيشوف السكون.
     _tickStall(position);
