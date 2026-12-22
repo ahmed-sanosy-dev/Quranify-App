@@ -115,6 +115,17 @@ void main() {
         png = data!.buffer.asUint8List();
         image.dispose();
       });
+      // قياس اسم القارئ: الحجم اللي استقرّ عليه فعلًا، وهل اتقصّ.
+      final nameFinder = find.text('مشاري راشد العفاسي');
+      final nameWidget = tester.widget<Text>(nameFinder);
+      final para = tester.renderObject<RenderParagraph>(nameFinder);
+      // ignore: avoid_print
+      print('name_fit $name card=$cardWidth '
+          'fontSize=${nameWidget.style!.fontSize} '
+          'truncated=${para.didExceedMaxLines} '
+          'textWidth=${para.size.width.toStringAsFixed(1)} '
+          'boxWidth=${tester.getSize(nameFinder).width.toStringAsFixed(1)}');
+
       final bytes = png!;
       // ignore: avoid_print
       print('shot=$name bytes=${bytes.length}');

@@ -63,6 +63,13 @@ class ReadingPlayerCard extends StatelessWidget {
       gapAboveNav;
   static const double playButtonSize = 40;
 
+  /// حجم اسم القارئ الأقصى (التصميم) والأدنى (أرضية القراءة).
+  ///
+  /// ١٠sp هي أصغر حجم لسه مقروء على ٣٢٠ من مسافة استخدام عادية؛ تحتها
+  /// النقط أصدق من حروف مش مقروءة.
+  static const double kNameFontSize = 11.5;
+  static const double kMinNameFontSize = 10;
+
   /// المسافة بين آخر المحتوى والمشغّل.
   static const double contentGap = 12;
 
@@ -150,13 +157,16 @@ class ReadingPlayerCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
-                        reciterName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      // اسم القارئ بيتصغّر لحد أدنى بدل ما يتقصّ: على ٣٢٠
+                      // كان «مشاري راشد…» بيقصّ اسم العيلة، وهو الجزء اللي
+                      // بيعرّف القارئ — يعني الكارت بيفقد وظيفته على أصغر
+                      // شاشة. التصغير خطوة ٠٫٥ من ١١٫٥ لـ[kMinNameFontSize]،
+                      // وبعد الحد الأدنى بس بيقصّ بنقط.
+                      _AutoFitName(
+                        text: reciterName,
                         style: TextStyle(
                           fontFamily: TarteelTokens.bodyFontFamily,
-                          fontSize: 11.5,
+                          fontSize: kNameFontSize,
                           fontWeight: FontWeight.w700,
                           color: colors.onSurface,
                         ),
@@ -348,6 +358,48 @@ class _SideButton extends StatelessWidget {
           child: Icon(icon, size: 20, color: colors.onSurfaceVariant),
         ),
       ),
+    );
+  }
+}
+
+/// نص سطر واحد بيصغّر خطّه لحد أرضية معينة بدل ما يتقصّ فورًا.
+///
+/// بيعيد حساب المقاس من `LayoutBuilder` (العرض الفعلي المتاح) و`TextScaler`
+/// (تكبير خط النظام)، فالنتيجة على الشاشة الحقيقية مش على تقدير.
+class _AutoFitName extends StatelessWidget {
+  const _AutoFitName({required this.text, required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        var size = ReadingPlayerCard.kNameFontSize;
+        final maxWidth = constraints.maxWidth;
+        if (maxWidth.isFinite && maxWidth > 0) {
+          while (size > ReadingPlayerCard.kMinNameFontSize) {
+            final painter = TextPainter(
+              text: TextSpan(text: text, style: style.copyWith(fontSize: size)),
+              maxLines: 1,
+              textDirection: Directionality.of(context),
+              textScaler: scaler,
+            )..layout(maxWidth: maxWidth);
+            final fits = painter.width <= maxWidth + 0.5;
+            painter.dispose();
+            if (fits) break;
+            size -= 0.5;
+          }
+        }
+        return Text(
+          text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: style.copyWith(fontSize: size),
+        );
+      },
     );
   }
 }
