@@ -261,6 +261,7 @@ class ReadingPlayerCard extends StatelessWidget {
                 child: stacked
                     // مكدّس: النص بعرض الكارت كامل فوق، والأزرار تحته.
                     ? Column(
+                        key: const ValueKey<String>('card-layout-stacked'),
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -274,6 +275,7 @@ class ReadingPlayerCard extends StatelessWidget {
                       )
                     // أفقي: الأزرار على الشمال والنص على اليمين (RTL).
                     : Row(
+                        key: const ValueKey<String>('card-layout-row'),
                         children: [
                           controls,
                           const SizedBox(width: TarteelTokens.spaceMd),

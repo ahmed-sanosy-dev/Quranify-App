@@ -153,8 +153,14 @@ void main() {
       // ignore: avoid_print
       final statusPara =
           tester.renderObject<RenderParagraph>(find.text('الآية ٥ من ٣٠'));
+      final layout = find
+              .byKey(const ValueKey<String>('card-layout-stacked'))
+              .evaluate()
+              .isNotEmpty
+          ? 'stacked'
+          : 'row';
       print('name_block $name card=$cardWidth scale=$textScale '
-          'layout=${para.size.height > 18.0 * textScale + 0.6 || statusPara.size.height > 18.0 * textScale + 0.6 ? 'stacked?' : 'row?'} '
+          'layout=$layout '
           'nameTrunc=${para.didExceedMaxLines} statusTrunc=${statusPara.didExceedMaxLines} '
           'fontSize=${nameWidget.style!.fontSize} '
           'lines=${nameWidget.maxLines} '
