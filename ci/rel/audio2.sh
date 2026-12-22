@@ -827,13 +827,33 @@ open_verse_card() {
 
 # goto_reading — من أول وجديد لسطح المصحف. كل بند بيمشي لوحده عشان فشل
 # بند ما يسحبش اللي بعده (الرن اللي فات: البطاقة فتحت مرة واحدة بس).
+# ٢٢ ديسمبر ٢٠٢٦ — رن 50966846343: `reading_entry=NO_SURAH` والـdescs بتاعة
+# الإعدادات طلعت «Open account menu | Search… | Voice search» — يعني تطبيق
+# جوجل كان في المقدمة، مش ترتيل. الفلو كله اتخطى والقياس ضاع (وبوابة الأدلة
+# فشّلت الرن، وده اللي عايزينه). قبل أي خطوة تفاعل: نتأكد مين في المقدمة.
+ensure_app() {
+  for i in 1 2 3; do
+    F="$(adb shell dumpsys activity activities 2>/dev/null | grep -m1 mResumedActivity | tr -d '\r')"
+    case "$F" in
+      *com.tarteel.app*) say "foreground_ok=$F"; return 0;;
+    esac
+    say "foreground_fix[$i]=$F"
+    adb shell am start -W -n "$APP/com.tarteel.app.MainActivity" >/dev/null 2>&1
+    sleep 4
+  done
+  say "foreground_fail=1"
+  return 1
+}
+
 goto_reading() {
   relaunch
+  ensure_app || return 1
   dump sr_home
   if tap_text "$DIR/sr_home.xml" "المصحف"; then sleep 3; fi
   dump sr_list
   tap_text "$DIR/sr_list.xml" "الفاتحة" || return 1
   sleep 10
+  ensure_app || return 1
   return 0
 }
 
