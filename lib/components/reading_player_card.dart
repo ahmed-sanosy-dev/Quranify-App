@@ -136,10 +136,14 @@ class ReadingPlayerCard extends StatelessWidget {
       final narrow = constraints.maxWidth.isFinite && constraints.maxWidth <= 300;
       final hPad = narrow ? 12.0 : TarteelTokens.spaceMd;
       final gap = narrow ? 4.0 : TarteelTokens.spaceXs;
-      return Container(
-      // **حد أدنى** مش ارتفاع ثابت: لو المستخدم كبّر خط النظام، الكارت بيكبر
-      // بدل ما الاسم يتقصّ. (٧٠dp هو الارتفاع عند ١٠٠٪.)
+      // **حد أدنى** مش ارتفاع ثابت، والارتفاع بيجي من محتوى الكارت نفسه
+      // (`IntrinsicHeight`): عند ١٠٠٪ المحتوى ٧٠dp، وعند تكبير خط النظام
+      // بيكبر معاه بدل ما الاسم يتقصّ. `minHeight` لوحده ما كانش كفاية —
+      // تحت قيد ارتفاع سايب الكارت كان بيتمدد لآخر الشاشة (٨٤٤ مقيسة).
+      return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: height),
+      child: IntrinsicHeight(
+        child: Container(
       decoration: BoxDecoration(
         // سطح بـ.96 + حد بلون التمييز .14 + ظل 0 16 34.
         color: colors.surface.withValues(alpha: 0.96),
@@ -250,6 +254,8 @@ class ReadingPlayerCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+        ),
       ),
       );
     });
