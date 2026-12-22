@@ -34,6 +34,8 @@ class ReadingPlayerCard extends StatelessWidget {
     required this.onNext,
     this.repeatTimes = 0,
     this.onRepeat,
+    this.repeatTimesListenable,
+    this.progressListenable,
   });
 
   /// ٧٠dp مش ٦٢ (٢٢ ديسمبر ٢٠٢٦): الكارت ٦٢ كان بيحشر زرار ٤٢dp في صف ٤٨،
@@ -107,12 +109,29 @@ class ReadingPlayerCard extends StatelessWidget {
   /// «تكرار ٣» وقفل الشاشة ورجع، الزرار لسه بيقول ٣.
   final int repeatTimes;
 
+  /// نفس [repeatTimes] كإشارة: لو اتبعتت، الزرار بيعيد رسم نفسه لوحده.
+  ///
+  /// ٢٢ ديسمبر ٢٠٢٦: الصفحة كانت بتعمل `setState` على كل الصفحة كل ما
+  /// التكرار يتغيّر وكل نبضة تقدّم، والكارت هو الوحيد اللي بيقرا القيمتين
+  /// دول. إعادة بناء الصفحة كلها (Scaffold + PageView + آيات) عشان رقم في
+  /// زرار كانت بتخلّي دوسة التكرار تستنى ٥ ثواني على المحاكي (ANR).
+  final ValueListenable<int>? repeatTimesListenable;
+
+  /// نفس [progress] كإشارة — الشريط هو الوحيد اللي بيقراه.
+  final ValueListenable<double>? progressListenable;
+
   /// فتح اختيار التكرار. null = الزرار مش موجود.
   final VoidCallback? onRepeat;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    Widget bar(double value) => LinearProgressIndicator(
+          value: value,
+          minHeight: 2,
+          backgroundColor: colors.outlineVariant,
+          valueColor: AlwaysStoppedAnimation<Color>(colors.primary),
+        );
     return Container(
       height: height,
       decoration: BoxDecoration(
@@ -149,7 +168,14 @@ class ReadingPlayerCard extends StatelessWidget {
                 ),
                 if (onRepeat != null) ...[
                   const SizedBox(width: TarteelTokens.spaceXs),
-                  _RepeatButton(times: repeatTimes, onTap: onRepeat!),
+                  if (repeatTimesListenable == null)
+                    _RepeatButton(times: repeatTimes, onTap: onRepeat!)
+                  else
+                    ValueListenableBuilder<int>(
+                      valueListenable: repeatTimesListenable!,
+                      builder: (context, times, _) =>
+                          _RepeatButton(times: times, onTap: onRepeat!),
+                    ),
                 ],
                 const SizedBox(width: TarteelTokens.spaceMd),
                 Expanded(
@@ -200,12 +226,13 @@ class ReadingPlayerCard extends StatelessWidget {
                 height: 2,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(1),
-                  child: LinearProgressIndicator(
-                    value: progress.clamp(0, 1),
-                    minHeight: 2,
-                    backgroundColor: colors.outlineVariant,
-                    valueColor: AlwaysStoppedAnimation<Color>(colors.primary),
-                  ),
+                  child: progressListenable == null
+                      ? bar(progress.clamp(0, 1))
+                      : ValueListenableBuilder<double>(
+                          valueListenable: progressListenable!,
+                          builder: (context, value, _) =>
+                              bar(value.clamp(0, 1)),
+                        ),
                 ),
               ),
             ),

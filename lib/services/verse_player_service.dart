@@ -1,4 +1,5 @@
 import 'package:audio_service/audio_service.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:quran_fi/services/ayah_audio.dart';
 import 'package:quran_fi/services/service_locator.dart';
@@ -42,6 +43,9 @@ class VersePlayerService {
   /// العدد عايش في الخدمة، فبقاؤه بعد قفل الشاشة أو الخروج من الصفحة هو
   /// السلوك المقصود مش صدفة.
   int get repeatTimes => player.repeatTimes;
+
+  /// نفس الرقم كإشارة: الكارت بيسمعها ويعيد رسم نفسه بدل إعادة بناء الصفحة.
+  ValueListenable<int> get repeatTimesListenable => player.repeatTimesNotifier;
 
   void setRepeat(int times) => player.setRepeat(times);
 

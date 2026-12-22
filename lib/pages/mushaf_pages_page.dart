@@ -23,6 +23,7 @@ import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/pages/tafsir_sheet.dart';
 import 'package:quran_fi/services/khatma_run.dart';
 import 'package:quran_fi/page_manager.dart';
+import 'package:quran_fi/services/diagnostics.dart';
 import 'package:quran_fi/services/mushaf_pages.dart';
 import 'package:quran_fi/services/mushaf_position.dart';
 import 'package:quran_fi/services/translation_source.dart';
@@ -156,11 +157,10 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     });
   }
 
-  void _onProgress() {
-    final value = _versePlayer?.progress.value ?? 0;
-    if (!mounted || (value - _progress).abs() < 0.01) return;
-    setState(() => _progress = value);
-  }
+  // ٢٢ ديسمبر ٢٠٢٦: كان هنا `_onProgress` بينادي `setState` على الصفحة كلها
+  // لكل تغيّر ≥٠٫٠١ في التقدّم، والموضع بيتبعت كل ٢٠٠ms طول التشغيل. الكارت
+  // هو الوحيد اللي بيقرا التقدّم، فبقى يسمع `progress` بنفسه
+  // (`progressListenable`) والصفحة ما بتبنيش خالص لنبضة تقدّم.
 
   /// عدد آيات السورة من بيانات السورة (مش من نص ولا من رقم ثابت).
   int _ayahCountOf(int surah) {
@@ -222,6 +222,7 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
   bool _playing = false;
 
   /// تقدّم السورة في التلاوة المتصلة (٠..١)، من مشغّل السورة مش من الآية.
+  /// (ده لسه بيتبني مع الصفحة؛ تحويله لإشارة زي كارت الآية شغل تالي.)
   double _surahProgress = 0;
 
   /// الفاصل بين آخر نص وكارت المشغّل العائم.
@@ -261,7 +262,6 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
   }
 
   StreamSubscription<MediaItem?>? _surahSub;
-  double _progress = 0;
   String _reciterName = '';
   StreamSubscription<PlaybackState>? _playbackSub;
 
@@ -286,7 +286,6 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     if (_versePlayer == null) {
       player.currentAyah.addListener(_onAyahChanged);
       player.currentWord.addListener(_onWordChanged);
-      player.progress.addListener(_onProgress);
       _listenPlayback();
       _versePlayer = player;
     }
@@ -454,8 +453,8 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
       ),
     );
     if (picked == null || !mounted) return;
+    // مفيش setState: الكارت سامع `repeatTimesListenable` وبيرسم الرقم بنفسه.
     service.setRepeat(picked);
-    setState(() {});
   }
 
   Future<void> _load() async {
@@ -504,7 +503,6 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     // المستمعات بتتشال مع الصفحة، وإلا بتفضل شغالة على مشغّل اتقفل.
     _versePlayer?.currentAyah.removeListener(_onAyahChanged);
     _versePlayer?.currentWord.removeListener(_onWordChanged);
-    _versePlayer?.progress.removeListener(_onProgress);
     _playbackSub?.cancel();
     _playbackSub = null;
     _surahSub?.cancel();
@@ -701,6 +699,13 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
   @override
   Widget build(BuildContext context) {
     debugMushafShellBuilds++;
+    // عدّاد إعادات بناء الصفحة — بيطبع بس في بناء التشخيص (DIAG)، والبناء
+    // اللي بيطلع للمستخدم مش بيطبعه. الغرض: قياس عدد إعادات البناء قبل/بعد
+    // نقل التقدّم والتكرار للكارت.
+    if (diagnosticsEnabled()) {
+      // ignore: avoid_print
+      print('mushaf_shell_builds=$debugMushafShellBuilds');
+    }
     final colors = Theme.of(context).colorScheme;
     final pages = _pages;
 
@@ -726,12 +731,15 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
               playing: _playing,
             ),
             playing: _playing,
-            progress: _progress,
+            progress: 0,
+            progressListenable: _versePlayer?.progress,
             onPlayPause: _togglePlayPause,
             onPrevious: () => _stepVerse(-1),
             onNext: () => _stepVerse(1),
             // الحالة من المشغّل الواحد، فالزرار بيفضل صادق بعد قفل الشاشة.
-            repeatTimes: getIt<VersePlayerService>().repeatTimes,
+            // الكارت بيسمع الرقم بنفسه، فمفيش setState للصفحة لما يتغيّر.
+            repeatTimesListenable:
+                getIt<VersePlayerService>().repeatTimesListenable,
             onRepeat: _pickRepeat,
           )
         : continuousSurah == null

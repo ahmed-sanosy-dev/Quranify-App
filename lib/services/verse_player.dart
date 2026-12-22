@@ -84,12 +84,19 @@ class VersePlayer {
   /// السورة اللي بتتقرا دلوقتي (مع [currentAyah] بتحدد الآية المعلَّمة).
   int? get currentSurah => _surah;
 
+  /// الرقم اللي الكارت بيعرضه. `ValueNotifier` عشان الزرار يعيد رسم نفسه
+  /// لوحده بدل ما الصفحة كلها تتبني من أول وجديد كل ما التكرار يتغيّر
+  /// (٢٢ ديسمبر ٢٠٢٦ — إعادة بناء الصفحة كانت بتخلّي دوسة التكرار تستنى
+  /// ٥ ثواني على المحاكي).
+  final ValueNotifier<int> repeatTimesNotifier = ValueNotifier<int>(0);
+
   /// ضبط تكرار الآية الجارية: 0 إيقاف، -1 بلا نهاية، وأي رقم موجب عدد المرات.
   ///
   /// التكرار بيبدأ من الآية الحالية، والعدّاد بيترجع صفر مع كل آية جديدة.
   void setRepeat(int times) {
     _repeatTimes = times;
     _repeatsDone = 0;
+    repeatTimesNotifier.value = times;
   }
 
   int get repeatTimes => _repeatTimes;
