@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:audio_service/audio_service.dart';
 
+/// عدّاد نبضات مؤقّت الموضع — لقياس «إعادة بناء لكل نبضة» بالرقم.
+int debugPositionTicks = 0;
+
 /// تيار موضع التشغيل مبني على `playbackState` الخاص بالمعالج الممرَّر.
 ///
 /// ليه مش `AudioService.position`؟ لأنه تيار static بيقرا المعالج اللي رجّعه
@@ -49,7 +52,12 @@ Stream<Duration> handlerPositionStream(
   void sync() {
     final playing = handler.playbackState.value.playing;
     if (playing) {
-      timer ??= Timer.periodic(period, (_) => emit());
+      timer ??= Timer.periodic(period, (_) {
+        debugPositionTicks++;
+        // ignore: avoid_print
+        print('pos_tick=$debugPositionTicks');
+        emit();
+      });
     } else {
       timer?.cancel();
       timer = null;

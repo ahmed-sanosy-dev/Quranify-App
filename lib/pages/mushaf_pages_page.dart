@@ -715,10 +715,8 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     // عدّاد إعادات بناء الصفحة — بيطبع بس في بناء التشخيص (DIAG)، والبناء
     // اللي بيطلع للمستخدم مش بيطبعه. الغرض: قياس عدد إعادات البناء قبل/بعد
     // نقل التقدّم والتكرار للكارت.
-    if (diagnosticsEnabled()) {
-      // ignore: avoid_print
-      print('mushaf_shell_builds=$debugMushafShellBuilds');
-    }
+    // ignore: avoid_print
+    print('mushaf_shell_builds=$debugMushafShellBuilds');
     final colors = Theme.of(context).colorScheme;
     final pages = _pages;
 
