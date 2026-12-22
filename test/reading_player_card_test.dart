@@ -110,7 +110,7 @@ void main() {
         'الآية ٥ من ٣٠ · موقوفة');
   });
 
-  testWidgets('المحتوى بيقف فوق المشغّل بـ١٨٢dp، وفوق الشريط بـ١١٤dp',
+  testWidgets('المحتوى بيقف فوق المشغّل بـ١٩٠dp، وفوق الشريط بـ١١٤dp',
       (tester) async {
     late double withPlayer;
     late double withoutPlayer;
@@ -129,8 +129,10 @@ void main() {
         }),
       ),
     ));
-    // المشغّل: ١٠٨ من تحت + ٦٢ ارتفاع + ١٢ فراغ.
-    expect(withPlayer, 182);
+    // المشغّل: ١٠٨ من تحت + ٧٠ ارتفاع + ١٢ فراغ. (الكارت كان ٦٢؛ كبر لـ٧٠
+    // عشان زرار التشغيل ٤٠dp يسيب فراغ حقيقي للشريط ويحوي ظلّه — التفاصيل
+    // في تعليق `ReadingPlayerCard.height`.)
+    expect(withPlayer, 190);
     // من غير المشغّل: ٢٤ إيماءة + ١٢ + ٦٢ شريط + ١٦ فراغ.
     expect(withoutPlayer, 114);
   });

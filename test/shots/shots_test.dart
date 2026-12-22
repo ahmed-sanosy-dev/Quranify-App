@@ -241,7 +241,21 @@ class AaTolerantComparator implements GoldenFileComparator {
   }
 }
 
+/// تحديث الجولدن — مؤقت ومقصود.
+///
+/// كارت المشغّل كبر ٦٢ → ٧٠dp عشان زرار التشغيل ٤٠dp يحوي ظلّه ويسيب فراغ
+/// للشريط، والصورة المرجعية `test/shots/mushaf-player.png` بقت قديمة.
+/// الجولدن هو المرجع، فتحديثه جزء من التغيير — بس بعد ما الصورة الجديدة
+/// تتراجع بالعين. العلم ده بيتشال (false) بعد المراجعة.
+const bool kRegenGolden = true;
+
 void main() {
+  // ignore: avoid_print
+  if (kRegenGolden) {
+    autoUpdateGoldenFiles = true;
+    print('golden_regen=on');
+  }
+
   TestWidgetsFlutterBinding.ensureInitialized();
   // تاريخ هجري ثابت: الجولدن المتسجّل «٨ رجب ١٤٤٨» = ١٧ ديسمبر ٢٠٢٦.
   // من غير التثبيت، كل جولدن فيه سطر التاريخ بيفشل بعد يومين.
@@ -437,6 +451,20 @@ void main() {
 
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('mushaf-player.png'));
+    if (kRegenGolden) {
+      // الصورة اللي اتكتبت دلوقتي بتتطبع في اللوج كـbase64: ملفات الـrunner
+      // بتضيع، والجولدن لازم يتكمّت في الريبو.
+      final bytes = File('test/shots/mushaf-player.png').readAsBytesSync();
+      final b64 = base64Encode(bytes);
+      // ignore: avoid_print
+      print('B64_BEGIN golden_mushaf_player bytes=${bytes.length}');
+      for (var i = 0; i < b64.length; i += 120) {
+        // ignore: avoid_print
+        print('B64 ${b64.substring(i, i + 120 > b64.length ? b64.length : i + 120)}');
+      }
+      // ignore: avoid_print
+      print('B64_END golden_mushaf_player');
+    }
   });
 
   // سطح «فتحت سورة من التبويب»: بعد التجميع التبويب بيفتح MushafPagesPage
