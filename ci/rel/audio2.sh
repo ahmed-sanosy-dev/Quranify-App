@@ -1132,12 +1132,42 @@ fi
 #   * هل ظهر ANR في نافذة التجربة
 # الرقم ده هو الحكم: إعادات بناء لكل نبضة تقدّم = السبب في الكود مش في الجهاز.
 # ============================================================================
+# بوابة قبل أي دوسة: المقدمة لازم تكون ترتيل **و**شجرة الدلالات فيها لافتات.
+# ٢٢ ديسمبر ٢٠٢٦ — رن «قبل» طلع بتطبيق جوجل في المقدمة وشجرة فاضية، فكل
+# الدوسات راحت على تطبيق تاني والقياس اتخطى بصمت (الـANR نفسه ما اتقاسش).
+gate_app() {  # gate_app <tag>
+  local tag="$1" i F
+  for i in 1 2 3; do
+    F="$(current_focus)"
+    case "$F" in
+      *com.tarteel.app*) : ;;
+      *)
+        say "gate_foreground_retry=$tag attempt=$i focus=$(echo "$F" | tr -s ' ' | cut -c1-80)"
+        relaunch >/dev/null 2>&1
+        sleep 4
+        continue
+        ;;
+    esac
+    dump "gate_$tag"
+    if grep -q 'content-desc="[^"]' "$DIR/gate_$tag.xml" 2>/dev/null; then
+      say "gate_ok=$tag attempt=$i"
+      return 0
+    fi
+    say "gate_empty_semantics=$tag attempt=$i"
+    relaunch >/dev/null 2>&1
+    sleep 4
+  done
+  say "gate_failed=$tag"
+  return 1
+}
+
 repeat_isolated() {
   adb logcat -c >/dev/null 2>&1
   adb shell am force-stop "$APP" >/dev/null 2>&1
   sleep 2
   adb shell am start -W -n "$APP/com.tarteel.app.MainActivity" > "$DIR/iso_start.txt" 2>&1
   sleep 8
+  if ! gate_app iso; then say "iso_result=GATE_FAILED"; return 1; fi
   dump iso_home
   if ! tap_text "$DIR/iso_home.xml" "المصحف"; then
     say "iso_mushaf=NO_LABEL"
