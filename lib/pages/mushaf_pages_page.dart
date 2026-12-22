@@ -100,7 +100,7 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
   /// بيحاكي `_onAyahChanged` — نفس اللي بيحصل لما المشغّل يعلن آية جديدة.
   @visibleForTesting
   void debugSetPlayingVerse(({int surah, int ayah})? verse) {
-    setState(() {
+    _set('bookmark_or_state_a', () {
       _playingVerse = verse;
       if (verse == null) _playingWord.value = null;
     });
@@ -140,7 +140,7 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
       orElse: () => recitations.first,
     );
     if (!mounted) return;
-    setState(() {
+    _set('bookmark_or_state_b', () {
       _wordByWord = wordByWord;
       _versePlayback = versePlayback;
       _highlightStyle = style;
@@ -153,7 +153,7 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     _playbackSub ??= getIt<AudioHandler>().playbackState.listen((state) {
       if (!mounted) return;
       if (state.playing == _playing) return;
-      setState(() => _playing = state.playing);
+      _set('playing', () => _playing = state.playing);
     });
   }
 
@@ -268,7 +268,7 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
       final id = item?.id;
       if (id == _lastMediaItemId) return;
       _lastMediaItemId = id;
-      setState(() {});
+      _set('media_item', () {});
     });
   }
 
@@ -317,7 +317,7 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     final ayah = _versePlayer?.currentAyah.value;
     final surah = _versePlayer?.currentSurah;
     if (!mounted) return;
-    setState(() {
+    _set('ayah_changed', () {
       _playingVerse =
           (ayah == null || surah == null) ? null : (surah: surah, ayah: ayah);
       if (_playingVerse == null) _playingWord.value = null;
@@ -474,16 +474,16 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     // — `MushafPages.load` بيستخدم isolate كامل، فإعادته شغل مضاعف.
     if (widget.pages != null) {
       if (!mounted) return;
-      setState(() => _pages = widget.pages);
+      _set('pages_widget', () => _pages = widget.pages);
       return;
     }
     try {
       final pages = await MushafPages.load(mushaf: widget.mushaf);
       if (!mounted) return;
-      setState(() => _pages = pages);
+      _set('pages_loaded', () => _pages = pages);
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = error);
+      _set('error', () => _error = error);
     }
   }
 
@@ -492,7 +492,7 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
   Future<void> _restore() async {
     final scale = await MushafPosition.fontScale();
     if (!mounted) return;
-    setState(() => _scale = scale);
+    _set('scale', () => _scale = scale);
     _refreshBookmark(_current);
     if (widget.initialPage != null) return;
     final saved = await MushafPosition.lastPage();
@@ -500,13 +500,23 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     final pages = _pages;
     final target = pages == null ? saved : saved.clamp(1, pages.pages.length);
     final old = _controller;
-    setState(() {
+    _set('state_c', () {
       _controller = PageController(initialPage: target - 1);
       _current = target;
     });
     old.dispose();
     _startDwell(target);
     _refreshBookmark(target);
+  }
+
+  int _didUpdate = 0;
+
+  @override
+  void didUpdateWidget(covariant MushafPagesPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _didUpdate++;
+    // ignore: avoid_print
+    print('page_didupdate=$_didUpdate');
   }
 
   @override
@@ -709,16 +719,22 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     }
   }
 
+  /// setState معنون: كل نداء بيطبع اسمه، فنعرف مين اللي بيبني الصفحة
+  /// ~٣٨ مرة في الثانية (قياس فرع القياس فقط).
+  void _set(String why, VoidCallback fn) {
+    // ignore: avoid_print
+    print('page_setstate=$why');
+    setState(fn);
+  }
+
   @override
   Widget build(BuildContext context) {
     debugMushafShellBuilds++;
     // عدّاد إعادات بناء الصفحة — بيطبع بس في بناء التشخيص (DIAG)، والبناء
     // اللي بيطلع للمستخدم مش بيطبعه. الغرض: قياس عدد إعادات البناء قبل/بعد
     // نقل التقدّم والتكرار للكارت.
-    if (diagnosticsEnabled()) {
-      // ignore: avoid_print
-      print('mushaf_shell_builds=$debugMushafShellBuilds');
-    }
+    // ignore: avoid_print
+    print('mushaf_shell_builds=$debugMushafShellBuilds');
     final colors = Theme.of(context).colorScheme;
     final pages = _pages;
 
