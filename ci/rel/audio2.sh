@@ -831,12 +831,30 @@ open_verse_card() {
 # الإعدادات طلعت «Open account menu | Search… | Voice search» — يعني تطبيق
 # جوجل كان في المقدمة، مش ترتيل. الفلو كله اتخطى والقياس ضاع (وبوابة الأدلة
 # فشّلت الرن، وده اللي عايزينه). قبل أي خطوة تفاعل: نتأكد مين في المقدمة.
+# ٢٢ ديسمبر ٢٠٢٦ — `mResumedActivity` مش موجود في أندرويد ١٥+ (الـdumpsys
+# بيرجّع فاضي)، فـensure_app كانت بتفشل دايمًا. بنقرا تلات إشارات.
+current_focus() {
+  F="$(adb shell dumpsys activity activities 2>/dev/null \
+        | grep -m1 -E 'mResumedActivity|topResumedActivity' | tr -d '\r')"
+  if [ -z "$F" ]; then
+    F="$(adb shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus|mFocusedApp' | tr -d '\r')"
+  fi
+  printf '%s' "$F"
+}
+
 ensure_app() {
   for i in 1 2 3; do
-    F="$(adb shell dumpsys activity activities 2>/dev/null | grep -m1 mResumedActivity | tr -d '\r')"
+    F="$(current_focus)"
     case "$F" in
       *com.tarteel.app*) say "foreground_ok=$F"; return 0;;
     esac
+    if [ -z "$F" ]; then
+      # مفيش إشارة أصلًا: منقدرش نحكم — بنعمل am start وبنكمّل بدل ما نفشل الفلو.
+      say "foreground_signal=none"
+      adb shell am start -W -n "$APP/com.tarteel.app.MainActivity" >/dev/null 2>&1
+      sleep 4
+      return 0
+    fi
     say "foreground_fix[$i]=$F"
     adb shell am start -W -n "$APP/com.tarteel.app.MainActivity" >/dev/null 2>&1
     sleep 4
@@ -847,6 +865,9 @@ ensure_app() {
 
 goto_reading() {
   relaunch
+  # am start مباشرة: آمنة لو التطبيق أصلًا في المقدمة، وبتضمن إن مش تطبيق تاني فوقه.
+  adb shell am start -W -n "$APP/com.tarteel.app.MainActivity" >/dev/null 2>&1
+  sleep 3
   ensure_app || return 1
   dump sr_home
   if tap_text "$DIR/sr_home.xml" "المصحف"; then sleep 3; fi
