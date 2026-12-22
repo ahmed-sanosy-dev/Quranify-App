@@ -26,6 +26,7 @@ import 'package:quran_fi/pages/surahs_page.dart';
 import 'package:quran_fi/services/api.dart';
 import 'package:quran_fi/services/surah_search.dart';
 import 'package:quran_fi/services/boot.dart';
+import 'package:quran_fi/services/diagnostics.dart';
 import 'package:quran_fi/services/frame_timings_probe.dart';
 import 'package:quran_fi/services/reminder_boot.dart';
 import 'package:quran_fi/services/home_widget.dart';
@@ -47,12 +48,18 @@ final GlobalKey<NavigatorState> tarteelNavigatorKey =
 Future<void> main() async {
   // مجسّ زمن الإطارات: بيطبع أسوأ ١٠ إطارات كل ٥ ثواني (build/raster/total).
   // مؤقت للتشخيص — بيتشال قبل أي نسخة تطلع للمستخدم.
-  installFrameTimingsProbe();
-  // ٢٢ ديسمبر ٢٠٢٦ — شجرة الدلالات متاحة دايمًا: أداة المحاكي بتقرا اللافتات
-  // من `uiautomator dump`، ومن غير الدلالات كل XML بيرجع فاضي (لا descs ولا
-  // text) فكل دوسة باللافتة بتفشل. **مؤقت للتشخيص** — بيتشال قبل أي نسخة
-  // تروح للمستخدم (وبيسقّل القياس شوية، فالرقم اللي هيطلع متحفظ مش متفائل).
-  WidgetsBinding.instance.ensureSemantics();
+  // ٢٢ ديسمبر ٢٠٢٦ — المجسّات **مقفولة في النسخة العادية** (قرار المشرف):
+  // frame timings + شجرة الدلالات بتغيّر السلوك تحت نفس الظروف اللي بتقيسها.
+  // بتشتغل بس لو البناء اتعمل بـ`--dart-define=DIAG=true` أو فيه علامة
+  // `/sdcard/tarteel_diag` على الجهاز. وأول سطر في اللوج بيقول الحالة،
+  // فالدليل من الـartifact مش من الكود.
+  final diag = diagnosticsEnabled();
+  // ignore: avoid_print
+  print('diagnostics_enabled=$diag');
+  if (diag) {
+    installFrameTimingsProbe();
+    WidgetsBinding.instance.ensureSemantics();
+  }
   WidgetsFlutterBinding.ensureInitialized();
   // FR: فتح التطبيق لا ينتظر خدمة الصوت إطلاقًا. انظر lib/services/boot.dart
   // وlib/services/deferred_audio_handler.dart (عيب «تجمد المشغل» ١٠ ديسمبر ٢٠٢٦).
