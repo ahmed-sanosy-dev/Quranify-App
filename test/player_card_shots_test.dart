@@ -71,6 +71,13 @@ void main() {
         {required int repeatTimes,
         double cardWidth = 358,
         double textScale = 1.0}) async {
+      // شاشة حقيقية بعرض الكارت + الحاشية: الكارت بيقرا «ضيق ولا لأ» من
+      // عرض الشاشة (MediaQuery)، فلازم مقاس الشاشة يطابق الكارت في الصورة.
+      tester.view.physicalSize = Size(cardWidth + 32, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       final key = GlobalKey();
       await tester.pumpWidget(MaterialApp(
         theme: theme,
