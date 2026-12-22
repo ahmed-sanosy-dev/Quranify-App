@@ -75,18 +75,26 @@ void main() {
             body: Center(
               child: RepaintBoundary(
                 key: key,
-                child: SizedBox(
-                  width: 358,
-                  child: ReadingPlayerCard(
-                    reciterName: 'مشاري راشد العفاسي',
-                    statusLine: 'الآية ٥ من ٣٠',
-                    playing: true,
-                    progress: 0.42,
-                    onPlayPause: () {},
-                    onPrevious: () {},
-                    onNext: () {},
-                    repeatTimes: repeatTimes,
-                    onRepeat: () {},
+                // هامش ٢٤ حوالين الكارت: ظل زرار التشغيل (`boxShadow` بتمويه
+                // ١٦ وإزاحة ٤) بيرسم بره حدود الكارت، والالتقاط على حدود
+                // الكارت كان بيقصّه بخط مستقيم — يبان كأنه عيب تصميم وهو
+                // حدود صورة. الهامش بيخلّي الظل يتلاشى طبيعي زي الشاشة.
+                child: Container(
+                  padding: const EdgeInsets.all(24),
+                  color: theme.colorScheme.surface,
+                  child: SizedBox(
+                    width: 358,
+                    child: ReadingPlayerCard(
+                      reciterName: 'مشاري راشد العفاسي',
+                      statusLine: 'الآية ٥ من ٣٠',
+                      playing: true,
+                      progress: 0.42,
+                      onPlayPause: () {},
+                      onPrevious: () {},
+                      onNext: () {},
+                      repeatTimes: repeatTimes,
+                      onRepeat: () {},
+                    ),
                   ),
                 ),
               ),
