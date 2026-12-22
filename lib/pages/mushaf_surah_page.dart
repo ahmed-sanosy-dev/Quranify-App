@@ -280,6 +280,17 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
     return player;
   }
 
+  /// التكرار المضبوط حاليًا من غير أي أثر جانبي: `_ensureVersePlayer` بيشترك
+  /// في حالة التشغيل ويسجّل المشغّل، والقائمة مش محتاجة ده لمجرد إنها تعرف
+  /// الرقم. لو الخدمة مش مسجّلة (اختبار صفحة لوحدها) الرقم ٠.
+  int _currentRepeatTimes() {
+    final player = _versePlayer ??
+        (getIt.isRegistered<VersePlayerService>()
+            ? getIt<VersePlayerService>().player
+            : null);
+    return player?.repeatTimes ?? 0;
+  }
+
   void _onAyahChanged() {
     final ayah = _versePlayer?.currentAyah.value;
     if (!mounted) return;
@@ -398,15 +409,26 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
           _onMenu(value);
         }
 
-        Widget tile(String label, IconData icon, String value) => ListTile(
+        // التكرار الحالي: القائمة لازم تقول إيه المضبوط دلوقتي، زي شيت
+        // المشغّل (`_pickRepeat`) اللي بيحطّ علامة على الخيار الحالي. من غير
+        // كده المستخدم بيفتح القائمة مرتين ليعرف هو ضابط إيه.
+        final currentRepeat = _currentRepeatTimes();
+
+        Widget tile(String label, IconData icon, String value,
+                {bool selected = false}) =>
+            ListTile(
               leading: Icon(icon, color: colors.primary),
               title: Text(
                 label,
                 style: TextStyle(
                   fontFamily: TarteelTokens.bodyFontFamily,
-                  color: colors.onSurface,
+                  fontWeight: selected ? FontWeight.w700 : null,
+                  color: selected ? colors.primary : colors.onSurface,
                 ),
               ),
+              trailing: selected
+                  ? Icon(Icons.check, color: colors.primary)
+                  : null,
               onTap: () => pick(value),
             );
 
@@ -456,11 +478,16 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
                     ),
                   ),
                 ),
-                tile('تكرار الآية ٣ مرات', Icons.repeat, 'repeat3'),
-                tile('تكرار الآية ٥ مرات', Icons.repeat, 'repeat5'),
-                tile('تكرار الآية ١٠ مرات', Icons.repeat, 'repeat10'),
-                tile('تكرار الآية بلا نهاية', Icons.all_inclusive, 'repeatAll'),
-                tile('إيقاف تكرار الآية', Icons.repeat_on, 'repeatOff'),
+                tile('تكرار الآية ٣ مرات', Icons.repeat, 'repeat3',
+                    selected: currentRepeat == 3),
+                tile('تكرار الآية ٥ مرات', Icons.repeat, 'repeat5',
+                    selected: currentRepeat == 5),
+                tile('تكرار الآية ١٠ مرات', Icons.repeat, 'repeat10',
+                    selected: currentRepeat == 10),
+                tile('تكرار الآية بلا نهاية', Icons.all_inclusive, 'repeatAll',
+                    selected: currentRepeat < 0),
+                tile('إيقاف تكرار الآية', Icons.repeat_on, 'repeatOff',
+                    selected: currentRepeat == 0),
                 // هامش تحت آخر سطر بدل ما يلزق في حد الشاشة.
                 const SizedBox(height: 20),
               ],

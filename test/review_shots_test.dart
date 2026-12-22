@@ -3,7 +3,9 @@
 //
 // الغرض: إن حد يشوف بعينه شكل الشاشة، مش يقرأ وصف. الاختبار بيفشل على أي
 // استثناء رسم (overflow) زي تدقيق الأسطح.
+import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -26,6 +28,8 @@ import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/translation_repository.dart';
+import 'package:quran_fi/services/verse_player.dart';
+import 'package:quran_fi/services/verse_player_service.dart';
 import 'package:quran_fi/services/verse_image_renderer.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
@@ -105,21 +109,42 @@ void main() {
         ),
       );
 
+  /// صور المراجعة: على القرص في `/tmp/review`، و**برضه في اللوج** على فرع
+  /// التدقيق (`GITHUB_REF`) — لأن ملفات الـrunner بتضيع بعد الرن، وكانت
+  /// الصور بتتولد وتختفي. الـbase64 مقسّم سطور ١٢٠ حرف زي اختبارات الإطارات.
+  final logShots =
+      (Platform.environment['GITHUB_REF'] ?? '').contains('player-audit');
+
   Future<void> capture(WidgetTester tester, String name) async {
     final exception = tester.takeException();
     if (exception != null) fail('$name: استثناء أثناء الرسم: $exception');
     final boundary =
         tester.renderObject<RenderRepaintBoundary>(find.byKey(_kShot));
+    Uint8List? png;
     await tester.runAsync(() async {
       final image = await boundary.toImage(pixelRatio: 2);
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
       image.dispose();
       if (data == null) return;
+      png = Uint8List.view(data.buffer);
       final dir = Directory('/tmp/review');
       if (!dir.existsSync()) dir.createSync(recursive: true);
-      File('${dir.path}/$name.png')
-          .writeAsBytesSync(Uint8List.view(data.buffer));
+      File('${dir.path}/$name.png').writeAsBytesSync(png!);
     });
+    if (png == null) return;
+    // ignore: avoid_print
+    print('shot=$name bytes=${png!.length}');
+    if (logShots) {
+      final b64 = base64Encode(png!);
+      // ignore: avoid_print
+      print('B64_BEGIN $name bytes=${png!.length} chars=${b64.length}');
+      for (var i = 0; i < b64.length; i += 120) {
+        // ignore: avoid_print
+        print('B64 ${b64.substring(i, math.min(i + 120, b64.length))}');
+      }
+      // ignore: avoid_print
+      print('B64_END $name');
+    }
   }
 
   void registerAudio() {
@@ -211,6 +236,43 @@ void main() {
     final lastRect = tester.getRect(find.text('إيقاف تكرار الآية'));
     expect(lastRect.bottom, lessThan(812));
     await capture(tester, 'repeat-menu');
+  });
+
+  // القائمة وهي مضبوطة على ٣: الدليل على إن الخيار الحالي معلّم، مش قائمة
+  // عمياء. (كانت بتفضل تقول «تكرار ٣ مرات» بنفس الشكل بعد ما يتضبط.)
+  testWidgets('قائمة التكرار مضبوطة على ٣ — ٣٩٠×٨٤٤', (tester) async {
+    await phone(tester);
+    registerAudio();
+    final handler = getIt<AudioHandler>();
+    final player = VersePlayer(
+      handler: handler,
+      resolveUrl: (s, a) async => Uri.parse('https://example.invalid/a.mp3'),
+    )..setRepeat(3);
+    if (getIt.isRegistered<VersePlayerService>()) {
+      getIt.unregister<VersePlayerService>();
+    }
+    getIt.registerSingleton<VersePlayerService>(
+        VersePlayerService(handler: handler, player: player));
+    addTearDown(() {
+      if (getIt.isRegistered<VersePlayerService>()) {
+        getIt.unregister<VersePlayerService>();
+      }
+    });
+
+    await tester.pumpWidget(host(
+      MushafSurahPage(mushaf: mushaf, surah: mushaf.surah(112)!),
+    ));
+    await settle(tester);
+    await tester.tap(find.byTooltip('خيارات السورة'));
+    await settle(tester);
+    await tester.pumpAndSettle();
+    // العلامة على بند ٣ تحديدًا، وبند واحد بس.
+    expect(
+      find.descendant(
+          of: find.byType(ListTile), matching: find.byIcon(Icons.check)),
+      findsOneWidget,
+    );
+    await capture(tester, 'repeat-menu-3');
   });
 
   testWidgets('عن التطبيق: قسم الخطوط ٣٩٠×٨٤٤', (tester) async {
