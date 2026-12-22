@@ -420,9 +420,11 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
               leading: Icon(icon, color: colors.primary),
               title: Text(
                 label,
+                // اللون + علامة الصح بس، من غير تخانة: الوزن w700 كبّر
+                // ارتفاع السطر ودفع آخر بند في الشيت لـ٨١٦ على ٨٤٤ (الحد
+                // المسموح ٨١٢) — قياس من الاختبار، فالعلامة كفاية.
                 style: TextStyle(
                   fontFamily: TarteelTokens.bodyFontFamily,
-                  fontWeight: selected ? FontWeight.w700 : null,
                   color: selected ? colors.primary : colors.onSurface,
                 ),
               ),
