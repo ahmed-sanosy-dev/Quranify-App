@@ -253,6 +253,10 @@ void main() {
     await settle(tester);
     await tester.pumpAndSettle();
     final lastRect = tester.getRect(find.text('إيقاف تكرار الآية'));
+    // الرقم نفسه في اللوج: «الشيت بيعدّي» بدون رقم مش دليل، والفرق بين
+    // خط الاختبار الافتراضي وخط التطبيق الحقيقي كان ٤px (٨١٦ مقابل ٨١١).
+    // ignore: avoid_print
+    print('sheet_last_bottom=${lastRect.bottom} limit=812 height=844');
     expect(lastRect.bottom, lessThan(812));
     await capture(tester, 'repeat-menu');
   });
