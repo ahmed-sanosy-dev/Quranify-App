@@ -66,12 +66,9 @@ class ReadingPlayerCard extends StatelessWidget {
       gapAboveNav;
   static const double playButtonSize = 40;
 
-  /// حجم اسم القارئ الأقصى (التصميم) والأدنى (أرضية القراءة).
-  ///
-  /// ١٠sp هي أصغر حجم لسه مقروء على ٣٢٠ من مسافة استخدام عادية؛ تحتها
-  /// النقط أصدق من حروف مش مقروءة.
+  /// حجم اسم القارئ. ثابت على كل العروض: الضيق بيتعالج بسطر تانٍ
+  /// (`_NameText`) مش بتصغير الخط.
   static const double kNameFontSize = 11.5;
-  static const double kMinNameFontSize = 10;
 
   /// المسافة بين آخر المحتوى والمشغّل.
   static const double contentGap = 12;
@@ -184,12 +181,15 @@ class ReadingPlayerCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      // اسم القارئ بيتصغّر لحد أدنى بدل ما يتقصّ: على ٣٢٠
-                      // كان «مشاري راشد…» بيقصّ اسم العيلة، وهو الجزء اللي
-                      // بيعرّف القارئ — يعني الكارت بيفقد وظيفته على أصغر
-                      // شاشة. التصغير خطوة ٠٫٥ من ١١٫٥ لـ[kMinNameFontSize]،
-                      // وبعد الحد الأدنى بس بيقصّ بنقط.
-                      _AutoFitName(
+                      // اسم القارئ: سطر واحد بالحجم الكامل لو دخل، وإلا
+                      // **سطرين** بنفس الحجم — مش تصغير ومش قص.
+                      //
+                      // ٢٢ ديسمبر ٢٠٢٦: على ٣٢٠ كان «مشاري راشد…» بيقصّ اسم
+                      // العيلة، والتصغير لحد أرضية كان بيوصل ٧٫٦sp عشان يدخل
+                      // (اسم مش مقروء). الكارت ٧٠dp وصف الأزرار ٥٦dp، وبلوك
+                      // النص سطرين اسم + سطر آية ≈ ٤٣dp — فالسطر التالت بيدخل
+                      // من غير ما الكارت يكبر، وعلى الشاشة اللي فيها أقل مساحة.
+                      _NameText(
                         text: reciterName,
                         style: TextStyle(
                           fontFamily: TarteelTokens.bodyFontFamily,
@@ -390,12 +390,13 @@ class _SideButton extends StatelessWidget {
   }
 }
 
-/// نص سطر واحد بيصغّر خطّه لحد أرضية معينة بدل ما يتقصّ فورًا.
+/// اسم القارئ: سطر واحد لو دخل، وإلا سطرين بنفس الحجم، وبعد كده بس قص.
 ///
-/// بيعيد حساب المقاس من `LayoutBuilder` (العرض الفعلي المتاح) و`TextScaler`
-/// (تكبير خط النظام)، فالنتيجة على الشاشة الحقيقية مش على تقدير.
-class _AutoFitName extends StatelessWidget {
-  const _AutoFitName({required this.text, required this.style});
+/// القرار من قياس فعلي بعرض غير محدود: `TextPainter.layout()` بلا `maxWidth`
+/// — مع `maxWidth` بيرجع عرض مقصوص فالمقارنة تبقى صحيحة دايمًا والنص ما
+/// بيتحولش لسطرين أبدًا. وبيحترم `TextScaler` بتاع النظام.
+class _NameText extends StatelessWidget {
+  const _NameText({required this.text, required this.style});
 
   final String text;
   final TextStyle style;
@@ -405,30 +406,24 @@ class _AutoFitName extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     return LayoutBuilder(
       builder: (context, constraints) {
-        var size = ReadingPlayerCard.kNameFontSize;
         final maxWidth = constraints.maxWidth;
+        var lines = 1;
         if (maxWidth.isFinite && maxWidth > 0) {
-          while (size > ReadingPlayerCard.kMinNameFontSize) {
-            // `layout()` بلا حد أقصى: مع `maxWidth` بيقصّ العرض على المتاح
-            // فالمقارنة تبقى صحيحة دايمًا والنص ما يصغّرش أبدًا (الغلطة
-            // اللي ظهرت في القياس: ١١٫٥ على ٣٢٠ وtruncated=true).
-            final painter = TextPainter(
-              text: TextSpan(text: text, style: style.copyWith(fontSize: size)),
-              maxLines: 1,
-              textDirection: Directionality.of(context),
-              textScaler: scaler,
-            )..layout();
-            final fits = painter.width <= maxWidth + 0.5;
-            painter.dispose();
-            if (fits) break;
-            size -= 0.5;
-          }
+          final painter = TextPainter(
+            text: TextSpan(text: text, style: style),
+            maxLines: 1,
+            textDirection: Directionality.of(context),
+            textScaler: scaler,
+          )..layout();
+          final oneLine = painter.width <= maxWidth + 0.5;
+          painter.dispose();
+          lines = oneLine ? 1 : 2;
         }
         return Text(
           text,
-          maxLines: 1,
+          maxLines: lines,
           overflow: TextOverflow.ellipsis,
-          style: style.copyWith(fontSize: size),
+          style: style,
         );
       },
     );

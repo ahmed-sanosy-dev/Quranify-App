@@ -115,16 +115,28 @@ void main() {
         png = data!.buffer.asUint8List();
         image.dispose();
       });
-      // قياس اسم القارئ: الحجم اللي استقرّ عليه فعلًا، وهل اتقصّ.
+      // قياس بلوك النص: ارتفاعه، وارتفاع الصف اللي لازم يدخل فيه، وارتفاع
+      // الكارت، وهل الاسم اتقصّ. الأرقام من الشجرة مش من الورقة.
       final nameFinder = find.text('مشاري راشد العفاسي');
       final nameWidget = tester.widget<Text>(nameFinder);
       final para = tester.renderObject<RenderParagraph>(nameFinder);
+      final nameRect = tester.getRect(nameFinder);
+      final statusRect = tester.getRect(find.text('الآية ٥ من ٣٠'));
+      final rowRect = tester.getRect(find
+          .descendant(
+              of: find.byType(ReadingPlayerCard), matching: find.byType(Row))
+          .first);
+      final cardRect = tester.getRect(find.byType(ReadingPlayerCard));
       // ignore: avoid_print
-      print('name_fit $name card=$cardWidth '
+      print('name_block $name card=$cardWidth '
           'fontSize=${nameWidget.style!.fontSize} '
+          'lines=${nameWidget.maxLines} '
           'truncated=${para.didExceedMaxLines} '
-          'textWidth=${para.size.width.toStringAsFixed(1)} '
-          'boxWidth=${tester.getSize(nameFinder).width.toStringAsFixed(1)}');
+          'nameH=${nameRect.height.toStringAsFixed(1)} '
+          'statusH=${statusRect.height.toStringAsFixed(1)} '
+          'blockH=${(statusRect.bottom - nameRect.top).toStringAsFixed(1)} '
+          'rowH=${rowRect.height.toStringAsFixed(1)} '
+          'cardH=${cardRect.height.toStringAsFixed(1)}');
 
       final bytes = png!;
       // ignore: avoid_print
