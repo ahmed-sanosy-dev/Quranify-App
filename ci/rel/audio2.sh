@@ -1121,6 +1121,62 @@ else
 fi
 
 # ============================================================================
+# تجربة معزولة لدوسة التكرار — ٢٢ ديسمبر ٢٠٢٦
+#
+# الـANR بيحصل على دوسة زرار التكرار في كارت المشغّل (إحداثي 586,1930 على
+# ١٠٨٠×٢٤٠٠ = 213,702 منطقي). عشان نعرف السبب من غير ضجيج بقية الفلو:
+# تشغيل، سكون ١٠ ثواني، دوسة **واحدة** على التكرار، وبعدها نقرا:
+#   * عدّاد إعادات بناء الصفحة (`mushaf_shell_builds=` من logcat، بيطلع في
+#     بناء التشخيص بس)
+#   * مين في المقدمة بعد الدوسة (خرج للهوم؟)
+#   * هل ظهر ANR في نافذة التجربة
+# الرقم ده هو الحكم: إعادات بناء لكل نبضة تقدّم = السبب في الكود مش في الجهاز.
+# ============================================================================
+repeat_isolated() {
+  adb logcat -c >/dev/null 2>&1
+  adb shell am force-stop "$APP" >/dev/null 2>&1
+  sleep 2
+  adb shell am start -W -n "$APP/com.tarteel.app.MainActivity" > "$DIR/iso_start.txt" 2>&1
+  sleep 8
+  dump iso_home
+  if ! tap_text "$DIR/iso_home.xml" "المصحف"; then
+    say "iso_mushaf=NO_LABEL"
+    return 1
+  fi
+  sleep 3
+  dump iso_list
+  tap_text "$DIR/iso_list.xml" "الفاتحة" || { say "iso_fatiha=NO_LABEL"; return 1; }
+  sleep 8
+  # نشغّل آية واحدة بس عشان التقدّم يتحرك والمشغّل يظهر.
+  dump iso_reading
+  open_verse_card iso_vo || { say "iso_card=FAIL"; return 1; }
+  tap_text "$DIR/iso_vo.xml" "تشغيل" >/dev/null 2>&1 || true
+  sleep 6
+  dump iso_before
+  # الدوسة الوحيدة: زرار التكرار في الكارت (٢١٣٫٧٠٢ منطقي × الكثافة).
+  local DENS X Y
+  DENS="$(adb shell wm density | tr -d '\r' | awk -F': ' '{print $2}' | tr -d ' ')"
+  [ -z "$DENS" ] && DENS=420
+  X="$(python3 -c "print(int(213*$DENS/160))")"
+  Y="$(python3 -c "print(int(702*$DENS/160))")"
+  say "iso_tap=$X,$Y density=$DENS"
+  adb shell input tap "$X" "$Y" >/dev/null 2>&1
+  sleep 2
+  adb shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus|topResumedActivity' | tr -d '\r' > "$DIR/iso_focus_after.txt"
+  say "iso_focus_after=$(cat "$DIR/iso_focus_after.txt" | tr -s ' ')"
+  sleep 8
+  adb shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus|topResumedActivity' | tr -d '\r' > "$DIR/iso_focus_10s.txt"
+  say "iso_focus_10s=$(cat "$DIR/iso_focus_10s.txt" | tr -s ' ')"
+  adb logcat -d > "$DIR/iso_logcat.txt" 2>/dev/null
+  say "iso_anr=$(grep -c 'ANR in com.tarteel.app' "$DIR/iso_logcat.txt" 2>/dev/null)"
+  say "iso_builds_max=$(grep -o 'mushaf_shell_builds=[0-9]*' "$DIR/iso_logcat.txt" 2>/dev/null | sed 's/.*=//' | sort -n | tail -1)"
+  say "iso_builds_count=$(grep -c 'mushaf_shell_builds=' "$DIR/iso_logcat.txt" 2>/dev/null)"
+  shot iso_after
+  return 0
+}
+repeat_isolated || say "iso_result=FAILED"
+
+# ============================================================================
 # بوابة الأدلة — ٢١ ديسمبر ٢٠٢٦
 #
 # «الرن أخضر» مش معناه «السكربت خرج بصفر»؛ معناه «القياس حصل». رن 08715ce
