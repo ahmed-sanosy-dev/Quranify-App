@@ -160,27 +160,60 @@ class ReadingPlayerCard extends StatelessWidget {
         width - 2 - hPad * 2 - buttonsWidth - TarteelTokens.spaceMd;
     final stackedTextWidth = width - 2 - hPad * 2;
 
-    /// عدد السطور المطلوبة لنص عند عرض معيّن، بخطّه الحقيقي وبمقياس النظام.
-    int linesNeeded(String text, TextStyle style, double maxWidth) {
-      if (!maxWidth.isFinite || maxWidth <= 0) return 99;
-      final painter = TextPainter(
+    /// قياس نص عند عرض معيّن بخطّه الحقيقي وبمقياس النظام: العرض الطبيعي
+    /// (سطر واحد) وارتفاعه عند التفاف على `maxWidth`.
+    ({double natural, double height}) measure(
+        String text, TextStyle style, double maxWidth) {
+      if (!maxWidth.isFinite || maxWidth <= 0) {
+        return (natural: double.infinity, height: 0);
+      }
+      final oneLine = TextPainter(
         text: TextSpan(text: text, style: style),
+        maxLines: 1,
         textDirection: Directionality.of(context),
         textScaler: scaler,
       )..layout();
-      final w = painter.width;
-      painter.dispose();
-      return (w / maxWidth).ceil().clamp(1, 99);
+      final natural = oneLine.width;
+      oneLine.dispose();
+      final wrapped = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+      )..layout(maxWidth: maxWidth);
+      final height = wrapped.height;
+      wrapped.dispose();
+      return (natural: natural, height: height);
     }
 
     // الشكل الأفقي بيدّي الاسم سطرين والآية سطر واحد. لو أي واحد فيهم مش
     // داخل، الشكل الأفقي غلط **بالقياس** مش بعتبة رقمية — فالتحويل للشكل
     // المكدّس. العتبة كانت هتفشل مع أول اسم مختلف أو أول عرض مختلف.
-    final nameLinesH = linesNeeded(reciterName, nameStyle, horizontalTextWidth);
-    final statusLinesH = linesNeeded(statusLine, statusStyle, horizontalTextWidth);
+    final nameRow = measure(reciterName, nameStyle, horizontalTextWidth);
+    final statusRow = measure(statusLine, statusStyle, horizontalTextWidth);
+    final nameLinesH = (nameRow.natural / horizontalTextWidth).ceil();
+    final statusLinesH = (statusRow.natural / horizontalTextWidth).ceil();
     final stacked = nameLinesH > 2 || statusLinesH > 1;
-    final nameLines = stacked ? 2 : nameLinesH;
+    final nameLines = stacked ? 2 : nameLinesH.clamp(1, 2);
     final statusLines = stacked ? 2 : 1;
+
+    // الارتفاع محسوب من نفس القياس (مفيش IntrinsicHeight ولا LayoutBuilder:
+    // الأول بيرمي مع الأبناء المرنة، والتاني ما بيدعمش الأبعاد الجوهرية).
+    final stackedName = measure(reciterName, nameStyle, stackedTextWidth);
+    final stackedStatus = measure(statusLine, statusStyle, stackedTextWidth);
+    final rowName = measure(reciterName, nameStyle, horizontalTextWidth);
+    final rowStatus = measure(statusLine, statusStyle, horizontalTextWidth);
+    final blockHeight = stacked
+        ? stackedName.height + 2 + stackedStatus.height
+        : rowName.height + 2 + rowStatus.height;
+    // حشوة ٦ فوق و٩ تحت (٩ = ٧ للشريط + ٢ ارتفاعه)، وأعلى تحكم ٤٨.
+    final controlsHeight = onRepeat != null ? 48.0 : 40.0;
+    final contentHeight = stacked
+        ? blockHeight + 6 + controlsHeight
+        : (blockHeight + (narrow ? 6 : 0) > controlsHeight
+            ? blockHeight + (narrow ? 6 : 0)
+            : controlsHeight);
+    final cardHeight =
+        (6 + contentHeight + 9) > height ? (6 + contentHeight + 9) : height;
 
     Widget bar(double value) => LinearProgressIndicator(
           value: value,
@@ -243,10 +276,9 @@ class ReadingPlayerCard extends StatelessWidget {
           )
         : null;
 
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: height),
-      child: IntrinsicHeight(
-        child: Container(
+    return SizedBox(
+      height: cardHeight,
+      child: Container(
           decoration: BoxDecoration(
             // سطح بـ.96 + حد بلون التمييز .14 + ظل 0 16 34.
             color: colors.surface.withValues(alpha: 0.96),
@@ -322,7 +354,6 @@ class ReadingPlayerCard extends StatelessWidget {
             ],
           ),
         ),
-      ),
     );
   }
 }
