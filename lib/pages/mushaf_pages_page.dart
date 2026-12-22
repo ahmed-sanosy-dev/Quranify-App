@@ -23,6 +23,7 @@ import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/pages/tafsir_sheet.dart';
 import 'package:quran_fi/services/khatma_run.dart';
 import 'package:quran_fi/page_manager.dart';
+import 'package:quran_fi/services/diagnostics.dart';
 import 'package:quran_fi/services/mushaf_pages.dart';
 import 'package:quran_fi/services/mushaf_position.dart';
 import 'package:quran_fi/services/translation_source.dart';
@@ -701,6 +702,10 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
   @override
   Widget build(BuildContext context) {
     debugMushafShellBuilds++;
+    if (diagnosticsEnabled()) {
+      // ignore: avoid_print
+      print('mushaf_shell_builds=$debugMushafShellBuilds');
+    }
     final colors = Theme.of(context).colorScheme;
     final pages = _pages;
 
