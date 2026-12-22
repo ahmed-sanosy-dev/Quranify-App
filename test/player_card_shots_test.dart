@@ -65,11 +65,20 @@ void main() {
     final theme = kMihrabTheme.themeData;
 
     // عرضين: ٣٩٠ (الكارت ٣٥٨) و٣٢٠ (الكارت ٢٨٨ = العرض − حاشية ١٦×٢).
+    final overflows = <String>[];
+
     Future<void> shot(String name,
-        {required int repeatTimes, double cardWidth = 358}) async {
+        {required int repeatTimes,
+        double cardWidth = 358,
+        double textScale = 1.0}) async {
       final key = GlobalKey();
       await tester.pumpWidget(MaterialApp(
         theme: theme,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
         home: Directionality(
           textDirection: TextDirection.rtl,
           child: Scaffold(
@@ -105,6 +114,12 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
+      // overflow مش «شكل»: RenderFlex overflow بيرمي استثناء في الاختبار.
+      final exception = tester.takeException();
+      if (exception != null) overflows.add('$name: $exception');
+      // ignore: avoid_print
+      print('overflow $name card=$cardWidth scale=$textScale '
+          '=${exception == null ? 'none' : 'OVERFLOW'}');
 
       final boundary =
           key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -128,7 +143,7 @@ void main() {
           .first);
       final cardRect = tester.getRect(find.byType(ReadingPlayerCard));
       // ignore: avoid_print
-      print('name_block $name card=$cardWidth '
+      print('name_block $name card=$cardWidth scale=$textScale '
           'fontSize=${nameWidget.style!.fontSize} '
           'lines=${nameWidget.maxLines} '
           'truncated=${para.didExceedMaxLines} '
@@ -136,6 +151,7 @@ void main() {
           'statusH=${statusRect.height.toStringAsFixed(1)} '
           'blockH=${(statusRect.bottom - nameRect.top).toStringAsFixed(1)} '
           'rowH=${rowRect.height.toStringAsFixed(1)} '
+          'marginH=${(rowRect.height - (statusRect.bottom - nameRect.top)).toStringAsFixed(1)} '
           'cardH=${cardRect.height.toStringAsFixed(1)}');
 
       final bytes = png!;
@@ -171,5 +187,13 @@ void main() {
     // لازم يستوعب ٣٢+٤٠+٣٢+٤٨ + فراغات + نص من غير قص.
     await shot('player_card_320_repeat_3', repeatTimes: 3, cardWidth: 288);
     await shot('player_card_320_repeat_off', repeatTimes: 0, cardWidth: 288);
+    // تكبير خط النظام: ١٣٠٪ و٢٠٠٪ على ٣٢٠ — الكارت بياخد ارتفاعه من
+    // `minHeight` فبيكبر بدل ما الاسم يتقصّ، ومفيش تثبيت لمقياس النظام.
+    await shot('player_card_320_scale130', repeatTimes: 3,
+        cardWidth: 288, textScale: 1.3);
+    await shot('player_card_320_scale200', repeatTimes: 3,
+        cardWidth: 288, textScale: 2.0);
+    await shot('player_card_390_scale200', repeatTimes: 3, textScale: 2.0);
+    expect(overflows, isEmpty, reason: 'overflow في: $overflows');
   });
 }

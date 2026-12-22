@@ -130,8 +130,16 @@ class ReadingPlayerCard extends StatelessWidget {
           backgroundColor: colors.outlineVariant,
           valueColor: AlwaysStoppedAnimation<Color>(colors.primary),
         );
-    return Container(
-      height: height,
+    // العرض بيحدد إن كنا على شاشة ضيقة (٣٢٠): وقتها بناخد الفراغات
+    // (حشوة ١٦→١٢ وفراغات ٨→٤) عشان بلوك النص يبقى له هامش حقيقي.
+    return LayoutBuilder(builder: (context, constraints) {
+      final narrow = constraints.maxWidth.isFinite && constraints.maxWidth <= 300;
+      final hPad = narrow ? 12.0 : TarteelTokens.spaceMd;
+      final gap = narrow ? 4.0 : TarteelTokens.spaceXs;
+      return Container(
+      // **حد أدنى** مش ارتفاع ثابت: لو المستخدم كبّر خط النظام، الكارت بيكبر
+      // بدل ما الاسم يتقصّ. (٧٠dp هو الارتفاع عند ١٠٠٪.)
+      constraints: const BoxConstraints(minHeight: height),
       decoration: BoxDecoration(
         // سطح بـ.96 + حد بلون التمييز .14 + ظل 0 16 34.
         color: colors.surface.withValues(alpha: 0.96),
@@ -144,10 +152,7 @@ class ReadingPlayerCard extends StatelessWidget {
           Padding(
             // ٦ مش ١٠: الكارت ٦٢ وحد ١+١، فالحشوة الرأسية لازم تسيب ٤٨
             // لصف الأزرار — وإلا مساحة لمس التكرار بتنضغط لـ٤٠ (مقيس).
-            padding: const EdgeInsets.symmetric(
-              horizontal: TarteelTokens.spaceMd,
-              vertical: 6,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 6),
             child: Row(
               children: [
                 // الأزرار على الشمال، والاسم والحالة على اليمين (RTL).
@@ -156,16 +161,16 @@ class ReadingPlayerCard extends StatelessWidget {
                   tooltip: 'الآية السابقة',
                   onTap: onPrevious,
                 ),
-                const SizedBox(width: TarteelTokens.spaceXs),
+                SizedBox(width: gap),
                 _PlayButton(playing: playing, onTap: onPlayPause),
-                const SizedBox(width: TarteelTokens.spaceXs),
+                SizedBox(width: gap),
                 _SideButton(
                   icon: Icons.skip_previous,
                   tooltip: 'الآية التالية',
                   onTap: onNext,
                 ),
                 if (onRepeat != null) ...[
-                  const SizedBox(width: TarteelTokens.spaceXs),
+                  SizedBox(width: gap),
                   if (repeatTimesListenable == null)
                     _RepeatButton(times: repeatTimes, onTap: onRepeat!)
                   else
@@ -177,7 +182,12 @@ class ReadingPlayerCard extends StatelessWidget {
                 ],
                 const SizedBox(width: TarteelTokens.spaceMd),
                 Expanded(
-                  child: Column(
+                  // على العرض الضيق: ٣dp فوق وتحت النص — بلوك النص ٥٦dp كان
+                  // بيساوي الصف بالظبط (هامش صفر)، والكارت بقى بياخد ارتفاعه
+                  // من `minHeight` فبيكبر ٦dp بدل ما النص يلزق في الحدين.
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: narrow ? 3 : 0),
+                    child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -212,6 +222,7 @@ class ReadingPlayerCard extends StatelessWidget {
                       ),
                     ],
                   ),
+                  ),
                 ),
               ],
             ),
@@ -240,7 +251,8 @@ class ReadingPlayerCard extends StatelessWidget {
           ),
         ],
       ),
-    );
+      );
+    });
   }
 }
 
