@@ -260,12 +260,20 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     pm.progressNotifier.addListener(_onSurahProgress);
     _surahSub ??= getIt<AudioHandler>().mediaItem.listen((item) {
       if (!mounted) return;
-      // عنصر جديد ⇒ إما تلاوة متصلة بدأت أو آية-آية بدأت؛ الاتنين بيعيدوا الرسم.
+      // ٢٢ ديسمبر ٢٠٢٦ — القياس: الصفحة كانت بتتبني **٦٫٦ مرة لكل نبضة موضع**
+      // (٧٦٧ بناء / ١١٧ نبضة في ~٢٣ ثانية). السبب هنا: `mediaItem` بيتبعت
+      // كتير أثناء التشغيل (كل تحديث حالة)، والكود كان بيعمل `setState` على
+      // **كل** إرسال حتى لو العنصر نفسه ما اتغيّرش. بقى بيعيد الرسم لما
+      // المعرّف يتغيّر بس.
+      final id = item?.id;
+      if (id == _lastMediaItemId) return;
+      _lastMediaItemId = id;
       setState(() {});
     });
   }
 
   StreamSubscription<MediaItem?>? _surahSub;
+  String? _lastMediaItemId;
   String _reciterName = '';
   StreamSubscription<PlaybackState>? _playbackSub;
 
