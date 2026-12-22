@@ -120,6 +120,46 @@ PYD
 }
 
 
+
+# goto_reading — من أول وجديد لسطح المصحف. كل بند بيمشي لوحده عشان فشل
+# بند ما يسحبش اللي بعده (الرن اللي فات: البطاقة فتحت مرة واحدة بس).
+# ٢٢ ديسمبر ٢٠٢٦ — رن 50966846343: `reading_entry=NO_SURAH` والـdescs بتاعة
+# الإعدادات طلعت «Open account menu | Search… | Voice search» — يعني تطبيق
+# جوجل كان في المقدمة، مش ترتيل. الفلو كله اتخطى والقياس ضاع (وبوابة الأدلة
+# فشّلت الرن، وده اللي عايزينه). قبل أي خطوة تفاعل: نتأكد مين في المقدمة.
+# ٢٢ ديسمبر ٢٠٢٦ — `mResumedActivity` مش موجود في أندرويد ١٥+ (الـdumpsys
+# بيرجّع فاضي)، فـensure_app كانت بتفشل دايمًا. بنقرا تلات إشارات.
+current_focus() {
+  F="$(adb shell dumpsys activity activities 2>/dev/null \
+        | grep -m1 -E 'mResumedActivity|topResumedActivity' | tr -d '\r')"
+  if [ -z "$F" ]; then
+    F="$(adb shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus|mFocusedApp' | tr -d '\r')"
+  fi
+  printf '%s' "$F"
+}
+
+ensure_app() {
+  for i in 1 2 3; do
+    F="$(current_focus)"
+    case "$F" in
+      *com.tarteel.app*) say "foreground_ok=$F"; return 0;;
+    esac
+    if [ -z "$F" ]; then
+      # مفيش إشارة أصلًا: منقدرش نحكم — بنعمل am start وبنكمّل بدل ما نفشل الفلو.
+      say "foreground_signal=none"
+      adb shell am start -W -n "$APP/com.tarteel.app.MainActivity" >/dev/null 2>&1
+      sleep 4
+      return 0
+    fi
+    say "foreground_fix[$i]=$F"
+    adb shell am start -W -n "$APP/com.tarteel.app.MainActivity" >/dev/null 2>&1
+    sleep 4
+  done
+  say "foreground_fail=1"
+  return 1
+}
+
+
 cat > "$DIR/ui.py" <<'PYEOF'
 import re, sys
 def nodes(path):
@@ -826,45 +866,6 @@ open_verse_card() {
       return 0
     fi
   done <<< "$targets"
-  return 1
-}
-
-
-# goto_reading — من أول وجديد لسطح المصحف. كل بند بيمشي لوحده عشان فشل
-# بند ما يسحبش اللي بعده (الرن اللي فات: البطاقة فتحت مرة واحدة بس).
-# ٢٢ ديسمبر ٢٠٢٦ — رن 50966846343: `reading_entry=NO_SURAH` والـdescs بتاعة
-# الإعدادات طلعت «Open account menu | Search… | Voice search» — يعني تطبيق
-# جوجل كان في المقدمة، مش ترتيل. الفلو كله اتخطى والقياس ضاع (وبوابة الأدلة
-# فشّلت الرن، وده اللي عايزينه). قبل أي خطوة تفاعل: نتأكد مين في المقدمة.
-# ٢٢ ديسمبر ٢٠٢٦ — `mResumedActivity` مش موجود في أندرويد ١٥+ (الـdumpsys
-# بيرجّع فاضي)، فـensure_app كانت بتفشل دايمًا. بنقرا تلات إشارات.
-current_focus() {
-  F="$(adb shell dumpsys activity activities 2>/dev/null \
-        | grep -m1 -E 'mResumedActivity|topResumedActivity' | tr -d '\r')"
-  if [ -z "$F" ]; then
-    F="$(adb shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus|mFocusedApp' | tr -d '\r')"
-  fi
-  printf '%s' "$F"
-}
-
-ensure_app() {
-  for i in 1 2 3; do
-    F="$(current_focus)"
-    case "$F" in
-      *com.tarteel.app*) say "foreground_ok=$F"; return 0;;
-    esac
-    if [ -z "$F" ]; then
-      # مفيش إشارة أصلًا: منقدرش نحكم — بنعمل am start وبنكمّل بدل ما نفشل الفلو.
-      say "foreground_signal=none"
-      adb shell am start -W -n "$APP/com.tarteel.app.MainActivity" >/dev/null 2>&1
-      sleep 4
-      return 0
-    fi
-    say "foreground_fix[$i]=$F"
-    adb shell am start -W -n "$APP/com.tarteel.app.MainActivity" >/dev/null 2>&1
-    sleep 4
-  done
-  say "foreground_fail=1"
   return 1
 }
 
