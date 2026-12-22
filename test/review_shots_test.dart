@@ -54,24 +54,43 @@ void main() {
 
   setUpAll(() async {
     mushaf = await const QuranRepository().load();
-    // الخط العربي مش مربوط في الريبو، فبدون تحميله الصور بتطلع مربعات.
-    final font = File('/tmp/f1.ttf');
-    if (font.existsSync()) {
-      final loader = FontLoader(TarteelTokens.bodyFontFamily)
-        ..addFont(Future<ByteData>.value(
-          ByteData.view(font.readAsBytesSync().buffer),
+    // الخطوط من `assets/fonts` بتاعة التطبيق نفسه — مش من مسار على جهاز
+    // المطوّر. قبل كده كان بيقرا `/tmp/f1.ttf` وأيقونات من مسار Flutter
+    // المحلي، والاتنين مش موجودين على runner الـCI، فكل صور الأسطح كانت
+    // بتطلع مربّعات (tofu) — صورة مش صالحة كدليل بصري.
+    const families = <String, List<String>>{
+      TarteelTokens.bodyFontFamily: <String>[
+        'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+        'assets/fonts/IBMPlexSansArabic-Medium.ttf',
+        'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
+      ],
+      'ReemKufi': <String>[
+        'assets/fonts/ReemKufi-Regular.ttf',
+        'assets/fonts/ReemKufi-Medium.ttf',
+      ],
+    };
+    for (final entry in families.entries) {
+      final loader = FontLoader(entry.key);
+      for (final path in entry.value) {
+        if (!File(path).existsSync()) continue;
+        loader.addFont(Future<ByteData>.value(
+          ByteData.view(File(path).readAsBytesSync().buffer),
         ));
+      }
       await loader.load();
     }
-    // أيقونات Material: بدونها الأيقونات بتطلع مربعات في الصور.
-    final icons = File(
-        '/home/sandbox/dev/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-    if (icons.existsSync()) {
-      final loader = FontLoader('MaterialIcons')
-        ..addFont(Future<ByteData>.value(
-          ByteData.view(icons.readAsBytesSync().buffer),
-        ));
-      await loader.load();
+    // أيقونات Material: من SDK نفسه (موجود في كاش Flutter على الـCI).
+    final root = Platform.environment['FLUTTER_ROOT'];
+    if (root != null) {
+      final icons = File(
+          '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+      if (icons.existsSync()) {
+        final loader = FontLoader('MaterialIcons')
+          ..addFont(Future<ByteData>.value(
+            ByteData.view(icons.readAsBytesSync().buffer),
+          ));
+        await loader.load();
+      }
     }
   });
 
