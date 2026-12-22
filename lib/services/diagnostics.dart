@@ -14,7 +14,8 @@
 /// مسار مطلق بره المشروع في `lib/`، وده اللي `no_absolute_paths_test`
 /// بيحرسه. قياس الإطارات على الجهاز بيجي من `dumpsys gfxinfo` في أداة
 /// المحاكي، مش من مجسّ جوه التطبيق.
-// فرع قياس فقط (tarteel/measure-after): التشخيص مفتوح عن قصد. مش للمستخدم.
-const bool kDiagnosticsBuildDefault = true;
+// فرع قياس فقط (tarteel/measure-after): التشخيص مقفول زي النسخة العادية،
+// والعدّاد بيطبع مباشرة (تحت) — التشخيص المفتوح كان بيخلي شجرة الدلالات فاضية.
+const bool kDiagnosticsBuildDefault = false;
 
 bool diagnosticsEnabled() => kDiagnosticsBuildDefault;
