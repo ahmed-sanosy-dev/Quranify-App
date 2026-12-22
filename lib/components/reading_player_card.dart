@@ -130,10 +130,14 @@ class ReadingPlayerCard extends StatelessWidget {
           backgroundColor: colors.outlineVariant,
           valueColor: AlwaysStoppedAnimation<Color>(colors.primary),
         );
-    // العرض بيحدد إن كنا على شاشة ضيقة (٣٢٠): وقتها بناخد الفراغات
+    // عرض الشاشة بيحدد إن كنا على شاشة ضيقة (٣٢٠): وقتها بناخد الفراغات
     // (حشوة ١٦→١٢ وفراغات ٨→٤) عشان بلوك النص يبقى له هامش حقيقي.
-    return LayoutBuilder(builder: (context, constraints) {
-      final narrow = constraints.maxWidth.isFinite && constraints.maxWidth <= 300;
+    //
+    // من `MediaQuery` مش `LayoutBuilder`: الكارت بيتقاس بـ`IntrinsicHeight`
+    // عشان ارتفاعه ييجي من محتواه، و`LayoutBuilder` بيرمي assertion جوه
+    // قياس الأبعاد الجوهرية.
+    final narrow = MediaQuery.sizeOf(context).width <= 332;
+    {
       final hPad = narrow ? 12.0 : TarteelTokens.spaceMd;
       final gap = narrow ? 4.0 : TarteelTokens.spaceXs;
       // **حد أدنى** مش ارتفاع ثابت، والارتفاع بيجي من محتوى الكارت نفسه
@@ -258,7 +262,7 @@ class ReadingPlayerCard extends StatelessWidget {
         ),
       ),
       );
-    });
+    }
   }
 }
 
