@@ -103,6 +103,7 @@ void main() {
                   child: SizedBox(
                     width: cardWidth,
                     child: ReadingPlayerCard(
+                      availableWidth: cardWidth,
                       reciterName: 'مشاري راشد العفاسي',
                       statusLine: 'الآية ٥ من ٣٠',
                       playing: true,
@@ -150,7 +151,11 @@ void main() {
           .first);
       final cardRect = tester.getRect(find.byType(ReadingPlayerCard));
       // ignore: avoid_print
+      final statusPara =
+          tester.renderObject<RenderParagraph>(find.text('الآية ٥ من ٣٠'));
       print('name_block $name card=$cardWidth scale=$textScale '
+          'layout=${para.size.height > 18.0 * textScale + 0.6 || statusPara.size.height > 18.0 * textScale + 0.6 ? 'stacked?' : 'row?'} '
+          'nameTrunc=${para.didExceedMaxLines} statusTrunc=${statusPara.didExceedMaxLines} '
           'fontSize=${nameWidget.style!.fontSize} '
           'lines=${nameWidget.maxLines} '
           'truncated=${para.didExceedMaxLines} '
@@ -200,7 +205,8 @@ void main() {
         cardWidth: 288, textScale: 1.3);
     await shot('player_card_320_scale200', repeatTimes: 3,
         cardWidth: 288, textScale: 2.0);
-    await shot('player_card_390_scale200', repeatTimes: 3, textScale: 2.0);
+    await shot('player_card_320_scale300', repeatTimes: 3,
+        cardWidth: 288, textScale: 3.0);
     expect(overflows, isEmpty, reason: 'overflow في: $overflows');
   });
 }
