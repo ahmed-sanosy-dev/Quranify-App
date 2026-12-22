@@ -136,10 +136,21 @@ class ReadingPlayerCard extends StatelessWidget {
     // من `MediaQuery` مش `LayoutBuilder`: الكارت بيتقاس بـ`IntrinsicHeight`
     // عشان ارتفاعه ييجي من محتواه، و`LayoutBuilder` بيرمي assertion جوه
     // قياس الأبعاد الجوهرية.
-    final narrow = MediaQuery.sizeOf(context).width <= 332;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final narrow = screenWidth <= 332;
     {
       final hPad = narrow ? 12.0 : TarteelTokens.spaceMd;
       final gap = narrow ? 4.0 : TarteelTokens.spaceXs;
+      // عرض اسم القارئ محسوب من نفس هندسة الصف (مش من LayoutBuilder —
+      // الكارت بيتقاس بـIntrinsicHeight، والـLayoutBuilder ما بيدعمش
+      // الأبعاد الجوهرية).
+      final nameMaxWidth = screenWidth -
+          sideInset * 2 -
+          2 -
+          hPad * 2 -
+          (32 + gap + playButtonSize + gap + 32) -
+          (onRepeat != null ? gap + 48 : 0) -
+          TarteelTokens.spaceMd;
       // **حد أدنى** مش ارتفاع ثابت، والارتفاع بيجي من محتوى الكارت نفسه
       // (`IntrinsicHeight`): عند ١٠٠٪ المحتوى ٧٠dp، وعند تكبير خط النظام
       // بيكبر معاه بدل ما الاسم يتقصّ. `minHeight` لوحده ما كانش كفاية —
@@ -209,6 +220,7 @@ class ReadingPlayerCard extends StatelessWidget {
                       // من غير ما الكارت يكبر، وعلى الشاشة اللي فيها أقل مساحة.
                       _NameText(
                         text: reciterName,
+                        maxWidth: nameMaxWidth,
                         style: TextStyle(
                           fontFamily: TarteelTokens.bodyFontFamily,
                           fontSize: kNameFontSize,
@@ -418,36 +430,37 @@ class _SideButton extends StatelessWidget {
 /// — مع `maxWidth` بيرجع عرض مقصوص فالمقارنة تبقى صحيحة دايمًا والنص ما
 /// بيتحولش لسطرين أبدًا. وبيحترم `TextScaler` بتاع النظام.
 class _NameText extends StatelessWidget {
-  const _NameText({required this.text, required this.style});
+  const _NameText({
+    required this.text,
+    required this.style,
+    required this.maxWidth,
+  });
 
   final String text;
   final TextStyle style;
 
+  /// العرض المتاح للاسم، محسوب من هندسة الصف في [ReadingPlayerCard.build].
+  final double maxWidth;
+
   @override
   Widget build(BuildContext context) {
-    final scaler = MediaQuery.textScalerOf(context);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final maxWidth = constraints.maxWidth;
-        var lines = 1;
-        if (maxWidth.isFinite && maxWidth > 0) {
-          final painter = TextPainter(
-            text: TextSpan(text: text, style: style),
-            maxLines: 1,
-            textDirection: Directionality.of(context),
-            textScaler: scaler,
-          )..layout();
-          final oneLine = painter.width <= maxWidth + 0.5;
-          painter.dispose();
-          lines = oneLine ? 1 : 2;
-        }
-        return Text(
-          text,
-          maxLines: lines,
-          overflow: TextOverflow.ellipsis,
-          style: style,
-        );
-      },
+    var lines = 1;
+    if (maxWidth.isFinite && maxWidth > 0) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        maxLines: 1,
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      final oneLine = painter.width <= maxWidth + 0.5;
+      painter.dispose();
+      lines = oneLine ? 1 : 2;
+    }
+    return Text(
+      text,
+      maxLines: lines,
+      overflow: TextOverflow.ellipsis,
+      style: style,
     );
   }
 }
