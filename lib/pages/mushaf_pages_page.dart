@@ -702,10 +702,8 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
   @override
   Widget build(BuildContext context) {
     debugMushafShellBuilds++;
-    if (diagnosticsEnabled()) {
-      // ignore: avoid_print
-      print('mushaf_shell_builds=$debugMushafShellBuilds');
-    }
+    // ignore: avoid_print
+    print('mushaf_shell_builds=$debugMushafShellBuilds');
     final colors = Theme.of(context).colorScheme;
     final pages = _pages;
 
