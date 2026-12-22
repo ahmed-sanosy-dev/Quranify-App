@@ -381,12 +381,15 @@ class _AutoFitName extends StatelessWidget {
         final maxWidth = constraints.maxWidth;
         if (maxWidth.isFinite && maxWidth > 0) {
           while (size > ReadingPlayerCard.kMinNameFontSize) {
+            // `layout()` بلا حد أقصى: مع `maxWidth` بيقصّ العرض على المتاح
+            // فالمقارنة تبقى صحيحة دايمًا والنص ما يصغّرش أبدًا (الغلطة
+            // اللي ظهرت في القياس: ١١٫٥ على ٣٢٠ وtruncated=true).
             final painter = TextPainter(
               text: TextSpan(text: text, style: style.copyWith(fontSize: size)),
               maxLines: 1,
               textDirection: Directionality.of(context),
               textScaler: scaler,
-            )..layout(maxWidth: maxWidth);
+            )..layout();
             final fits = painter.width <= maxWidth + 0.5;
             painter.dispose();
             if (fits) break;
