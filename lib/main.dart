@@ -26,6 +26,7 @@ import 'package:quran_fi/pages/surahs_page.dart';
 import 'package:quran_fi/services/api.dart';
 import 'package:quran_fi/services/surah_search.dart';
 import 'package:quran_fi/services/boot.dart';
+import 'package:quran_fi/services/frame_timings_probe.dart';
 import 'package:quran_fi/services/reminder_boot.dart';
 import 'package:quran_fi/services/home_widget.dart';
 import 'package:quran_fi/services/playback_speed.dart';
@@ -44,6 +45,9 @@ final GlobalKey<NavigatorState> tarteelNavigatorKey =
     GlobalKey<NavigatorState>();
 
 Future<void> main() async {
+  // مجسّ زمن الإطارات: بيطبع أسوأ ١٠ إطارات كل ٥ ثواني (build/raster/total).
+  // مؤقت للتشخيص — بيتشال قبل أي نسخة تطلع للمستخدم.
+  installFrameTimingsProbe();
   WidgetsFlutterBinding.ensureInitialized();
   // FR: فتح التطبيق لا ينتظر خدمة الصوت إطلاقًا. انظر lib/services/boot.dart
   // وlib/services/deferred_audio_handler.dart (عيب «تجمد المشغل» ١٠ ديسمبر ٢٠٢٦).
