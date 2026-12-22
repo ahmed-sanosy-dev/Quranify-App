@@ -120,7 +120,7 @@ void main() {
         reason: 'ارتفاع مساحة اللمس أقل من ٤٨: $size');
     expect(tester.getSize(find.byType(ReadingPlayerCard)).height,
         ReadingPlayerCard.height,
-        reason: 'ارتفاع الكارت ٦٢dp ما يتغيّرش');
+        reason: 'ارتفاع الكارت لازم يفضل = ReadingPlayerCard.height (٧٠dp)');
   });
 
   testWidgets('زر التلاوة في الرأس بيبدأ السورة، وبيتحوّل لإيقاف بعد التشغيل',

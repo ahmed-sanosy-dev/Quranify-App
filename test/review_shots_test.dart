@@ -253,11 +253,18 @@ void main() {
     await settle(tester);
     await tester.pumpAndSettle();
     final lastRect = tester.getRect(find.text('إيقاف تكرار الآية'));
-    // الرقم نفسه في اللوج: «الشيت بيعدّي» بدون رقم مش دليل، والفرق بين
-    // خط الاختبار الافتراضي وخط التطبيق الحقيقي كان ٤px (٨١٦ مقابل ٨١١).
+    // الرقم نفسه في اللوج: «الشيت بيعدّي» بدون رقم مش دليل.
+    //
+    // **الحد ده بيتغيّر مع الخط المحمّل.** قبل ما الاختبار يحمّل خطوط
+    // التطبيق (setUpAll فوق) كان بيقيس بخط الاختبار الافتراضي وطلع ٨١٦
+    // وفشّل — وده رقم مش موجود في التطبيق اللي بيتسلّم. مع `IBMPlexSansArabic`
+    // الحقيقي الرقم ٨٠٩. اللي بيشحن هو الرقم التاني، فالاعتماد عليه بس.
     // ignore: avoid_print
-    print('sheet_last_bottom=${lastRect.bottom} limit=812 height=844');
-    expect(lastRect.bottom, lessThan(812));
+    print('sheet_last_bottom=${lastRect.bottom} limit=812 height=844 '
+        'font=${TarteelTokens.bodyFontFamily}');
+    expect(lastRect.bottom, lessThan(812),
+        reason: 'الشيت بيعدّي ٨١٢ — الرقم بيتقاس بخط التطبيق المحمّل في '
+            'setUpAll، مش بخط الاختبار الافتراضي');
     await capture(tester, 'repeat-menu');
   });
 

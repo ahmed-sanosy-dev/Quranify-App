@@ -36,7 +36,15 @@ class ReadingPlayerCard extends StatelessWidget {
     this.onRepeat,
   });
 
-  static const double height = 62;
+  /// ٧٠dp مش ٦٢ (٢٢ ديسمبر ٢٠٢٦): الكارت ٦٢ كان بيحشر زرار ٤٢dp في صف ٤٨،
+  /// فبين حرف الزرار السفلي وشريط التقدّم ١dp بس — بيتقري كأن الزرار راكب
+  /// على الشريط — وظل الزرار (تمويه ١٦ وإزاحة ٤) بيرسم ~٢٠dp تحت الزرار
+  /// فيخرج من حد الكارت ويتقصّ عند حدّه. القياس من صورة ٣×:
+  /// قطر الزرار ٤٢dp · حرف الزرار السفلي على ٥١dp من حرف الكارت العلوي ·
+  /// شريط التقدّم على ٥٢dp · حرف الكارت السفلي ٦٢dp → ١dp فراغ و١٠dp ظل
+  /// خارج الحد. بعد التغيير: كارت ٧٠ · زرار ٤٠ · تمويه ١٠ وإزاحة ٢ →
+  /// ٦dp بين الزرار والشريط و١٤dp تحت الزرار، والظل بيسيب ٢dp جوه الحد.
+  static const double height = 70;
   static const double radius = 20;
   static const double sideInset = 16;
 
@@ -53,7 +61,7 @@ class ReadingPlayerCard extends StatelessWidget {
       TarteelNavGeometry.barBottom(context) +
       TarteelBottomNav.barHeight +
       gapAboveNav;
-  static const double playButtonSize = 42;
+  static const double playButtonSize = 40;
 
   /// المسافة بين آخر المحتوى والمشغّل.
   static const double contentGap = 12;
@@ -292,12 +300,14 @@ class _PlayButton extends StatelessWidget {
             color: playing ? colors.primary : Colors.transparent,
             border:
                 playing ? null : Border.all(color: colors.primary, width: 1.5),
+            // تمويه ١٠ وإزاحة ٢ مش ١٦ و٤: التوهّج الكبير كان بيخرج من
+            // الكارت ويتقصّ على حدّه. بالقياس ده بيسيب ٢dp جوه الحد.
             boxShadow: playing
                 ? [
                     BoxShadow(
-                      color: colors.primary.withValues(alpha: 0.35),
-                      blurRadius: 16,
-                      offset: const Offset(0, 4),
+                      color: colors.primary.withValues(alpha: 0.30),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
                     ),
                   ]
                 : null,

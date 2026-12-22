@@ -64,7 +64,9 @@ void main() {
 
     final theme = kMihrabTheme.themeData;
 
-    Future<void> shot(String name, {required int repeatTimes}) async {
+    // عرضين: ٣٩٠ (الكارت ٣٥٨) و٣٢٠ (الكارت ٢٨٨ = العرض − حاشية ١٦×٢).
+    Future<void> shot(String name,
+        {required int repeatTimes, double cardWidth = 358}) async {
       final key = GlobalKey();
       await tester.pumpWidget(MaterialApp(
         theme: theme,
@@ -83,7 +85,7 @@ void main() {
                   padding: const EdgeInsets.all(24),
                   color: theme.colorScheme.surface,
                   child: SizedBox(
-                    width: 358,
+                    width: cardWidth,
                     child: ReadingPlayerCard(
                       reciterName: 'مشاري راشد العفاسي',
                       statusLine: 'الآية ٥ من ٣٠',
@@ -141,5 +143,10 @@ void main() {
     // ٣) بلا نهاية.
     await shot('player_card_repeat_inf', repeatTimes: -1);
     expect(find.text('∞'), findsOneWidget);
+
+    // نفس الحالات على ٣٢٠ عرض (أصغر شاشة مدعومة): الكارت ٢٨٨، والصف
+    // لازم يستوعب ٣٢+٤٠+٣٢+٤٨ + فراغات + نص من غير قص.
+    await shot('player_card_320_repeat_3', repeatTimes: 3, cardWidth: 288);
+    await shot('player_card_320_repeat_off', repeatTimes: 0, cardWidth: 288);
   });
 }
