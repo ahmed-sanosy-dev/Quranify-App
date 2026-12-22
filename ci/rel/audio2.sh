@@ -69,7 +69,17 @@ PYEOF
 ms() { python3 "$DIR/ms.py" "$DIR/media_session_full.txt"; }
 
 say "== 1) تنزيل الـAPK =="
-curl -sSL -o "$APK" "$APK_URL"
+# ٢٢ ديسمبر ٢٠٢٦ — رن 50951332966 نزّل v1.0.23-test ومرّره في APK_PATH،
+# والسكربت نزّل الافتراضي v1.0.22-test وقاس عليه: «success» على نسخة غلط.
+# لو الـworkflow حدّد APK_PATH، هو اللي بيتقاس — مش الافتراضي.
+if [ -n "${APK_PATH:-}" ] && [ -f "${APK_PATH}" ]; then
+  APK="$APK_PATH"
+  APK_URL="${AUDIT_APK_URL:-workflow:$APK_PATH}"
+  say "apk_source=workflow path=$APK_PATH"
+else
+  curl -sSL -o "$APK" "$APK_URL"
+  say "apk_source=download"
+fi
 BYTES="$(stat -c%s "$APK" 2>/dev/null || echo 0)"
 SHA="$(sha256sum "$APK" | cut -d' ' -f1)"
 say "apk_url=$APK_URL"
@@ -87,6 +97,11 @@ adb install -r -g "$APK" > "$DIR/install.txt" 2>&1
 VC="$(adb shell dumpsys package $APP | grep -m1 versionCode | tr -d '\r' | sed 's/^ *//')"
 say "install=$(tr '\n' ' ' < "$DIR/install.txt" | cut -c1-100)"
 say "installed_$VC"
+# هوية الـAPK اللي اتقاس فعلًا: الاسم والنسخة والبصمة. أي تقرير بيبدأ بيها.
+VNAME="$(adb shell dumpsys package $APP | grep -m1 versionName | tr -d '\r' | awk -F= '{print $2}')"
+say "apk_versionName=$VNAME"
+printf 'url=%s\nbytes=%s\nsha256=%s\nversionCode=%s\nversionName=%s\n' \
+  "$APK_URL" "$BYTES" "$SHA" "$VC" "$VNAME" > "$DIR/apk_identity.txt"
 
 adb shell am start -W -n "$APP/com.tarteel.app.MainActivity" > "$DIR/start.txt" 2>&1
 sleep 4
