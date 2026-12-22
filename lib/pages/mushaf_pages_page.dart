@@ -221,10 +221,6 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
   /// حالة المشغّل داخل الصفحة (§١٩٫٤).
   bool _playing = false;
 
-  /// تقدّم السورة في التلاوة المتصلة (٠..١)، من مشغّل السورة مش من الآية.
-  /// (ده لسه بيتبني مع الصفحة؛ تحويله لإشارة زي كارت الآية شغل تالي.)
-  double _surahProgress = 0;
-
   /// الفاصل بين آخر نص وكارت المشغّل العائم.
   ///
   /// مقيس: منطقة النص بتنتهي عند ٧٧٤ على شاشة ٨٤٤ (سطر «صفحة/جزء» تحتها)،
@@ -238,6 +234,14 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     return getIt<PageManager>().currentSurahId;
   }
 
+  /// تقدّم السورة المتصلة كإشارة للكارت — **من غير** `setState` على الصفحة.
+  ///
+  /// ٢٢ ديسمبر ٢٠٢٦: القياس على الجهاز (`mushaf_shell_builds`) طلع ٨٣٥ إعادة
+  /// بناء للصفحة في نافذة دوسة واحدة (~٤٢/ثانية). بعد ما التقدّم والتكرار
+  /// انتقلوا للكارت (الآية-آية) نزل لـ٦٨١ — يعني كان فاضل مصدر تاني بيبني
+  /// الصفحة كلها: المستمع ده. دلوقتي بيحدّث إشارة بس.
+  final ValueNotifier<double> _surahProgressSignal = ValueNotifier<double>(0);
+
   void _onSurahProgress() {
     if (!mounted || !getIt.isRegistered<PageManager>()) return;
     final state = getIt<PageManager>().progressNotifier.value;
@@ -245,8 +249,8 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     final value = total <= 0
         ? 0.0
         : (state.current.inMilliseconds / total).clamp(0.0, 1.0).toDouble();
-    if ((value - _surahProgress).abs() < 0.005) return;
-    setState(() => _surahProgress = value);
+    if ((value - _surahProgressSignal.value).abs() < 0.005) return;
+    _surahProgressSignal.value = value;
   }
 
   /// بيتابع مشغّل السورة: العنصر اللي شغّال + تقدّمه.
@@ -509,6 +513,7 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     _surahSub = null;
     if (MushafPagesPage.debugState == this) MushafPagesPage.debugState = null;
     _playingWord.dispose();
+    _surahProgressSignal.dispose();
     if (getIt.isRegistered<PageManager>()) {
       getIt<PageManager>().progressNotifier.removeListener(_onSurahProgress);
     }
@@ -750,7 +755,8 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
                     _playing ? 'تلاوة متصلة' : 'تلاوة متصلة · موقوفة',
                 playing: _playing,
                 // تقدّم السورة مش داخل الآية (§١٩٫٤).
-                progress: _surahProgress,
+                progress: 0,
+                progressListenable: _surahProgressSignal,
                 onPlayPause: _togglePlayPause,
                 onPrevious: () => getIt<AudioHandler>().skipToPrevious(),
                 onNext: () => getIt<AudioHandler>().skipToNext(),
