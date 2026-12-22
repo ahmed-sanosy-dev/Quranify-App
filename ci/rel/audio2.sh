@@ -888,6 +888,17 @@ goto_reading() {
   return 0
 }
 
+# حماية من غلطة «دالة بتُستخدم قبل تعريفها»: في bash الدالة غير المعرّفة
+# بترجع فاضي بدل ما تفشل، فـ`[…]` فاضي في اللوج بيتقري «مفيش داتا» وهو في
+# الحقيقة «الدالة مش موجودة» — ضيّع رن كامل قبل كده. الفحص ده بيوقف السكربت
+# قبل أول خطوة قياس، وبيطبع عدد الدوال اللي اتفحصت.
+for fn in say sum shot dump dump2 tap_text descs surface goto_settings \
+          visit_row relaunch shot_surface wait_xml verse_tap_targets \
+          open_verse_card goto_reading current_focus ensure_app; do
+  declare -F "$fn" >/dev/null || { say "MISSING_FUNC=$fn"; exit 1; }
+done
+say "funcs_checked=19"
+
 relaunch
 shot_surface home_mushaf
 
