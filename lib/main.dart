@@ -48,6 +48,11 @@ Future<void> main() async {
   // مجسّ زمن الإطارات: بيطبع أسوأ ١٠ إطارات كل ٥ ثواني (build/raster/total).
   // مؤقت للتشخيص — بيتشال قبل أي نسخة تطلع للمستخدم.
   installFrameTimingsProbe();
+  // ٢٢ ديسمبر ٢٠٢٦ — شجرة الدلالات متاحة دايمًا: أداة المحاكي بتقرا اللافتات
+  // من `uiautomator dump`، ومن غير الدلالات كل XML بيرجع فاضي (لا descs ولا
+  // text) فكل دوسة باللافتة بتفشل. **مؤقت للتشخيص** — بيتشال قبل أي نسخة
+  // تروح للمستخدم (وبيسقّل القياس شوية، فالرقم اللي هيطلع متحفظ مش متفائل).
+  WidgetsBinding.instance.ensureSemantics();
   WidgetsFlutterBinding.ensureInitialized();
   // FR: فتح التطبيق لا ينتظر خدمة الصوت إطلاقًا. انظر lib/services/boot.dart
   // وlib/services/deferred_audio_handler.dart (عيب «تجمد المشغل» ١٠ ديسمبر ٢٠٢٦).
