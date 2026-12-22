@@ -549,8 +549,13 @@ say "== 13) الثيم بإعادة تشغيل + تنزيل سورة =="
 relaunch() {
   adb shell am force-stop com.tarteel.app >/dev/null 2>&1
   sleep 2
-  adb shell monkey -p com.tarteel.app -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-  sleep 9
+  # monkey بيفشل أحيانًا (بيطبع لا شيء ويرجع كود خطأ). am start أوضح وبيقول النتيجة.
+  OUT="$(adb shell monkey -p com.tarteel.app -c android.intent.category.LAUNCHER 1 2>&1 | tr -d '\r' | tail -2)"
+  say "relaunch_monkey=[$(printf '%s' "$OUT" | tr '\n' ' ' | cut -c1-120)]"
+  sleep 2
+  adb shell am start -W -n "$APP/com.tarteel.app.MainActivity" >/dev/null 2>&1
+  sleep 7
+  say "relaunch_done focus=[$(current_focus | cut -c1-90)]"
 }
 
 relaunch
@@ -864,17 +869,18 @@ ensure_app() {
 }
 
 goto_reading() {
+  say "goto_reading=start"
   relaunch
-  # am start مباشرة: آمنة لو التطبيق أصلًا في المقدمة، وبتضمن إن مش تطبيق تاني فوقه.
-  adb shell am start -W -n "$APP/com.tarteel.app.MainActivity" >/dev/null 2>&1
-  sleep 3
-  ensure_app || return 1
+  ensure_app || { say "goto_reading=fail_foreground"; return 1; }
   dump sr_home
-  if tap_text "$DIR/sr_home.xml" "المصحف"; then sleep 3; fi
+  say "sr_home_descs=[$(descs "$DIR/sr_home.xml" | cut -c1-120)]"
+  if tap_text "$DIR/sr_home.xml" "المصحف"; then sleep 3; say "tap_mushaf=ok"; else say "tap_mushaf=FAILED"; fi
   dump sr_list
-  tap_text "$DIR/sr_list.xml" "الفاتحة" || return 1
+  say "sr_list_descs=[$(descs "$DIR/sr_list.xml" | cut -c1-160)]"
+  if tap_text "$DIR/sr_list.xml" "الفاتحة"; then say "tap_fatiha=ok"; else say "tap_fatiha=FAILED"; return 1; fi
   sleep 10
-  ensure_app || return 1
+  ensure_app || { say "goto_reading=fail_foreground2"; return 1; }
+  say "goto_reading=ok"
   return 0
 }
 
