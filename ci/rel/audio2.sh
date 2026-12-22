@@ -91,9 +91,8 @@ if [ "$BYTES" -lt 1000000 ]; then
 fi
 
 say "== 2) التثبيت =="
-# ٢٢ ديسمبر ٢٠٢٦ — علامة التشخيص: من غيرها المجسّات مقفولة (وده الصح للنسخة
-# اللي بتوصل للمستخدم). وأكسسبيليتي مفعّلة عشان شجرة الدلالات تظهر لـuiautomator.
-adb shell touch /sdcard/tarteel_diag >/dev/null 2>&1
+# ٢٢ ديسمبر ٢٠٢٦ — أكسبيليتي مفعّلة على مستوى النظام عشان شجرة الدلالات
+# تظهر لـuiautomator (من غير مجسّات جوه التطبيق).
 adb shell settings put secure accessibility_enabled 1 >/dev/null 2>&1
 adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1
 adb shell settings put secure immersive_mode_confirmations confirmed >/dev/null 2>&1
