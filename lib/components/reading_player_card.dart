@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/pages/widgets/tarteel_bottom_nav.dart';
@@ -48,6 +49,14 @@ class ReadingPlayerCard extends StatelessWidget {
   /// خارج الحد. بعد التغيير: كارت ٧٠ · زرار ٤٠ · تمويه ١٠ وإزاحة ٢ →
   /// ٦dp بين الزرار والشريط و١٤dp تحت الزرار، والظل بيسيب ٢dp جوه الحد.
   static const double height = 70;
+
+  /// الارتفاع الفعلي للكارت بعد التخطيط.
+  ///
+  /// مش رقم ثابت: الكارت بياخد ارتفاعه من محتواه، وعند تكبير خط النظام
+  /// بيتحوّل لتخطيط فوق بعضه فبيطول. الصفحة بتقرا الرقم ده عشان تسيب
+  /// مساحة النص تحته — القيمة الابتدائية هي الحد الأدنى (٧٠).
+  static final ValueNotifier<double> measuredHeight =
+      ValueNotifier<double>(height);
   static const double radius = 20;
   static const double sideInset = 16;
 
@@ -188,7 +197,13 @@ class ReadingPlayerCard extends StatelessWidget {
     // (اللي بيغلط مع الأبناء المرنين).
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: height),
-      child: Container(
+      child: _ReportSize(
+        onSize: (size) {
+          if (ReadingPlayerCard.measuredHeight.value != size.height) {
+            ReadingPlayerCard.measuredHeight.value = size.height;
+          }
+        },
+        child: Container(
         decoration: BoxDecoration(
           // سطح بـ.96 + حد بلون التمييز .14 + ظل 0 16 34.
           color: colors.surface.withValues(alpha: 0.96),
@@ -326,8 +341,38 @@ class ReadingPlayerCard extends StatelessWidget {
             );
           },
         ),
+        ),
       ),
     );
+  }
+}
+
+/// بيبلّغ عن مقاس ابنه بعد كل تخطيط — من غير `setState` جوه التخطيط.
+class _ReportSize extends SingleChildRenderObjectWidget {
+  const _ReportSize({required this.onSize, required Widget super.child});
+
+  final ValueChanged<Size> onSize;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderReportSize(onSize);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderReportSize renderObject) {
+    renderObject.onSize = onSize;
+  }
+}
+
+class _RenderReportSize extends RenderProxyBox {
+  _RenderReportSize(this.onSize);
+
+  ValueChanged<Size> onSize;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final size = this.size;
+    SchedulerBinding.instance.addPostFrameCallback((_) => onSize(size));
   }
 }
 

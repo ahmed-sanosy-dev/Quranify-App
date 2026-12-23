@@ -863,11 +863,13 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
                 Expanded(
                   // المشغّل عائم فوق الصفحة، فمساحة النص لازم تسيبه: ارتفاع
                   // الكارت المقاس + فاصل. من غير كده آخر سطرين بيقعدوا تحته.
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      bottom: playerCard == null
-                          ? 0
-                          : ReadingPlayerCard.height + _cardGap,
+                  child: ValueListenableBuilder<double>(
+                    valueListenable: ReadingPlayerCard.measuredHeight,
+                    builder: (context, cardHeight, child) => Padding(
+                      padding: EdgeInsets.only(
+                        bottom: playerCard == null ? 0 : cardHeight + _cardGap,
+                      ),
+                      child: child,
                     ),
                     child: PageView.builder(
                     controller: _controller,
