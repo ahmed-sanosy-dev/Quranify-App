@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quran_fi/components/ink_centered_text.dart';
 import 'package:quran_fi/components/surah_shapes.dart';
 import 'package:quran_fi/components/verse_cell.dart';
 import 'package:quran_fi/services/quran_repository.dart';
