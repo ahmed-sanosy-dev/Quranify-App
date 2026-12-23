@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/services/reading_settings.dart';
+import 'package:quran_fi/components/ink_centered_text.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 import 'translation_text.dart';
@@ -84,8 +85,10 @@ class VerseCell extends StatelessWidget {
               width: 1,
             ),
           ),
-          child: Text(
-            arabicDigits(verse.ayah),
+          // الرقم بيتوسّط بحبره مش بصندوقه: صندوق النص بيسيب الحبر مايل
+          // لتحت جوه القرص (مقاس ٢٤ ديسمبر ٢٠٢٦ على ٣٩٠×٨٤٤).
+          child: InkCenteredText(
+            text: arabicDigits(verse.ayah),
             style: TextStyle(
               fontFamily: TarteelTokens.bodyFontFamily,
               fontSize: verseNumberDisc * 0.74,

@@ -3,6 +3,7 @@
 //
 // الغرض: إن حد يشوف بعينه شكل الشاشة، مش يقرأ وصف. الاختبار بيفشل على أي
 // استثناء رسم (overflow) زي تدقيق الأسطح.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
@@ -214,30 +215,27 @@ void main() {
   // ١٦ ديسمبر ٢٠٢٦: كان بيصوّر `VerseActionsSheet` — كلاس ميت اتشال. السطح
   // اللي بيشتغل فعلًا هو `VerseOptionsCard` (§١٩٫٥)، فالإطار اتوجّه ليه بدل
   // ما يتشال: إطار لكلاس مش موجود هو نفس عيب `adhan_screen`.
-  testWidgets('بطاقة خيارات الآية ٣٩٠×٨٤٤', (tester) async {
+  // البطاقة بتتصوّر **فوق صفحة القراءة** زي ما بتظهر للمستخدم: الستارة
+  // (scrim) والقطع حوالين الآية جزء من الشكل، وصورة بطاقة على خلفية فاضية
+  // مش دليل على اللي المستخدم بيشوفه (مراجعة الأب ٢٤ ديسمبر ٢٠٢٦).
+  testWidgets('بطاقة خيارات الآية فوق صفحة القراءة ٣٩٠×٨٤٤', (tester) async {
     await phone(tester);
-    await tester.pumpWidget(RepaintBoundary(
-      key: _kShot,
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: const Locale('ar'),
-        theme: buildTarteelTheme(
-          palette: kDefaultTarteelTheme.palette,
-          brightness: kDefaultTarteelTheme.brightness,
-        ),
-        home: Scaffold(
-          body: Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: VerseOptionsCard(onPick: (_) {}),
-            ),
-          ),
-        ),
-      ),
+    await tester.pumpWidget(host(
+      MushafSurahPage(mushaf: mushaf, surah: mushaf.surah(112)!),
     ));
     await settle(tester);
+    // الآية الأولى في الصفحة: بناخد مكانها الحقيقي من الشجرة ونفتح البطاقة
+    // عليه بنفس المسار اللي التطبيق بيستخدمه (`showVerseOptionsCard`).
+    final verseFinder = find.textContaining('قُلْ هُوَ ٱللَّهُ أَحَدٌ');
+    final anchor = verseFinder.evaluate().isNotEmpty
+        ? tester.getRect(verseFinder.first)
+        : const Rect.fromLTWH(24, 300, 342, 60);
+    unawaited(showVerseOptionsCard(
+      tester.element(find.byType(MushafSurahPage)),
+      anchor: anchor,
+    ));
+    await settle(tester);
+    await tester.pumpAndSettle();
     expect(find.text('حفظ'), findsOneWidget);
     expect(find.text('تفسير'), findsOneWidget);
     await capture(tester, 'verse-options-card');

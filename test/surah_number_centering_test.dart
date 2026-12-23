@@ -5,6 +5,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/components/surah_shapes.dart';
+import 'package:quran_fi/components/verse_cell.dart';
+import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/themes/app_themes.dart';
 
 /// رقم السورة جوه الدايرة لازم يتوسّط **بحبره** مش بصندوق النص.
@@ -37,6 +39,52 @@ void main() {
       await loader.load();
     }
   });
+
+  // أرقام الآيات جوه دوايرها في سطح القراءة: نفس العيب ونفس المقياس.
+  for (final ayah in <int>[1, 7, 25, 255]) {
+    testWidgets('رقم الآية $ayah في نص قرصه', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final verse = QuranVerse(
+        surah: 1,
+        ayah: ayah,
+        uthmani: 'بِسْمِ ٱللَّهِ',
+        simple: 'بسم الله',
+      );
+      await tester.pumpWidget(MaterialApp(
+        theme: kMihrabTheme.themeData,
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: Center(
+              child: VerseCell(verse: verse),
+            ),
+          ),
+        ),
+      ));
+      await tester.pump();
+
+      final disc = tester.getRect(find.byType(InkCenteredText));
+      final paragraph =
+          tester.renderObject<RenderParagraph>(find.byType(InkCenteredText).last);
+      final label = paragraph.text.toPlainText();
+      final boxes = paragraph.getBoxesForSelection(
+        TextSelection(baseOffset: 0, extentOffset: label.length),
+      );
+      expect(boxes, isNotEmpty);
+      final ink = boxes
+          .map((box) => box.toRect())
+          .reduce((a, b) => a.expandToInclude(b));
+      final inkCenter =
+          paragraph.localToGlobal(ink.topLeft) + Offset(ink.width / 2, ink.height / 2);
+      expect((inkCenter.dy - disc.center.dy).abs(), lessThanOrEqualTo(1.0),
+          reason: 'رقم الآية $ayah مش في نص القرص رأسيًا: '
+              'حبر=$inkCenter مركز=${disc.center}');
+    });
+  }
 
   for (final number in <String>['١', '٢', '٧', '٥٨']) {
     testWidgets('الرقم $number في نص الدايرة', (tester) async {

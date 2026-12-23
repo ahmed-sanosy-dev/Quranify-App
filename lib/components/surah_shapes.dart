@@ -5,6 +5,7 @@ import 'package:quran_fi/consts/view_shapes.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/services/service_locator.dart';
+import 'package:quran_fi/components/ink_centered_text.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 /// أشكال قائمة السور الثلاثة الجديدة (قرار أحمد 9 ديسمبر 2026).
@@ -357,7 +358,7 @@ class SurahNumberBadge extends StatelessWidget {
           // (ascent/descent)، فالتوسيط بالصندوق بيسيب الرقم مايل لتحت جوه
           // الدايرة (مقاس على ٣٩٠: الحبر تحت المركز). بنقيس حبر الرقم بـ
           // TextPainter ونزحزحه للمركز بالظبط.
-          _InkCenteredText(
+          InkCenteredText(
             text: number,
             style: TextStyle(
               fontFamily: TarteelTokens.headingFontFamily,
@@ -367,38 +368,6 @@ class SurahNumberBadge extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// نص بيتوسّط بحبره (مش بصندوقه) — لرقم جوه دايرة.
-class _InkCenteredText extends StatelessWidget {
-  const _InkCenteredText({required this.text, required this.style});
-
-  final String text;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout();
-    final boxes = painter.getBoxesForSelection(
-      TextSelection(baseOffset: 0, extentOffset: text.length),
-    );
-    double dy = 0;
-    if (boxes.isNotEmpty) {
-      final ink = boxes
-          .map((box) => box.toRect())
-          .reduce((a, b) => a.expandToInclude(b));
-      dy = (painter.height / 2) - (ink.top + ink.height / 2);
-    }
-    painter.dispose();
-    return Transform.translate(
-      offset: Offset(0, dy),
-      child: Text(text, style: style),
     );
   }
 }
