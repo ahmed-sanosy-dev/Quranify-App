@@ -106,11 +106,12 @@ void main() {
     // واحد)، وبعد كده نثبّت توقيت مصر — لو ثبّتناه قبل، النداء الأول بيرجّعه
     // UTC تاني.
     tzdata.initializeTimeZones();
-    PrayerCalculator.timesFor(
-      city: PrayerCity.presets.first,
-      date: DateTime(2026, 12, 15),
-      method: PrayerMethod.egyptian,
-      madhab: AsrMadhab.standard,
+    // لازم ننده دالة بتحضّر قاعدة المناطق (هي اللي بتنادي `_ensureTimeZones`
+    // مرة واحدة) قبل ما نثبّت مصر. `timesFor` مش بتناديها — فالتثبيت كان
+    // بيضيع أول ما الشاشة ترسم وتنده `label`.
+    PrayerCalculator.labelIn(
+      DateTime(2026, 12, 15, 12),
+      zone: PrayerCalculator.egyptZone,
     );
     tz.setLocalLocation(tz.getLocation('Africa/Cairo'));
   });
