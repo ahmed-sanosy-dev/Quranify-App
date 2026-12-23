@@ -1,0 +1,394 @@
+== 1) تنزيل الـAPK ==
+apk_source=workflow path=apk/app-x86_64-release.apk
+apk_url=workflow:apk/app-x86_64-release.apk
+apk_bytes=55736755
+apk_sha256=fe0a1f56c64fa355575a1c7382d3e1e6ba826129550f7d7f33c91b82271501c2
+== 2) التثبيت ==
+install=Performing Streamed Install Success 
+installed_versionCode=4043 minSdk=24 targetSdk=36
+apk_versionName=1.0.21
+focus=  mCurrentFocus=Window{e077b32 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+mode=full expect_vc=4033
+== 3) تخطي الحلقة التعريفية ==
+onboarding_skip=فهمت
+== 4) اختيار السورة ==
+surah_tap=الفاتحة:540 704
+focus_after_tap=  mCurrentFocus=Window{e077b32 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+state_after_surah=NONE|0|-1|null
+play_tap=تشغيل
+state_after_playtap=PLAYING|0|0|null
+== 5) قياس التشغيل (بالإيقاف مش بالقراءة اللحظية) ==
+state_after_surah=PLAYING|0|0|null
+pause1=PLAYING|3204|0|null
+pause2=PLAYING|6282|0|null
+position_advanced_ms=3078
+== 6) المشغل المنفصل ==
+mini_bar_node=685 2211
+open_player=label
+focus_in_player=  mCurrentFocus=Window{e077b32 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+state_in_player=PAUSED|8380|0|null
+== 6ب) أزرار الإشعار (تست محسوم) ==
+    NotificationRecord(0x04e1042b: pkg=com.tarteel.app user=UserHandle{0} id=1124 tag=null importance=2 key=0|com.tarteel.app|1124|null|10192: Notification(channel=com.tarteel.app.audio shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x60 color=0xff0b6b52 category=transport actions=2 vis=PUBLIC))
+      icon=Icon(typ=RESOURCE pkg=com.tarteel.app id=0x7f0700c0)
+            actions={
+                android.title=String (الفاتحة)
+                android.text=String (مشاري راشد العفاسي)
+                android.title=String (Serial console enabled)
+                android.text=String (Performance is impacted. To disable, check bootloader.)
+                android.title=String (Configure AT Translated Set 2 keyboard)
+btn_before=PAUSED|8380|0|null
+btn_sent=play
+btn_after=PLAYING|8464|0|null
+== 6ج) التالي خمس مرات (نسبة الفشل) ==
+next_1=PLAYING|0|0|null
+next_2=PLAYING|0|1|null
+next_3=PLAYING|0|1|null
+next_4=PLAYING|1|2|null
+next_5=PLAYING|0|2|null
+== 6د) صفحة مليانة: الكارت بيغطي نص؟ ==
+long_surah_tap=البقرة
+state_full_page=PLAYING|532|1|null
+state_full_page_playing=PAUSED|7977|1|null
+== 7) الأداء ==
+Total frames rendered: 0
+Janky frames: 0 (0.00%)
+Janky frames (legacy): 0 (0.00%)
+50th percentile: 4950ms
+== 8) جولة الأسطح ==
+surface_favorites=nodes:25
+top_surface_favorites=المفضلة | المفضلة | المصحف | ابحث عن سورة | تبديل العرض بين قائمة وشبكة | التاريخ الهجري: ١٤ رجب ١٤٤٨ هـ، حسب إعلان دار الإفتاء المصرية&#10;١٤ رجب ١٤٤٨ هـ — حسب إعلان دار الإفتاء المصرية | آخر ما شغّل
+surface_mushaf=nodes:19
+top_surface_mushaf=رجوع | المصحف | صفحات | السور | الآيات | ١&#10;الفاتحة&#10;مكية&#10;٧ آيات | ٢&#10;البقرة&#10;مدنية&#10;٢٨٦ آية | ٣&#10;آل عمران&#10;مدنية&#10;٢٠٠ آية | ٤&#10;النساء&#10;مدنية&#10;١٧٦ آية | ٥&#10;الما
+surface_times=nodes:27
+top_surface_times=مواقيت الصلاة | التاريخ الهجري: ١٤ رجب ١٤٤٨ هـ، حسب إعلان دار الإفتاء المصرية&#10;١٤ رجب ١٤٤٨ هـ — حسب إعلان دار الإفتاء المصرية | الصلاة الجاية: الفجر&#10;٥:٢٠ ص · رشيد&#10;باقي ٥ ساعة و٩ دقيقة | الم
+surface_qibla=nodes:14
+top_surface_qibla=القبلة | اتجاه الكعبة من رشيد: ١٣٨° من الشمال | حطّ الجهاز أفقيًا بعيد عن أي حديد أو مغناطيس، ولفّه ببطء لحد ما السهم يطلع فوق. | ش&#10;الكعبة | ١٣٣° يمين | لف الجهاز في اتجاه السهم | الحساب: زاوية ال
+surface_settings=nodes:27
+top_surface_settings=الإعدادات | الثيم والأذان والقراءة والتنبيهات | الثيم | ليلة المحراب | ورق المصحف | نيلي | عبّاسي | الثيم المختار يُطبَّق على كل الشاشات والودجت فورًا. | الأذان | صوت الأذان، أذان مكة | مواقيت الصلاة،
+== 8ب) شجرة الإعدادات ==
+settings_nodes= 27
+الإعدادات
+الثيم والأذان والقراءة والتنبيهات
+الثيم
+ليلة المحراب
+ورق المصحف
+نيلي
+عبّاسي
+الثيم المختار يُطبَّق على كل الشاشات والودجت فورًا.
+الأذان
+صوت الأذان، أذان مكة
+مواقيت الصلاة، رشيد
+أذان الفجر
+أذان الظهر
+أذان العصر
+أذان المغرب
+أذان العشاء
+القراءة
+سرعة التلاوة، ١× (مقفولة)
+تشغيل آية آية
+تمييز الكلمة أثناء التلاوة
+مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرب تاني.
+جرّب تاني
+مفضلة
+المصحف
+المواقيت
+القبلة
+الإعدادات
+== 9) أسطح من الإعدادات ==
+settings_all_labels=49
+أذان الظهر
+أذان العشاء
+أذان العصر
+أذان الفجر
+أذان المغرب
+أسماء الله الحسنى
+إذاعات القرآن
+الأحاديث
+الأذان
+الأذكار
+الإعدادات
+التذكيرات
+الترجمة، العربية
+التنبيهات
+التنزيلات
+الثيم
+الثيم المختار يُطبَّق على كل الشاشات والودجت فورًا.
+الثيم والأذان والقراءة والتنبيهات
+الختمة
+السبحة
+القارئ الافتراضي، مشاري راشد العفاسي
+القبلة
+القراءة
+المتابعة للسورة اللي بعدها
+المحتوى
+المصحف
+المواقيت
+الموقع
+الموقع، رشيد
+الودجت
+تذكير الورد اليومي
+تشغيل آية آية
+تلاوات مرئية
+تمييز الكلمة أثناء التلاوة
+جرّب تاني
+سرعة التلاوة، ١× (مقفولة)
+شارك التطبيق
+شكل المشغّل، غلاف وأزرار
+شكل علامة المتابعة، لون الآية
+شكل قائمة السور، بطاقات بنجمة
+صوت الأذان، أذان مكة
+عبّاسي
+عن التطبيق
+ليلة المحراب
+مفضلة
+مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرب تاني.
+مواقيت الصلاة، رشيد
+نيلي
+ورق المصحف
+row_downloads=nodes:6
+top_downloads=رجوع | التنزيلات | لا سور في القائمة | لا تنزيلات بعد&#10;افتح سورة من الرئيسية واضغط أيقونة التنزيل في المشغل، وهتلاقيها هنا تشتغل بلا إنترنت. | مفيش اتصال بال
+row_downloads_nav=OPENED
+row_khatma=nodes:10
+top_khatma=رجوع | الختمة | مدة الختمة&#10;وردك: ٢١ صفحة في اليوم | ٣٠ يومًا | ١٤ يومًا | ٧ يومًا | مخصص | ابدأ الختمة | مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرب تاني. | 
+row_khatma_nav=OPENED
+row_azkar=nodes:16
+top_azkar=رجوع | الأذكار | أذكار الصباح&#10;٢٦ ذكرًا | أذكار المساء&#10;٢٣ ذكرًا | أذكار بعد السلام من الصلاة&#10;٨ أذكار | أذكار قبل النوم&#10;١٣ ذكرًا | أدعية الاستيقاظ
+row_azkar_nav=OPENED
+row_reminders=nodes:22
+top_reminders=رجوع | تذكيرات المواعيد | تذكير في وقته ما بيقطعش إنصاتك، وبيوقف لوحده وقت ما تكون بتسمع. | ورد القرآن&#10;كل يوم&#10;وقت وردك اليومي. افتح ترتيل واقرأ صفحتك.&#
+row_reminders_nav=OPENED
+row_widget=nodes:6
+top_widget=ودجت ترتيل | أضف ودجت ترتيل من شاشة الهوم: اضغط مطوّلًا على الشاشة، ثم الودجت، ثم ترتيل. الودجت يعرض آية اليوم. | أضف الودجت للشاشة | حدّث الآن | تم | رفض
+row_widget_nav=OPENED
+row_about=nodes:12
+top_about=رجوع | عن التطبيق | ترتيل&#10;مصحف ومواقيت وأذكار في تطبيق واحد. يعمل بلا إنترنت بعد التنزيل. | التراخيص&#10;التراخيص&#10;٨ مصادر · CC BY · Unlicense · MIT | ال
+row_about_nav=OPENED
+row_licenses_about=nodes:12
+top_licenses_about=رجوع | عن التطبيق | ترتيل&#10;مصحف ومواقيت وأذكار في تطبيق واحد. يعمل بلا إنترنت بعد التنزيل. | التراخيص&#10;التراخيص&#10;٨ مصادر · CC BY · Unlicense · MIT | ال
+row_licenses_about_nav=OPENED
+row_licenses=nodes:13
+top_licenses=رجوع | التراخيص والإسناد | مصادر البيانات وشروط ترخيصها | نص القرآن&#10;مشروع تنزيل — tanzil.net · CC BY 3.0&#10;النص مخزّن مع التطبيق كما هو بلا تعديل، وحدود الصفحات من quran-data.xml بنفس الترخيص. | الأذكار والأدعية&#10;OpenDua · CC BY 4.0&#10;نص الإسناد الرسمي بالإنجليزي محفوظ كما تنشره المكتبة. 
+row_licenses_nav=OPENED
+== 12) تفاعل الأسطح (مش فتح بس) ==
+row_tasbih2=nodes:12
+top_tasbih2=رجوع | التسبيح | ٠ من ٣٣, سبّح&#10;٠&#10;من ٣٣ | سُبْحَانَ اللَّهِ | سُبْحَانَ اللَّهِ&#10;سُبْحَانَ اللَّهِ | الْحَمْدُ لِلَّهِ&#10;الْحَمْدُ لِلَّهِ | اللَّهُ
+row_tasbih2_nav=OPENED
+descs_tasbih=رجوع | التسبيح | ٠ من ٣٣, سبّح&#10;٠&#10;من ٣٣ | سُبْحَانَ اللَّهِ | سُبْحَانَ اللَّهِ&#10;سُبْحَانَ اللَّهِ | الْحَمْدُ لِلَّهِ&#10;الْحَمْدُ لِلَّهِ | اللَّهُ أَكْبَرُ&#10;اللَّهُ أَكْبَرُ | لاَ إِلَهَ إِلاَّ اللَّهُ&#10;لاَ إِلَهَ إِلاَّ اللَّهُ | تصفير | حفظ الورد | مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرب تاني. | جرّب تاني
+descs_tasbih_after=رجوع | التسبيح | ٣ من ٣٣, سبّح&#10;٣&#10;من ٣٣ | سُبْحَانَ اللَّهِ | سُبْحَانَ اللَّهِ&#10;سُبْحَانَ اللَّهِ | الْحَمْدُ لِلَّهِ&#10;الْحَمْدُ لِلَّهِ | اللَّهُ أَكْبَرُ&#10;اللَّهُ أَكْبَرُ | لاَ إِلَهَ إِلاَّ اللَّهُ&#10;لاَ إِلَهَ إِلاَّ اللَّهُ | تصفير | حفظ الورد | مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرب تاني. | جرّب تاني
+RESULT_TASBIH=COUNTER_CHANGED
+row_asma2=nodes:19
+top_asma2=رجوع | الأسماء الحسنى | ٩٩ اسمًا · من ٩٩ | الرحمن: رحمة واسعة تشمل كل الخلق&#10;الرحمن&#10;رحمة واسعة تشمل كل الخلق | الرحيم: رحمة خاصة بالمؤمنين&#10;الرحيم&#10
+row_asma2_nav=OPENED
+descs_asma=رجوع | الأسماء الحسنى | ٩٩ اسمًا · من ٩٩ | الرحمن: رحمة واسعة تشمل كل الخلق&#10;الرحمن&#10;رحمة واسعة تشمل كل الخلق | الرحيم: رحمة خاصة بالمؤمنين&#10;الرحيم&#10;رحمة خاصة بالمؤمنين | الملك: المالك المتصرف في ملكه كيف يشاء&#10;الملك&#10;المالك المتصرف في ملكه كيف يشاء | القدوس: المنزّه عن كل نقص وعيب&#10;القدوس&#10;المنزّه عن كل نقص وعيب | السلام: السالم من كل عيب، ومنه السلام&#10;السلام&#10;السالم من كل عيب، ومنه السلام | المؤمن: المصدّق لرسله، المؤمّن عباده من الخوف&#10;المؤمن&#10;المصدّق لرسله، المؤمّن عباده من الخوف | المهيمن: الرقيب الحفيظ على خلقه&#10;المهيمن&#10;الرقيب الحفيظ على خلقه | العزيز: الغالب الذي لا يُغلَب&#10;العزيز&#10;الغالب الذي لا يُغلَب | الجبار: القاهر الذي يجبر الكسير&#10;الجبار&#10;القاهر الذي يجبر الكسير | المتكبر: المتعالي عن صفات الخلق&#10;المتكبر&#10;المتعالي عن صفات الخلق | الخالق: المبدع للخلق على غير مثال&#10;الخالق&#10;المبدع للخلق على غير مثال | البارئ: المنشئ للخلق بلا تفاوت&#10;البارئ&#10;المنشئ للخلق بلا تفاوت | المصور: الذي صوّر الخلق كيف شاء&#10;المصور&#10;الذي صوّر الخلق كيف شاء | الغفار: كثير المغفرة لذنوب عباده&#10;الغفار&#10;كثير المغفرة لذنوب عباده | مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرب تاني. | جرّب تاني
+descs_asma_after=الرحمن | قفل | رحمة واسعة تشمل كل الخلق | الاسم رقم ١ من ٩٩ | المعنى | تمويه
+RESULT_ASMA=TAP_OPENED
+row_hadith2=nodes:12
+top_hadith2=رجوع | الأحاديث | ١٩١١ أحاديث · الأربعون النووية · الأربعون القدسية | المصدر | الكل&#10;الكل | الأربعون النووية&#10;الأربعون النووية | الأربعون القدسية&#10;الأر
+row_hadith2_nav=OPENED
+descs_hadith=رجوع | الأحاديث | ١٩١١ أحاديث · الأربعون النووية · الأربعون القدسية | المصدر | الكل&#10;الكل | الأربعون النووية&#10;الأربعون النووية | الأربعون القدسية&#10;الأربعون القدسية | موطأ مالك&#10;موطأ مالك | نسخ | الأربعون النووية&#10;عَنْ عُمَرَ رَضِيَ اللهُ عَنْهُ أَيْضًا قَالَ: بَيْنَمَا نَحْنُ جُلُوسٌ عِنْدَ رَسُولِ اللَّهِ صلى الله عليه و سلم ذَاتَ يَوْمٍ، إذْ طَلَعَ عَلَيْنَا رَجُلٌ شَدِيدُ بَيَاضِ الثِّيَابِ، شَدِيدُ سَوَادِ الشَّعْرِ، لَا يُرَى عَلَيْهِ أَثَرُ السَّفَرِ، وَلَا يَعْرِفُهُ مِنَّا أَحَدٌ. حَتَّى جَلَسَ إلَى النَّبِيِّ صلى الله عليه و سلم . فَأَسْنَدَ رُكْبَتَيْهِ إلَى رُكْبَتَيْهِ، وَوَضَعَ كَفَّيْهِ عَلَى فَخِذَيْهِ، وَقَالَ: يَا مُحَمَّدُ أَخْبِرْنِي عَنْ الْإِسْلَامِ. فَقَالَ رَسُولُ اللَّهِ صلى الله عليه و سلم الْإِسْلَامُ أَنْ تَشْهَدَ أَنْ لَا إلَهَ إلَّا اللَّهُ وَأَنَّ مُحَمَّدًا رَسُولُ اللَّهِ، وَتُقِيمَ الصَّلَاةَ، وَتُؤْتِيَ الزَّكَاةَ، وَتَصُومَ رَمَضَانَ، وَتَحُجَّ الْبَيْتَ إنْ اسْتَطَعْت إلَيْهِ سَبِيلًا. قَالَ: صَدَقْت . فَعَجِبْنَا لَهُ يَسْأَلُهُ وَيُصَدِّقُهُ! قَالَ: فَأَخْبِرْنِي عَنْ الْإِيمَانِ. قَالَ: أَنْ تُؤْمِنَ بِاَللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ وَالْيَوْمِ الْآخِرِ، وَتُؤْمِنَ بِالْقَدَرِ خَيْرِهِ وَشَرِّهِ. قَالَ: صَدَقْت. قَالَ: فَأَخْبِرْنِي عَنْ الْإِحْسَانِ. قَالَ: أَنْ تَعْبُدَ اللَّهَ كَأَنَّك تَرَاهُ، فَإِنْ لَمْ تَكُنْ تَرَاهُ فَإِنَّهُ يَرَاك. قَالَ: فَأَخْبِرْنِي عَنْ السَّاعَةِ. قَالَ: مَا الْمَسْئُولُ عَنْهَا بِأَعْلَمَ مِنْ السَّائِلِ. قَالَ: فَأَخْبِرْنِي عَنْ أَمَارَاتِهَا؟ قَالَ: أَنْ تَلِدَ الْأَمَةُ رَبَّتَهَا، وَأَنْ تَرَى الْحُفَاةَ الْعُرَاةَ الْعَالَةَ رِعَاءَ الشَّاءِ يَتَطَاوَلُونَ فِي الْبُنْيَانِ. ثُمَّ انْطَلَقَ، فَلَبِثْتُ مَلِيًّا، ثُمَّ قَالَ: يَا عُمَرُ أَتَدْرِي مَنْ السَّائِلُ؟. ‫‬قُلْتُ: اللَّهُ وَرَسُولُهُ أَعْلَمُ. قَالَ: فَإِنَّهُ جِبْرِيلُ أَتَاكُمْ يُعَلِّمُكُمْ دِينَكُمْ . [رَوَاهُ مُسْلِمٌ]&#10;حديث ٢&#10;المصدر: fawazahmed0/hadith-api | مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرب تاني. | جرّب تاني
+descs_hadith_after=رجوع | الأحاديث | ١٩١١ أحاديث · الأربعون النووية · الأربعون القدسية | المصدر | الكل&#10;الكل | الأربعون النووية&#10;الأربعون النووية | الأربعون القدسية&#10;الأربعون القدسية | موطأ مالك&#10;موطأ مالك | نسخ | الأربعون النووية&#10;عَنْ عُمَرَ رَضِيَ اللهُ عَنْهُ أَيْضًا قَالَ: بَيْنَمَا نَحْنُ جُلُوسٌ عِنْدَ رَسُولِ اللَّهِ صلى الله عليه و سلم ذَاتَ يَوْمٍ، إذْ طَلَعَ عَلَيْنَا رَجُلٌ شَدِيدُ بَيَاضِ الثِّيَابِ، شَدِيدُ سَوَادِ الشَّعْرِ، لَا يُرَى عَلَيْهِ أَثَرُ السَّفَرِ، وَلَا يَعْرِفُهُ مِنَّا أَحَدٌ. حَتَّى جَلَسَ إلَى النَّبِيِّ صلى الله عليه و سلم . فَأَسْنَدَ رُكْبَتَيْهِ إلَى رُكْبَتَيْهِ، وَوَضَعَ كَفَّيْهِ عَلَى فَخِذَيْهِ، وَقَالَ: يَا مُحَمَّدُ أَخْبِرْنِي عَنْ الْإِسْلَامِ. فَقَالَ رَسُولُ اللَّهِ صلى الله عليه و سلم الْإِسْلَامُ أَنْ تَشْهَدَ أَنْ لَا إلَهَ إلَّا اللَّهُ وَأَنَّ مُحَمَّدًا رَسُولُ اللَّهِ، وَتُقِيمَ الصَّلَاةَ، وَتُؤْتِيَ الزَّكَاةَ، وَتَصُومَ رَمَضَانَ، وَتَحُجَّ الْبَيْتَ إنْ اسْتَطَعْت إلَيْهِ سَبِيلًا. قَالَ: صَدَقْت . فَعَجِبْنَا لَهُ يَسْأَلُهُ وَيُصَدِّقُهُ! قَالَ: فَأَخْبِرْنِي عَنْ الْإِيمَانِ. قَالَ: أَنْ تُؤْمِنَ بِاَللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ وَالْيَوْمِ الْآخِرِ، وَتُؤْمِنَ بِالْقَدَرِ خَيْرِهِ وَشَرِّهِ. قَالَ: صَدَقْت. قَالَ: فَأَخْبِرْنِي عَنْ الْإِحْسَانِ. قَالَ: أَنْ تَعْبُدَ اللَّهَ كَأَنَّك تَرَاهُ، فَإِنْ لَمْ تَكُنْ تَرَاهُ فَإِنَّهُ يَرَاك. قَالَ: فَأَخْبِرْنِي عَنْ السَّاعَةِ. قَالَ: مَا الْمَسْئُولُ عَنْهَا بِأَعْلَمَ مِنْ السَّائِلِ. قَالَ: فَأَخْبِرْنِي عَنْ أَمَارَاتِهَا؟ قَالَ: أَنْ تَلِدَ الْأَمَةُ رَبَّتَهَا، وَأَنْ تَرَى الْحُفَاةَ الْعُرَاةَ الْعَالَةَ رِعَاءَ الشَّاءِ يَتَطَاوَلُونَ فِي الْبُنْيَانِ. ثُمَّ انْطَلَقَ، فَلَبِثْتُ مَلِيًّا، ثُمَّ قَالَ: يَا عُمَرُ أَتَدْرِي مَنْ السَّائِلُ؟. ‫‬قُلْتُ: اللَّهُ وَرَسُولُهُ أَعْلَمُ. قَالَ: فَإِنَّهُ جِبْرِيلُ أَتَاكُمْ يُعَلِّمُكُمْ دِينَكُمْ . [رَوَاهُ مُسْلِمٌ]&#10;حديث ٢&#10;المصدر: fawazahmed0/hadith-api | مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرب تاني. | جرّب تاني
+RESULT_HADITH_COPY=TAPPED
+row_radio2=nodes:16
+top_radio2=رجوع | الإذاعة | ١٧٧ محطات · بث مباشر | تشغيل المحطة: إبراهيم الأخضر&#10;إبراهيم الأخضر&#10;بث مباشر | تشغيل المحطة: شيخ أبو بكر الشاطري&#10;شيخ أبو بكر الشاطري
+row_radio2_nav=OPENED
+descs_radio=رجوع | الإذاعة | ١٧٧ محطات · بث مباشر | تشغيل المحطة: إبراهيم الأخضر&#10;إبراهيم الأخضر&#10;بث مباشر | تشغيل المحطة: شيخ أبو بكر الشاطري&#10;شيخ أبو بكر الشاطري&#10;بث مباشر | تشغيل المحطة: أحمد العجمي&#10;أحمد العجمي&#10;بث مباشر | تشغيل المحطة: أحمد الحواشي&#10;أحمد الحواشي&#10;بث مباشر | تشغيل المحطة: أحمد صابر&#10;أحمد صابر&#10;بث مباشر | تشغيل المحطة: أحمد نعينع&#10;أحمد نعينع&#10;بث مباشر | تشغيل المحطة: أكرم العلاقمي&#10;أكرم العلاقمي&#10;بث مباشر | تشغيل المحطة: إدريس أبكر&#10;إدريس أبكر&#10;بث مباشر | تشغيل المحطة: الزين محمد أحمد&#10;الزين محمد أحمد&#10;بث مباشر | تشغيل المحطة: القارئ ياسين&#10;القارئ ياسين&#10;بث مباشر | تشغيل المحطة: العيون الكوشي&#10;العيون الكوشي&#10;بث مباشر | مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرب تاني. | جرّب تاني
+radio_state=PLAYING|5084|0|null
+descs_radio_after=رجوع | الإذاعة | ١٧٧ محطات · بث مباشر | تشغيل المحطة: إبراهيم الأخضر&#10;إبراهيم الأخضر&#10;بث مباشر | تشغيل المحطة: شيخ أبو بكر الشاطري&#10;شيخ أبو بكر الشاطري&#10;بث مباشر | تشغيل المحطة: أحمد العجمي&#10;أحمد العجمي&#10;بث مباشر | تشغيل المحطة: أحمد الحواشي&#10;أحمد الحواشي&#10;بث مباشر | تشغيل المحطة: أحمد صابر&#10;أحمد صابر&#10;بث مباشر | تشغيل المحطة: أحمد نعينع&#10;أحمد نعينع&#10;بث مباشر | تشغيل المحطة: أكرم العلاقمي&#10;أكرم العلاقمي&#10;بث مباشر | تشغيل المحطة: إدريس أبكر&#10;إدريس أبكر&#10;بث مباشر | تشغيل المحطة: الزين محمد أحمد&#10;الزين محمد أحمد&#10;بث مباشر | تشغيل المحطة: القارئ ياسين&#10;القارئ ياسين&#10;بث مباشر | تشغيل المحطة: العيون الكوشي&#10;العيون الكوشي&#10;بث مباشر | مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرب تاني. | جرّب تاني
+row_videos2=nodes:13
+top_videos2=رجوع | الفيديو | ١١٤ مقاطع · تلاوات كاملة | افتح التلاوة: سورة الفاتحة&#10;٠:٣٩&#10;سورة الفاتحة كاملة&#10;عبد الكبير الحديدي (رواية ورش)&#10;المصدر: أرشيف الإن
+row_videos2_nav=OPENED
+descs_videos=رجوع | الفيديو | ١١٤ مقاطع · تلاوات كاملة | افتح التلاوة: سورة الفاتحة&#10;٠:٣٩&#10;سورة الفاتحة كاملة&#10;عبد الكبير الحديدي (رواية ورش)&#10;المصدر: أرشيف الإنترنت (archive.org) | افتح التلاوة: سورة البقرة&#10;١٣٣:٠٠&#10;سورة البقرة كاملة&#10;عبد الكبير الحديدي (رواية ورش)&#10;المصدر: أرشيف الإنترنت (archive.org) | افتح التلاوة: سورة آل عمران&#10;٦٨:٣٤&#10;سورة آل عمران كاملة&#10;عبد الكبير الحديدي (رواية ورش)&#10;المصدر: أرشيف الإنترنت (archive.org) | افتح التلاوة: سورة النساء&#10;٧٣:٠٣&#10;سورة النساء كاملة&#10;عبد الكبير الحديدي (رواية ورش)&#10;المصدر: أرشيف الإنترنت (archive.org) | افتح التلاوة: سورة المائدة&#10;٥٣:٠٠&#10;سورة المائدة كاملة&#10;عبد الكبير الحديدي (رواية ورش)&#10;المصدر: أرشيف الإنترنت (archive.org) | افتح التلاوة: سورة الأنعام&#10;٥٦:٠٦&#10;سورة الأنعام كاملة&#10;عبد الكبير الحديدي (رواية ورش)&#10;المصدر: أرشيف الإنترنت (archive.org) | افتح التلاوة: سورة الأعراف&#10;٦٨:٢١&#10;سورة الأعراف كاملة&#10;عبد الكبير الحديدي (رواية ورش)&#10;المصدر: أرشيف الإنترنت (archive.org) | افتح التلاوة: سورة الأنفال&#10;٢٧:٠٠&#10;سورة الأنفال كاملة&#10;عبد الكبير الحديدي (رواية ورش)&#10;المصدر: أرشيف الإنترنت (archive.org) | مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرب تاني. | جرّب تاني
+video_state=PLAYING|41127|0|null
+descs_videos_after=رجوع | الفيديو | ١١٤ مقاطع · تلاوات كاملة | افتح التلاوة: سورة الفاتحة&#10;٠:٣٩&#10;سورة الفاتحة كاملة&#10;عبد الكبير الحديدي (رواية ورش)&#10;المصدر: أرشيف الإنترنت (archive.org) | افتح التلاوة: سورة البقرة&#10;١٣٣:٠٠&#10;سورة البقرة كاملة&#10;عبد الكبير الحديدي (رواية ورش)&#10;المصدر: أرشيف الإنترنت (archive.org) | افتح التلاوة: سورة آل عمران&#10;٦٨:٣٤&#10;سورة آل عمران كاملة&#10;عبد الكبير الحديدي (رواية ورش)&#10;المصدر: أرشيف الإنترنت (archive.org) | افتح التلاوة: سورة النساء&#10;٧٣:٠٣&#10;سورة النساء كاملة&#10;عبد الكبير الحديدي (رواية ورش)&#10;المصدر: أرشيف الإنترنت (archive.org) | افتح التلاوة: سورة المائدة&#10;٥٣:٠٠&#10;سورة المائدة كاملة&#10;عبد الكبير الحديدي (رواية ورش)&#10;المصدر: أرشيف الإنترنت (archive.org) | افتح التلاوة: سورة الأنعام&#10;٥٦:٠٦&#10;سورة الأنعام كاملة&#10;عبد الكبير الحديدي (رواية ورش)&#10;المصدر: أرشيف الإنترنت (archive.org) | افتح التلاوة: سورة الأعراف&#10;٦٨:٢١&#10;سورة الأعراف كاملة&#10;عبد الكبير الحديدي (رواية ورش)&#10;المصدر: أرشيف الإنترنت (archive.org) | افتح التلاوة: سورة الأنفال&#10;٢٧:٠٠&#10;سورة الأنفال كاملة&#10;عبد الكبير الحديدي (رواية ورش)&#10;المصدر: أرشيف الإنترنت (archive.org) | مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرب تاني. | جرّب تاني
+== 13) الثيم بإعادة تشغيل + تنزيل سورة ==
+relaunch_monkey=[Events injected: 1 ## Network stats: elapsed time=10ms (0ms mobile, 0ms wifi, 10ms not connected)]
+relaunch_done focus=[    topResumedActivity=ActivityRecord{1ad538d u0 com.tarteel.app/.MainActivity t9}]
+descs_theme_home_a=المصحف | المفضلة | المصحف | ابحث عن سورة | تبديل العرض بين قائمة وشبكة | التاريخ الهجري: ١٤ رجب ١٤٤٨ هـ، حسب إعلان دار ا
+descs_th_set=الإعدادات | الثيم والأذان والقراءة والتنبيهات | الثيم | ليلة المحراب | ورق المصحف | نيلي | عبّاسي | الثيم المختار يُطبَّق على كل الشاشات والودجت فورًا. | الأذان
+theme_tap=نيلي
+relaunch_monkey=[Events injected: 1 ## Network stats: elapsed time=42ms (0ms mobile, 0ms wifi, 42ms not connected)]
+relaunch_done focus=[    topResumedActivity=ActivityRecord{c6530a7 u0 com.tarteel.app/.MainActivity t10}]
+descs_theme_home_b=المصحف | المفضلة | المصحف | ابحث عن سورة | تبديل العرض بين قائمة وشبكة | التاريخ الهجري: ١٤ رجب ١٤٤٨ هـ، حسب إعلان دار ا
+theme_md5_a=3a57213af994c349de0938e4827a7653
+theme_md5_b=1ab4c896f68bad825f41d59574f2aeec
+RESULT_THEME=CHANGED_PIXELS
+relaunch_monkey=[Events injected: 1 ## Network stats: elapsed time=10ms (0ms mobile, 0ms wifi, 10ms not connected)]
+relaunch_done focus=[    topResumedActivity=ActivityRecord{3907d8e u0 com.tarteel.app/.MainActivity t11}]
+descs_tf_page=المصحف · صفحة ١ | إيقاف التلاوة | التفسير | علامة مرجعية | خيارات الصفحة | جزء ١&#10;الفاتحة&#10;سورة الفاتحة&#10;١ | بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ | ⁠﴿١﴾  | ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَم
+flutter_err=12-23 22:17:35.985 10547 10547 I System.out: flutterEngine warmed up 12-23 22:17:35.986 10547 10547 D FlutterGeolocator: Flutter engine connected. Connected engine count 1 12-23 22:17:56.414  1925  2529 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to acc
+descs_tf_sheet=تشغيل الآية&#10;تشغيل الآية | تفسير&#10;تفسير | نسخ&#10;نسخ | الترجمة&#10;الترجمة&#10;العربية · مركز تفسير للدراسات القرآنية | مشاركة&#10;مشاركة | حفظ&#10;حفظ | إغلاق
+descs_tafsir=التفسير&#10;التفسير الميسر — spa5k/tafsir_api (MIT) | إغلاق | سورة الفاتحة · آية ٧&#10;طريق الذين أنعمت عليهم، من النبيين والصدِّيقين والشهداء والصالحين، فهم أهل الهداية والاستقامة، ولا تجعلنا ممن سلك طريق المغضوب عليهم، الذين عرفوا الحق ولم يعملوا به، وهم اليهود، ومن كان على شاكلتهم، ولا تجعلنا من 
+RESULT_TAFSIR=OPENED
+relaunch_monkey=[Events injected: 1 ## Network stats: elapsed time=31ms (0ms mobile, 0ms wifi, 31ms not connected)]
+relaunch_done focus=[    topResumedActivity=ActivityRecord{3f18acc u0 com.tarteel.app/.MainActivity t12}]
+descs_vb_set=المتابعة للسورة اللي بعدها | التنبيهات | تذكير الورد اليومي | التذكيرات | التنزيلات | الموقع | الموقع، رشيد | المحتوى | الختمة | الأذكار | السبحة | أسماء الله الحسنى | الأحاديث | إذاعات القرآن | تلاوات مرئية | الودجت | عن التطبيق | شارك التطبيق | مفضلة | المصحف | المواقيت | القبلة | الإعدادات
+ayah_mode_tap=NOT_FOUND
+descs_vb_set2=المتابعة للسورة اللي بعدها | التنبيهات | تذكير الورد اليومي | التذكيرات | التنزيلات | الموقع | الموقع، رشيد | المحتوى | الختمة | الأذكار | السبحة | أسماء الله الحسنى | الأحاديث | إذاعات القرآن | تلاوات مرئية | الودجت | عن التطبيق | شارك التطبيق | مفضلة | المصحف | المواقيت | القبلة | الإعدادات
+word_highlight_tap=NOT_FOUND
+relaunch_monkey=[Events injected: 1 ## Network stats: elapsed time=27ms (0ms mobile, 0ms wifi, 27ms not connected)]
+relaunch_done focus=[    topResumedActivity=ActivityRecord{4492042 u0 com.tarteel.app/.MainActivity t13}]
+descs_vb_reading=المصحف · صفحة ١ | تشغيل التلاوة | التفسير | علامة مرجعية | خيارات الصفحة | جزء ١&#10;الفاتحة&#10;سورة الفاتحة&#10;١ | بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ | ⁠﴿١﴾  | ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَم
+vb_state=PAUSED|6943|0|null
+alarms_tarteel=0
+notif_tarteel=15
+appwidget=2
+== 14) الإشعارات: تذكير الورد اليومي (ساعة الجهاز متظبطة) ==
+appops_exact=SCHEDULE_EXACT_ALARM: allow
+relaunch_monkey=[Events injected: 1 ## Network stats: elapsed time=17ms (0ms mobile, 0ms wifi, 17ms not connected)]
+relaunch_done focus=[    topResumedActivity=ActivityRecord{1c293f2 u0 com.tarteel.app/.MainActivity t14}]
+reminder_toggle=ok
+reminder_toggle=ok
+descs_nt_set2=أذان المغرب | أذان العشاء | القراءة | سرعة التلاوة، ١× (مقفولة) | تشغيل آية آية | تمييز الكلمة أثناء التلاوة | شكل علامة المتابعة، لون الآية | الترجمة، العربية | القارئ الافتراضي، مشاري راشد العفاسي | شكل قائمة السور، بطاقات بنجمة | شكل المشغّل، غلاف وأزرار | 
+alarms_after_enable=3
+notif_scheduled=3
+alarm_lines=12
+alarm_head=    RTC_WAKEUP #32: Alarm{df2b8b3 type 0 origWhen 1798142400000 whenElapsed 78766813 com.tarteel.app}       tag=*walarm*:com.tarteel.app/com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver       type=RTC_WAKEUP origWhen=2026-12-24 20:00:00.000 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5       policyWhenElapsed: requester=+21h40m12s145ms app_standby=-8s
+clock_set=fallback_1959
+device_time=Wed Dec 23 19:59:32 UTC 2026
+reminder_posted=0
+notif_after_fire=3
+notif_lines=      AppSettings: com.tarteel.app (10192) importance=DEFAULT userSet=false         NotificationChannel{mId='com.tarteel.app.audio', mName=Quran, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=true, mVibrationEnabled=false, mSh
+appwidget_cmd=No shell command implementation. 
+appwidget_bound=2
+== 15) الودجت: إضافة بضغطة من التطبيق ==
+relaunch_monkey=[Events injected: 1 ## Network stats: elapsed time=41ms (0ms mobile, 0ms wifi, 41ms not connected)]
+relaunch_done focus=[    topResumedActivity=ActivityRecord{d75e4b2 u0 com.tarteel.app/.MainActivity t15}]
+row_widget2=nodes:6
+top_widget2=ودجت ترتيل | أضف ودجت ترتيل من شاشة الهوم: اضغط مطوّلًا على الشاشة، ثم الودجت، ثم ترتيل. الودجت يعرض آية اليوم. | أضف الودجت للشاشة | حدّث الآن | تم | رفض
+row_widget2_nav=OPENED
+descs_widget_dialog=ودجت ترتيل | أضف ودجت ترتيل من شاشة الهوم: اضغط مطوّلًا على الشاشة، ثم الودجت، ثم ترتيل. الودجت يعرض آية اليوم. | أضف الودجت للشاشة | حدّث الآن | تم | رفض
+descs_pin=ترتيل widget | 4 wide by 2 high
+pin_confirm=Add
+widget_bound_after=3
+RESULT_WIDGET_PIN=tried
+== 16) جرد الأسطح: صورة لكل شاشة ==
+funcs_checked=19
+relaunch_monkey=[Events injected: 1 ## Network stats: elapsed time=25ms (0ms mobile, 0ms wifi, 25ms not connected)]
+relaunch_done focus=[    topResumedActivity=ActivityRecord{c4187a6 u0 com.tarteel.app/.MainActivity t17}]
+sr_home_mushaf=المصحف | المفضلة | المصحف | ابحث عن سورة | تبديل العرض بين قائمة وشبكة | التاريخ الهجري: ١٤ رجب ١٤٤٨ هـ، حسب إعلان دار ا
+sr_mushaf_list=رجوع | المصحف | صفحات | السور | الآيات | ١&#10;الفاتحة&#10;مكية&#10;٧ آيات | ٢&#10;البقرة&#10;مدنية&#10;٢٨٦ آية | ٣&#10;
+reading_entry=OK
+sr_reading=المصحف · صفحة ١ | تشغيل التلاوة | التفسير | علامة مرجعية | خيارات الصفحة | جزء ١&#10;الفاتحة&#10;سورة الفاتحة&#10;١ | بِ
+sr_vo_targets=542 1159;
+sr_vo_opened_at=542,1159
+sr_verse_options=تشغيل الآية&#10;تشغيل الآية | تفسير&#10;تفسير | نسخ&#10;نسخ | الترجمة&#10;الترجمة&#10;العربية · مركز تفسير للدراسات القر
+sr_share_choice=مشاركة كنص&#10;مشاركة كنص | مشاركة كصورة&#10;مشاركة كصورة | إغلاق
+sr_share_sheet=
+share_png_path=/data/data/com.tarteel.app/cache/604b4b55-ea7b-4162-bf2c-51e510915734/f0b-11f1-a1ae-3304f24500fd.png
+share_image_bytes=175326
+goto_reading=start
+relaunch_monkey=[Events injected: 1 ## Network stats: elapsed time=7ms (0ms mobile, 0ms wifi, 7ms not connected)]
+relaunch_done focus=[    topResumedActivity=ActivityRecord{11a1201 u0 com.tarteel.app/.MainActivity t18}]
+foreground_ok=    topResumedActivity=ActivityRecord{11a1201 u0 com.tarteel.app/.MainActivity t18}
+sr_home_descs=[المصحف | المفضلة | المصحف | ابحث عن سورة | تبديل العرض بين قائمة وشبكة | التاريخ الهجري: ١٤ رجب ١٤٤٨ هـ، حسب إعلان دار ا]
+tap_mushaf=ok
+sr_list_descs=[رجوع | المصحف | صفحات | السور | الآيات | ١&#10;الفاتحة&#10;مكية&#10;٧ آيات | ٢&#10;البقرة&#10;مدنية&#10;٢٨٦ آية | ٣&#10;آل عمران&#10;مدنية&#10;٢٠٠ آية | ٤&#10;ا]
+tap_fatiha=ok
+foreground_ok=    topResumedActivity=ActivityRecord{11a1201 u0 com.tarteel.app/.MainActivity t18}
+goto_reading=ok
+sr_vo2_targets=542 1159;
+sr_vo2_opened_at=542,1159
+sr_tafsir=التفسير&#10;التفسير الميسر — spa5k/tafsir_api (MIT) | إغلاق | سورة الفاتحة · آية ٧&#10;طريق الذين أنعمت عليهم، من النبيي
+goto_reading=start
+relaunch_monkey=[Events injected: 1 ## Network stats: elapsed time=16ms (0ms mobile, 0ms wifi, 16ms not connected)]
+relaunch_done focus=[    topResumedActivity=ActivityRecord{2fc1fab u0 com.tarteel.app/.MainActivity t19}]
+foreground_ok=    topResumedActivity=ActivityRecord{2fc1fab u0 com.tarteel.app/.MainActivity t19}
+sr_home_descs=[المصحف | المفضلة | المصحف | ابحث عن سورة | تبديل العرض بين قائمة وشبكة | التاريخ الهجري: ١٤ رجب ١٤٤٨ هـ، حسب إعلان دار ا]
+tap_mushaf=ok
+sr_list_descs=[رجوع | المصحف | صفحات | السور | الآيات | ١&#10;الفاتحة&#10;مكية&#10;٧ آيات | ٢&#10;البقرة&#10;مدنية&#10;٢٨٦ آية | ٣&#10;آل عمران&#10;مدنية&#10;٢٠٠ آية | ٤&#10;ا]
+tap_fatiha=ok
+foreground_ok=    topResumedActivity=ActivityRecord{2fc1fab u0 com.tarteel.app/.MainActivity t19}
+goto_reading=ok
+sr_vo3_targets=542 1159;
+sr_vo3_opened_at=542,1159
+sr_translation=رجوع | الفاتحة · الآية ٧ | صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ&#1
+goto_reading=start
+relaunch_monkey=[Events injected: 1 ## Network stats: elapsed time=15ms (0ms mobile, 0ms wifi, 15ms not connected)]
+relaunch_done focus=[    topResumedActivity=ActivityRecord{db67ebd u0 com.tarteel.app/.MainActivity t20}]
+foreground_ok=    topResumedActivity=ActivityRecord{db67ebd u0 com.tarteel.app/.MainActivity t20}
+sr_home_descs=[المصحف | المفضلة | المصحف | ابحث عن سورة | تبديل العرض بين قائمة وشبكة | التاريخ الهجري: ١٤ رجب ١٤٤٨ هـ، حسب إعلان دار ا]
+tap_mushaf=ok
+sr_list_descs=[رجوع | المصحف | صفحات | السور | الآيات | ١&#10;الفاتحة&#10;مكية&#10;٧ آيات | ٢&#10;البقرة&#10;مدنية&#10;٢٨٦ آية | ٣&#10;آل عمران&#10;مدنية&#10;٢٠٠ آية | ٤&#10;ا]
+tap_fatiha=ok
+foreground_ok=    topResumedActivity=ActivityRecord{db67ebd u0 com.tarteel.app/.MainActivity t20}
+goto_reading=ok
+sr_vo4_targets=542 1159;
+sr_vo4_opened_at=542,1159
+verse_card_attempts=1
+gfx_5s=Janky frames: 0 (0.00%)
+sr_play_verse=المصحف · صفحة ١ | إيقاف التلاوة | التفسير | علامة مرجعية | خيارات الصفحة | جزء ١&#10;الفاتحة&#10;سورة الفاتحة&#10;١ | بِ
+sr_play_verse_5=المصحف · صفحة ١ | تشغيل التلاوة | التفسير | علامة مرجعية | خيارات الصفحة | جزء ١&#10;الفاتحة&#10;سورة الفاتحة&#10;١ | بِ
+playback_settle_start
+pid_playback=13497
+top18=400%cpu 4%user 0%nice 0%sys 396%idle 0%iow 0%irq 0%sirq 0%host|13889 u0_a192 20 0 17G 225M 127M S 0.0 9.0 0:00.00 pool-71-thread- com.tarteel.app|13888 u0_a192 4 -16 17G 225M 127M S 0.0 9.0 0:00.00 AudioTrack com.tarteel.app|13887 u0_a192 20 0 17G 225M 127M S 0.0 9.0 0:00.00 pool-70-thread- com.tarteel.app|13886 u0_a192 20 0 17G 225M 127M S 0.0 9.0 0:00.00 pool-69-thread- com.tarteel.app|13885 u0_a192 20 0 17G 225M 127M S 0.0 9.0 0:00.00 pool-68-thread- com.tarteel.app|13884 u0_a192 20 0 17G 225M 127M S 0.0 9.0 0:00.00 pool-67-thread- com.tarteel.app|13815 u0_a192 20 0 17G 225M 127M S 0.0 9.0 0:00.00 binder:13497_5 com.tarteel.app|
+mem18= TOTAL PSS: 125799 TOTAL RSS: 232876 TOTAL SWAP PSS: 517
+playback_settle_done
+gfx_60s=Janky frames: 0 (0.00%)
+top_tap=400%cpu 0%user 0%nice 4%sys 396%idle 0%iow 0%irq 0%sirq 0%host|13888 u0_a192 4 -16 17G 231M 127M S 0.0 9.3 0:00.00 AudioTrack com.tarteel.app|13815 u0_a192 20 0 17G 231M 127M S 0.0 9.3 0:00.00 binder:13497_5 com.tarteel.app|13758 u0_a192 20 0 17G 231M 127M S 0.0 9.3 0:00.00 ExoPlayer:Loade com.tarteel.app|13737 u0_a192 20 0 17G 231M 127M S 0.0 9.3 0:00.03 ExoPlayer:Media com.tarteel.app|13736 u0_a192 20 0 17G 231M 127M S 0.0 9.3 0:00.05 ExoPlayer:Media com.tarteel.app|13734 u0_a192 15 -5 17G 231M 127M S 0.0 9.3 0:00.04 HwBinder:13497_ com.tarteel.app|13733 u0_a192 10 -10 17G 231M 127M S 0.0 9.3 0:00.00 MediaCodec_loop com.tarteel.app|
+anr_latest=anr_2026-12-23-22-07-48-559
+anr_traces_bytes=1111895
+anr_main="main" prio=5 tid=1 Native|  | group="main" sCount=1 ucsCount=0 flags=1 obj=0x71f64dd8 self=0x71e201903f50|  | sysTid=1172 nice=-10 cgrp=top-app sched=0/0 handle=0x71e3d2cfe4f8|  | state=S schedstat=( 251144546 1015856994 933 ) utm=19 stm=6 core=3 HZ=100|  | stack=0x7ffc7e8b7000-0x7ffc7e8b9000 stackSize=8188KB|  | held mutexes=|  native: #00 pc 0005db96  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22) (BuildId: fa337969c798946280caa45e2d71a2e7)|  native: #01 pc 003cf3eb  /apex/com.android.art/lib64/libart.so (art::ConditionVariable::WaitHoldingLocks+107) (BuildId: b6dc79e02101ea00827a35a55ab6597a)|  native: #02 pc 006082cb  /apex/com.android.art/lib64/libart.so (art::JNI<false>::CallObjectMethodV+523) (BuildId: b6dc79e02101ea00827a35a55ab6597a)|  native: #03 pc 000dee44  /system/lib64/libandroid_runtime.so (_JNIEnv::CallObjectMethod+164) (BuildId: 58f47cb2665b829aa74415f458f1922a)|  native: #04 pc 00142b3e  /system/lib64/libandroid_runtime.so (android::NativeDisplayEventReceiver::dispatchVsync+46) (BuildId: 58f47cb2665b829aa74415f458f1922a)|  native: #05 pc 00118526  /system/lib64/libgui.so (android::DisplayEventDispatcher::handleEvent+470) (BuildId: d4ca860e89075dece3e
+fg_after_tap=
+sr_repeat_sheet=من غير تكرار | تكرار الآية ٣ مرات | تكرار الآية ٥ مرات | تكرار الآية ١٠ مرات | تكرار الآية بلا نهاية | تمويه
+sr_repeat_set=المصحف · صفحة ١ | تشغيل التلاوة | التفسير | علامة مرجعية | خيارات الصفحة | جزء ١&#10;الفاتحة&#10;سورة الفاتحة&#10;١ | بِ
+repeat_state=تكرار الآية ٣ مرات&#10;٣  
+logcat_player_lines=3235
+logcat_fatal=0
+foreground_after=
+relaunch_monkey=[Events injected: 1 ## Network stats: elapsed time=25ms (0ms mobile, 0ms wifi, 25ms not connected)]
+relaunch_done focus=[    topResumedActivity=ActivityRecord{cc5e26e u0 com.tarteel.app/.MainActivity t21}]
+sr_player=رجوع | تنزيل السورة | قائمة التشغيل | القارئ | سرعة التلاوة | مؤقت النوم | إضافة إلى المفضلة | آل عمران | مشاري راشد الع
+sr_tab_favorites=المفضلة | المفضلة | المصحف | ابحث عن سورة | تبديل العرض بين قائمة وشبكة | التاريخ الهجري: ١٤ رجب ١٤٤٨ هـ، حسب إعلان دار 
+sr_tab_mushaf=رجوع | المصحف | صفحات | السور | الآيات | ١&#10;الفاتحة&#10;مكية&#10;٧ آيات | ٢&#10;البقرة&#10;مدنية&#10;٢٨٦ آية | ٣&#10;
+sr_settings_top=الإعدادات | الثيم والأذان والقراءة والتنبيهات | الثيم | ليلة المحراب | ورق المصحف | نيلي | عبّاسي | الثيم المختار يُطبَّ
+sr_settings_1=الثيم المختار يُطبَّق على كل الشاشات والودجت فورًا. | الأذان | صوت الأذان، أذان مكة | مواقيت الصلاة، رشيد | أذان الفجر |
+sr_settings_2=القراءة | سرعة التلاوة، ١× (مقفولة) | تشغيل آية آية | تمييز الكلمة أثناء التلاوة | شكل علامة المتابعة، لون الآية | الترج
+sr_settings_3=شكل قائمة السور، بطاقات بنجمة | شكل المشغّل، غلاف وأزرار | المتابعة للسورة اللي بعدها | التنبيهات | تذكير الورد اليومي |
+sr_settings_4=التذكيرات | التنزيلات | الموقع | الموقع، رشيد | المحتوى | الختمة | الأذكار | السبحة | أسماء الله الحسنى | الأحاديث | إذا
+sr_settings_5=التذكيرات | التنزيلات | الموقع | الموقع، رشيد | المحتوى | الختمة | الأذكار | السبحة | أسماء الله الحسنى | الأحاديث | إذا
+== 17) تحديث اللقطات الذهبية (شريط الصفحة اتغيّر: «صفحة ١» بقى الزرار) ==
+gate_ok=iso attempt=1
+iso_vo_targets=542 1159;
+iso_vo_opened_at=542,1159
+iso_tap=559,1842 density=420
+iso_focus_after= mCurrentFocus=Window{e077b32 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+iso_focus_10s= mCurrentFocus=Window{e077b32 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+iso_anr=0
+iso_builds_max=
+iso_builds_count=0
+gate_ok=isop attempt=1
+isop_audio=paused
+isop_tap=559,1842
+isop_focus_after= mCurrentFocus=Window{e077b32 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+isop_anr=0
+isop_builds_max=
+isop_didupdate_max=
+isop_ticks=0
+goto_reading=start
+relaunch_monkey=[Events injected: 1 ## Network stats: elapsed time=9ms (0ms mobile, 0ms wifi, 9ms not connected)]
+relaunch_done focus=[    topResumedActivity=ActivityRecord{e046f66 u0 com.tarteel.app/.MainActivity t24}]
+foreground_ok=    topResumedActivity=ActivityRecord{e046f66 u0 com.tarteel.app/.MainActivity t24}
+sr_home_descs=[المصحف | المفضلة | المصحف | ابحث عن سورة | تبديل العرض بين قائمة وشبكة | التاريخ الهجري: ١٤ رجب ١٤٤٨ هـ، حسب إعلان دار ا]
+tap_mushaf=ok
+sr_list_descs=[رجوع | المصحف | صفحات | السور | الآيات | ١&#10;الفاتحة&#10;مكية&#10;٧ آيات | ٢&#10;البقرة&#10;مدنية&#10;٢٨٦ آية | ٣&#10;آل عمران&#10;مدنية&#10;٢٠٠ آية | ٤&#10;ا]
+tap_fatiha=ok
+foreground_ok=    topResumedActivity=ActivityRecord{e046f66 u0 com.tarteel.app/.MainActivity t24}
+goto_reading=ok
+rf_vo_targets=542 1159;
+rf_vo_opened_at=542,1159
+rf_pid=15294
+rf_mem_10s= TOTAL PSS: 125411 TOTAL RSS: 232040 TOTAL SWAP PSS: 520
+rf_top_10s=400%cpu 4%user 0%nice 24%sys 344%idle 0%iow 0%irq 4%sirq 24%host|15318 u0_a192 15 -5 17G 223M 122M S 12.0 9.0 0:05.03 1.raster com.tarteel.app|15481 u0_a192 4 -16 17G 223M 122M S 4.0 9.0 0:00.32 ExoPlayer:Playb com.tarteel.app|
+rf_mem_60s= TOTAL PSS: 131828 TOTAL RSS: 239328 TOTAL SWAP PSS: 328
+rf_unknown_60s= Unknown 31994 31984 4 0 32344 
+rf_top_60s=400%cpu 0%user 0%nice 0%sys 400%idle 0%iow 0%irq 0%sirq 0%host|15607 u0_a192 4 -16 17G 225M 123M S 0.0 9.1 0:00.00 AudioTrack com.tarteel.app|15523 u0_a192 20 0 17G 225M 123M S 0.0 9.1 0:00.00 ExoPlayer:Loade com.tarteel.app|
+rf_before_tap_focus=    topResumedActivity=ActivityRecord{e046f66 u0 com.tarteel.app/.MainActivity t24}
+rf_tap=NO_REPEAT_NODE
+rf_descs_after=المصحف · صفحة ١ | تشغيل التلاوة | التفسير | علامة مرجعية | خيارات الصفحة | جزء ١&#10;الفاتحة&#10;سورة الفاتحة&#10;١ | بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ | ⁠﴿١﴾  | ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَم
+rf_focus_after=    topResumedActivity=ActivityRecord{e046f66 u0 com.tarteel.app/.MainActivity t24}
+rf_focus_7s=    topResumedActivity=ActivityRecord{e046f66 u0 com.tarteel.app/.MainActivity t24}
+rf_pid_after=15294
+rf_anr=0
+rf_force_finish=0
+rf_anr_reason=12-23 20:12:10.749   548  2205 I ActivityManager: Background started FGS: Allowed [callingPackage: com.tarteel.app; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=android.med
+evidence_files=275 missing=[]

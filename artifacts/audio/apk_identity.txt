@@ -1,0 +1,5 @@
+url=workflow:apk/app-x86_64-release.apk
+bytes=55736755
+sha256=fe0a1f56c64fa355575a1c7382d3e1e6ba826129550f7d7f33c91b82271501c2
+versionCode=versionCode=4043 minSdk=24 targetSdk=36
+versionName=1.0.21

@@ -1,0 +1,47 @@
+Threads: 42 total,   0 running,  42 sleeping,   0 stopped,   0 zombie
+  Mem:  2534120K total,  2275952K used,   258168K free,    10520K buffers
+ Swap:  1900584K total,   418304K used,  1482280K free,  1177776K cached
+400%cpu   0%user   0%nice   4%sys 396%idle   0%iow   0%irq   0%sirq   0%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+13888 u0_a192       4 -16  17G 231M 127M S  0.0   9.3   0:00.00 AudioTrack      com.tarteel.app
+13815 u0_a192      20   0  17G 231M 127M S  0.0   9.3   0:00.00 binder:13497_5  com.tarteel.app
+13758 u0_a192      20   0  17G 231M 127M S  0.0   9.3   0:00.00 ExoPlayer:Loade com.tarteel.app
+13737 u0_a192      20   0  17G 231M 127M S  0.0   9.3   0:00.03 ExoPlayer:Media com.tarteel.app
+13736 u0_a192      20   0  17G 231M 127M S  0.0   9.3   0:00.05 ExoPlayer:Media com.tarteel.app
+13734 u0_a192      15  -5  17G 231M 127M S  0.0   9.3   0:00.04 HwBinder:13497_ com.tarteel.app
+13733 u0_a192      10 -10  17G 231M 127M S  0.0   9.3   0:00.00 MediaCodec_loop com.tarteel.app
+13732 u0_a192      10 -10  17G 231M 127M S  0.0   9.3   0:00.00 MediaCodec_loop com.tarteel.app
+13731 u0_a192      20   0  17G 231M 127M S  0.0   9.3   0:00.00 CCodecWatchdog  com.tarteel.app
+13730 u0_a192      10 -10  17G 231M 127M S  0.0   9.3   0:00.36 MediaCodec_loop com.tarteel.app
+13729 u0_a192      20   0  17G 231M 127M S  0.0   9.3   0:00.00 Okio Watchdog   com.tarteel.app
+13728 u0_a192      20   0  17G 231M 127M S  0.0   9.3   0:00.00 OkHttp Connecti com.tarteel.app
+13715 u0_a192       4 -16  17G 231M 127M S  0.0   9.3   0:00.55 ExoPlayer:Playb com.tarteel.app
+13714 u0_a192      20   0  17G 231M 127M S  0.0   9.3   0:00.00 ExoPlayer:Backg com.tarteel.app
+13558 u0_a192      20   0  17G 231M 127M S  0.0   9.3   0:00.00 binder:13497_4  com.tarteel.app
+13557 u0_a192      18  -2  17G 231M 127M S  0.0   9.3   0:00.00 hwuiTask1       com.tarteel.app
+13556 u0_a192      18  -2  17G 231M 127M S  0.0   9.3   0:00.00 hwuiTask0       com.tarteel.app
+13555 u0_a192      20   0  17G 231M 127M S  0.0   9.3   0:00.00 SurfaceSyncGrou com.tarteel.app
+13540 u0_a192      20   0  17G 231M 127M S  0.0   9.3   0:00.00 Sqflite         com.tarteel.app
+13532 u0_a192      18  -2  17G 231M 127M S  0.0   9.3   0:00.00 queued-work-loo com.tarteel.app
+13528 u0_a192      30  10  17G 231M 127M S  0.0   9.3   0:00.00 android.bg      com.tarteel.app
+13526 u0_a192      20   0  17G 231M 127M S  0.0   9.3   0:00.00 AudioPortEventH com.tarteel.app
+13525 u0_a192      10 -10  17G 231M 127M S  0.0   9.3   0:00.02 dart:io EventHa com.tarteel.app
+13524 u0_a192      21   1  17G 231M 127M S  0.0   9.3   0:00.16 io.worker.2     com.tarteel.app
+13523 u0_a192      21   1  17G 231M 127M S  0.0   9.3   0:00.00 io.worker.1     com.tarteel.app
+13522 u0_a192      20   0  17G 231M 127M S  0.0   9.3   0:03.00 1.io            com.tarteel.app
+13521 u0_a192      15  -5  17G 231M 127M S  0.0   9.3   0:06.35 1.raster        com.tarteel.app
+13520 u0_a192      20   0  17G 231M 127M S  0.0   9.3   0:00.01 flutter-worker- com.tarteel.app
+13516 u0_a192      10 -10  17G 231M 127M S  0.0   9.3   0:00.53 RenderThread    com.tarteel.app
+13515 u0_a192      29   9  17G 231M 127M S  0.0   9.3   0:00.00 Profile Saver   com.tarteel.app
+13513 u0_a192      20   0  17G 231M 127M S  0.0   9.3   0:00.01 binder:13497_4  com.tarteel.app
+13511 u0_a192      20   0  17G 231M 127M S  0.0   9.3   0:00.00 binder:13497_2  com.tarteel.app
+13512 u0_a192      20   0  17G 231M 127M S  0.0   9.3   0:00.02 binder:13497_3  com.tarteel.app
+13510 u0_a192      20   0  17G 231M 127M S  0.0   9.3   0:00.00 binder:13497_1  com.tarteel.app
+13506 u0_a192      24   4  17G 231M 127M S  0.0   9.3   0:00.05 HeapTaskDaemon  com.tarteel.app
+13509 u0_a192      24   4  17G 231M 127M S  0.0   9.3   0:00.00 FinalizerWatchd com.tarteel.app
+13508 u0_a192      24   4  17G 231M 127M S  0.0   9.3   0:00.00 FinalizerDaemon com.tarteel.app
+13507 u0_a192      24   4  17G 231M 127M S  0.0   9.3   0:00.00 ReferenceQueueD com.tarteel.app
+13505 u0_a192      29   9  17G 231M 127M S  0.0   9.3   0:00.16 Jit thread pool com.tarteel.app
+13502 u0_a192       0 -20  17G 231M 127M S  0.0   9.3   0:00.00 Signal Catcher  com.tarteel.app
+13503 u0_a192       0 -20  17G 231M 127M S  0.0   9.3   0:00.00 perfetto_hprof_ com.tarteel.app
+13497 u0_a192      10 -10  17G 231M 127M S  0.0   9.3   0:00.94 com.tarteel.app com.tarteel.app

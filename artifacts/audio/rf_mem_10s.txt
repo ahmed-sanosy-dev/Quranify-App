@@ -1,0 +1,64 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 1525195 Realtime: 1525195
+
+** MEMINFO in pid 15294 [com.tarteel.app] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    36548    36488       16       49    37748    55152    47188     3531
+  Dalvik Heap     5155     5108       16      190     6008    11101     5551     5550
+ Dalvik Other     1555     1264        0       10     2080                           
+        Stack     1624     1624        0        0     1628                           
+       Ashmem      160        0        0        0      912                           
+    Other dev       34       12       20        0      296                           
+     .so mmap     7054      336     3100       22    44128                           
+    .jar mmap     2099        0      176        0    32132                           
+    .apk mmap    19109      376    18464        0    20908                           
+    .ttf mmap     9699        0     9488        0    10160                           
+    .dex mmap     3051        4     3028        0     3788                           
+    .oat mmap      725        0        0        0    14404                           
+    .art mmap     1810     1112       68      249    19060                           
+   Other mmap     4278        8     3668        0     6448                           
+      Unknown    31990    31980        4        0    32340                           
+        TOTAL   125411    78312    38048      520   232040    66253    52739     9081
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     6288                          25068
+         Native Heap:    36488                          37748
+                Code:    34996                         126120
+               Stack:     1624                           1628
+            Graphics:        0                              0
+       Private Other:    36964
+              System:     9051
+             Unknown:                                   41476
+ 
+           TOTAL PSS:   125411            TOTAL RSS:   232040       TOTAL SWAP PSS:      520
+ 
+ Objects
+               Views:        8         ViewRootImpl:        1
+         AppContexts:        7           Activities:        1
+              Assets:       23        AssetManagers:        0
+       Local Binders:       43        Proxy Binders:       57
+       Parcel memory:       25         Parcel count:       89
+    Death Recipients:        3             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:       71
+  PAGECACHE_OVERFLOW:       12          MALLOC_SIZE:       46
+ 
+ DATABASES
+      pgsz     dbsz   Lookaside(b) cache hits cache misses cache size  Dbname
+PER CONNECTION STATS
+         4       16             17     0    15     1  /data/user/0/com.tarteel.app/files/libCachedImageData.db
+POOL STATS
+     cache hits  cache misses    cache size  Dbname
+              0            16            16  /data/user/0/com.tarteel.app/files/libCachedImageData.db
+ 
+ Asset Allocations
+    : 18K
+    : 230K
+    : 236K
+    : 239K
+    : 17K
