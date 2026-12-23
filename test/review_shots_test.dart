@@ -22,21 +22,24 @@ import 'package:quran_fi/pages/about_page.dart';
 import 'package:quran_fi/pages/mushaf_surah_page.dart';
 import 'package:quran_fi/pages/prayer_times_page.dart';
 import 'package:quran_fi/pages/settings_page.dart';
+import 'package:quran_fi/components/verse_cell.dart';
 import 'package:quran_fi/components/verse_options_card.dart';
 import 'package:quran_fi/themes/app_themes.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
-import 'package:quran_fi/services/translation_repository.dart';
 import 'package:quran_fi/services/verse_player.dart';
 import 'package:quran_fi/services/verse_player_service.dart';
+import 'package:quran_fi/services/translation_source.dart';
 import 'package:quran_fi/services/verse_image_renderer.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 import 'package:quran_fi/themes/theme_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
 
 import 'helpers/fake_audio_handler.dart';
 
@@ -93,6 +96,12 @@ void main() {
         await loader.load();
       }
     }
+    // المواقيت بتتحسب بالتوقيت المحلي، و`tz.local` في الاختبار بيفضل UTC.
+    // النتيجة: صورة «مواقيت الصلاة» كانت بتعرض كل وقت ساعتين بدري (UTC بدل
+    // توقيت مصر) — رقم غلط في صورة دليل، مش عيب في التطبيق. بنضبط المنطقة
+    // صريحة على توقيت المستخدم.
+    tzdata.initializeTimeZones();
+    tz.setLocalLocation(tz.getLocation('Africa/Cairo'));
   });
 
   setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
@@ -177,16 +186,37 @@ void main() {
   testWidgets('صفحة القراءة: ترجمة + تعليم آية ٣٩٠×٨٤٤', (tester) async {
     await phone(tester);
     final surah = mushaf.surah(112)!;
-    // الترجمة من الكاش: الاختبار بيشتغل بدون شبكة، فالترجمة بتتحط قبل الرسم.
+    // الترجمة من الكاش: الاختبار بيشتغل بدون شبكة.
+    //
+    // كان بيحط الكاش بمفتاح `TranslationRepository.cacheKey` — واجهة قديمة
+    // مش اللي الصفحة بتقرا بيها (`TranslationSource.surahCacheKey`)، فالصفحة
+    // كانت بتدور وتلاقي فراغ وتقول «التفسير محتاج إنترنت أول مرة» وتقفل
+    // الترجمة. الصورة كانت بتطلع من غير ترجمة أصلًا، وده مش دليل على السطح.
+    // النص هنا «المختصر في التفسير» الحقيقي لسورة الإخلاص (المصدر نفسه اللي
+    // التطبيق بينزّل منه)، مش نص مكتوب بالإيد.
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(
-      TranslationRepository.cacheKey(20, surah.index),
-      <String>[
-        'Say, He is Allah, the One.',
-        'Allah, the Eternal Refuge.',
-        'He neither begets nor is born.',
-        'Nor is there to Him any equivalent.',
-      ],
+    await prefs.setString(
+      TranslationSource.surahCacheKey(surah.index),
+      jsonEncode(const <Map<String, Object>>[
+        <String, Object>{
+          'ayah': 1,
+          'text': 'قل - أيها الرسول -: هو الله المنفرد بالألوهية، لا إله غيره.',
+        },
+        <String, Object>{
+          'ayah': 2,
+          'text': 'هو السيّد الذي انتهى إليه السُّؤْدَد في صفات الكمال والجمال، '
+              'الذي تصمد إليه الخلائق.',
+        },
+        <String, Object>{
+          'ayah': 3,
+          'text': 'الذي لم يلد أحدًا، ولم يلده أحد، فلا ولد له - سبحانه - '
+              'ولا والد.',
+        },
+        <String, Object>{
+          'ayah': 4,
+          'text': 'ولم يكن له مماثل في خلقه، ولا نظير في عظمته سبحانه.',
+        },
+      ]),
     );
     await tester.pumpWidget(host(
       MushafSurahPage(mushaf: mushaf, surah: surah, focusAyah: 2),
@@ -198,6 +228,8 @@ void main() {
     await tester.tap(find.text('عرض الترجمة'));
     await settle(tester);
 
+    // الدليل: نص الترجمة نفسه ظاهر تحت الآية، مش الصفحة فاضية.
+    expect(find.textContaining('المنفرد بالألوهية'), findsOneWidget);
     await capture(tester, 'reading-translation');
   });
 
@@ -220,16 +252,16 @@ void main() {
   // مش دليل على اللي المستخدم بيشوفه (مراجعة الأب ٢٤ ديسمبر ٢٠٢٦).
   testWidgets('بطاقة خيارات الآية فوق صفحة القراءة ٣٩٠×٨٤٤', (tester) async {
     await phone(tester);
+    // سورة كاملة الصفحة (الملك) مش سورة قصيرة: في الإخلاص الصفحة بتخلص عند
+    // الآية الرابعة، فالبطاقة كانت بتقع على فراغ أسود تحتها. صورة السطح لازم
+    // تبان على الصفحة اللي المستخدم شايفها فعلًا.
     await tester.pumpWidget(host(
-      MushafSurahPage(mushaf: mushaf, surah: mushaf.surah(112)!),
+      MushafSurahPage(mushaf: mushaf, surah: mushaf.surah(67)!),
     ));
     await settle(tester);
-    // الآية الأولى في الصفحة: بناخد مكانها الحقيقي من الشجرة ونفتح البطاقة
-    // عليه بنفس المسار اللي التطبيق بيستخدمه (`showVerseOptionsCard`).
-    final verseFinder = find.textContaining('قُلْ هُوَ ٱللَّهُ أَحَدٌ');
-    final anchor = verseFinder.evaluate().isNotEmpty
-        ? tester.getRect(verseFinder.first)
-        : const Rect.fromLTWH(24, 300, 342, 60);
+    // الآية الأولى في الصفحة: بناخد مكانها الحقيقي من الشجرة (مش تخمين
+    // إحداثيات) ونفتح البطاقة عليه بنفس المسار اللي التطبيق بيستخدمه.
+    final anchor = tester.getRect(find.byType(VerseCell).first);
     unawaited(showVerseOptionsCard(
       tester.element(find.byType(MushafSurahPage)),
       anchor: anchor,
@@ -321,9 +353,15 @@ void main() {
     await phone(tester);
     final settings = PrayerSettings();
     await settings.load();
-    await settings.setLocation(30.4164, 31.4044);
+    // `setLocation(latitude, longitude)` — الإحداثيات كانت مقلوبة (رشيد
+    // 31.4044 شمالًا، 30.4164 شرقًا)، فالشاشة كانت بتقول «الزقازيق».
+    await settings.setLocation(31.4044, 30.4164);
     await tester.pumpWidget(host(
-      PrayerTimesPage(settings: settings, now: DateTime(2026, 12, 15, 12)),
+      PrayerTimesPage(
+        settings: settings,
+        now: DateTime(2026, 12, 15, 12),
+        deviceZone: 'Africa/Cairo',
+      ),
     ));
     await settle(tester);
     await capture(tester, 'prayer-times');
@@ -334,7 +372,9 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 140));
+    // نكمّل لتحت لحد ما كارت «الصلاة الحالية» يخرج من تحت الـapp bar: صورة
+    // فيها كارت مقصوص من فوق مش نضيفة.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -240));
     await settle(tester);
     await capture(tester, 'prayer-full-screen-row');
 

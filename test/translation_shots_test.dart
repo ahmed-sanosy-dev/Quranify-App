@@ -3,6 +3,7 @@
 // وبتتحفظ في /tmp/review.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -60,21 +61,38 @@ void main() {
         ),
       );
 
+  // نفس قاعدة صور المراجعة: الملف بيتكتب على الـrunner ويضيع بعده، فالصورة
+  // بتطلع برضه في اللوج base64 على فرع التدقيق — وإلا الصورة بتتولد وتختفي
+  // ومش بتوصل حد.
+  final logShots =
+      (Platform.environment['GITHUB_REF'] ?? '').contains('player-audit');
+
   Future<void> capture(WidgetTester tester, String name) async {
     final exception = tester.takeException();
     if (exception != null) fail('$name: استثناء أثناء الرسم: $exception');
     final boundary =
         tester.renderObject<RenderRepaintBoundary>(find.byKey(shotKey));
+    Uint8List? png;
     await tester.runAsync(() async {
       final image = await boundary.toImage(pixelRatio: 2);
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
       image.dispose();
       if (data == null) return;
+      png = Uint8List.view(data.buffer);
       final dir = Directory('/tmp/review');
       if (!dir.existsSync()) dir.createSync(recursive: true);
-      File('${dir.path}/$name.png')
-          .writeAsBytesSync(Uint8List.view(data.buffer));
+      File('${dir.path}/$name.png').writeAsBytesSync(png!);
     });
+    if (png == null || !logShots) return;
+    final b64 = base64Encode(png!);
+    // ignore: avoid_print
+    print('B64_BEGIN $name bytes=${png!.length} chars=${b64.length}');
+    for (var i = 0; i < b64.length; i += 120) {
+      // ignore: avoid_print
+      print('B64 ${b64.substring(i, math.min(i + 120, b64.length))}');
+    }
+    // ignore: avoid_print
+    print('B64_END $name');
   }
 
   Future<void> phone(WidgetTester tester) async {
