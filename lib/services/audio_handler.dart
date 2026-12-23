@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:quran_fi/consts/sounds.dart';
 import 'package:quran_fi/services/playback_speed.dart';
+import 'package:quran_fi/services/playback_state_throttle.dart';
 import 'package:quran_fi/services/track_duration.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
@@ -335,9 +336,22 @@ class MyAudioHandler extends BaseAudioHandler
     }
   }
 
+  /// تقييد تحديثات الحالة (شوف `playback_state_throttle.dart`).
+  final PlaybackStateThrottle _stateThrottle = PlaybackStateThrottle();
+
   void _notifyAudioHandlerAboutPlaybackEvents() {
     _player.playbackEventStream.listen((PlaybackEvent event) {
       final playing = _player.playing;
+      // ~٣٠٠٠ حدث في الثانية على جهاز بطيء: بنبعت التغييرات الحقيقية بس،
+      // والموضع لوحده بيتجمّع كل نص ثانية.
+      if (!_stateThrottle.shouldPush(
+        playing: playing,
+        processing: _player.processingState,
+        index: event.currentIndex,
+        now: DateTime.now(),
+      )) {
+        return;
+      }
       final controls = notificationControls(
         playing,
         hasNext: _canSkip(forward: true),
