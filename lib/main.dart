@@ -82,7 +82,8 @@ Future<void> main() async {
   await PrayerCalculator.configureTimeZone();
   runApp(MultiProvider(
     providers: [
-      ChangeNotifierProvider(create: (_) => ThemeProvider()),
+      // `init()` مرة واحدة عند إنشاء المزوّد — مش في `build()` (حلقة ANR).
+      ChangeNotifierProvider(create: (_) => ThemeProvider()..init()),
       ChangeNotifierProvider(create: (_) => ViewShapeProvider()..load()),
     ],
     child: MyApp(initialWidgetVerse: initialWidgetVerse),
@@ -343,8 +344,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    Provider.of<ThemeProvider>(context).init();
-
+    // الثيم بيتقرا من التفضيلات مرة واحدة في `ThemeProvider()..init()` وقت
+    // إنشاء المزوّد. النداء هنا كان بيعيد التشغيل مع كل بناء (حلقة ANR).
     return MaterialApp(
       scaffoldMessengerKey: _messengerKey,
       navigatorKey: tarteelNavigatorKey,

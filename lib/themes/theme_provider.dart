@@ -18,10 +18,26 @@ class ThemeProvider extends ChangeNotifier {
 
   TarteelThemeSpec get spec => _spec;
 
+  /// `true` بعد أول نداء لـ[init]. النداء التاني مابيعملش حاجة.
+  ///
+  /// عيب (٢٣ ديسمبر ٢٠٢٦، مقاس على المحاكي): `init()` كان بيتنادى من `build()`
+  /// بتاع الجذر. `notifyListeners()` جوّاه كان بيعيد بناء الجذر، اللي بينادي
+  /// `init()` تاني — حلقة مفرغة بتلف بسرعة القناة (٤٤٨ نداء `refreshWidgets`
+  /// في ٢٤ ثانية ≈ ١٩/ث). الحلقة دي كانت بتخلي الخيط الرئيسي مشغول على طول:
+  /// الدوسة بتستنى أكتر من ٥ ثواني، فالنظام بيعمل ANR على إدخال اللمس
+  /// («Input dispatching timed out») ويقفل الشاشة — والتطبيق بيرجع للهوم.
+  bool _initStarted = false;
+
   Future<void> init() async {
+    if (_initStarted) return;
+    _initStarted = true;
     final id = await SharedPrefs.getThemeId();
-    _spec = tarteelThemeById(id);
-    notifyListeners();
+    final next = tarteelThemeById(id);
+    // نفس الثيم المحفوظ = مفيش إعادة بناء. الإشعار وقت التغيّر بس.
+    if (next.id != _spec.id) {
+      _spec = next;
+      notifyListeners();
+    }
     await _widgetBridge.refreshWidgets();
   }
 
