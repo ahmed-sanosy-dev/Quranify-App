@@ -1206,6 +1206,47 @@ repeat_isolated() {
 }
 repeat_isolated || say "iso_result=FAILED"
 
+# نفس النافذة بالظبط بس **من غير تشغيل صوت**: لو الإعادات نزلت لحد الصفر
+# يبقى المصدر مدفوع بالصوت؛ لو فضلت زي ما هي يبقى تيكر عام مش تابع للصوت.
+repeat_isolated_paused() {
+  adb logcat -c >/dev/null 2>&1
+  adb shell am force-stop "$APP" >/dev/null 2>&1
+  sleep 2
+  adb shell am start -W -n "$APP/com.tarteel.app.MainActivity" > "$DIR/isop_start.txt" 2>&1
+  sleep 8
+  if ! gate_app isop; then say "isop_result=GATE_FAILED"; return 1; fi
+  dump isop_home
+  if ! tap_text "$DIR/isop_home.xml" "المصحف"; then say "isop_mushaf=NO_LABEL"; return 1; fi
+  sleep 3
+  dump isop_list
+  tap_text "$DIR/isop_list.xml" "الفاتحة" || { say "isop_fatiha=NO_LABEL"; return 1; }
+  sleep 8
+  # مفيش دوسة تشغيل — الصوت واقف.
+  say "isop_audio=paused"
+  sleep 6
+  local DENS X Y
+  DENS="$(adb shell wm density | tr -d '\r' | awk -F': ' '{print $2}' | tr -d ' ')"
+  [ -z "$DENS" ] && DENS=420
+  X="$(python3 -c "print(int(213*$DENS/160))")"
+  Y="$(python3 -c "print(int(702*$DENS/160))")"
+  say "isop_tap=$X,$Y"
+  adb shell input tap "$X" "$Y" >/dev/null 2>&1
+  sleep 2
+  adb shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus|topResumedActivity' | tr -d '\r' > "$DIR/isop_focus_after.txt"
+  say "isop_focus_after=$(cat "$DIR/isop_focus_after.txt" | tr -s ' ')"
+  sleep 8
+  adb logcat -d > "$DIR/isop_logcat.txt" 2>/dev/null
+  say "isop_anr=$(grep -c 'ANR in com.tarteel.app' "$DIR/isop_logcat.txt" 2>/dev/null)"
+  say "isop_builds_max=$(grep -o 'mushaf_shell_builds=[0-9]*' "$DIR/isop_logcat.txt" 2>/dev/null | sed 's/.*=//' | sort -n | tail -1)"
+  say "isop_didupdate_max=$(grep -o 'page_didupdate=[0-9]*' "$DIR/isop_logcat.txt" 2>/dev/null | sed 's/.*=//' | sort -n | tail -1)"
+  say "isop_ticks=$(grep -c 'pos_tick=' "$DIR/isop_logcat.txt" 2>/dev/null)"
+  shot isop_after
+  return 0
+}
+repeat_isolated_paused || say "isop_result=FAILED"
+
+
+
 # ============================================================================
 # بوابة الأدلة — ٢١ ديسمبر ٢٠٢٦
 #
