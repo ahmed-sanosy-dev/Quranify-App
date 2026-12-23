@@ -11,7 +11,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:quran_fi/components/verse_options_card.dart';
 import 'package:quran_fi/pages/translation_verse_page.dart';
 import 'package:quran_fi/services/bundled_translation.dart';
 import 'package:quran_fi/services/quran_repository.dart';
@@ -43,6 +42,20 @@ Future<void> loadAppFonts() async {
       loader.addFont(Future.value(ByteData.view(bytes.buffer)));
     }
     await loader.load();
+  }
+  // أيقونات Material من SDK نفسه. من غيرها أيقونات البطاقة بتطلع مربعات
+  // فاضية (tofu) — صورة بأيقونات مكسورة مش دليل على شكل السطح.
+  final root = Platform.environment['FLUTTER_ROOT'];
+  if (root != null) {
+    final icons = File(
+        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+    if (icons.existsSync()) {
+      final loader = FontLoader('MaterialIcons')
+        ..addFont(Future<ByteData>.value(
+          ByteData.view(icons.readAsBytesSync().buffer),
+        ));
+      await loader.load();
+    }
   }
 }
 
@@ -135,21 +148,11 @@ void main() {
         as Map<String, dynamic>;
   }
 
-  testWidgets('بطاقة الآية بصف الترجمة — ورق المصحف', (tester) async {
-    await tester.runAsync(loadAppFonts);
-    await phone(tester);
-    await tester.pumpWidget(host(Scaffold(
-      backgroundColor: kWaraqTheme.palette.background,
-      body: Center(
-        child: SizedBox(
-          width: 358,
-          child: VerseOptionsCard(onPick: (_) {}),
-        ),
-      ),
-    )));
-    await tester.pumpAndSettle();
-    await capture(tester, 'verse-options-card-parchment');
-  });
+  // صورة البطاقة على «ورق المصحف» اتشالت: كانت بطاقة عايمة على خلفية فاضية
+  // (بالظبط العيب اللي الأب رفضه ٢٤ ديسمبر)، وأيقوناتها كانت مربعات لأن خط
+  // MaterialIcons ما كانش محمّل. البطاقة بتتصوّر **فوق صفحة القراءة** في
+  // `review_shots_test` (سطح `verse-options-card`)، والثيم الفاتح بيتصوّر هنا
+  // على سطح الترجمة.
 
   testWidgets('سطح الترجمة ٥٩:٢٣ — ورق المصحف', (tester) async {
     await tester.runAsync(loadAppFonts);
