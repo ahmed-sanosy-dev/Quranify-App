@@ -209,16 +209,14 @@ tap_text() {
 # ننسبه للتطبيق. الوضع ده بيعمل سيناريو أحمد بالظبط وبس: افتح → الفاتحة →
 # شغّل → دقيقة كاملة → دوس «تكرار الآية» من **مركز** الزرار (بلافتته).
 # ============================================================================
-# الـworkflow بينزّل الـAPK ويسلّم مسار محلي، فالرابط الأصلي بيوصل في ملخص
-# الخطوة (`## apk_url: ...`) — منه بنعرف الوضع المطلوب.
-SRC_URL="$(grep -m1 'apk_url: ' "${GITHUB_STEP_SUMMARY:-/dev/null}" 2>/dev/null | sed 's/.*apk_url: *//' | tr -d '\r')"
-[ -z "$SRC_URL" ] && SRC_URL="$APK_URL"
-say "src_url=$SRC_URL"
-case "$SRC_URL$APK_URL" in
+# الوضع: الـworkflow بيسلّم مسار محلي للـAPK، فمفيش رابط أصلي في السكربت.
+# بنقرا مدخل `expect_vc` (اللي الـworkflow بيمرّره كـEXPECT_VC والسكربت مش
+# بيستخدمه في أي بوابة) ونستخدمه علامة: `fresh` = جلسة نظيفة وبس.
+case "${EXPECT_VC:-}" in
   *fresh*) ONLY=fresh ;;
   *) ONLY=full ;;
 esac
-say "mode=$ONLY"
+say "mode=$ONLY expect_vc=${EXPECT_VC:-}"
 
 if [ "$ONLY" = "fresh" ]; then
   adb logcat -c >/dev/null 2>&1
