@@ -353,8 +353,12 @@ class SurahNumberBadge extends StatelessWidget {
             colorFilter: ColorFilter.mode(accent, BlendMode.srcIn),
             child: Image.asset("assets/images/tarteel-frame.png"),
           ),
-          Text(
-            number,
+          // الرقم بيتوسّط **بحبره** مش بصندوقه: صندوق النص فيه صعود ونزول
+          // (ascent/descent)، فالتوسيط بالصندوق بيسيب الرقم مايل لتحت جوه
+          // الدايرة (مقاس على ٣٩٠: الحبر تحت المركز). بنقيس حبر الرقم بـ
+          // TextPainter ونزحزحه للمركز بالظبط.
+          _InkCenteredText(
+            text: number,
             style: TextStyle(
               fontFamily: TarteelTokens.headingFontFamily,
               fontSize: size * 0.36,
@@ -363,6 +367,38 @@ class SurahNumberBadge extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// نص بيتوسّط بحبره (مش بصندوقه) — لرقم جوه دايرة.
+class _InkCenteredText extends StatelessWidget {
+  const _InkCenteredText({required this.text, required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final boxes = painter.getBoxesForSelection(
+      TextSelection(baseOffset: 0, extentOffset: text.length),
+    );
+    double dy = 0;
+    if (boxes.isNotEmpty) {
+      final ink = boxes
+          .map((box) => box.toRect())
+          .reduce((a, b) => a.expandToInclude(b));
+      dy = (painter.height / 2) - (ink.top + ink.height / 2);
+    }
+    painter.dispose();
+    return Transform.translate(
+      offset: Offset(0, dy),
+      child: Text(text, style: style),
     );
   }
 }

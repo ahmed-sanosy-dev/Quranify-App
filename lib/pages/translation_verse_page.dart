@@ -100,7 +100,11 @@ class TranslationVersePage extends StatelessWidget {
                 ),
               ),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+                // ٢٤ ديسمبر ٢٠٢٦ (قرار الأب): المحتوى يبدأ من تحت الهيدر
+                // زي صفحة القراءة، مش متوسّط رأسيًا. التوسيط كان قرار ٢١
+                // ديسمبر لتقليل الفراغ، لكن الاتساق مع باقي التطبيق أهم:
+                // «متسيبش فراغ مالوش سبب».
+                mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
           // العربية أولًا: الآية اللي بيتقرا معناها — كاملة، ورقمها في قرص

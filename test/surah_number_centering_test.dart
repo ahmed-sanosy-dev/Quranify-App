@@ -1,0 +1,81 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:quran_fi/components/surah_shapes.dart';
+import 'package:quran_fi/themes/app_themes.dart';
+
+/// رقم السورة جوه الدايرة لازم يتوسّط **بحبره** مش بصندوق النص.
+///
+/// عيب مقيس ٢٤ ديسمبر ٢٠٢٦ (مراجعة ٣٩٠×٨٤٤): الأرقام كانت مايلة لتحت جوه
+/// الدواير، لأن صندوق النص فيه صعود ونزول. القياس هنا من مواضع الحبر على
+/// الشاشة (`getBoxesForSelection`) مش من النص المنطقي.
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() async {
+    for (final family in <String, List<String>>{
+      'IBMPlexSansArabic': <String>[
+        'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+        'assets/fonts/IBMPlexSansArabic-Medium.ttf',
+        'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
+      ],
+      'ReemKufi': <String>[
+        'assets/fonts/ReemKufi-Regular.ttf',
+        'assets/fonts/ReemKufi-Medium.ttf',
+      ],
+    }.entries) {
+      final loader = FontLoader(family.key);
+      for (final path in family.value) {
+        if (!File(path).existsSync()) continue;
+        loader.addFont(Future<ByteData>.value(
+          ByteData.view(File(path).readAsBytesSync().buffer),
+        ));
+      }
+      await loader.load();
+    }
+  });
+
+  for (final number in <String>['١', '٢', '٧', '٥٨']) {
+    testWidgets('الرقم $number في نص الدايرة', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(MaterialApp(
+        theme: kMihrabTheme.themeData,
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: Center(
+              child: SurahNumberBadge(number: number, size: 38),
+            ),
+          ),
+        ),
+      ));
+      await tester.pump();
+
+      final badge = tester.getRect(find.byType(SurahNumberBadge));
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(number));
+      final boxes = paragraph.getBoxesForSelection(
+        TextSelection(baseOffset: 0, extentOffset: number.length),
+      );
+      expect(boxes, isNotEmpty, reason: 'مفيش حبر للرقم $number');
+      final ink = boxes
+          .map((box) => box.toRect())
+          .reduce((a, b) => a.expandToInclude(b));
+      final topLeft = paragraph.localToGlobal(ink.topLeft);
+      final inkCenter = topLeft + Offset(ink.width / 2, ink.height / 2);
+
+      expect((inkCenter.dy - badge.center.dy).abs(), lessThanOrEqualTo(1.0),
+          reason: 'الرقم $number مش في نص الدايرة رأسيًا: '
+              'حبر=$inkCenter مركز=${badge.center}');
+      expect((inkCenter.dx - badge.center.dx).abs(), lessThanOrEqualTo(1.0),
+          reason: 'الرقم $number مش في نص الدايرة أفقيًا: '
+              'حبر=$inkCenter مركز=${badge.center}');
+    });
+  }
+}
