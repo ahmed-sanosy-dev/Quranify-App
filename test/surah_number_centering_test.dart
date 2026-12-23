@@ -68,9 +68,20 @@ void main() {
       ));
       await tester.pump();
 
-      final disc = tester.getRect(find.byType(InkCenteredText));
-      final paragraph =
-          tester.renderObject<RenderParagraph>(find.byType(InkCenteredText).last);
+      // القرص هو الـContainer اللي جواه النص. لازم نقيس على حدوده الحقيقية
+      // المرسومة، مش على InkCenteredText نفسه: جذره Transform، والـTransform
+      // بيزحزح الصندوق مع الحبر فالمقارنة تبقى دايرة في نفسها.
+      final disc = tester.getRect(find
+          .ancestor(
+            of: find.byType(InkCenteredText),
+            matching: find.byType(Container),
+          )
+          .first);
+      // RenderParagraph جوه الـTransform (مش جذره).
+      final paragraph = tester.renderObject<RenderParagraph>(find.descendant(
+        of: find.byType(InkCenteredText),
+        matching: find.byType(Text),
+      ));
       final label = paragraph.text.toPlainText();
       final boxes = paragraph.getBoxesForSelection(
         TextSelection(baseOffset: 0, extentOffset: label.length),
