@@ -1014,7 +1014,17 @@ if [ "$VC_ATTEMPTS" != "0" ]; then
     # الدوسة بعد ~١٥ ثانية مش بتعيد إنتاج الحالة، فبنخلي التلاوة دقيقة كاملة
     # (٤٥ ثانية زيادة) قبل دوسة التكرار.
     say "playback_settle_start"
-    sleep 45
+    sleep 18
+    # مين اللي بياكل المعالج؟ الـANR بيقول ١٠٠٪ على البروسيس، بس مش أي thread.
+    PID_APP="$(adb shell pidof com.tarteel.app 2>/dev/null | tr -d '\r' | awk '{print $1}')"
+    say "pid_playback=$PID_APP"
+    if [ -n "$PID_APP" ]; then
+      adb shell top -H -b -n 1 -d 1 -p "$PID_APP" > "$DIR/top_threads_18s.txt" 2>/dev/null
+      adb shell dumpsys meminfo "$PID_APP" > "$DIR/meminfo_18s.txt" 2>/dev/null
+      say "top18=$(grep -E '^ *[0-9]+' "$DIR/top_threads_18s.txt" | head -8 | tr -s ' ' | tr '\n' '|')"
+      say "mem18=$(grep -m1 -E 'TOTAL PSS|TOTAL:' "$DIR/meminfo_18s.txt" | tr -s ' ')"
+    fi
+    sleep 27
     say "playback_settle_done"
     # ...وبعد ٦٠ ثانية: لو الرقمين قريبين فالتراكم راح، ولو الستين أعلى
     # بشكل واضح فالإصلاح مش كفاية حتى لو مفيش ANR في الرن ده.
@@ -1026,6 +1036,12 @@ if [ "$VC_ATTEMPTS" != "0" ]; then
     adb shell input tap 586 1930 >/dev/null 2>&1
     sleep 0.5
     shot repeat_tap_half
+    # نفس القياس بعد الدوسة: لو الـthread اللي بياكل المعالج اتغير، ده دليل.
+    PID_APP2="$(adb shell pidof com.tarteel.app 2>/dev/null | tr -d '\r' | awk '{print $1}')"
+    if [ -n "$PID_APP2" ]; then
+      adb shell top -H -b -n 1 -d 1 -p "$PID_APP2" > "$DIR/top_threads_after_tap.txt" 2>/dev/null
+      say "top_tap=$(grep -E '^ *[0-9]+' "$DIR/top_threads_after_tap.txt" | head -8 | tr -s ' ' | tr '\n' '|')"
+    fi
     # ٢١ ديسمبر ٢٠٢٦ — ANR: الدوسة على التكرار استنت ٥ ثواني على الـmain
     # thread (Input dispatching timed out). المطلوب دليلين: الـtraces من
     # /data/anr (أحدث ملف بس + وقت تعديله)، وزمن الإطار بعد الدوسة.
