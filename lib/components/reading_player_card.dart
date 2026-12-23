@@ -200,8 +200,11 @@ class ReadingPlayerCard extends StatelessWidget {
         // `IntrinsicHeight` خلاص)، فبياخد العرض الحقيقي المتاح.
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final innerWidth =
-                constraints.maxWidth.isFinite ? constraints.maxWidth : 0.0;
+            // لو الأب مش محدد العرض (عمود/تمركز)، بناخد عرض الشاشة — نفس
+            // اللي الكارت بيتحسب عليه في الصفحة.
+            final innerWidth = constraints.maxWidth.isFinite
+                ? constraints.maxWidth
+                : MediaQuery.sizeOf(context).width;
             final contentWidth = innerWidth - hPad * 2;
             final buttonsWidth = 32 +
                 gap +
@@ -213,8 +216,11 @@ class ReadingPlayerCard extends StatelessWidget {
             // القرار من القياس الفعلي: الاسم لازم يدخل في سطرين (التخطيط
             // الأفقي المعتمد على ٣٢٠)، وسطر الحالة في سطر واحد. لو أي واحد
             // فيهم هيتقصّ → التخطيط فوق بعضه.
+            final nameOneLine =
+                _fitsWithin(context, reciterName, nameStyle, textWidth, 1);
             final fits = textWidth > 0 &&
-                _fitsWithin(context, reciterName, nameStyle, textWidth, 2) &&
+                (nameOneLine ||
+                    _fitsWithin(context, reciterName, nameStyle, textWidth, 2)) &&
                 _fitsWithin(context, statusLine, statusStyle, textWidth, 1);
 
             final controls = <Widget>[
@@ -245,7 +251,9 @@ class ReadingPlayerCard extends StatelessWidget {
                 // سطرين كحد أقصى بنفس الحجم — مش تصغير ومش قص.
                 Text(
                   reciterName,
-                  maxLines: 2,
+                  // سطر واحد لو دخل (الشكل المعتمد)، وسطرين لو محتاج —
+                  // والتحوّل للتخطيط التاني لو حتى السطرين ما دخلوش.
+                  maxLines: nameOneLine ? 1 : 2,
                   overflow: TextOverflow.ellipsis,
                   style: nameStyle,
                 ),
