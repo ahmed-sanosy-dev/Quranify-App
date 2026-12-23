@@ -213,12 +213,13 @@ tap_text() {
 # بنقرا مدخل `expect_vc` (اللي الـworkflow بيمرّره كـEXPECT_VC والسكربت مش
 # بيستخدمه في أي بوابة) ونستخدمه علامة: `fresh` = جلسة نظيفة وبس.
 case "${EXPECT_VC:-}" in
+  *noplay*) ONLY=noplay ;;
   *fresh*) ONLY=fresh ;;
   *) ONLY=full ;;
 esac
 say "mode=$ONLY expect_vc=${EXPECT_VC:-}"
 
-if [ "$ONLY" = "fresh" ]; then
+if [ "$ONLY" = "fresh" ] || [ "$ONLY" = "noplay" ]; then
   adb logcat -c >/dev/null 2>&1
   adb shell am force-stop "$APP" >/dev/null 2>&1
   sleep 2
@@ -252,7 +253,12 @@ if [ "$ONLY" = "fresh" ]; then
   done
   say "f_card=$F_CARD"
   if [ "$F_CARD" = "1" ]; then
-    if tap_text "$DIR/f_vo.xml" "تشغيل الآية"; then say "f_play=ok"; else say "f_play=NO_LABEL"; fi
+    if [ "$ONLY" = "noplay" ]; then
+      # مجموعة ضابطة: نفس الشاشة ونفس الكارت، من غير تشغيل صوت.
+      say "f_play=skipped_control"
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+      sleep 1
+    elif tap_text "$DIR/f_vo.xml" "تشغيل الآية"; then say "f_play=ok"; else say "f_play=NO_LABEL"; fi
     sleep 10
     dump f_playing
     say "f_playing=$(descs "$DIR/f_playing.xml" 2>/dev/null | cut -c1-200)"
