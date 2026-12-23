@@ -201,6 +201,116 @@ tap_text() {
   return 0
 }
 
+# ============================================================================
+# وضع «جلسة نظيفة فقط» — بيتفعّل لما رابط الـAPK فيه `fresh`.
+#
+# ليه: الجولة الكاملة بتعمل شغل كتير (جولة، إعدادات، مشاركة، ودجت) وبتوصل
+# البروسيس لـ٦٧٠ ميجا وبتخلي المحاكي يعمل swap. ساعتها أي ANR مش ممكن
+# ننسبه للتطبيق. الوضع ده بيعمل سيناريو أحمد بالظبط وبس: افتح → الفاتحة →
+# شغّل → دقيقة كاملة → دوس «تكرار الآية» من **مركز** الزرار (بلافتته).
+# ============================================================================
+case "$APK_URL" in
+  *fresh*) ONLY=fresh ;;
+  *) ONLY=full ;;
+esac
+say "mode=$ONLY"
+
+if [ "$ONLY" = "fresh" ]; then
+  adb logcat -c >/dev/null 2>&1
+  adb shell am force-stop "$APP" >/dev/null 2>&1
+  sleep 2
+  adb shell am start -W -n "$APP/com.tarteel.app.MainActivity" >/dev/null 2>&1
+  sleep 9
+  shot f_home
+  dump f_home
+  for n in "فهمت" "تخطي" "تخطى"; do
+    if tap_text "$DIR/f_home.xml" "$n"; then say "f_onboarding=$n"; sleep 2; dump f_home; break; fi
+  done
+  tap_text "$DIR/f_home.xml" "المصحف" || say "f_mushaf=NO_LABEL"
+  sleep 4
+  dump f_list
+  say "f_list=$(descs "$DIR/f_list.xml" 2>/dev/null | cut -c1-120)"
+  tap_text "$DIR/f_list.xml" "الفاتحة" || say "f_fatiha=NO_LABEL"
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    dump f_reading
+    grep -q "صفحة" "$DIR/f_reading.xml" 2>/dev/null && break
+    sleep 2
+  done
+  say "f_reading=$(descs "$DIR/f_reading.xml" 2>/dev/null | cut -c1-200)"
+  shot f_reading_png
+  # كارت الآية: نفس الإحداثي اللي أثبت نفسه في الرنات السابقة، وبعده بحث
+  # عن لافتة «تشغيل الآية» بدل ما نفترض إن الكارت فتح.
+  F_CARD=0
+  for xy in "542 1159" "540 1200" "500 1000"; do
+    adb shell input tap $xy >/dev/null 2>&1
+    sleep 3
+    dump f_vo
+    if grep -q "تشغيل الآية" "$DIR/f_vo.xml" 2>/dev/null; then say "f_card_at=$xy"; F_CARD=1; break; fi
+  done
+  say "f_card=$F_CARD"
+  if [ "$F_CARD" = "1" ]; then
+    if tap_text "$DIR/f_vo.xml" "تشغيل الآية"; then say "f_play=ok"; else say "f_play=NO_LABEL"; fi
+    sleep 10
+    dump f_playing
+    say "f_playing=$(descs "$DIR/f_playing.xml" 2>/dev/null | cut -c1-200)"
+    PID="$(adb shell pidof "$APP" 2>/dev/null | tr -d '\r' | awk '{print $1}')"
+    say "f_pid=$PID"
+    if [ -n "$PID" ]; then
+      adb shell dumpsys meminfo "$PID" > "$DIR/f_mem_10s.txt" 2>/dev/null
+      say "f_mem_10s=$(grep -m1 'TOTAL PSS' "$DIR/f_mem_10s.txt" | tr -s ' ')"
+      adb shell top -H -b -n 1 -d 1 -p "$PID" > "$DIR/f_top_10s.txt" 2>/dev/null
+      say "f_top_10s=$(grep -E '^ *[0-9]+' "$DIR/f_top_10s.txt" | head -3 | tr -s ' ' | tr '\n' '|')"
+    fi
+    sleep 50
+    if [ -n "$PID" ]; then
+      adb shell dumpsys meminfo "$PID" > "$DIR/f_mem_60s.txt" 2>/dev/null
+      say "f_mem_60s=$(grep -m1 'TOTAL PSS' "$DIR/f_mem_60s.txt" | tr -s ' ')"
+      say "f_unknown_60s=$(grep -m1 'Unknown' "$DIR/f_mem_60s.txt" | tr -s ' ')"
+      adb shell top -H -b -n 1 -d 1 -p "$PID" > "$DIR/f_top_60s.txt" 2>/dev/null
+      say "f_top_60s=$(grep -E '^ *[0-9]+' "$DIR/f_top_60s.txt" | head -3 | tr -s ' ' | tr '\n' '|')"
+    fi
+    say "f_focus_before=$(adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E 'mResumedActivity|topResumedActivity' | tr -d '\r' | tr -s ' ' | cut -c1-90)"
+    dump f_before_tap
+    REP="$(python3 - "$DIR/f_before_tap.xml" <<'PYR'
+import re, sys
+t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+for m in re.finditer(r'<node[^>]*>', t):
+    tag = m.group(0)
+    d = re.search(r'content-desc="([^"]*)"', tag)
+    b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+    if d and "تكرار الآية" in d.group(1) and b:
+        x1, y1, x2, y2 = (int(v) for v in b.groups())
+        print("%d %d %d %d %d %d" % ((x1+x2)//2, (y1+y2)//2, x1, y1, x2, y2))
+        break
+PYR
+)"
+    if [ -n "$REP" ]; then
+      set -- $REP
+      say "f_repeat_bounds=[$3,$4][$5,$6] center=$1,$2"
+      adb shell input tap "$1" "$2" >/dev/null 2>&1
+      say "f_tap=ok"
+    else
+      say "f_tap=NO_REPEAT_NODE"
+    fi
+    sleep 3
+    shot f_after_repeat
+    dump f_after_repeat_xml
+    say "f_descs_after=$(descs "$DIR/f_after_repeat_xml.xml" 2>/dev/null | cut -c1-220)"
+    say "f_focus_after=$(adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E 'mResumedActivity|topResumedActivity' | tr -d '\r' | tr -s ' ' | cut -c1-90)"
+    sleep 4
+    say "f_focus_7s=$(adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E 'mResumedActivity|topResumedActivity' | tr -d '\r' | tr -s ' ' | cut -c1-90)"
+    say "f_pid_after=$(adb shell pidof "$APP" 2>/dev/null | tr -d '\r')"
+    adb logcat -d > "$DIR/f_logcat.txt" 2>/dev/null
+    say "f_anr=$(grep -c 'ANR in com.tarteel.app' "$DIR/f_logcat.txt" 2>/dev/null)"
+    say "f_force_finish=$(grep -c 'Force finishing activity com.tarteel.app' "$DIR/f_logcat.txt" 2>/dev/null)"
+    say "f_anr_reason=$(grep -m1 'Reason:' "$DIR/f_logcat.txt" 2>/dev/null | cut -c1-200)"
+    shot f_final
+  fi
+  sum "RESULT=FRESH_ONLY"
+  say "FRESH_DONE"
+  exit 0
+fi
+
 shot 00_home
 dump 00_home
 
@@ -1151,6 +1261,33 @@ fi
 # بوابة قبل أي دوسة: المقدمة لازم تكون ترتيل **و**شجرة الدلالات فيها لافتات.
 # ٢٢ ديسمبر ٢٠٢٦ — رن «قبل» طلع بتطبيق جوجل في المقدمة وشجرة فاضية، فكل
 # الدوسات راحت على تطبيق تاني والقياس اتخطى بصمت (الـANR نفسه ما اتقاسش).
+# دوس على عنصر بلافتته، من **مركز** حدوده مش من إحداثي محفوظ.
+# عيب ٢٣ ديسمبر: الدوس كان على (586,1930) — دي حافة زرار التكرار العلوية
+# بالظبط ([531,1930][657,2056])، أي بكسل واحد لفوق بيبقى عنصر تاني.
+tap_desc_center() {  # tap_desc_center <نمط> <tag>
+  local pat="$1" tag="$2" xy
+  dump "$tag"
+  xy="$(python3 - "$DIR/$tag.xml" "$pat" <<'PYT'
+import re, sys
+t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+pat = sys.argv[2]
+for m in re.finditer(r'<node[^>]*>', t):
+    tag = m.group(0)
+    d = re.search(r'content-desc="([^"]*)"', tag)
+    b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+    if d and pat in d.group(1) and b:
+        x1, y1, x2, y2 = (int(v) for v in b.groups())
+        print("%d %d %d %d %d" % ((x1 + x2) // 2, (y1 + y2) // 2, x1, y1, x2, y2))
+        break
+PYT
+)"
+  if [ -z "$xy" ]; then return 1; fi
+  set -- $xy
+  say "${tag}_bounds=[$3,$4][$5,$6] center=$1,$2"
+  adb shell input tap "$1" "$2" >/dev/null 2>&1
+  return 0
+}
+
 gate_app() {  # gate_app <tag>
   local tag="$1" i F
   for i in 1 2 3; do
@@ -1267,23 +1404,15 @@ repeat_isolated_paused || say "isop_result=FAILED"
 # إعدادات)، عشان نعرف الـANR جاي من التشغيل الطويل ولا من الجلسة النضيفة.
 repeat_fresh() {
   adb logcat -c >/dev/null 2>&1
-  adb shell am force-stop "$APP" >/dev/null 2>&1
-  sleep 2
-  adb shell am start -W -n "$APP/com.tarteel.app.MainActivity" > "$DIR/rf_start.txt" 2>&1
-  sleep 8
-  if ! gate_app rf; then say "rf_result=GATE_FAILED"; return 1; fi
-  dump rf_home
-  tap_text "$DIR/rf_home.xml" "المصحف" || { say "rf_mushaf=NO_LABEL"; return 1; }
-  sleep 3
-  dump rf_list
-  tap_text "$DIR/rf_list.xml" "الفاتحة" || { say "rf_fatiha=NO_LABEL"; return 1; }
-  sleep 8
-  dump rf_reading
-  # كارت الآية: نفس المسار اللي الجولة الكاملة بتستخدمه.
-  adb shell input tap 542 1159 >/dev/null 2>&1
-  sleep 3
-  dump rf_vo
-  tap_text "$DIR/rf_vo.xml" "تشغيل الآية" || say "rf_play=NO_LABEL"
+  # نفس مسار الجولة الكاملة للوصول لسطح القراءة (relaunch + تبويب المصحف +
+  # صف السورة + انتظار «صفحة») — مش دوس أعمى على إحداثيات.
+  goto_reading || { say "rf_result=GOTO_FAILED"; return 1; }
+  if open_verse_card rf_vo; then
+    tap_text "$DIR/rf_vo.xml" "تشغيل الآية" || say "rf_play=NO_LABEL"
+  else
+    say "rf_card=FAIL"
+    return 1
+  fi
   sleep 8
   dump rf_playing
   local PID; PID="$(adb shell pidof "$APP" 2>/dev/null | tr -d '\r' | awk '{print $1}')"
@@ -1292,7 +1421,7 @@ repeat_fresh() {
     adb shell dumpsys meminfo "$PID" > "$DIR/rf_mem_10s.txt" 2>/dev/null
     say "rf_mem_10s=$(grep -m1 'TOTAL PSS' "$DIR/rf_mem_10s.txt" | tr -s ' ')"
     adb shell top -H -b -n 1 -d 1 -p "$PID" > "$DIR/rf_top_10s.txt" 2>/dev/null
-    say "rf_top_10s=$(grep -E '^ *[0-9]+' "$DIR/rf_top_10s.txt" | head -4 | tr -s ' ' | tr '\n' '|')"
+    say "rf_top_10s=$(grep -E '^ *[0-9]+' "$DIR/rf_top_10s.txt" | head -3 | tr -s ' ' | tr '\n' '|')"
   fi
   sleep 50
   if [ -n "$PID" ]; then
@@ -1300,21 +1429,25 @@ repeat_fresh() {
     say "rf_mem_60s=$(grep -m1 'TOTAL PSS' "$DIR/rf_mem_60s.txt" | tr -s ' ')"
     say "rf_unknown_60s=$(grep -m1 'Unknown' "$DIR/rf_mem_60s.txt" | tr -s ' ')"
     adb shell top -H -b -n 1 -d 1 -p "$PID" > "$DIR/rf_top_60s.txt" 2>/dev/null
-    say "rf_top_60s=$(grep -E '^ *[0-9]+' "$DIR/rf_top_60s.txt" | head -4 | tr -s ' ' | tr '\n' '|')"
+    say "rf_top_60s=$(grep -E '^ *[0-9]+' "$DIR/rf_top_60s.txt" | head -3 | tr -s ' ' | tr '\n' '|')"
   fi
-  say "rf_tap=586,1930"
-  adb shell input tap 586 1930 >/dev/null 2>&1
-  sleep 2
+  say "rf_before_tap_focus=$(current_focus | cut -c1-90)"
+  if tap_desc_center "تكرار الآية" rf_before; then
+    say "rf_tap=ok"
+  else
+    say "rf_tap=NO_REPEAT_NODE"
+  fi
+  sleep 3
   shot rf_after_repeat
-  adb shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus|topResumedActivity' | tr -d '\r' > "$DIR/rf_focus_after.txt"
-  say "rf_focus_after=$(cat "$DIR/rf_focus_after.txt" | tr -s ' ')"
   dump rf_after_repeat_xml
-  say "rf_descs_after=$(descs "$DIR/rf_after_repeat_xml.xml" 2>/dev/null | cut -c1-160)"
+  say "rf_descs_after=$(descs "$DIR/rf_after_repeat_xml.xml" 2>/dev/null | cut -c1-200)"
+  say "rf_focus_after=$(current_focus | cut -c1-90)"
   sleep 4
-  adb shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus|topResumedActivity' | tr -d '\r' > "$DIR/rf_focus_6s.txt"
-  say "rf_focus_6s=$(cat "$DIR/rf_focus_6s.txt" | tr -s ' ')"
+  say "rf_focus_7s=$(current_focus | cut -c1-90)"
+  say "rf_pid_after=$(adb shell pidof "$APP" 2>/dev/null | tr -d '\r')"
   adb logcat -d > "$DIR/rf_logcat.txt" 2>/dev/null
   say "rf_anr=$(grep -c 'ANR in com.tarteel.app' "$DIR/rf_logcat.txt" 2>/dev/null)"
+  say "rf_force_finish=$(grep -c 'Force finishing activity com.tarteel.app' "$DIR/rf_logcat.txt" 2>/dev/null)"
   say "rf_anr_reason=$(grep -m1 'Reason:' "$DIR/rf_logcat.txt" 2>/dev/null | cut -c1-200)"
   shot rf_final
   return 0
