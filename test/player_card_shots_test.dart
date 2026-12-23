@@ -201,6 +201,11 @@ void main() {
     await shot('player_card_320_scale200', repeatTimes: 3,
         cardWidth: 288, textScale: 2.0);
     await shot('player_card_390_scale200', repeatTimes: 3, textScale: 2.0);
+    // ٣٠٠٪ كمان (طلب الأب: ١٠٠/١٣٠/٢٠٠/٣٠٠). أكبر تكبير مدعوم في أندرويد،
+    // والكارت لازم ياخد ارتفاعه من محتواه مش ياخد قص.
+    await shot('player_card_320_scale300', repeatTimes: 3,
+        cardWidth: 288, textScale: 3.0);
+    await shot('player_card_390_scale300', repeatTimes: 3, textScale: 3.0);
     expect(overflows, isEmpty, reason: 'overflow في: $overflows');
   });
 }
