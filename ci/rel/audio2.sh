@@ -1262,6 +1262,68 @@ repeat_isolated_paused() {
 repeat_isolated_paused || say "isop_result=FAILED"
 
 
+# ٢٣ ديسمبر — سيناريو أحمد بالظبط في جلسة نظيفة: افتح → الفاتحة → شغّل →
+# استنى دقيقة كاملة → دوس «تكرار». من غير أي شغل تاني قبلها (لا جولة ولا
+# إعدادات)، عشان نعرف الـANR جاي من التشغيل الطويل ولا من الجلسة النضيفة.
+repeat_fresh() {
+  adb logcat -c >/dev/null 2>&1
+  adb shell am force-stop "$APP" >/dev/null 2>&1
+  sleep 2
+  adb shell am start -W -n "$APP/com.tarteel.app.MainActivity" > "$DIR/rf_start.txt" 2>&1
+  sleep 8
+  if ! gate_app rf; then say "rf_result=GATE_FAILED"; return 1; fi
+  dump rf_home
+  tap_text "$DIR/rf_home.xml" "المصحف" || { say "rf_mushaf=NO_LABEL"; return 1; }
+  sleep 3
+  dump rf_list
+  tap_text "$DIR/rf_list.xml" "الفاتحة" || { say "rf_fatiha=NO_LABEL"; return 1; }
+  sleep 8
+  dump rf_reading
+  # كارت الآية: نفس المسار اللي الجولة الكاملة بتستخدمه.
+  adb shell input tap 542 1159 >/dev/null 2>&1
+  sleep 3
+  dump rf_vo
+  tap_text "$DIR/rf_vo.xml" "تشغيل الآية" || say "rf_play=NO_LABEL"
+  sleep 8
+  dump rf_playing
+  local PID; PID="$(adb shell pidof "$APP" 2>/dev/null | tr -d '\r' | awk '{print $1}')"
+  say "rf_pid=$PID"
+  if [ -n "$PID" ]; then
+    adb shell dumpsys meminfo "$PID" > "$DIR/rf_mem_10s.txt" 2>/dev/null
+    say "rf_mem_10s=$(grep -m1 'TOTAL PSS' "$DIR/rf_mem_10s.txt" | tr -s ' ')"
+    adb shell top -H -b -n 1 -d 1 -p "$PID" > "$DIR/rf_top_10s.txt" 2>/dev/null
+    say "rf_top_10s=$(grep -E '^ *[0-9]+' "$DIR/rf_top_10s.txt" | head -4 | tr -s ' ' | tr '\n' '|')"
+  fi
+  sleep 50
+  if [ -n "$PID" ]; then
+    adb shell dumpsys meminfo "$PID" > "$DIR/rf_mem_60s.txt" 2>/dev/null
+    say "rf_mem_60s=$(grep -m1 'TOTAL PSS' "$DIR/rf_mem_60s.txt" | tr -s ' ')"
+    say "rf_unknown_60s=$(grep -m1 'Unknown' "$DIR/rf_mem_60s.txt" | tr -s ' ')"
+    adb shell top -H -b -n 1 -d 1 -p "$PID" > "$DIR/rf_top_60s.txt" 2>/dev/null
+    say "rf_top_60s=$(grep -E '^ *[0-9]+' "$DIR/rf_top_60s.txt" | head -4 | tr -s ' ' | tr '\n' '|')"
+  fi
+  say "rf_tap=586,1930"
+  adb shell input tap 586 1930 >/dev/null 2>&1
+  sleep 2
+  shot rf_after_repeat
+  adb shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus|topResumedActivity' | tr -d '\r' > "$DIR/rf_focus_after.txt"
+  say "rf_focus_after=$(cat "$DIR/rf_focus_after.txt" | tr -s ' ')"
+  dump rf_after_repeat_xml
+  say "rf_descs_after=$(descs "$DIR/rf_after_repeat_xml.xml" 2>/dev/null | cut -c1-160)"
+  sleep 4
+  adb shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus|topResumedActivity' | tr -d '\r' > "$DIR/rf_focus_6s.txt"
+  say "rf_focus_6s=$(cat "$DIR/rf_focus_6s.txt" | tr -s ' ')"
+  adb logcat -d > "$DIR/rf_logcat.txt" 2>/dev/null
+  say "rf_anr=$(grep -c 'ANR in com.tarteel.app' "$DIR/rf_logcat.txt" 2>/dev/null)"
+  say "rf_anr_reason=$(grep -m1 'Reason:' "$DIR/rf_logcat.txt" 2>/dev/null | cut -c1-200)"
+  shot rf_final
+  return 0
+}
+repeat_fresh || say "rf_result=FAILED"
+
+
+
+
 
 # ============================================================================
 # بوابة الأدلة — ٢١ ديسمبر ٢٠٢٦
