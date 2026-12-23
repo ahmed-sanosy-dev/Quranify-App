@@ -209,7 +209,12 @@ tap_text() {
 # ننسبه للتطبيق. الوضع ده بيعمل سيناريو أحمد بالظبط وبس: افتح → الفاتحة →
 # شغّل → دقيقة كاملة → دوس «تكرار الآية» من **مركز** الزرار (بلافتته).
 # ============================================================================
-case "$APK_URL" in
+# الـworkflow بينزّل الـAPK ويسلّم مسار محلي، فالرابط الأصلي بيوصل في ملخص
+# الخطوة (`## apk_url: ...`) — منه بنعرف الوضع المطلوب.
+SRC_URL="$(grep -m1 'apk_url: ' "${GITHUB_STEP_SUMMARY:-/dev/null}" 2>/dev/null | sed 's/.*apk_url: *//' | tr -d '\r')"
+[ -z "$SRC_URL" ] && SRC_URL="$APK_URL"
+say "src_url=$SRC_URL"
+case "$SRC_URL$APK_URL" in
   *fresh*) ONLY=fresh ;;
   *) ONLY=full ;;
 esac
@@ -261,13 +266,25 @@ if [ "$ONLY" = "fresh" ]; then
       adb shell top -H -b -n 1 -d 1 -p "$PID" > "$DIR/f_top_10s.txt" 2>/dev/null
       say "f_top_10s=$(grep -E '^ *[0-9]+' "$DIR/f_top_10s.txt" | head -3 | tr -s ' ' | tr '\n' '|')"
     fi
-    sleep 50
+    sleep 20
+    if [ -n "$PID" ]; then
+      adb shell dumpsys meminfo "$PID" > "$DIR/f_mem_30s.txt" 2>/dev/null
+      say "f_mem_30s=$(grep -m1 'TOTAL PSS' "$DIR/f_mem_30s.txt" | tr -s ' ')"
+      say "f_unknown_30s=$(grep -m1 'Unknown' "$DIR/f_mem_30s.txt" | tr -s ' ')"
+    fi
+    sleep 30
     if [ -n "$PID" ]; then
       adb shell dumpsys meminfo "$PID" > "$DIR/f_mem_60s.txt" 2>/dev/null
       say "f_mem_60s=$(grep -m1 'TOTAL PSS' "$DIR/f_mem_60s.txt" | tr -s ' ')"
       say "f_unknown_60s=$(grep -m1 'Unknown' "$DIR/f_mem_60s.txt" | tr -s ' ')"
       adb shell top -H -b -n 1 -d 1 -p "$PID" > "$DIR/f_top_60s.txt" 2>/dev/null
       say "f_top_60s=$(grep -E '^ *[0-9]+' "$DIR/f_top_60s.txt" | head -3 | tr -s ' ' | tr '\n' '|')"
+      # تفصيل الذاكرة بالخريطة: عشان نعرف النمو في Dart ولا في مكوّنات الصوت.
+      adb shell dumpsys meminfo -d "$PID" > "$DIR/f_mem_detail_60s.txt" 2>/dev/null
+      adb shell dumpsys media_session > "$DIR/f_media_session_60s.txt" 2>/dev/null
+      adb shell dumpsys audio > "$DIR/f_audio_60s.txt" 2>/dev/null
+      say "f_audiocount=$(grep -c 'player piid' "$DIR/f_audio_60s.txt" 2>/dev/null)"
+      say "f_sessions=$(grep -c 'MediaSession' "$DIR/f_media_session_60s.txt" 2>/dev/null)"
     fi
     say "f_focus_before=$(adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E 'mResumedActivity|topResumedActivity' | tr -d '\r' | tr -s ' ' | cut -c1-90)"
     dump f_before_tap
