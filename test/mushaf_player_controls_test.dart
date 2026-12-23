@@ -4,6 +4,9 @@
 // لأن الكارت ٦٢dp والحشوة ضغطته. فالتست بيقيس الناتج من الشجرة مش الطلب.
 //
 // العيب التاني: مفيش أي طريقة لبدء التلاوة من صفحة §١٩ غير دوسة آية.
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,6 +43,27 @@ class _RecordingPageManager extends PageManager {
 }
 
 void main() {
+  // الخط الحقيقي لازم يتحمّل: ارتفاع الكارت بقى بييجي من قياس النص الفعلي،
+  // وبدون الخط بيقيس بخط احتياطي عريض فيقرر تخطيط فوق بعضه غلط.
+  setUpAll(() async {
+    for (final family in <String, List<String>>{
+      'IBMPlexSansArabic': <String>[
+        'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+        'assets/fonts/IBMPlexSansArabic-Medium.ttf',
+        'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
+      ],
+    }.entries) {
+      final loader = FontLoader(family.key);
+      for (final path in family.value) {
+        if (!File(path).existsSync()) continue;
+        loader.addFont(Future<ByteData>.value(
+          ByteData.view(File(path).readAsBytesSync().buffer),
+        ));
+      }
+      await loader.load();
+    }
+  });
+
   late FakeAudioHandler handler;
   late _RecordingPageManager pageManager;
 

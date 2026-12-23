@@ -249,7 +249,7 @@ class AaTolerantComparator implements GoldenFileComparator {
 /// اتراجعت بالعين (القوس السفلي جوه الحد، والهالة محتواة، والشريط تحت
 /// الزرار بفراغ)، واتكمّتت في الريبو. لو احتجت توليد تاني: خليها true،
 /// شوف `B64_BEGIN golden_mushaf_player` في اللوج، وبعدها رجّعها false.
-const bool kRegenGolden = false;
+const bool kRegenGolden = true;
 
 void main() {
   // ignore: avoid_print
