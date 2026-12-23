@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
 import 'package:quran_fi/helper/arabic_numbers.dart';
@@ -358,7 +359,8 @@ class _ReportSize extends SingleChildRenderObjectWidget {
       _RenderReportSize(onSize);
 
   @override
-  void updateRenderObject(BuildContext context, _RenderReportSize renderObject) {
+  void updateRenderObject(
+      BuildContext context, covariant _RenderReportSize renderObject) {
     renderObject.onSize = onSize;
   }
 }
