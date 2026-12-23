@@ -29,8 +29,12 @@ void main() {
     await loader.load();
   });
 
-  /// بيرجّع (يسار الساعة، يسار الدقايق) على الشاشة.
+  /// بيرجّع (يسار أول رقم في الساعة، يسار أول رقم في الدقايق) على الشاشة.
   (double, double) _visualOrder(String label) {
+    final colon = label.indexOf(':');
+    expect(colon, greaterThan(0), reason: 'النص لازم يكون فيه ساعة:دقايق');
+    final hourIndex = 0;
+    final minuteIndex = colon + 1;
     final painter = TextPainter(
       text: TextSpan(
         text: label,
@@ -38,8 +42,6 @@ void main() {
       ),
       textDirection: TextDirection.rtl,
     )..layout();
-    final hourIndex = label.indexOf('٥');
-    final minuteIndex = label.indexOf('٢');
     final hourBox = painter.getBoxesForSelection(
       TextSelection(baseOffset: hourIndex, extentOffset: hourIndex + 1),
     ).first;
@@ -52,7 +54,7 @@ void main() {
 
   test('٥:٢٠ — الساعة على الشمال زي ما بيتكتب في مصر', () {
     final label = PrayerCalculator.label(DateTime(2026, 12, 15, 5, 20));
-    expect(label.startsWith('٥'), isTrue, reason: 'النص المنطقي: $label');
+    expect(label.startsWith('٥:٢٠'), isTrue, reason: 'النص المنطقي: $label');
     final (hourLeft, minuteLeft) = _visualOrder(label);
     expect(hourLeft, lessThan(minuteLeft),
         reason: 'الساعة لازم تطلع على شمال الدقايق. النص: $label');
@@ -60,7 +62,7 @@ void main() {
 
   test('١٢:٣٦ — نفس الترتيب لما الساعة رقمين', () {
     final label = PrayerCalculator.label(DateTime(2026, 12, 15, 12, 36));
-    expect(label.startsWith('١٢'), isTrue, reason: 'النص المنطقي: $label');
+    expect(label.startsWith('١٢:٣٦'), isTrue, reason: 'النص المنطقي: $label');
     final (hourLeft, minuteLeft) = _visualOrder(label);
     expect(hourLeft, lessThan(minuteLeft),
         reason: 'الساعة لازم تطلع على شمال الدقايق. النص: $label');
