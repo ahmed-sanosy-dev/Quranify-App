@@ -121,6 +121,29 @@ class ReadingPlayerCard extends StatelessWidget {
   /// فتح اختيار التكرار. null = الزرار مش موجود.
   final VoidCallback? onRepeat;
 
+  /// هل النص بيدخل في [width] سطور [maxLines] **بحجمه الحقيقي**؟
+  ///
+  /// القياس بـ`TextPainter` بنفس الستايل ونفس `TextScaler` بتاع النظام،
+  /// و`didExceedMaxLines` هي اللي بتقول «هيتقصّ» — مش معادلة عرض مقدّرة.
+  static bool _fitsWithin(
+    BuildContext context,
+    String text,
+    TextStyle style,
+    double width,
+    int maxLines,
+  ) {
+    if (!width.isFinite || width <= 0) return false;
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      maxLines: maxLines,
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout(maxWidth: width);
+    final fits = !painter.didExceedMaxLines;
+    painter.dispose();
+    return fits;
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -132,149 +155,171 @@ class ReadingPlayerCard extends StatelessWidget {
         );
     // عرض الشاشة بيحدد إن كنا على شاشة ضيقة (٣٢٠): وقتها بناخد الفراغات
     // (حشوة ١٦→١٢ وفراغات ٨→٤) عشان بلوك النص يبقى له هامش حقيقي.
-    //
-    // من `MediaQuery` مش `LayoutBuilder`: الكارت بيتقاس بـ`IntrinsicHeight`
-    // عشان ارتفاعه ييجي من محتواه، و`LayoutBuilder` بيرمي assertion جوه
-    // قياس الأبعاد الجوهرية.
     final screenWidth = MediaQuery.sizeOf(context).width;
     final narrow = screenWidth <= 332;
-    {
-      final hPad = narrow ? 12.0 : TarteelTokens.spaceMd;
-      final gap = narrow ? 4.0 : TarteelTokens.spaceXs;
-      // عرض اسم القارئ محسوب من نفس هندسة الصف (مش من LayoutBuilder —
-      // الكارت بيتقاس بـIntrinsicHeight، والـLayoutBuilder ما بيدعمش
-      // الأبعاد الجوهرية).
-      final nameMaxWidth = screenWidth -
-          sideInset * 2 -
-          2 -
-          hPad * 2 -
-          (32 + gap + playButtonSize + gap + 32) -
-          (onRepeat != null ? gap + 48 : 0) -
-          TarteelTokens.spaceMd;
-      // **حد أدنى** مش ارتفاع ثابت، والارتفاع بيجي من محتوى الكارت نفسه
-      // (`IntrinsicHeight`): عند ١٠٠٪ المحتوى ٧٠dp، وعند تكبير خط النظام
-      // بيكبر معاه بدل ما الاسم يتقصّ. `minHeight` لوحده ما كانش كفاية —
-      // تحت قيد ارتفاع سايب الكارت كان بيتمدد لآخر الشاشة (٨٤٤ مقيسة).
-      return ConstrainedBox(
+    final hPad = narrow ? 12.0 : TarteelTokens.spaceMd;
+    final gap = narrow ? 4.0 : TarteelTokens.spaceXs;
+
+    final nameStyle = TextStyle(
+      fontFamily: TarteelTokens.bodyFontFamily,
+      fontSize: kNameFontSize,
+      fontWeight: FontWeight.w700,
+      color: colors.onSurface,
+    );
+    final statusStyle = TextStyle(
+      fontFamily: TarteelTokens.bodyFontFamily,
+      fontSize: 11,
+      fontWeight: FontWeight.w600,
+      color: colors.onSurfaceVariant,
+    );
+
+    final repeatWidget = onRepeat == null
+        ? null
+        : (repeatTimesListenable == null
+            ? _RepeatButton(times: repeatTimes, onTap: onRepeat!)
+            : ValueListenableBuilder<int>(
+                valueListenable: repeatTimesListenable!,
+                builder: (context, times, _) =>
+                    _RepeatButton(times: times, onTap: onRepeat!),
+              ));
+
+    // **حد أدنى** مش ارتفاع ثابت: الارتفاع بيجي من محتوى الكارت في التخطيط
+    // العادي (قيد عمودي سايب من الأب)، مش من معادلة ومش من `IntrinsicHeight`
+    // (اللي بيغلط مع الأبناء المرنين).
+    return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: height),
-      child: IntrinsicHeight(
-        child: Container(
-      decoration: BoxDecoration(
-        // سطح بـ.96 + حد بلون التمييز .14 + ظل 0 16 34.
-        color: colors.surface.withValues(alpha: 0.96),
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: colors.primary.withValues(alpha: 0.14)),
-        boxShadow: <BoxShadow>[context.tarteelShadow],
-      ),
-      child: Stack(
-        children: [
-          Padding(
-            // ٦ مش ١٠: الكارت ٦٢ وحد ١+١، فالحشوة الرأسية لازم تسيب ٤٨
-            // لصف الأزرار — وإلا مساحة لمس التكرار بتنضغط لـ٤٠ (مقيس).
-            padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 6),
-            child: Row(
+      child: Container(
+        decoration: BoxDecoration(
+          // سطح بـ.96 + حد بلون التمييز .14 + ظل 0 16 34.
+          color: colors.surface.withValues(alpha: 0.96),
+          borderRadius: BorderRadius.circular(radius),
+          border: Border.all(color: colors.primary.withValues(alpha: 0.14)),
+          boxShadow: <BoxShadow>[context.tarteelShadow],
+        ),
+        // `LayoutBuilder` هنا مش جوه قياس أبعاد جوهرية (مفيش
+        // `IntrinsicHeight` خلاص)، فبياخد العرض الحقيقي المتاح.
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final innerWidth =
+                constraints.maxWidth.isFinite ? constraints.maxWidth : 0.0;
+            final contentWidth = innerWidth - hPad * 2;
+            final buttonsWidth = 32 +
+                gap +
+                playButtonSize +
+                gap +
+                32 +
+                (onRepeat != null ? gap + 48 : 0);
+            final textWidth = contentWidth - buttonsWidth - TarteelTokens.spaceMd;
+            // القرار من القياس الفعلي: الاسم لازم يدخل في سطرين (التخطيط
+            // الأفقي المعتمد على ٣٢٠)، وسطر الحالة في سطر واحد. لو أي واحد
+            // فيهم هيتقصّ → التخطيط فوق بعضه.
+            final fits = textWidth > 0 &&
+                _fitsWithin(context, reciterName, nameStyle, textWidth, 2) &&
+                _fitsWithin(context, statusLine, statusStyle, textWidth, 1);
+
+            final controls = <Widget>[
+              _SideButton(
+                icon: Icons.skip_next,
+                tooltip: 'الآية السابقة',
+                onTap: onPrevious,
+              ),
+              SizedBox(width: gap),
+              _PlayButton(playing: playing, onTap: onPlayPause),
+              SizedBox(width: gap),
+              _SideButton(
+                icon: Icons.skip_previous,
+                tooltip: 'الآية التالية',
+                onTap: onNext,
+              ),
+              if (repeatWidget != null) ...[
+                SizedBox(width: gap),
+                repeatWidget,
+              ],
+            ];
+
+            final textBlock = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                // الأزرار على الشمال، والاسم والحالة على اليمين (RTL).
-                _SideButton(
-                  icon: Icons.skip_next,
-                  tooltip: 'الآية السابقة',
-                  onTap: onPrevious,
+                // سطرين كحد أقصى بنفس الحجم — مش تصغير ومش قص.
+                Text(
+                  reciterName,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: nameStyle,
                 ),
-                SizedBox(width: gap),
-                _PlayButton(playing: playing, onTap: onPlayPause),
-                SizedBox(width: gap),
-                _SideButton(
-                  icon: Icons.skip_previous,
-                  tooltip: 'الآية التالية',
-                  onTap: onNext,
+                const SizedBox(height: 2),
+                Text(
+                  statusLine,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: statusStyle,
                 ),
-                if (onRepeat != null) ...[
-                  SizedBox(width: gap),
-                  if (repeatTimesListenable == null)
-                    _RepeatButton(times: repeatTimes, onTap: onRepeat!)
-                  else
-                    ValueListenableBuilder<int>(
-                      valueListenable: repeatTimesListenable!,
-                      builder: (context, times, _) =>
-                          _RepeatButton(times: times, onTap: onRepeat!),
+              ],
+            );
+
+            final Widget content;
+            if (fits) {
+              // التخطيط الأفقي: الأزرار والاسم في صف واحد (زي ما كان).
+              content = Padding(
+                padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 6),
+                child: Row(
+                  children: [
+                    ...controls,
+                    const SizedBox(width: TarteelTokens.spaceMd),
+                    Expanded(child: textBlock),
+                  ],
+                ),
+              );
+            } else {
+              // التخطيط فوق بعضه: النص بحجمه الحقيقي فوق، والأزرار تحته،
+              // وشريط التقدّم تحت الأزرار (زي التخطيط الأفقي).
+              content = Padding(
+                padding: EdgeInsets.fromLTRB(hPad, 10, hPad, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    textBlock,
+                    const SizedBox(height: 8),
+                    Row(mainAxisSize: MainAxisSize.min, children: controls),
+                  ],
+                ),
+              );
+            }
+
+            return Stack(
+              children: [
+                content,
+                // شريط التقدّم: ٢dp، حاشية ١٢ من الجانبين، على ٧ من تحت، من اليمين.
+                Positioned(
+                  left: 12,
+                  right: 12,
+                  bottom: 7,
+                  child: Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: SizedBox(
+                      height: 2,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(1),
+                        child: progressListenable == null
+                            ? bar(progress.clamp(0, 1))
+                            : ValueListenableBuilder<double>(
+                                valueListenable: progressListenable!,
+                                builder: (context, value, _) =>
+                                    bar(value.clamp(0, 1)),
+                              ),
+                      ),
                     ),
-                ],
-                const SizedBox(width: TarteelTokens.spaceMd),
-                Expanded(
-                  // على العرض الضيق: ٣dp فوق وتحت النص — بلوك النص ٥٦dp كان
-                  // بيساوي الصف بالظبط (هامش صفر)، والكارت بقى بياخد ارتفاعه
-                  // من `minHeight` فبيكبر ٦dp بدل ما النص يلزق في الحدين.
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: narrow ? 3 : 0),
-                    child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      // اسم القارئ: سطر واحد بالحجم الكامل لو دخل، وإلا
-                      // **سطرين** بنفس الحجم — مش تصغير ومش قص.
-                      //
-                      // ٢٢ ديسمبر ٢٠٢٦: على ٣٢٠ كان «مشاري راشد…» بيقصّ اسم
-                      // العيلة، والتصغير لحد أرضية كان بيوصل ٧٫٦sp عشان يدخل
-                      // (اسم مش مقروء). الكارت ٧٠dp وصف الأزرار ٥٦dp، وبلوك
-                      // النص سطرين اسم + سطر آية ≈ ٤٣dp — فالسطر التالت بيدخل
-                      // من غير ما الكارت يكبر، وعلى الشاشة اللي فيها أقل مساحة.
-                      _NameText(
-                        text: reciterName,
-                        maxWidth: nameMaxWidth,
-                        style: TextStyle(
-                          fontFamily: TarteelTokens.bodyFontFamily,
-                          fontSize: kNameFontSize,
-                          fontWeight: FontWeight.w700,
-                          color: colors.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        statusLine,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: TarteelTokens.bodyFontFamily,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
                   ),
                 ),
               ],
-            ),
-          ),
-          // شريط التقدّم: ٢dp، حاشية ١٢ من الجانبين، على ٧ من تحت، من اليمين.
-          Positioned(
-            left: 12,
-            right: 12,
-            bottom: 7,
-            child: Directionality(
-              textDirection: TextDirection.rtl,
-              child: SizedBox(
-                height: 2,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(1),
-                  child: progressListenable == null
-                      ? bar(progress.clamp(0, 1))
-                      : ValueListenableBuilder<double>(
-                          valueListenable: progressListenable!,
-                          builder: (context, value, _) =>
-                              bar(value.clamp(0, 1)),
-                        ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+            );
+          },
         ),
       ),
-      );
-    }
+    );
   }
 }
 
@@ -424,43 +469,3 @@ class _SideButton extends StatelessWidget {
   }
 }
 
-/// اسم القارئ: سطر واحد لو دخل، وإلا سطرين بنفس الحجم، وبعد كده بس قص.
-///
-/// القرار من قياس فعلي بعرض غير محدود: `TextPainter.layout()` بلا `maxWidth`
-/// — مع `maxWidth` بيرجع عرض مقصوص فالمقارنة تبقى صحيحة دايمًا والنص ما
-/// بيتحولش لسطرين أبدًا. وبيحترم `TextScaler` بتاع النظام.
-class _NameText extends StatelessWidget {
-  const _NameText({
-    required this.text,
-    required this.style,
-    required this.maxWidth,
-  });
-
-  final String text;
-  final TextStyle style;
-
-  /// العرض المتاح للاسم، محسوب من هندسة الصف في [ReadingPlayerCard.build].
-  final double maxWidth;
-
-  @override
-  Widget build(BuildContext context) {
-    var lines = 1;
-    if (maxWidth.isFinite && maxWidth > 0) {
-      final painter = TextPainter(
-        text: TextSpan(text: text, style: style),
-        maxLines: 1,
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-      )..layout();
-      final oneLine = painter.width <= maxWidth + 0.5;
-      painter.dispose();
-      lines = oneLine ? 1 : 2;
-    }
-    return Text(
-      text,
-      maxLines: lines,
-      overflow: TextOverflow.ellipsis,
-      style: style,
-    );
-  }
-}
