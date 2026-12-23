@@ -98,9 +98,20 @@ void main() {
     }
     // المواقيت بتتحسب بالتوقيت المحلي، و`tz.local` في الاختبار بيفضل UTC.
     // النتيجة: صورة «مواقيت الصلاة» كانت بتعرض كل وقت ساعتين بدري (UTC بدل
-    // توقيت مصر) — رقم غلط في صورة دليل، مش عيب في التطبيق. بنضبط المنطقة
-    // صريحة على توقيت المستخدم.
+    // توقيت مصر) — رقم غلط في صورة دليل، مش عيب في التطبيق.
+    //
+    // الترتيب مهم: `initializeTimeZones()` بيرجّع `tz.local` لـUTC في آخر
+    // سطر فيه (`initializeDatabase` بينده `setLocalLocation(_utc)`). والحاسبة
+    // بتناديها أول مرة بنفسها. فبنخلّي الحاسبة تناديها الأول (بنداء حساب
+    // واحد)، وبعد كده نثبّت توقيت مصر — لو ثبّتناه قبل، النداء الأول بيرجّعه
+    // UTC تاني.
     tzdata.initializeTimeZones();
+    PrayerCalculator.timesFor(
+      city: PrayerCity.presets.first,
+      date: DateTime(2026, 12, 15),
+      method: PrayerMethod.egyptian,
+      madhab: AsrMadhab.standard,
+    );
     tz.setLocalLocation(tz.getLocation('Africa/Cairo'));
   });
 
