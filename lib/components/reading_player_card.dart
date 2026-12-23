@@ -414,21 +414,20 @@ class _RepeatButton extends StatelessWidget {
         child: InkResponse(
           onTap: onTap,
           radius: 22,
-          child: SizedBox(
-            // ٤٨×٤٨: حد أدنى لمس، والمقاس بيتقاس من الشجرة مش من الطلب.
-            width: 48,
-            height: 48,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.repeat, size: 21, color: color),
-                const SizedBox(height: 1),
-                SizedBox(
-                  // ١٣dp مش ١٢: العدّاد بقى ١١px (قرار ١٦ ديسمبر ٢٠٢٦ — العدّاد
-                  // حالة بيقراها المستخدم، مش ديكور زي رقم الحاشية)، وصندوق
-                  // ١٢dp كان بيقصّه. الصندوق كبر مش الرقم صغر.
-                  height: 13,
-                  child: Text(
+          // حد أدنى ٤٨×٤٨ للمس، والارتفاع **بياخده من محتواه**: صندوق ١٣dp
+          // ثابت كان بيقصّ العدّاد لما خط النظام يكبر (مقيس على ٣٠٠٪: الرقم
+          // بيطلع مقصوص). الحد الأدنى بس، مش مقاس ثابت.
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.repeat, size: 21, color: color),
+                  const SizedBox(height: 1),
+                  Text(
                     labelFor(times),
                     style: TextStyle(
                       fontFamily: TarteelTokens.bodyFontFamily,
@@ -438,8 +437,8 @@ class _RepeatButton extends StatelessWidget {
                       color: color,
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
