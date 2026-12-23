@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io' show ProcessInfo;
+import 'dart:io' show Platform, ProcessInfo;
 import 'dart:developer' as developer;
 
 import 'package:quran_fi/services/stall_detector.dart';
@@ -939,10 +939,14 @@ class PageManager {
     _listenToPlaybackErrors();
     // قياس ٢٣ ديسمبر (فرع القياس فقط): RSS كل ٥ ثواني عشان نشوف النمو
     // لحظة بلحظة وأي حاجة بتكبر معاه.
-    Timer.periodic(const Duration(seconds: 5), (_) {
-      // ignore: avoid_print
-      print('rss_kb=${ProcessInfo.currentRss ~/ 1024} max_kb=${ProcessInfo.maxRss ~/ 1024}');
-    });
+    // مش في التستات: مؤقّت دوري بيفضل معلّق بعد ما الشجرة تتقفل.
+    if (Platform.environment['FLUTTER_TEST'] != 'true') {
+      Timer.periodic(const Duration(seconds: 5), (_) {
+        // ignore: avoid_print
+        print('rss_kb=${ProcessInfo.currentRss ~/ 1024} '
+            'max_kb=${ProcessInfo.maxRss ~/ 1024}');
+      });
+    }
   }
 
   /// R2: فشل البثّ (شبكة/ملف تالف/timeout) من معالج الصوت بيوصل هنا، وبيتحوّل
