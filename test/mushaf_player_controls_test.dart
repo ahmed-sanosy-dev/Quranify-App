@@ -9,6 +9,7 @@ import 'dart:typed_data';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/components/reading_player_card.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
