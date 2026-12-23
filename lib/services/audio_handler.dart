@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show ProcessInfo;
 import 'dart:developer' as developer;
 
 import 'package:audio_service/audio_service.dart';
@@ -335,14 +336,29 @@ class MyAudioHandler extends BaseAudioHandler
     }
   }
 
+  // قياس ٢٣ ديسمبر: كام حدث playbackEvent في الثانية، وكام نداء playbackState.add،
+  // وكام RSS للتطبيق — عشان نعرف مين بياكل الذاكرة والخيط الرئيسي.
+  int _pbeCount = 0;
+  int _psAddCount = 0;
+
   void _notifyAudioHandlerAboutPlaybackEvents() {
     _player.playbackEventStream.listen((PlaybackEvent event) {
+      _pbeCount++;
+      if (_pbeCount % 100 == 0) {
+        // ignore: avoid_print
+        print('pbe=$_pbeCount');
+      }
       final playing = _player.playing;
       final controls = notificationControls(
         playing,
         hasNext: _canSkip(forward: true),
         hasPrevious: _canSkip(forward: false),
       );
+      _psAddCount++;
+      if (_psAddCount % 100 == 0) {
+        // ignore: avoid_print
+        print('psadd=$_psAddCount');
+      }
       playbackState.add(playbackState.value.copyWith(
         controls: controls,
         shuffleMode: (_player.shuffleModeEnabled)
