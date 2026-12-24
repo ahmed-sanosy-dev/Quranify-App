@@ -971,14 +971,26 @@ class _SettingsPageState extends State<SettingsPage> {
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => TasbihScreenB(
-                          // العدّاد في الشاشة محلي؛ من غير الحفظ ده كان
-                          // بيضيع أول ما المستخدم يخرج. بيحفظ في نفس
-                          // التخزين اللي `TasbihState` بيقرا منه.
-                          onSave: (count, dhikrIndex) async {
+                          // **الحفظ مع كل تسبيحة**، مش عند الخروج: النظام
+                          // ممكن يقتل التطبيق في أي لحظة. الهدف والدورات
+                          // بيتقروا من المخزَّن بدل ما الرقم الحالي يتحط
+                          // مكانهم (كان بيكتب `target: count` فيصفّر الهدف
+                          // ويحوّل العدّاد لعدّاد بلا هدف).
+                          onCountChanged: (count, target, dhikrIndex) async {
+                            final saved = await SharedPrefs.getTasbih();
                             await SharedPrefs.setTasbih(
                               count: count,
-                              target: count,
-                              cycles: 0,
+                              target: target,
+                              cycles: saved?.cycles ?? 0,
+                              dhikrIndex: dhikrIndex,
+                            );
+                          },
+                          onSave: (count, dhikrIndex) async {
+                            final saved = await SharedPrefs.getTasbih();
+                            await SharedPrefs.setTasbih(
+                              count: count,
+                              target: saved?.target ?? 33,
+                              cycles: saved?.cycles ?? 0,
                               dhikrIndex: dhikrIndex,
                             );
                           },

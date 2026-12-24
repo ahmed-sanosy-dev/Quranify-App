@@ -180,6 +180,37 @@ void main() {
     expect(find.text('٠'), findsOneWidget);
   });
 
+  // عيب اتكشف في اختبار الترقية على محاكي: العدّاد كان محلي في الشاشة، فلو
+  // النظام قتل التطبيق قبل ما المستخدم يدوس «حفظ الورد» الرقم بيروح صفر.
+  testWidgets('كل تسبيحة بتتبلّغ للباني فورًا (حفظ مع كل ضغطة)', (
+    WidgetTester tester,
+  ) async {
+    sizeSb(tester);
+    final List<int> saved = <int>[];
+    await tester.pumpWidget(
+      sbHost(
+        TasbihScreenB(
+          load: () async => _data,
+          onCountChanged: (int count, int target, int index) async {
+            saved.add(count);
+          },
+        ),
+      ),
+    );
+    await settleSb(tester);
+
+    await tester.tap(find.byKey(const ValueKey<String>('sb-tasbih-ring')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey<String>('sb-tasbih-ring')));
+    await tester.pump();
+    expect(saved, <int>[13, 14],
+        reason: 'الرقم لازم يوصل للتخزين مع كل ضغطة، مش عند الخروج');
+
+    await tester.tap(find.text(SbStrings.tasbihReset));
+    await tester.pump();
+    expect(saved.last, 0, reason: 'التصفير كمان لازم يتحفظ');
+  });
+
   testWidgets('الحفظ بينادي بالعدّ الحالي', (WidgetTester tester) async {
     sizeSb(tester);
     int? savedCount;

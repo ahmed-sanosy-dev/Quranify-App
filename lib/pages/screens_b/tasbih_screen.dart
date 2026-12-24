@@ -39,6 +39,7 @@ class TasbihScreenB extends StatefulWidget {
     super.key,
     this.load,
     this.onSave,
+    this.onCountChanged,
     this.onReset,
     this.onBack,
   });
@@ -48,6 +49,13 @@ class TasbihScreenB extends StatefulWidget {
 
   /// حفظ الورد. لو null الزرار بيظهر خامل بلون باهت.
   final Future<void> Function(int count, int dhikrIndex)? onSave;
+
+  /// **كل تغيير في العدّاد** (تسبيحة، تصفير، تبديل ذكر). الشاشة مش مسؤولة
+  /// عن التخزين، لكنها الوحيدة اللي عارفة الرقم الحالي والهدف — فبتبلّغ
+  /// الباني عند كل تغيير. قبل كده الرقم كان محلي بس وبيضيع لو المستخدم خرج
+  /// من غير ما يدوس «حفظ الورد» (اتشاف في اختبار الترقية على المحاكي).
+  final Future<void> Function(int count, int target, int dhikrIndex)?
+      onCountChanged;
 
   /// تصفير العداد (الحفظ مش شغل الشاشة).
   final VoidCallback? onReset;
@@ -85,12 +93,18 @@ class _TasbihScreenBState extends State<TasbihScreenB>
   void _tap() {
     HapticFeedback.lightImpact();
     setState(() => _count += 1);
+    _persist();
   }
 
   void _reset() {
     setState(() => _count = 0);
+    _persist();
     widget.onReset?.call();
   }
+
+  /// الحفظ بيحصل مع كل تسبيحة، مش عند الخروج: النظام ممكن يقتل التطبيق في
+  /// أي لحظة، والعدّاد اللي اتعدّ ما يرجعش صفر.
+  void _persist() => widget.onCountChanged?.call(_count, _target, _dhikrIndex);
 
   void _selectDhikr(int index) {
     if (index == _dhikrIndex) return;
@@ -98,6 +112,7 @@ class _TasbihScreenBState extends State<TasbihScreenB>
       _dhikrIndex = index;
       _count = 0;
     });
+    _persist();
   }
 
   @override
