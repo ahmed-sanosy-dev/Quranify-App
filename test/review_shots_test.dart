@@ -19,6 +19,7 @@ import 'package:provider/provider.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/page_manager.dart';
 import 'package:quran_fi/pages/about_page.dart';
+import 'package:quran_fi/pages/mushaf_pages_page.dart';
 import 'package:quran_fi/pages/mushaf_surah_page.dart';
 import 'package:quran_fi/pages/prayer_times_page.dart';
 import 'package:quran_fi/pages/settings_page.dart';
@@ -26,6 +27,7 @@ import 'package:quran_fi/components/verse_cell.dart';
 import 'package:quran_fi/components/verse_options_card.dart';
 import 'package:quran_fi/themes/app_themes.dart';
 import 'package:quran_fi/services/quran_repository.dart';
+import 'package:quran_fi/services/mushaf_pages.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/services/service_locator.dart';
@@ -254,6 +256,44 @@ void main() {
     if (!dir.existsSync()) dir.createSync(recursive: true);
     File('${dir.path}/ayah-card.png').writeAsBytesSync(bytes);
     expect(bytes.length, greaterThan(20000));
+  });
+
+  // سطح القراءة الحقيقي: `MushafPagesPage` — اللي بيتفتح من الفهرس ومن
+  // الرئيسية. كل صور سطح القراءة كانت بتتعمل من `MushafSurahPage` وهي (وقتها)
+  // مش مربوطة بأي مسار، فالصور كانت لسطح مش موجود للمستخدم (مراجعة الأب
+  // ٢٤ ديسمبر ٢٠٢٦). الصفحة دي هي السطح اللي أحمد بيشوفه.
+  testWidgets('صفحة المصحف (السطح الحقيقي) ٣٩٠×٨٤٤', (tester) async {
+    await phone(tester);
+    // الصفحة بتقرا من خدمات مسجّلة (AudioHandler/PageManager) في initState.
+    registerAudio();
+    final pages = (await tester.runAsync(() async {
+      final mushaf = await const QuranRepository().load();
+      return MushafPages.load(mushaf: mushaf);
+    }))!;
+    await tester.pumpWidget(MultiProvider(
+      providers: [ChangeNotifierProvider(create: (_) => ViewShapeProvider())],
+      child: RepaintBoundary(
+        key: _kShot,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('ar'),
+          theme: buildTarteelTheme(
+            palette: TarteelTokens.dark,
+            brightness: Brightness.dark,
+          ),
+          home: MushafPagesPage(
+            mushaf: pages.mushaf,
+            pages: pages,
+            initialPage: 2,
+          ),
+        ),
+      ),
+    ));
+    await settle(tester);
+    expect(find.textContaining('صفحة'), findsWidgets);
+    await capture(tester, 'reading-page');
   });
 
   // ١٦ ديسمبر ٢٠٢٦: كان بيصوّر `VerseActionsSheet` — كلاس ميت اتشال. السطح
