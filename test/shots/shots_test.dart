@@ -47,7 +47,7 @@ import 'package:quran_fi/services/playback_speed.dart';
 import 'package:quran_fi/services/prayer_times.dart';
 import 'package:quran_fi/pages/asma_allah_page.dart';
 import 'package:quran_fi/pages/hadith_page.dart';
-import 'package:quran_fi/pages/videos_page.dart' show TilawaVideoPage;
+import 'package:quran_fi/pages/tilawa_video_page.dart' show TilawaVideoPage;
 import 'package:quran_fi/pages/radio_page.dart';
 import 'package:quran_fi/consts/video_lectures.dart';
 import 'package:quran_fi/pages/videos_page.dart';

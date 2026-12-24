@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/consts/video_lectures.dart';
 import 'package:quran_fi/page_manager.dart';
+import 'package:quran_fi/pages/tilawa_video_page.dart';
 import 'package:quran_fi/pages/videos_page.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
