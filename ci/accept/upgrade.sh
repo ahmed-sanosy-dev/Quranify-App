@@ -339,16 +339,32 @@ else
 fi
 
 # ---------- ٤) المصحف في النسخة الجديدة ----------
-start_app mushaf >/dev/null 2>&1
+# الشاشة كانت مفتوحة على مسار مدفوع (التسبيح)، فمفيش شريط سفلي. بنرجع للشل
+# الأول وبعدين ندوس تبويب المصحف — عشان الصورة تبيّن إن النسخة الجديدة
+# بترسم الصفحات فعلًا مش نسخة قديمة معلّقة.
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+sleep 2
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
 sleep 3
-dump nav_mushaf >/dev/null 2>&1
-xy="$(tap_ui nav_mushaf "المصحف" exact)"
-[ "$xy" = "NONE" ] && xy="$(tap_ui nav_mushaf "المصحف" contains)"
-say "  open_mushaf_tap=$xy"
+dump shell_after_back >/dev/null 2>&1
+xy="$(python3 "$UX" tap "$DIR/shell_after_back.xml" "المصحف" exact bottom 2>/dev/null)"
+[ "$xy" = "NONE" ] && xy="$(python3 "$UX" tap "$DIR/shell_after_back.xml" "المصحف" contains bottom 2>/dev/null)"
+if [ "$xy" != "NONE" ]; then set -- $xy; adb shell input tap "$1" "$2" >/dev/null 2>&1; fi
+say "  open_mushaf_tab=$xy"
 sleep 6
 dump mushaf >/dev/null 2>&1
 shot upgrade_mushaf
 say "  mushaf_texts:"
-ui all "$DIR/mushaf.xml" 2>/dev/null | head -12 | while IFS= read -r l; do say "    $l"; done
+ui all "$DIR/mushaf.xml" 2>/dev/null | head -10 | while IFS= read -r l; do say "    $l"; done
+# صفحة قراءة فعلية: افتح أول سورة من القائمة لو ظهرت
+xy="$(python3 "$UX" tap "$DIR/mushaf.xml" "الفاتحة" contains 2>/dev/null)"
+if [ "$xy" != "NONE" ]; then
+  set -- $xy; adb shell input tap "$1" "$2" >/dev/null 2>&1
+  say "  open_surah=$xy"
+  sleep 6
+  dump mushaf_page >/dev/null 2>&1
+  shot upgrade_mushaf_page
+  ui all "$DIR/mushaf_page.xml" 2>/dev/null | head -8 | while IFS= read -r l; do say "    $l"; done
+fi
 
 say "== نهاية اختبار الترقية =="
