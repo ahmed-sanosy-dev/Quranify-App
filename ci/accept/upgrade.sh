@@ -7,7 +7,12 @@
 # مصحف بتترسم)، مش نسخة قديمة معلّقة.
 set +e
 APP=com.tarteel.app
-NEW_APK="${APK_PATH:-}"
+# **النسخة الجديدة لازم تكون APK الإصدار** (موقّع بمفتاح الإصدار). بناء
+# workflow المحاكي بيتعمل من غير أسرار التوقيع، فمينفعش يتركب فوق نسخة
+# موجودة: `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. عشان كده بنستخدم الملف
+# المرفوع جنب الهارنس، وبنسجّل بصمة شهادة الملفين قبل التركيب.
+NEW_APK="ci/accept/new-apk/app-x86_64-release.apk"
+[ -f "$NEW_APK" ] || NEW_APK="${APK_PATH:-}"
 [ -n "$NEW_APK" ] && [ -f "$NEW_APK" ] || NEW_APK="$(find . -name 'app-x86_64-release.apk' -path '*flutter-apk*' 2>/dev/null | head -1)"
 OLD_APK="ci/accept/old-apk/app-x86_64-release.apk"
 DIR="${EVIDENCE:-artifacts}/upgrade"
@@ -92,7 +97,7 @@ tap_ui() {
 }
 wait_boot() {
   local i=0
-  while [ $i -lt 60 ]; do
+  while [ $i -lt 90 ]; do
     b="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
     [ "$b" = "1" ] && { say "  boot_completed_after=${i}0s"; return 0; }
     sleep 10; i=$((i+1))
@@ -148,9 +153,39 @@ say "== اختبار الترقية فوق نسخة قديمة =="
 say "  new_apk=${NEW_APK:-NONE} bytes=$(stat -c%s "$NEW_APK" 2>/dev/null)"
 say "  old_apk=${OLD_APK} bytes=$(stat -c%s "$OLD_APK" 2>/dev/null)"
 
+cert_sha() {
+  python3 - "$1" <<'PYEOF'
+import struct, hashlib, sys
+d=open(sys.argv[1],'rb').read()
+m=d.rfind(b'APK Sig Block 42')
+if m<0: print('NO_V2_BLOCK'); raise SystemExit
+s2=struct.unpack('<Q', d[m-8:m])[0]; S=(m+16)-(8+s2); p=S+8
+while p<m-8:
+    ln=struct.unpack('<Q', d[p:p+8])[0]; idv=struct.unpack('<I', d[p+8:p+12])[0]
+    if idv==0x7109871a:
+        b=d[p+12:p+8+ln]; u=lambda o: struct.unpack('<I', b[o:o+4])[0]
+        o=12; o+=u(o)+4; o+=4; cl=u(o); o+=4
+        print(hashlib.sha256(b[o:o+cl]).hexdigest()); raise SystemExit
+    p+=8+ln
+print('NO_V2_SIGNER')
+PYEOF
+}
+say "  cert_old=$(cert_sha "$OLD_APK")"
+say "  cert_new=$(cert_sha "$NEW_APK")"
+
 wait_boot || true
 adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
 adb shell wm dismiss-keyguard >/dev/null 2>&1
+# المحاكي بيصحى أحيانًا ولسه بيرسم: حوار «Pixel Launcher isn't responding»
+# بيغطّي الشاشة وكل النودز بتطلع منه. بنقفله الأول.
+for i in 1 2 3; do
+  dump boot_$i >/dev/null 2>&1
+  xy="$(tap_ui boot_$i "Wait" exact)"
+  [ "$xy" = "NONE" ] && xy="$(tap_ui boot_$i "Close app" exact)"
+  say "  anr_dismiss_$i=$xy"
+  [ "$xy" = "NONE" ] && break
+  sleep 3
+done
 
 # ---------- ١) تثبيت النسخة القديمة من نضيف ----------
 say "  uninstall_before=$(adb uninstall $APP 2>&1 | tail -1)"
