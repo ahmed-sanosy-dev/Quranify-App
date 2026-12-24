@@ -180,11 +180,16 @@ Future<void> _discGap(
   String name,
   VerseImageRenderer renderer,
   QuranVerse verse,
-  String surahName,
-) async {
-  final withDisc = await renderer.render(verse: verse, surahName: surahName);
+  String surahName, {
+  String? translation,
+}) async {
+  final withDisc = await renderer.render(
+      verse: verse, surahName: surahName, translation: translation);
   final noDisc = await renderer.render(
-      verse: verse, surahName: surahName, drawAyahDisc: false);
+      verse: verse,
+      surahName: surahName,
+      translation: translation,
+      drawAyahDisc: false);
   final emptyCard = await renderer.render(
     verse: QuranVerse(
         surah: verse.surah, ayah: verse.ayah, uthmani: '', simple: ''),
@@ -231,10 +236,15 @@ Future<void> _discGap(
       '$discMinY..$discMaxY] verseNearest=$verseNearest');
   // ٢١ ديسمبر ٢٠٢٦ — بوابة على المدى. قبل الإصلاح (٨٥٠٦c٧٧) القياس كان
   // بياخد أقصى حبر على يمين القرص بدل أقربه، فطلع ٤٧٨/٦٣٤/٥٣٧ بكسل — أرقام
-  // كبيرة أوي وعدّت من غير ما حد يلاحظ. الأرقام الصح ١٢–١٨ بكسل (مسافة كلمة)،
-  // والمدى ده بيمسك الرجوع للقياس الغلط أو ابتعاد القرص عن الكلمة.
-  expect(gap, inInclusiveRange(10, 40),
-      reason: 'القرص لازم يبقى جنب آخر كلمة بمسافة كلمة ($name)');
+  // كبيرة أوي وعدّت من غير ما حد يلاحظ.
+  //
+  // **٢٤ ديسمبر ٢٠٢٦ (قرار الأب):** الفاصل المطلوب ٨–١٢px. الدايرة كانت
+  // لازقة في «يُشْرِكُونَ» في إطار الآية + الترجمة (قياس على الصورة: ٠px)
+  // لأن المكان كان بيتحسب من صندوق المساحة المحجوزة ناقص نسبة من حجم الخط،
+  // والنسبة دي بتصغر مع الخط الأصغر. دلوقتي الفاصل ثابت (`discGap = 10`)
+  // ومقاس على حبر آخر سطر. المدى بيسيب ٢px للتطويش.
+  expect(gap, inInclusiveRange(8, 14),
+      reason: 'القرص لازم يبقى جنب آخر كلمة بفاصل ٨–١٢px ($name)');
 }
 
 void main() {
@@ -321,6 +331,10 @@ void main() {
     await _discGap(
         'medium_18_10', renderer, _verseFromBundle(18, 10), 'الكهف');
     await _discGap('long_59_23', renderer, kHashr, 'الحشر');
+    // نفس الحالة اللي الأب شافها: الآية **مع الترجمة** — الخط أصغر، والفاصل
+    // كان بيوصل صفر.
+    await _discGap('long_59_23_with_translation', renderer, kHashr, 'الحشر',
+        translation: _bundledVerse(59, 23).text);
 
     // تلات أطوال بنفس الإعداد عشان التوازن يتشاف مع بعض:
     // قصيرة (الفاتحة ٧) · متوسطة (الكهف ١٠) · طويلة (الحشر ٢٣).

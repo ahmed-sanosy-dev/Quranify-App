@@ -98,6 +98,15 @@ class VerseImageRenderer {
   Color get _text => _p.text;
   Color get _muted => _p.secondaryText;
 
+  /// المسافة بين آخر كلمة والقرص على الصورة، بالبكسل على بطاقة ١٠٨٠.
+  ///
+  /// قرار الأب (٢٤ ديسمبر ٢٠٢٦): الدايرة كانت **لازقة** في آخر كلمة في إطار
+  /// الآية + الترجمة. السبب إن المكان كان بيتحسب من نهاية المساحة المحجوزة
+  /// (٤ مسافات غير قابلة للكسر) ناقص نسبة من حجم الخط — والنسبة دي بتصغر مع
+  /// حجم خط الآية، ففي إطار الترجمة (خط أصغر) الفاصل كان بيوصل صفر. الرقم
+  /// بقى ثابت ومقيس على حبر آخر سطر نفسه، مش على صندوق محجوز.
+  static const double discGap = 10;
+
   /// أرضية مقروءة: تحت كده بنقف ونرمي [VerseImageOverflow] بدل ما نصغّر.
   static const double minBodySize = 60;
   static const double minTranslationSize = 26;
@@ -224,7 +233,30 @@ class VerseImageRenderer {
       throw VerseImageOverflow(bodySize, translationSize);
     }
 
-    // هل القرص محتاج سطر لوحده؟ بنعرف من آخر سطر بعد التخطيط النهائي.
+    /// أقصى شمال حبر آخر سطر من الآية، أو `null` لو مفيش حبر. ده اللي المسافة
+  /// بتتقاس منه: حبر الكلمة نفسها، مش صندوق المساحة المحجوزة بعدها.
+  double? _lastLineInkLeft(
+    TextPainter body,
+    int textLength,
+    double bodyLeft,
+    double lineTop,
+    double lineBottom,
+  ) {
+    if (textLength <= 0) return null;
+    final boxes = body.getBoxesForSelection(
+      TextSelection(baseOffset: 0, extentOffset: textLength),
+    );
+    double? left;
+    for (final box in boxes) {
+      final rect = box.toRect();
+      if (rect.bottom <= lineTop || rect.top >= lineBottom) continue;
+      final x = bodyLeft + rect.left;
+      left = left == null ? x : math.min(left, x);
+    }
+    return left;
+  }
+
+  // هل القرص محتاج سطر لوحده؟ بنعرف من آخر سطر بعد التخطيط النهائي.
     final discRadius = bodySize * 0.34;
     final columnLeftEdge = (size.width - column) / 2;
     final bodyLeftEdge = (size.width - body.width) / 2;
@@ -232,14 +264,15 @@ class VerseImageRenderer {
     if (verse.uthmani.trim().isNotEmpty) {
       // نفس معادلة مكان القرص بالظبط (تحت) — عشان الحجز فوق والرسم تحت
       // ما يختلفوش أبدًا.
-      final reserveBox = body.getBoxesForSelection(TextSelection(
-        baseOffset: verse.uthmani.length,
-        extentOffset: bodyText.length,
-      ));
-      final textEndEdge = reserveBox.isEmpty
-          ? bodyLeftEdge + body.computeLineMetrics().last.left
-          : bodyLeftEdge + reserveBox.first.right;
-      final wantedEdge = textEndEdge - bodySize * 0.12 - discRadius;
+      final metrics = body.computeLineMetrics();
+      var lineTop = 0.0;
+      for (var i = 0; i < metrics.length - 1; i++) {
+        lineTop += metrics[i].height;
+      }
+      final inkLeft = _lastLineInkLeft(body, verse.uthmani.length, bodyLeftEdge,
+          lineTop, lineTop + metrics.last.height);
+      final textEndEdge = inkLeft ?? (bodyLeftEdge + metrics.last.left);
+      final wantedEdge = textEndEdge - discGap - discRadius;
       discOwnLine = wantedEdge < columnLeftEdge + discRadius;
     }
     // السطر المحجوز للقرص: بنحجزه من ارتفاع المحتوى قبل ما نحسب مكان الترجمة،
@@ -295,16 +328,21 @@ class VerseImageRenderer {
       // آخر النص = أول المساحة المحجوزة. القرص بيتحط ملزوق فيها (مسافة
       // كلمة واحدة) مش في نصها — ده اللي بيخليه علامة على آخر الآية مش
       // زخرفة واقفة لوحدها.
-      final reserve = body.getBoxesForSelection(TextSelection(
-        baseOffset: verse.uthmani.length,
-        extentOffset: bodyText.length,
-      ));
-      final double textEnd = reserve.isEmpty
-          ? bodyLeft + last.left
-          : bodyLeft + reserve.first.right;
-      // RTL: المساحة المحجوزة على شمال النص، فحدّها اليمين هو آخر النص.
-      // القرص بيتحط شماله (طرح) مش يمينه — الجمع كان بيخليه يركب على الكلمة.
-      final wanted = textEnd - bodySize * 0.12 - radius;
+      // RTL: القرص بيتحط شمال آخر كلمة (طرح) مش يمينها — الجمع كان بيخليه
+      // يركب على الكلمة.
+      //
+      // المكان من **حبر** آخر سطر مش من صندوق المساحة المحجوزة: الصندوق
+      // بيسيب فرق بيتغير مع حجم الخط، وفي إطار الترجمة كان بيوصل صفر
+      // (الدايرة لازقة في «يُشْرِكُونَ» — قياس الأب ٢٤ ديسمبر ٢٠٢٦).
+      final inkLeft = _lastLineInkLeft(
+        body,
+        verse.uthmani.length,
+        bodyLeft,
+        top,
+        top + last.height,
+      );
+      final double textEnd = inkLeft ?? (bodyLeft + last.left);
+      final wanted = textEnd - discGap - radius;
       final footerTop = size.height - 176;
       double cx;
       double cy;
