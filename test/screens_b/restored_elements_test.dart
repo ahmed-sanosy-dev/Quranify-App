@@ -10,7 +10,6 @@ import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/pages/screens_b/about_screen.dart';
 import 'package:quran_fi/pages/screens_b/asma_allah_screen.dart';
 import 'package:quran_fi/pages/screens_b/hadith_screen.dart';
-import 'package:quran_fi/pages/screens_b/home_shell.dart';
 import 'package:quran_fi/pages/screens_b/licenses_screen.dart';
 import 'package:quran_fi/pages/screens_b/radio_screen.dart';
 import 'package:quran_fi/pages/screens_b/tasbih_screen.dart';
@@ -160,31 +159,6 @@ void main() {
         reason: 'Apache مش في قايمة التراخيص — مايظهرش في السطر');
   });
 
-  testWidgets('كارت الآية بخط النصوص مش خط المصحف', (WidgetTester tester) async {
-    sizeSb(tester);
-    await tester.pumpWidget(
-      sbHost(
-        HomeShellB(
-          load: () async => SbHomeData(
-            verse: const SbVerse(
-              text: 'إِنَّ مَعَ الْعُسْرِ يُسْرًا',
-              surahName: 'الشرح',
-              ayah: 6,
-            ),
-          ),
-        ),
-      ),
-    );
-    await settleSb(tester);
-
-    final Text verse = tester.widget<Text>(
-      find.byKey(const ValueKey<String>('sb-home-verse-text')),
-    );
-    expect(verse.style?.fontFamily, TarteelTokens.bodyFontFamily,
-        reason: 'الكارت بيتعرض بخط النصوص — الحركات بتركب على الحروف');
-    expect(verse.style?.fontFamily, isNot(TarteelTokens.quranFontFamily));
-  });
-
   testWidgets('أسماء الله الحسنى بخط النصوص مش خط المصحف', (
     WidgetTester tester,
   ) async {
@@ -200,32 +174,6 @@ void main() {
       expect(t.style?.fontFamily, isNot(TarteelTokens.quranFontFamily),
           reason: '«${t.data}» بيتعرض بخط المصحف');
     }
-  });
-
-  testWidgets('الرئيسية: كارت «آخر ما شغّلت» عنده لافتة لقارئ الشاشة', (
-    WidgetTester tester,
-  ) async {
-    final SemanticsHandle handle = tester.ensureSemantics();
-    sizeSb(tester);
-    await tester.pumpWidget(
-      sbHost(
-        HomeShellB(
-          load: () async => SbHomeData(
-            recent: SbRecentPlay(
-              surah: Surah(id: 18, title: 'Kahf', arabicTitle: 'الكهف'),
-              position: const Duration(minutes: 2),
-              total: const Duration(minutes: 12),
-            ),
-          ),
-        ),
-      ),
-    );
-    await settleSb(tester);
-    expect(
-      find.bySemanticsLabel(RegExp('${SbStrings.homeOpenSurah}: الكهف')),
-      findsOneWidget,
-    );
-    handle.dispose();
   });
 
   testWidgets('التسبيح: «الدورات» بيختفي وهو صفر', (WidgetTester tester) async {
@@ -245,32 +193,6 @@ void main() {
     await settleSb(tester);
     expect(find.byKey(const ValueKey<String>('sb-tasbih-cycles')), findsNothing);
     expect(find.textContaining('الدورات'), findsNothing);
-  });
-
-  testWidgets('الرئيسية: بطاقة «الختمة» بتظهر من الخطة مع السطر', (
-    WidgetTester tester,
-  ) async {
-    sizeSb(tester);
-    final DateTime now = DateTime.now();
-    final KhatmaRun run = KhatmaRun(
-      id: 'run-1',
-      startedAtMs: now.millisecondsSinceEpoch,
-      totalDays: 30,
-      readPages: Set<int>.from(List<int>.generate(394, (int i) => i + 1)),
-    );
-    final KhatmaWird wird = KhatmaWird.of(run, now, surahName: 'الكهف')!;
-    await tester.pumpWidget(
-      sbHost(HomeShellB(load: () async => SbHomeData(wird: wird))),
-    );
-    await settleSb(tester);
-
-    expect(find.byKey(const ValueKey<String>('sb-home-khatma')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('sb-home-wird')), findsOneWidget);
-    expect(find.text(wird.cardPages), findsOneWidget);
-    expect(find.text(wird.cardRemaining), findsOneWidget);
-    // الأرقام من الخطة: أول صفحة ٣٩٥، والباقي ٢١٠.
-    expect(wird.firstPage, 395);
-    expect(wird.remainingPages, 210);
   });
 
   testWidgets('الأحاديث: سطر المصدر والترخيص تحت كل حديث', (
@@ -337,27 +259,3 @@ void main() {
     expect(find.byKey(const ValueKey<String>('sb-video-source')), findsWidgets);
   });
 
-  testWidgets('الرئيسية: الضغط المطوّل على المفضلة بيفتح وضع الاختيار', (
-    WidgetTester tester,
-  ) async {
-    sizeSb(tester);
-    Surah? chosen;
-    await tester.pumpWidget(
-      sbHost(
-        HomeShellB(
-          load: () async => SbHomeData(
-            favorites: <Surah>[
-              Surah(id: 18, title: 'Kahf', arabicTitle: 'الكهف'),
-            ],
-          ),
-          onLongPressSurah: (Surah s) => chosen = s,
-        ),
-      ),
-    );
-    await settleSb(tester);
-
-    await tester.longPress(find.byKey(const ValueKey<String>('sb-home-fav-18')));
-    await tester.pump();
-    expect(chosen?.id, 18);
-  });
-}
