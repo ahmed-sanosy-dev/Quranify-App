@@ -102,7 +102,7 @@ void main() {
     expect(find.text('opendua.org'), findsOneWidget);
     // البلوك مطوي افتراضيًا زي ما كان في `about_page`: النص بيظهر بالفتح،
     // والمهم إنه موجود فعلًا مش اسم المكتبة بس.
-    await tester.tap(find.textContaining('OpenDua').first);
+    await tester.tap(find.byKey(const ValueKey<String>('opendua-attribution')));
     await tester.pumpAndSettle();
     expect(find.text(kOpenDuaAttributionEnglish), findsOneWidget,
         reason: 'نص إسناد OpenDua لازم يتعرض حرفيًا كما تنشره المكتبة');

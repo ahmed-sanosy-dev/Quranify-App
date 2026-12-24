@@ -189,6 +189,7 @@ class LicensesScreenB extends StatelessWidget {
           _AttrBody(isolateLatin(l10n.aboutAzkarBody)),
           // نص الإسناد الرسمي لـOpenDua بالإنجليزي، حرفيًا كما تنشره.
           _VerbatimBlock(
+            key: const ValueKey<String>('opendua-attribution'),
             title: isolateLatin('إسناد OpenDua (CC BY 4.0)'),
             body: kOpenDuaAttributionEnglish,
           ),
@@ -461,7 +462,7 @@ class _AttrLink extends StatelessWidget {
 /// بلوك مطوي: العنوان ظاهر والنص الطويل (رخصة MIT، إسناد OpenDua بالإنجليزي)
 /// مخفي لحد ما المستخدم يفتحه، عشان ما ياخدش مساحة الشاشة من المحتوى.
 class _VerbatimBlock extends StatefulWidget {
-  const _VerbatimBlock({required this.title, required this.body});
+  const _VerbatimBlock({super.key, required this.title, required this.body});
 
   final String title;
   final String body;
