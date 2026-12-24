@@ -101,8 +101,6 @@ class AboutScreenBState extends State<AboutScreenB>
           value: SbStrings.aboutArchiveValue,
           url: tilawaVideoSourceUrl,
         ),
-        SbAboutRow(title: SbStrings.aboutPrivacy),
-        SbAboutRow(title: SbStrings.aboutContact),
       ];
 
   @override
@@ -143,9 +141,18 @@ class AboutScreenBState extends State<AboutScreenB>
                 ),
               );
     }
-    if (row.title == SbStrings.aboutFonts) return widget.onOpenFonts;
-    if (row.title == SbStrings.aboutPrivacy) return widget.onOpenPrivacy;
-    if (row.title == SbStrings.aboutContact) return widget.onOpenContact;
+    // بنستخدم الكولباك الممرَّر بس لو موجود. قبل كده كان بيرجّع null لو
+    // الشاشة اتفتحت من الإعدادات (مفيش كولباكات)، فالصف بيفضل موجود وميت
+    // حتى لو ليه رابط.
+    if (row.title == SbStrings.aboutFonts && widget.onOpenFonts != null) {
+      return widget.onOpenFonts;
+    }
+    if (row.title == SbStrings.aboutPrivacy && widget.onOpenPrivacy != null) {
+      return widget.onOpenPrivacy;
+    }
+    if (row.title == SbStrings.aboutContact && widget.onOpenContact != null) {
+      return widget.onOpenContact;
+    }
     final String? url = row.url;
     if (url != null) return () => _openUrl(context, url);
     return null;
