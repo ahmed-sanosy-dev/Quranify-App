@@ -48,7 +48,9 @@ elif cmd == "tap":
     h = hits(sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else "contains")
     if not h: print("NONE")
     else:
-        b = h[0]["box"]; print("%d %d" % ((b[0] + b[2]) // 2, (b[1] + b[3]) // 2))
+        pick = sys.argv[5] if len(sys.argv) > 5 else "top"
+        b = (h[-1] if pick == "bottom" else h[0])["box"]
+        print("%d %d" % ((b[0] + b[2]) // 2, (b[1] + b[3]) // 2))
 elif cmd == "all":
     for n in ns:
         v = (n["desc"] or n["text"] or "").strip()
@@ -229,22 +231,25 @@ open_tasbih() {
   start_app "$tag" >/dev/null 2>&1
   sleep 4
   dismiss_dialog "$tag"
-  for i in 1 2 3 4 5 6; do
+  for i in 1 2 3; do
     dump "nav_${tag}_$i" >/dev/null 2>&1
-    xy="$(tap_ui "nav_${tag}_$i" "الإعدادات" exact)"
-    [ "$xy" != "NONE" ] && break
+    xy="$(python3 "$UX" tap "$DIR/nav_${tag}_$i.xml" "الإعدادات" exact bottom 2>/dev/null)"
+    [ "$xy" = "NONE" ] && xy="$(python3 "$UX" tap "$DIR/nav_${tag}_$i.xml" "الإعدادات" contains bottom 2>/dev/null)"
+    if [ "$xy" != "NONE" ]; then set -- $xy; adb shell input tap "$1" "$2" >/dev/null 2>&1; break; fi
     sleep 2
   done
   say "  tab_settings_${tag}=$xy"
-  sleep 3
-  for i in 1 2 3 4 5 6 7 8; do
+  sleep 5
+  for i in 1 2 3 4 5 6 7 8 9 10; do
     dump "set_${tag}_$i" >/dev/null 2>&1
-    xy="$(tap_ui "set_${tag}_$i" "التسبيح" contains)"
-    if [ "$xy" != "NONE" ]; then say "  open_tasbih_${tag}=$xy (scroll=$i)"; break; fi
-    adb shell input swipe 540 1800 540 700 300 >/dev/null 2>&1
+    for label in "التسبيح" "السبحة" "المسبحة" "عداد"; do
+      xy="$(tap_ui "set_${tag}_$i" "$label" contains)"
+      if [ "$xy" != "NONE" ]; then say "  open_tasbih_${tag}=$label@$xy (scroll=$i)"; break 2; fi
+    done
+    adb shell input swipe 540 1700 540 800 300 >/dev/null 2>&1
     sleep 2
   done
-  sleep 4
+  sleep 6
   dump "tasbih_${tag}" >/dev/null 2>&1
 }
 
