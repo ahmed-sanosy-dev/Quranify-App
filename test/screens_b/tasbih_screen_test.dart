@@ -211,6 +211,26 @@ void main() {
     expect(saved.last, 0, reason: 'التصفير كمان لازم يتحفظ');
   });
 
+  // النص التاني من نفس العيب: الشاشة كانت بتبدأ من صفر دايمًا لأن محدش
+  // بيقرا العدّ المحفوظ عند الفتح — الحفظ لوحده مش كفاية.
+  testWidgets('العدّ المحفوظ بيظهر عند الفتح', (WidgetTester tester) async {
+    sizeSb(tester);
+    await tester.pumpWidget(
+      sbHost(
+        TasbihScreenB(
+          load: () async => const SbTasbihData(
+            adhkar: kTasbihAdhkar,
+            count: 17,
+            target: 33,
+          ),
+        ),
+      ),
+    );
+    await settleSb(tester);
+    expect(find.text('١٧'), findsOneWidget,
+        reason: 'العدّ المحفوظ لازم يظهر زي ما هو، مش صفر');
+  });
+
   testWidgets('الحفظ بينادي بالعدّ الحالي', (WidgetTester tester) async {
     sizeSb(tester);
     int? savedCount;

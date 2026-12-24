@@ -43,6 +43,7 @@ import 'package:quran_fi/services/translation_source.dart';
 import 'package:quran_fi/services/reading_settings.dart';
 import 'package:quran_fi/services/word_timings.dart';
 import 'package:quran_fi/services/service_locator.dart';
+import 'package:quran_fi/consts/tasbih_adhkar.dart';
 import 'package:quran_fi/services/shared_prefs.dart';
 import 'package:quran_fi/services/view_shape_provider.dart';
 import 'package:quran_fi/themes/app_themes.dart';
@@ -971,6 +972,20 @@ class _SettingsPageState extends State<SettingsPage> {
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => TasbihScreenB(
+                          // **القراءة كمان، مش الكتابة بس:** الشاشة كانت
+                          // بتبدأ من صفر دايمًا لأن محدش كان بيقرا المخزَّن
+                          // عند الفتح. دلوقتي بتحمّل العدّ والهدف والذكر
+                          // المحفوظين.
+                          load: () async {
+                            final saved = await SharedPrefs.getTasbih();
+                            return SbTasbihData(
+                              adhkar: kTasbihAdhkar,
+                              count: saved?.count ?? 0,
+                              target: saved?.target ?? 33,
+                              dhikrIndex: saved?.dhikrIndex ?? 0,
+                              cycles: saved?.cycles ?? 0,
+                            );
+                          },
                           // **الحفظ مع كل تسبيحة**، مش عند الخروج: النظام
                           // ممكن يقتل التطبيق في أي لحظة. الهدف والدورات
                           // بيتقروا من المخزَّن بدل ما الرقم الحالي يتحط
