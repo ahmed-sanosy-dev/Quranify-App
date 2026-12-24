@@ -190,6 +190,14 @@ say "  cert_old=$(cert_sha "$OLD_APK")"
 say "  cert_new=$(cert_sha "$NEW_APK")"
 
 wait_boot || true
+# حوارات «isn't responding» بتتغطّى على الشاشة وضغط «Wait» مش بيقفلها على
+# المحاكي البطيء. بنخفي حوارات الأخطاء من أصله ونقتل اللانشر المعلّق.
+adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1
+say "  hide_error_dialogs=$(adb shell settings get global hide_error_dialogs 2>/dev/null | tr -d '\r')"
+adb shell am force-stop com.google.android.apps.nexuslauncher >/dev/null 2>&1
+adb shell am force-stop com.android.launcher3 >/dev/null 2>&1
+sleep 3
+say "  launcher_killed=1"
 adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
 adb shell wm dismiss-keyguard >/dev/null 2>&1
 # المحاكي بيصحى أحيانًا ولسه بيرسم: حوار «Pixel Launcher isn't responding»
