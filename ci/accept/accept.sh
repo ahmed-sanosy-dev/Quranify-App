@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # رن قصير موجّه: التكرار في صفحة القراءة — على SHA مثبّت
 set +e
+if [ -f ci/accept/UPGRADE ]; then exec bash ci/accept/upgrade.sh; fi
+
 APP=com.tarteel.app
 APK="${APK_PATH:-}"
 [ -n "$APK" ] && [ -f "$APK" ] || APK="$(find . -name 'app-x86_64-release.apk' 2>/dev/null | head -1)"
