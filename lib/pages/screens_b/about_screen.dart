@@ -101,6 +101,11 @@ class AboutScreenBState extends State<AboutScreenB>
           value: SbStrings.aboutArchiveValue,
           url: tilawaVideoSourceUrl,
         ),
+        // الصفّين دول لسه من غير وجهة: مفيش نص سياسة خصوصية ولا عنوان
+        // تواصل متقرر. سايبينهم ظاهرين لحد قرار الأب — مش زرار ميت لأن
+        // `SbRow` بيرسمهم غير مفعّلين لما مفيش `onTap`.
+        SbAboutRow(title: SbStrings.aboutPrivacy),
+        SbAboutRow(title: SbStrings.aboutContact),
       ];
 
   @override

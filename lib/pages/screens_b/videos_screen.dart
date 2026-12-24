@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:quran_fi/consts/video_lectures.dart';
 import 'package:quran_fi/l10n/screens_b_ar.dart';
 import 'package:quran_fi/pages/screens_b/sb_common.dart';
-import 'package:quran_fi/pages/tilawa_video_page.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 /// الفيديو — تصميم `videos_*` (٦ فريمات).
@@ -160,18 +159,9 @@ class _VideosScreenBState extends State<VideosScreenB>
               final TilawaVideo video = _visible(videos)[index];
               return _VideoCard(
                 video: video,
-                // الافتراضي: مشغّل الفيديو جوه التطبيق. من غيره البطاقة
-                // بتتبني بلا onTap والدوسة بتعمل لا شيء.
-                onTap: () {
-                  final open = widget.onOpen;
-                  if (open != null) {
-                    open(video);
-                    return;
-                  }
-                  Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => TilawaVideoPage(video: video),
-                  ));
-                },
+                onTap: widget.onOpen == null
+                    ? null
+                    : () => widget.onOpen!(video),
               );
             },
           ),

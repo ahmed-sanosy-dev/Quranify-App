@@ -30,7 +30,7 @@ import 'package:quran_fi/pages/khatma_page.dart';
 import 'package:quran_fi/pages/asma_allah_page.dart';
 import 'package:quran_fi/pages/hadith_page.dart';
 import 'package:quran_fi/pages/radio_page.dart';
-import 'package:quran_fi/pages/videos_page.dart';
+import 'package:quran_fi/pages/tilawa_video_page.dart';
 import 'package:quran_fi/pages/prayer_times_page.dart';
 import 'package:quran_fi/pages/reminders_page.dart';
 import 'package:quran_fi/services/home_widget.dart';
@@ -974,7 +974,21 @@ class _SettingsPageState extends State<SettingsPage> {
                   label: l10n.tasbih,
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const TasbihScreenB()),
+                      MaterialPageRoute(
+                        builder: (_) => TasbihScreenB(
+                          // العدّاد في الشاشة محلي؛ من غير الحفظ ده كان
+                          // بيضيع أول ما المستخدم يخرج. بيحفظ في نفس
+                          // التخزين اللي `TasbihState` بيقرا منه.
+                          onSave: (count, dhikrIndex) async {
+                            await SharedPrefs.setTasbih(
+                              count: count,
+                              target: count,
+                              cycles: 0,
+                              dhikrIndex: dhikrIndex,
+                            );
+                          },
+                        ),
+                      ),
                     ),
                     child: settingsTile(context,
                         title: l10n.tasbih,
@@ -1030,7 +1044,18 @@ class _SettingsPageState extends State<SettingsPage> {
                   label: 'تلاوات مرئية',
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const VideosScreenB()),
+                      MaterialPageRoute(
+                        builder: (_) => VideosScreenB(
+                          // بند «زرار ميت» (٢٤ ديسمبر ٢٠٢٦): البطاقة كانت
+                          // بتتبني بلا onTap لأن الشاشة كانت بتتفتح بلا
+                          // كولباكات — الدوسة على تلاوة مكنتش بتعمل حاجة.
+                          onOpen: (video) => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => TilawaVideoPage(video: video),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                     child: settingsTile(context,
                         title: 'تلاوات مرئية',

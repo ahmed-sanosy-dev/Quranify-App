@@ -242,19 +242,13 @@ class _TasbihBody extends StatelessWidget {
                   onPressed: onReset,
                 ),
               ),
-              // زرار «حفظ» بيتعرض بس لما حد يمرّر `onSave`. العدّاد بيتحفظ
-              // تلقائيًا مع كل دوسة (`TasbihState.increment` بيكتب في
-              // التخزين)، فالشاشة اللي بتتفتح من الإعدادات من غير `onSave`
-              // كانت بتعرض زرار **معطّل** مش بيعمل حاجة — زرار ميت.
-              if (onSave != null) ...[
-                const SizedBox(width: 10),
-                Expanded(
-                  child: SbPrimaryButton(
-                    label: SbStrings.tasbihSave,
-                    onPressed: onSave,
-                  ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: SbPrimaryButton(
+                  label: SbStrings.tasbihSave,
+                  onPressed: onSave,
                 ),
-              ],
+              ),
             ],
           ),
         ],
