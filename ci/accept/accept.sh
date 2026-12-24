@@ -10,7 +10,7 @@ if [ -f ci/accept/WALK ]; then
   # بيدوس على زرار «رجوع» (أول عنصر قابل للدوس فوق المحتوى) فالتجربة كلها
   # رجعت للشاشة الأولى — اتشاف في الرن 51577281503.
   export BRANCH_MATCH="مدينة نصر"
-  exec timeout 900 bash ci/accept/mk/mk7.sh
+  exec timeout 900 bash ci/accept/mk/mk8.sh
 fi
 if [ -f ci/accept/PERSIST ]; then exec bash ci/accept/persist.sh; fi
 if [ -f ci/accept/UPGRADE ]; then exec bash ci/accept/upgrade.sh; fi
