@@ -11,6 +11,7 @@ import 'package:quran_fi/components/connection_stalled_notice.dart';
 import 'package:quran_fi/components/mushaf_page_text.dart';
 import 'package:quran_fi/components/reading_player_card.dart';
 import 'package:quran_fi/components/verse_options_card.dart';
+import 'package:quran_fi/pages/mushaf_surah_page.dart';
 import 'package:quran_fi/pages/translation_verse_page.dart';
 import 'package:quran_fi/consts/recitations.dart';
 import 'package:quran_fi/l10n/reciter_names_ar.dart';
@@ -176,6 +177,30 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
     final total = _ayahCountOf(current.surah);
     if (target < 1 || (total > 0 && target > total)) return;
     _playAyah(current.surah, target);
+  }
+
+  /// التبديل بين عرض الصفحات وعرض نص السورة.
+  ///
+  /// **قرار الأب (٢٤ ديسمبر ٢٠٢٦):** «عرض المصحف بصفحات جانب النص القرآني»
+  /// — الصفحات عرض، والنص القرآني عرض تاني جنبه، والتبديل من رأس الصفحة.
+  /// قبل كده `MushafSurahPage` كانت مكتوبة وبتشتغل في الاختبارات بس **مفيش
+  /// مسار تنقل بيوصلها**، فكانت شاشة ميتة وكل صور سطح القراءة كانت ليها.
+  void _openSurahText() {
+    final pages = _pages;
+    if (pages == null) return;
+    final page = pages.page(_current);
+    if (page.verses.isEmpty) return;
+    final first = page.verses.first;
+    final surah = widget.mushaf.surah(first.surah);
+    if (surah == null) return;
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => MushafSurahPage(
+        mushaf: widget.mushaf,
+        surah: surah,
+        focusAyah: first.ayah,
+        pages: pages,
+      ),
+    ));
   }
 
   /// مدخل التلاوة من رأس الصفحة: يبدأ تلاوة السورة لو مفيش تشغيل،
@@ -812,6 +837,11 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
               tooltip: _playing ? 'إيقاف التلاوة' : 'تشغيل التلاوة',
               icon: _playing ? Icons.pause : Icons.play_arrow,
               onTap: _togglePlaybackFromHeader,
+            ),
+            IconButton(
+              tooltip: 'عرض نص السورة',
+              icon: const Icon(Icons.format_align_right),
+              onPressed: _openSurahText,
             ),
             IconButton(
               tooltip: 'التفسير',

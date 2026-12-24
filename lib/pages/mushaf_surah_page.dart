@@ -547,6 +547,13 @@ class _MushafSurahPageState extends State<MushafSurahPage> {
                   ? _playAyah(widget.focusAyah ?? 1)
                   : _stopVersePlayback(),
             ),
+          // رجوع لعرض الصفحات — الشاشة دي بتتفتح من رأس صفحة المصحف،
+          // والزرار ده بيقفل الدايرة في الاتجاه التاني.
+          IconButton(
+            tooltip: 'عرض الصفحات',
+            icon: const Icon(Icons.auto_stories_outlined),
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
           IconButton(
             tooltip: 'التفسير',
             icon: const Icon(Icons.menu_book_outlined),
