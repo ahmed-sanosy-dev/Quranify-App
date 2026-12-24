@@ -295,7 +295,22 @@ sleep 2
 dump tasbih_set >/dev/null 2>&1
 before="$(ui num "$DIR/tasbih_set.xml" 2>/dev/null)"
 say "  counter_set_value=$before (target=$TARGET)"
+# **الحفظ في النسخة القديمة بيحصل بزرار «حفظ الورد» بس** — الدوس على الحلقة
+# لوحده مش بيكتب في التخزين. من غير الخطوة دي التجربة بتقيس صفر في الحالتين
+# ومش بتقول حاجة عن الترقية.
+dump before_save >/dev/null 2>&1
+xy="$(python3 "$UX" tap "$DIR/before_save.xml" "حفظ الورد" exact 2>/dev/null)"
+[ "$xy" = "NONE" ] && xy="$(python3 "$UX" tap "$DIR/before_save.xml" "حفظ" contains 2>/dev/null)"
+if [ "$xy" != "NONE" ]; then set -- $xy; adb shell input tap "$1" "$2" >/dev/null 2>&1; fi
+say "  save_button=$xy"
+sleep 3
 shot upgrade_counter_before
+
+# تأكيد إن القيمة اتخزنت فعلًا في النسخة القديمة: قفل وإعادة فتح قبل الترقية
+adb shell am force-stop $APP >/dev/null 2>&1
+sleep 3
+open_tasbih oldreopen
+say "  counter_old_after_restart=$(ui num "$DIR/tasbih_oldreopen.xml" 2>/dev/null)"
 
 # نطلع من التطبيق عشان الحفظ يتم والتطبيق يتقفل
 adb shell am force-stop $APP >/dev/null 2>&1
