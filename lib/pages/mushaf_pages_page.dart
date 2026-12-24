@@ -691,6 +691,8 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
 
   void _onMenu(String value) {
     switch (value) {
+      case 'surahText':
+        _openSurahText();
       case 'bookmarks':
         _openBookmarks();
       case 'zoomIn':
@@ -839,11 +841,6 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
               onTap: _togglePlaybackFromHeader,
             ),
             IconButton(
-              tooltip: 'عرض نص السورة',
-              icon: const Icon(Icons.format_align_right),
-              onPressed: _openSurahText,
-            ),
-            IconButton(
               tooltip: 'التفسير',
               icon: const Icon(Icons.menu_book_outlined),
               onPressed: _openTafsir,
@@ -857,6 +854,14 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
               tooltip: 'خيارات الصفحة',
               onSelected: _onMenu,
               itemBuilder: (context) => const [
+                // بند ٤ (٢٤ ديسمبر ٢٠٢٦): «عرض المصحف بصفحات جانب النص
+                // القرآني». مكانه في قائمة الصفحة مش في الشريط: الشريط كان
+                // فيه ٥ أزرار، وزرار زيادة بيزوّد الزحمة وبيغيّر صور
+                // الـgolden من غير داعي.
+                PopupMenuItem(
+                  value: 'surahText',
+                  child: Text('عرض نص السورة'),
+                ),
                 PopupMenuItem(
                   value: 'bookmarks',
                   child: Text('العلامات المرجعية'),
