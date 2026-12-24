@@ -48,6 +48,16 @@ elif cmd == "all":
     for n in ns:
         v = (n["desc"] or n["text"] or "").strip()
         if v: print("%s | %s" % (n["box"], v[:160]))
+elif cmd == "numxy":
+    best = None
+    for n in ns:
+        for v in (n["desc"], n["text"]):
+            v = (v or "").strip()
+            if re.fullmatch(r"[٠-٩0-9]+", v):
+                area = (n["box"][2] - n["box"][0]) * (n["box"][3] - n["box"][1])
+                if best is None or area > best[0]:
+                    b = n["box"]; best = (area, "%d %d %s" % ((b[0]+b[2])//2, (b[1]+b[3])//2, v))
+    print(best[1] if best else "NONE")
 elif cmd == "num":
     # أكبر عقدة نصها أرقام عربية-هندية أو لاتينية = عدّاد الشاشة
     best = None
@@ -102,6 +112,15 @@ start_app() {
   done
   return 1
 }
+dismiss_dialog() {
+  local tag="$1" xy
+  dump "dlg_$tag" >/dev/null 2>&1
+  for label in "Don’t allow" "Don't allow" "Allow" "السماح" "عدم السماح"; do
+    xy="$(tap_ui "dlg_$tag" "$label" exact)"
+    if [ "$xy" != "NONE" ]; then say "  dismissed_dialog=$label"; sleep 2; return 0; fi
+  done
+  return 0
+}
 pkg_info() { adb shell dumpsys package $APP 2>/dev/null | grep -E 'versionCode|versionName|lastUpdateTime|firstInstallTime' | tr -d '\r' | tr '\n' ' '; }
 
 # بيوصل لشاشة السبحة من الإعدادات ويرجّع قيمة العدّاد
@@ -135,7 +154,8 @@ adb shell wm dismiss-keyguard >/dev/null 2>&1
 
 # ---------- ١) تثبيت النسخة القديمة من نضيف ----------
 say "  uninstall_before=$(adb uninstall $APP 2>&1 | tail -1)"
-say "  install_old=$(adb install -r "$OLD_APK" 2>&1 | tail -1)"
+adb install -r "$OLD_APK" > "$DIR/install_old.txt" 2>&1
+say "  install_old=$(tr '\n' ' ' < "$DIR/install_old.txt" | cut -c1-200)"
 say "  old_pkg=$(pkg_info)"
 
 # ---------- ٢) العدّاد على قيمة معروفة ----------
@@ -143,50 +163,77 @@ say "  old_pkg=$(pkg_info)"
 # يعني القيمة «المعروفة» كانت هتبقى صفر في الحالتين ومش هتثبت حاجة. بنستخدم
 # ١٧: قيمة مش هدف، ومش صفر، فأي تغيير بيبان.
 TARGET='١٧'
+
+# نلاقي صف «التسبيح» في الإعدادات، بالسحب لو مش ظاهر
+open_tasbih() {
+  local tag="$1" i xy
+  start_app "$tag" >/dev/null 2>&1
+  sleep 4
+  dismiss_dialog "$tag"
+  for i in 1 2 3 4 5 6; do
+    dump "nav_${tag}_$i" >/dev/null 2>&1
+    xy="$(tap_ui "nav_${tag}_$i" "الإعدادات" exact)"
+    [ "$xy" != "NONE" ] && break
+    sleep 2
+  done
+  say "  tab_settings_${tag}=$xy"
+  sleep 3
+  for i in 1 2 3 4 5 6 7 8; do
+    dump "set_${tag}_$i" >/dev/null 2>&1
+    xy="$(tap_ui "set_${tag}_$i" "التسبيح" contains)"
+    if [ "$xy" != "NONE" ]; then say "  open_tasbih_${tag}=$xy (scroll=$i)"; break; fi
+    adb shell input swipe 540 1800 540 700 300 >/dev/null 2>&1
+    sleep 2
+  done
+  sleep 4
+  dump "tasbih_${tag}" >/dev/null 2>&1
+}
+
+# نقرا العدّاد ونضغط على نصّه نفسه لحد ما يوصل للقيمة
+set_counter() {
+  local tag="$1" want="$2" i xy v
+  for i in $(seq 1 40); do
+    dump "cnt_$i" >/dev/null 2>&1
+    xy="$(python3 "$UX" numxy "$DIR/cnt_$i.xml" 2>/dev/null)"
+    [ "$xy" = "NONE" ] && { say "  counter_node=NOT_FOUND iter=$i"; return 1; }
+    set -- $xy
+    v="$3"
+    [ "$i" -eq 1 ] && say "  counter_node_at=$1,$2 value=$v"
+    [ "$v" = "$want" ] && { say "  counter_reached=$v after_taps=$((i-1))"; return 0; }
+    adb shell input tap "$1" "$2" >/dev/null 2>&1
+    sleep 0.4
+  done
+  say "  counter_reached=NO last=$v"; return 1
+}
+
+# --- على النسخة القديمة: نضبط العدّاد على ١٧ ---
 open_tasbih old
 say "  old_tasbih_texts:"
 ui all "$DIR/tasbih_old.xml" 2>/dev/null | head -12 | while IFS= read -r l; do say "    $l"; done
-before="$(ui num "$DIR/tasbih_old.xml" 2>/dev/null)"
-say "  counter_before_taps=$before"
-# بنلاقي نقطة الضغط اللي بتزوّد العدّاد فعلًا بدل ما نفترض إحداثيات.
-POINT=""
-for cand in "540 1000" "540 1150" "540 1300" "540 850" "540 1450"; do
-  set -- $cand
-  adb shell input tap "$1" "$2" >/dev/null 2>&1; sleep 1
-  dump probe >/dev/null 2>&1
-  v="$(ui num "$DIR/probe.xml" 2>/dev/null)"
-  say "  probe_${1}x${2}=$v"
-  if [ -n "$v" ] && [ "$v" != "NONE" ] && [ "$v" != "$before" ]; then POINT="$1 $2"; break; fi
-done
-say "  counter_point=${POINT:-NONE}"
-if [ -n "$POINT" ]; then
-  set -- $POINT
-  for i in $(seq 1 40); do
-    dump loop >/dev/null 2>&1
-    v="$(ui num "$DIR/loop.xml" 2>/dev/null)"
-    [ "$v" = "$TARGET" ] && break
-    adb shell input tap "$1" "$2" >/dev/null 2>&1; sleep 0.6
-  done
-fi
+say "  counter_start=$(ui num "$DIR/tasbih_old.xml" 2>/dev/null)"
+set_counter old "$TARGET" || true
 sleep 2
 dump tasbih_set >/dev/null 2>&1
 before="$(ui num "$DIR/tasbih_set.xml" 2>/dev/null)"
 say "  counter_set_value=$before (target=$TARGET)"
 shot upgrade_counter_before
-say "  counter_before_texts:"
-ui all "$DIR/tasbih_set.xml" 2>/dev/null | head -12 | while IFS= read -r l; do say "    $l"; done
 
 # نطلع من التطبيق عشان الحفظ يتم والتطبيق يتقفل
 adb shell am force-stop $APP >/dev/null 2>&1
 sleep 2
 
 # ---------- ٣) تركيب الجديدة فوقها ----------
-say "  install_new=$(adb install -r "$NEW_APK" 2>&1 | tail -1)"
+ls -la "$NEW_APK" > "$DIR/new_apk_ls.txt" 2>&1
+md5sum "$NEW_APK" >> "$DIR/new_apk_ls.txt" 2>&1
+adb install -r "$NEW_APK" > "$DIR/install_new.txt" 2>&1
+say "  install_new_exit=$?"
+say "  install_new=$(tr '\n' ' ' < "$DIR/install_new.txt" | cut -c1-200)"
 say "  new_pkg=$(pkg_info)"
 say "  launch_after_upgrade=$(start_app new && echo OK || echo FAIL)"
 
 open_tasbih new
 after="$(ui num "$DIR/tasbih_new.xml" 2>/dev/null)"
+say "  counter_after_raw=$after"
 say "  counter_after_upgrade=$after"
 shot upgrade_counter_after
 say "  counter_after_texts:"
