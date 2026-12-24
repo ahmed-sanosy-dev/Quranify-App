@@ -21,6 +21,20 @@ bool _looksRtl(String text) {
 }
 
 
+/// يشيل علامات الحواشي `[1658]` من أي نص بيتحط على الصورة.
+///
+/// **قرار الأب (٢٤ ديسمبر ٢٠٢٦):** الصورة بتوصل لحد غريب على تليفونه، مش
+/// لقارئ جوه التطبيق. رقم بين قوسين وسط الترجمة بيتقرا كغلطة أو كود، مش
+/// كمرجع — فالصورة بتطلع من غير أي أرقام حواشي. القرار ده بيلغي قاعدة
+/// ٢١ ديسمبر (إطار تانٍ للحواشي): الحواشي ما بقتش تتحط على الصورة خالص،
+/// وبتفضل جوه التطبيق على سطح الترجمة بأقراص.
+String stripNoteMarkers(String text) => text
+    .replaceAll(RegExp(r'\[\d+\]'), '')
+    .replaceAll(RegExp(r'[ \t]{2,}'), ' ')
+    // `replaceAll` مش بتفهم المجموعات، لازم `replaceAllMapped`.
+    .replaceAllMapped(RegExp(r'[ \t]+([,.;:!?])'), (m) => m.group(1)!)
+    .trim();
+
 /// يرسم بطاقة آية كصورة PNG (١٠٨٠×١٣٥٠) تتنشر كصورة مش كنص.
 ///
 /// بنرسم بالـCanvas مباشرة مش بـWidget: الرسم ده بيشتغل من غير شجرة واجهة،
@@ -131,6 +145,8 @@ class VerseImageRenderer {
     final available = footerTop - verseTop;
 
     TextPainter? translationPainter;
+    // الصورة بتطلع من غير أرقام حواشي (قرار ٢٤ ديسمبر ٢٠٢٦).
+    if (translation != null) translation = stripNoteMarkers(translation);
     final hasTranslation = translation != null && translation.trim().isNotEmpty;
 
     // سقف حجم خط الآية ١٢٠ (قرار ٢١ ديسمبر ٢٠٢٦): التكبير فوق كده بيخلّي
@@ -431,6 +447,7 @@ class VerseImageRenderer {
   /// ٥٩:٢٣ (١٨٠ حرف آية + ٢٨٣ ترجمة) بيدخل عند ~٧٠px — فالإطار الأول
   /// بيبقى الآية + الترجمة، والحواشي (٧٧٧ حرف) في الإطار التاني.
   bool _fitsOneFrame(QuranVerse verse, String notes) {
+    notes = stripNoteMarkers(notes);
     final size = Size(width.toDouble(), height.toDouble());
     final column = contentWidth(size.width);
     final arch = _archRect(size);
@@ -527,30 +544,24 @@ class VerseImageRenderer {
     return data.buffer.asUint8List();
   }
 
-  /// إطارات المشاركة: إطار واحد، أو **زوج** لما الآية + الترجمة + الحواشي
-  /// ما يدخلوش إطار واحد بحجم مقروء.
+  /// إطارات المشاركة: إطار واحد دايمًا — إلا لو الترجمة نفسها ما دخلتش مع
+  /// الآية بحجم مقروء، فبتروح في إطار تاني **لوحدها**.
   ///
-  /// الحشر ٥٩:٢٣ هو الحالة اللي القرار ده اتعمل عشانها: ٢٨٣ حرف ترجمة
-  /// و٧٧٧ حرف حواشي (٨ حواشي بعلاماتها). الإطار الأول الآية والترجمة،
-  /// والإطار التاني **الحواشي** — مش الترجمة. لو الترجمة نفسها مش داخلة مع
-  /// الآية بحجم مقروء، بتروح هي والحواشي في الإطار التاني (ومفيش محتوى
-  /// بيتشال في السكوت، ومفيش إطار تالت من غير قرار).
+  /// **قرار الأب (٢٤ ديسمبر ٢٠٢٦) — بيلغي قاعدة ٢١ ديسمبر:** القاعدة القديمة
+  /// كانت بتحط الحواشي في إطار تاني لما الآية + الترجمة + الحواشي ما يدخلوش
+  /// إطار واحد (الحشر ٥٩:٢٣: ٢٨٣ حرف ترجمة + ٧٧٧ حرف حواشي). القرار الجديد:
+  /// الصورة بتوصل لحد غريب على تليفونه، مش لقارئ جوه التطبيق — أرقام الحواشي
+  /// بين قوسين وسط الترجمة بتتقرا كغلطة أو كود، مش كمرجع. فالحواشي ما بقتش
+  /// تتحط على الصورة خالص، وأرقامها بتتشال من الترجمة كمان
+  /// ([stripNoteMarkers]). الحواشي بتفضل جوه التطبيق على سطح الترجمة بأقراص.
   Future<List<Uint8List>> renderFrames({
     required QuranVerse verse,
     required String surahName,
     String? translation,
-    String? footnotes,
   }) async {
     final tr = (translation != null && translation.trim().isNotEmpty)
-        ? translation.trim()
+        ? stripNoteMarkers(translation)
         : null;
-    final fn = (footnotes != null && footnotes.trim().isNotEmpty)
-        ? footnotes.trim()
-        : null;
-    if (tr == null && fn == null) {
-      return <Uint8List>[await render(verse: verse, surahName: surahName)];
-    }
-    final translationFitsGuess = tr != null && _fitsOneFrame(verse, tr);
     // الآية لوحدها لازم تدخل عند الأرضية المقروءة. لو ما دخلتش (آية أطول من
     // أي حالة في الحزمة) بننزل لأرضية أخيرة ٤٠px ونسجّل — بس ما بنصغّرش
     // للسكوت ولا بنخرج بحبر بره القوس.
@@ -567,33 +578,26 @@ class VerseImageRenderer {
       }
     }
 
-    // `_fitsOneFrame` تقدير سريع؛ الحكم النهائي من الرسّام نفسه. لو رمى
-    // VerseImageOverflow معناها الترجمة مش داخلة → بتروح الإطار التاني.
-    Uint8List? firstWithTranslation;
-    if (translationFitsGuess) {
+    if (tr == null) {
+      return <Uint8List>[await verseOnly()];
+    }
+    // `_fitsOneFrame` تقدير سريع؛ الحكم النهائي من الرسّام نفسه.
+    if (_fitsOneFrame(verse, tr)) {
       try {
-        firstWithTranslation = await render(
-          verse: verse,
-          surahName: surahName,
-          translation: tr,
-        );
+        return <Uint8List>[
+          await render(verse: verse, surahName: surahName, translation: tr),
+        ];
       } on VerseImageOverflow {
-        firstWithTranslation = null;
+        // الترجمة مش داخلة مع الآية بحجم مقروء → إطار تاني للترجمة لوحدها.
       }
     }
-    final first = firstWithTranslation ?? await verseOnly();
-    final second = <String>[
-      if (tr != null && firstWithTranslation == null) tr,
-      if (fn != null) fn,
-    ].join('\n\n');
-    if (second.isEmpty) return <Uint8List>[first];
     return <Uint8List>[
-      first,
+      await verseOnly(),
       await _renderNotes(
-        notes: second,
+        notes: tr,
         surahName: surahName,
         ayah: verse.ayah,
-        label: fn != null ? 'الحواشي' : 'الترجمة',
+        label: 'الترجمة',
       ),
     ];
   }

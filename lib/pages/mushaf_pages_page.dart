@@ -408,25 +408,22 @@ class _MushafPagesPageState extends State<MushafPagesPage> {
           // الترجمة المختارة بتيجي من الحزمة المضمّنة (مش شبكة)، ولو مش
           // متاحة بنشارك الآية لوحدها — الصورة ما تفشلش عشان ترجمة.
           String? translated;
-          String? footnotes;
           try {
             final key = await selectedTranslationKey();
             final bundled =
                 await TranslationSource().verse(key, verse.surah, verse.ayah);
             translated = bundled?.text;
-            // الحواشي حقل مستقل عند الناشر (٧٧٧ حرف في ٥٩:٢٣) — مش جزء
-            // من نص الترجمة، وليها إطارها لوحدها في المشاركة.
-            footnotes = bundled?.footnotes;
+            // الحواشي مش بتتحط على الصورة (قرار ٢٤ ديسمبر ٢٠٢٦): الصورة
+            // بتوصل لحد غريب، وأرقام الحواشي بين قوسين بتتقرا كغلطة. الحواشي
+            // بتفضل جوه التطبيق على سطح الترجمة.
           } catch (_) {
             translated = null;
-            footnotes = null;
           }
           await shareVerseAsImage(
             verse: verse,
             surahName: surahName,
             palette: context.tarteelPalette,
             translation: translated,
-            footnotes: footnotes,
           );
         }
       case VerseOption.save:

@@ -52,7 +52,6 @@ Future<void> shareVerseAsImage({
   required String surahName,
   required TarteelPalette palette,
   String? translation,
-  String? footnotes,
 }) async {
   // الصورة بألوان الثيم المختار: اللي بيشوفها بره التطبيق لازم تشبه اللي
   // جواه.
@@ -60,7 +59,6 @@ Future<void> shareVerseAsImage({
     verse: verse,
     surahName: surahName,
     translation: translation,
-    footnotes: footnotes,
   );
   // إطار واحد عادةً، وزوج (آية + ترجمة) لما الآية والترجمة ما يدخلوش إطار
   // واحد بحجم مقروء — الحشر ٥٩:٢٣ مثلًا. الزوج بيتشارك مع بعض في مشاركة

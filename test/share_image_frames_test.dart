@@ -265,14 +265,12 @@ void main() {
       required QuranVerse verse,
       required String surahName,
       String? translation,
-      String? footnotes,
       required int expectFrames,
     }) async {
       final frames = await renderer.renderFrames(
         verse: verse,
         surahName: surahName,
         translation: translation,
-        footnotes: footnotes,
       );
       if (expectFrames > 0) {
         expect(frames.length, expectFrames,
@@ -306,14 +304,17 @@ void main() {
     expect(bundle.text.length, 283);
     expect(bundle.footnotes!.length, 777);
 
-    // الزوج: إطار ١ الآية + الترجمة، إطار ٢ الحواشي.
+    // **قرار الأب ٢٤ ديسمبر ٢٠٢٦ (بيلغي قاعدة ٢١ ديسمبر):** إطار واحد —
+    // الآية + الترجمة من غير أرقام حواشي، والحواشي ما بقتش تتحط على الصورة.
+    // الصورة بتوصل لحد غريب على تليفونه، والرقم بين قوسين بيتقرا كغلطة.
+    expect(stripNoteMarkers(bundle.text).contains('['), isFalse,
+        reason: 'الترجمة على الصورة لازم تطلع من غير [1658]');
     await frame(
       'hashr_59_23_pair',
       verse: kHashr,
       surahName: 'الحشر',
       translation: bundle.text,
-      footnotes: bundle.footnotes,
-      expectFrames: 2,
+      expectFrames: 1,
     );
     // قياس المسافة بين آخر الكلمة والقرص — رقم لكل إطار قبل أي CI.
     await _discGap('short_1_7', renderer, _verseFromBundle(1, 7), 'الفاتحة');
@@ -328,7 +329,6 @@ void main() {
       verse: _verseFromBundle(1, 7),
       surahName: 'الفاتحة',
       translation: _bundledVerse(1, 7).text,
-      footnotes: _bundledVerse(1, 7).footnotes,
       expectFrames: 0,
     );
     await frame(
@@ -336,7 +336,6 @@ void main() {
       verse: _verseFromBundle(18, 10),
       surahName: 'الكهف',
       translation: _bundledVerse(18, 10).text,
-      footnotes: _bundledVerse(18, 10).footnotes,
       expectFrames: 0,
     );
   });
