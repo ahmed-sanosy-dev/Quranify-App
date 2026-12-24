@@ -27,7 +27,6 @@ const Map<String, String> kKnownOrphans = <String, String>{
   'TasbihPage': 'نسخة قديمة؛ المستخدم بيشوف TasbihScreenB من الإعدادات',
   'RadioPage': 'نسخة قديمة؛ المستخدم بيشوف RadioScreenB من الإعدادات',
   'VideosPage': 'نسخة قديمة؛ المستخدم بيشوف VideosScreenB من الإعدادات',
-  'TilawaVideoPage': 'مشغّل تابع لنسخة الفيديوهات القديمة',
   'HadithPage': 'نسخة قديمة؛ المستخدم بيشوف HadithScreenB من الإعدادات',
   'HadithDetailPage': 'تفاصيل تابعة لنسخة الحديث القديمة',
   'AsmaAllahPage': 'نسخة قديمة؛ المستخدم بيشوف AsmaAllahScreenB من الإعدادات',

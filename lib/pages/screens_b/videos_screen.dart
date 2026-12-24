@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:quran_fi/consts/video_lectures.dart';
 import 'package:quran_fi/l10n/screens_b_ar.dart';
 import 'package:quran_fi/pages/screens_b/sb_common.dart';
+import 'package:quran_fi/pages/tilawa_video_page.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
 
 /// الفيديو — تصميم `videos_*` (٦ فريمات).
@@ -26,6 +27,10 @@ class VideosScreenB extends StatefulWidget {
   final Future<List<TilawaVideo>> Function()? load;
 
   /// فتح المقطع (المشغّل مش شغل الشاشة دي).
+  /// فتح تلاوة. الافتراضي: مشغّل الفيديو داخل التطبيق — قبل كده كان null،
+  /// فالبطاقات كانت بتتبني بلا `onTap` والمستخدم يدوس على تلاوة ومفيش حاجة
+  /// بتحصل. ده كان السلوك الوحيد الموجود في النسخة القديمة (`VideosPage`)
+  /// ومش موجود هنا، فاتنقل قبل ما القديمة تتشال.
   final ValueChanged<TilawaVideo>? onOpen;
 
   /// إيقاف التشغيل — كان في الشاشة القديمة («إيقاف»).
@@ -155,9 +160,18 @@ class _VideosScreenBState extends State<VideosScreenB>
               final TilawaVideo video = _visible(videos)[index];
               return _VideoCard(
                 video: video,
-                onTap: widget.onOpen == null
-                    ? null
-                    : () => widget.onOpen!(video),
+                // الافتراضي: مشغّل الفيديو جوه التطبيق. من غيره البطاقة
+                // بتتبني بلا onTap والدوسة بتعمل لا شيء.
+                onTap: () {
+                  final open = widget.onOpen;
+                  if (open != null) {
+                    open(video);
+                    return;
+                  }
+                  Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => TilawaVideoPage(video: video),
+                  ));
+                },
               );
             },
           ),
