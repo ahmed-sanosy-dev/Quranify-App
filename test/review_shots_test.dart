@@ -371,7 +371,9 @@ void main() {
     await tester.pumpWidget(host(
       PrayerTimesPage(
         settings: settings,
-        now: DateTime(2026, 12, 15, 12),
+        // «دلوقتي» بتوقيت مصر كمان، وإلا العدّاد بيتقارن بلحظة UTC فبيطلع
+        // رقم مش متسق مع الوقت المعروض (العصر ٢:٣٨ م وباقي ٣٨ دقيقة).
+        now: tz.TZDateTime(tz.getLocation('Africa/Cairo'), 2026, 12, 15, 12),
         deviceZone: 'Africa/Cairo',
       ),
     ));
