@@ -18,7 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/page_manager.dart';
-import 'package:quran_fi/pages/about_page.dart';
+import 'package:quran_fi/pages/screens_b/licenses_screen.dart';
 import 'package:quran_fi/pages/mushaf_surah_page.dart';
 import 'package:quran_fi/pages/prayer_times_page.dart';
 import 'package:quran_fi/pages/settings_page.dart';
@@ -354,9 +354,9 @@ void main() {
     await capture(tester, 'repeat-menu-3');
   });
 
-  testWidgets('عن التطبيق: قسم الخطوط ٣٩٠×٨٤٤', (tester) async {
+  testWidgets('التراخيص: قسم الخطوط ٣٩٠×٨٤٤', (tester) async {
     await phone(tester);
-    await tester.pumpWidget(host(const AboutPage()));
+    await tester.pumpWidget(host(const LicensesScreenB()));
     await settle(tester);
     await tester.scrollUntilVisible(
       find.text('خطوط التطبيق'),

@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
-import 'package:quran_fi/pages/about_page.dart';
+import 'package:quran_fi/pages/screens_b/licenses_screen.dart';
 import 'package:quran_fi/pages/azkar_page.dart';
 import 'package:quran_fi/services/azkar_repository.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
@@ -62,14 +62,15 @@ void main() {
     expect(find.textContaining('٠ ذكرًا'), findsNothing);
   });
 
-  testWidgets('«عن التطبيق» بتقول إن ٢٢ قسمًا نصهم العربي مش متوفر',
+  testWidgets('«التراخيص والإسناد» بتقول إن ٢٢ قسمًا نصهم العربي مش متوفر',
       (tester) async {
-    tester.view.physicalSize = const Size(600, 4000);
+    // النص ده بقى تحت نص الإسناد الكامل — الفيو لازم يبني الصفحة كلها.
+    tester.view.physicalSize = const Size(600, 30000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(host(const AboutPage()));
+    await tester.pumpWidget(host(const LicensesScreenB()));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('٢٢ قسمًا'), findsOneWidget);

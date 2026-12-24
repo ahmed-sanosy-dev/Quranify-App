@@ -20,18 +20,10 @@ import 'package:flutter_test/flutter_test.dart';
 /// التست بيفشل في الحالتين: لو شاشة جديدة ظهرت مش مربوطة، ولو واحدة من دول
 /// اتصلحت (عشان تتشال من القايمة ومتبقاش دين مخفي).
 const Map<String, String> kKnownOrphans = <String, String>{
-  // دي **نسخ قديمة** من شاشات موجودة، مش شاشات ناقصة: الإعدادات › المحتوى
-  // بتفتح `TasbihScreenB` و`RadioScreenB` و`VideosScreenB` و`HadithScreenB`
-  // و`AsmaAllahScreenB`، و«عن التطبيق» بتفتح `AboutScreenB`. القديمة دي
-  // مكتوبة ومش متوصّلة بأي مسار — دين مسجّل، وقرار مسحها للأب.
-  'TasbihPage': 'نسخة قديمة؛ المستخدم بيشوف TasbihScreenB من الإعدادات',
-  'RadioPage': 'نسخة قديمة؛ المستخدم بيشوف RadioScreenB من الإعدادات',
-  'VideosPage': 'نسخة قديمة؛ المستخدم بيشوف VideosScreenB من الإعدادات',
-  'HadithPage': 'نسخة قديمة؛ المستخدم بيشوف HadithScreenB من الإعدادات',
-  'HadithDetailPage': 'تفاصيل تابعة لنسخة الحديث القديمة',
-  'AsmaAllahPage': 'نسخة قديمة؛ المستخدم بيشوف AsmaAllahScreenB من الإعدادات',
-  'AsmaDetailPage': 'تفاصيل تابعة لنسخة أسماء الله القديمة',
-  'AboutPage': 'نسخة قديمة؛ المستخدم بيشوف AboutScreenB من الإعدادات',
+  // **فاضية عن قصد (٢٤ ديسمبر ٢٠٢٦).** كانت فيها ثماني شاشات: ست نسخ قديمة
+  // (`AboutPage` و`AsmaAllahPage` و`HadithPage` و`RadioPage` و`TasbihPage`
+  // و`VideosPage`) وتفاصيلها. النسخ الحية `*ScreenB` كانت بتغطي سلوكها،
+  // فاتمسحت في نفس الكوميت اللي فضّى القايمة دي — الاختبار بيفشل لو رجعت.
 };
 
 class _Lib {

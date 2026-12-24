@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/helper/arabic_numbers.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
-import 'package:quran_fi/pages/about_page.dart';
+import 'package:quran_fi/pages/screens_b/licenses_screen.dart';
 import 'package:quran_fi/services/translation_source.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -29,7 +29,7 @@ void main() {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('ar'),
-      home: const AboutPage(),
+      home: const LicensesScreenB(),
     ));
     await tester.pumpAndSettle();
 
@@ -66,7 +66,7 @@ void main() {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('ar'),
-      home: const AboutPage(),
+      home: const LicensesScreenB(),
     ));
     await tester.pumpAndSettle();
 

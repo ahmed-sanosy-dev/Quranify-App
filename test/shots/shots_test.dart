@@ -35,7 +35,6 @@ import 'package:quran_fi/services/reminder_settings.dart';
 import 'package:quran_fi/pages/settings_page.dart';
 import '../support/app_fonts.dart';
 import 'package:quran_fi/services/bundled_translation.dart';
-import 'package:quran_fi/pages/about_page.dart';
 import 'package:quran_fi/pages/azkar_page.dart';
 import 'package:quran_fi/pages/downloads_page.dart';
 import 'package:quran_fi/pages/khatma_page.dart';
@@ -45,12 +44,8 @@ import 'package:quran_fi/services/adhan_scheduler.dart';
 import '../helpers/fake_adhan_alarms.dart';
 import 'package:quran_fi/services/playback_speed.dart';
 import 'package:quran_fi/services/prayer_times.dart';
-import 'package:quran_fi/pages/asma_allah_page.dart';
-import 'package:quran_fi/pages/hadith_page.dart';
 import 'package:quran_fi/pages/tilawa_video_page.dart' show TilawaVideoPage;
-import 'package:quran_fi/pages/radio_page.dart';
 import 'package:quran_fi/consts/video_lectures.dart';
-import 'package:quran_fi/pages/videos_page.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 import 'package:quran_fi/pages/qibla_page.dart';
 import 'package:quran_fi/pages/reminders_page.dart';
@@ -499,61 +494,9 @@ void main() {
         find.byType(MaterialApp), matchesGoldenFile('mushaf-page42.png'));
   });
 
-  // «عن التطبيق» كاملة من فوق لتحت في صورة واحدة (شاشة طويلة).
-  testWidgets('about page full height', (tester) async {
-    tester.view.physicalSize = const Size(390 * 3, 2400 * 3);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(host(const AboutPage()));
-    await tester.pump();
-    await settle(tester, frames: 4);
-    await expectLater(
-        find.byType(MaterialApp), matchesGoldenFile('about-full.png'));
-  });
 
-  // أعلى «عن التطبيق» من غير أي زحلقة: إثبات إن الصفحة بتبدأ من أولها.
-  testWidgets('about page top no scroll', (tester) async {
-    size(tester);
-    await tester.pumpWidget(host(const AboutPage()));
-    await tester.pump();
-    await settle(tester, frames: 4);
-    await expectLater(
-        find.byType(MaterialApp), matchesGoldenFile('about-top.png'));
-  });
 
-  // نسبة نص تنزيل (CC BY 3.0) في «عن التطبيق».
-  testWidgets('about page tanzil attribution', (tester) async {
-    size(tester);
-    await tester.pumpWidget(host(const AboutPage()));
-    await tester.pump();
-    await settle(tester, frames: 4);
-    final target = find.text('رخصة نص تنزيل (CC BY 3.0)');
-    await tester.scrollUntilVisible(target, 120,
-        scrollable: find.byType(Scrollable).first);
-    // نرجع لفوق شوية عشان أول سطر من النص يبان كامل مش مقطوع.
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 170));
-    await tester.pump();
-    await tester.pump();
-    await settle(tester, frames: 4);
-    await expectLater(
-        find.byType(MaterialApp), matchesGoldenFile('about-tanzil.png'));
-  });
 
-  // ترتيب «عن التطبيق»: مصدر النص فوق، ورخصة MIT بلوك مطوي مقفول.
-  testWidgets('about page support and collapsed licence', (tester) async {
-    size(tester);
-    await tester.pumpWidget(host(const AboutPage()));
-    await tester.pump();
-    await settle(tester, frames: 4);
-    final target = find.text('رخصة MIT');
-    await tester.scrollUntilVisible(target, 160,
-        scrollable: find.byType(Scrollable).first);
-    await tester.pump();
-    await settle(tester, frames: 4);
-    await expectLater(find.byType(MaterialApp),
-        matchesGoldenFile('about-licence-collapsed.png'));
-  });
 
   // عيب ١: قائمة الأصوات بقت ٨ أصوات (الأصلية + CC0).
   testWidgets('sound picker with eight sounds', (tester) async {
@@ -763,28 +706,7 @@ void main() {
     await controller.close();
   });
 
-  // أسماء الله الحسنى: القائمة، وتفصيل أول اسم.
-  testWidgets('asma allah list', (tester) async {
-    size(tester);
-    await tester.pumpWidget(host(const AsmaAllahPage()));
-    await settle(tester, frames: 6);
-    await expectLater(
-        find.byType(MaterialApp), matchesGoldenFile('asma-allah.png'));
-  });
 
-  testWidgets('asma allah detail', (tester) async {
-    size(tester);
-    await tester.pumpWidget(host(const AsmaAllahPage()));
-    await settle(tester, frames: 6);
-    await tester.tap(find.byType(ListTile).first);
-    // pump بمدة عشان انتقال الصفحة (تلاشي ٢٤٠ms) يخلص فعلًا؛ settle بتعمل
-    // pump بلا مدة فالحركة ما بتتقدمش.
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byType(AsmaDetailPage), findsOneWidget);
-    await expectLater(
-        find.byType(MaterialApp), matchesGoldenFile('asma-detail.png'));
-  });
 
   // مصحف بالتفسير: ورقة التفسير بنص حقيقي من المصدر (١:١ إلى ١:٣).
   testWidgets('tafsir sheet with real text', (tester) async {
@@ -924,29 +846,8 @@ void main() {
         matchesGoldenFile('mushaf-page552-longest.png'));
   });
 
-  // الأقسام الجديدة في ١.٠.٩ (طلب أحمد، ١١ ديسمبر ٢٠٢٦).
-  testWidgets('hadith section', (tester) async {
-    size(tester);
-    await tester.pumpWidget(host(const HadithPage()));
-    await settle(tester, frames: 12);
-    await expectLater(
-        find.byType(MaterialApp), matchesGoldenFile('hadith.png'));
-  });
 
-  testWidgets('radio section', (tester) async {
-    size(tester);
-    await tester.pumpWidget(host(const RadioPage()));
-    await settle(tester, frames: 6);
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('radio.png'));
-  });
 
-  testWidgets('videos section', (tester) async {
-    size(tester);
-    await tester.pumpWidget(host(const VideosPage()));
-    await settle(tester, frames: 6);
-    await expectLater(
-        find.byType(MaterialApp), matchesGoldenFile('videos.png'));
-  });
 
   // صور مراجعة ١.٠.٩: حالات كانت مكسورة واتصلحت.
   testWidgets('video error state', (tester) async {
@@ -972,37 +873,9 @@ void main() {
         find.byType(MaterialApp), matchesGoldenFile('video-player.png'));
   });
 
-  testWidgets('radio now playing bar', (tester) async {
-    size(tester);
-    final manager = GetIt.I<PageManager>();
-    manager.currentMediaIdNotifier.value = 'radio:74';
-    manager.playButtonNotifier.value = ButtonState.playing;
-    await tester.pumpWidget(host(const RadioPage()));
-    await settle(tester, frames: 6);
-    await expectLater(
-        find.byType(MaterialApp), matchesGoldenFile('radio-playing.png'));
-    manager.currentMediaIdNotifier.value = '';
-    manager.playButtonNotifier.value = ButtonState.paused;
-  });
 
   // ===== صور مراجعة C (١١ ديسمبر ٢٠٢٦) — بتتكتب كملفات في /downloads/shots =====
 
-  // C1: بحث الأسماء الحسنى بـ«الروف» بلا همزة لازم يرجّع «الرؤوف».
-  testWidgets('C1 asma search alraoof', (tester) async {
-    size(tester);
-    final boundaryKey = GlobalKey();
-    await tester.pumpWidget(RepaintBoundary(
-      key: boundaryKey,
-      child: host(const AsmaAllahPage()),
-    ));
-    await settle(tester, frames: 6);
-    await tester.enterText(find.byType(TextField).first, 'الروف');
-    await settle(tester, frames: 8);
-
-    expect(find.text('الرؤوف'), findsWidgets,
-        reason: 'بحث «الروف» لازم يلاقي «الرؤوف»');
-    await writeShot(tester, boundaryKey, 'c1-asma-search-alraoof.png');
-  });
 
   // C2: ذكر فيه مرجع آية «[الإخلاص: ١-٤]» — اتجاه النص والأقواس والأرقام.
   testWidgets('C2 adhkar ayah reference bidi', (tester) async {

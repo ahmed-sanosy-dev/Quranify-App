@@ -5,7 +5,6 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:quran_fi/pages/hadith_page.dart';
 import 'package:quran_fi/services/hadith_repository.dart';
 import 'package:quran_fi/themes/tarteel_theme.dart';
 import 'package:quran_fi/themes/tarteel_tokens.dart';
@@ -89,64 +88,6 @@ void main() {
     expect(library.search('').length, library.items.length);
   });
 
-  testWidgets('الصفحة بتعرض القائمة وبتفلتر بالبحث والكتاب', (tester) async {
-    await tester.pumpWidget(host(HadithPage(
-      repository: HadithRepository(bundle: FakeBundle(fixture)),
-    )));
-    await tester.pumpAndSettle();
 
-    expect(find.text('٣ حديث'), findsOneWidget);
-    expect(find.textContaining('إِنَّمَا'), findsOneWidget);
-    expect(find.text('موطأ مالك'), findsWidgets);
 
-    await tester.enterText(find.byType(TextField), 'الطهور');
-    await tester.pumpAndSettle();
-    expect(find.text('١ حديث'), findsOneWidget);
-    expect(find.textContaining('الطُّهُورُ'), findsOneWidget);
-    expect(find.textContaining('إِنَّمَا'), findsNothing);
-
-    await tester.enterText(find.byType(TextField), '');
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('الأربعون النووية').first);
-    await tester.pumpAndSettle();
-    expect(find.text('٢ حديث'), findsOneWidget);
-    expect(find.textContaining('الطُّهُورُ'), findsNothing);
-  });
-
-  testWidgets('الضغط على حديث بيفتح النص كامل مع الإسناد', (tester) async {
-    await tester.pumpWidget(host(HadithPage(
-      repository: HadithRepository(bundle: FakeBundle(fixture)),
-    )));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.textContaining('بُنِيَ'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('حديث ٢'), findsOneWidget);
-    expect(find.textContaining('بُنِيَ الإِسْلَامُ عَلَى خَمْسٍ'), findsOneWidget);
-    expect(find.textContaining('fawazahmed0/hadith-api'), findsOneWidget);
-    expect(find.textContaining('Unlicense'), findsOneWidget);
-  });
-
-  // أطول حديث في الملف (٥٨٣٧ حرفًا) لازم يتعرض كامل بلا فيض في التخطيط.
-  testWidgets('أطول حديث في المكتبة بيتعرض كامل بلا فيض', (tester) async {
-    late HadithLibrary library;
-    await tester.runAsync(() async {
-      library = await const HadithRepository().load();
-    });
-    final longest = library.items.reduce(
-        (a, b) => a.text.length >= b.text.length ? a : b);
-    expect(longest.text.length, greaterThan(5000));
-
-    await tester.pumpWidget(host(HadithDetailPage(
-      item: longest,
-      collectionName: library.collectionName(longest.collectionId),
-    )));
-    await tester.pump();
-
-    expect(tester.takeException(), isNull);
-    final rendered = tester.widget<SelectableText>(find.byType(SelectableText));
-    expect(rendered.data, longest.text,
-        reason: 'النص لازم يتعرض كامل بلا اقتطاع');
-  });
 }

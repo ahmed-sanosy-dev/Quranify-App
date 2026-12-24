@@ -7,7 +7,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
-import 'package:quran_fi/pages/about_page.dart';
+import 'package:quran_fi/pages/screens_b/licenses_screen.dart';
 
 void main() {
   final pubspec = File('pubspec.yaml').readAsStringSync();
@@ -42,16 +42,22 @@ void main() {
     expect(assetsOf('NotoKufiArabic'), isEmpty);
   });
 
-  testWidgets('«عن التطبيق» بتذكر الخطوط وترخيصها', (tester) async {
+  testWidgets('«التراخيص والإسناد» بتذكر الخطوط وترخيصها', (tester) async {
+    // الصفحة طويلة: نكبّر الفيو عشان `ListView` يبني قسم الخطوط.
+    tester.view.physicalSize = const Size(600, 30000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('ar'),
-      home: const AboutPage(),
+      home: const LicensesScreenB(),
     ));
     await tester.pump();
     expect(find.text('خطوط التطبيق'), findsOneWidget);
-    expect(find.textContaining('SIL Open Font License 1.1'), findsOneWidget);
+    // الترخيص بيتكرر: مرة في كارت المصدر ومرة في نص الإسناد — الاتنين صح.
+    expect(find.textContaining('SIL Open Font License 1.1'), findsWidgets);
     expect(find.textContaining('Amiri'), findsWidgets);
   });
 

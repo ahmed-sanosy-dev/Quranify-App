@@ -10,13 +10,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
-import 'package:quran_fi/pages/asma_allah_page.dart';
-import 'package:quran_fi/pages/hadith_page.dart';
 import 'package:quran_fi/pages/qibla_page.dart';
-import 'package:quran_fi/pages/radio_page.dart';
-import 'package:quran_fi/pages/tasbih_page.dart';
 import 'package:quran_fi/pages/mushaf_pages_page.dart';
-import 'package:quran_fi/pages/videos_page.dart';
 import 'package:quran_fi/services/quran_repository.dart';
 import 'package:quran_fi/services/compass.dart';
 import 'package:quran_fi/services/service_locator.dart';
@@ -108,43 +103,10 @@ void main() {
     });
   }
 
-  testWidgets('الراديو ٣٩٠×٨٤٤', (tester) async {
-    await phone(tester);
-    await tester.pumpWidget(host(const RadioPage()));
-    await settle(tester);
-    await capture(tester, '390-radio');
-  });
 
-  testWidgets('الفيديوهات ٣٩٠×٨٤٤', (tester) async {
-    await phone(tester);
-    await tester.pumpWidget(host(const VideosPage()));
-    await settle(tester);
-    await capture(tester, '390-videos');
-  });
 
-  testWidgets('الحديث ٣٩٠×٨٤٤', (tester) async {
-    await phone(tester);
-    await tester.pumpWidget(host(const HadithPage()));
-    await settle(tester);
-    await capture(tester, '390-hadith');
-  });
 
-  testWidgets('أسماء الله ٣٩٠×٨٤٤', (tester) async {
-    await phone(tester);
-    await tester.pumpWidget(host(const AsmaAllahPage()));
-    await settle(tester);
-    await capture(tester, '390-asma');
-  });
 
-  testWidgets('التسبيح ٣٩٠×٨٤٤', (tester) async {
-    await phone(tester);
-    if (!getIt.isRegistered<TasbihState>()) {
-      getIt.registerLazySingleton<TasbihState>(() => TasbihState());
-    }
-    await tester.pumpWidget(host(const TasbihPage()));
-    await settle(tester);
-    await capture(tester, '390-tasbih');
-  });
 
   testWidgets('فهرس المصحف ٣٩٠×٨٤٤', (tester) async {
     await phone(tester);

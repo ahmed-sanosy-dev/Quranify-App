@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
-import 'package:quran_fi/pages/tasbih_page.dart';
 import 'package:quran_fi/services/service_locator.dart';
 import 'package:quran_fi/services/tasbih_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -72,40 +71,4 @@ void main() {
     expect(reloaded.target, 33);
   });
 
-  testWidgets('الضغط على العدّاد يزيد الرقم والتصفير يرجعه صفرًا',
-      (tester) async {
-    if (getIt.isRegistered<TasbihState>()) {
-      await getIt.unregister<TasbihState>();
-    }
-    getIt.registerSingleton<TasbihState>(TasbihState(target: 33));
-
-    await tester.pumpWidget(MaterialApp(
-      locale: const Locale('ar'),
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: const [Locale('ar'), Locale('en')],
-      home: const TasbihPage(),
-    ));
-    await tester.pump(const Duration(milliseconds: 100));
-
-    // ١٥ ديسمبر ٢٠٢٦: العدّاد بأرقام عربية-هندية زي باقي التطبيق.
-    expect(find.text('٠'), findsOneWidget);
-    final counter = find.byKey(const ValueKey<String>('tasbih-ring'));
-    await tester.tap(counter);
-    await tester.pump();
-    await tester.tap(counter);
-    await tester.pump();
-    await tester.tap(counter);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('٣'), findsOneWidget);
-
-    await tester.tap(find.byTooltip('تصفير'));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('٠'), findsOneWidget);
-  });
 }

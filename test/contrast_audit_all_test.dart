@@ -18,13 +18,7 @@ import 'package:quran_fi/pages/azkar_page.dart';
 import 'package:quran_fi/pages/downloads_page.dart';
 import 'package:quran_fi/pages/khatma_page.dart';
 import 'package:quran_fi/pages/prayer_times_page.dart';
-import 'package:quran_fi/pages/radio_page.dart';
-import 'package:quran_fi/pages/hadith_page.dart';
-import 'package:quran_fi/pages/tasbih_page.dart';
-import 'package:quran_fi/pages/asma_allah_page.dart';
 import 'package:quran_fi/pages/mushaf_page.dart';
-import 'package:quran_fi/pages/about_page.dart';
-import 'package:quran_fi/pages/videos_page.dart';
 import 'package:quran_fi/models/surah.dart';
 import 'package:quran_fi/pages/surahs_page.dart';
 import 'dart:convert';
@@ -157,10 +151,6 @@ void main() {
           settings: PrayerSettings(),
           now: DateTime(2026, 12, 16, 12),
         ),
-    'الإذاعة': () => const RadioPage(),
-    'الأحاديث': () => const HadithPage(),
-    'السبحة': () => const TasbihPage(),
-    'أسماء الله الحسنى': () => const AsmaAllahPage(),
     'المصحف': () => const MushafPage(),
     'التفاسير': () => Scaffold(
           body: TafsirSheet(
@@ -188,8 +178,6 @@ void main() {
           isListView: true,
           isSearching: true,
         ),
-    'عن التطبيق': () => const AboutPage(),
-    'تلاوات مرئية': () => const VideosPage(),
   };
 
   for (final theme in kTarteelThemeSet) {
