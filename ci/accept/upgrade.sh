@@ -76,7 +76,7 @@ elif cmd == "num":
 PYEOF
 ui() { python3 "$UX" "$@"; }
 
-dump() {
+_raw_dump() {
   local a=0 sz
   while [ $a -lt 3 ]; do
     adb shell rm -f /sdcard/w.xml >/dev/null 2>&1
@@ -88,6 +88,21 @@ dump() {
     sleep 2; a=$((a+1))
   done
   printf '<hierarchy></hierarchy>' > "$DIR/$1.xml"; say "  dump_$1=FAIL"; return 1
+}
+# المحاكي بيصحى وهو لسه بيرسم، فحوار «Pixel Launcher isn't responding»
+# بيغطّي الشاشة وكل النودز بتطلع منه. أي dump بيتأكد الأول إن الشاشة نضيفة.
+dump() {
+  local g=0 xy name
+  _raw_dump "$1"
+  while grep -q "responding" "$DIR/$1.xml" 2>/dev/null && [ $g -lt 5 ]; do
+    xy="$(python3 "$UX" tap "$DIR/$1.xml" "Wait" exact 2>/dev/null)"
+    [ "$xy" = "NONE" ] && xy="$(python3 "$UX" tap "$DIR/$1.xml" "Close app" exact 2>/dev/null)"
+    if [ "$xy" = "NONE" ]; then adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; else set -- $xy; adb shell input tap "$1" "$2" >/dev/null 2>&1; fi
+    say "  anr_cleared_$g=${xy}"
+    sleep 3; g=$((g+1))
+    _raw_dump "$1"
+  done
+  return 0
 }
 shot() { adb exec-out screencap -p > "$DIR/$1.png" 2>/dev/null; say "  shot=$1.png bytes=$(stat -c%s "$DIR/$1.png" 2>/dev/null)"; }
 tap_ui() {
@@ -106,6 +121,7 @@ wait_boot() {
 }
 start_app() {
   local k=0 f
+  dump "pre_start_$1" >/dev/null 2>&1
   adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
   adb shell wm dismiss-keyguard >/dev/null 2>&1
   while [ $k -lt 5 ]; do
