@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # رن قصير موجّه: التكرار في صفحة القراءة — على SHA مثبّت
 set +e
+if [ -f ci/accept/PERSIST ]; then exec bash ci/accept/persist.sh; fi
 if [ -f ci/accept/UPGRADE ]; then exec bash ci/accept/upgrade.sh; fi
 
 APP=com.tarteel.app
