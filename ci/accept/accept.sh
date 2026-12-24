@@ -2,15 +2,15 @@
 # رن قصير موجّه: التكرار في صفحة القراءة — على SHA مثبّت
 set +e
 if [ -f ci/accept/WALK ]; then
-  export APK_PATH=ci/accept/mk/mk.apk
-  export EXPECT_SHA=83c68264b0f2e5727debaa07e8d8523e912253793009650c7af03f2495a71691
-  export EXPECT_BYTES=16378580
+  export APK_PATH=ci/accept/mk/mk111.apk
+  export EXPECT_SHA=7f86869d1229daf3b149f06a9abbeaeffbcaa54cceb1bc8c9512ac71970fa8f7
+  export EXPECT_BYTES=16382676
   export EVIDENCE="${EVIDENCE:-artifacts}"
   # اسم الفرع من بيانات التطبيق التجريبية نفسها. من غيرها `firstrow` كان
   # بيدوس على زرار «رجوع» (أول عنصر قابل للدوس فوق المحتوى) فالتجربة كلها
   # رجعت للشاشة الأولى — اتشاف في الرن 51577281503.
   export BRANCH_MATCH="مدينة نصر"
-  exec timeout 900 bash ci/accept/mk/mk2.sh
+  exec timeout 900 bash ci/accept/mk/mk3.sh
 fi
 if [ -f ci/accept/PERSIST ]; then exec bash ci/accept/persist.sh; fi
 if [ -f ci/accept/UPGRADE ]; then exec bash ci/accept/upgrade.sh; fi
