@@ -60,10 +60,11 @@ elif cmd == "numxy":
     for n in ns:
         for v in (n["desc"], n["text"]):
             v = (v or "").strip()
-            if re.fullmatch(r"[٠-٩0-9]+", v):
+            m2 = re.match(r"^([٠-٩0-9]+)\s*من", v) or re.fullmatch(r"[٠-٩0-9]+", v)
+            if m2:
                 area = (n["box"][2] - n["box"][0]) * (n["box"][3] - n["box"][1])
                 if best is None or area > best[0]:
-                    b = n["box"]; best = (area, "%d %d %s" % ((b[0]+b[2])//2, (b[1]+b[3])//2, v))
+                    b = n["box"]; best = (area, "%d %d %s" % ((b[0]+b[2])//2, (b[1]+b[3])//2, m2.group(1)))
     print(best[1] if best else "NONE")
 elif cmd == "num":
     # أكبر عقدة نصها أرقام عربية-هندية أو لاتينية = عدّاد الشاشة
@@ -71,7 +72,8 @@ elif cmd == "num":
     for n in ns:
         for v in (n["desc"], n["text"]):
             v = (v or "").strip()
-            if re.fullmatch(r"[٠-٩0-9]+", v):
+            m2 = re.match(r"^([٠-٩0-9]+)\s*من", v) or re.fullmatch(r"[٠-٩0-9]+", v)
+            if m2:
                 area = (n["box"][2] - n["box"][0]) * (n["box"][3] - n["box"][1])
                 if best is None or area > best[0]: best = (area, v, n["box"])
     print(best[1] if best else "NONE")
@@ -240,6 +242,16 @@ open_tasbih() {
   done
   say "  tab_settings_${tag}=$xy"
   sleep 5
+  dump "check_${tag}" >/dev/null 2>&1
+  if ! grep -q "المحتوى" "$DIR/check_${tag}.xml" 2>/dev/null; then
+    say "  settings_not_reached_${tag}=1"
+    for cx in 1080-144 144 396 648 900 936; do :; done
+    for cx in 900 648 396 144 1044; do
+      adb shell input tap "$cx" 2192 >/dev/null 2>&1; sleep 3
+      dump "check2_${tag}" >/dev/null 2>&1
+      if grep -q "المحتوى" "$DIR/check2_${tag}.xml" 2>/dev/null; then say "  settings_reached_at_x=$cx"; break; fi
+    done
+  fi
   for i in 1 2 3 4 5 6 7 8 9 10; do
     dump "set_${tag}_$i" >/dev/null 2>&1
     # الصف في الإعدادات اسمه بالظبط «السبحة» (content-desc)، ومطابقة
