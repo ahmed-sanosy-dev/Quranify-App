@@ -242,8 +242,11 @@ open_tasbih() {
   sleep 5
   for i in 1 2 3 4 5 6 7 8 9 10; do
     dump "set_${tag}_$i" >/dev/null 2>&1
-    for label in "التسبيح" "السبحة" "المسبحة" "عداد"; do
-      xy="$(tap_ui "set_${tag}_$i" "$label" contains)"
+    # الصف في الإعدادات اسمه بالظبط «السبحة» (content-desc)، ومطابقة
+    # «contains» على كلمة قصيرة زي «عداد» كانت بتقع على صف تاني.
+    for label in "السبحة" "التسبيح" "المسبحة"; do
+      xy="$(python3 "$UX" tap "$DIR/set_${tag}_$i.xml" "$label" exact 2>/dev/null)"
+      [ "$xy" != "NONE" ] && { set -- $xy; adb shell input tap "$1" "$2" >/dev/null 2>&1; }
       if [ "$xy" != "NONE" ]; then say "  open_tasbih_${tag}=$label@$xy (scroll=$i)"; break 2; fi
     done
     adb shell input swipe 540 1700 540 800 300 >/dev/null 2>&1
