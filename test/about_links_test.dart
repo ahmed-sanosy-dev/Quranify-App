@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_fi/consts/quran_text_source.dart';
+import 'package:quran_fi/consts/tasbih_adhkar.dart';
 import 'package:quran_fi/l10n/app_localizations.dart';
 import 'package:quran_fi/l10n/screens_b_ar.dart';
 import 'package:quran_fi/pages/screens_b/about_screen.dart';
@@ -97,7 +98,13 @@ void main() {
     sizeTall(tester);
     await tester.pumpWidget(host(const LicensesScreenB()));
     await tester.pumpAndSettle();
-    expect(find.textContaining('إسناد OpenDua (CC BY 4.0)'), findsOneWidget);
+    expect(find.textContaining('OpenDua'), findsWidgets);
     expect(find.text('opendua.org'), findsOneWidget);
+    // البلوك مطوي افتراضيًا زي ما كان في `about_page`: النص بيظهر بالفتح،
+    // والمهم إنه موجود فعلًا مش اسم المكتبة بس.
+    await tester.tap(find.textContaining('OpenDua').first);
+    await tester.pumpAndSettle();
+    expect(find.text(kOpenDuaAttributionEnglish), findsOneWidget,
+        reason: 'نص إسناد OpenDua لازم يتعرض حرفيًا كما تنشره المكتبة');
   });
 }

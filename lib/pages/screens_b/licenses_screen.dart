@@ -72,14 +72,6 @@ class LicensesScreenB extends StatelessWidget {
       note: 'النص يُعرض كما أصدره الناشر بلا تعديل، ويتنزّل عند الطلب.',
     ),
     SbLicenceEntry(
-      title: 'الإذاعات',
-      source: 'mp3quran.net',
-      licence: 'شروط الموقع',
-      short: 'mp3quran',
-      note: 'بثّ مباشر من مكتبة mp3quran.net، وشروط الموقع معروضة في '
-          'الإسناد تحت.',
-    ),
-    SbLicenceEntry(
       title: 'التلاوات المرئية',
       source: 'أرشيف الإنترنت — archive.org',
       licence: 'Public Domain Mark 1.0',
