@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 # رن قصير موجّه: التكرار في صفحة القراءة — على SHA مثبّت
 set +e
+if [ -f ci/accept/WALK ]; then
+  export APK_PATH=ci/accept/mk/mk.apk
+  export EXPECT_SHA=83c68264b0f2e5727debaa07e8d8523e912253793009650c7af03f2495a71691
+  export EXPECT_BYTES=16378580
+  export EVIDENCE="${EVIDENCE:-artifacts}"
+  exec bash ci/accept/mk/walk.sh
+fi
 if [ -f ci/accept/PERSIST ]; then exec bash ci/accept/persist.sh; fi
 if [ -f ci/accept/UPGRADE ]; then exec bash ci/accept/upgrade.sh; fi
 
