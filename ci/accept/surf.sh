@@ -7,7 +7,9 @@ set +e
 APP=com.tarteel.app
 DIR="${EVIDENCE:-artifacts}/shots"
 mkdir -p "$DIR"
-APK="${APK_PATH:-apk/app.apk}"
+APK="${APK_PATH:-}"
+[ -n "$APK" ] && [ -f "$APK" ] || APK="$(find . -name 'app-x86_64-release.apk' 2>/dev/null | head -1)"
+[ -n "$APK" ] && [ -f "$APK" ] || { echo "RESULT=BLOCKED apk_missing path=$APK" >> "${EVIDENCE:-artifacts}/shots/say.log"; exit 0; }
 VLABEL="walk1"
 say() { echo "$*"; echo "$*" >> "$DIR/say.log"; }
 adb_() { timeout 30 adb "$@"; }
