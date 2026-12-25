@@ -14,7 +14,7 @@ if [ -f ci/accept/WALK ]; then
 fi
 if [ -f ci/accept/SURF ]; then
   export EVIDENCE="${EVIDENCE:-artifacts}"
-  exec timeout 1500 bash ci/accept/surf11.sh
+  exec timeout 1500 bash ci/accept/surf12.sh
 fi
 if [ -f ci/accept/PERSIST ]; then exec bash ci/accept/persist.sh; fi
 if [ -f ci/accept/UPGRADE ]; then exec bash ci/accept/upgrade.sh; fi
