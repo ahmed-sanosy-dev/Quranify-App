@@ -182,7 +182,7 @@ tap_when() {
 adb_ shell settings put global hide_error_dialogs 1 >/dev/null 2>&1
 say "== surf: ترتيل — جرد الأسطح من الـAPK، ٣٩٠×٨٤٤ =="
 say "  apk=$(sha256sum "$APK" | cut -d' ' -f1) bytes=$(stat -c%s "$APK")"
-timeout 300 adb install -r "$APK" > "$DIR/install.txt" 2>&1
+timeout 300 adb install -r -g "$APK" > "$DIR/install.txt" 2>&1
 say "  install=$(tr -d '\r' < "$DIR/install.txt" | tr '\n' ' ' | cut -c1-120)"
 say "  pkg=$(adb_ shell dumpsys package $APP 2>/dev/null | tr -d '\r' | grep -E 'versionCode|versionName' | tr '\n' ' ' | cut -c1-140)"
 adb_ shell pm clear $APP >/dev/null 2>&1
@@ -206,25 +206,36 @@ go() { # go <label> <shotname> <dumpname>
   return 0
 }
 
-LAUNCH="$(adb_ shell am start -W -n "$APP/com.ryanheise.audioservice.AudioServiceActivity" 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-200)"
-say "  am_start=$LAUNCH"
-sleep 15
+# التشغيل: am start فشل في الرن 51805242484 بـ«Activity class does not exist»،
+# فبنشغّل بالـmonkey اللي بيلاقي الـlauncher activity من الـmanifest، ولو ظهرت
+# شاشة صلاحيات بنسمح منها. الصورة مابتتاخدش غير لما التطبيق يكون في المقدمة.
+LAUNCH="$(adb_ shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-160)"
+say "  monkey=$LAUNCH"
+sleep 12
+try=0
+while [ "$try" -lt 4 ]; do
+  try=$((try+1))
+  TOP="$(topactivity)"
+  say "  top_try$try=$TOP"
+  case "$TOP" in
+    *"$APP"*) break ;;
+    *permissioncontroller*)
+      dumpx perm$try 3 >/dev/null 2>&1
+      XY="$(ui tap "$DIR/perm$try.xml" "السماح")"
+      [ "$XY" = "NONE" ] && XY="$(ui tap "$DIR/perm$try.xml" "Allow")"
+      [ "$XY" = "NONE" ] && XY="$(ui tap "$DIR/perm$try.xml" "أثناء")"
+      say "  perm_tap$try=$XY"
+      if [ "$XY" != "NONE" ]; then set -- $XY; tapxy "$1 $2"; else adb_ shell input keyevent 66 >/dev/null 2>&1; fi
+      sleep 6 ;;
+    *) sleep 6 ;;
+  esac
+done
 TOP="$(topactivity)"
-say "  top_after_am=$TOP"
+say "  top_before_shots=$TOP"
 case "$TOP" in
-  *"$APP"*) say "  foreground=YES_am" ;;
-  *)
-    say "  monkey=$(adb_ shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-160)"
-    sleep 15
-    TOP="$(topactivity)"
-    say "  top_after_monkey=$TOP"
-    case "$TOP" in
-      *"$APP"*) say "  foreground=YES_monkey" ;;
-      *) say "  RESULT=BLOCKED app_not_foreground top=${TOP}"; restore; exit 0 ;;
-    esac ;;
+  *"$APP"*) say "  foreground=YES" ;;
+  *) say "  RESULT=BLOCKED app_not_foreground top=$TOP"; restore; exit 0 ;;
 esac
-sleep 8
-say "  top_before_shots=$(topactivity)"
 shot 01_favorites
 dumpx s1 5
 say "  01_labels=$(ui all "$DIR/s1.xml" | head -16 | tr '\n' ';' | cut -c1-800)"
