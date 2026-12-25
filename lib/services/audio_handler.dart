@@ -461,20 +461,49 @@ class MyAudioHandler extends BaseAudioHandler
     });
   }
 
+  /// just_audio بيرمي `IllegalArgumentException` من `concatenatingInsertAll`
+  /// لو المشغّل معندوش طابور متسلسل بعد (المصدر `null` أو عنصر مفرد).
+  ///
+  /// ده اللي كان بيحصل أول ما التطبيق يفتح ويشغّل آية: أول `addAudioSource`
+  /// بيرمي `PlatformException(Error: java.lang.IllegalArgumentException)` من
+  /// `method_channel_just_audio.dart:182`، والاستثناء يطلع غير ملتقط
+  /// (مقيس على الجهاز: رن 51843282005، سطرين في اللوج في نفس الثانية) —
+  /// فالطابور ما يتكبّش والتشغيل المتصل يفضل واقف والواجهة تقول «بيشغّل».
+  ///
+  /// الحل: نبني طابور متسلسل (فاضي، أو حامل للعنصر الحالي لو فيه) قبل أي إضافة.
+  Future<void> _ensureConcatenatingQueue() async {
+    final source = _player.audioSource;
+    if (source is ConcatenatingAudioSource) return;
+    await _player.setAudioSources(<AudioSource>[
+      if (source != null) source,
+    ]);
+  }
+
   @override
   Future<void> addQueueItems(List<MediaItem> mediaItems) async {
+    if (mediaItems.isEmpty) return;
+    await _ensureConcatenatingQueue();
     final audioSources = mediaItems.map(_createAudioSource);
-    _player.addAudioSources(audioSources.toList());
+    await _player.addAudioSources(audioSources.toList());
   }
 
   @override
   Future<void> addQueueItem(MediaItem mediaItem) async {
-    _player.addAudioSource(_createAudioSource(mediaItem));
+    await _ensureConcatenatingQueue();
+    await _player.addAudioSource(_createAudioSource(mediaItem));
   }
 
   @override
   Future<void> insertQueueItem(int index, MediaItem mediaItem) async {
-    _player.insertAudioSource(index, _createAudioSource(mediaItem));
+    await _ensureConcatenatingQueue();
+    // الفهرس ممكن ييجي من `queue.value` وهي مش متطابقة دايمًا مع طابور
+    // المشغّل الفعلي (بعد `clearAudioSources` أو إضافة فشلت)، وفهرس أكبر من
+    // الطول بيرمي نفس الاستثناء. بنحاصره في المدى الصح.
+    final source = _player.audioSource;
+    final size =
+        source is ConcatenatingAudioSource ? source.children.length : 0;
+    final safe = index < 0 ? 0 : (index > size ? size : index);
+    await _player.insertAudioSource(safe, _createAudioSource(mediaItem));
   }
 
   @override
