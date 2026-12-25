@@ -206,8 +206,25 @@ go() { # go <label> <shotname> <dumpname>
   return 0
 }
 
-adb_ shell am start -W -n "$APP/com.ryanheise.audioservice.AudioServiceActivity" >/dev/null 2>&1
-sleep 20
+LAUNCH="$(adb_ shell am start -W -n "$APP/com.ryanheise.audioservice.AudioServiceActivity" 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-200)"
+say "  am_start=$LAUNCH"
+sleep 15
+TOP="$(topactivity)"
+say "  top_after_am=$TOP"
+case "$TOP" in
+  *"$APP"*) say "  foreground=YES_am" ;;
+  *)
+    say "  monkey=$(adb_ shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-160)"
+    sleep 15
+    TOP="$(topactivity)"
+    say "  top_after_monkey=$TOP"
+    case "$TOP" in
+      *"$APP"*) say "  foreground=YES_monkey" ;;
+      *) say "  RESULT=BLOCKED app_not_foreground top=${TOP}"; restore; exit 0 ;;
+    esac ;;
+esac
+sleep 8
+say "  top_before_shots=$(topactivity)"
 shot 01_favorites
 dumpx s1 5
 say "  01_labels=$(ui all "$DIR/s1.xml" | head -16 | tr '\n' ';' | cut -c1-800)"
