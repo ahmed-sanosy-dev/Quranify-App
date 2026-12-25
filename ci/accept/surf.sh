@@ -92,6 +92,10 @@ elif cmd == "tapnarrow":
     h = [n for n in ns if n["box"] and needle_in(n, sys.argv[3]) and (n["box"][2]-n["box"][0]) <= mx]
     h.sort(key=lambda n: (n["box"][1], n["box"][0]))
     print(ctr(h[0]["box"]) if h else "NONE")
+elif cmd == "btn":
+    h = [n for n in ns if n["box"] and n["cls"].endswith("Button") and lab(n).strip() == sys.argv[3].strip()]
+    h.sort(key=lambda n: n["box"][1])
+    print(ctr(h[0]["box"]) if h else "NONE")
 elif cmd == "sel":
     # التبويب المختار في الشريط السفلي (selected=true من uiautomator)
     h = [n for n in ns if n["box"] and n["box"][1] >= 2000 and lab(n)]
@@ -186,6 +190,7 @@ timeout 300 adb install -r -g "$APK" > "$DIR/install.txt" 2>&1
 say "  install=$(tr -d '\r' < "$DIR/install.txt" | tr '\n' ' ' | cut -c1-120)"
 say "  pkg=$(adb_ shell dumpsys package $APP 2>/dev/null | tr -d '\r' | grep -E 'versionCode|versionName' | tr '\n' ' ' | cut -c1-140)"
 adb_ shell pm clear $APP >/dev/null 2>&1
+say "  grant_notif=$(adb_ shell pm grant $APP android.permission.POST_NOTIFICATIONS 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-80)"
 adb_ shell settings put system font_scale 1.0 >/dev/null 2>&1
 adb_ shell wm size 780x1688 >/dev/null 2>&1
 adb_ shell wm density 320 >/dev/null 2>&1
@@ -221,9 +226,10 @@ while [ "$try" -lt 4 ]; do
     *"$APP"*) break ;;
     *permissioncontroller*)
       dumpx perm$try 3 >/dev/null 2>&1
-      XY="$(ui tap "$DIR/perm$try.xml" "السماح")"
-      [ "$XY" = "NONE" ] && XY="$(ui tap "$DIR/perm$try.xml" "Allow")"
-      [ "$XY" = "NONE" ] && XY="$(ui tap "$DIR/perm$try.xml" "أثناء")"
+      XY="$(ui btn "$DIR/perm$try.xml" "السماح")"
+      [ "$XY" = "NONE" ] && XY="$(ui btn "$DIR/perm$try.xml" "Allow")"
+      [ "$XY" = "NONE" ] && XY="$(ui tap "$DIR/perm$try.xml" "أثناء استخدام")"
+      [ "$XY" = "NONE" ] && XY="$(ui btn "$DIR/perm$try.xml" "أثناء استخدام التطبيق")"
       say "  perm_tap$try=$XY"
       if [ "$XY" != "NONE" ]; then set -- $XY; tapxy "$1 $2"; else adb_ shell input keyevent 66 >/dev/null 2>&1; fi
       sleep 6 ;;
