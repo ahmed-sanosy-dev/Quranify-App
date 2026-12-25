@@ -1,0 +1,617 @@
+# محاكي أندرويد حقيقي على GitHub Actions.
+#
+# ملف منفصل تمامًا عن android.yml: ما بيعدّله ولا بيعتمد عليه، وما بيمسّ main.
+# بيشتغل على workflow_dispatch و pull_request بس، مش على كل push.
+#
+# اللي بيتقاس هنا على محاكي حقيقي: فتح التطبيق والجولة التعريفية، المصحف،
+# تشغيل سورة، إيقاف مؤقت، تبديل سورة والتطبيق شغّال، الأذكار والبحث،
+# الإعدادات، مواقيت الصلاة، جدولة تذكير وإشعاره، وتنزيل حقيقي من mp3quran
+# مع وضع الطيران واستئنافه، وملف مسحوب من الجهاز بحجمه.
+#
+# الدليل كله بيتحفظ كـartifacts: صور شاشة لكل خطوة، dumpsys notification،
+# dumpsys meminfo، dumpsys alarm، شجرة إتاحة (uiautomator dump)، والملف
+# المنزَّل نفسه.
+name: Android emulator evidence
+
+on:
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      APK_PATH: build/app/outputs/flutter-apk/app-x86_64-release.apk
+      EVIDENCE: artifacts
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: تفعيل KVM للمستخدم
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          echo "== /dev/kvm =="
+          ls -l /dev/kvm || echo "لا يوجد /dev/kvm على هذا الـrunner"
+          echo "== تعليمات المحاكاة في المعالج =="
+          grep -c -E '(vmx|svm)' /proc/cpuinfo || true
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: تثبيت منصة أندرويد 37 وNDK المطلوب
+        run: |
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-37.0" "build-tools;36.0.0" \
+            "ndk;30.0.14904198" > /dev/null
+
+      - run: flutter pub get
+
+      - name: تجهيز مفتاح التوقيع إن وُجد
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/tarteel-release.jks"
+            echo "keystore bytes: $(stat -c%s "$RUNNER_TEMP/tarteel-release.jks")"
+            echo "TARTEEL_STORE_FILE=$RUNNER_TEMP/tarteel-release.jks" >> "$GITHUB_ENV"
+            echo "SIGNING_KEY=release" >> "$GITHUB_ENV"
+          else
+            echo "SIGNING_KEY=debug (لا يوجد سر KEYSTORE_BASE64)" >> "$GITHUB_ENV"
+          fi
+
+      - name: بناء APK release مقسّم حسب المعمارية
+        env:
+          TARTEEL_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          TARTEEL_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          TARTEEL_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          flutter --version
+          flutter build apk --release --split-per-abi
+          echo "== الملفات الناتجة =="
+          ls -l build/app/outputs/flutter-apk/
+          test -f "$APK_PATH" && echo "APK موجود: $(stat -c%s "$APK_PATH") بايت"
+
+      - name: تثبيت Maestro CLI
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          "$HOME/.maestro/bin/maestro" --version
+
+      - name: كتابة مسارات Maestro
+        run: |
+          mkdir -p ci/flows
+
+          cat > ci/flows/01_launch.yaml <<'FLOW'
+          appId: com.tarteel.app
+          name: 01 launch
+          ---
+          - launchApp:
+              permissions:
+                all: allow
+          - waitForAnimationToEnd:
+              timeout: 25000
+          - takeScreenshot: 01_01_first_frame
+          # الجولة التعريفية بتظهر أول تشغيل بس، واللمسة على نصها بتكمّلها.
+          - tapOn:
+              text: "اضغط للاستماع إلى السورة"
+              optional: true
+          - takeScreenshot: 01_02_tour_step_1
+          - tapOn:
+              text: "ابحث عن سورة"
+              optional: true
+          - takeScreenshot: 01_03_tour_step_2
+          - tapOn:
+              text: "غيّر طريقة العرض"
+              optional: true
+          - takeScreenshot: 01_04_tour_step_3
+          - assertVisible: "الإنصات"
+          - assertVisible: "الإعدادات"
+          - takeScreenshot: 01_05_home
+          FLOW
+
+          cat > ci/flows/02_mushaf.yaml <<'FLOW'
+          appId: com.tarteel.app
+          name: 02 mushaf
+          ---
+          - launchApp
+          - waitForAnimationToEnd:
+              timeout: 25000
+          - tapOn: "المصحف"
+          - waitForAnimationToEnd:
+              timeout: 20000
+          - assertVisible: "السور"
+          - takeScreenshot: 02_01_mushaf_surahs
+          - tapOn: "الفاتحة"
+          - waitForAnimationToEnd:
+              timeout: 20000
+          - takeScreenshot: 02_02_mushaf_surah_open
+          - back
+          - back
+          - waitForAnimationToEnd
+          FLOW
+
+          cat > ci/flows/03_player.yaml <<'FLOW'
+          appId: com.tarteel.app
+          name: 03 player
+          ---
+          - launchApp
+          - waitForAnimationToEnd:
+              timeout: 25000
+          - tapOn: "البقرة"
+          - waitForAnimationToEnd:
+              timeout: 20000
+          - assertVisible: "تشغيل"
+          - takeScreenshot: 03_01_player_ready
+          - tapOn: "تشغيل"
+          - extendedWaitUntil:
+              visible: "شغّال"
+              timeout: 120000
+          - takeScreenshot: 03_02_playing
+          - tapOn: "إيقاف مؤقت"
+          - extendedWaitUntil:
+              visible: "متوقف"
+              timeout: 30000
+          - takeScreenshot: 03_03_paused
+          - tapOn: "تشغيل"
+          - extendedWaitUntil:
+              visible: "شغّال"
+              timeout: 120000
+          - takeScreenshot: 03_04_playing_again
+          # تبديل السورة والتطبيق شغّال: رجوع للقائمة ثم سورة تانية.
+          - back
+          - waitForAnimationToEnd:
+              timeout: 15000
+          - takeScreenshot: 03_05_list_while_playing
+          - tapOn: "آل عمران"
+          - waitForAnimationToEnd:
+              timeout: 20000
+          - extendedWaitUntil:
+              visible: "شغّال"
+              timeout: 120000
+          - assertVisible: "آل عمران"
+          - takeScreenshot: 03_06_switched_surah_while_playing
+          - back
+          - waitForAnimationToEnd
+          FLOW
+
+          cat > ci/flows/04_adhkar.yaml <<'FLOW'
+          appId: com.tarteel.app
+          name: 04 adhkar and search
+          ---
+          - launchApp
+          - waitForAnimationToEnd:
+              timeout: 25000
+          - tapOn: "الإعدادات"
+          - waitForAnimationToEnd:
+              timeout: 15000
+          - scrollUntilVisible:
+              element:
+                text: "الأذكار"
+              direction: DOWN
+              timeout: 30000
+          - tapOn: "الأذكار"
+          - waitForAnimationToEnd:
+              timeout: 20000
+          - assertVisible: "ابحث في الأذكار"
+          - takeScreenshot: 04_01_adhkar
+          - tapOn: "ابحث في الأذكار"
+          - inputText: "اللهم"
+          - takeScreenshot: 04_02_adhkar_search_typed
+          - hideKeyboard
+          - waitForAnimationToEnd
+          - takeScreenshot: 04_03_adhkar_search_results
+          - back
+          - waitForAnimationToEnd
+          FLOW
+
+          cat > ci/flows/05_settings_prayer.yaml <<'FLOW'
+          appId: com.tarteel.app
+          name: 05 settings and prayer times
+          ---
+          - launchApp
+          - waitForAnimationToEnd:
+              timeout: 25000
+          - tapOn: "الإعدادات"
+          - waitForAnimationToEnd:
+              timeout: 15000
+          - takeScreenshot: 05_01_settings_top
+          - scrollUntilVisible:
+              element:
+                text: "مواقيت الصلاة"
+              direction: DOWN
+              timeout: 30000
+          - takeScreenshot: 05_02_settings_prayer_row
+          - tapOn: "مواقيت الصلاة"
+          - waitForAnimationToEnd:
+              timeout: 20000
+          - assertVisible: "مواقيت الصلاة"
+          - takeScreenshot: 05_03_prayer_times
+          - back
+          - waitForAnimationToEnd
+          - scrollUntilVisible:
+              element:
+                text: "التنزيلات"
+              direction: DOWN
+              timeout: 30000
+          - takeScreenshot: 05_04_settings_downloads_row
+          FLOW
+
+          cat > ci/flows/06_reminder.yaml <<'FLOW'
+          appId: com.tarteel.app
+          name: 06 reminder scheduling
+          ---
+          - launchApp
+          - waitForAnimationToEnd:
+              timeout: 25000
+          - tapOn: "الإعدادات"
+          - waitForAnimationToEnd:
+              timeout: 15000
+          - scrollUntilVisible:
+              element:
+                text: "تذكيرات المواعيد"
+              direction: DOWN
+              timeout: 30000
+          - tapOn: "تذكيرات المواعيد"
+          - waitForAnimationToEnd:
+              timeout: 20000
+          - takeScreenshot: 06_01_reminders_screen
+          - tapOn: "تذكير جديد"
+          - waitForAnimationToEnd:
+              timeout: 15000
+          - assertVisible: "العنوان"
+          - tapOn: "العنوان"
+          - inputText: "Tarteel CI reminder"
+          - takeScreenshot: 06_02_reminder_dialog
+          - tapOn: "حفظ"
+          - waitForAnimationToEnd:
+              timeout: 15000
+          - takeScreenshot: 06_03_reminder_saved
+          FLOW
+
+          cat > ci/flows/07_download_start.yaml <<'FLOW'
+          appId: com.tarteel.app
+          name: 07 start a download
+          ---
+          - launchApp
+          - waitForAnimationToEnd:
+              timeout: 25000
+          - tapOn: "البقرة"
+          - waitForAnimationToEnd:
+              timeout: 20000
+          - tapOn: "تنزيل السورة"
+          - waitForAnimationToEnd:
+              timeout: 15000
+          - takeScreenshot: 07_01_download_tapped
+          FLOW
+
+          cat > ci/flows/08_retry_and_finish.yaml <<'FLOW'
+          appId: com.tarteel.app
+          name: 08 retry after network returns
+          ---
+          - launchApp
+          - waitForAnimationToEnd:
+              timeout: 25000
+          - tapOn: "الإعدادات"
+          - waitForAnimationToEnd:
+              timeout: 15000
+          - scrollUntilVisible:
+              element:
+                text: "التنزيلات"
+              direction: DOWN
+              timeout: 30000
+          - tapOn: "التنزيلات"
+          - waitForAnimationToEnd:
+              timeout: 20000
+          - takeScreenshot: 08_01_downloads_state
+          - runFlow:
+              when:
+                visible: "إعادة المحاولة"
+              commands:
+                - tapOn: "إعادة المحاولة"
+                - takeScreenshot: 08_02_retry_tapped
+          - extendedWaitUntil:
+              visible: "تم التنزيل"
+              timeout: 300000
+          - takeScreenshot: 08_03_download_done
+          FLOW
+
+          cat > ci/flows/09_downloads_page.yaml <<'FLOW'
+          appId: com.tarteel.app
+          name: 09 downloads page
+          ---
+          - launchApp
+          - waitForAnimationToEnd:
+              timeout: 25000
+          - tapOn: "الإعدادات"
+          - waitForAnimationToEnd:
+              timeout: 15000
+          - scrollUntilVisible:
+              element:
+                text: "التنزيلات"
+              direction: DOWN
+              timeout: 30000
+          - tapOn: "التنزيلات"
+          - waitForAnimationToEnd:
+              timeout: 20000
+          - takeScreenshot: 09_01_downloads_page
+          FLOW
+
+          echo "== مسارات Maestro المكتوبة =="
+          ls -l ci/flows
+
+      - name: تشغيل المحاكي وتنفيذ السيناريوهات
+        uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: |
+            set +e
+            set -u
+            export MAESTRO_DRIVER_STARTUP_TIMEOUT=240000
+            export PATH="$HOME/.maestro/bin:$PATH"
+            mkdir -p "$EVIDENCE/screenshots" "$EVIDENCE/logs" "$EVIDENCE/dumps" "$EVIDENCE/downloads"
+            RESULT="$EVIDENCE/logs/results.txt"
+            : > "$RESULT"
+            FAILED=0
+
+            record() { echo "$1" | tee -a "$RESULT"; }
+            check() {
+              local name="$1"; shift
+              if "$@" >> "$RESULT" 2>&1; then record "PASS  $name"; else record "FAIL  $name"; FAILED=$((FAILED+1)); fi
+            }
+            shot() {
+              if adb exec-out screencap -p > "$EVIDENCE/screenshots/$1.png" 2>/dev/null; then
+                record "SHOT  $1 ($(stat -c%s "$EVIDENCE/screenshots/$1.png") بايت)"
+              else
+                record "FAIL  shot $1"; FAILED=$((FAILED+1))
+              fi
+            }
+            dump() { adb shell "$1" > "$EVIDENCE/dumps/$2.txt" 2>&1; record "DUMP  $2 ($(wc -l < "$EVIDENCE/dumps/$2.txt") سطر)"; }
+
+            APP_DIR=/data/data/com.tarteel.app
+            AUDIO_DIR="$APP_DIR/app_flutter/audio/7"
+
+            adb wait-for-device
+            adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+            record "== الجهاز =="
+            record "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') qemu=$(adb shell getprop ro.kernel.qemu | tr -d '\r')"
+            record "kvm_on_runner=$(ls -l /dev/kvm 2>&1)"
+            record "emulator_accel=$(adb shell 'cat /proc/cpuinfo | grep -c -E "(vmx|svm)"' | tr -d '\r')"
+            adb shell settings put global window_animation_scale 0
+            adb shell settings put global transition_animation_scale 0
+            adb shell settings put global animator_duration_scale 0
+            adb shell settings put global airplane_mode_on 0
+
+            record "== التثبيت =="
+            if adb install -r -g "$APK_PATH" > "$EVIDENCE/logs/install.log" 2>&1; then
+              record "PASS  install ($(adb shell pm path com.tarteel.app | tr -d '\r'))"
+            else
+              record "FAIL  install"; FAILED=$((FAILED+1)); tail -n 20 "$EVIDENCE/logs/install.log"
+            fi
+            record "signed_with=$SIGNING_KEY"
+
+            adb root > "$EVIDENCE/logs/adb_root.log" 2>&1 || true
+            sleep 3
+            adb wait-for-device
+            record "adb_root=$(cat "$EVIDENCE/logs/adb_root.log" | tr -d '\r')"
+            adb shell pm grant com.tarteel.app android.permission.POST_NOTIFICATIONS 2>/dev/null \
+              && record "PASS  grant POST_NOTIFICATIONS" || record "WARN  grant POST_NOTIFICATIONS (ممنوع أو ممنوح سابقًا)"
+
+            record "== مسار Maestro 01: الفتح =="
+            run_flow() {
+              local flow="$1" name
+              name=$(basename "$flow" .yaml)
+              if maestro test "$flow" > "$EVIDENCE/logs/$name.log" 2>&1; then
+                record "PASS  flow $name"
+              else
+                record "FAIL  flow $name"; FAILED=$((FAILED+1))
+                tail -n 30 "$EVIDENCE/logs/$name.log" | sed 's/^/      /' | tee -a "$RESULT"
+              fi
+            }
+            run_flow ci/flows/01_launch.yaml
+            dump "dumpsys meminfo com.tarteel.app" meminfo_before
+            shot 01_06_home_after_flow
+
+            record "== مسار Maestro 02: المصحف =="
+            run_flow ci/flows/02_mushaf.yaml
+            shot 02_03_after_mushaf
+
+            record "== مسار Maestro 03: المشغّل =="
+            run_flow ci/flows/03_player.yaml
+            shot 03_07_after_player
+            dump "dumpsys media_session" media_session
+
+            record "== مسار Maestro 04: الأذكار والبحث =="
+            run_flow ci/flows/04_adhkar.yaml
+            shot 04_04_after_adhkar
+
+            record "== مسار Maestro 05: الإعدادات ومواقيت الصلاة =="
+            run_flow ci/flows/05_settings_prayer.yaml
+            shot 05_05_after_prayer
+
+            record "== مسار Maestro 06: التذكير =="
+            run_flow ci/flows/06_reminder.yaml
+            shot 06_04_after_reminder
+            dump "dumpsys notification --noredact" notification_after_schedule
+            dump "dumpsys alarm" alarm_after_schedule
+            record "alarm_lines_for_app=$(grep -c 'com.tarteel.app' "$EVIDENCE/dumps/alarm_after_schedule.txt" || true)"
+            record "notification_channels=$(grep -c 'com.tarteel.app' "$EVIDENCE/dumps/notification_after_schedule.txt" || true)"
+
+            record "== إشعار فعلي لما يحين وقت التذكير =="
+            DEV_HOUR=$(adb shell date +%H | tr -d '\r')
+            if [ "$DEV_HOUR" -lt 20 ] 2>/dev/null; then
+              DEV_TODAY=$(adb shell date +%Y%m%d | tr -d '\r')
+              MMDD=${DEV_TODAY:4:4}; YYYY=${DEV_TODAY:0:4}
+              record "clock_before=$(adb shell date | tr -d '\r')"
+              adb shell "date ${MMDD}2000${YYYY}.10" >> "$EVIDENCE/logs/clock.log" 2>&1 || true
+              record "clock_jumped_to=$(adb shell date | tr -d '\r')"
+              sleep 40
+              dump "dumpsys notification --noredact" notification_after_due
+              POSTED=$(grep -c 'Tarteel CI reminder' "$EVIDENCE/dumps/notification_after_due.txt" || true)
+              record "notification_posted_for_reminder=$POSTED"
+              adb shell "date -u $(date -u +%m%d%H%M%Y.%S)" >> "$EVIDENCE/logs/clock.log" 2>&1 || true
+              record "clock_restored=$(adb shell date | tr -d '\r')"
+            else
+              record "SKIP  clock_jump (وقت الجهاز $(adb shell date | tr -d '\r') بعد 20:00 فالتذكير اليومي فات)"
+            fi
+
+            net_off() {
+              adb shell cmd connectivity airplane-mode enable >> "$EVIDENCE/logs/network.log" 2>&1 || true
+              sleep 4
+              record "airplane_mode_on=$(adb shell settings get global airplane_mode_on | tr -d '\r')"
+              if adb shell ping -c 1 -W 2 8.8.8.8 > /dev/null 2>&1; then
+                record "WARN  الجهاز لسه واصل بالشبكة بعد وضع الطيران"
+              else
+                record "PASS  وضع الطيران: الجهاز مش واصل"
+              fi
+            }
+            net_on() {
+              adb shell cmd connectivity airplane-mode disable >> "$EVIDENCE/logs/network.log" 2>&1 || true
+              sleep 6
+              record "airplane_mode_on=$(adb shell settings get global airplane_mode_on | tr -d '\r')"
+              if adb shell ping -c 1 -W 3 8.8.8.8 > /dev/null 2>&1; then
+                record "PASS  الشبكة رجعت"
+              else
+                record "FAIL  الشبكة لسه مقطوعة بعد الإرجاع"; FAILED=$((FAILED+1))
+              fi
+            }
+            ui_grep() {
+              adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+              adb pull /sdcard/ui.xml "$EVIDENCE/dumps/$1.xml" > /dev/null 2>&1
+              if grep -q "$2" "$EVIDENCE/dumps/$1.xml" 2>/dev/null; then
+                record "FOUND  «$2» في $1"
+              else
+                record "MISSING  «$2» في $1"
+              fi
+            }
+            file_size() { adb shell "stat -c%s $1" 2>/dev/null | tr -d '\r'; }
+
+            record "== أ: تنزيل والتطبيق أوفلاين (وضع الطيران) =="
+            net_off
+            run_flow ci/flows/07_download_start.yaml
+            run_flow ci/flows/09_downloads_page.yaml
+            ui_grep offline_downloads "فشل التنزيل"
+            shot 10_01_download_failed_offline
+
+            record "== أ: رجوع الشبكة وإعادة المحاولة =="
+            net_on
+            run_flow ci/flows/08_retry_and_finish.yaml
+            shot 10_02_download_done_online
+            ui_grep online_downloads "تم التنزيل"
+            SIZE_002=$(file_size "$AUDIO_DIR/002.mp3")
+            record "size_002_bytes=${SIZE_002:-غير-موجود}"
+            adb shell "ls -l $AUDIO_DIR" > "$EVIDENCE/dumps/audio_dir.txt" 2>&1 || true
+
+            record "== ب: قطع الشبكة في نص التنزيل واستئنافه =="
+            adb emu network speed 3g >> "$EVIDENCE/logs/network.log" 2>&1 || record "WARN  تعذّر تخفيض سرعة المحاكي"
+            cat > ci/flows/10_download_third.yaml <<'FLOW'
+            appId: com.tarteel.app
+            name: 10 start third surah download
+            ---
+            - launchApp
+            - waitForAnimationToEnd:
+                timeout: 25000
+            - tapOn: "آل عمران"
+            - waitForAnimationToEnd:
+                timeout: 20000
+            - tapOn: "تنزيل السورة"
+            - waitForAnimationToEnd:
+                timeout: 15000
+            - takeScreenshot: 10_03_third_download_tapped
+            FLOW
+            run_flow ci/flows/10_download_third.yaml
+            sleep 6
+            PARTIAL_BEFORE=$(file_size "$AUDIO_DIR/003.mp3")
+            record "size_003_before_cut=${PARTIAL_BEFORE:-0}"
+            net_off
+            sleep 25
+            PARTIAL_AFTER=$(file_size "$AUDIO_DIR/003.mp3")
+            record "size_003_during_outage=${PARTIAL_AFTER:-0}"
+            shot 10_04_third_download_interrupted
+            net_on
+            adb emu network speed full >> "$EVIDENCE/logs/network.log" 2>&1 || true
+            run_flow ci/flows/08_retry_and_finish.yaml
+            SIZE_003=$(file_size "$AUDIO_DIR/003.mp3")
+            record "size_003_after_resume=${SIZE_003:-غير-موجود}"
+            if [ -n "${PARTIAL_BEFORE:-}" ] && [ -n "${SIZE_003:-}" ] && [ "${PARTIAL_BEFORE:-0}" -gt 0 ] 2>/dev/null; then
+              record "PASS  استئناف من جزء نازل: ${PARTIAL_BEFORE} بايت قبل القطع، ${SIZE_003} بايت بعده"
+            else
+              record "NOTE  التنزيل التالت خلص قبل القطع (مفيش جزء نازل نقيس عليه)"
+            fi
+
+            record "== سحب الملفات المنزّلة =="
+            for f in 002 003; do
+              SRC="$AUDIO_DIR/$f.mp3"
+              if adb shell "test -f $SRC"; then
+                adb pull "$SRC" "$EVIDENCE/downloads/$f.mp3" > "$EVIDENCE/logs/pull_$f.log" 2>&1 \
+                  && record "PASS  adb pull $f.mp3 ($(stat -c%s "$EVIDENCE/downloads/$f.mp3") بايت, md5 $(md5sum "$EVIDENCE/downloads/$f.mp3" | cut -d' ' -f1))" \
+                  || record "FAIL  adb pull $f.mp3"
+                adb shell "cp $SRC /sdcard/Download/$f.mp3" > /dev/null 2>&1 || true
+                adb pull "/sdcard/Download/$f.mp3" "$EVIDENCE/downloads/${f}_from_sdcard.mp3" > "$EVIDENCE/logs/pull_sd_$f.log" 2>&1 \
+                  && record "PASS  adb pull /sdcard/Download/$f.mp3 ($(stat -c%s "$EVIDENCE/downloads/${f}_from_sdcard.mp3") بايت)" \
+                  || record "WARN  نسخة /sdcard مش موجودة"
+              else
+                record "FAIL  ملف $f.mp3 مش موجود في $AUDIO_DIR"
+                FAILED=$((FAILED+1))
+              fi
+            done
+
+            record "== إتاحة =="
+            adb shell uiautomator dump /sdcard/ui_final.xml > /dev/null 2>&1
+            adb pull /sdcard/ui_final.xml "$EVIDENCE/dumps/ui_final.xml" > /dev/null 2>&1 || true
+            grep -o 'content-desc="[^"]\+"' "$EVIDENCE/dumps/ui_final.xml" 2>/dev/null | sort -u | head -25 > "$EVIDENCE/dumps/a11y_labels.txt" || true
+            record "a11y_labels=$(wc -l < "$EVIDENCE/dumps/a11y_labels.txt")"
+
+            record "== الذاكرة =="
+            shot 99_01_final_screen
+            dump "dumpsys meminfo com.tarteel.app" meminfo_after
+            record "meminfo_before=$(grep -E '^ *TOTAL' "$EVIDENCE/dumps/meminfo_before.txt" | head -1 | tr -s ' ')"
+            record "meminfo_after=$(grep -E '^ *TOTAL' "$EVIDENCE/dumps/meminfo_after.txt" | head -1 | tr -s ' ')"
+
+            cp -r "$HOME/.maestro/tests" "$EVIDENCE/maestro" 2>/dev/null || true
+            record "maestro_screenshots=$(find "$EVIDENCE/maestro" -name '*.png' 2>/dev/null | wc -l)"
+            record "adb_screenshots=$(find "$EVIDENCE/screenshots" -name '*.png' 2>/dev/null | wc -l)"
+
+            record "== النتيجة النهائية =="
+            if [ "$FAILED" -gt 0 ]; then
+              record "FAILURES=$FAILED"
+              exit 1
+            fi
+            record "FAILURES=0"
+
+      - name: رفع الدليل كـartifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-evidence
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: ملخص في صفحة التشغيل
+        if: always()
+        run: |
+          {
+            echo "## دليل المحاكي"
+            echo ""
+            echo '```'
+            cat artifacts/logs/results.txt 2>/dev/null || echo "ملف النتائج غير موجود"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

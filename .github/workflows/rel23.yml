@@ -1,0 +1,96 @@
+# v23 = إعادة القياس اللي rel22 ما قدرش يقيسه، بتصحيح الـmain:
+#  (١) الإعدادات: سكرول لآخر الشاشة (٨ سحبات) + dump بعد كل سحبة + union للصفوف،
+#      وبعدها الحكم «موجود/مش موجود» على صف شكل علامة المتابعة من كل الشاشة مش من أول شاشة.
+#  (٢) «سرعة التلاوة» مقاسة مرتين: والتلاوة واقفة، والتلاوة شغالة.
+#  (٣) التكرار: القياس ما يبدأش غير لما ms_state=PLAYING (٨ محاولات)، وبعدها الشجرة كاملة
+#      + «خيارات» + دوسة مطوّلة على شريط المشغّل.
+#  (٤) التتبّع التلقائي: md5 الصورة كاملة + md5 الشجرة + علامات الآيات من الشجرة، مش الهيدر بس.
+#  (٥) «تشغيل آية آية» و«تمييز الكلمة» بيتفتحوا من الإعدادات قبل التشغيل.
+# مفيش كود جديد ومفيش بناء. EXPECT_VC=4029 بالتطابق التام. الدليل: dumps + صور في artifacts/shots.
+name: Release verify 23
+
+on:
+  push:
+    branches: [ci/android-emulator]
+    paths:
+      - "ci/rel/rel23.sh"
+      - ".github/workflows/rel23.yml"
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: "رابط الـAPK. الافتراضي v1.0.12-test26 x86_64."
+        required: false
+        default: ""
+      expect_vc:
+        description: "versionCode المضبوط المطلوب (بوابة تطابق تام)."
+        required: false
+        default: "4029"
+      min_vc:
+        description: "أقل versionCode مقبول (test22 = 4021، +26 = 4026)."
+        required: false
+        default: "4029"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rel-shots23
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: تنزيل الـAPK المسلَّم من الـrelease
+        run: |
+          URL="${{ inputs.apk_url || 'https://github.com/ahmed-sanosy-dev/Quranify-App/releases/download/v1.0.12-test26/app-x86_64-release.apk' }}"
+          mkdir -p apk
+          curl -sSL -o apk/app-x86_64-release.apk "$URL"
+          ls -l apk/
+          sha256sum apk/app-x86_64-release.apk | tee apk/sha256.txt
+          echo "## apk_url: $URL" >> "$GITHUB_STEP_SUMMARY"
+          cat apk/sha256.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: تفعيل KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: التحقق على الجهاز
+        uses: ReactiveCircus/android-emulator-runner@v2
+        env:
+          APK_PATH: apk/app-x86_64-release.apk
+          EVIDENCE: artifacts
+          EXPECT_ICONS: '8'
+          MIN_VC: ${{ inputs.min_vc || '4029' }}
+          EXPECT_VC: ${{ inputs.expect_vc || '4029' }}
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 900
+          cores: 4
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none -camera-front none -dns-server 8.8.8.8
+          script: bash ci/rel/rel23.sh
+      - name: حفظ الدليل على فرع evidence/rel
+        if: always()
+        run: |
+          git config user.name "emulator-harness"
+          git config user.email "emulator-harness@users.noreply.github.com"
+          git checkout -B evidence/rel23
+          git add -f artifacts
+          git commit -m "evidence: release verify run ${GITHUB_RUN_ID}" || echo "لا تغييرات"
+          git push -f origin evidence/rel23
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-rel23
+          path: artifacts
+          if-no-files-found: warn

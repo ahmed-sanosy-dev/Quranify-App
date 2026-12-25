@@ -1,0 +1,210 @@
+#!/usr/bin/env bash
+# mk1 = يمشي على تطبيق com.mkresto (React Native/Hermes) ويصوّر كل خطوة من الجهاز نفسه.
+#  مش جزء من شغل ترتيل ومش بيلمسه. مفيش أي بيانات عميل مكتوبة في السكربت:
+#  اسم الفرع بيتبعت وقت التشغيل في BRANCH_MATCH (input في الـworkflow).
+#  القياس من الصور: adb exec-out screencap -p. مفيش WebView ولا preview.
+set +e
+APP=com.mkresto
+DIR="${EVIDENCE:-artifacts}/shots"
+mkdir -p "$DIR"
+APK="${APK_PATH:-apk/app.apk}"
+VLABEL="walk1"
+say() { echo "$*"; echo "$*" >> "$DIR/say.log"; }
+adb_() { timeout 30 adb "$@"; }
+hard() { if [ "$SECONDS" -gt "${HARD_LIMIT:-1500}" ]; then say "  HARD_STOP=elapsed_${SECONDS}s"; restore; exit 0; fi; }
+restore() {
+  adb_ shell settings put global hide_error_dialogs 0 >/dev/null 2>&1
+  adb_ shell wm density reset >/dev/null 2>&1
+  adb_ shell wm size reset >/dev/null 2>&1
+  say "  hide_error_dialogs_restored=$(adb_ shell settings get global hide_error_dialogs 2>/dev/null | tr -d '\r')"
+  say "  density_restored=$(adb_ shell wm density 2>/dev/null | tr -d '\r' | tr '\n' ' ')"
+}
+shot() { timeout 40 adb exec-out screencap -p > "$DIR/$1.png" 2>/dev/null; say "  shot=$1.png md5=$(md5sum "$DIR/$1.png" 2>/dev/null | cut -c1-8) bytes=$(stat -c%s "$DIR/$1.png" 2>/dev/null)"; }
+tapxy() { set -- $1; adb_ shell input tap "$1" "$2" >/dev/null 2>&1; }
+topactivity() { adb_ shell dumpsys activity activities 2>/dev/null | tr -d '\r' | grep -m1 'topResumedActivity' | cut -c1-140; }
+
+say "== ${VLABEL}: مشي على تطبيق المطعم وتصوير كل خطوة من الجهاز =="
+say "  harness_sha=$(git rev-parse HEAD 2>/dev/null | tr -d '\r\n')"
+if [ -f "$APK" ]; then
+  say "  apk_file_sha256=$(sha256sum "$APK" | cut -d' ' -f1)"
+  say "  apk_file_bytes=$(stat -c%s "$APK")"
+else
+  say "  RESULT=BLOCKED apk_missing path=${APK}"; exit 0
+fi
+if [ -n "${EXPECT_SHA:-}" ]; then
+  GOT="$(sha256sum "$APK" | cut -d' ' -f1)"
+  say "  apk_sha_gate=$( [ "$GOT" = "$EXPECT_SHA" ] && echo MATCH || echo MISMATCH ) expected=${EXPECT_SHA}"
+  [ "$GOT" = "$EXPECT_SHA" ] || { say "  RESULT=BLOCKED wrong_sha got=${GOT}"; exit 0; }
+fi
+if [ -n "${EXPECT_BYTES:-}" ]; then
+  GOTB="$(stat -c%s "$APK")"
+  say "  apk_bytes_gate=$( [ "$GOTB" = "$EXPECT_BYTES" ] && echo MATCH || echo MISMATCH ) expected=${EXPECT_BYTES}"
+  [ "$GOTB" = "$EXPECT_BYTES" ] || { say "  RESULT=BLOCKED wrong_bytes got=${GOTB}"; exit 0; }
+fi
+
+cat > "$DIR/uix.py" <<'PYEOF'
+import re, sys
+def nodes(path):
+    t = open(path, encoding="utf-8", errors="replace").read()
+    out = []
+    for tag in re.findall(r"<node\b[^>]*>", t, re.S):
+        a = dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tag))
+        desc = a.get("content-desc") or ""
+        for k, v in (("&#10;", "\n"), ("&amp;", "&"), ("&quot;", '"'), ("&lt;", "<"),
+                     ("&gt;", ">"), ("&#39;", "'"), ("&apos;", "'")):
+            desc = desc.replace(k, v)
+        m = re.match(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]", a.get("bounds") or "")
+        out.append(dict(desc=desc, text=a.get("text") or "", cls=a.get("class") or "",
+                        clickable=a.get("clickable") == "true",
+                        box=tuple(int(x) for x in m.groups()) if m else None))
+    return out
+cmd, path = sys.argv[1], sys.argv[2]
+ns = nodes(path)
+def lab(n): return (n["desc"] or n["text"] or "").strip()
+def ctr(b): return "%d %d" % ((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
+def hits(needle):
+    return [n for n in ns if n["box"] and needle in lab(n)]
+if cmd == "has":
+    print("YES" if hits(sys.argv[3]) else "NO")
+elif cmd == "count":
+    print(len(hits(sys.argv[3])))
+elif cmd == "tap":
+    h = hits(sys.argv[3])
+    h.sort(key=lambda n: (n["box"][1], -n["box"][2]))
+    print(ctr(h[0]["box"]) if h else "NONE")
+elif cmd == "all":
+    for n in ns:
+        v = lab(n)
+        if v: print("%s | %s | %s | clickable=%s" % (n["box"], v[:120].replace("\n", "/"), n["cls"].split(".")[-1], n["clickable"]))
+elif cmd == "tabs":
+    # ترتيب العناصر القابلة للدوس في آخر ٣٠٠ بكسل من الشاشة: إحداثي x بيكشف اتجاه الواجهة (RTL ولا LTR)
+    h = [n for n in ns if n["box"] and n["box"][1] >= 2000 and lab(n)]
+    h.sort(key=lambda n: n["box"][0])
+    print(" ; ".join("%s@x%d" % (lab(n)[:18], (n["box"][0] + n["box"][2]) // 2) for n in h))
+elif cmd == "clip":
+    W, H = int(sys.argv[3]), int(sys.argv[4])
+    bad = [n for n in ns if n["box"] and (n["box"][0] < 0 or n["box"][1] < 0 or n["box"][2] > W or n["box"][3] > H) and lab(n)]
+    print("clipped_nodes=%d" % len(bad))
+    for n in bad[:6]:
+        print("  clip=%s | %s" % (n["box"], lab(n)[:70].replace("\n", "/")))
+elif cmd == "firstrow":
+    # أول صف قابل للدوس في منطقة المحتوى (مش شريط سفلي) — للدوس على أي عنصر منيو بدون كتابة اسمه
+    ymin, ymax = int(sys.argv[3]), int(sys.argv[4])
+    h = [n for n in ns if n["box"] and n["clickable"] and ymin <= n["box"][1] <= ymax and n["box"][3] - n["box"][1] >= 60]
+    h.sort(key=lambda n: n["box"][1])
+    print(("%s | %s" % (ctr(h[0]["box"]), lab(h[0])[:40])) if h else "NONE")
+PYEOF
+ui() { python3 "$DIR/uix.py" "$@"; }
+say "  uix_selfcheck=$(python3 -c 'import py_compile,sys;py_compile.compile(sys.argv[1],doraise=True);print("OK")' "$DIR/uix.py" 2>/dev/null || echo FAIL)"
+
+dumpx() {
+  local name="$1" tries="${2:-5}" k=0 sz path
+  while [ $k -lt "$tries" ]; do
+    k=$((k+1)); hard
+    for path in /sdcard/w.xml /data/local/tmp/w.xml; do
+      adb_ shell rm -f "$path" >/dev/null 2>&1
+      if [ "$k" -ge 3 ]; then
+        timeout 40 adb shell uiautomator dump --compressed "$path" >/dev/null 2>&1
+      else
+        timeout 40 adb shell uiautomator dump "$path" >/dev/null 2>&1
+      fi
+      sz="$(adb_ shell stat -c '%s' "$path" 2>/dev/null | tr -d '\r')"
+      if [ -n "${sz:-}" ] && [ "${sz:-0}" -gt 300 ]; then
+        adb_ shell cat "$path" > "$DIR/$name.xml" 2>/dev/null
+        say "  dump_$name=ok try=$k bytes=$sz"
+        return 0
+      fi
+    done
+    sleep 2
+  done
+  printf '<hierarchy></hierarchy>' > "$DIR/$name.xml"
+  say "  dump_$name=FAIL tries=$tries"
+  return 1
+}
+
+# تدوس على نص، وتعيد المحاولة لحد ما النص يظهر (أو tries تخلص)
+tap_when() {
+  local label="$1" name="$2" tries="${3:-8}" k=0 XY
+  while [ $k -lt "$tries" ]; do
+    k=$((k+1)); hard
+    dumpx "$name" 3 >/dev/null 2>&1
+    XY="$(ui tap "$DIR/$name.xml" "$label")"
+    if [ "$XY" != "NONE" ]; then
+      say "  tap_${name}=\"${label}\"@${XY} try=${k}"
+      tapxy "$XY"
+      return 0
+    fi
+    sleep 2
+  done
+  say "  tap_${name}=NOTFOUND label=\"${label}\" tries=${tries}"
+  return 1
+}
+
+
+adb_ shell settings put global hide_error_dialogs 1 >/dev/null 2>&1
+say "== mk3: نسخة 1.1.1 — المنيو من الـAPI، وفشل الشبكة =="
+GOT="$(sha256sum "$APK" | cut -d' ' -f1)"
+say "  apk_file_sha256=$GOT"
+say "  apk_sha_gate=$( [ "$GOT" = "$EXPECT_SHA" ] && echo MATCH || echo MISMATCH )"
+[ "$GOT" = "$EXPECT_SHA" ] || { say "  RESULT=BLOCKED wrong_sha"; exit 0; }
+
+timeout 240 adb install -r "$APK" > "$DIR/install.txt" 2>&1
+say "  install=$(tr -d '\r' < "$DIR/install.txt" | tr '\n' ' ' | cut -c1-120)"
+say "  pkg_after_install=$(adb_ shell dumpsys package $APP 2>/dev/null | tr -d '\r' | grep -E 'versionCode|versionName|lastUpdateTime' | tr '\n' ' ' | cut -c1-200)"
+adb_ shell pm clear $APP >/dev/null 2>&1
+adb_ shell settings put system font_scale 1.0 >/dev/null 2>&1
+adb_ shell wm density 443 >/dev/null 2>&1; sleep 3
+say "  density=$(adb_ shell wm density 2>/dev/null | tr -d '\r' | tr '\n' ' ')"
+
+goto_menu() {
+  local tag="$1" i
+  adb_ shell am force-stop $APP >/dev/null 2>&1; sleep 2
+  adb_ shell am start -W -n "$APP/.MainActivity" >/dev/null 2>&1
+  sleep 6
+  dumpx "start_$tag" 4
+  say "  start_${tag}_labels=$(ui all "$DIR/start_$tag.xml" | head -10 | tr '\n' ';' | cut -c1-400)"
+  tap_when "ابدأ الطلب" "s_$tag" 5; sleep 3
+  dumpx "br_$tag" 4
+  say "  branches_${tag}=$(ui all "$DIR/br_$tag.xml" | head -14 | tr '\n' ';' | cut -c1-500)"
+  if [ -n "${BRANCH_MATCH:-}" ]; then tap_when "$BRANCH_MATCH" "b_$tag" 4; else
+    ROW="$(ui firstrow "$DIR/br_$tag.xml" 600 1900)"; say "  branch_fallback=$ROW"
+  fi
+  sleep 3
+  tap_when "كمّل للمنيو" "m_$tag" 5; sleep 5
+  dumpx "menu_$tag" 5
+}
+
+say "== أونلاين: منيو الفرع =="
+goto_menu on
+shot 01_menu_online
+say "  menu_labels=$(ui all "$DIR/menu_on.xml" | head -30 | tr '\n' ';' | cut -c1-900)"
+say "  has_old_item=$(ui has "$DIR/menu_on.xml" "كلاسيك برجر")"
+say "  has_demo_banner=$(ui has "$DIR/menu_on.xml" "بيانات تجريبية")"
+say "  clip_menu=$(ui clip "$DIR/menu_on.xml" 1080 2400 | tr '\n' ';')"
+say "  chips_line=$(ui tabs "$DIR/menu_on.xml")"
+
+say "== الشبكة مقطوعة =="
+adb_ shell svc wifi disable >/dev/null 2>&1
+adb_ shell svc data disable >/dev/null 2>&1
+adb_ shell cmd connectivity airplane-mode enable >/dev/null 2>&1
+sleep 5
+say "  airplane=$(adb_ shell settings get global airplane_mode_on 2>/dev/null | tr -d '\r')"
+say "  wifi=$(adb_ shell settings get global wifi_on 2>/dev/null | tr -d '\r')"
+say "  ping=$(adb_ shell ping -c 1 -W 2 8.8.8.8 2>&1 | tail -2 | tr '\n' ' ' | cut -c1-120)"
+
+goto_menu off
+shot 02_menu_offline
+say "  offline_labels=$(ui all "$DIR/menu_off.xml" | head -20 | tr '\n' ';' | cut -c1-700)"
+say "  offline_has_retry=$(ui has "$DIR/menu_off.xml" "حاول")"
+say "  offline_has_items=$(ui has "$DIR/menu_off.xml" "ج.م")"
+say "  offline_has_chips=$(ui has "$DIR/menu_off.xml" "برجر")"
+
+adb_ shell cmd connectivity airplane-mode disable >/dev/null 2>&1
+adb_ shell svc wifi enable >/dev/null 2>&1
+adb_ shell svc data enable >/dev/null 2>&1
+sleep 3
+say "  network_restored=1"
+adb_ shell logcat -d -v time > "$DIR/logcat.txt" 2>/dev/null
+say "  fatal_count=$(tr -d '\r' < "$DIR/logcat.txt" | grep -c 'FATAL EXCEPTION')"
+restore
+say "== نهاية mk3 =="

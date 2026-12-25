@@ -1,0 +1,704 @@
+#!/usr/bin/env bash
+# v13 = rel12 + بوابتين على معيار القبول اللي أحمد بيشوفه (قرار الـmain):
+#   (١) card_strip_stddev > 0.30 ⇒ RESULT=CARD_BLEED + كروب ٢× للكارت.
+#       (card_bleed_px القديم كان بيقيس حد الكارت نفسه — اتشال. الجديد تباين شريط جوه
+#        الكارت: v1.0.11 = 0.93/1.10 (نص شبح) · v1.0.12 = 0.00 (جدار مصمت).
+#        ولو gap_px >= 60 (النص مش واصل للكارت) ⇒ card_strip_stddev=N/A مش PASS.)
+#   (٢) البوابة الهندسية: card_top − last_ink ≥ 8px ⇒ وإلا RESULT=LINE_CLIPPED.
+#       (وسيط ارتفاع السطور ونسبته بيتسجلوا كـline_band_ratio للتشخيص بس — مش بيحكموا،
+#        لأن ارتفاع السطر بيتغير بالتشكيل مش بطوله.)
+#   (٣) بلاش A/B خالص (قرار الـmain): «الكارت بيطفو» مرجّح، والبوابة الهندسية هي الحكم.
+# v12 = rel11 + اللي اتكشف من run 49979097749 (v1.0.11/4015):
+#   (أ) بوابة نسخة: أي versionCode < 4016 ⇒ RESULT=BLOCKED wrong_version (1.0.12+19 = 4019).
+#   (ب) سلسلة سبب الإشعار: media_session → activity services → manifest → logcat من لحظة الدوسة.
+#   (ج) A/B بالصوت: لقطة واقف/شغال لنفس الصفحة + رقم الصفحة من الشجرة (هل الصفحة بتتقلّص؟).
+#   (د) الفريمات: الطبقة بالاسم (SurfaceView) + فشل بصوت عالي لو InputSink أو sf_frames=0.
+#   (هـ) card_bleed_px: بكسل جوه الكارت في هامشه الفاضي أفتح من الخلفية = نص بيبان من وره الكارت.
+# v11 = نفس rel10.sh بالحرف + إصلاح باگ الهارنس اللي وقّف run 49976648919:
+#   rel10.sh بينادي $DIR/uix.py ومكانش بيكتبه أصلاً ⇒ كل نداء بيرجع فاضي ⇒
+#   tapxy "" كان بيدوس في الفراغ و7 dumps طلعوا متطابقين و RESULT=BLOCKED start_app.
+#   التصحيح: بلوك uix.py رجع زي rel9 + أي خرج فاضي بيتعامل كـ NONE + تحقق إن
+#   الدايلوج اختفى فعلاً بعد الدوسة + fallback مسجّل (pm grant) لو الدايلوج عاند.
+# v10 — أربعة قياسات على v1.0.11:
+#  1) صفحة مليانة: سحبات لقدام (200→900) من البقرة ص2 لحد صفحة فيها نص كتير،
+#     وبعدها هندسة الكارت + شريط الصفحة السفلي بالبكسل.
+#  2) زمن الفريمات الحقيقي: dumpsys SurfaceFlinger --latency (gfxinfo مش شايف Flutter).
+#  3) هل الصفحة ثابتة: سحب رأسي ومقارنة md5.
+#  4) إشعار المشغّل: actions= / style= / compactActions من dumpsys notification --noredact،
+#     ولو فيه أزرار ندوس واحد منها من الدرج ونقيس.
+set +e
+APP=com.tarteel.app
+DIR="${EVIDENCE:-artifacts}/shots"
+mkdir -p "$DIR"
+APK="${APK_PATH:-apk/app-x86_64-release.apk}"
+HARNESS_SHA="$(git rev-parse HEAD 2>/dev/null | tr -d '\r\n')"
+VLABEL="v22"
+say() { echo "$*"; echo "$*" >> "$DIR/say.log"; }
+adb_() { timeout 25 adb "$@"; }
+hard() { if [ "$SECONDS" -gt "${HARD_LIMIT:-1800}" ]; then say "  HARD_STOP=elapsed_${SECONDS}s"; restore; exit 0; fi; }
+restore() { adb_ shell settings put global hide_error_dialogs 0 >/dev/null 2>&1; say "  hide_error_dialogs_restored=$(adb_ shell settings get global hide_error_dialogs 2>/dev/null | tr -d '\r')"; }
+# قاعدة التسخين (مقاسة، مش تقدير): في رن 50028243321 — A1 أبطأ من A2 بـ11.3٪ وP1 أبطأ من P2
+# بـ10.0٪، نفس الاتجاه في النسختين. ده أثر أول تحميل للصفحة والخط، مش ضوضاء عشوائية.
+# القاعدة: أي سلّم أول في جلسة بيتشال من الحساب، أو يتعمل سلّم تسخين قبله وميتحسبش.
+# (السكربت ده فحص بصري بدون سلالم؛ القاعدة مطبوعة في اللوج كـwarmup_rule عشان تفضل مع الدليل.)
+say "== v22: قياس على الجهاز (test26) — دوسة آية · مشاركة كصورة · تكرار · تتبّع تلقائي · علامة المتابعة =="
+say "  harness_sha=${HARNESS_SHA:-UNKNOWN}"
+if [ -n "${APK:-}" ] && [ -f "$APK" ]; then
+  say "  apk_file_sha256=$(sha256sum "$APK" | cut -d' ' -f1)"
+  say "  apk_file_bytes=$(stat -c%s "$APK")"
+fi
+
+UX="$DIR/uix.py"
+cat > "$UX" <<'PYEOF'
+import re, sys
+def nodes(path):
+    t = open(path, encoding="utf-8", errors="replace").read()
+    out = []
+    for tag in re.findall(r"<node\b[^>]*>", t, re.S):
+        a = dict(re.findall(r'([a-zA-Z:_-]+)="([^"]*)"', tag))
+        desc = a.get("content-desc") or ""
+        for k, v in (("&#10;", "\n"), ("&amp;", "&"), ("&quot;", '"'), ("&lt;", "<"),
+                     ("&gt;", ">"), ("&#39;", "'"), ("&apos;", "'")):
+            desc = desc.replace(k, v)
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", a.get("bounds") or "")
+        out.append(dict(desc=desc, text=a.get("text") or "",
+                        box=tuple(int(x) for x in m.groups()) if m else None,
+                        clickable=a.get("clickable") == "true"))
+    return out
+cmd, path = sys.argv[1], sys.argv[2]
+ns = nodes(path)
+def labels(n): return [v for v in (n["desc"], n["text"]) if v]
+def sel(needle, exact, only_clickable):
+    r = []
+    for n in ns:
+        if not n["box"]: continue
+        ok = any((v == needle) if exact else (needle in v) for v in labels(n))
+        if ok and (n["clickable"] or not only_clickable): r.append(n)
+    r.sort(key=lambda n: n["box"][1]); return r
+def ctr(b): return "%d %d" % ((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
+def pick(needle):
+    for ex, cl in ((True, False), (True, True), (False, True)):
+        h = sel(needle, ex, cl)
+        if h: return ctr(h[0]["box"])
+    return "NONE"
+if cmd == "has":
+    print("YES" if sel(sys.argv[3], False, False) else "NO")
+elif cmd == "count":
+    print(len(sel(sys.argv[3], False, False)))
+elif cmd == "tap":
+    print(pick(sys.argv[3]))
+elif cmd == "nav":
+    needle, ymin = sys.argv[3], int(sys.argv[4])
+    h = [n for n in ns if n["box"] and n["box"][1] >= ymin and any(v.strip() == needle for v in labels(n))]
+    h.sort(key=lambda n: n["box"][1]); print(ctr(h[0]["box"]) if h else "NONE")
+elif cmd == "name":
+    needle, ymin = sys.argv[3], int(sys.argv[4])
+    h = [n for n in ns if n["box"] and n["box"][1] >= ymin and any(needle in v for v in labels(n))]
+    h.sort(key=lambda n: n["box"][1]); print(ctr(h[0]["box"]) if h else "NONE")
+elif cmd == "all":
+    for n in ns:
+        v = (n["desc"] or n["text"] or "").strip()
+        if v: print("%s | %s" % (n["box"], v[:170]))
+PYEOF
+ui() { python3 "$UX" "$@"; }
+say "  uix_selfcheck=$(python3 -c 'import py_compile,sys;py_compile.compile(sys.argv[1],doraise=True);print("OK")' "$UX" 2>/dev/null || echo FAIL)"
+[ ! -s "$UX" ] && { say "  RESULT=BLOCKED uix_missing"; restore; exit 0; }
+
+cat > "$DIR/measure2.py" <<'PYEOF'
+import sys
+from collections import deque
+try:
+    from PIL import Image
+except Exception:
+    print("MEASURE=NO_PIL"); sys.exit(0)
+im = Image.open(sys.argv[1]).convert("RGB")
+W, H = im.size
+px = im.load()
+def is_accent(x, y):
+    r, g, b = px[x, y]
+    return abs(r - 47) <= 34 and abs(g - 216) <= 34 and abs(b - 168) <= 34
+S = 4
+w, h = W // S, H // S
+seen = [[False] * w for _ in range(h)]
+boxes = []
+for y in range(h):
+    for x in range(w):
+        if seen[y][x] or not is_accent(x * S, y * S): continue
+        q = deque([(x, y)]); seen[y][x] = True
+        n = 0; minx = maxx = x; miny = maxy = y
+        while q:
+            cx, cy = q.popleft(); n += 1
+            if cx < minx: minx = cx
+            if cx > maxx: maxx = cx
+            if cy < miny: miny = cy
+            if cy > maxy: maxy = cy
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = cx + dx, cy + dy
+                if 0 <= nx < w and 0 <= ny < h and not seen[ny][nx] and is_accent(nx * S, ny * S):
+                    seen[ny][nx] = True; q.append((nx, ny))
+        boxes.append((n, minx * S, miny * S, maxx * S, maxy * S))
+# الزرار ممكن يبقى دايرة مليانة أو إطار مفرّغ: بنقبل أي كتلة >= 40x40 في نطاق الكارت.
+btn = [b for b in boxes if (b[3] - b[1]) >= 40 and (b[4] - b[2]) >= 40 and b[2] >= int(H * 0.5)]
+btn.sort(key=lambda b: -b[0])
+if btn:
+    n, ax1, ay1, ax2, ay2 = btn[0]
+    print("button_box=%d,%d,%d,%d" % (ax1, ay1, ax2, ay2))
+    print("button_center=%d %d" % ((ax1 + ax2) // 2, (ay1 + ay2) // 2))
+else:
+    print("button_box=NONE")
+def border(y):
+    n = 0
+    for x in range(40, W - 40, 2):
+        r, g, b = px[x, y]
+        if abs(r - 12) <= 14 and abs(g - 46) <= 14 and abs(b - 36) <= 14: n += 1
+    return n
+long_rows = [y for y in range(int(H * 0.45), H) if border(y) > 200]
+card_top = card_bottom = bar_top = None
+if long_rows:
+    groups = []
+    cur = [long_rows[0]]
+    for y in long_rows[1:]:
+        if y - cur[-1] <= 4: cur.append(y)
+        else: groups.append(cur); cur = [y]
+    groups.append(cur)
+    # كل حد = مجموعة صفوف متلاصقة. الكارت = أول مجموعتين (حد علوي وحد سفلي)،
+    # والمجموعة اللي بعدها = حد شريط الصفحة السفلي.
+    if len(groups) >= 3:
+        card_top = groups[0][0]; card_bottom = groups[1][-1]; bar_top = groups[2][0]
+    elif len(groups) == 2:
+        card_top = groups[0][0]; card_bottom = groups[1][-1]; bar_top = None
+    elif len(groups) == 1:
+        card_top = None; card_bottom = None; bar_top = groups[0][0]
+print("card_top=%s" % (card_top if card_top is not None else "NONE"))
+print("card_bottom=%s" % (card_bottom if card_bottom is not None else "NONE"))
+print("card_height_px=%s" % ((card_bottom - card_top) if (card_top is not None and card_bottom is not None) else "NONE"))
+print("bar_top=%s" % (bar_top if bar_top is not None else "NONE"))
+print("gap_card_to_bar=%s" % ((bar_top - card_bottom) if (bar_top is not None and card_bottom is not None) else "NONE"))
+def ink(y):
+    n = 0
+    for x in range(40, W - 40, 2):
+        r, g, b = px[x, y]
+        if r > 150 and g > 140 and b > 120: n += 1
+    return n
+limit = card_top if card_top is not None else int(H * 0.90)
+ink_rows = [y for y in range(200, limit) if ink(y) >= 8]
+if ink_rows:
+    last = max(ink_rows)
+    print("last_ink_y=%d" % last)
+    print("gap_px=%s" % ((card_top - last) if card_top is not None else "NONE"))
+    print("overlap_px=%s" % (max(0, last - card_top) if card_top is not None else "NONE"))
+else:
+    print("last_ink_y=NONE"); print("gap_px=NONE"); print("overlap_px=NONE")
+print("card_present=%s" % ("YES" if card_top is not None else "NO"))
+# إطار الصفحة: أول خط حدود في النص العلوي، وآخر خط قبل الشريط السفلي
+upper = [y for y in range(100, int(H * 0.35)) if border(y) > 200]
+print("page_frame_top=%s" % (min(upper) if upper else "NONE"))
+frame_bottom = bar_top
+print("page_frame_bottom=%s" % (frame_bottom if frame_bottom is not None else "NONE"))
+if card_top is not None and frame_bottom is not None and upper:
+    ph = frame_bottom - min(upper)
+    ch = card_bottom - card_top
+    print("page_band_height=%d" % ph)
+    print("card_of_page_pct=%.1f" % (100.0 * ch / ph))
+# إطار الصفحة بلونه (42,56,52) — لون مختلف عن لون الكارت (12,46,36)
+def frame_px(y):
+    n = 0
+    for x in range(0, W, 2):
+        r, g, b = px[x, y]
+        if abs(r - 42) <= 12 and abs(g - 56) <= 12 and abs(b - 52) <= 12: n += 1
+    return n
+frows = [y for y in range(100, H) if frame_px(y) > 200]
+frame_top = frame_bottom = None
+fgroups = []
+if frows:
+    cur = [frows[0]]
+    for y in frows[1:]:
+        if y - cur[-1] <= 4: cur.append(y)
+        else: fgroups.append(cur); cur = [y]
+    fgroups.append(cur)
+    print("frame_row_groups=%s" % ",".join("%d-%d" % (g[0], g[-1]) for g in fgroups[:6]))
+    frame_top = fgroups[0][0]; frame_bottom = fgroups[-1][-1]
+print("frame_top=%s" % (frame_top if frame_top is not None else "NONE"))
+print("frame_bottom=%s" % (frame_bottom if frame_bottom is not None else "NONE"))
+if frame_top is not None and frame_bottom is not None and card_top is not None and frame_bottom > frame_top:
+    fband = frame_bottom - frame_top
+    print("frame_band_px=%d" % fband)
+    print("card_of_frame_pct=%.1f" % (100.0 * (card_bottom - card_top) / fband))
+else:
+    print("frame_band_px=NONE"); print("card_of_frame_pct=NONE")
+
+# ظل تحت الكارت؟ صفوف أغمق من خلفية الصفحة (6,18,15) بين آخر الكارت والشريط
+if card_top is not None and frame_bottom is not None:
+    shadow_rows = []
+    for y in range(card_bottom + 1, frame_bottom):
+        n = 0
+        for x in range(60, W - 60, 2):
+            r, g, b = px[x, y]
+            if r <= 3 and g <= 10 and b <= 8: n += 1
+        if n > 300: shadow_rows.append(y)
+    print("shadow_rows=%d" % len(shadow_rows))
+    print("shadow_width_px=%s" % ((max(shadow_rows) - min(shadow_rows)) if shadow_rows else 0))
+else:
+    print("shadow_rows=NONE"); print("shadow_width_px=NONE")
+# آخر سطر مقطوع؟ كتل النص فوق الكارت ومقارنة آخر كتلة بوسيط السطور
+def ink_row(y):
+    n = 0
+    for x in range(40, W - 40, 2):
+        r, g, b = px[x, y]
+        if r > 150 and g > 140 and b > 120: n += 1
+    return n
+limit_y = card_top if card_top is not None else int(H * 0.90)
+lbands = []
+lcur = []
+for y in range(200, limit_y):
+    if ink_row(y) >= 8: lcur.append(y)
+    else:
+        if lcur: lbands.append((lcur[0], lcur[-1])); lcur = []
+if lcur: lbands.append((lcur[0], lcur[-1]))
+lheights = [b[1] - b[0] + 1 for b in lbands]
+print("line_bands=%d" % len(lbands))
+if len(lbands) >= 3:
+    lmed = sorted(lheights[:-1])[len(lheights[:-1]) // 2]
+    llast = lheights[-1]
+    print("line_band_median_px=%d" % lmed)
+    print("last_line_band_px=%d" % llast)
+    print("line_band_ratio=%.2f" % (float(llast) / lmed if lmed else 0.0))
+else:
+    print("line_band_median_px=NONE"); print("last_line_band_px=NONE"); print("line_band_ratio=NONE")
+
+# نص الصفحة بيبان جوه الكارت؟ مش لون — تباين. شريط جوه الكارت بره اللافتات والزرار:
+# جدار مصمت = انحراف معياري ~0، ونص شبح = تباين. (v1.0.11: 0.93/1.10 · v1.0.12: 0.00)
+gap_for_strip = (card_top - last) if (card_top is not None and 'last' in dir()) else None
+if card_top is not None and card_bottom is not None and gap_for_strip is not None and gap_for_strip < 60:
+    svals = []
+    y_end = min(card_bottom - 39, 2045)
+    for y in range(card_top + 12, y_end):
+        for x in range(95, 360):
+            r, g, b = px[x, y]
+            svals.append(max(r, g, b))
+    if len(svals) > 100:
+        mean = sum(svals) / float(len(svals))
+        var = sum((v - mean) ** 2 for v in svals) / float(len(svals))
+        print("card_strip_n=%d" % len(svals))
+        print("card_strip_mean=%.2f" % mean)
+        print("card_strip_stddev=%.2f" % (var ** 0.5))
+        print("card_strip_max=%d" % max(svals))
+        print("card_strip_applicable=YES")
+    else:
+        print("card_strip_n=0"); print("card_strip_mean=NONE"); print("card_strip_stddev=NONE"); print("card_strip_max=NONE")
+else:
+    print("card_strip_applicable=NO")
+    print("card_strip_n=0"); print("card_strip_mean=N/A"); print("card_strip_stddev=N/A"); print("card_strip_max=N/A")
+print("screen=%dx%d" % (W, H))
+PYEOF
+
+# زمن الفريمات من SurfaceFlinger: أول سطر = فترة التحديث، وبعده صفوف
+# "desired actual ready". بنحسب الفرق بين actual المتتالية.
+cat > "$DIR/sf.py" <<'PYEOF'
+import sys
+lines = [l.strip() for l in open(sys.argv[1], encoding="utf-8", errors="replace").read().splitlines() if l.strip()]
+if not lines or not lines[0].isdigit():
+    print("sf_refresh_ns=NONE"); print("sf_frames=0"); sys.exit(0)
+refresh = int(lines[0])
+print("sf_refresh_ns=%d" % refresh)
+print("sf_refresh_ms=%.2f" % (refresh / 1e6))
+ts = []
+for l in lines[1:]:
+    p = l.split()
+    if len(p) < 3: continue
+    try:
+        d, a, r = int(p[0]), int(p[1]), int(p[2])
+    except Exception:
+        continue
+    t = a if a > 0 else (r if r > 0 else 0)
+    if t > 0: ts.append(t)
+ts.sort()
+print("sf_frames=%d" % len(ts))
+if len(ts) >= 3:
+    d = [(ts[i + 1] - ts[i]) / 1e6 for i in range(len(ts) - 1)]
+    d.sort()
+    def pct(q):
+        i = min(len(d) - 1, int(q * len(d)))
+        return d[i]
+    print("sf_p50_ms=%.1f" % pct(0.50))
+    print("sf_p90_ms=%.1f" % pct(0.90))
+    print("sf_p95_ms=%.1f" % pct(0.95))
+    print("sf_p99_ms=%.1f" % pct(0.99))
+    print("sf_max_ms=%.1f" % d[-1])
+    print("sf_over_16ms=%d" % sum(1 for x in d if x > 16.67))
+    print("sf_over_33ms=%d" % sum(1 for x in d if x > 33.33))
+    print("sf_janky_over_1_5x=%d" % sum(1 for x in d if x > 1.5 * refresh / 1e6))
+PYEOF
+
+# أزرار إشعار المشغّل من dumpsys notification --noredact
+cat > "$DIR/gfx.py" <<'PYEOF'
+import sys
+rows = []
+started = False
+for l in open(sys.argv[1], encoding="utf-8", errors="replace"):
+    l = l.strip()
+    if l.startswith("---PROFILEDATA---"):
+        started = not started
+        continue
+    if not started or not l or l.startswith("Flags") or l.startswith("IntendedVsync"):
+        continue
+    p = l.split(",")
+    if len(p) < 3:
+        continue
+    try:
+        rows.append(int(p[1]))
+    except Exception:
+        pass
+print("gfx_frames=%d" % len(rows))
+if len(rows) >= 3:
+    rows.sort()
+    def pct(q):
+        return rows[min(len(rows) - 1, int(q * len(rows)))]
+    print("gfx_p50_ns=%d" % pct(0.50))
+    print("gfx_p99_ns=%d" % pct(0.99))
+PYEOF
+
+cat > "$DIR/e2e.py" <<'PYEOF'
+import sys
+vals = []
+for l in open(sys.argv[1], encoding="utf-8", errors="replace"):
+    l = l.strip()
+    if l.isdigit():
+        vals.append(int(l))
+print("e2e_n=%d" % len(vals))
+if vals:
+    vals.sort()
+    def pct(q):
+        return vals[min(len(vals) - 1, int(q * len(vals)))]
+    print("e2e_median_ms=%d" % pct(0.50))
+    print("e2e_p90_ms=%d" % pct(0.90))
+    print("e2e_max_ms=%d" % vals[-1])
+PYEOF
+
+cat > "$DIR/head.py" <<'PYEOF'
+import sys, hashlib
+from PIL import Image
+im = Image.open(sys.argv[1]).convert("RGB")
+c = im.crop((int(im.width * 0.17), int(im.height * 0.055), int(im.width * 0.83), int(im.height * 0.125)))
+print("header_md5=%s" % hashlib.md5(c.tobytes()).hexdigest()[:8])
+if len(sys.argv) > 2:
+    c.save(sys.argv[2])
+PYEOF
+
+cat > "$DIR/ms.py" <<'PYEOF'
+import sys, re
+t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+m = re.search(r"Sessions Stack - have (\d+) sessions", t)
+print("ms_sessions_total=%s" % (m.group(1) if m else "NONE"))
+lines = t.splitlines()
+start = None
+for i, l in enumerate(lines):
+    if "media-session com.tarteel.app" in l:
+        start = i; break
+if start is None:
+    print("ms_tarteel_session=NO")
+    sys.exit(0)
+print("ms_tarteel_session=YES")
+blk = lines[start:start + 16]
+def g(pat, label):
+    for l in blk:
+        mm = re.search(pat, l)
+        if mm:
+            print("%s=%s" % (label, mm.group(1).strip())); return
+    print("%s=NONE" % label)
+g(r"ownerPid=(\d+)", "ms_owner_pid")
+g(r"active=(\w+)", "ms_active")
+g(r"flags=(\d+)", "ms_flags")
+g(r"controllers: (\d+)", "ms_controllers")
+g(r"state=PlaybackState \{state=([A-Z]+)\((\d+)\)", "ms_state")
+g(r"actions=(\d+)", "ms_actions")
+g(r"metadata: (\S+)", "ms_metadata")
+PYEOF
+
+cat > "$DIR/notif.py" <<'PYEOF'
+import sys, re
+t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+blocks = re.split(r"\n\s*NotificationRecord\(", t)
+hit = [b for b in blocks if "pkg=com.tarteel.app" in b]
+print("notif_tarteel_blocks=%d" % len(hit))
+def field(b, pat):
+    for line in b.splitlines():
+        m = re.search(pat, line)
+        if m:
+            return m.group(1).strip()
+    return "NONE"
+def actions(b):
+    return re.findall(r"\[(\d+)\]\s*\"([^\"]*)\"", b)
+def media_score(b):
+    s = 0
+    if "android.mediaSession=" in b: s += 4
+    if "MediaStyle" in b: s += 3
+    if re.search(r"channel=([A-Za-z0-9_]*media[A-Za-z0-9_]*|[A-Za-z0-9_]*playback[A-Za-z0-9_]*)", b): s += 2
+    if re.search(r"actions=[1-9]", b): s += 1
+    return s
+info = []
+for i, b in enumerate(hit):
+    info.append(dict(i=i, b=b,
+                     id=field(b, r"\bid=(-?\d+)"),
+                     ch=field(b, r"Notification\(channel=([A-Za-z0-9_]+)"),
+                     n=len(actions(b)),
+                     style=field(b, r"style=([A-Za-z.$]+)"),
+                     media=("YES" if "android.mediaSession=" in b else "NO"),
+                     score=media_score(b)))
+for d in info:
+    print("notif_block_%d=id=%s channel=%s actions=%d style=%s mediaSession=%s score=%d" % (
+        d["i"], d["id"], d["ch"], d["n"], d["style"], d["media"], d["score"]))
+best = max(info, key=lambda d: d["score"]) if info else None
+if not best or best["score"] == 0:
+    print("notif_media_block=NONE")
+    sys.exit(0)
+print("notif_media_block=%d" % best["i"])
+b = best["b"]
+print("title=%s" % field(b, r"android\.title=String \((.*)\)\s*$"))
+print("text=%s" % field(b, r"android\.text=String \((.*)\)\s*$"))
+print("channel=%s" % best["ch"])
+acts = actions(b)
+print("actions_count=%d" % len(acts))
+for i, name in acts:
+    print("action_%s=%s" % (i, name))
+print("actions_field=%s" % (re.search(r"actions=(\d+)", b).group(1) if re.search(r"actions=(\d+)", b) else "NONE"))
+print("style=%s" % (re.search(r"style=([A-Za-z.$]+)", b).group(1) if re.search(r"style=([A-Za-z.$]+)", b) else "NONE"))
+print("compactActions=%s" % (re.search(r"android\.compactActions=\[[0-9, ]*\]", b).group(0) if re.search(r"android\.compactActions=\[[0-9, ]*\]", b) else "NONE"))
+print("mediaSession=%s" % (re.search(r"android\.mediaSession=[^,\n]*", b).group(0) if re.search(r"android\.mediaSession=[^,\n]*", b) else "NONE"))
+PYEOF
+
+python3 -m pip install --quiet pillow >/dev/null 2>&1 || pip install --quiet pillow >/dev/null 2>&1
+say "  pillow=$(python3 -c 'import PIL;print(PIL.__version__)' 2>/dev/null || echo MISSING)"
+measure() { python3 "$DIR/measure2.py" "$1" 2>/dev/null; }
+
+dump() {
+  adb_ shell rm -f /sdcard/w.xml >/dev/null 2>&1
+  timeout 40 adb shell uiautomator dump /sdcard/w.xml >/dev/null 2>&1
+  local sz
+  sz="$(adb_ shell stat -c '%s' /sdcard/w.xml 2>/dev/null | tr -d '\r')"
+  if [ -n "${sz:-}" ] && [ "${sz:-0}" -gt 300 ]; then
+    adb_ shell cat /sdcard/w.xml > "$DIR/$1.xml" 2>/dev/null
+    say "  dump_$1=ok bytes=$sz"; return 0
+  fi
+  sleep 1
+  adb_ shell rm -f /sdcard/w.xml >/dev/null 2>&1
+  timeout 40 adb shell uiautomator dump /sdcard/w.xml >/dev/null 2>&1
+  sz="$(adb_ shell stat -c '%s' /sdcard/w.xml 2>/dev/null | tr -d '\r')"
+  if [ -n "${sz:-}" ] && [ "${sz:-0}" -gt 300 ]; then
+    adb_ shell cat /sdcard/w.xml > "$DIR/$1.xml" 2>/dev/null
+    say "  dump_$1=ok_retry bytes=$sz"; return 0
+  fi
+  printf '<hierarchy></hierarchy>' > "$DIR/$1.xml"; say "  dump_$1=FAIL"; return 1
+}
+shot() { timeout 40 adb exec-out screencap -p > "$DIR/$1.png" 2>/dev/null; say "  shot=$1.png md5=$(md5sum "$DIR/$1.png" 2>/dev/null | cut -c1-8)"; }
+focus() { adb_ shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-100; }
+resumed() { adb_ shell dumpsys activity activities 2>/dev/null | grep -m1 -E "topResumedActivity|mResumedActivity" | tr -d '\r' | cut -c1-100; }
+tapxy() { set -- $1; adb_ shell input tap "$1" "$2" >/dev/null 2>&1; }
+
+DSEQ=0; GTAPS=0
+clear_dialogs() {
+  local i=0 xy name before after nleft
+  while [ $i -lt 3 ]; do
+    i=$((i+1)); hard
+    DSEQ=$((DSEQ+1)); name="d$DSEQ"
+    dump "$name" >/dev/null 2>&1
+    before="$(md5sum "$DIR/$name.xml" 2>/dev/null | cut -c1-8)"
+    xy="NONE"
+    for nd in "Allow" "السماح" "فهمت" "Wait" "Close app"; do
+      xy="$(python3 "$UX" tap "$DIR/$name.xml" "$nd" 2>/dev/null)"
+      case "${xy:-}" in ""|NONE) xy="NONE";; *) say "  dialog_${DSEQ}_tap=${nd}@${xy}"; break;; esac
+    done
+    if [ "$xy" = "NONE" ]; then say "  dialogs=clear_at_$DSEQ"; return 0; fi
+    if [ "$GTAPS" -ge 6 ]; then say "  dialogs=GLOBAL_CAP"; return 1; fi
+    GTAPS=$((GTAPS+1)); tapxy "$xy"; sleep 3
+    DSEQ=$((DSEQ+1)); name="d$DSEQ"; dump "$name" >/dev/null 2>&1
+    after="$(md5sum "$DIR/$name.xml" 2>/dev/null | cut -c1-8)"
+    [ "$before" = "$after" ] && say "  dialog_${DSEQ}_noeffect=1 before=${before} after=${after}"
+    nleft="$(python3 "$UX" count "$DIR/$name.xml" "$nd" 2>/dev/null)"
+    if [ "${nleft:-x}" = "0" ]; then say "  dialogs=cleared_after_tap_${DSEQ}"; return 0; fi
+  done
+  say "  dialogs=BLOCKED_after_call_$DSEQ"; return 1
+}
+start_app() {
+  local k=0 f r
+  adb_ shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
+  adb_ shell wm dismiss-keyguard >/dev/null 2>&1
+  while [ $k -lt 3 ]; do
+    k=$((k+1)); hard
+    adb_ shell am start -W -n "$APP/com.tarteel.app.MainActivity" > "$DIR/amstart_$k.txt" 2>&1
+    say "  amstart_${k}=$(tr '\n' ' ' < "$DIR/amstart_$k.txt" | cut -c1-110)"
+    sleep 6; clear_dialogs
+    f="$(focus)"; r="$(resumed)"
+    say "  amstart_${k}_focus=${f}"; say "  amstart_${k}_resumed=${r}"
+    case "${f}${r}" in *com.tarteel.app*) say "  start_app=OK"; return 0;; esac
+    if [ "$k" -ge 2 ]; then
+      adb_ shell pm grant "$APP" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+      say "  notif_grant=pm_grant_fallback granted=$(adb_ shell dumpsys package "$APP" 2>/dev/null | grep -c 'POST_NOTIFICATIONS: granted=true')"
+      adb_ shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
+    fi
+  done
+  say "  start_app=BLOCKED"; return 1
+}
+audio_state() {
+  local tag="$1" PID LINE
+  PID="$(adb_ shell pidof $APP 2>/dev/null | tr -d '\r' | awk '{print $1}')"
+  adb_ shell dumpsys audio > "$DIR/audio_$tag.txt" 2>/dev/null
+  LINE="$(grep -E "u/pid:[0-9]+/${PID:-0}" "$DIR/audio_$tag.txt" 2>/dev/null | head -1 | sed 's/^ *//' | cut -c1-170)"
+  say "  ${tag}_pid=${PID:-NONE}"
+  say "  ${tag}_app_line=${LINE:-NONE}"
+  case "$LINE" in *state:started*) say "  ${tag}_app_state=started";; *state:paused*) say "  ${tag}_app_state=paused";; *) say "  ${tag}_app_state=NONE";; esac
+  say "  ${tag}_started=$(grep -c 'state:started' "$DIR/audio_$tag.txt" 2>/dev/null) paused=$(grep -c 'state:paused' "$DIR/audio_$tag.txt" 2>/dev/null)"
+}
+
+say "== 1) إخفاء دايلوجات النظام =="
+i=0
+while [ $i -lt 40 ]; do
+  b="$(adb_ shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
+  [ "$b" = "1" ] && { say "  boot_completed_after=${i}0s"; break; }
+  sleep 10; i=$((i+1)); hard
+done
+adb_ shell settings put global hide_error_dialogs 1 >/dev/null 2>&1
+sleep 8
+
+say "== 2) التنصيب والبوابات =="
+[ -n "${APK:-}" ] && [ -f "$APK" ] && { timeout 240 adb install -r "$APK" > "$DIR/install.txt" 2>&1; say "  install=$(tr -d '\r' < "$DIR/install.txt" | tr '\n' ' ' | cut -c1-120)"; }
+adb_ shell pm clear $APP > "$DIR/pmclear.txt" 2>&1
+say "  pm_clear=$(tr -d '\r' < "$DIR/pmclear.txt" | cut -c1-30)"
+VC="$(adb_ shell dumpsys package $APP 2>/dev/null | grep -m1 versionCode | tr -d '\r ' | sed 's/.*versionCode=//;s/[^0-9].*//')"
+say "  installed_versionCode=${VC:-NONE} expected=${EXPECT_VC:-ANY}"
+[ -n "${EXPECT_VC:-}" ] && [ "${VC:-0}" != "${EXPECT_VC}" ] && { say "  RESULT=BLOCKED wrong_version installed=${VC:-NONE} expected=${EXPECT_VC}"; restore; exit 0; }
+ICON_NAMES="$(unzip -p "$APK" resources.arsc 2>/dev/null | grep -a -o -E 'audio_service_[a-z_]*|ic_stat_tarteel' | sort -u | tr '\n' ' ')"
+say "  apk_icon_strings_count=$(echo ${ICON_NAMES:-} | wc -w) expected=${EXPECT_ICONS:-8}"
+if ! start_app; then say "  RESULT=BLOCKED start_app"; restore; exit 0; fi
+
+pagelabel() { python3 "$DIR/head.py" "$1" "$2" 2>/dev/null | head -1; }
+labels() {
+  python3 - "$1" <<'PY'
+import re,sys
+xml=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+out=[]
+for m in re.finditer(r'<node[^>]*>',xml):
+    s=m.group(0)
+    tx=re.search(r'text="([^"]*)"',s); cd=re.search(r'content-desc="([^"]*)"',s)
+    v=((tx.group(1) if tx else '') or (cd.group(1) if cd else '')).strip()
+    if v: out.append(v.replace('\n','/'))
+print(' | '.join(out[:30]))
+PY
+}
+findxy() {
+  python3 - "$1" "$2" <<'PY'
+import re,sys
+xml=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+pat=sys.argv[2]
+for m in re.finditer(r'<node[^>]*>',xml):
+    s=m.group(0)
+    tx=re.search(r'text="([^"]*)"',s); cd=re.search(r'content-desc="([^"]*)"',s); b=re.search(r'bounds="([^"]*)"',s)
+    v=((tx.group(1) if tx else '')+' '+(cd.group(1) if cd else '')).strip()
+    if pat in v and b:
+        n=[int(x) for x in re.findall(r'-?\d+',b.group(1))]
+        print('%d %d'%((n[0]+n[2])//2,(n[1]+n[3])//2)); sys.exit(0)
+print('NONE')
+PY
+}
+has() { grep -q "$2" "$1" 2>/dev/null && echo YES || echo NO; }
+
+say "== 3) المصحف ← سورة البقرة =="
+dump shell0
+NAVXY="$(python3 "$DIR/uix.py" nav "$DIR/shell0.xml" "المصحف" 2100)"
+say "  nav_mushaf_xy=${NAVXY}"
+tapxy "$NAVXY"; sleep 5; clear_dialogs
+dump afternav
+SURAHXY="$(python3 "$DIR/uix.py" name "$DIR/afternav.xml" "البقرة" 400)"
+say "  surah_row=${SURAHXY}"
+tapxy "$SURAHXY"; sleep 10; clear_dialogs
+shot p1_open
+dump t1
+say "  t1_labels=$(labels "$DIR/t1.xml")"
+
+say "== 4) (١) دوسة على آية → بطاقة الخيارات =="
+CARD=0
+for P in "540 900" "540 1200" "540 1500" "540 700"; do
+  say "  tap_ayah_at=${P}"
+  tapxy "$P"; sleep 3
+  dump "t_tap_$(echo $P | tr ' ' '_')"
+  X="$(labels "$DIR/t_tap_$(echo $P | tr ' ' '_').xml")"
+  say "    labels=$X"
+  if echo "$X" | grep -qE 'تشغيل|تفسير|نسخ|مشاركة|حفظ|ترجمة'; then CARD=1; say "  ayah_card=YES at=${P}"; shot ayah_card; break; fi
+done
+[ "$CARD" = "0" ] && { say "  ayah_card=NO (مفيش أي بطاقة خيارات بعد ٤ دوسات)"; shot ayah_no_card; }
+
+if [ "$CARD" = "1" ]; then
+  say "== 5) (٢) مشاركة كصورة =="
+  SHXY="$(findxy "$DIR/t_tap_$(echo ${P} | tr ' ' '_').xml" "مشاركة")"
+  say "  share_xy=${SHXY}"
+  if [ "$SHXY" != "NONE" ]; then
+    tapxy "$SHXY"; sleep 4
+    dump t_share
+    say "  share_labels=$(labels "$DIR/t_share.xml")"
+    shot share_sheet
+    IMGXY="$(findxy "$DIR/t_share.xml" "صورة")"
+    say "  image_option_xy=${IMGXY}"
+    if [ "$IMGXY" != "NONE" ]; then
+      tapxy "$IMGXY"; sleep 6
+      dump t_share_result
+      say "  share_result_labels=$(labels "$DIR/t_share_result.xml")"
+      shot share_result
+      say "  sdcard_pictures=$(adb_ shell 'ls -l /sdcard/Pictures 2>/dev/null | tail -5' | tr -d '\r' | tr '\n' ';')"
+      say "  sdcard_dcim=$(adb_ shell 'ls -l /sdcard/DCIM 2>/dev/null | tail -3' | tr -d '\r' | tr '\n' ';')"
+    fi
+  fi
+  say "== 6) (٣) تشغيل + التكرار =="
+  PLAYXY="$(findxy "$DIR/t_tap_$(echo ${P} | tr ' ' '_').xml" "تشغيل")"
+  say "  play_xy=${PLAYXY}"
+  [ "$PLAYXY" != "NONE" ] && { tapxy "$PLAYXY"; sleep 6; }
+  dump t_play
+  say "  play_labels=$(labels "$DIR/t_play.xml")"
+  shot after_play
+  REPXY="$(findxy "$DIR/t_play.xml" "تكرار")"
+  say "  repeat_control_xy=${REPXY}"
+  if [ "$REPXY" != "NONE" ]; then
+    tapxy "$REPXY"; sleep 3; dump t_repeat; say "  repeat_labels=$(labels "$DIR/t_repeat.xml")"; shot repeat_sheet
+    THREE="$(findxy "$DIR/t_repeat.xml" "3")"
+    say "  repeat_3_xy=${THREE}"
+    [ "$THREE" != "NONE" ] && { tapxy "$THREE"; sleep 3; dump t_repeat3; say "  repeat3_labels=$(labels "$DIR/t_repeat3.xml")"; shot repeat_set; }
+  fi
+  say "== 7) (٣+٤) تتبّع ١٢٠ ثانية: التكرار والقلب التلقائي =="
+  k=0
+  while [ $k -lt 12 ]; do
+    k=$((k+1)); hard
+    adb_ shell dumpsys media_session > "$DIR/ms_$k.txt" 2>/dev/null
+    TITLE="$(python3 "$DIR/ms.py" "$DIR/ms_$k.txt" 2>/dev/null | awk -F= '$1=="ms_metadata"{print $2}' | cut -c1-60)"
+    STATE="$(python3 "$DIR/ms.py" "$DIR/ms_$k.txt" 2>/dev/null | awk -F= '$1=="ms_state"{print $2}')"
+    shot "p_$k"
+    HDR="$(pagelabel "$DIR/p_$k.png" "$DIR/p_${k}_head.png")"
+    say "  t=$((k*10))s ms_state=${STATE:-NONE} header=${HDR:-NONE} metadata=${TITLE:-NONE}"
+    sleep 10
+  done
+fi
+
+say "== 8) (٥) صف «شكل علامة المتابعة» في الإعدادات =="
+adb_ shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+adb_ shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
+dump t_back
+SETXY="$(findxy "$DIR/t_back.xml" "الإعدادات")"
+say "  settings_nav_xy=${SETXY}"
+if [ "$SETXY" = "NONE" ]; then
+  NAV2="$(python3 "$DIR/uix.py" nav "$DIR/t_back.xml" "الإعدادات" 2100)"
+  SETXY="$NAV2"; say "  settings_nav_xy_fallback=${SETXY}"
+fi
+if [ "$SETXY" != "NONE" ]; then
+  tapxy "$SETXY"; sleep 5; clear_dialogs
+  dump t_settings
+  say "  settings_labels=$(labels "$DIR/t_settings.xml")"
+  shot settings
+  MARKXY="$(findxy "$DIR/t_settings.xml" "متابعة")"
+  say "  marker_row_xy=${MARKXY}"
+  if [ "$MARKXY" != "NONE" ]; then
+    tapxy "$MARKXY"; sleep 3
+    dump t_marker
+    say "  marker_options=$(labels "$DIR/t_marker.xml")"
+    shot marker_options
+  fi
+fi
+restore
+say "== نهاية ${VLABEL} =="

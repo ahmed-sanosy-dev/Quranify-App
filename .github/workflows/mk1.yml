@@ -1,0 +1,90 @@
+# mk1 = يمشي على تطبيق المطعم (com.mkresto) ويصوّر كل خطوة من الجهاز نفسه — مش جزء من ترتيل.
+#  مفيش APK في الريبو: الـAPK بيتبعت وقت التشغيل كـapk_url (workflow_dispatch) والبوكس بيتحمّله بـcurl.
+#  البوابة: sha256 + bytes بالتطابق التام، وإلا السكربت يكتب RESULT=BLOCKED ويخرج.
+#  مفيش trigger على push — الرن بيبدأ بالطلب بس.
+name: Restaurant app walk 1
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: "رابط تحميل الـAPK (مطلوب)."
+        required: true
+        default: ""
+      expect_sha:
+        description: "sha256 المتوقع للـAPK."
+        required: true
+        default: ""
+      expect_bytes:
+        description: "حجم الـAPK بالبايت."
+        required: true
+        default: ""
+      branch_match:
+        description: "نص الفرع اللي يتدوس في شاشة الفروع (اختياري)."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rel-shots-mk1
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: تنزيل الـAPK
+        run: |
+          URL="${{ inputs.apk_url }}"
+          mkdir -p apk
+          curl -sSL --fail -o apk/app.apk "$URL"
+          ls -l apk/
+          sha256sum apk/app.apk | tee apk/sha256.txt
+          cat apk/sha256.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: تفعيل KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: المشي على التطبيق
+        uses: ReactiveCircus/android-emulator-runner@v2
+        env:
+          APK_PATH: apk/app.apk
+          EVIDENCE: artifacts
+          EXPECT_SHA: ${{ inputs.expect_sha }}
+          EXPECT_BYTES: ${{ inputs.expect_bytes }}
+          BRANCH_MATCH: ${{ inputs.branch_match }}
+          HARD_LIMIT: '1500'
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 900
+          cores: 4
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none -camera-front none
+          script: bash ci/rel/mk1.sh
+      - name: حفظ الدليل على فرع evidence/mk1
+        if: always()
+        run: |
+          git config user.name "emulator-harness"
+          git config user.email "emulator-harness@users.noreply.github.com"
+          git checkout -B evidence/mk1
+          git add -f artifacts
+          git commit -m "evidence: restaurant walk run ${GITHUB_RUN_ID}" || echo "لا تغييرات"
+          git push -f origin evidence/mk1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-mk1
+          path: artifacts
+          if-no-files-found: warn

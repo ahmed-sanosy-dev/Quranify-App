@@ -1,0 +1,15 @@
+appId: com.tarteel.app
+name: player/01 play pause
+---
+- launchApp:
+    permissions:
+      all: allow
+- waitForAnimationToEnd:
+    timeout: 25000
+# صف السورة: الليبل cd='البقرة' مش قابل للضغط — الصف القابل للضغط هو
+# cd='٢\nالبقرة\nمدنية · ٢٨٦ آية'. فبنستهدف الوصف الكامل للصف.
+- tapOn: ".*مدنية · ٢٨٦ آية.*"
+- waitForAnimationToEnd:
+    timeout: 20000
+- assertVisible: ".*قائمة التشغيل.*"
+- assertVisible: ".*القارئ.*"
